@@ -79,7 +79,6 @@ Rules:
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
 | T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
 | T5.11 | Transcribe the 296 installed lines that no source resolves (engineer 28, heavy 27, scout 40, demoman 39, soldier 31, pyro 37, administrator 27, spy 25, medic 18, sniper 12, bot_worker 9, merasmus 2, pauling 1) with one ASR pass, then classify each as translate or carry | An untranscribed line cannot be translated and cannot honestly be carried: silence in the transcript is not evidence of silence in the audio |
-| T5.13 | Decide and record how the 22 lines that are not English in the original are dubbed: Heavy's 21 Russian word-bearing lines (`Да.`, `Хорошо!`, `Go, go, давай!`, `Да, this will work!`) and Merasmus's one Japanese joke (`...and こんにちは! Yes, Merasmus is learning Japanese`) | Translating them into Hungarian deletes the characterisation the original is making, while leaving them untranslated conflicts with "translate every line"; either way the package needs an explicit rule, because the shipped English column currently shows Cyrillic and would be translated as if it were English |
 
 ## Tier 6 — Dubbing production
 

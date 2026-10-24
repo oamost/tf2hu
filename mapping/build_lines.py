@@ -89,6 +89,12 @@ def build() -> list[dict]:
         spoken, note = context.split_annotation(record.text)
         verdict = classify_verdict(speaker, record, spoken)
         situation, delivery, source = context.resolve(path, note)
+        if record.foreign:
+            # The original switches language inside the line, and that switch is
+            # the characterisation.  Keep the word, translate the rest.
+            situation = (f"the original says part of this in {record.foreign}; "
+                         f"keep that word in {record.foreign}, written in Latin "
+                         f"letters, and the rest Hungarian. " + situation)
         rows.append({
             "id": path,
             "speaker": speaker,

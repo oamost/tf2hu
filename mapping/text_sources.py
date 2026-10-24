@@ -44,10 +44,45 @@ VO_PREFIX = "sound/vo/"
 class TextRecord:
     text: str            # raw transcript, annotations included
     source: str          # repo | phoneme | event
+    foreign: str = ""    # language the original switches into, already transliterated
 
     @property
     def is_unresolved(self) -> bool:
         return not self.text.strip()
+
+
+#: Russian, so that a line the Heavy really speaks in Russian reaches the
+#: translator as readable Latin text rather than Cyrillic.  The voice model is
+#: trained on vowel-rich Latin-script speech and has no reason to have seen
+#: Cyrillic, so the script is a synthesis hazard; the language is not.
+_CYRILLIC = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo",
+    "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
+    "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+    "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
+    "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+}
+
+#: The one Japanese phrase in the corpus, in the corpus.  Not a general
+#: transliterator: anything else non-Latin is reported, not guessed at.
+_KANA = {"こんにちは": "konnichiwa"}
+
+
+def _latinize(text: str) -> tuple[str, str]:
+    """Return ``(latin text, language)``; language is empty when already Latin."""
+    language = ""
+    if any("\u0400" <= ch <= "\u04ff" for ch in text):
+        language = "Russian"
+        text = "".join(
+            _CYRILLIC.get(ch.lower(), ch).capitalize()
+            if ch.isupper() else _CYRILLIC.get(ch, ch)
+            for ch in text
+        )
+    if any("\u3040" <= ch <= "\u30ff" for ch in text):
+        language = language or "Japanese"
+        for phrase, latin in _KANA.items():
+            text = text.replace(phrase, latin)
+    return text, language
 
 
 # ---------------------------------------------------------------------------
@@ -320,22 +355,26 @@ def load() -> dict[str, TextRecord]:
         for wave in waves:
             file_to_events.setdefault(_rel(wave), []).append(event)
 
-    def lookup(rel: str) -> tuple[str, str]:
-        """Return (text, authority) where authority is repo or phoneme."""
+    def lookup(rel: str) -> tuple[str, str, str]:
+        """Return (text, authority, foreign language) for one file."""
         record = repo.get(rel) or {}
         text = (record.get("transcript") or "").strip()
-        if text:
-            return text, "repo"
-        return phoneme.get(rel, ""), "phoneme"
+        kind = "repo"
+        if not text:
+            text, kind = phoneme.get(rel, ""), "phoneme"
+        if not text:
+            return "", "", ""
+        text, language = _latinize(text)
+        return text, kind, language
 
     paths = inventory()
-    resolved: dict[str, tuple[str, str]] = {}
+    resolved: dict[str, tuple[str, str, str]] = {}
     taunt_index: dict[str, list[str]] = {}
     for path in paths:
         rel = path.lower()
-        text, kind = lookup(rel)
+        text, kind, language = lookup(rel)
         if text:
-            resolved[rel] = (text, kind)
+            resolved[rel] = (text, kind, language)
         if rel.startswith("taunts/"):
             taunt_index.setdefault(rel.rsplit("/", 1)[-1], []).append(rel)
 
@@ -352,17 +391,18 @@ def load() -> dict[str, TextRecord]:
     for path in paths:
         rel = path.lower()
         if rel in resolved:
-            text, kind = resolved[rel]
-            result[path] = TextRecord(text, kind)
+            text, kind, language = resolved[rel]
+            result[path] = TextRecord(text, kind, language)
             continue
 
         # Tier 2: the robot/MvM twin of this exact response.  It outranks the
         # soundscript event, because an event can point at several lines while
         # the name identifies one response slot.
-        twin_texts = {resolved[t][0]: resolved[t][1] for t in twins(rel)}
+        twin_texts = {resolved[t][0]: resolved[t][1:]
+                      for t in twins(rel)}
         if len(twin_texts) == 1:
-            text, kind = next(iter(twin_texts.items()))
-            result[path] = TextRecord(text, f"{kind}_via_twin")
+            text, (kind, language) = next(iter(twin_texts.items()))
+            result[path] = TextRecord(text, f"{kind}_via_twin", language)
             continue
         if twin_texts:
             # Twins disagree: the naming is not trustworthy for this line.
@@ -370,7 +410,7 @@ def load() -> dict[str, TextRecord]:
             continue
 
         # Tier 3: shared soundscript event identity.
-        candidates: dict[str, str] = {}
+        candidates: dict[str, tuple[str, str]] = {}
         matched = False
         for event in file_to_events.get(rel, []):
             base = _base_event(event)
@@ -378,15 +418,15 @@ def load() -> dict[str, TextRecord]:
                 continue
             matched = True
             for wave in events[base]:
-                text, kind = lookup(_rel(wave))
+                text, kind, language = lookup(_rel(wave))
                 if text:
                     # A repo candidate outranks a phonetic one for the same
                     # line, so the spelling authority survives the join.
                     if text not in candidates or kind == "repo":
-                        candidates[text] = kind
+                        candidates[text] = (kind, language)
         if matched and len(candidates) == 1:
-            text, kind = next(iter(candidates.items()))
-            result[path] = TextRecord(text, f"{kind}_via_event")
+            text, (kind, language) = next(iter(candidates.items()))
+            result[path] = TextRecord(text, f"{kind}_via_event", language)
             continue
         if candidates:
             # The event points at several different lines and no twin settles
