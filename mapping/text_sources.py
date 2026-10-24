@@ -426,7 +426,8 @@ def load() -> dict[str, TextRecord]:
             continue
         if twin_texts:
             # Twins disagree: the naming is not trustworthy for this line.
-            result[path] = TextRecord("", "ambiguous")
+            result[path] = (TextRecord(asr[rel], "asr") if rel in asr
+                            else TextRecord("", "ambiguous"))
             continue
 
         # Tier 3: shared soundscript event identity.
@@ -451,7 +452,8 @@ def load() -> dict[str, TextRecord]:
         if candidates:
             # The event points at several different lines and no twin settles
             # it: this needs a human or ASR.
-            result[path] = TextRecord("", "ambiguous")
+            result[path] = (TextRecord(asr[rel], "asr") if rel in asr
+                            else TextRecord("", "ambiguous"))
             continue
 
         # Tier 5: recognition of the clip itself.  Last resort and labelled as
