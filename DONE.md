@@ -24,6 +24,7 @@ Rules:
 | T0.7 | Enable Agent Memory for the repository and register its project identity | Durable cross-session knowledge scoped to this repo | Project id `proj_afaeba397f0b409521c4feac`; preflight PASS "agent memory reachable" + "agent memory project registration"; 3 verified notes saved, `memory_recent` → OK |
 | T0.8 | Implement `qa/preflight.py` covering layout, hidden-file hygiene, tracker symmetry, OpenCode/Superpowers, Serena, Agent Memory, game source, git and disk | Makes "repo init done" and every future session start verifiable, not assumed | `python3 qa/preflight.py` → `preflight: PASS (25 passed, 0 failed, 0 warnings)`, exit 0; report `qa/preflight_report.md` |
 | T0.9 | Seed durable repository knowledge into Serena memories and Agent Memory | Future agents start informed instead of re-deriving the contract | Serena memories: `repo/overview`, `repo/directory-contract`, `repo/preflight`, `repo/tooling`, `repo/legacy`; Agent Memory `memory_recent` returns the 3 verified notes |
+| T0.10 | Commit the initial scaffold as a coherent milestone | Clean starting point with reproducible content | `git log --oneline` → `33fd1be Initial repository scaffold, contracts, and preflight tooling` |
 
 ## Tier 1 — Legacy mining (`tf2datasetgen`)
 
