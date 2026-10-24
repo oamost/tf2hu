@@ -52,6 +52,11 @@ def main() -> int:
     expected = collections.Counter(
         row["speaker"] for row in rows if row["verdict"] in ("translate", "check")
     )
+    expected_paths: dict[str, collections.Counter[str]] = collections.defaultdict(
+        collections.Counter)
+    for row in rows:
+        if row["verdict"] in ("translate", "check"):
+            expected_paths[row["speaker"]][row["id"]] += 1
     carried = collections.Counter(
         row["speaker"] for row in rows if row["verdict"] == "carry"
     )
@@ -62,7 +67,13 @@ def main() -> int:
     seen_ids: dict[str, str] = {}
     total_lines = 0
 
-    for speaker in sorted(os.listdir(PACKAGES)):
+    speakers = sorted(os.listdir(PACKAGES))
+    available = {speaker for speaker in speakers
+                 if os.path.isdir(os.path.join(PACKAGES, speaker))}
+    for speaker in sorted(expected.keys() - available):
+        failures.append(f"{speaker}: missing package directory")
+
+    for speaker in speakers:
         directory = os.path.join(PACKAGES, speaker)
         if not os.path.isdir(directory):
             continue
@@ -98,6 +109,14 @@ def main() -> int:
         for line_id, path in index:
             if path not in present:
                 failures.append(f"{speaker}: {line_id} -> missing file {path}")
+
+        actual_paths = collections.Counter(path for _, path in index)
+        missing_paths = expected_paths[speaker] - actual_paths
+        unexpected_paths = actual_paths - expected_paths[speaker]
+        if missing_paths or unexpected_paths:
+            failures.append(
+                f"{speaker}: index paths differ from translatable/check lines; "
+                f"missing {dict(missing_paths)} unexpected {dict(unexpected_paths)}")
 
         if len(table_ids) != expected[speaker]:
             failures.append(
