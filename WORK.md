@@ -1,13 +1,13 @@
 # WORK.md — outstanding work
 
 `WORK.md` is the single ground truth for work that is not yet proven. It is a
-tiered matrix. Columns: **What | Why | Proof**.
+tiered matrix. Columns: **What | Why**.
 
 Rules:
 
-- Every row starts with an **empty** Proof cell.
-- A row is completed only when proven; then it is moved unchanged to the
-  structurally equivalent tier in `DONE.md`, with its Proof filled in.
+- There is no Proof column: unproven work has no proof to show.
+- A row is completed only when proven; then its What and Why move unchanged into
+  the structurally equivalent tier in `DONE.md`, where the Proof is filled in.
 - Do not invent scope. Work enters here from the mission, the directory
   contract in `AGENTS.md`, or explicit human direction.
 - The human owner decides what is worked on next.
@@ -16,99 +16,91 @@ Rules:
 
 ## Tier 0 — Foundation and tooling
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T0.15 | Implement `run/run.sh` and its orchestrator modules: environment and dependency detection, automatic game discovery, and one shared check module used by both bootstrap and preflight | A fresh clone must become working through one no-argument entrypoint, and checks must not be duplicated | |
-| T0.16 | Implement the content-addressed state ledger and the closed ASCII workflow graph (`FORCED` / `ON` / `OFF` / `BLOCKED`, honest reasons, double-confirmed force-rebuild) | Staleness must be derived from hashes, never hand-maintained, and the menu must never lie | |
-| T0.17 | Implement the detached runner and the attaching viewer with a live log pane, surviving terminal close and SSH loss, with a non-TTY plain fallback | The owner both watches runs live and leaves for hours; both must work from one terminal | |
-| T0.18 | Implement the bootstrap dependency installer: resumable, checksum-verified, offline-safe, confined to `thirdparty/`, never implicit mid-run | Missing dependencies must be fixable without manual steps or surprise multi-GB downloads | |
-
+| # | What | Why |
+|---|---|---|
+| T0.15 | Implement `run/run.sh` and its orchestrator modules: environment and dependency detection, automatic game discovery, and one shared check module used by both bootstrap and preflight | A fresh clone must become working through one no-argument entrypoint, and checks must not be duplicated |
+| T0.16 | Implement the content-addressed state ledger and the closed ASCII workflow graph (`FORCED` / `ON` / `OFF` / `BLOCKED`, honest reasons, double-confirmed force-rebuild) | Staleness must be derived from hashes, never hand-maintained, and the menu must never lie |
+| T0.17 | Implement the detached runner and the attaching viewer with a live log pane, surviving terminal close and SSH loss, with a non-TTY plain fallback | The owner both watches runs live and leaves for hours; both must work from one terminal |
+| T0.18 | Implement the bootstrap dependency installer: resumable, checksum-verified, offline-safe, confined to `thirdparty/`, never implicit mid-run | Missing dependencies must be fixable without manual steps or surprise multi-GB downloads |
 ## Tier 1 — Legacy mining (`tf2datasetgen`)
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T1.1 | Inventory the legacy repository: file tree, data formats, counts, coverage reports | Know exactly what reusable material exists before touching it | |
-| T1.2 | Extract reusable mapping data (voice↔class↔transcript master map, per-class slices, wiki transcripts, existing HU translations) into `mapping/` with provenance notes | The 12,728-line voice inventory and its transcripts are the most expensive legacy asset | |
-| T1.3 | Extract reusable TF2 knowledge (audio modding notes, coverage report, rejected-approach rationale for XTTS/Piper) as reference documents | Avoid repeating dead ends while not inheriting the old pipeline | |
-| T1.4 | Audit legacy data quality against the current game build: missing/extra files, duplicates, translation coverage, stale paths | Legacy data must be trusted only where verified | |
-
+| # | What | Why |
+|---|---|---|
+| T1.1 | Inventory the legacy repository: file tree, data formats, counts, coverage reports | Know exactly what reusable material exists before touching it |
+| T1.2 | Extract reusable mapping data (voice↔class↔transcript master map, per-class slices, wiki transcripts, existing HU translations) into `mapping/` with provenance notes | The 12,728-line voice inventory and its transcripts are the most expensive legacy asset |
+| T1.3 | Extract reusable TF2 knowledge (audio modding notes, coverage report, rejected-approach rationale for XTTS/Piper) as reference documents | Avoid repeating dead ends while not inheriting the old pipeline |
+| T1.4 | Audit legacy data quality against the current game build: missing/extra files, duplicates, translation coverage, stale paths | Legacy data must be trusted only where verified |
 ## Tier 2 — Game extraction into `input/`
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T2.1 | Inventory all TF2 voice content: VPK index, sound paths, soundscripts, response rules, closecaption/localization files | Extraction must be driven by a complete, verifiable inventory | |
-| T2.2 | Extract stock audio into `input/` preserving original paths and names | Pristine, layout-faithful source material | |
-| T2.3 | Extract stock text (captions, soundscript text, localization) into `input/` | Text is the translation ground truth and must stay verbatim | |
-| T2.4 | Extract stock context metadata (speaker/class/event associations as the game defines them) into `input/` | Preserve game-native context without inventing mapping | |
-| T2.5 | Build a hash/count manifest of the extraction in `mapping/` | Base for completeness and round-trip proofs | |
-| T2.6 | Verify extraction completeness against the VPK inventory (counts, hashes, no truncation) | A dub is only as complete as its extraction | |
-| T2.7 | Baseline idempotency: reinstall original audio into a `tf/custom` sandbox and re-extract; expect byte-identical files | Proves the extract/install loop is lossless before any dubbing | |
-
+| # | What | Why |
+|---|---|---|
+| T2.1 | Inventory all TF2 voice content: VPK index, sound paths, soundscripts, response rules, closecaption/localization files | Extraction must be driven by a complete, verifiable inventory |
+| T2.2 | Extract stock audio into `input/` preserving original paths and names | Pristine, layout-faithful source material |
+| T2.3 | Extract stock text (captions, soundscript text, localization) into `input/` | Text is the translation ground truth and must stay verbatim |
+| T2.4 | Extract stock context metadata (speaker/class/event associations as the game defines them) into `input/` | Preserve game-native context without inventing mapping |
+| T2.5 | Build a hash/count manifest of the extraction in `mapping/` | Base for completeness and round-trip proofs |
+| T2.6 | Verify extraction completeness against the VPK inventory (counts, hashes, no truncation) | A dub is only as complete as its extraction |
+| T2.7 | Baseline idempotency: reinstall original audio into a `tf/custom` sandbox and re-extract; expect byte-identical files | Proves the extract/install loop is lossless before any dubbing |
 ## Tier 3 — Research and selection
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T3.1 | Build a Hungarian reference corpus and style guide: official localization (if any), community translations, character voice traits, humour conventions | Natural, in-character Hungarian needs a target style, not literal translation | |
-| T3.2 | Evaluate ASR/forced-alignment options on TF2 clips (e.g. WhisperX, whisper.cpp, MFA) with a fixed benchmark set | Accurate text↔audio alignment and back-checks are needed for QA | |
-| T3.3 | Evaluate Hungarian TTS / voice-cloning systems on the same fixed test set (quality, expressiveness, clone fidelity, speed, local operation) | This is the single highest-impact quality decision | |
-| T3.4 | Evaluate translation approaches (LLM prompting, glossary-constrained, human review loop) for humour and personality preservation | Literal translation would destroy the game's character | |
-| T3.5 | Research engine playback requirements and post-processing (sample rate, channels, loudness, ducking, compression, clipping) | Output must sit correctly in the game mix | |
-| T3.6 | Define objective quality metrics and a subjective listening protocol | "Done" needs measurable, repeatable acceptance criteria | |
-| T3.7 | Write decision records with measurements and rejected alternatives | Evidence-based selection, no inherited assumptions | |
-
+| # | What | Why |
+|---|---|---|
+| T3.1 | Build a Hungarian reference corpus and style guide: official localization (if any), community translations, character voice traits, humour conventions | Natural, in-character Hungarian needs a target style, not literal translation |
+| T3.2 | Evaluate ASR/forced-alignment options on TF2 clips (e.g. WhisperX, whisper.cpp, MFA) with a fixed benchmark set | Accurate text↔audio alignment and back-checks are needed for QA |
+| T3.3 | Evaluate Hungarian TTS / voice-cloning systems on the same fixed test set (quality, expressiveness, clone fidelity, speed, local operation) | This is the single highest-impact quality decision |
+| T3.4 | Evaluate translation approaches (LLM prompting, glossary-constrained, human review loop) for humour and personality preservation | Literal translation would destroy the game's character |
+| T3.5 | Research engine playback requirements and post-processing (sample rate, channels, loudness, ducking, compression, clipping) | Output must sit correctly in the game mix |
+| T3.6 | Define objective quality metrics and a subjective listening protocol | "Done" needs measurable, repeatable acceptance criteria |
+| T3.7 | Write decision records with measurements and rejected alternatives | Evidence-based selection, no inherited assumptions |
 ## Tier 4 — Pipeline components (game-agnostic)
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T4.1 | Define the generic component interface and dataset manifest contract | Components must work on any conforming dataset, not just TF2 | |
-| T4.2 | Text ingestion and normalization component | Clean, consistent input for translation and alignment | |
-| T4.3 | Translation component with a pluggable backend | Allows model swaps and regression testing | |
-| T4.4 | Voice synthesis component with per-speaker profiles | Core dubbing engine | |
-| T4.5 | Timing/alignment and duration-fitting component | Preserve pacing, avoid clipped or overlong lines | |
-| T4.6 | Audio mastering and format-conversion component | Consistent, engine-ready output | |
-| T4.7 | Package/install-emitter component (target layout supplied by mapping) | Keeps game layout knowledge out of the pipeline | |
-| T4.8 | Orchestrator with resume, caching and deterministic reruns | 12k+ lines require restartable, efficient processing | |
-| T4.9 | Unit and integration tests on synthetic fixtures | Prove components without depending on the game | |
-
+| # | What | Why |
+|---|---|---|
+| T4.1 | Define the generic component interface and dataset manifest contract | Components must work on any conforming dataset, not just TF2 |
+| T4.2 | Text ingestion and normalization component | Clean, consistent input for translation and alignment |
+| T4.3 | Translation component with a pluggable backend | Allows model swaps and regression testing |
+| T4.4 | Voice synthesis component with per-speaker profiles | Core dubbing engine |
+| T4.5 | Timing/alignment and duration-fitting component | Preserve pacing, avoid clipped or overlong lines |
+| T4.6 | Audio mastering and format-conversion component | Consistent, engine-ready output |
+| T4.7 | Package/install-emitter component (target layout supplied by mapping) | Keeps game layout knowledge out of the pipeline |
+| T4.8 | Orchestrator with resume, caching and deterministic reruns | 12k+ lines require restartable, efficient processing |
+| T4.9 | Unit and integration tests on synthetic fixtures | Prove components without depending on the game |
 ## Tier 5 — TF2 mapping bridge
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T5.1 | Voice↔speaker↔class database with confidence levels | Every line must be dubbed in the right voice | |
-| T5.2 | Text↔voice association (captions, soundscripts, wiki cross-check) | Translation must attach to the correct audio | |
-| T5.3 | Context/response metadata (when and why a line plays) | Delivery and humour depend on situational context | |
-| T5.4 | Per-character voice profiles and reference clips | Consistent character identity across thousands of lines | |
-| T5.5 | Path/naming map from `input/` to `output/` to install target | Guarantees structural equivalence and installability | |
-| T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour | |
-| T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech | |
-
+| # | What | Why |
+|---|---|---|
+| T5.1 | Voice↔speaker↔class database with confidence levels | Every line must be dubbed in the right voice |
+| T5.2 | Text↔voice association (captions, soundscripts, wiki cross-check) | Translation must attach to the correct audio |
+| T5.3 | Context/response metadata (when and why a line plays) | Delivery and humour depend on situational context |
+| T5.4 | Per-character voice profiles and reference clips | Consistent character identity across thousands of lines |
+| T5.5 | Path/naming map from `input/` to `output/` to install target | Guarantees structural equivalence and installability |
+| T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
+| T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
 ## Tier 6 — Dubbing production
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T6.1 | Translate the full script with review passes | Complete Hungarian coverage with preserved humour | |
-| T6.2 | Generate Hungarian voice lines per character | The actual dub | |
-| T6.3 | Per-line QA and regeneration loop | Catch mispronunciation, clipping, wrong tone early | |
-| T6.4 | Coverage proof: every extracted input line has a finalized output | No silent English remnants | |
-| T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches | |
-| T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target | |
-
+| # | What | Why |
+|---|---|---|
+| T6.1 | Translate the full script with review passes | Complete Hungarian coverage with preserved humour |
+| T6.2 | Generate Hungarian voice lines per character | The actual dub |
+| T6.3 | Per-line QA and regeneration loop | Catch mispronunciation, clipping, wrong tone early |
+| T6.4 | Coverage proof: every extracted input line has a finalized output | No silent English remnants |
+| T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
+| T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
 ## Tier 7 — Installment and round-trip
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T7.1 | Package the dub as a `tf/custom` mod overlay (no core file overwrite) | Safe, reversible installation | |
-| T7.2 | Installer that writes only the mod subtree | Respects the read-only game rule and keeps removal trivial | |
-| T7.3 | Idempotent install/uninstall with game-restore verification | Re-running must not corrupt or duplicate state | |
-| T7.4 | Round-trip proof: extract → install → re-extract and diff | Confirms structural and byte-level idempotency | |
-| T7.5 | In-game verification checklist | Only the running game proves the dub actually plays | |
-
+| # | What | Why |
+|---|---|---|
+| T7.1 | Package the dub as a `tf/custom` mod overlay (no core file overwrite) | Safe, reversible installation |
+| T7.2 | Installer that writes only the mod subtree | Respects the read-only game rule and keeps removal trivial |
+| T7.3 | Idempotent install/uninstall with game-restore verification | Re-running must not corrupt or duplicate state |
+| T7.4 | Round-trip proof: extract → install → re-extract and diff | Confirms structural and byte-level idempotency |
+| T7.5 | In-game verification checklist | Only the running game proves the dub actually plays |
 ## Tier 8 — QA and feedback loop
 
-| # | What | Why | Proof |
-|---|---|---|---|
-| T8.1 | Automated QA harness: duration, silence, clipping, loudness (LUFS), format, Hungarian ASR back-check | Catch defects at scale, not by ear only | |
-| T8.2 | Define QA thresholds and a scoring model | Consistent pass/fail decisions | |
-| T8.3 | Feedback loop: QA failures produce pipeline parameter adjustments and re-renders | `qa/` must close the loop, not just report | |
-| T8.4 | Regression suite for pipeline changes | Protect quality while iterating | |
-| T8.5 | Subjective QA rubric and sign-off | Final arbiter for spirit and humour | |
+| # | What | Why |
+|---|---|---|
+| T8.1 | Automated QA harness: duration, silence, clipping, loudness (LUFS), format, Hungarian ASR back-check | Catch defects at scale, not by ear only |
+| T8.2 | Define QA thresholds and a scoring model | Consistent pass/fail decisions |
+| T8.3 | Feedback loop: QA failures produce pipeline parameter adjustments and re-renders | `qa/` must close the loop, not just report |
+| T8.4 | Regression suite for pipeline changes | Protect quality while iterating |
+| T8.5 | Subjective QA rubric and sign-off | Final arbiter for spirit and humour |

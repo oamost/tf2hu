@@ -56,12 +56,13 @@ the *method* deliberately.
 The repository is organized around one explicit dataflow:
 
 ```
-run/  drives:  input/  →  mapping/  →  pipeline/  →  output/  →  qa/  →  (feedback or install)
+run/  drives:  input/  →  translation/  →  mapping/  →  pipeline/  →  output/  →  qa/  →  (feedback or install)
 ```
 
 | Directory | Contract |
 |---|---|
 | `input/` | Pristine verbatims extracted from the game: audio, text, soundscripts, VPK-sourced stock data — anything original. Contains **no** data invented by us: no JSON, no mapping logic, no annotations, no derived metadata. This is exactly what the pipeline may consume. |
+| `translation/` | The English→Hungarian translation corpus: AI-assisted, human-reviewed text we author, keyed to the original line identity. It is invented data, which is exactly why it does not live in `input/`. `mapping/` may rely on it. Append-only: a completed translation is never regenerated, only extended when a new line arrives. |
 | `output/` | Finalized Hungarian dubbed voice lines, kept structurally equivalent to `input/` so the result is directly installable. Same purity rule as `input/`: finished audio only, no mapping logic or pipeline bookkeeping. |
 | `thirdparty/` | Every external dependency: downloaded models (Hugging Face, etc.), Python packages/venvs, binaries, caches, tool data. Nothing third-party lives outside this directory. |
 | `pipeline/` | The valuable, reusable engineering. Subdirectories are independent, composable components with explicit input/output contracts. Components must be **fully independent of TF2 implementation details** (where audio comes from, how text is associated, file naming, engine paths). Given conforming inputs, they must produce outputs without knowledge of the game. |
@@ -88,9 +89,9 @@ A component that needs TF2 knowledge belongs in `mapping/`, not `pipeline/`.
 ### Knowledge storage (mandatory)
 
 Standalone README/knowledge Markdown files inside the working directories
-(`input/`, `output/`, `thirdparty/`, `pipeline/`, `mapping/`, `qa/`, `run/`) are
-**forbidden**. They go stale quickly, duplicate the truth, and clutter the
-repository. This is a hard rule, not a style preference.
+(`input/`, `translation/`, `output/`, `thirdparty/`, `pipeline/`, `mapping/`,
+`qa/`, `run/`) are **forbidden**. They go stale quickly, duplicate the truth, and
+clutter the repository. This is a hard rule, not a style preference.
 
 Durable repository knowledge belongs in **Agent Memory**, and using it is
 mandatory, not optional:
@@ -146,12 +147,13 @@ knowledge store for this repository; Serena is used for code intelligence only.
 ## 7. Work tracking
 
 - `WORK.md` is the **single ground truth** for outstanding work. It is a set of
-  tiered matrices with the columns **What | Why | Proof**. By default every Proof
-  cell is empty.
+  tiered matrices with the columns **What | Why**. There is no Proof column:
+  unproven work has no proof to show.
 - New work is added to `WORK.md` only when it derives from the mission, the
   directory contract, or explicit human direction. Do not invent scope.
-- When an item is completed **and proven**, move that row unchanged to the
-  structurally equivalent tier in `DONE.md` and fill its Proof cell.
+- When an item is completed **and proven**, move its What and Why unchanged into
+  the structurally equivalent tier in `DONE.md`, where the **Proof** column is
+  filled in.
 - `DONE.md` contains proven work only. Never delete history, never rewrite a
   proven row's What/Why to fit a later story.
 - The human owner decides priorities and what is worked on next.
@@ -238,7 +240,7 @@ present in the VPK directory index.
 **Translation is a one-time artifact.** English sources are gathered from the
 game, the legacy repository and public sources, then translated through the
 translation pipeline once, by hand, together with the owner. A completed
-translation is source data in `mapping/` and is never regenerated. Only newly
+translation is source data in `translation/` and is never regenerated. Only newly
 arrived lines are translated and appended; existing translations change only when
 the owner explicitly revises them.
 

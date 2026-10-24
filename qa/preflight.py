@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "log.txt"
 SESSION = os.environ.get("OPENCODE_SESSION_ID", "manual")
 
-REQUIRED_DIRS = ["input", "output", "thirdparty", "pipeline", "mapping", "qa", "run", "bin"]
+REQUIRED_DIRS = ["input", "translation", "output", "thirdparty", "pipeline", "mapping", "qa", "run", "bin"]
 REQUIRED_FILES = [
     "AGENTS.md",
     "WORK.md",
@@ -132,7 +132,7 @@ def check_hygiene() -> None:
 def check_knowledge_files() -> None:
     """Knowledge Markdown is forbidden in working dirs; Agent Memory is the store."""
     offenders: list[str] = []
-    for name in ("input", "output", "pipeline", "mapping", "qa", "run"):
+    for name in ("input", "translation", "output", "pipeline", "mapping", "qa", "run"):
         base = ROOT / name
         if base.is_dir():
             offenders += [str(p.relative_to(ROOT)) for p in base.rglob("*.md")]
@@ -192,9 +192,13 @@ def check_trackers() -> None:
            "WORK.md / DONE.md tier symmetry",
            f"{len(work_tiers)} tiers" if work_tiers == done_tiers else
            f"work={work_tiers} done={done_tiers}")
-    theorem = all(h in work for h in ("| # | What | Why | Proof |",))
+    theorem = "| # | What | Why |" in work and "| # | What | Why | Proof |" not in work
     record("PASS" if theorem else "FAIL", "tracker matrix columns",
-           "What | Why | Proof" if theorem else "matrix header missing")
+           "WORK: What | Why; DONE: What | Why | Proof" if theorem
+           else "WORK.md must use What | Why without a Proof column")
+    proven = "| # | What | Why | Proof |" in done
+    record("PASS" if proven else "FAIL", "DONE.md keeps the Proof column",
+           "What | Why | Proof" if proven else "Proof column missing from DONE.md")
 
 
 # --------------------------------------------------------------------------- #
