@@ -705,7 +705,9 @@ LEXICON: dict[str, tuple[str, str]] = {
     "hall2015_reward": ("awarding a reward", "pleased"),
     "hall2015_garg": ("a gargoyle event", "urgent"),
     "merasmus_warnings": ("warning the players", "theatrical, threatening"),
-    "merasmus_general_purpose": ("general taunting", "theatrical"),
+    "merasmus_general_purpose": (
+        "Merasmus's general-purpose Halloween carnival line (the filename gives no more specific trigger)",
+        "theatrical"),
     "merasmus_round_return": ("returning for another round", "theatrical"),
     "merasmus_possession": ("possessing a player", "gleeful"),
     "merasmus_minigame_all_start": ("starting a minigame", "announcing"),
@@ -735,7 +737,9 @@ LEXICON: dict[str, tuple[str, str]] = {
     "bcon_end": ("the Bombinomicon's closing threat", "menacing"),
     "bcon_headbomb": ("planting a head bomb", "gleeful"),
     "bcon_held_up": ("being held up", "complaining"),
-    "bcon_misc": ("general Bombinomicon line", "menacing"),
+    "bcon_misc": (
+        "Bombinomicon's Hell-side event chatter (the exact trigger is not established by the available soundscript references)",
+        "menacing"),
     "wheel_spin": ("the Wheel of Fate spins", "ominous"),
     "hide_idles": ("idle lines while hiding", "gloating"),
     "hide_heal": ("healing while hiding", "gleeful"),
@@ -825,7 +829,8 @@ def _humanise(token: str) -> str:
 def resolve(path: str, note: str = "") -> tuple[str, str, str]:
     """Return (situation, delivery, source) for one line.
 
-    ``source`` is ``lexicon``, ``family``, ``taunt``, ``owner`` or ``fallback``
+    ``source`` is ``soundscript``, ``lexicon``, ``family``, ``taunt``,
+    ``owner`` or ``fallback``
     so that QA can measure how much of the corpus is described by evidence and
     how much is still unresolved.
     """
@@ -834,7 +839,19 @@ def resolve(path: str, note: str = "") -> tuple[str, str, str]:
     situation = delivery = ""
     source = "fallback"
 
+    # These two files are individually referenced by bcon.hell_outro03/04 in
+    # game_sounds_vo.txt.  The remaining bcon_misc filenames have no such
+    # individually verified event mapping here.
+    if path.lower() in (
+            "halloween_bombinomicon/sf13_bcon_misc06.mp3",
+            "halloween_bombinomicon/sf13_bcon_misc07.mp3"):
+        situation = "Bombinomicon's Hell-round outro"
+        delivery = "menacing"
+        source = "soundscript"
+
     for tok in candidates:
+        if situation:
+            break
         hit = _taunt(tok)
         if hit:
             situation, delivery = hit
