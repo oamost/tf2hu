@@ -355,13 +355,33 @@ def load() -> dict[str, TextRecord]:
         for wave in waves:
             file_to_events.setdefault(_rel(wave), []).append(event)
 
+    #: Phoneme entries are keyed with their original extension, and for 50 lines
+    #: the shipped file was converted (mp3 <-> wav) without the key following.
+    #: The stem is still an exact identity, and no stem carries two different
+    #: texts, so a stem fallback cannot mix up two lines the way approximate
+    #: name matching did.
+    phoneme_stem: dict[str, str] = {}
+    for key in phoneme:
+        stem = key.rsplit(".", 1)[0]
+        if stem in phoneme_stem and phoneme_stem[stem] != phoneme[key]:
+            phoneme_stem[stem] = ""
+        else:
+            phoneme_stem[stem] = key
+    phoneme_stem = {stem: key for stem, key in phoneme_stem.items() if key}
+
+    def phoneme_text(rel: str) -> str:
+        if rel in phoneme:
+            return phoneme[rel]
+        key = phoneme_stem.get(rel.rsplit(".", 1)[0])
+        return phoneme[key] if key else ""
+
     def lookup(rel: str) -> tuple[str, str, str]:
         """Return (text, authority, foreign language) for one file."""
         record = repo.get(rel) or {}
         text = (record.get("transcript") or "").strip()
         kind = "repo"
         if not text:
-            text, kind = phoneme.get(rel, ""), "phoneme"
+            text, kind = phoneme_text(rel), "phoneme"
         if not text:
             return "", "", ""
         text, language = _latinize(text)
