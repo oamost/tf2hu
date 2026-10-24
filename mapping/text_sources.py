@@ -2,18 +2,20 @@
 
 Sources, in order of precedence, all joined by exact file identity:
 
-1. ``repo``   - path-keyed community transcripts (spelling authority).
-2. ``phoneme``- the game's own ``game_sounds_vo_phonemes.txt`` PLAINTEXT block.
+1. ``owner_review`` - owner-confirmed exact-path wording or wordlessness.
+2. ``repo``   - path-keyed community transcripts (spelling authority).
+3. ``phoneme``- the game's own ``game_sounds_vo_phonemes.txt`` PLAINTEXT block.
                 Phonetic rather than orthographic, so corroboration and timing
                 only, never the spelling authority.
-3. ``twin``   - a robot/MvM line whose exact name, with only the ``mvm``/``m_``
+4. ``repo_via_audio_identity`` - a direct repo donor with the same raw game bytes.
+5. ``twin``   - a robot/MvM line whose exact name, with only the ``mvm``/``m_``
                 markers removed, is another installed line.  The MvM sets are
                 re-processed recordings of the same response, so the wording is
                 the same; measured identical on 3,390/3,390 lines that also had
                 an event to check against.
-4. ``event``  - lines with no twin, whose soundscripts name the same response
+6. ``event``  - lines with no twin, whose soundscripts name the same response
                 for the class, the normal robot and the mighty robot variant.
-5. ``asr``    - the last resort for lines no curated source resolves: a
+7. ``asr``    - the last resort for lines no curated source resolves: a
                 recogniser transcript of the clip itself, accepted only when the
                 recogniser judged the clip to contain words.
 
@@ -25,12 +27,14 @@ from __future__ import annotations
 
 import csv
 import glob
+import hashlib
 import json
 import os
 import re
 from dataclasses import dataclass
 
 import srctools.vpk
+from mapping.roster import SFX, classify
 
 TF_DIR = "/private/SteamLibrary/steamapps/common/Team Fortress 2/tf"
 VO_VPK = os.path.join(TF_DIR, "tf2_sound_vo_english_dir.vpk")
@@ -38,6 +42,7 @@ MISC_VPK = os.path.join(TF_DIR, "tf2_misc_dir.vpk")
 REPO_JSON = "thirdparty/voicesrc"
 ASR_TSV = "bin/staging/asr_unresolved.tsv"
 VOICE_REVIEWS_TSV = "mapping/voice_reviews.tsv"
+AUDIO_ALIASES_TSV = "mapping/audio_aliases.tsv"
 
 VO_PREFIX = "sound/vo/"
 
@@ -45,7 +50,7 @@ VO_PREFIX = "sound/vo/"
 @dataclass(frozen=True)
 class TextRecord:
     text: str            # raw transcript, annotations included
-    source: str          # repo | phoneme | event
+    source: str          # authority or inherited source tier
     foreign: str = ""    # language the original switches into, already transliterated
 
     @property
@@ -366,6 +371,36 @@ def _voice_reviews() -> dict[str, tuple[str, str]]:
     return reviews
 
 
+def _audio_aliases() -> dict[str, tuple[str, str]]:
+    """Measured raw-file identities; neither ASR nor name resemblance is evidence."""
+    aliases: dict[str, tuple[str, str]] = {}
+    with open(AUDIO_ALIASES_TSV, encoding="utf-8", newline="") as handle:
+        rows = csv.reader(handle, delimiter="\t")
+        if next(rows, None) != ["target", "donor", "sha256", "evidence"]:
+            raise ValueError("invalid audio alias header")
+        for line, fields in enumerate(rows, 2):
+            if len(fields) != 4:
+                raise ValueError(f"invalid audio alias at line {line}")
+            target, donor, digest, evidence = fields
+            safe = lambda path: (bool(re.fullmatch(r"[a-z0-9_/-]+\.(?:mp3|wav)", path))
+                                 and all(part not in ("", ".", "..") for part in path.split("/")))
+            if (not safe(target) or not safe(donor) or target == donor
+                    or target in aliases or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                    or not evidence.strip() or classify(target) != classify(donor)
+                    or classify(target) in ("unknown", SFX)):
+                raise ValueError(f"invalid audio alias at line {line}")
+            aliases[target] = (donor, digest)
+    if any(donor in aliases for donor, _ in aliases.values()):
+        raise ValueError("audio alias donor must not be another alias target")
+    return aliases
+
+
+def _audio_bytes(path: str) -> bytes:
+    """Read pristine compressed bytes, not decoded sound or a generated output."""
+    with srctools.vpk.VPK(VO_VPK) as vpk:
+        return bytes(vpk[VO_PREFIX + path].read())
+
+
 def load() -> dict[str, TextRecord]:
     """Return ``path -> TextRecord`` for the whole installed corpus."""
     repo = _repo_transcripts()
@@ -373,6 +408,7 @@ def load() -> dict[str, TextRecord]:
     events = _voice_events()
     asr = _asr_transcripts()
     reviews = _voice_reviews()
+    aliases = _audio_aliases()
 
     file_to_events: dict[str, list[str]] = {}
     for event, waves in events.items():
@@ -412,6 +448,16 @@ def load() -> dict[str, TextRecord]:
         return text, kind, language
 
     paths = inventory()
+    installed = {path.lower() for path in paths}
+    for target, (donor, digest) in aliases.items():
+        if target not in installed or donor not in installed:
+            raise ValueError(f"audio alias references absent installed file: {target} -> {donor}")
+        donor_text = (repo.get(donor) or {}).get("transcript") or ""
+        if not donor_text.strip():
+            raise ValueError(f"audio alias donor has no direct repo transcript: {donor}")
+        if any(hashlib.sha256(_audio_bytes(path)).hexdigest() != digest
+               for path in (target, donor)):
+            raise ValueError(f"audio alias bytes changed: {target} -> {donor}")
     resolved: dict[str, tuple[str, str, str]] = {}
     taunt_index: dict[str, list[str]] = {}
     for path in paths:
@@ -444,7 +490,13 @@ def load() -> dict[str, TextRecord]:
             result[path] = TextRecord(text, kind, language)
             continue
 
-        # Tier 2: the robot/MvM twin of this exact response.  It outranks the
+        if rel in aliases:
+            donor, _ = aliases[rel]
+            text, language = _latinize(repo[donor]["transcript"].strip())
+            result[path] = TextRecord(text, "repo_via_audio_identity", language)
+            continue
+
+        # Robot/MvM twin of this exact response. It outranks the
         # soundscript event, because an event can point at several lines while
         # the name identifies one response slot.
         twin_texts = {resolved[t][0]: resolved[t][1:]
@@ -459,7 +511,7 @@ def load() -> dict[str, TextRecord]:
                             else TextRecord("", "ambiguous"))
             continue
 
-        # Tier 3: shared soundscript event identity.
+        # Shared soundscript event identity.
         candidates: dict[str, tuple[str, str]] = {}
         matched = False
         for event in file_to_events.get(rel, []):
@@ -485,7 +537,7 @@ def load() -> dict[str, TextRecord]:
                             else TextRecord("", "ambiguous"))
             continue
 
-        # Tier 5: recognition of the clip itself.  Last resort and labelled as
+        # Recognition of the clip itself. Last resort and labelled as
         # such, because an ASR transcript is evidence of wording, not authority
         # on spelling: the package tells the translator to check it by ear.
         if rel in asr:

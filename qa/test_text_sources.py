@@ -1,6 +1,7 @@
 """Regression checks for source precedence in voice text resolution."""
 
 import io
+import hashlib
 import unittest
 from unittest.mock import patch
 
@@ -11,14 +12,82 @@ from mapping.context import split_annotation
 
 class TextSourceTests(unittest.TestCase):
     def resolve(self, paths, repo=None, phoneme=None, events=None, asr=None,
-                reviews=None):
+                 reviews=None, aliases=None, audio=None):
         with (patch.object(text_sources, "inventory", return_value=paths),
               patch.object(text_sources, "_repo_transcripts", return_value=repo or {}),
               patch.object(text_sources, "_phoneme_text", return_value=phoneme or {}),
               patch.object(text_sources, "_voice_events", return_value=events or {}),
               patch.object(text_sources, "_asr_transcripts", return_value=asr or {}),
-              patch.object(text_sources, "_voice_reviews", return_value=reviews or {})):
+               patch.object(text_sources, "_voice_reviews", return_value=reviews or {}),
+               patch.object(text_sources, "_audio_aliases", return_value=aliases or {}),
+               patch.object(text_sources, "_audio_bytes", side_effect=(audio or {}).get)):
             return text_sources.load()
+
+    def test_exact_audio_identity_uses_direct_repo_donor_before_asr(self):
+        target = "heavy_yell5.mp3"
+        donor = "heavy_yell4.mp3"
+        raw = b"identical shipped audio"
+        digest = hashlib.sha256(raw).hexdigest()
+        records = self.resolve(
+            [target, donor, "heavy_yell6.mp3"],
+            repo={donor: {"transcript": "Cry some more!"}},
+            asr={target: "Incorrect ASR.", "heavy_yell6.mp3": "Other ASR."},
+            aliases={target: (donor, digest)},
+            audio={target: raw, donor: raw})
+        self.assertEqual((records[target].text, records[target].source),
+                         ("Cry some more!", "repo_via_audio_identity"))
+        self.assertEqual(classify_verdict("heavy", records[target], records[target].text),
+                         "translate")
+        self.assertEqual((records["heavy_yell6.mp3"].text,
+                          records["heavy_yell6.mp3"].source), ("Other ASR.", "asr"))
+
+    def test_audio_identity_cannot_override_direct_source_or_owner_review(self):
+        donor = "heavy_yell4.mp3"
+        target = "heavy_yell5.mp3"
+        raw = b"same"
+        digest = hashlib.sha256(raw).hexdigest()
+        for repo, reviews, expected in (
+            ({target: {"transcript": "Direct."}}, {}, ("Direct.", "repo")),
+            ({}, {target: ("translate", "Approved.")},
+             ("Approved.", "owner_review")),
+        ):
+            with self.subTest(expected=expected):
+                records = self.resolve(
+                    [target, donor], repo={**repo, donor: {"transcript": "Donor."}},
+                    reviews=reviews, aliases={target: (donor, digest)},
+                    audio={target: raw, donor: raw})
+                self.assertEqual((records[target].text, records[target].source), expected)
+
+    def test_audio_identity_refuses_changed_bytes_or_nonrepo_donor(self):
+        target, donor = "heavy_yell5.mp3", "heavy_yell4.mp3"
+        raw = b"original"
+        alias = {target: (donor, hashlib.sha256(raw).hexdigest())}
+        for audio, repo in (
+            ({target: b"changed", donor: raw}, {donor: {"transcript": "Donor."}}),
+            ({target: raw, donor: raw}, {}),
+        ):
+            with self.subTest(audio=audio, repo=repo):
+                with self.assertRaises(ValueError):
+                    self.resolve([target, donor], repo=repo, phoneme={donor: "Phonetic."},
+                                 asr={target: "ASR."}, aliases=alias, audio=audio)
+
+    def test_audio_alias_reader_rejects_malformed_duplicate_and_unsafe_rows(self):
+        digest = hashlib.sha256(b"same").hexdigest()
+        header = "target\tdonor\tsha256\tevidence\n"
+        good = f"heavy_yell5.mp3\theavy_yell4.mp3\t{digest}\tverified raw bytes\n"
+        for data in (
+            header + good + good,
+            header + good.replace("heavy_yell5.mp3", "../heavy_yell5.mp3"),
+            header + good.replace(digest, "bad"),
+            header + good.replace("verified raw bytes", ""),
+            header + good.replace("heavy_yell4.mp3", "heavy_yell5.mp3"),
+            header + good.replace("heavy_yell4.mp3", "spy_yell4.mp3"),
+            header + good.rstrip("\n") + "\textra\n",
+        ):
+            with self.subTest(data=data):
+                with patch("builtins.open", return_value=io.StringIO(data)):
+                    with self.assertRaises(ValueError):
+                        text_sources._audio_aliases()
 
     def test_owner_review_overrides_false_sources_only_for_exact_paths(self):
         first = "taunts/scout/mtt_medic_punchnslaps.mp3"

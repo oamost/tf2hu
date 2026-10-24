@@ -1,0 +1,7 @@
+target	donor	sha256	evidence
+compmode/cm_heavy_pregamefirst_06.mp3	compmode/cm_heavy_pregamefirst_07.mp3	657d72d83169370d7618ee5cf372ef4e15818479557e44111f9dde2c80563f79	Pristine game sound/vo raw bytes equal; same speaker; direct repo donor
+compmode/cm_heavy_pregamefirst_comp_01.mp3	compmode/cm_heavy_gamewon_comp_01.mp3	419a60a7984867deef10731d2ff21e53254021438c8b79b39faddf64b1ea0c94	Pristine game sound/vo raw bytes equal; same speaker; direct repo donor
+compmode/cm_soldier_matchwon_02.mp3	compmode/cm_soldier_matchwon_01.mp3	3ca3c5bd752e93b2ffb0a8558055d4a3341101f2a15cfd37c6d984057a56202b	Pristine game sound/vo raw bytes equal; same speaker; direct repo donor
+heavy_yell5.mp3	heavy_yell4.mp3	56e2bed815e8c227d3e39b53e10b76c170d15657cb447eb25098a78663e6c275	Pristine game sound/vo raw bytes equal; same speaker; direct repo donor
+taunts/spy/spy_taunt_head_doctor_pain.mp3	taunts/spy/spy_taunt_head_pain_01.mp3	9e2815b1428280bfa143c7492f0bad2f2da7b88fef4f35073df276f20a9b0b0c	Pristine game sound/vo raw bytes equal; same speaker; direct repo donor
+taunts/spy/spy_taunts_head_doctor_you_suck.mp3	taunts/spy_taunts15.mp3	c4062e5547fe4622f46ccf32e5f5d441fbc66cc517805b0f54d6d0d68776bc3d	Pristine game sound/vo raw bytes equal; same speaker; direct repo donor
