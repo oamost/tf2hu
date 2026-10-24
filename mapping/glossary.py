@@ -5,11 +5,16 @@ translator is handed the same decisions every time.  This module is that single
 source: every package embeds it verbatim, so no speaker is translated against a
 different vocabulary.
 
-Two rules dominate:
+Three rules dominate:
 
-* Proper names and class names stay English.  The Hungarian TF2 community uses
-  ``Scout``, ``Spy``, ``Mann Co.`` and ``ÜberCharge`` untranslated, and a dub
-  that renames them sounds like a different game.
+* **The game's own Hungarian wins.**  The installation ships an official Hungarian
+  localisation (``input/resource/tf_hungarian.txt``), so the terminology is not
+  ours to invent: where a token exists, this glossary uses it, and the note names
+  the token so the decision can be re-checked rather than remembered.  That is
+  why the class names are Hungarian here - the HUD says FELDERÍTŐ, not Scout.
+* **Proper names still stay.**  Fictional people and companies are names, not
+  vocabulary: Mann Co., Saxton Hale, Merasmus, RED and BLU are never translated,
+  however the surrounding words are.
 * Anything spoken by a character may be colloquial.  The glossary fixes meaning,
   not register; the per-speaker brief fixes register.
 """
@@ -28,7 +33,7 @@ GLOSSARY: dict[str, tuple[str, str]] = {
     "gravel": ("kavics", "the Mann brothers' obsession; keep it concrete"),
     "the Administrator": ("az Adminisztrátor", ""),
     "Merasmus": ("Merasmus", ""),
-    "Bombinomicon": ("Bombinomicon", ""),
+    "Bombinomicon": ("Bombanomicon", "official spelling (TF_Bombinomicon_Badge) differs from the English"),
     "Saxton Hale": ("Saxton Hale", ""),
     "Miss Pauling": ("Miss Pauling", "never 'Pauling kisasszony'"),
     "MONOCULUS": ("MONOCULUS", ""),
@@ -37,31 +42,31 @@ GLOSSARY: dict[str, tuple[str, str]] = {
     "Blutarch": ("Blutarch", ""),
     "Zepheniah": ("Zepheniah", ""),
     "Wheatley": ("Wheatley", ""),
-    # --- classes (stay English) -------------------------------------------
-    "Scout": ("Scout", "class name, never translated"),
-    "Soldier": ("Soldier", "class name, never translated"),
-    "Pyro": ("Pyro", "class name, never translated"),
-    "Demoman": ("Demoman", "class name, never translated"),
-    "Heavy": ("Heavy", "class name, never translated"),
-    "Engineer": ("Engineer", "class name, never translated"),
-    "Medic": ("Medic", "class name, never translated"),
-    "Sniper": ("Sniper", "class name, never translated"),
-    "Spy": ("Spy", "class name, never translated"),
+    # --- classes (official Hungarian names) -------------------------------
+    "Scout": ("Felderítő", "official, TF_Class_Name_Scout"),
+    "Soldier": ("Katona", "official, TF_Class_Name_Soldier"),
+    "Pyro": ("Piró", "official, TF_Class_Name_Pyro"),
+    "Demoman": ("Robbantós", "official, TF_Class_Name_Demoman"),
+    "Heavy": ("Gépágyús", "official, TF_Class_Name_HWGuy; also what Heavy calls himself in the third person"),
+    "Engineer": ("Mérnök", "official, TF_Class_Name_Engineer"),
+    "Medic": ("Szanitéc", "official, TF_Class_Name_Medic"),
+    "Sniper": ("Mesterlövész", "official, TF_Class_Name_Sniper"),
+    "Spy": ("Kém", "official, TF_Class_Name_Spy"),
     # --- game objects -----------------------------------------------------
-    "ÜberCharge": ("ÜberCharge", "community form, never translated"),
-    "Sentry": ("Sentry", ""),
-    "Dispenser": ("Dispenser", ""),
-    "Teleporter": ("Teleporter", ""),
-    "Sentry Buster": ("Sentry Buster", ""),
-    "Spy-bot": ("Spy-bot", ""),
-    "control point": ("ellenőrzőpont", ""),
-    "the intelligence": ("a hírszerzési anyag", "colloquially 'a cucc' is allowed"),
-    "intel": ("hírszerzési anyag", ""),
-    "payload": ("payload", "community form"),
+    "ÜberCharge": ("Übertöltés", "official, TF_Ubercharge; the community says 'uber'"),
+    "Sentry": ("Őrtorony", "official, Sentry Gun"),
+    "Dispenser": ("adagoló", "official, 'Dispenser Here' -> 'Adagolót ide'"),
+    "Teleporter": ("teleport", "official, 'Teleporter Here' -> 'Teleportot ide'"),
+    "Sentry Buster": ("Őrtorony-robbantó", "no official token; built from the official Őrtorony"),
+    "Spy-bot": ("Kém-bot", "official pattern: class name + -bot"),
+    "control point": ("ellenőrzőpont", "official, TF_ControlPoint"),
+    "the intelligence": ("az információ", "official, TF_Intelligence; colloquially 'a cucc' is allowed"),
+    "intel": ("információ", "official; colloquially 'a cucc' is allowed"),
+    "payload": ("bomba", "official gametype name; the cart itself is 'a kocsi'"),
     "the cart": ("a kocsi", ""),
-    "capture the flag": ("zászlófoglalás", ""),
+    "capture the flag": ("zászlórablás", "official, Gametype_CTF"),
     "checkpoint": ("ellenőrzőpont", ""),
-    "resupply": ("utánpótlás", ""),
+    "resupply": ("ellátmány", "official, TF_Resupply"),
     "spawn room": ("spawn", "community form"),
     # --- MvM --------------------------------------------------------------
     "wave": ("hullám", "MvM wave"),
@@ -75,15 +80,15 @@ GLOSSARY: dict[str, tuple[str, str]] = {
     "giant robot": ("óriásrobot", ""),
     "robot": ("robot", ""),
     # --- items and taunts -------------------------------------------------
-    "Sandvich": ("Sandvich", "item name, keep"),
-    "Jarate": ("Jarate", "item name, keep"),
-    "Sapper": ("Sapper", ""),
-    "Medi Gun": ("Medi Gun", ""),
-    "minigun": ("minigun", ""),
+    "Sandvich": ("Szendvics", "official, TF_Unique_Achievement_LunchBox"),
+    "Jarate": ("Vizelharc", "official, TF_ImportPreview_Effect2"),
+    "Sapper": ("Mentesítő", "official, TF_Weapon_Spy_Sapper"),
+    "Medi Gun": ("gyógypuska", "official, TF_Weapon_Medigun"),
+    "minigun": ("gépágyú", "official, TF_Weapon_Minigun"),
     "rocket launcher": ("rakétavető", ""),
     "sticky bomb": ("tapadóbomba", ""),
     "the Wheel of Fate": ("a Sors kereke", ""),
-    "Eternaween": ("Eternaween", "event name, keep"),
+    "Eternaween": ("Örökkéloween", "official, Vote_Eternaween"),
     "the Witching Hour": ("a boszorkányóra", ""),
     # --- forms of address -------------------------------------------------
     "son": ("fiam", "Engineer's habitual address"),
@@ -99,10 +104,9 @@ GLOSSARY: dict[str, tuple[str, str]] = {
 #: Names that must never be translated, listed separately so a package can state
 #: the rule in one line instead of repeating it per entry.
 NEVER_TRANSLATE = (
-    "Scout", "Soldier", "Pyro", "Demoman", "Heavy", "Engineer", "Medic",
-    "Sniper", "Spy", "RED", "BLU", "Mann Co.", "Saxton Hale", "Merasmus",
-    "Bombinomicon", "MONOCULUS", "Horsemann", "Redmond", "Blutarch",
-    "Zepheniah", "Wheatley", "Miss Pauling", "ÜberCharge", "Eternaween",
+    "RED", "BLU", "Mann Co.", "Saxton Hale", "Merasmus", "MONOCULUS",
+    "Horsemann", "Redmond", "Blutarch", "Zepheniah", "Wheatley",
+    "Miss Pauling",
 )
 
 
