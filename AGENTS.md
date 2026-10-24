@@ -29,6 +29,11 @@ of scope by owner decision.
   (b) text extraction, and for (c) idempotency testing between extraction and
   installment. The **only** permitted write to this location is the final
   Hungarian installment (the mod/overlay that makes the game sound Hungarian).
+- `/prod/audiomodels/tf2hu` — the **trained-model store**. Trained voice models
+  are expensive to produce, are ours rather than third-party, and outlive any
+  single run, so they live here, **outside the repository**, and are never
+  committed or copied into it. This is the one place outside the repository where
+  project data may be written.
 
 ## 3. The legacy pipeline is not granted
 
@@ -64,12 +69,12 @@ run/  drives:  input/  →  translation/  →  mapping/  →  pipeline/  →  ou
 | `input/` | Pristine verbatims extracted from the game: audio, text, soundscripts, VPK-sourced stock data — anything original. Contains **no** data invented by us: no JSON, no mapping logic, no annotations, no derived metadata. This is exactly what the pipeline may consume. |
 | `translation/` | The English→Hungarian translation corpus: AI-assisted, human-reviewed text we author, keyed to the original line identity. It is invented data, which is exactly why it does not live in `input/`. `mapping/` may rely on it. Append-only: a completed translation is never regenerated, only extended when a new line arrives. |
 | `output/` | Finalized Hungarian dubbed voice lines, kept structurally equivalent to `input/` so the result is directly installable. Same purity rule as `input/`: finished audio only, no mapping logic or pipeline bookkeeping. |
-| `thirdparty/` | Every external dependency: downloaded models (Hugging Face, etc.), Python packages/venvs, binaries, caches, tool data. Nothing third-party lives outside this directory. |
+| `thirdparty/` | Every external dependency: downloaded models (Hugging Face, etc.), Python packages/venvs, binaries, caches, tool data. **Downloaded only** — models we train live outside the repo (see §2). Nothing third-party lives outside this directory. |
 | `pipeline/` | The valuable, reusable engineering. Subdirectories are independent, composable components with explicit input/output contracts. Components must be **fully independent of TF2 implementation details** (where audio comes from, how text is associated, file naming, engine paths). Given conforming inputs, they must produce outputs without knowledge of the game. |
 | `mapping/` | Everything TF2-specific: dictionaries, text↔voice↔speaker maps, context databases, voice profiles, path maps, pronunciation lexicons, and the glue that bridges `input/` to `pipeline/` and `pipeline/` to `output/`. |
 | `qa/` | Quality assurance: automated and subjective checks that decide whether `output/` is fit for installment, and the feedback loop that sends problems back into `pipeline/` with adjusted parameters and evidence. Also hosts repository preflight tooling. |
 | `run/` | Orchestration: `run.sh` and the scripts implementing it. Detects the environment, declared dependencies and the game installation; owns the content-addressed state ledger, the closed workflow graph, the detached runner and the attaching viewer. Game-agnostic by default; TF2 step bindings live in `mapping/`. |
-| `bin/` | Our own build and runtime artifacts **only**: bytecode, compiled extensions, scratch build output. Gitignored, created by preflight, never inspected, never hand-edited. Third-party downloads belong in `thirdparty/`, not here. |
+| `bin/` | Our own build and runtime artifacts **only**: bytecode, compiled extensions, scratch build output, and run staging (`bin/staging/`). Gitignored, created by preflight, never inspected, never hand-edited. Third-party downloads belong in `thirdparty/`, not here. |
 
 A component that needs TF2 knowledge belongs in `mapping/`, not `pipeline/`.
 
@@ -117,7 +122,9 @@ knowledge store for this repository; Serena is used for code intelligence only.
   visible, live inside the repository, and be cleaned up after use.
 - **No writes outside the repository.** Do not use `/tmp`, `/var/tmp`, home
   caches, or any other system path for project work. Point `TMPDIR` and tool
-  caches into `thirdparty/` (for example `thirdparty/tmp/`).
+  caches into `thirdparty/` (for example `thirdparty/tmp/`). The single exception
+  is the trained-model store `/prod/audiomodels/tf2hu` (§2); nothing else outside
+  the repository may be written.
 - Harness infrastructure that is not project data is exempt and remains where its
   service requires it: OpenCode's own state, the Agent Memory service store, and
   the globally installed Serena binary. Project-local tool data must still live
@@ -250,8 +257,13 @@ state lives in the ledger and `log.txt`, not in the TTY. With no live run, the
 viewer shows the plan and the closed menu. Non-TTY output degrades to a plain plan
 plus streaming log lines through the same code path.
 
+**Trained models live outside the repository.** A trained model is written to
+`/prod/audiomodels/tf2hu` (§2), never into the repo, never into git and never
+into `thirdparty/`. The ledger records each model by identity and hash, so a run
+can prove which model produced which line without carrying the model itself.
+
 **Runs start clean, but history is not destroyed.** Each run clears the previous
-run's QA results, staging areas and orphaned outputs, then writes new outputs
+run's QA results, `bin/staging/` and orphaned outputs, then writes new outputs
 through staging and atomic replacement. The ledger, trained models, provenance and
 content caches are never cleared: they make incremental runs possible and they are
 what proves a result.

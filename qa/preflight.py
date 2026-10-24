@@ -41,6 +41,7 @@ REQUIRED_FILES = [
     "opencode.jsonc",
 ]
 GAME_DIR = Path("/private/SteamLibrary/steamapps/common/Team Fortress 2")
+MODEL_STORE = Path("/prod/audiomodels/tf2hu")
 SERENA_BIN = Path.home() / ".local" / "bin" / "serena"
 SERENA_HOME = ROOT / "thirdparty" / "serena_home"
 SERENA_TEMPLATE = ROOT / "qa" / "tooling" / "serena_config.template.yml"
@@ -349,6 +350,18 @@ def check_git() -> None:
         record("FAIL", "git repository", str(exc)[:200])
 
 
+def check_model_store() -> None:
+    """Trained models live outside the repo; preflight only verifies, never creates."""
+    if not MODEL_STORE.is_dir():
+        record("WARN", "trained model store",
+               f"{MODEL_STORE} missing; run/run.sh bootstrap must create it")
+        return
+    writable = os.access(MODEL_STORE, os.W_OK)
+    record("PASS" if writable else "WARN", "trained model store",
+           f"{MODEL_STORE} (outside repo, writable)" if writable
+           else f"{MODEL_STORE} not writable")
+
+
 def check_disk() -> None:
     free_gb = shutil.disk_usage(ROOT).free / 1e9
     record("PASS" if free_gb >= 50 else "WARN", "free disk space",
@@ -399,6 +412,7 @@ def main() -> int:
     check_serena()
     check_memory()
     check_game()
+    check_model_store()
     check_git()
     check_disk()
     failed = [r for r in results if r[0] == "FAIL"]
