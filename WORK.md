@@ -34,7 +34,6 @@ Rules:
 | # | What | Why |
 |---|---|---|
 | T2.1 | Inventory all TF2 voice content: VPK index, sound paths, soundscripts, response rules, closecaption/localization files | Extraction must be driven by a complete, verifiable inventory |
-| T2.3 | Extract stock text (captions, soundscript text, localization) into `input/` | Text is the translation ground truth and must stay verbatim |
 | T2.7 | Baseline idempotency: reinstall original audio into a `tf/custom` sandbox and re-extract; expect byte-identical files | Proves the extract/install loop is lossless before any dubbing |
 
 ## Tier 3 — Research and selection
