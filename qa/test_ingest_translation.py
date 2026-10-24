@@ -1,0 +1,98 @@
+"""Speaker-boundary regression tests for returned translation blocks."""
+
+import contextlib
+import io
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from mapping import ingest_translation as ingest
+
+
+class IngestIsolationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir="thirdparty/tmp")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.corpus = self.root / "translation"
+        self.corpus.mkdir()
+        budgets = {
+            "SCOUT-0001": ("scout.mp3", 10, 2.0),
+            "SCOUT-0002": ("scout2.mp3", 10, 2.0),
+            "SNIPE-0001": ("sniper.mp3", 10, 2.0),
+            "MB-0001": ("mann.mp3", 10, 2.0),
+        }
+        patcher = patch.object(ingest, "budget_table", return_value=budgets)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = patch.object(ingest, "CORPUS", str(self.corpus))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def ingest(self, speaker, text, *flags):
+        answer = self.root / "answer.txt"
+        answer.write_text(text, encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = ingest.main([speaker, str(answer), *flags])
+        return status, output.getvalue()
+
+    def test_foreign_only_rejected_without_corpus_file(self):
+        status, output = self.ingest("scout", "SNIPE-0001|Szia!|[excited]\n")
+        self.assertEqual(status, 1)
+        self.assertIn("SNIPE-0001", output)
+        self.assertFalse((self.corpus / "scout.tsv").exists())
+
+    def test_mixed_block_accepts_requested_rows_only_and_reports_failure(self):
+        status, output = self.ingest(
+            "scout", "SCOUT-0001|Szia!|[excited]\nSNIPE-0001|Viszlát!|[excited]\n"
+        )
+        self.assertEqual(status, 1)
+        self.assertIn("SNIPE-0001", output)
+        self.assertEqual(
+            (self.corpus / "scout.tsv").read_text(encoding="utf-8"),
+            "id\tpath\thungarian\ttags\nSCOUT-0001\tscout.mp3\tSzia!\t[excited]\n",
+        )
+
+    def test_requested_rows_append_and_idempotently_preserve_approved_text(self):
+        first, _ = self.ingest("scout", "SCOUT-0001|Szia!|[excited]\n")
+        self.assertEqual(first, 0)
+        existing = (self.corpus / "scout.tsv").read_text(encoding="utf-8")
+        again, _ = self.ingest("scout", "SCOUT-0001|Szia!|[excited]\n")
+        self.assertEqual(again, 0)
+        self.assertEqual((self.corpus / "scout.tsv").read_text(encoding="utf-8"), existing)
+        appended, output = self.ingest("scout", "SCOUT-0002|Helló!|[excited]\n")
+        self.assertEqual(appended, 0)
+        self.assertNotIn("package lines not answered yet:", output)
+        self.assertEqual(
+            (self.corpus / "scout.tsv").read_text(encoding="utf-8"),
+            existing + "SCOUT-0002\tscout2.mp3\tHelló!\t[excited]\n",
+        )
+
+    def test_existing_translation_requires_explicit_revision(self):
+        self.ingest("scout", "SCOUT-0001|Szia!|[excited]\n")
+        target = self.corpus / "scout.tsv"
+        original = target.read_text(encoding="utf-8")
+        status, output = self.ingest("scout", "SCOUT-0001|Helló!|[excited]\n")
+        self.assertEqual(status, 1)
+        self.assertIn("--accept-revisions", output)
+        self.assertEqual(target.read_text(encoding="utf-8"), original)
+        status, _ = self.ingest("scout", "SCOUT-0001|Helló!|[excited]\n", "--accept-revisions")
+        self.assertEqual(status, 0)
+        self.assertIn("SCOUT-0001\tscout.mp3\tHelló!\t[excited]\n", target.read_text(encoding="utf-8"))
+
+    def test_multiword_prefix_accepts_its_own_id_only(self):
+        status, _ = self.ingest("mann_brothers", "MB-0001|Szia!|[excited]\n")
+        self.assertEqual(status, 0)
+        self.assertIn("MB-0001\tmann.mp3", (self.corpus / "mann_brothers.tsv").read_text(encoding="utf-8"))
+
+    def test_unknown_speaker_does_not_create_arbitrary_corpus_file(self):
+        status, output = self.ingest("not_a_package", "SCOUT-0001|Szia!|[excited]\n")
+        self.assertEqual(status, 1)
+        self.assertIn("unknown speaker package", output)
+        self.assertFalse((self.corpus / "not_a_package.tsv").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -141,6 +141,13 @@ def main(argv: list[str]) -> int:
     options = parser.parse_args(argv)
 
     budgets = budget_table()
+    prefix = (("".join(w[0] for w in options.speaker.split("_")).upper()
+               if "_" in options.speaker else options.speaker[:5].upper()))
+    package = {line_id for line_id in budgets
+               if line_id.split("-")[0] == prefix}
+    if not package:
+        print(f"unknown speaker package: {options.speaker}")
+        return 1
     existing = load_existing(options.speaker)
     rows = read_block(options.files)
 
@@ -152,6 +159,9 @@ def main(argv: list[str]) -> int:
     for line_id, hungarian, tags in rows:
         if line_id not in budgets:
             problems.append(f"{line_id}: not an id of any package")
+            continue
+        if line_id not in package:
+            problems.append(f"{line_id}: not an id of {options.speaker} package")
             continue
         counts["read"] += 1
         issues = check_scoped(hungarian) + check_tags(tags)
@@ -184,17 +194,12 @@ def main(argv: list[str]) -> int:
             counts["new"] += 1
         merged[line_id] = (path, hungarian, tags)
 
-    seen = {row[0] for row in rows}
     duplicates = [i for i, n in collections.Counter(r[0] for r in rows).items()
                   if n > 1]
     for line_id in duplicates:
         problems.append(f"{line_id}: repeated in the returned block")
 
-    prefix = (("".join(w[0] for w in options.speaker.split("_")).upper()
-               if "_" in options.speaker else options.speaker[:5].upper()))
-    package = {line_id for line_id in budgets
-               if line_id.split("-")[0] == prefix}
-    missing = sorted(package - seen)
+    missing = sorted(package - merged.keys())
 
     if not merged:
         print("nothing to write")
