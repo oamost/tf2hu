@@ -211,8 +211,10 @@ If any check fails, stop and report it; do not work around a broken preflight.
   free of game-specific assumptions.
 - Record research, decisions and learned facts in Agent Memory (mandatory), not
   in Markdown files inside the working directories.
-- Commit coherent milestones only. Never force-push. Do not push unless the owner
-  asks.
+- Commit small, coherent units rather than one gargantuan commit, so it stays
+  traceable what changed and why. In an orchestrated session the orchestrator
+  commits before every dispatch (§12). Never force-push. Do not push unless the
+  owner asks.
 
 ## 10. Bootstrap, runs and reproducibility
 
@@ -340,26 +342,25 @@ independent of what is in flight, has a defined deliverable, and will be consume
 One slot is fine when one task suffices; fill all three when the work genuinely
 parallelises. Idle beats busywork.
 
-**Worktrees and pull requests.** Every writing task runs in its own git worktree on
-its own branch and ends in a pull request — a branch plus a reviewed diff; if a
-remote is ever configured, a real pull request. The orchestrator reviews it,
-amends it if it will not accept it otherwise, and merges it into `main` itself.
-Work is never left uncommitted. Read-only research needs no worktree. Worktrees
-live inside the repository under `thirdparty/worktrees/` (ignored and exempt from
-scans), are removed after merge, and never write their own `log.txt` — all logging
-goes to the repository's single log.
+**Shared tree, reviewed diffs.** There are no worktrees and no per-agent branches:
+everyone works in the same checkout. A subagent's change is reviewed as its own
+uncommitted diff, scoped to the files it was assigned, and the orchestrator commits
+it to `main` itself with a message naming the task. Work is never left uncommitted.
+Read-only research needs no scope.
+
+**Exclusive write scopes.** Two subagents never write the same file, and parallel
+tasks never overlap in scope. With a shared tree this is the only protection
+against interference, so it is absolute. Uncommitted changes outside a subagent's
+scope belong to someone else: never edit, revert or commit them.
 
 **Dispatch hygiene.** The orchestrator commits its own work before dispatching, so
-every worktree branches from a known state. Each subagent receives the repository
+each subagent's diff is cleanly separable. Each subagent receives the repository
 path, an instruction to read `AGENTS.md`, one small-to-medium scoped task, the
 exact files it may write, what it must not touch, the proof command expected, and
 a bounded output format (files changed, commands run with exit codes, evidence,
 blockers). Pass paths and precise instructions, never pasted file contents.
 Defining the task is the orchestrator's highest-leverage work: ambiguous scope is
 the orchestrator's failure, not the subagent's.
-
-**Exclusive write scopes.** Two subagents never write the same file, and parallel
-tasks never overlap in scope.
 
 **Background always.** Dispatch asynchronously and keep orchestrating; never block
 while other work is available. Record what each task is expected to return, and
@@ -370,7 +371,7 @@ author reproduces the proof — the orchestrator itself, or a different subagent
 agent signs off its own work. Only then does evidence reach the trackers.
 
 **Trackers and commits.** Only the orchestrator edits `AGENTS.md`, `WORK.md` and
-`DONE.md`, and only the orchestrator merges into `main`.
+`DONE.md`, and only the orchestrator commits to `main`.
 
 **Quota.** If a GPT model reports usage exhausted, stop that task immediately, do
 not retry, report to the owner, and continue with DeepSeek only after explicit
@@ -380,8 +381,7 @@ instruction. Never substitute silently.
 does the work itself or re-scopes it. No retry loops.
 
 **Preflight.** Subagents run `python3 qa/preflight.py` (never `--new-session`) in
-the main checkout rather than inside their worktree, because environment checks are
-machine-local and a fresh worktree has none of them.
+the shared checkout and log to the shared `log.txt` like everything else.
 
 **Resources.** CPU, RAM and GPU are unrestricted. The orchestrator must never
 throttle, serialise or hold back work because of what else is running on the
