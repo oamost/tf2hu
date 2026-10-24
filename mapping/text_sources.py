@@ -468,6 +468,13 @@ def load() -> dict[str, TextRecord]:
         if rel.startswith("taunts/"):
             taunt_index.setdefault(rel.rsplit("/", 1)[-1], []).append(rel)
 
+    # A hash-verified alias is eligible as a twin donor, but its own donor is
+    # always a direct repo transcript (enforced by _audio_aliases/load above).
+    # Thus inheritance stays one hop and cannot promote ASR or another alias.
+    for target, (donor, _) in aliases.items():
+        text, language = _latinize(repo[donor]["transcript"].strip())
+        resolved.setdefault(target, (text, "repo_via_audio_identity", language))
+
     def twins(rel: str) -> list[str]:
         """Marker-stripped twins that carry text, with repo authority preferred."""
         out: list[str] = []

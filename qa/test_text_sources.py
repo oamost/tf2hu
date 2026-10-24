@@ -60,6 +60,35 @@ class TextSourceTests(unittest.TestCase):
         self.assertEqual((records["heavy_yell6.mp3"].text,
                           records["heavy_yell6.mp3"].source), ("Other ASR.", "asr"))
 
+    def test_verified_audio_alias_base_can_resolve_exact_robot_twins(self):
+        donor = "heavy_yell4.mp3"
+        base = "heavy_yell5.mp3"
+        targets = ["mvm/mght/heavy_mvm_m_yell5.mp3",
+                   "mvm/norm/heavy_mvm_yell5.mp3"]
+        raw = b"verified heavy audio"
+        digest = hashlib.sha256(raw).hexdigest()
+        records = self.resolve(
+            [*targets, base, donor],
+            repo={donor: {"transcript": "Cry some more!"}},
+            aliases={base: (donor, digest)},
+            audio={base: raw, donor: raw})
+        for target in targets:
+            with self.subTest(target=target):
+                self.assertEqual((records[target].text, records[target].source),
+                                 ("Cry some more!", "repo_via_audio_identity_via_twin"))
+
+    def test_robot_twin_does_not_inherit_unverified_alias_or_textless_donor(self):
+        donor, base = "heavy_yell4.mp3", "heavy_yell5.mp3"
+        target = "mvm/norm/heavy_mvm_yell5.mp3"
+        raw = b"verified heavy audio"
+        digest = hashlib.sha256(raw).hexdigest()
+        with self.assertRaises(ValueError):
+            self.resolve([target, base, donor], repo={donor: {"transcript": "Words."}},
+                         aliases={base: (donor, digest)}, audio={base: raw, donor: b"changed"})
+        with self.assertRaises(ValueError):
+            self.resolve([target, base, donor], phoneme={donor: "Phonemes."},
+                         aliases={base: (donor, digest)}, audio={base: raw, donor: raw})
+
     def test_audio_identity_cannot_override_direct_source_or_owner_review(self):
         donor = "heavy_yell4.mp3"
         target = "heavy_yell5.mp3"
