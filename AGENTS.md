@@ -279,3 +279,30 @@ what proves a result.
 **One source of truth for checks.** Dependency and layout checks live in one
 shared module. Preflight is the fast read-only caller; bootstrap is the mutating
 caller. Neither may duplicate the other's logic.
+
+## 11. Catalog database and state
+
+- **One database, one file:** `state/tf2hu.db`, SQLite, WAL mode, foreign keys on.
+  It is not split into several files and it is not placed at the repository root;
+  `state/` already owns durable machine state (§4).
+- **Relational core, JSON only where the shape is genuinely variable** (per-line
+  synthesis parameters, QA detail payloads). The domain is relationships and
+  constraints; a document store would move integrity into application code.
+- **The database is an index and a ledger, never the truth.** Human-authored truth
+  stays in git as text (`translation/`, `mapping/`, `input/` manifests) and the
+  database is rebuilt from it.
+- **It stores identity, relationships, hashes and verdicts — never bytes.** No
+  audio, no model weights, no log lines inside the database.
+- **It is never committed.** `schema.sql` is the reviewable contract and *is*
+  committed, together with migrations and loaders. `state/` stays gitignored, so
+  the schema lives in `run/` — never inside `state/`, where it would be ignored.
+- **Rebuilds are deterministic:** stable ordering and no wall-clock values in
+  catalog rows, so two rebuilds are comparable with `sqldiff`.
+- **Anything that cannot be regenerated must also exist as git-tracked text.**
+  Human subjective sign-offs in particular are written to a text artifact, not only
+  to the database. Losing `state/` may cost time, never judgement.
+- **Tooling:** `sqlite3` for queries, `sqlite-analyzer` (`sqlite3_analyzer`,
+  `sqldiff`) for internals and diffs, `sqlitebrowser` for inspection,
+  `sqlite-doc` for the offline manual. DuckDB is allowed only as a read-only
+  analytical client that attaches the SQLite file — never as a second source of
+  truth.

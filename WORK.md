@@ -19,9 +19,11 @@ Rules:
 | # | What | Why |
 |---|---|---|
 | T0.15 | Implement `run/run.sh` and its orchestrator modules: environment and dependency detection, automatic game discovery, and one shared check module used by both bootstrap and preflight | A fresh clone must become working through one no-argument entrypoint, and checks must not be duplicated |
-| T0.16 | Implement the content-addressed state ledger and the closed ASCII workflow graph (`FORCED` / `ON` / `OFF` / `BLOCKED`, honest reasons, double-confirmed force-rebuild) | Staleness must be derived from hashes, never hand-maintained, and the menu must never lie |
+| T0.16 | Implement the content-addressed ledger in `state/tf2hu.db` and the closed ASCII workflow graph (`FORCED` / `ON` / `OFF` / `BLOCKED`, honest reasons, double-confirmed force-rebuild) | Staleness must be derived from hashes, never hand-maintained, and the menu must never lie |
 | T0.17 | Implement the detached runner and the attaching viewer with a live log pane, surviving terminal close and SSH loss, with a non-TTY plain fallback | The owner both watches runs live and leaves for hours; both must work from one terminal |
 | T0.18 | Implement the bootstrap dependency installer: resumable, checksum-verified, offline-safe, confined to `thirdparty/`, never implicit mid-run | Missing dependencies must be fixable without manual steps or surprise multi-GB downloads |
+| T0.24 | Design and freeze the catalog schema in `schema.sql`: `line`, `speaker`, `class`, `voice_profile`, `context`, `translation`, `glossary`, `pronunciation`, `model`, `take`, `qa_run`, `qa_result`, `install_map`, `run`, `step_run`, `dependency` | Every later component depends on stable identities and hashes; the schema is the contract the runner, loader and QA build on |
+
 ## Tier 1 — Legacy mining (`tf2datasetgen`)
 
 | # | What | Why |
@@ -30,6 +32,7 @@ Rules:
 | T1.2 | Extract reusable mapping data (voice↔class↔transcript master map, per-class slices, wiki transcripts, existing HU translations) into `mapping/` with provenance notes | The 12,728-line voice inventory and its transcripts are the most expensive legacy asset |
 | T1.3 | Extract reusable TF2 knowledge (audio modding notes, coverage report, rejected-approach rationale for XTTS/Piper) as reference documents | Avoid repeating dead ends while not inheriting the old pipeline |
 | T1.4 | Audit legacy data quality against the current game build: missing/extra files, duplicates, translation coverage, stale paths | Legacy data must be trusted only where verified |
+
 ## Tier 2 — Game extraction into `input/`
 
 | # | What | Why |
@@ -41,6 +44,7 @@ Rules:
 | T2.5 | Build a hash/count manifest of the extraction in `mapping/` | Base for completeness and round-trip proofs |
 | T2.6 | Verify extraction completeness against the VPK inventory (counts, hashes, no truncation) | A dub is only as complete as its extraction |
 | T2.7 | Baseline idempotency: reinstall original audio into a `tf/custom` sandbox and re-extract; expect byte-identical files | Proves the extract/install loop is lossless before any dubbing |
+
 ## Tier 3 — Research and selection
 
 | # | What | Why |
@@ -52,6 +56,7 @@ Rules:
 | T3.5 | Research engine playback requirements and post-processing (sample rate, channels, loudness, ducking, compression, clipping) | Output must sit correctly in the game mix |
 | T3.6 | Define objective quality metrics and a subjective listening protocol | "Done" needs measurable, repeatable acceptance criteria |
 | T3.7 | Write decision records with measurements and rejected alternatives | Evidence-based selection, no inherited assumptions |
+
 ## Tier 4 — Pipeline components (game-agnostic)
 
 | # | What | Why |
@@ -65,6 +70,7 @@ Rules:
 | T4.7 | Package/install-emitter component (target layout supplied by mapping) | Keeps game layout knowledge out of the pipeline |
 | T4.8 | Orchestrator with resume, caching and deterministic reruns | 12k+ lines require restartable, efficient processing |
 | T4.9 | Unit and integration tests on synthetic fixtures | Prove components without depending on the game |
+
 ## Tier 5 — TF2 mapping bridge
 
 | # | What | Why |
@@ -76,6 +82,7 @@ Rules:
 | T5.5 | Path/naming map from `input/` to `output/` to install target | Guarantees structural equivalence and installability |
 | T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
+
 ## Tier 6 — Dubbing production
 
 | # | What | Why |
@@ -86,6 +93,7 @@ Rules:
 | T6.4 | Coverage proof: every extracted input line has a finalized output | No silent English remnants |
 | T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
 | T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why |
@@ -95,6 +103,7 @@ Rules:
 | T7.3 | Idempotent install/uninstall with game-restore verification | Re-running must not corrupt or duplicate state |
 | T7.4 | Round-trip proof: extract → install → re-extract and diff | Confirms structural and byte-level idempotency |
 | T7.5 | In-game verification checklist | Only the running game proves the dub actually plays |
+
 ## Tier 8 — QA and feedback loop
 
 | # | What | Why |
