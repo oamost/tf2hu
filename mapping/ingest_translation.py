@@ -141,11 +141,17 @@ def main(argv: list[str]) -> int:
     options = parser.parse_args(argv)
 
     budgets = budget_table()
-    prefix = (("".join(w[0] for w in options.speaker.split("_")).upper()
-               if "_" in options.speaker else options.speaker[:5].upper()))
-    package = {line_id for line_id in budgets
-               if line_id.split("-")[0] == prefix}
-    if not package:
+    package_dir = os.path.join(PACKAGES, options.speaker)
+    ids_file = os.path.join(package_dir, "ids.tsv")
+    if (not re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", options.speaker)
+            or not os.path.isfile(ids_file)
+            or not os.path.isfile(os.path.join(package_dir, "lines.md"))):
+        print(f"unknown speaker package: {options.speaker}")
+        return 1
+    with open(ids_file, encoding="utf-8") as handle:
+        package = {line.split("\t", 1)[0] for line in handle
+                   if line.strip() and not line.startswith("id\t")}
+    if not package or not package <= budgets.keys():
         print(f"unknown speaker package: {options.speaker}")
         return 1
     existing = load_existing(options.speaker)

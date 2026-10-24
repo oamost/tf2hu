@@ -17,6 +17,19 @@ class IngestIsolationTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.corpus = self.root / "translation"
         self.corpus.mkdir()
+        self.packages = self.root / "packages"
+        for speaker, entries in {
+            "scout": (("SCOUT-0001", "scout.mp3"), ("SCOUT-0002", "scout2.mp3")),
+            "sniper": (("SNIPE-0001", "sniper.mp3"),),
+            "mann_brothers": (("MB-0001", "mann.mp3"),),
+        }.items():
+            directory = self.packages / speaker
+            directory.mkdir(parents=True)
+            (directory / "ids.tsv").write_text(
+                "id\tpath\n" + "".join(f"{line_id}\t{path}\n" for line_id, path in entries),
+                encoding="utf-8",
+            )
+            (directory / "lines.md").write_text("synthetic package\n", encoding="utf-8")
         budgets = {
             "SCOUT-0001": ("scout.mp3", 10, 2.0),
             "SCOUT-0002": ("scout2.mp3", 10, 2.0),
@@ -27,6 +40,9 @@ class IngestIsolationTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         patcher = patch.object(ingest, "CORPUS", str(self.corpus))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        patcher = patch.object(ingest, "PACKAGES", str(self.packages))
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -92,6 +108,24 @@ class IngestIsolationTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("unknown speaker package", output)
         self.assertFalse((self.corpus / "not_a_package.tsv").exists())
+
+    def test_unknown_speaker_with_colliding_five_letter_prefix_is_rejected(self):
+        status, output = self.ingest("scoutish", "SCOUT-0001|Szia!|[excited]\n")
+        self.assertEqual(status, 1)
+        self.assertIn("unknown speaker package", output)
+        self.assertFalse((self.corpus / "scoutish.tsv").exists())
+
+    def test_unknown_multiword_speaker_with_colliding_initials_is_rejected(self):
+        status, output = self.ingest("mystery_brother", "MB-0001|Szia!|[excited]\n")
+        self.assertEqual(status, 1)
+        self.assertIn("unknown speaker package", output)
+        self.assertFalse((self.corpus / "mystery_brother.tsv").exists())
+
+    def test_path_traversal_speaker_cannot_escape_corpus(self):
+        status, output = self.ingest("../scout", "SCOUT-0001|Szia!|[excited]\n")
+        self.assertEqual(status, 1)
+        self.assertIn("unknown speaker package", output)
+        self.assertFalse((self.root / "scout.tsv").exists())
 
 
 if __name__ == "__main__":
