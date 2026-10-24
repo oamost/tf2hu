@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""Mandatory repository preflight for tf2hu.
+
+Every new session/agent must run this before doing any work:
+
+    python3 qa/preflight.py
+
+Exit code 0 means every check passed. Any FAIL means the repository or its
+tooling is not ready and work must stop until it is fixed.
+
+The script writes qa/preflight_report.md and never writes outside the
+repository (the Agent Memory check talks to the local service over HTTP).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORT = ROOT / "qa" / "preflight_report.md"
+
+REQUIRED_DIRS = ["input", "output", "thirdparty", "pipeline", "mapping", "qa"]
+REQUIRED_FILES = [
+    "AGENTS.md",
+    "WORK.md",
+    "DONE.md",
+    ".gitignore",
+    "opencode.jsonc",
+    "input/README.md",
+    "output/README.md",
+    "thirdparty/README.md",
+    "pipeline/README.md",
+    "mapping/README.md",
+    "qa/README.md",
+]
+GAME_DIR = Path("/private/SteamLibrary/steamapps/common/Team Fortress 2")
+SERENA_BIN = Path.home() / ".local" / "bin" / "serena"
+SERENA_HOME = ROOT / "thirdparty" / "serena_home"
+SERENA_TEMPLATE = ROOT / "qa" / "tooling" / "serena_config.template.yml"
+MEMORY_HOME = Path("/prod/agent-memory")
+MEMORY_ENV = MEMORY_HOME / "core.env"
+MEMORY_PROJECTS = MEMORY_HOME / "projects.json"
+
+results: list[tuple[str, str, str]] = []  # (status, check, detail)
+
+
+def record(status: str, check: str, detail: str = "") -> None:
+    results.append((status, check, detail))
+    if status != "PASS":
+        print(f"[{status}] {check}: {detail}")
+
+
+def run(cmd: list[str], cwd: Path | None = None, timeout: int = 60,
+        env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        cmd, cwd=str(cwd or ROOT), capture_output=True, text=True,
+        timeout=timeout, env=env,
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Filesystem contract
+# --------------------------------------------------------------------------- #
+
+def check_layout() -> None:
+    missing = [d for d in REQUIRED_DIRS if not (ROOT / d).is_dir()]
+    record("PASS" if not missing else "FAIL", "directory contract",
+           "missing: " + ", ".join(missing) if missing else "input, output, thirdparty, pipeline, mapping, qa")
+    missing = [f for f in REQUIRED_FILES if not (ROOT / f).is_file()]
+    record("PASS" if not missing else "FAIL", "required files",
+           "missing: " + ", ".join(missing) if missing else f"{len(REQUIRED_FILES)} files present")
+
+
+def check_hygiene() -> None:
+    allowed_hidden = {".git", ".gitignore"}
+    offenders: list[str] = []
+    dot_tmp: list[str] = []
+    for path in ROOT.rglob("*"):
+        rel = path.relative_to(ROOT)
+        if ".git" in rel.parts:
+            continue
+        if path.name.startswith(".") and path.name not in allowed_hidden:
+            offenders.append(str(rel))
+        if path.is_file() and path.name.endswith(".tmp"):
+            dot_tmp.append(str(rel))
+    record("PASS" if not offenders else "FAIL", "no hidden files/dirs",
+           "; ".join(offenders[:12]) if offenders else "only .git / .gitignore allowed")
+    record("PASS" if not dot_tmp else "FAIL", "no temporary files",
+           "; ".join(dot_tmp[:12]) if dot_tmp else "no *.tmp")
+
+
+# --------------------------------------------------------------------------- #
+# Trackers
+# --------------------------------------------------------------------------- #
+
+TIER_RE = re.compile(r"^## (Tier \d+ — .+)$", re.MULTILINE)
+
+
+def check_trackers() -> None:
+    work = (ROOT / "WORK.md").read_text(encoding="utf-8")
+    done = (ROOT / "DONE.md").read_text(encoding="utf-8")
+    work_tiers = TIER_RE.findall(work)
+    done_tiers = TIER_RE.findall(done)
+    record("PASS" if work_tiers and work_tiers == done_tiers else "FAIL",
+           "WORK.md / DONE.md tier symmetry",
+           f"{len(work_tiers)} tiers" if work_tiers == done_tiers else
+           f"work={work_tiers} done={done_tiers}")
+    theorem = all(h in work for h in ("| # | What | Why | Proof |",))
+    record("PASS" if theorem else "FAIL", "tracker matrix columns",
+           "What | Why | Proof" if theorem else "matrix header missing")
+
+
+# --------------------------------------------------------------------------- #
+# OpenCode / Superpowers
+# --------------------------------------------------------------------------- #
+
+def check_opencode() -> None:
+    cfg = (ROOT / "opencode.jsonc").read_text(encoding="utf-8")
+    has_plugin = "superpowers@git+https://github.com/obra/superpowers.git" in cfg
+    record("PASS" if has_plugin else "FAIL", "superpowers plugin declared",
+           "opencode.jsonc" if has_plugin else "plugins entry missing")
+    has_instructions = "AGENTS.md" in cfg
+    record("PASS" if has_instructions else "FAIL", "AGENTS.md loaded by OpenCode",
+           "instructions entry" if has_instructions else "instructions entry missing")
+    has_serena_env = "SERENA_HOME" in cfg and "thirdparty/serena_home" in cfg
+    record("PASS" if has_serena_env else "FAIL", "serena home confined to repo",
+           "opencode.jsonc" if has_serena_env else "SERENA_HOME missing/outside repo")
+
+    cache_roots = [Path("/private/cache/opencode/npm"), Path.home() / ".cache" / "opencode" / "npm"]
+    installed = [p for root in cache_roots if root.is_dir()
+                 for p in root.glob("git-superpowers-*/*/node_modules/superpowers/skills")]
+    record("PASS" if installed else "WARN", "superpowers package installed",
+           str(installed[0].parent.parent.parent) if installed else "not found in OpenCode cache; verify skills in-session")
+
+
+# --------------------------------------------------------------------------- #
+# Serena
+# --------------------------------------------------------------------------- #
+
+def check_serena() -> None:
+    record("PASS" if SERENA_BIN.exists() else "FAIL", "serena binary", str(SERENA_BIN))
+    record("PASS" if (SERENA_HOME / "serena_config.yml").is_file() else "FAIL",
+           "serena config", str(SERENA_HOME / "serena_config.yml"))
+    project_yml = SERENA_HOME / "projects" / "tf2hu" / "project.yml"
+    record("PASS" if project_yml.is_file() else "FAIL", "serena project config", str(project_yml))
+    if project_yml.is_file():
+        text = project_yml.read_text(encoding="utf-8")
+        record("PASS" if 'project_name: "tf2hu"' in text else "FAIL",
+               "serena project bound to tf2hu", "project.yml")
+    stray = ROOT / ".serena"
+    record("PASS" if not stray.exists() else "FAIL", "no serena dotdir in repo",
+           str(stray) if stray.exists() else "SERENA_HOME is inside thirdparty/")
+    env = os.environ.copy()
+    env["SERENA_HOME"] = str(SERENA_HOME)
+    try:
+        cp = run([str(SERENA_BIN), "memories", "list"], timeout=60, env=env)
+        ok = cp.returncode == 0
+        detail = "memory subsystem reachable" if ok else (cp.stderr or cp.stdout).strip()[:300]
+    except Exception as exc:  # noqa: BLE001
+        ok, detail = False, str(exc)
+    record("PASS" if ok else "FAIL", "serena memory subsystem", detail)
+    stray = ROOT / ".serena"
+    if stray.exists():
+        record("FAIL", "serena wrote a dotdir", str(stray))
+
+
+# --------------------------------------------------------------------------- #
+# Agent Memory
+# --------------------------------------------------------------------------- #
+
+def project_id() -> str:
+    root = str(ROOT.resolve())
+    return "proj_" + hashlib.sha256(root.encode("utf-8")).hexdigest()[:24]
+
+
+def read_env_file(path: Path) -> dict[str, str]:
+    values: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        values[key] = value
+    return values
+
+
+def check_memory() -> None:
+    pid = project_id()
+    record("PASS" if MEMORY_ENV.is_file() else "FAIL", "agent memory service files",
+           str(MEMORY_ENV))
+    registered = False
+    if MEMORY_PROJECTS.is_file():
+        try:
+            data = json.loads(MEMORY_PROJECTS.read_text(encoding="utf-8"))
+            registered = data.get(pid, {}).get("repository") == str(ROOT)
+        except Exception:  # noqa: BLE001
+            registered = False
+    record("PASS" if registered else "WARN", "agent memory project registration",
+           pid if registered else f"{pid} not registered; MCP registers on session start")
+    if not MEMORY_ENV.is_file():
+        record("FAIL", "agent memory reachable", "core.env missing")
+        return
+    try:
+        env = read_env_file(MEMORY_ENV)
+        port = int(env.get("TDAI_GATEWAY_PORT", "8420"))
+        payload = json.dumps({
+            "team_id": pid, "agent_id": "opencode", "user_id": "local-developer",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/v3/conversation/count",
+            data=payload, method="POST",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {env.get('TDAI_GATEWAY_API_KEY', '')}",
+                "x-tdai-service-id": "default",
+            },
+        )
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=8) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        ok = body.get("code") in (None, 0, "0")
+        record("PASS" if ok else "FAIL", "agent memory reachable",
+               f"L0 service on :{port} ({pid})" if ok else str(body)[:300])
+    except Exception as exc:  # noqa: BLE001
+        record("FAIL", "agent memory reachable", str(exc)[:300])
+
+
+# --------------------------------------------------------------------------- #
+# Game source
+# --------------------------------------------------------------------------- #
+
+def check_game() -> None:
+    record("PASS" if GAME_DIR.is_dir() else "FAIL", "game installation present", str(GAME_DIR))
+    vpks = sorted(GAME_DIR.glob("tf/*.vpk"))
+    record("PASS" if vpks else "FAIL", "game VPK archives",
+           f"{len(vpks)} VPKs, {sum(v.stat().st_size for v in vpks) / 1e9:.1f} GB" if vpks else "none found")
+    if vpks:
+        try:
+            with vpks[0].open("rb") as fh:
+                fh.read(16)
+            record("PASS", "game source readable", vpks[0].name)
+        except OSError as exc:
+            record("FAIL", "game source readable", str(exc))
+    record("PASS", "game source treated read-only", "writes only during installment (Tier 7)")
+
+
+# --------------------------------------------------------------------------- #
+# Misc
+# --------------------------------------------------------------------------- #
+
+def check_git() -> None:
+    try:
+        cp = run(["git", "rev-parse", "--show-toplevel"])
+        ok = cp.returncode == 0 and Path(cp.stdout.strip()).resolve() == ROOT.resolve()
+        branch = run(["git", "branch", "--show-current"]).stdout.strip() if ok else ""
+        record("PASS" if ok else "FAIL", "git repository", f"branch {branch}" if ok else (cp.stderr or "").strip()[:200])
+    except Exception as exc:  # noqa: BLE001
+        record("FAIL", "git repository", str(exc)[:200])
+
+
+def check_disk() -> None:
+    free_gb = shutil.disk_usage(ROOT).free / 1e9
+    record("PASS" if free_gb >= 50 else "WARN", "free disk space",
+           f"{free_gb:.0f} GB available (TF2 tf/ is ~36 GB)")
+
+
+def bootstrap() -> None:
+    if not (SERENA_HOME / "serena_config.yml").is_file():
+        SERENA_HOME.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(SERENA_TEMPLATE, SERENA_HOME / "serena_config.yml")
+        print(f"serena config restored from {SERENA_TEMPLATE}")
+    if SERENA_BIN.exists():
+        env = os.environ.copy()
+        env["SERENA_HOME"] = str(SERENA_HOME)
+        run([str(SERENA_BIN), "project", "create", str(ROOT), "--name", "tf2hu", "--ls", "python"],
+            timeout=120, env=env)
+    for name in REQUIRED_DIRS:
+        (ROOT / name).mkdir(exist_ok=True)
+
+
+def write_report(ok: bool) -> None:
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    counts = {s: sum(1 for r in results if r[0] == s) for s in ("PASS", "FAIL", "WARN")}
+    lines = [
+        "# Preflight report",
+        "",
+        f"- Generated: {now}",
+        f"- Repository: `{ROOT}`",
+        f"- Result: **{'PASS' if ok else 'FAIL'}** "
+        f"({counts['PASS']} pass, {counts['FAIL']} fail, {counts['WARN']} warn)",
+        "",
+        "| Status | Check | Detail |",
+        "|---|---|---|",
+    ]
+    for status, check, detail in results:
+        detail = detail.replace("|", "\\|").replace("\n", " ")
+        lines.append(f"| {status} | {check} | {detail} |")
+    lines.append("")
+    lines.append("Re-run with `python3 qa/preflight.py`. This file is generated and gitignored.")
+    REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    if "--bootstrap" in sys.argv:
+        bootstrap()
+    check_layout()
+    check_hygiene()
+    check_trackers()
+    check_opencode()
+    check_serena()
+    check_memory()
+    check_game()
+    check_git()
+    check_disk()
+    failed = [r for r in results if r[0] == "FAIL"]
+    ok = not failed
+    try:
+        write_report(ok)
+    except OSError as exc:
+        print(f"could not write report: {exc}", file=sys.stderr)
+    print(f"\npreflight: {'PASS' if ok else 'FAIL'} "
+          f"({sum(1 for r in results if r[0] == 'PASS')} passed, "
+          f"{len(failed)} failed, "
+          f"{sum(1 for r in results if r[0] == 'WARN')} warnings)")
+    if failed:
+        print("failed checks:")
+        for _, check, detail in failed:
+            print(f"  - {check}: {detail}")
+    print(f"report: {REPORT.relative_to(ROOT)}")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,66 @@
+# DONE.md — proven work
+
+`DONE.md` contains work that is finished **and proven**. Its tier structure is
+identical to `WORK.md`; rows are moved here unchanged, with the Proof cell filled.
+
+Rules:
+
+- A row only appears here with reproducible evidence.
+- Never delete history. Never rewrite a proven row's What/Why.
+- Unproven or in-progress work stays in `WORK.md`.
+
+---
+
+## Tier 0 — Foundation and tooling
+
+| # | What | Why | Proof |
+|---|---|---|---|
+| T0.1 | Create the repository skeleton and the six-directory contract (`input`, `output`, `thirdparty`, `pipeline`, `mapping`, `qa`) with visible README contracts | Establish the dataflow and purity boundaries before any code exists | `qa/preflight.py` → PASS "directory contract": input, output, thirdparty, pipeline, mapping, qa; `git ls-files` includes every directory README |
+| T0.2 | Write and freeze `AGENTS.md` with the owner's derived rules (mission, asset roles, legacy non-authority, directory contract, hygiene, evidence, preflight, working style) | One immutable operating contract for all current and future agents | `AGENTS.md` header "Status: FROZEN"; loaded via `instructions` in `opencode.jsonc`; preflight PASS "AGENTS.md loaded by OpenCode" |
+| T0.3 | Create `WORK.md` and a structurally equivalent `DONE.md` with tiered What/Why/Proof matrices, empty proofs by default | Single ground truth for outstanding and proven work | Preflight PASS "WORK.md / DONE.md tier symmetry" (9 tiers) and "tracker matrix columns" |
+| T0.4 | Initialize Git on branch `main` | Versioned project history from day one | `git rev-parse --show-toplevel` → `/private/tf2hu`; preflight PASS "git repository": branch main |
+| T0.5 | Configure project-local OpenCode: load `AGENTS.md`, enable the Superpowers plugin, keep config visible (`opencode.jsonc`, no `.opencode/`) | Agents must inherit the contract and Superpowers methodology automatically | Preflight PASS "superpowers plugin declared", "superpowers package installed", "AGENTS.md loaded by OpenCode" |
+| T0.6 | Initialize Serena inside `thirdparty/serena_home` for project `tf2hu` with no hidden `.serena/` in the repo | Efficient symbol retrieval, project memories and LSP confined to the repo | `SERENA_HOME=thirdparty/serena_home serena project create /private/tf2hu --name tf2hu --ls python` → `thirdparty/serena_home/projects/tf2hu/project.yml`; preflight PASS "serena project bound to tf2hu", "no serena dotdir in repo", "serena memory subsystem" |
+| T0.7 | Enable Agent Memory for the repository and register its project identity | Durable cross-session knowledge scoped to this repo | Project id `proj_afaeba397f0b409521c4feac`; preflight PASS "agent memory reachable" + "agent memory project registration"; 3 verified notes saved, `memory_recent` → OK |
+| T0.8 | Implement `qa/preflight.py` covering layout, hidden-file hygiene, tracker symmetry, OpenCode/Superpowers, Serena, Agent Memory, game source, git and disk | Makes "repo init done" and every future session start verifiable, not assumed | `python3 qa/preflight.py` → `preflight: PASS (25 passed, 0 failed, 0 warnings)`, exit 0; report `qa/preflight_report.md` |
+| T0.9 | Seed durable repository knowledge into Serena memories and Agent Memory | Future agents start informed instead of re-deriving the contract | Serena memories: `repo/overview`, `repo/directory-contract`, `repo/preflight`, `repo/tooling`, `repo/legacy`; Agent Memory `memory_recent` returns the 3 verified notes |
+
+## Tier 1 — Legacy mining (`tf2datasetgen`)
+
+| # | What | Why | Proof |
+|---|---|---|---|
+
+## Tier 2 — Game extraction into `input/`
+
+| # | What | Why | Proof |
+|---|---|---|---|
+
+## Tier 3 — Research and selection
+
+| # | What | Why | Proof |
+|---|---|---|---|
+
+## Tier 4 — Pipeline components (game-agnostic)
+
+| # | What | Why | Proof |
+|---|---|---|---|
+
+## Tier 5 — TF2 mapping bridge
+
+| # | What | Why | Proof |
+|---|---|---|---|
+
+## Tier 6 — Dubbing production
+
+| # | What | Why | Proof |
+|---|---|---|---|
+
+## Tier 7 — Installment and round-trip
+
+| # | What | Why | Proof |
+|---|---|---|---|
+
+## Tier 8 — QA and feedback loop
+
+| # | What | Why | Proof |
+|---|---|---|---|
