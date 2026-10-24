@@ -6,16 +6,98 @@ from unittest.mock import patch
 
 from mapping import text_sources
 from mapping.build_lines import classify_verdict
+from mapping.context import split_annotation
 
 
 class TextSourceTests(unittest.TestCase):
-    def resolve(self, paths, repo=None, phoneme=None, events=None, asr=None):
+    def resolve(self, paths, repo=None, phoneme=None, events=None, asr=None,
+                reviews=None):
         with (patch.object(text_sources, "inventory", return_value=paths),
               patch.object(text_sources, "_repo_transcripts", return_value=repo or {}),
               patch.object(text_sources, "_phoneme_text", return_value=phoneme or {}),
               patch.object(text_sources, "_voice_events", return_value=events or {}),
-              patch.object(text_sources, "_asr_transcripts", return_value=asr or {})):
+              patch.object(text_sources, "_asr_transcripts", return_value=asr or {}),
+              patch.object(text_sources, "_voice_reviews", return_value=reviews or {})):
             return text_sources.load()
+
+    def test_owner_review_overrides_false_sources_only_for_exact_paths(self):
+        first = "taunts/scout/mtt_medic_punchnslaps.mp3"
+        second = "taunts/scout/scout_motorcycle_08.wav"
+        neighbor = "taunts/scout/scout_motorcycle_35.wav"
+        records = self.resolve(
+            [first, second, neighbor],
+            repo={first: {"transcript": "Wrong curated words."},
+                  neighbor: {"transcript": "Real neighbor words."}},
+            phoneme={second: "Wrong phoneme words."},
+            asr={first: "Wrong ASR.", second: "Wrong ASR.",
+                 neighbor: "Wrong ASR."},
+            reviews={first: ("carry", ""), second: ("carry", "")})
+        for path in (first, second):
+            with self.subTest(path=path):
+                record = records[path]
+                self.assertEqual((record.text, record.source),
+                                 ("(wordless)", "owner_review"))
+                spoken, _ = split_annotation(record.text)
+                self.assertEqual(spoken, "")
+                self.assertEqual(classify_verdict("scout", record, spoken), "carry")
+        self.assertEqual((records[neighbor].text, records[neighbor].source),
+                         ("Real neighbor words.", "repo"))
+
+    def test_committed_owner_reviews_have_only_seven_confirmed_decisions(self):
+        self.assertEqual(text_sources._voice_reviews(), {
+            "compmode/cm_scout_summary_callout_11.mp3": ("translate", "Yeah, that's right."),
+            "compmode/cm_scout_summary_callout_15.mp3": (
+                "translate", "About time we got a little recognition around here."),
+            "taunts/scout/mtt_medic_punchnslaps.mp3": ("carry", ""),
+            "taunts/scout/scout_motorcycle_08.wav": ("carry", ""),
+            "taunts/scout/scout_motorcycle_31.wav": (
+                "translate", "Pretty manly motorcycle here."),
+            "taunts/scout/scout_taunt_flip_int_03.mp3": ("translate", "Flippin'!"),
+            "taunts/scout/scout_taunt_rps_win_51.mp3": ("translate", "Paper!"),
+        })
+
+    def test_owner_translates_exact_clips_over_provisional_sources(self):
+        approved = {
+            "compmode/cm_scout_summary_callout_11.mp3": "Yeah, that's right.",
+            "compmode/cm_scout_summary_callout_15.mp3":
+                "About time we got a little recognition around here.",
+            "taunts/scout/scout_taunt_rps_win_51.mp3": "Paper!",
+            "taunts/scout/scout_taunt_flip_int_03.mp3": "Flippin'!",
+            "taunts/scout/scout_motorcycle_31.wav": "Pretty manly motorcycle here.",
+        }
+        other = "taunts/scout/scout_motorcycle_35.wav"
+        records = self.resolve(
+            [*approved, other],
+            repo={key: {"transcript": "Wrong curated."} for key in approved},
+            phoneme={key: "Wrong phoneme." for key in approved},
+            asr={key: "Wrong ASR." for key in [*approved, other]},
+            reviews={key: ("translate", transcript)
+                     for key, transcript in approved.items()})
+        for path, transcript in approved.items():
+            with self.subTest(path=path):
+                record = records[path]
+                self.assertEqual((record.text, record.source),
+                                 (transcript, "owner_review"))
+                spoken, _ = split_annotation(record.text)
+                self.assertEqual(classify_verdict("scout", record, spoken), "translate")
+        self.assertEqual((records[other].text, records[other].source),
+                         ("Wrong ASR.", "asr"))
+
+    def test_owner_review_reader_rejects_malformed_and_conflicting_rows(self):
+        for data in (
+            "id\tverdict\ttranscript\tevidence\na.mp3\tcarry\t\t\n",
+            "id\tverdict\ttranscript\tevidence\na.mp3\ttranslate\t\tOwner listened\n",
+            "id\tverdict\ttranscript\tevidence\na.mp3\tcarry\tSpoken!\tOwner listened\n",
+            "id\tverdict\ttranscript\tevidence\na.mp3\ttranslate\tWords\t\n",
+            "id\tverdict\ttranscript\tevidence\na.mp3\tunsure\tWords\tOwner listened\n",
+            "id\tverdict\ttranscript\tevidence\na.mp3\tcarry\t\tOwner listened\n"
+            "a.mp3\ttranslate\tWords\tOwner listened again\n",
+            "id\tverdict\ttranscript\tevidence\na.mp3\tcarry\t\n",
+        ):
+            with self.subTest(data=data):
+                with patch("builtins.open", return_value=io.StringIO(data)):
+                    with self.assertRaises(ValueError):
+                        text_sources._voice_reviews()
 
     def test_disagreeing_twins_use_accepted_asr_for_clip(self):
         target = "scout_mvm_m_hello01.mp3"

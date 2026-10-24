@@ -23,6 +23,7 @@ trailing number produced thousands of false matches and was discarded.
 
 from __future__ import annotations
 
+import csv
 import glob
 import json
 import os
@@ -36,6 +37,7 @@ VO_VPK = os.path.join(TF_DIR, "tf2_sound_vo_english_dir.vpk")
 MISC_VPK = os.path.join(TF_DIR, "tf2_misc_dir.vpk")
 REPO_JSON = "thirdparty/voicesrc"
 ASR_TSV = "bin/staging/asr_unresolved.tsv"
+VOICE_REVIEWS_TSV = "mapping/voice_reviews.tsv"
 
 VO_PREFIX = "sound/vo/"
 
@@ -343,12 +345,34 @@ def _asr_transcripts() -> dict[str, str]:
     return out
 
 
+def _voice_reviews() -> dict[str, tuple[str, str]]:
+    """Owner-confirmed wording and zero-word identities, never inferred from ASR."""
+    reviews: dict[str, tuple[str, str]] = {}
+    with open(VOICE_REVIEWS_TSV, encoding="utf-8", newline="") as handle:
+        rows = csv.reader(handle, delimiter="\t")
+        if next(rows, None) != ["id", "verdict", "transcript", "evidence"]:
+            raise ValueError("invalid voice review header")
+        for line, fields in enumerate(rows, 2):
+            if (len(fields) != 4 or not fields[0].strip()
+                    or fields[0] != fields[0].strip().lower()
+                    or fields[1] not in ("carry", "translate")
+                    or fields[2] != fields[2].strip()
+                    or (fields[1] == "carry" and fields[2])
+                    or (fields[1] == "translate" and not fields[2])
+                    or not fields[3].strip()
+                    or fields[0] in reviews):
+                raise ValueError(f"invalid or duplicate voice review at line {line}")
+            reviews[fields[0]] = (fields[1], fields[2])
+    return reviews
+
+
 def load() -> dict[str, TextRecord]:
     """Return ``path -> TextRecord`` for the whole installed corpus."""
     repo = _repo_transcripts()
     phoneme = _phoneme_text()
     events = _voice_events()
     asr = _asr_transcripts()
+    reviews = _voice_reviews()
 
     file_to_events: dict[str, list[str]] = {}
     for event, waves in events.items():
@@ -410,6 +434,11 @@ def load() -> dict[str, TextRecord]:
     result: dict[str, TextRecord] = {}
     for path in paths:
         rel = path.lower()
+        if path in reviews:
+            verdict, transcript = reviews[path]
+            result[path] = TextRecord(
+                transcript if verdict == "translate" else "(wordless)", "owner_review")
+            continue
         if rel in resolved:
             text, kind, language = resolved[rel]
             result[path] = TextRecord(text, kind, language)
