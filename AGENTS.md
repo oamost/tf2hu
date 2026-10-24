@@ -306,3 +306,85 @@ caller. Neither may duplicate the other's logic.
   `sqlite-doc` for the offline manual. DuckDB is allowed only as a read-only
   analytical client that attaches the SQLite file — never as a second source of
   truth.
+
+## 12. Agent orchestration
+
+**Model of work.** One orchestrator coordinates everything: it splits work,
+dispatches subagents, collects results, verifies them, and consumes them in the
+next step. Subagents never coordinate, never delegate and never spawn agents.
+
+**Orchestrator model.** Only `opencode/deepseek-v4.1-flash-free#high` or
+`openai/gpt-6.1-sol#high`. On any other model, stop and tell the owner before
+doing project work.
+
+**Subagent models.** Only `openai/gpt-6-sol#medium`, `openai/gpt-6-luna#medium`
+or `opencode/deepseek-v4.1-flash-free#high`. Prefer GPT for code, tests and
+research; DeepSeek when GPT is unavailable. The `glm-atomic` and `glm-readonly`
+presets are forbidden for project work.
+
+**Qwen.** `qwen-atomic64k` (`ollama/qwen3.8:27b-64k`) is **prohibited unless the
+owner explicitly authorises it** in the current conversation. Two sanctioned
+cases only: all other model quotas are exhausted and the owner asks for the queue
+to run on Qwen, or the owner leaves the machine unattended and says Qwen may be
+used. Qwen takes the whole GPU, so nothing else GPU-bound runs while it works, and
+its tasks must be pre-scoped to fit a 64k context window. On "stop using Qwen" the
+orchestrator stops dispatching immediately, terminates in-flight Qwen work and
+records the mode as off; `run.sh` must honour the same switch deterministically.
+
+**Spawn announcement.** Every dispatch is announced in one line before it starts,
+so the owner sees it without expanding anything:
+`[model][effort][task][expected result]`.
+
+**Slots.** At most 3 subagents at once. Open a slot only for work that is
+independent of what is in flight, has a defined deliverable, and will be consumed.
+One slot is fine when one task suffices; fill all three when the work genuinely
+parallelises. Idle beats busywork.
+
+**Worktrees and pull requests.** Every writing task runs in its own git worktree on
+its own branch and ends in a pull request — a branch plus a reviewed diff; if a
+remote is ever configured, a real pull request. The orchestrator reviews it,
+amends it if it will not accept it otherwise, and merges it into `main` itself.
+Work is never left uncommitted. Read-only research needs no worktree. Worktrees
+live inside the repository under `thirdparty/worktrees/` (ignored and exempt from
+scans), are removed after merge, and never write their own `log.txt` — all logging
+goes to the repository's single log.
+
+**Dispatch hygiene.** The orchestrator commits its own work before dispatching, so
+every worktree branches from a known state. Each subagent receives the repository
+path, an instruction to read `AGENTS.md`, one small-to-medium scoped task, the
+exact files it may write, what it must not touch, the proof command expected, and
+a bounded output format (files changed, commands run with exit codes, evidence,
+blockers). Pass paths and precise instructions, never pasted file contents.
+Defining the task is the orchestrator's highest-leverage work: ambiguous scope is
+the orchestrator's failure, not the subagent's.
+
+**Exclusive write scopes.** Two subagents never write the same file, and parallel
+tasks never overlap in scope.
+
+**Background always.** Dispatch asynchronously and keep orchestrating; never block
+while other work is available. Record what each task is expected to return, and
+consume or explicitly discard every result.
+
+**Verification.** A subagent's report is a hypothesis until someone other than its
+author reproduces the proof — the orchestrator itself, or a different subagent. No
+agent signs off its own work. Only then does evidence reach the trackers.
+
+**Trackers and commits.** Only the orchestrator edits `AGENTS.md`, `WORK.md` and
+`DONE.md`, and only the orchestrator merges into `main`.
+
+**Quota.** If a GPT model reports usage exhausted, stop that task immediately, do
+not retry, report to the owner, and continue with DeepSeek only after explicit
+instruction. Never substitute silently.
+
+**Failure.** At most two delegated attempts per task; after that the orchestrator
+does the work itself or re-scopes it. No retry loops.
+
+**Preflight.** Subagents run `python3 qa/preflight.py` (never `--new-session`) in
+the main checkout rather than inside their worktree, because environment checks are
+machine-local and a fresh worktree has none of them.
+
+**Resources.** CPU, RAM and GPU are unrestricted. The orchestrator must never
+throttle, serialise or hold back work because of what else is running on the
+machine — use whatever is free, including the last 10%. A job that cannot fit its
+own memory requirement is a job failure to report, not a reason to delay other
+work.

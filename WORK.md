@@ -18,7 +18,7 @@ Rules:
 
 | # | What | Why |
 |---|---|---|
-| T0.15 | Implement `run/run.sh` and its orchestrator modules: environment and dependency detection, automatic game discovery, and one shared check module used by both bootstrap and preflight | A fresh clone must become working through one no-argument entrypoint, and checks must not be duplicated |
+| T0.15 | Implement `run/run.sh` and its orchestrator modules: environment and dependency detection, automatic game discovery, one shared check module used by both bootstrap and preflight, and the deterministic Qwen on/off switch | A fresh clone must become working through one no-argument entrypoint, and checks must not be duplicated |
 | T0.16 | Implement the content-addressed ledger in `state/tf2hu.db` and the closed ASCII workflow graph (`FORCED` / `ON` / `OFF` / `BLOCKED`, honest reasons, double-confirmed force-rebuild) | Staleness must be derived from hashes, never hand-maintained, and the menu must never lie |
 | T0.17 | Implement the detached runner and the attaching viewer with a live log pane, surviving terminal close and SSH loss, with a non-TTY plain fallback | The owner both watches runs live and leaves for hours; both must work from one terminal |
 | T0.18 | Implement the bootstrap dependency installer: resumable, checksum-verified, offline-safe, confined to `thirdparty/`, never implicit mid-run | Missing dependencies must be fixable without manual steps or surprise multi-GB downloads |
