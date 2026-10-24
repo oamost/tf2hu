@@ -73,16 +73,13 @@ Rules:
 
 | # | What | Why |
 |---|---|---|
-| T5.1 | Voice↔speaker↔class database with confidence levels | Every line must be dubbed in the right voice |
-| T5.2 | Text↔voice association (captions, soundscripts, wiki cross-check) | Translation must attach to the correct audio |
-| T5.3 | Context/response metadata (when and why a line plays) | Delivery and humour depend on situational context |
 | T5.4 | Per-character voice profiles and reference clips | Consistent character identity across thousands of lines |
 | T5.5 | Path/naming map from `input/` to `output/` to install target | Guarantees structural equivalence and installability |
 | T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
-| T5.8 | Complete speaker roster over every voice owner, with disambiguated ownership and counts: the nine classes plus the Administrator, Miss Pauling, Merasmus, Redmond and Blutarch Mann, the Bombinomicon, the Wheatley sapper, the MONOCULUS eyeball, the HHH knight, tiny bots, and the Halloween event families | Full speaker coverage is an owner requirement; no voice may be skipped, and a leftover bucket would guarantee one |
 | T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
-| T5.10 | Establish how Pyro is dubbed, since the corpus contains hundreds of non-word mumble lines rather than translatable text | Pyro cannot be translated as words; the decision changes both the translation schema and the performance direction |
+| T5.11 | Transcribe the 296 installed lines that no source resolves (engineer 28, heavy 27, scout 40, demoman 39, soldier 31, pyro 37, administrator 27, spy 25, medic 18, sniper 12, bot_worker 9, merasmus 2, pauling 1) with one ASR pass, then classify each as translate or carry | An untranscribed line cannot be translated and cannot honestly be carried: silence in the transcript is not evidence of silence in the audio |
+| T5.12 | Resolve the last 46 lines whose situation is still a raw concept token rather than an evidenced description | A line translated without its situation loses the joke; the residual must reach zero before it is called done |
 
 ## Tier 6 — Dubbing production
 
@@ -94,6 +91,8 @@ Rules:
 | T6.4 | Coverage proof: every extracted input line has a finalized output | No silent English remnants |
 | T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
 | T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
+| T6.7 | Emit one translation package per voice owner: a pasted prompt plus an uploadable Markdown file carrying the character brief, Hungarian register, shared glossary, Drama 3 tag vocabulary, and one row per line with `sec`, `syll`, `english`, `delivery`, `situation`; every Hungarian line is authored with its performance tags from the start | The owner translates in web ChatGPT to save tokens, so the package must be self-sufficient, single-file per speaker, and must never need a post-hoc tagging pass |
+| T6.8 | Apply the carry-over rule: a line with zero words is copied from the game into `output/` unchanged and counted as the Hungarian rendition, never synthesized; any line containing even one word is translated | Synthesizing a scream or a laugh destroys it, while carrying a line that contains a word would ship undetected English |
 
 ## Tier 7 — Installment and round-trip
 
@@ -114,3 +113,4 @@ Rules:
 | T8.3 | Feedback loop: QA failures produce pipeline parameter adjustments and re-renders | `qa/` must close the loop, not just report |
 | T8.4 | Regression suite for pipeline changes | Protect quality while iterating |
 | T8.5 | Subjective QA rubric and sign-off | Final arbiter for spirit and humour |
+| T8.6 | Verify translation-package integrity: one unique id per line, `lines.md` ids identical and in the same order as `ids.tsv`, every id resolving to an installed voice file, and one package row per translatable line | A package that silently drops, duplicates or mis-orders an id produces a dub that looks complete and is not |
