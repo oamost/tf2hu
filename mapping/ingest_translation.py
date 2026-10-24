@@ -31,6 +31,8 @@ import os
 import re
 import sys
 
+from pipeline.drama3_tags import EVENTS, VOCABULARY
+
 PACKAGES = "bin/staging/packages"
 CORPUS = "translation"
 HEADER = ("id", "path", "hungarian", "tags")
@@ -248,7 +250,7 @@ ALLOWED = {
     "mocking", "angry", "excited", "panicked", "speaking fast", "shouting",
     "whispering", "tired", "sad", "singing", "laughs", "sighs",
     "shaky breath",
-}
+} | {row[0][1:-1].lower() for row in (*VOCABULARY, *EVENTS)}
 
 
 if __name__ == "__main__":

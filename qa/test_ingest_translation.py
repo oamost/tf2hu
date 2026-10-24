@@ -8,6 +8,27 @@ from pathlib import Path
 from unittest.mock import patch
 
 from mapping import ingest_translation as ingest
+from pipeline.drama3_tags import EVENTS, VOCABULARY
+
+
+class IngestTagTests(unittest.TestCase):
+    def test_published_compound_direction(self):
+        self.assertEqual(ingest.check_tags("[panicked, speaking fast]"), [])
+
+    def test_all_published_directions_and_events(self):
+        for tag in [row[0] for row in VOCABULARY] + [row[0] for row in EVENTS]:
+            with self.subTest(tag=tag):
+                self.assertEqual(ingest.check_tags(tag), [])
+
+    def test_legacy_standalone_tags_and_empty_field_still_work(self):
+        for tags in ("", "[panicked]", "[speaking fast]", " [EXCITED] "):
+            with self.subTest(tags=tags):
+                self.assertEqual(ingest.check_tags(tags), [])
+
+    def test_unknown_compounds_unknown_singles_and_empty_brackets_are_rejected(self):
+        for tags in ("[angry, speaking fast]", "[panicked, dancing]", "[dancing]", "[]", "[  ]"):
+            with self.subTest(tags=tags):
+                self.assertTrue(ingest.check_tags(tags))
 
 
 class IngestIsolationTests(unittest.TestCase):
@@ -59,6 +80,14 @@ class IngestIsolationTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("SNIPE-0001", output)
         self.assertFalse((self.corpus / "scout.tsv").exists())
+
+    def test_published_compound_tag_survives_ingest_unchanged(self):
+        status, output = self.ingest("scout", "SCOUT-0001|Futás!|[panicked, speaking fast]\n")
+        self.assertEqual(status, 0, output)
+        self.assertEqual(
+            (self.corpus / "scout.tsv").read_text(encoding="utf-8"),
+            "id\tpath\thungarian\ttags\nSCOUT-0001\tscout.mp3\tFutás!\t[panicked, speaking fast]\n",
+        )
 
     def test_mixed_block_accepts_requested_rows_only_and_reports_failure(self):
         status, output = self.ingest(
