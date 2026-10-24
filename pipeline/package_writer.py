@@ -60,6 +60,7 @@ def _clean(text: str) -> str:
 
 
 def render_prompt(package: Package) -> str:
+    prefix = package.lines[0].id.split("-")[0] if package.lines else "LINE"
     lines = [
         f"You are dubbing Team Fortress 2 into Hungarian. The attached file is "
         f"the complete set of **{package.count} voice lines** spoken by "
@@ -70,13 +71,13 @@ def render_prompt(package: Package) -> str:
         "",
         "## Output",
         "",
-        "Return exactly one line per input id, in the same order, in a single "
-        "fenced code block, in this format:",
+        "Return exactly one line per input id, in the same order, in a fenced "
+        "code block, in this format:",
         "",
         "```",
         OUTPUT_COLUMNS,
-        "SCOUT-0001|Ja, ja, megyek!|[panicked, speaking fast]",
-        "SCOUT-0002|Értettem, uram.|",
+        f"{prefix}-0001|Jönnek!|[panicked, speaking fast]",
+        f"{prefix}-0002|Megvan.|",
         "```",
         "",
         "- Never skip, merge, split or renumber an id. Every input id appears "
@@ -84,6 +85,13 @@ def render_prompt(package: Package) -> str:
         "- The third field is optional and may be empty. Do not put anything "
         "after it.",
         "- No prose, no headings, no explanation, no notes - only the block.",
+        "",
+        "## If the set does not fit in one reply",
+        "",
+        "Write as many complete lines as you can, then stop after a finished "
+        "line. I will reply `continue` and you will carry on from the next "
+        "unwritten id in a new code block, without repeating anything and "
+        "without renumbering. The same applies for as many replies as it takes.",
         "",
         "## Hard rules",
         "",
@@ -93,8 +101,9 @@ def render_prompt(package: Package) -> str:
         "fit its slot is a defect even if it is beautiful.",
         "3. Use the glossary exactly. Names marked as never translated stay "
         "English, in Latin script, unchanged.",
-        "4. Square brackets are control syntax. Hungarian text must never "
-        "contain a bracketed word.",
+        "4. Use only the performance tags defined in the attached file. Square "
+        "brackets are control syntax. Hungarian text must never contain a "
+        "bracketed word.",
         "5. Tag only where the performance deviates from how this character "
         "normally speaks. An empty tags field is the correct choice most of the "
         "time.",

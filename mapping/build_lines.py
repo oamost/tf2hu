@@ -115,6 +115,18 @@ def report(rows: list[dict]) -> None:
     print("verdicts:", dict(by_verdict))
     missing = sum(1 for r in rows if r["seconds"] <= 0)
     print(f"missing duration: {missing}")
+
+    # The carry boundary is absolute: a character line containing even one word
+    # must be translated, because a carried line with English in it would ship
+    # undetected.  Sound files are the one exception: their transcript is a
+    # description of the noise ("burp", "sting and an unchoked cymbal"), not
+    # words anyone speaks.
+    leaks = [r for r in rows if r["verdict"] == "carry"
+             and r["speaker"] != roster.SFX and r["english"].strip()]
+    print(f"carried character lines containing words: {len(leaks)}")
+    for row in leaks:
+        print(f"  LEAK {row['id']} :: {row['english'][:60]}")
+
     print()
     print(f"{'speaker':16s} {'lines':>6s} {'translate':>10s} {'carry':>7s} {'asr':>5s} {'check':>6s}")
     for speaker in roster.all_speakers() + [roster.SFX]:

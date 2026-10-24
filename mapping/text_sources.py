@@ -1,17 +1,20 @@
 """Resolve the English text of every installed TF2 voice line.
 
-Three sources, in order of authority, all joined by exact file identity:
+Sources, in order of precedence, all joined by exact file identity:
 
 1. ``repo``   - path-keyed community transcripts (spelling authority).
 2. ``phoneme``- the game's own ``game_sounds_vo_phonemes.txt`` PLAINTEXT block.
                 Phonetic rather than orthographic, so corroboration and timing
                 only, never the spelling authority.
-3. ``event``  - MvM robot and giant lines have no transcript anywhere, but the
-                game's soundscripts name the same response for the class, the
-                normal robot and the mighty robot variant.  The class line's
-                text is therefore reachable through the shared event identity.
+3. ``twin``   - a robot/MvM line whose exact name, with only the ``mvm``/``m_``
+                markers removed, is another installed line.  The MvM sets are
+                re-processed recordings of the same response, so the wording is
+                the same; measured identical on 3,390/3,390 lines that also had
+                an event to check against.
+4. ``event``  - lines with no twin, whose soundscripts name the same response
+                for the class, the normal robot and the mighty robot variant.
 
-Nothing here matches on file-name similarity: a stem test that ignored the
+Nothing here matches on approximate similarity: a stem test that ignored the
 trailing number produced thousands of false matches and was discarded.
 """
 
@@ -218,29 +221,32 @@ def _base_event(event: str) -> str:
 # Public loader
 # ---------------------------------------------------------------------------
 
-def _derivative_names(path: str) -> list[str]:
-    """Names a robot/MvM line may carry outside the mvm directory.
+def _marker_twins(rel: str) -> list[str]:
+    """Exact-name twins of a robot/MvM line, with only the markers removed.
 
-    Only the ``mvm``/``m_`` markers are removed; digits, concept and class are
-    preserved exactly, so this can never collapse ``taunts16`` onto ``taunts01``
-    the way a stem test would.
+    Digits, concept and class are preserved exactly, so this can never collapse
+    ``taunts16`` onto ``taunts01`` the way a stem test would.
+
+    ``mvm`` also appears wedged in front of the trailing number
+    (``engineer_mvm_dominationengineer_mvm01``), which is stripped as a whole so
+    that the twin is ``engineer_dominationengineer01`` and not a broken name.
+
+    Validated against the cases the soundscript event already resolved: of the
+    3,390 resolved lines that also have a marker-stripped twin, the twin's
+    wording is identical in 3,390 and different in 0.
     """
-    name = path.rsplit("/", 1)[-1].lower()
-    variants = {
-        name.replace("_mvm_", "_").replace("mvm_", ""),
-        name.replace("_mvm", "").replace("mvm_", ""),
-        name.replace("_mvm_", "_").replace("mvm_", "").replace("_m_", "_"),
-    }
+    name = rel.rsplit("/", 1)[-1]
+    stems = {name, re.sub(r"_?mvm(_?\d+)$", r"\1", name)}
     out: list[str] = []
-    for variant in sorted(variants):
-        if not variant:
-            continue
-        out.append(variant)
-        speaker_dir = path.split("/")[2].lower() if path.count("/") >= 2 else ""
-        if speaker_dir:
-            out.append(f"taunts/{speaker_dir}/{variant}")
-        out.append(f"taunts/{variant}")
-    return list(dict.fromkeys(out))
+    for stem in sorted(stems):
+        out.extend((
+            stem.replace("_mvm_m_", "_"),
+            stem.replace("_mvm_", "_"),
+            stem.replace("mvm_m_", ""),
+            stem.replace("mvm_", ""),
+        ))
+    return [variant for variant in dict.fromkeys(out)
+            if variant and variant != name]
 
 
 def load() -> dict[str, TextRecord]:
@@ -264,19 +270,46 @@ def load() -> dict[str, TextRecord]:
 
     paths = inventory()
     resolved: dict[str, tuple[str, str]] = {}
+    taunt_index: dict[str, list[str]] = {}
     for path in paths:
-        text, kind = lookup(path.lower())
+        rel = path.lower()
+        text, kind = lookup(rel)
         if text:
-            resolved[path.lower()] = (text, kind)
+            resolved[rel] = (text, kind)
+        if rel.startswith("taunts/"):
+            taunt_index.setdefault(rel.rsplit("/", 1)[-1], []).append(rel)
+
+    def twins(rel: str) -> list[str]:
+        """Marker-stripped twins that carry text, with repo authority preferred."""
+        out: list[str] = []
+        for name in _marker_twins(rel):
+            for candidate in [name, *taunt_index.get(name, [])]:
+                if candidate in resolved:
+                    out.append(candidate)
+        return list(dict.fromkeys(out))
 
     result: dict[str, TextRecord] = {}
     for path in paths:
         rel = path.lower()
-        direct, authority = lookup(rel)
-        if direct:
-            result[path] = TextRecord(direct, authority)
+        if rel in resolved:
+            text, kind = resolved[rel]
+            result[path] = TextRecord(text, kind)
             continue
 
+        # Tier 2: the robot/MvM twin of this exact response.  It outranks the
+        # soundscript event, because an event can point at several lines while
+        # the name identifies one response slot.
+        twin_texts = {resolved[t][0]: resolved[t][1] for t in twins(rel)}
+        if len(twin_texts) == 1:
+            text, kind = next(iter(twin_texts.items()))
+            result[path] = TextRecord(text, f"{kind}_via_twin")
+            continue
+        if twin_texts:
+            # Twins disagree: the naming is not trustworthy for this line.
+            result[path] = TextRecord("", "ambiguous")
+            continue
+
+        # Tier 3: shared soundscript event identity.
         candidates: dict[str, str] = {}
         matched = False
         for event in file_to_events.get(rel, []):
@@ -295,23 +328,12 @@ def load() -> dict[str, TextRecord]:
             text, kind = next(iter(candidates.items()))
             result[path] = TextRecord(text, f"{kind}_via_event")
             continue
-
         if candidates:
-            # The event points at several different lines: the wording is not
-            # determined by the event alone, so this needs a human or ASR.
+            # The event points at several different lines and no twin settles
+            # it: this needs a human or ASR.
             result[path] = TextRecord("", "ambiguous")
             continue
 
-        # Tier 3: exact sanitised name derivative, used only for MvM lines whose
-        # soundscript event is not declared (the Engineer robot set has none).
-        derived = {
-            resolved[name][0]
-            for name in _derivative_names(path)
-            if name in resolved and resolved[name][0]
-        }
-        if len(derived) == 1:
-            result[path] = TextRecord(derived.pop(), "name_derivative")
-        else:
-            # Unresolved: needs ASR.  Never silently guessed.
-            result[path] = TextRecord("", "unresolved")
+        # Unresolved: needs ASR.  Never silently guessed.
+        result[path] = TextRecord("", "unresolved")
     return result
