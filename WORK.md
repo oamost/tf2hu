@@ -107,4 +107,3 @@ Rules:
 | T8.3 | Feedback loop: QA failures produce pipeline parameter adjustments and re-renders | `qa/` must close the loop, not just report |
 | T8.4 | Regression suite for pipeline changes | Protect quality while iterating |
 | T8.5 | Subjective QA rubric and sign-off | Final arbiter for spirit and humour |
-| T8.6 | Verify translation-package integrity: one unique id per line, `lines.md` ids identical and in the same order as `ids.tsv`, every id resolving to an installed voice file, and one package row per translatable line | A package that silently drops, duplicates or mis-orders an id produces a dub that looks complete and is not |
