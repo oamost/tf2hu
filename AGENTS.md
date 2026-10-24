@@ -39,12 +39,24 @@ be researched and selected on evidence: options compared, trade-offs stated,
 decisions recorded, and results measured. Reuse legacy *data* freely; re-derive
 the *method* deliberately.
 
+### Language and stack policy
+
+- **Python is the implementation language for everything we author**: extraction
+  glue, mapping, pipeline components, QA, orchestration and tooling.
+- C# and C++ are allowed only as **prebuilt external tools invoked as
+  subprocesses**, pinned under `thirdparty/`. Never introduce a second in-repo
+  codebase in another language.
+- Do not re-implement solved formats (VPK, KeyValues, audio codecs, DSP) from
+  scratch. Use mature libraries and CLIs.
+- Revisit this only with a measured bottleneck. Any native extension must be
+  isolated behind an adapter and the evidence recorded in Agent Memory.
+
 ## 4. Directory contract
 
 The repository is organized around one explicit dataflow:
 
 ```
-input/  →  mapping/  →  pipeline/  →  output/  →  qa/  →  (feedback or install)
+run/  drives:  input/  →  mapping/  →  pipeline/  →  output/  →  qa/  →  (feedback or install)
 ```
 
 | Directory | Contract |
@@ -55,13 +67,28 @@ input/  →  mapping/  →  pipeline/  →  output/  →  qa/  →  (feedback or
 | `pipeline/` | The valuable, reusable engineering. Subdirectories are independent, composable components with explicit input/output contracts. Components must be **fully independent of TF2 implementation details** (where audio comes from, how text is associated, file naming, engine paths). Given conforming inputs, they must produce outputs without knowledge of the game. |
 | `mapping/` | Everything TF2-specific: dictionaries, text↔voice↔speaker maps, context databases, voice profiles, path maps, pronunciation lexicons, and the glue that bridges `input/` to `pipeline/` and `pipeline/` to `output/`. |
 | `qa/` | Quality assurance: automated and subjective checks that decide whether `output/` is fit for installment, and the feedback loop that sends problems back into `pipeline/` with adjusted parameters and evidence. Also hosts repository preflight tooling. |
+| `run/` | Orchestration: `run.sh` and the scripts implementing it. Detects the environment, declared dependencies and the game installation; owns the content-addressed state ledger, the closed workflow graph, the detached runner and the attaching viewer. Game-agnostic by default; TF2 step bindings live in `mapping/`. |
+| `bin/` | Our own build and runtime artifacts **only**: bytecode, compiled extensions, scratch build output. Gitignored, created by preflight, never inspected, never hand-edited. Third-party downloads belong in `thirdparty/`, not here. |
 
 A component that needs TF2 knowledge belongs in `mapping/`, not `pipeline/`.
+
+### Flatness and artifacts
+
+- Code is kept **flat**: one file per domain, no versioned or duplicated filenames
+  (`qa_test1.py`, `qa_test2.py`), no subdirectories unless structurally required.
+  A file owns a domain, not a scope.
+- `input/` and `output/` are exempt: they mirror the game tree because
+  installability depends on it. `thirdparty/` is exempt: it keeps the upstream
+  layout. `bin/` is never inspected.
+- Generated artifacts never land next to source. Bytecode is redirected to `bin/`
+  via `PYTHONPYCACHEPREFIX` (or suppressed with `PYTHONDONTWRITEBYTECODE`), never
+  committed and never left in a working directory.
+
 
 ### Knowledge storage (mandatory)
 
 Standalone README/knowledge Markdown files inside the working directories
-(`input/`, `output/`, `thirdparty/`, `pipeline/`, `mapping/`, `qa/`) are
+(`input/`, `output/`, `thirdparty/`, `pipeline/`, `mapping/`, `qa/`, `run/`) are
 **forbidden**. They go stale quickly, duplicate the truth, and clutter the
 repository. This is a hard rule, not a style preference.
 
@@ -81,8 +108,10 @@ knowledge store for this repository; Serena is used for code intelligence only.
 
 ## 5. Filesystem hygiene
 
-- **No hidden files or directories anywhere in the repository**, with exactly two
-  exceptions: `.git/` and `.gitignore`.
+- **No hidden files or directories anywhere in the authored tree**, with exactly
+  two exceptions: `.git/` and `.gitignore`. `bin/` and `thirdparty/` are exempt
+  from inspection: `bin/` is never looked at, and third-party trees keep their
+  upstream layout.
 - **No hidden temporary files** and no `*.tmp` clutter. Temporary work must be
   visible, live inside the repository, and be cleaned up after use.
 - **No writes outside the repository.** Do not use `/tmp`, `/var/tmp`, home
@@ -92,6 +121,16 @@ knowledge store for this repository; Serena is used for code intelligence only.
   service requires it: OpenCode's own state, the Agent Memory service store, and
   the globally installed Serena binary. Project-local tool data must still live
   inside the repository where the tool allows it (Serena is configured that way).
+- **One log file only:** `log.txt` in the repository root. It is gitignored,
+  truncated at the start of a fresh session, and append-only for the rest of that
+  session. Every tool and every piece of code that produces logs writes there;
+  no other log or report files are created.
+- **Log format is line-oriented and tagged** so agents can target entries with
+  Serena's `search_for_pattern` instead of reading the file:
+  `[<UTC ISO8601>] [<session>] [<TOOL>] [<LEVEL>] <event> key=value ...`.
+  Query by tag (for example `\[PREFLIGHT\] \[FAIL\]`), never dump the whole log.
+  Because `log.txt` is gitignored, pass `relative_path: "log.txt"` and
+  `skip_ignored_files: false` to Serena.
 - All third-party code, models, libraries and caches go to `thirdparty/`.
 
 ## 6. Evidence and definition of done
@@ -122,7 +161,10 @@ knowledge store for this repository; Serena is used for code intelligence only.
 Repository initialization is **not complete**, and no task may start, until
 preflight passes. Every new session must, before doing anything else:
 
-1. **Run** `python3 qa/preflight.py` and confirm every check is `PASS`.
+1. **Run** `python3 qa/preflight.py --new-session` at the start of a fresh
+   session and confirm every check is `PASS`. Subagents run
+   `python3 qa/preflight.py` without the flag so they append to the current
+   session log instead of truncating it.
 2. **Read** `AGENTS.md` (this file) and `WORK.md`, and state which work item is
    being picked up.
 3. **Superpowers** — verify the Superpowers plugin is active and its skills are
@@ -161,3 +203,57 @@ If any check fails, stop and report it; do not work around a broken preflight.
   in Markdown files inside the working directories.
 - Commit coherent milestones only. Never force-push. Do not push unless the owner
   asks.
+
+## 10. Bootstrap, runs and reproducibility
+
+**One entrypoint.** A fresh clone is made working by `run/run.sh` with **no
+arguments**; that path must always work end to end. The same entrypoint also
+accepts arguments so agents and CI can drive it non-interactively and flexibly.
+The no-argument path may never depend on a flag being supplied.
+
+**Bootstrap is a step, not a side effect.** `run/run.sh` detects the environment,
+the declared dependencies and the game installation, and installs what is missing
+into `thirdparty/` only. Downloads are a separate, resumable, checksum-verified,
+offline-safe step and never start implicitly in the middle of a run.
+
+**Game discovery is automatic and recorded.** The game installation is located on
+the host without hardcoded paths (Steam library metadata first, then validation of
+the expected VPK layout) and the resolved path is recorded in the ledger. A
+missing or ambiguous installation stops the run with an honest reason instead of
+guessing.
+
+**The workflow is a closed, declared graph.** It is rendered as ASCII with one row
+per step showing `FORCED`, `ON`, `OFF` or `BLOCKED` plus a human-readable reason.
+Only genuinely optional steps are togglable; a step forced by a hash mismatch
+cannot be disabled. Status text must never claim something that is not true. An
+explicit, double-confirmed force-rebuild is the only escape hatch, and it
+invalidates the downstream hashes it affects.
+
+**Staleness is content-addressed.** Each step's output is keyed by the hash of its
+inputs, parameters and code version. The runner derives what must run; that answer
+is never hand-maintained and never guessed. Cheap exact fingerprints are preferred
+over expensive whole-tree hashing — for Source content, the per-file CRCs already
+present in the VPK directory index.
+
+**Translation is a one-time artifact.** English sources are gathered from the
+game, the legacy repository and public sources, then translated through the
+translation pipeline once, by hand, together with the owner. A completed
+translation is source data in `mapping/` and is never regenerated. Only newly
+arrived lines are translated and appended; existing translations change only when
+the owner explicitly revises them.
+
+**Runner and viewer are separate.** The work runs detached from the terminal; the
+viewer attaches to a live run and survives terminal close or SSH loss, because
+state lives in the ledger and `log.txt`, not in the TTY. With no live run, the
+viewer shows the plan and the closed menu. Non-TTY output degrades to a plain plan
+plus streaming log lines through the same code path.
+
+**Runs start clean, but history is not destroyed.** Each run clears the previous
+run's QA results, staging areas and orphaned outputs, then writes new outputs
+through staging and atomic replacement. The ledger, trained models, provenance and
+content caches are never cleared: they make incremental runs possible and they are
+what proves a result.
+
+**One source of truth for checks.** Dependency and layout checks live in one
+shared module. Preflight is the fast read-only caller; bootstrap is the mutating
+caller. Neither may duplicate the other's logic.

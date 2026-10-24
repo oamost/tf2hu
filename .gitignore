@@ -2,6 +2,10 @@
 # Everything here is reproducible/downloadable; never commit it.
 /thirdparty/**
 
+# Our own build and runtime artifacts (bytecode, compiled extensions, scratch).
+# Never committed, never inspected, never hand-edited.
+/bin/
+
 # Large media stays on disk, never in git history.
 *.wav
 *.mp3
@@ -15,8 +19,8 @@
 *.mp4
 *.mkv
 
-# Generated preflight evidence (re-run qa/preflight.py instead).
-/qa/preflight_report.txt
+# Single session-scoped log (cleared at the start of a fresh session).
+/log.txt
 
 # Tooling noise.
 __pycache__/
