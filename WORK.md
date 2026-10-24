@@ -52,6 +52,7 @@ Rules:
 | T3.5 | Research engine playback requirements and post-processing (sample rate, channels, loudness, ducking, compression, clipping) | Output must sit correctly in the game mix |
 | T3.6 | Define objective quality metrics and a subjective listening protocol | "Done" needs measurable, repeatable acceptance criteria |
 | T3.7 | Write decision records with measurements and rejected alternatives | Evidence-based selection, no inherited assumptions |
+| T3.8 | Drama 3 self-host feasibility spike: load the highest-precision GGUF that fits 24 GB VRAM plus CPU expert layers, then measure peak memory, real-time factor, Hungarian pronunciation, cross-lingual identity against the original character clips, take-to-take variance, build-format and duration behaviour, and reference-count sensitivity (1 vs 3 vs 5) | The engine choice is made, but no evidence exists that Drama 3 speaks Hungarian well or keeps an English character's identity in Hungarian, and the only runtime that fits is an untested community build; the whole 12,668-line commitment rests on this |
 
 ## Tier 4 — Pipeline components (game-agnostic)
 
