@@ -255,8 +255,8 @@ over expensive whole-tree hashing — for Source content, the per-file CRCs alre
 present in the VPK directory index.
 
 **Translation is a one-time artifact.** English sources are gathered from the
-game, the legacy repository and public sources, then translated through the
-translation pipeline once, by hand, together with the owner. A completed
+game itself and from public sources, then translated once through the translation
+pipeline, AI-assisted and human-reviewed, together with the owner. A completed
 translation is source data in `translation/` and is never regenerated. Only newly
 arrived lines are translated and appended; existing translations change only when
 the owner explicitly revises them.
