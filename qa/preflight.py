@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "log.txt"
 SESSION = os.environ.get("OPENCODE_SESSION_ID", "manual")
 
-REQUIRED_DIRS = ["input", "translation", "output", "thirdparty", "pipeline", "mapping", "qa", "run", "bin"]
+REQUIRED_DIRS = ["input", "translation", "output", "thirdparty", "pipeline", "mapping", "qa", "run", "state", "bin"]
 REQUIRED_FILES = [
     "AGENTS.md",
     "WORK.md",
@@ -133,7 +133,7 @@ def check_hygiene() -> None:
 def check_knowledge_files() -> None:
     """Knowledge Markdown is forbidden in working dirs; Agent Memory is the store."""
     offenders: list[str] = []
-    for name in ("input", "translation", "output", "pipeline", "mapping", "qa", "run"):
+    for name in ("input", "translation", "output", "pipeline", "mapping", "qa", "run", "state"):
         base = ROOT / name
         if base.is_dir():
             offenders += [str(p.relative_to(ROOT)) for p in base.rglob("*.md")]
@@ -348,6 +348,12 @@ def check_git() -> None:
         record("PASS" if ok else "FAIL", "git repository", f"branch {branch}" if ok else (cp.stderr or "").strip()[:200])
     except Exception as exc:  # noqa: BLE001
         record("FAIL", "git repository", str(exc)[:200])
+    try:
+        ignored = run(["git", "check-ignore", "-q", "state"]).returncode == 0
+    except Exception:  # noqa: BLE001
+        ignored = False
+    record("PASS" if ignored else "FAIL", "state/ is gitignored",
+           "machine state stays out of history" if ignored else "state/ would be committed")
 
 
 def check_model_store() -> None:

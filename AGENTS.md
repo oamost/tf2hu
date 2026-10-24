@@ -73,7 +73,8 @@ run/  drives:  input/  →  translation/  →  mapping/  →  pipeline/  →  ou
 | `pipeline/` | The valuable, reusable engineering. Subdirectories are independent, composable components with explicit input/output contracts. Components must be **fully independent of TF2 implementation details** (where audio comes from, how text is associated, file naming, engine paths). Given conforming inputs, they must produce outputs without knowledge of the game. |
 | `mapping/` | Everything TF2-specific: dictionaries, text↔voice↔speaker maps, context databases, voice profiles, path maps, pronunciation lexicons, and the glue that bridges `input/` to `pipeline/` and `pipeline/` to `output/`. |
 | `qa/` | Quality assurance: automated and subjective checks that decide whether `output/` is fit for installment, and the feedback loop that sends problems back into `pipeline/` with adjusted parameters and evidence. Also hosts repository preflight tooling. |
-| `run/` | Orchestration: `run.sh` and the scripts implementing it. Detects the environment, declared dependencies and the game installation; owns the content-addressed state ledger, the closed workflow graph, the detached runner and the attaching viewer. Game-agnostic by default; TF2 step bindings live in `mapping/`. |
+| `run/` | Orchestration: `run.sh` and the scripts implementing it. Detects the environment, declared dependencies and the game installation; owns the closed workflow graph, the detached runner and the attaching viewer. Game-agnostic by default; TF2 step bindings live in `mapping/`. |
+| `state/` | Machine state owned by the orchestrator: the content-addressed ledger (per-step inputs, outputs, parameters, code version), model identity records and run bookkeeping. Generated and gitignored, but **inspected** — it answers "what has already been done, and why". Never a source of truth for data, never hand-edited to change a decision, never cleared by a run (only by an explicit reset). `bin/` is disposable; `state/` is not. |
 | `bin/` | Our own build and runtime artifacts **only**: bytecode, compiled extensions, scratch build output, and run staging (`bin/staging/`). Gitignored, created by preflight, never inspected, never hand-edited. Third-party downloads belong in `thirdparty/`, not here. |
 
 A component that needs TF2 knowledge belongs in `mapping/`, not `pipeline/`.
@@ -256,6 +257,13 @@ viewer attaches to a live run and survives terminal close or SSH loss, because
 state lives in the ledger and `log.txt`, not in the TTY. With no live run, the
 viewer shows the plan and the closed menu. Non-TTY output degrades to a plain plan
 plus streaming log lines through the same code path.
+
+**State is the runner's memory, and it survives.** The ledger lives in `state/`,
+is gitignored, and is never cleared by a run. Deleting it is a reset: the runner
+must then treat every step as stale and say so, never fall back to file
+timestamps. Provenance that must outlive the ledger — what trained a model — is
+also written next to the model in `/prod/audiomodels/tf2hu`, so lineage is never
+lost with the index.
 
 **Trained models live outside the repository.** A trained model is written to
 `/prod/audiomodels/tf2hu` (§2), never into the repo, never into git and never

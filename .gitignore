@@ -6,6 +6,10 @@
 # Never committed, never inspected, never hand-edited.
 /bin/
 
+# Orchestrator machine state: the content-addressed ledger. Inspected, never
+# committed. Deleting it is a reset, not a cleanup.
+/state/
+
 # Large media stays on disk, never in git history.
 *.wav
 *.mp3
