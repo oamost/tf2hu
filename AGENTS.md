@@ -342,7 +342,8 @@ records the mode as off; `run.sh` must honour the same switch deterministically.
 
 **Spawn announcement.** Every dispatch is announced in one line before it starts,
 so the owner sees it without expanding anything:
-`[model][effort][task][expected result]`.
+`[kind][model][effort][task][expected result]`, where `kind` is the nature of the
+work — `coding`, `testing`, `researching`, `reviewing`, and so on.
 
 **Slots.** At most 3 subagents at once. Open a slot only for work that is
 independent of what is in flight, has a defined deliverable, and will be consumed.

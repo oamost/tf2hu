@@ -54,6 +54,7 @@ Rules:
 | T3.7 | Write decision records with measurements and rejected alternatives | Evidence-based selection, no inherited assumptions |
 | T3.8 | Drama 3 self-host feasibility spike: load the highest-precision GGUF that fits 24 GB VRAM plus CPU expert layers, then measure peak memory, real-time factor, Hungarian pronunciation, cross-lingual identity against the original character clips, take-to-take variance, build-format and duration behaviour, and reference-count sensitivity (1 vs 3 vs 5) | The engine choice is made, but no evidence exists that Drama 3 speaks Hungarian well or keeps an English character's identity in Hungarian, and the only runtime that fits is an untested community build; the whole 12,668-line commitment rests on this |
 
+| T3.9 | Build the spike's blind listening set: up to five stimuli per voice owner, chosen for the edge cases the text and filename reveal (question, plain statement, yell or battle cry, laugh or other non-verbal, and one long line), including non-word voices such as Pyro | The spike must exercise every speaker, not a sample of classes; identity drift in the rare voices otherwise surfaces only after the whole batch is generated |
 ## Tier 4 — Pipeline components (game-agnostic)
 
 | # | What | Why |
@@ -79,6 +80,9 @@ Rules:
 | T5.5 | Path/naming map from `input/` to `output/` to install target | Guarantees structural equivalence and installability |
 | T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
+| T5.8 | Complete speaker roster over every voice owner, with disambiguated ownership and counts: the nine classes plus the Administrator, Miss Pauling, Merasmus, Redmond and Blutarch Mann, the Bombinomicon, the Wheatley sapper, the MONOCULUS eyeball, the HHH knight, tiny bots, and the Halloween event families | Full speaker coverage is an owner requirement; no voice may be skipped, and a leftover bucket would guarantee one |
+| T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
+| T5.10 | Establish how Pyro is dubbed, since the corpus contains hundreds of non-word mumble lines rather than translatable text | Pyro cannot be translated as words; the decision changes both the translation schema and the performance direction |
 
 ## Tier 6 — Dubbing production
 
