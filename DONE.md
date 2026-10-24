@@ -51,6 +51,9 @@ Rules:
 
 | # | What | Why | Proof |
 |---|---|---|---|
+| T2.2 | Extract stock audio into `input/` preserving original paths and names | Pristine, layout-faithful source material  `mapping/extract_audio.py` → `entries: 12728 / wrote: 12728 / verified: 12728/12728 byte-identical   missing: 0   mismatched: 0`; a second run reported `wrote: 0   kept (already correct): 12728` in 0.8 s, so correct files are never rewritten; `input/` is 504 MB on disk and the audio stays out of git (`.gitignore` covers `*.mp3`/`*.wav`). |
+| T2.5 | Build a hash/count manifest of the extraction in `mapping/` | Base for completeness and round-trip proofs  `mapping/manifest_audio.tsv`: 12,728 rows plus header, columns `path<TAB>bytes<TAB>crc32`, sorted by path, no timestamps, committed — it is what a re-extraction is diffed against. |
+| T2.6 | Verify extraction completeness against the VPK inventory (counts, hashes, no truncation) | A dub is only as complete as its extraction  `thirdparty/venv/bin/python mapping/extract_audio.py --verify` → `verified: 12728/12728 byte-identical   missing: 0   mismatched: 0`. Shown to be a real check rather than a tautology: one byte of `input/sound/vo/heavy_yes01.mp3` was overwritten, the same command then reported `crc 7a45aaa8, expected a2864978` and exited 1, and restoring the file returned it to 12728/12728. |
 
 ## Tier 3 — Research and selection
 

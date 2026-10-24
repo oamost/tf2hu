@@ -34,11 +34,8 @@ Rules:
 | # | What | Why |
 |---|---|---|
 | T2.1 | Inventory all TF2 voice content: VPK index, sound paths, soundscripts, response rules, closecaption/localization files | Extraction must be driven by a complete, verifiable inventory |
-| T2.2 | Extract stock audio into `input/` preserving original paths and names | Pristine, layout-faithful source material |
 | T2.3 | Extract stock text (captions, soundscript text, localization) into `input/` | Text is the translation ground truth and must stay verbatim |
 | T2.4 | Extract stock context metadata (speaker/class/event associations as the game defines them) into `input/` | Preserve game-native context without inventing mapping |
-| T2.5 | Build a hash/count manifest of the extraction in `mapping/` | Base for completeness and round-trip proofs |
-| T2.6 | Verify extraction completeness against the VPK inventory (counts, hashes, no truncation) | A dub is only as complete as its extraction |
 | T2.7 | Baseline idempotency: reinstall original audio into a `tf/custom` sandbox and re-extract; expect byte-identical files | Proves the extract/install loop is lossless before any dubbing |
 
 ## Tier 3 — Research and selection
