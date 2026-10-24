@@ -28,9 +28,6 @@ Rules:
 
 | # | What | Why |
 |---|---|---|
-| T1.1 | Inventory the legacy repository for method intel only: layout, data formats (field names, never values), stage-by-stage pipeline, tool and model choices, coverage counts, strengths, weaknesses, abandoned approaches | Understand how the previous implementation worked before designing ours, without importing its content |
-| T1.2 | Distil the intel into a method assessment: what to adopt, what to avoid, what must be re-derived from the game, each tied to an observed weakness and an evidence path | Turn observation into a plan that builds on top of the old work rather than copying it |
-| T1.3 | Capture the engine and operational constraints the legacy work discovered (override mechanics, path rules, format and loudness requirements) as Agent Memory notes | Preserve hard-won operational knowledge without copying files into the repo |
 | T1.4 | Cross-check the legacy coverage numbers against the current game build (VPK voice-line counts) before relying on them | Its picture of the corpus may be stale; numbers must be verified against the game we actually have |
 
 ## Tier 2 — Game extraction into `input/`
