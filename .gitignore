@@ -10,6 +10,10 @@
 # committed. Deleting it is a reset, not a cleanup.
 /state/
 
+# input/ is extracted from the installation and reproducible from it plus the
+# committed manifests in mapping/, so the bytes themselves are not history.
+/input/
+
 # Large media stays on disk, never in git history.
 *.wav
 *.mp3
