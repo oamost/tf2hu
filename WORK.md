@@ -18,7 +18,6 @@ Rules:
 
 | # | What | Why | Proof |
 |---|---|---|---|
-| — | *(all foundation work proven; see DONE.md)* | — | — |
 
 ## Tier 1 — Legacy mining (`tf2datasetgen`)
 
