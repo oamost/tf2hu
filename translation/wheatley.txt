@@ -1,0 +1,127 @@
+id|hungarian|tags
+WHEAT-0001|Tudod, nem is a győzelem a lényeg, hanem hogy részt veszel benne. És te, öö, éppen részt veszel.|
+WHEAT-0002|Tudod, már azzal is nyersz, ha részt veszel. Hiszen mindannyian győztesek vagyunk!|
+WHEAT-0003|Ó, áldott jó szíved, tényleg mindent megteszel, amit csak tőled telik.|
+WHEAT-0004|Csak az számít, hogy próbálkozol! Igen, csak az számít, hogy próbálkozol!|
+WHEAT-0005|Ó!|
+WHEAT-0006|Ó!|
+WHEAT-0007|Ó, hűha!|
+WHEAT-0008|Jaj! Ez aztán, öö, hát, elég kellemetlen.|
+WHEAT-0009|Ó, ezt aztán megéreztem, nagyon.|
+WHEAT-0010|Ó! Ez aztán fájdalmasnak tűnt, nagyon.|
+WHEAT-0011|Jól vagy? Minden rendben?|
+WHEAT-0012|Ha életben vagy, mondj valami hangot! Ugorj egy kicsit, hogy lássam, hogy jól vagy! Kivéve, ha eltört a lábad, akkor ne ugorj, mert az csak még rosszabb lesz, kérlek!|
+WHEAT-0013|Ez aztán nem végződött valami jól.|
+WHEAT-0014|Ez aztán kínos.|
+WHEAT-0015|Oké. Hát, akkor ez van.|
+WHEAT-0016|Ó! Ez aztán nagyon csúnya volt.|
+WHEAT-0017|Ó, áldott szegény. Annyira próbálkozik. Teljesen reménytelen.|
+WHEAT-0018|Ó, hűha!|
+WHEAT-0019|Jaj. Ez aztán, öö, mmm, nem valami jó.|
+WHEAT-0020|Hú! Öö, mmm, hát ez nem hangzik valami jól.|
+WHEAT-0021|Jaj, jaj.|[laughs]
+WHEAT-0022|Ó, drága.|
+WHEAT-0023|Öö, lehet, hogy ezt az egészet nem gondoltam át teljesen előre, ha őszinte akarok lenni.|
+WHEAT-0024|Szép munka!|[excited]
+WHEAT-0025|Ó, nagyszerű!|[excited]
+WHEAT-0026|Csak tarts ki!|
+WHEAT-0027|Ó, remek!|[excited]
+WHEAT-0028|Ah! Igen, igen!|[excited]
+WHEAT-0029|Oké! Mindjárt hackelni kezdek!|[excited]
+WHEAT-0030|Ó! Tökéletes!|[excited]
+WHEAT-0031|Ah, van jelszó.|
+WHEAT-0032|Ó, van itt jelszó.|
+WHEAT-0033|Oké. Jelszóhackelés.|
+WHEAT-0034|Ó! Van itt egy jelszó!|
+WHEAT-0035|Oké. Hackelés, most kezdjük, gyerünk!|
+WHEAT-0036|Oké. Lássuk csak, pontosan mi az, amivel itt most dolgunk van.|
+WHEAT-0037|Ez lövésezés? Valaki lő?|
+WHEAT-0038|Istenem, lőnek ránk! Lőnek ránk! Ne pánikolj, de tényleg lőnek ránk!|[panicked, speaking fast]
+WHEAT-0039|Mi az? Ez lövésezés?|
+WHEAT-0040|Istenem, most valaki lő ránk!|
+WHEAT-0041|Valaki lő ránk? Ó, valaki lő ránk?|
+WHEAT-0042|Rendben, vége a móka! Tegyél vissza a zsebbe!|
+WHEAT-0043|Komolyan, tegyél el. Mert ehhez semmi közöm.|
+WHEAT-0044|Oké, most tényleg hallottam egy lövést! Ez őrület. Más nem hallotta?|
+WHEAT-0045|A fene, haver, mibe kevertél?! Ez őrület!|
+WHEAT-0046|Ezek élesek? Tényleg lövést hallok? Éles lőszer? Ez éles lőszer?|
+WHEAT-0047|A fene, mibe kevertél?!|
+WHEAT-0048|Hé! Köszönöm szépen, tényleg. Köszönöm.|
+WHEAT-0049|Hű! Na, megvan, végre, ez az!|[excited]
+WHEAT-0050|Tudod mit? Jól néz ki, ha őszinte vagyok. Nagyon jól néz ki.|
+WHEAT-0051|Na, megvan!|[excited]
+WHEAT-0052|Hihi!|[laughs]
+WHEAT-0053|Ó, remek!|[excited]
+WHEAT-0054|Haha!|[laughs]
+WHEAT-0055|Ó, szép munka!|[excited]
+WHEAT-0056|Mondom, ez sokkal jobban megy, mint valaha gondoltam volna.|
+WHEAT-0057|Ó! Remek!|[excited]
+WHEAT-0058|Ó! Ez, ez csodálatos.|
+WHEAT-0059|Haha!|[laughs]
+WHEAT-0060|Haha, ez csodálatos!|[laughs]
+WHEAT-0061|Hihi!|[laughs]
+WHEAT-0062|Ó, ez remek.|
+WHEAT-0063|Jól néz ki! Jól néz ki!|
+WHEAT-0064|Viselkedj természetesen. Semmi rosszat nem tettünk.|
+WHEAT-0065|Természetesen, rendben? Csak maradj nyugodt, semmi rosszat nem tettünk.|
+WHEAT-0066|Természetesen, rendben? Csak maradj nyugodt, semmi rosszat nem tettünk. Két ember, akik a dolgukat végzik. Csak két haver, akik teszik a dolgukat.|
+WHEAT-0067|Természetesen. Semmi rosszat nem tettünk! Maradj nyugodt.|
+WHEAT-0068|Gyerünk!|
+WHEAT-0069|Gyerünk!|
+WHEAT-0070|Tádá! Köszönöm szépen.|[excited]
+WHEAT-0071|Kész! Szakértően feltörtem!|[excited]
+WHEAT-0072|Megvan! Még egyszer, szakértően feltörve. Elég technikás.|[excited]
+WHEAT-0073|Kész! Feltörve! Elég bonyolult.|
+WHEAT-0074|Kész! Feltörve! Elég bonyolult, de szokás szerint előhúztam a zsákból.|
+WHEAT-0075|Ennyi elég lesz!|[excited]
+WHEAT-0076|Haha!|[laughs]
+WHEAT-0077|Sikerült! Hihi!|[laughs]
+WHEAT-0078|Ó, sikerült! Igen!|[excited]
+WHEAT-0079|Sikerült!|[excited]
+WHEAT-0080|Ó! Hű! Ezt nézd.|[excited]
+WHEAT-0081|Húúú! Haha! Igen!|[excited]
+WHEAT-0082|Igen!|[excited]
+WHEAT-0083|Ó, igen! Na, mit szólsz ehhez? A fene egye meg, ez aztán valami! Szinte szóhoz sem jutok, olyan jó, egyszerűen elképesztő, tényleg.|[excited]
+WHEAT-0084|Ez aztán hatalmas, egyszerűen óriási, na!|[laughs]
+WHEAT-0085|És akkor, na, megvan.|[excited]
+WHEAT-0086|És, megvan!|[excited]
+WHEAT-0087|Igen! Igen! Ezt kapd ki!|[excited]
+WHEAT-0088|Igen! Igen!|[excited]
+WHEAT-0089|Ez bonyolultabb lesz, mint hittem. Öö, ezt fel kéne jegyeznünk. Van tollad? Jegyezd fel, amit csinálok.|
+WHEAT-0090|Megint a hangjelzés! Ez, ez meglepő. Ez tényleg az.|
+WHEAT-0091|Gondolkodjunk elvontan. Mi volt az első kisállatod? Valószínűleg kutya vagy macska.|
+WHEAT-0092|Nem! Esküdni mertem volna, hogy ez az! Azt hittem, ez lesz. Meglepő. Tényleg meglep, őszintén.|
+WHEAT-0093|Oké, más szavak. Csak gondolj más szavakra, amik esetleg jelszavak lehetnek, még.|
+WHEAT-0094|Rendben! Ennyi elég lesz, most már biztos! Ó, mégsem működött. Ez aztán, hmm, érdekes.|
+WHEAT-0095|Oké! Ennyi elég lesz, na, szép munka! Áh, mégsem sikerült, ez aztán, áh, oké.|
+WHEAT-0096|Oké! Ennyi elég lesz, szép munka! Áh, mégsem sikerült, ez, áh, oké, tényleg.|
+WHEAT-0097|Ó, várj! Nem, megvan! Nem, ez nem működik. Várj! Ó, zseni vagyok! Abszolút zseni, nem, mégsem.|
+WHEAT-0098|Hmm.|
+WHEAT-0099|Nem, őszintén szólva kifogytam. Tényleg nincs semmi ötletem, egyáltalán semmi.|
+WHEAT-0100|Oké, várj, van egy ötlet! Igen! Ó, várj, nem, megvan! Nem, ez nem működik.|
+WHEAT-0101|Ó! Jó hír! Semmi baj, na.|
+WHEAT-0102|Óhó! Megvan, megvan! Semmi baj.|
+WHEAT-0103|Ó! Na, most kezdjük! Itt jön, figyelj! Szerintem ez aztán nagyon jó lesz.|
+WHEAT-0104|Rendben. Na, kezdjük! Nem akarom túlzásba vinni, de szerintem ez jó lesz.|
+WHEAT-0105|Ó, mi ez? Mi lehet? Mi volt az anyád lánykori neve? Nem hiszem, hogy az, ugye?|
+WHEAT-0106|Mi volt az első kutyád neve? Valószínűleg az. Nem sok esély, nem. Oké.|
+WHEAT-0107|Nem? Tényleg? Ez aztán meglep, de rendben, nagyon.|
+WHEAT-0108|Ó! Azt hittem, ez lesz. Meglepődtem, tényleg.|
+WHEAT-0109|Oké, ha én csinálnék jelszót, tudod, mit tennék? Zebra! Zebra! Biztos a zebra! Z-E-B-R-A. Nem a zebra! Pedig mernék rá fogadni, őszintén, tényleg mernék. Ha engem kérdezel, a zebra lenne a legjobb választás.|
+WHEAT-0110|Hackelés, hackelés! Csak ártalmatlan hackelés! Nem vagyok veszélyben, dehogy, nyugi!|[singing]
+WHEAT-0111|Hackelés, hackelés! Egy kis ártalmatlan hackelés! Nem vagyok veszélyben, csak nyugi!|[singing]
+WHEAT-0112|Csak egy kis hackelés. Teljesen biztonságos, nincs itt semmi látnivaló! Semmi ok az aggodalomra!|[singing]
+WHEAT-0113|Ó! Sajnálom szegényt, haver. Mindjárt a mesterhacker újabb áldozata leszel.|
+WHEAT-0114|Ó! Mindjárt a mesterhacker újabb áldozata leszel! Kicsit szomorú, tényleg. Őszintén.|
+WHEAT-0115|Rendben, lássuk csak ezt, na.|
+WHEAT-0116|Ó, ez érdekes, tetszeni fog. Van itt egy zöld vezeték, nagy, kövér. Tudod mit, elvágom, meglátjuk, mi lesz.|
+WHEAT-0117|Ó, ez tényleg bonyolult. Öö, sokkal inkább, mint kívülről tűnt. Ezt el kell ismernem, őszintén.|
+WHEAT-0118|Öö, oké, semmi ok pánikra. Öm. Ó! Van itt egy gomb! Megnyomtam, kész, na.|
+WHEAT-0119|Kapcsolódás az őrtorony vezérlőegységéhez. Szia haver, hogy megy? Jó! Jó! Ja.|
+WHEAT-0120|Tippeld meg, hány vezeték van egy ilyenben! Mi a tipped? Öt vagy hat? Nem, megmondom: valójában hatmillió!|
+WHEAT-0121|A hackelés első szabálya: keresd a zöld vezetéket! És, mmm, milyen szín ez szerinted?|
+WHEAT-0122|A hackelés első szabálya: keresd a zöld vezetéket! Ó, milyen szín ez szerinted? Inkább vízi türkiz, nem?|
+WHEAT-0123|A hackelés első szabálya: keresd a zöld vezetéket! Ó, ez inkább valamilyen sötét erdei zöld.|
+WHEAT-0124|Hackelek itt, itt vagyok! Egy kis hackelés! Valószínűleg nem kéne énekelnem.|[singing]
+WHEAT-0125|Hmm. Ó! Ó, bocsánat. Bocsánat! Remélem, nem zavartalak túlzottan. Az az volt, hallottad a zajt? Igen, az csak a hangja volt, hogy könyveket lapozok. Én lapoztam. Mert olvastam a könyveket. Tudod, milyen, ugye? Amikor jön a késztetés. És a képesség. Az olvasásra. Tudod, néha az embernek csak úgy támad kedve olvasni, és akkor nekiáll, és olvas, mert képes rá, és ez teljesen normális. Hirtelen elkap, és azt mondod, olvasnom kell könyveket! Szóval ezt csináltam, csak olvastam a régi, öö, néhány régi klasszikust. Az irodalomból. Öö, Dickens. És öö, mások. Szóval nem vagyok hülye.|
+WHEAT-0126|Ó! Bocsánat! Bocsánat, bocsánat! Remélem, nem zavartalak túlzottan. Öö, épp a könyvmúzeumomat fényesítettem. Amikor eszembe jutott, hogy minden könyvet elolvastam. Tragédia! Mint valaki, aki szó szerint tud olvasni. Nem hencegés, nem

@@ -1,0 +1,1279 @@
+SNIPE-0001|Megvan! És megvan!|
+SNIPE-0002|Megvan, kész!|
+SNIPE-0003|Túl! Rohadt! Könnyű!|
+SNIPE-0004|Fejlövés vagy haza, haver!|
+SNIPE-0005|A golyó, amit nem hallasz, az talál el!|
+SNIPE-0006|És ez egy játék!|
+SNIPE-0007|És így kell megnyerni egy meccset!|
+SNIPE-0008|Ó, remek! Sikerült!|
+SNIPE-0009|És így kell ezt csinálni.|
+SNIPE-0010|Ha ha ha ha ha!|
+SNIPE-0011|Ki mondta, hogy a Mesterlövész nem való hatosba?|
+SNIPE-0012|Hat fickóból összehozol egy csapatot, és kész. Mesterlövésszel? Rendesen.|
+SNIPE-0013|Mesterlövészed van, hát persze hogy nyersz!|
+SNIPE-0014|Így kell megnyerni egy meccset!|
+SNIPE-0015|Így nyer egy Mesterlövész meccset!|
+SNIPE-0016|Persze hogy nyertünk, Mesterlövész van a csapatban!|
+SNIPE-0017|Ha ha ha! Mondtam, hogy jó ötlet Mesterlövészt hozni!|
+SNIPE-0018|És ez egy játék!|
+SNIPE-0019|És ez egy meccs.|
+SNIPE-0020|Tudtam, hogy elintézzük!|
+SNIPE-0021|Semmiség!|
+SNIPE-0022|Ha ha ha ha ha ha!|
+SNIPE-0023|Mind a napi munka része!|
+SNIPE-0024|Szép munka, fiúk!|
+SNIPE-0025|Ha ha! Megmutattuk nekik, ugye?|
+SNIPE-0026|Kész! Irány a kocsma!|
+SNIPE-0027|Ez egy meccs!|
+SNIPE-0028|Ha ha! Tudtam, hogy nyerünk!|
+SNIPE-0029|Igen, sikerült!|
+SNIPE-0030|Szép munka, haverok! Nyertünk!|
+SNIPE-0031|És ez egy meccs!|
+SNIPE-0032|Még csak nem is erőltettük meg magunkat!|
+SNIPE-0033|Ha ha ha! Remek!|
+SNIPE-0034|Ha ha. Sikerült!|
+SNIPE-0035|Nem én kezdem, én csak befejezem.|
+SNIPE-0036|Mutassuk meg nekik, fiúk!|
+SNIPE-0037|Semmi gond! Itt a Mesterlövész.|
+SNIPE-0038|Nyerjük meg ezt, fiúk!|
+SNIPE-0039|Nyerjük meg ezt a meccset, fiúk!|
+SNIPE-0040|Nyerjük meg ezt a meccset!|
+SNIPE-0041|Kész és várok, haver.|
+SNIPE-0042|Lássunk munkához.|
+SNIPE-0043|Mutassuk meg ezeknek a reményteleneknek, hogy nyer egy Mesterlövész!|
+SNIPE-0044|Nyerjük meg ezt a rohadt meccset, fiúk!|
+SNIPE-0045|Ki akarja megnyerni ezt a rohadt meccset?|
+SNIPE-0046|Kész vagyok, ha te is.|
+SNIPE-0047|Ideje, hogy a hatos kapjon egy mesterlövészt.|
+SNIPE-0048|Hatos, mi? Akkor hat golyó elég lesz.|
+SNIPE-0049|Ideje, hogy a hatos kapjon egy Mesterlövészt.|
+SNIPE-0050|Hatos Mesterlövésszel, mi? Gondolom nyerni akartok.|
+SNIPE-0051|Tudjátok, mi kellene a csapatba? Még öt Mesterlövész.|
+SNIPE-0052|Jó hír, fiúk! Láttam a meccsüket. Mind nagy, rohadt fejű!|
+SNIPE-0053|Ideje, hogy legyen itt egy Mesterlövész.|
+SNIPE-0054|Ideje, hogy megjelenjen egy Mesterlövész.|
+SNIPE-0055|Szóljatok a másik csapatnak, figyeljék a fejüket.|
+SNIPE-0056|Ez a csapat most sokkal pontosabb lett.|
+SNIPE-0057|Jó hír, fiúk! Láttam a meccsüket. Csupa reménytelen alak!|
+SNIPE-0058|Szóval a cél megölni a másik csapatot, ugye? Valahogy megoldom.|
+SNIPE-0059|Kézzel töltött precíziós lövedékeim vannak ezer yardig. Csináljuk!|
+SNIPE-0060|Imádom ezt a munkát. A nap ingyen van, a golyók olcsók, és mindenkinek van feje.|
+SNIPE-0061|Soha ne panaszkodj, soha ne magyarázkodj, célozz az agyra.|
+SNIPE-0062|A mesterlövészet nem nehéz, haver. Csak jó szem kell, biztos kéz, és rohadt jó célzás.|
+SNIPE-0063|Még nem nyerték meg a meccset!|
+SNIPE-0064|Gyerünk, fiúk! Még nem nyerték meg a meccset!|
+SNIPE-0065|Egyenlítsük ki, fiúk!|
+SNIPE-0066|Még nincs vége!|
+SNIPE-0067|Gyerünk, fiúk! Még nincs vége!|
+SNIPE-0068|Kapjunk bele, fiúk!|
+SNIPE-0069|Csak állítani kell a célkereszten. Most már megy.|
+SNIPE-0070|Szedjétek össze magatokat, fiúk! Meccset kell nyerni!|
+SNIPE-0071|Nem szeretem a döntetlent, fiúk!|
+SNIPE-0072|Törjük meg a döntetlent, fiúk!|
+SNIPE-0073|Egy-egy. Fejezzük be!|
+SNIPE-0074|Úgy tűnik, döntetlen, fiúk! Lépjünk előre!|
+SNIPE-0075|Soha nem kedveltem a döntetlent. Nyerjük meg ezt?|
+SNIPE-0076|Fejezzük be!|
+SNIPE-0077|A cél stabil, a ravasz hideg. Szerezzünk előnyt.|
+SNIPE-0078|Még nem nyertünk!|
+SNIPE-0079|Fejezzük be, fiúk! Még nem nyertünk!|
+SNIPE-0080|Még nem végeztünk! Nyomjuk vissza őket!|
+SNIPE-0081|Gyerünk, fiúk. Még nem végeztünk! Nyomjuk vissza őket!|
+SNIPE-0082|Tartsuk a nyomást! Még nem nyertünk!|
+SNIPE-0083|Ne legyetek beképzeltek! Még nem nyertünk!|
+SNIPE-0084|Jól néz ki! De még rohadtul nincs vége!|
+SNIPE-0085|Mint az előző kör, fiúk! Csináljuk újra!|
+SNIPE-0086|Ez a meccs már megvan, fiúk!|
+SNIPE-0087|Ne fuss, haver! Csak fáradtan halsz meg!|
+SNIPE-0088|Két vonalat soha ne lépj át, haver: a vízszintest és a függőlegest.|
+SNIPE-0089|Egyenesen lőj, elsőnek lőj. Ennyi az egész.|
+SNIPE-0090|Három dolgot szeretek ezen a világon, haver: kávét, nagy fejeket, és a ranglépést!|
+SNIPE-0091|Ranglépés!|
+SNIPE-0092|Szép munka, ranglépés!|
+SNIPE-0093|Ranglépés. Szép munka, haver!|
+SNIPE-0094|Keményen megdolgozott győzelem!|
+SNIPE-0095|Ha ha! Úgy tűnik, rangot lépünk!|
+SNIPE-0096|Jó, hogy magunk mögött tudjuk ezt!|
+SNIPE-0097|Nem hazudok: ez kemény volt!|
+SNIPE-0098|Rangot lépni, mi? Szép munka!|
+SNIPE-0099|Hah. Szép kis előléptetés!|
+SNIPE-0100|Új rang? Szép munka!|
+SNIPE-0101|Szép ranglépés!|
+SNIPE-0102|Ha ho ho, remek! Új rang!|
+SNIPE-0103|Úgy tűnik, több rang kellene!|
+SNIPE-0104|Szép munka.|
+SNIPE-0105|Szép volt, haver.|
+SNIPE-0106|Ha ha! Szép munka, fiam!|
+SNIPE-0107|Ha ha ha! Szépen csináltad!|
+SNIPE-0108|Így csinálja egy profi!|
+SNIPE-0109|Jobb vagy a legjobbnál, haver. Mesterlövész vagy.|
+SNIPE-0110|Ezúttal kaptunk némi elismerést!|
+SNIPE-0111|A rohadt legjobbak legjobbja!|
+SNIPE-0112|Egészségedre, haver!|
+SNIPE-0113|Hmm hmm hmm. Alig izzadtam meg.|
+SNIPE-0114|Semmi gond.|
+SNIPE-0115|Rohadtul könnyű volt.|
+SNIPE-0116|Fú. Szép munka, haver!|
+SNIPE-0117|Nyomd a töltést, Doktor!|
+SNIPE-0118|Tölts rám, Doktor!|
+SNIPE-0119|Most, Doktor, most!|
+SNIPE-0120|Most, Doktor, most.|
+SNIPE-0121|Ez most a miénk.|
+SNIPE-0122|Túl könnyű volt, haver.|
+SNIPE-0123|Nem adjuk vissza.|
+SNIPE-0124|Egyszerű. Egyszerű. Egy nekem.|
+SNIPE-0125|Túl könnyű volt, haver!|
+SNIPE-0126|Semmi gond.|
+SNIPE-0127|Nem is volt olyan rossz.|
+SNIPE-0128|Nem is volt olyan nehéz.|
+SNIPE-0129|Hah! Hallasz, ember? Hah!|
+SNIPE-0130|Ez már egyenesen kínos.|
+SNIPE-0131|Tűz! Tűz, tűz!|
+SNIPE-0132|Tűz!|
+SNIPE-0133|Tűz van!|
+SNIPE-0134|Ez nekem szól, fiúk!|
+SNIPE-0135|Így csináljuk mi a bozótban!|
+SNIPE-0136|A mesterlövészet jó munka, haver!|
+SNIPE-0137|Na, akkor!|
+SNIPE-0138|Igen, ez nagyjából rendben van!|
+SNIPE-0139|Semmi gond!|
+SNIPE-0140|Remek.|
+SNIPE-0141|Mind a napi munka része.|
+SNIPE-0142|Mondtam, hogy a mesterlövészet jó munka!|
+SNIPE-0143|Na, azt a fene!|
+SNIPE-0144|Könnyűnek látszik, mert én csinálom.|
+SNIPE-0145|Így kell ezt csinálni!|
+SNIPE-0146|Egész nap bírnám.|
+SNIPE-0147|Ahh, ez remek, haver.|
+SNIPE-0148|Vágjunk bele!|
+SNIPE-0149|Hajrá!|
+SNIPE-0150|Áááá!|
+SNIPE-0151|Gyerünk, haverok!|
+SNIPE-0152|Isten óvja a királynőt!|
+SNIPE-0153|Kapják be!|
+SNIPE-0154|Rendben, haverok! A kocsi visszafelé megy!|
+SNIPE-0155|Megy vissza!|
+SNIPE-0156|A kocsi visszafelé jön!|
+SNIPE-0157|Szép munka, fiúk! A kocsi visszamegy.|
+SNIPE-0158|A kocsi visszavonul!|
+SNIPE-0159|Remek! Megy a kocsi!|
+SNIPE-0160|Szép munka! A bomba visszamegy.|
+SNIPE-0161|A bomba visszafelé megy!|
+SNIPE-0162|Rendben, haverok. A kocsi visszafelé megy.|
+SNIPE-0163|Megy vissza.|
+SNIPE-0164|A kocsi visszafelé jön.|
+SNIPE-0165|Szép munka, fiúk! A kocsi visszamegy!|
+SNIPE-0166|A kocsi visszavonul!|
+SNIPE-0167|Remek! Megy a kocsi.|
+SNIPE-0168|Szép munka! A bomba visszamegy.|
+SNIPE-0169|Rendben. A bomba visszafelé megy!|
+SNIPE-0170|Menjetek a kocsihoz, ti rohadt idióták!|
+SNIPE-0171|A kocsi rossz rohadt irányba megy!|
+SNIPE-0172|Menjetek a kocsihoz, fiúk!|
+SNIPE-0173|A bomba nem mozdul magától, fiúk!|
+SNIPE-0174|A bomba rossz irányba megy!|
+SNIPE-0175|A bomba, fiúk! Ne feledkezzetek meg a bombáról!|
+SNIPE-0176|Toljátok a kocsit a jó irányba!|
+SNIPE-0177|Menjetek a kocsihoz, ti rohadt idióták!|
+SNIPE-0178|A kocsi rossz rohadt irányba megy!|
+SNIPE-0179|Menjetek a kocsihoz, fiúk!|
+SNIPE-0180|A bomba nem mozdul magától, fiúk.|
+SNIPE-0181|A bomba rossz irányba megy!|
+SNIPE-0182|A bomba, fiúk! Ne feledkezzetek meg a bombáról!|
+SNIPE-0183|Toljátok a kocsit a jó irányba!|
+SNIPE-0184|Itt jön a rohadt bomba!|
+SNIPE-0185|Vigyázzatok, fiúk, jön a bomba!|
+SNIPE-0186|A fene egye meg! Jön a bomba!|
+SNIPE-0187|Fogjátok be a pofátokat és állítsátok meg a kocsit!|
+SNIPE-0188|Jön a bomba!|
+SNIPE-0189|Itt jön a kocsi!|
+SNIPE-0190|Itt jön a rohadt bomba!|
+SNIPE-0191|Vigyázzatok, fiúk, jön a bomba!|
+SNIPE-0192|A fene egye meg! Jön a bomba!|
+SNIPE-0193|Fogjátok be a pofátokat és állítsátok meg a kocsit!|
+SNIPE-0194|Jön a bomba!|
+SNIPE-0195|Itt jön a kocsi!|
+SNIPE-0196|Tartsátok mozgásban a kocsit!|
+SNIPE-0197|Tartsátok mozgásban a rohadt kocsit!|
+SNIPE-0198|Tegyétek bele a hátatokat, fiúk!|
+SNIPE-0199|Ez nem kirándulás! Toljátok a kocsit!|
+SNIPE-0200|Toljátok! Azt! A kocsit!|
+SNIPE-0201|Toljátok tovább, fiúk!|
+SNIPE-0202|Toljátok, fiúk! Toljátok!|
+SNIPE-0203|Gyerünk már! Toljátok!|
+SNIPE-0204|Gyerünk, fiúk, toljátok!|
+SNIPE-0205|Hol tanultatok ti tolni, kóbor kutyák?|
+SNIPE-0206|Tartsátok mozgásban a kocsit!|
+SNIPE-0207|Tartsátok mozgásban a rohadt kocsit!|
+SNIPE-0208|Tegyétek bele a hátatokat, fiúk!|
+SNIPE-0209|Ez nem kirándulás! Toljátok a kocsit!|
+SNIPE-0210|Toljátok! Azt! A kocsit!|
+SNIPE-0211|Toljátok tovább, fiúk!|
+SNIPE-0212|Toljátok, fiúk! Toljátok!|
+SNIPE-0213|Gyerünk már! Toljátok!|
+SNIPE-0214|Gyerünk, fiúk, toljátok!|
+SNIPE-0215|Hol tanultatok ti tolni, kóbor kutyák?|
+SNIPE-0216|A kocsihoz, ti mulyák!|
+SNIPE-0217|Maradjatok a kocsinál!|
+SNIPE-0218|Szedjétek össze magatokat és maradjatok a kocsinál!|
+SNIPE-0219|Maradjatok a bomba közelében!|
+SNIPE-0220|Maradjatok a rohadt kocsi közelében!|
+SNIPE-0221|A kocsi, fiúk! Maradjatok vele!|
+SNIPE-0222|Ne lófrálozzatok, menjetek a kocsihoz!|
+SNIPE-0223|A kocsihoz, ti mulyák!|
+SNIPE-0224|Maradjatok a kocsinál!|
+SNIPE-0225|Szedjétek össze magatokat és maradjatok a kocsinál!|
+SNIPE-0226|Maradjatok a bomba közelében!|
+SNIPE-0227|Maradjatok a rohadt kocsi közelében!|
+SNIPE-0228|A kocsi, fiúk! Maradjatok vele!|
+SNIPE-0229|Ne lófrálozzatok, menjetek a bombához!|
+SNIPE-0230|Valamelyikőtöknek meg kéne állítania azt a bombát!|
+SNIPE-0231|Állítsátok meg a rohadt bombát!|
+SNIPE-0232|Állítsátok meg a kocsit, fiúk!|
+SNIPE-0233|Ne hagyjátok tolni azt a bombát!|
+SNIPE-0234|Állítsátok meg a rohadt bombát!|
+SNIPE-0235|Ne engedjétek át a kocsit, fiúk!|
+SNIPE-0236|Valamelyikőtöknek meg kéne állítania azt a bombát!|
+SNIPE-0237|Állítsátok meg a rohadt kocsit!|
+SNIPE-0238|Állítsátok meg a bombát, fiúk!|
+SNIPE-0239|Ne hagyjátok tolni azt a bombát!|
+SNIPE-0240|Ne engedjétek át a kocsit, fiúk!|
+SNIPE-0241|A rohadt kocsi nem mozdul magától!|
+SNIPE-0242|A kocsi nem mozdul, fiúk!|
+SNIPE-0243|A bomba csak áll ott!|
+SNIPE-0244|A bomba nem mozdul!|
+SNIPE-0245|A kocsi csak áll ott!|
+SNIPE-0246|A rohadt kocsi nem mozdul magától!|
+SNIPE-0247|A kocsi nem mozdul, fiúk!|
+SNIPE-0248|A bomba csak áll ott!|
+SNIPE-0249|A bomba nem mozdul!|
+SNIPE-0250|A kocsi csak áll ott!|
+SNIPE-0251|Jah!|
+SNIPE-0252|Király!|
+SNIPE-0253|Remek!|
+SNIPE-0254|Szép munka, haverok!|
+SNIPE-0255|Rendben!|
+SNIPE-0256|Rohadtul elvertük őket!|
+SNIPE-0257|Pompás!|
+SNIPE-0258|Rohadtul pompás!|
+SNIPE-0259|Kém!|
+SNIPE-0260|Kém a közelben!|
+SNIPE-0261|Kém itt!|
+SNIPE-0262|A Felderítő egy Kém!|
+SNIPE-0263|A Katona egy Kém!|
+SNIPE-0264|A Gépágyús egy Kém!|
+SNIPE-0265|A Piró egy Kém!|
+SNIPE-0266|A Robbantós egy Kém!|
+SNIPE-0267|A Szanitéc egy Kém!|
+SNIPE-0268|A Mérnök egy Kém!|
+SNIPE-0269|A Mesterlövész egy Kém!|
+SNIPE-0270|Az a Kém ellenség!|
+SNIPE-0271|Ki sem kellett volna kelj az ágyból.|
+SNIPE-0272|Folyton a hátadon fogod találni magad.|
+SNIPE-0273|Ez kezd túl könnyű lenni, haver.|
+SNIPE-0274|Kifogynak a helyek, ahova lyukat lőhetek beléd.|
+SNIPE-0275|Nem hívnád le inkább a napot?|
+SNIPE-0276|A harc talán nem a te műfajod, fiú.|
+SNIPE-0277|Ha az a stratégiád, hogy önbizalmat adj, működik.|
+SNIPE-0278|Ez kezd kínos lenni.|
+SNIPE-0279|Hányszor haltál meg? Kezdek lenyűgözve lenni.|
+SNIPE-0280|Csak rosszabb lesz, haver.|
+SNIPE-0281|Ennyire vagy képes, és kész.|
+SNIPE-0282|Az istenit, te borzalmas vagy.|
+SNIPE-0283|Olyan a homlokod, mint egy dohányzóasztal.|
+SNIPE-0284|Most nyakláncot kell csinálnom a fogaidból. Bozótlakó szabály.|
+SNIPE-0285|Hova találtaalak? A máj? A vese? Már nyilvántartom sem tartom.|
+SNIPE-0286|Annyira könnyűvé teszed, hogy egyre rosszabb leszek.|
+SNIPE-0287|Még nem végeztem, haver. Korántsem.|
+SNIPE-0288|Csináljuk meg újra.|
+SNIPE-0289|Ez csak most kezdődik.|
+SNIPE-0290|Csak most melegszem be.|
+SNIPE-0291|Az istenit, te borzalmas vagy!|
+SNIPE-0292|Hamarosan újra megöllek, haver.|
+SNIPE-0293|Szerintem hamar megszokod, hogy felnézz rám.|
+SNIPE-0294|Találkozunk öt perc múlva.|
+SNIPE-0295|Az ott kegyelemdöfés volt. Maradj lent, fiú.|
+SNIPE-0296|Kapd be, te félszemű részeg!|
+SNIPE-0297|Megjelöltelek, te dülöngélő skót!|
+SNIPE-0298|Szép reflexek, te bombadobáló skót whiskypazarlás!|
+SNIPE-0299|A legjobb ölt meg, küklopsz!|
+SNIPE-0300|Megvagy, te bombahajigáló mulya!|
+SNIPE-0301|Lepacsázva, te kaktuszevő tökfej!|
+SNIPE-0302|Kapd be, okostojás!|
+SNIPE-0303|Vissza a rajzasztalhoz, zseni!|
+SNIPE-0304|Nem vagy olyan okos, ha kint van az agyad, mi?|
+SNIPE-0305|Itt egy szerkezet, amit meg kéne építened: ami megállítja a golyóimat!|
+SNIPE-0306|Rengeteg új módot találsz ki, hogy megöljelek!|
+SNIPE-0307|Megvagy, te pocakos hájzsák!|
+SNIPE-0308|Kösz a célgyakorlást, te kövér rohadt szörnybemutató!|
+SNIPE-0309|Kerüld ki ezt, te zsíros rezgő vajasgombóc!|
+SNIPE-0310|Hé! Zsír folyik belőled, kövérke!|
+SNIPE-0311|Kösz, hogy ilyen óriási célpont vagy, haver!|
+SNIPE-0312|Most lőttem le a világ legkövérebb emberét!|
+SNIPE-0313|Ez megfogott, te hájas karú együgyű!|
+SNIPE-0314|Mi van, Doki?! Heh, heh, heh!|
+SNIPE-0315|Kapd be, te sarlatán!|
+SNIPE-0316|Ne bömbölj, és vedd be a gyógyszeredet, mint egy férfi!|
+SNIPE-0317|Túl lassú vagy, kuruzsló!|
+SNIPE-0318|Bocs, nővérke, valódi fenyegetésnek néztelek!|
+SNIPE-0319|Hát te egy hátborzongató, néma kis féreg vagy, mi?|
+SNIPE-0320|Senki sem fog hiányolni, te mutáns!|
+SNIPE-0321|Megvagy, te elmebeteg!|
+SNIPE-0322|Ez eloltotta a tüzedet, te rohadt gyújtogató!|
+SNIPE-0323|Tudod, mit jelent a "leuralva", te rohadt őrült?!|
+SNIPE-0324|Lepacsázva, te kis bokapincs!|
+SNIPE-0325|Ez lelassít, te ideges huligán!|
+SNIPE-0326|Lepacsázva, te törpe suhanc!|
+SNIPE-0327|Ezt nem tudtad átugrani, mi? Te drága kis pózoló!|
+SNIPE-0328|Megvagy, te hülye kis kobold!|
+SNIPE-0329|A golyók a vékony végén jönnek ki, haver!|
+SNIPE-0330|Szép próbálkozás, haver, de én vagyok a legjobb!|
+SNIPE-0331|Ezt hívod mesterlövészetnek?|
+SNIPE-0332|Lepacsázva, te vak korcs!|
+SNIPE-0333|Egy Mesterlövésztől a másiknak, haver: Add! Fel!|
+SNIPE-0334|Az enyém vagy, te savanyúfejű tökfej!|
+SNIPE-0335|Csak rakéták, semmi ész, mi, haver?!|
+SNIPE-0336|Kapd be, te rakétázó együgyű!|
+SNIPE-0337|Hé, add ide a lapátod, hogy megássam a sírod!|
+SNIPE-0338|Lepacsázva, te vánszorgó krumplifej!|
+SNIPE-0339|Pihenj! Ha ha ha ha ha ha ha!|
+SNIPE-0340|Osonj át ezen, te álszent gazember!|
+SNIPE-0341|Kapd be, te kétarcú korcs!|
+SNIPE-0342|Hátba szúrd ezt, te kígyó!|
+SNIPE-0343|Ó, vér került az öltönyödre?|
+SNIPE-0344|Leplezve menekülj ebből, te rohadt kísértet!|
+SNIPE-0345|Én! Nyelek! Te rohadt hátbaszúró csaló!|
+SNIPE-0346|Én sem voltam soha a te oldaladon! Mulya!|
+SNIPE-0347|Menjetek a pontra, haverok!|
+SNIPE-0348|Harcoljatok a ponton!|
+SNIPE-0349|Menjetek a pontra!|
+SNIPE-0350|Álljatok a rohadt pontra!|
+SNIPE-0351|Álljatok a pontra, fiúk!|
+SNIPE-0352|A pontra!|
+SNIPE-0353|Menjetek már!|
+SNIPE-0354|Gyerünk, haverok!|
+SNIPE-0355|Menni, menni, menni!|
+SNIPE-0356|Pont jó!|
+SNIPE-0357|Szép munka!|
+SNIPE-0358|Szép volt, haver!|
+SNIPE-0359|Balra!|
+SNIPE-0360|Balra, balra!|
+SNIPE-0361|Balra!|
+SNIPE-0362|Jobbra, jobbra!|
+SNIPE-0363|Jobbra!|
+SNIPE-0364|Jobbra!|
+SNIPE-0365|Segítség!|
+SNIPE-0366|Segíts!|
+SNIPE-0367|Segítség kellene!|
+SNIPE-0368|Segíts letartani!|
+SNIPE-0369|Segíts elfoglalni ezt a rohadt dolgot!|
+SNIPE-0370|Gyere ide és segíts elfoglalni!|
+SNIPE-0371|Gyere ide védeni!|
+SNIPE-0372|Kell egy kéz a védelemhez!|
+SNIPE-0373|Gyertek ide, ti suttyók, és segítsetek védeni!|
+SNIPE-0374|Jönnek!|
+SNIPE-0375|Jönnek!|
+SNIPE-0376|Jönnek!|
+SNIPE-0377|Jönnek.|
+SNIPE-0378|Vizelharc!|
+SNIPE-0379|Bombák el!|
+SNIPE-0380|Figyelem!|
+SNIPE-0381|Ahh, ez szar volt!|
+SNIPE-0382|Ez aztán kétes ügy!|
+SNIPE-0383|A fene!|
+SNIPE-0384|Gyanús!|
+SNIPE-0385|Hát ez aztán igazi ROHADT buli volt!|
+SNIPE-0386|Szép munka, ti élősködők!|
+SNIPE-0387|Spórolhattam volna néhány golyót nektek, fiúk!|
+SNIPE-0388|Gáááá!|
+SNIPE-0389|Gonosz kacaj|
+SNIPE-0390|Rövid kacaj 1|
+SNIPE-0391|Rövid kacaj 2|
+SNIPE-0392|Rövid kacaj 3|
+SNIPE-0393|Rövid kacaj 4|
+SNIPE-0394|Rövid kacaj 5|
+SNIPE-0395|Szanitéc!|
+SNIPE-0396|Szanitéc!|
+SNIPE-0397|Kövess, Doktor!|
+SNIPE-0398|Velem jössz, Doktor!|
+SNIPE-0399|Erre, Doki!|
+SNIPE-0400|Gyerünk, Doktor, kövess!|
+SNIPE-0401|Maradj velem, Doki!|
+SNIPE-0402|Ez aztán a kés!|
+SNIPE-0403|Gyerünk, te mulya!|
+SNIPE-0404|Kész vagy találkozni az élessel?!|
+SNIPE-0405|Vágok neked egy új pofát!|
+SNIPE-0406|Lássuk, mennyi vér van benned!|
+SNIPE-0407|Gyerünk!|
+SNIPE-0408|Szúrási idő!|
+SNIPE-0409|Szúr, szúr, szúr!|
+SNIPE-0410|Vágok neked egy mosolyt!|
+SNIPE-0411|Fel, fel!|
+SNIPE-0412|Mozgassátok fel a felszerelést!|
+SNIPE-0413|Adagolót ide!|
+SNIPE-0414|Őrtornyot ide!|
+SNIPE-0415|Teleportot ide!|
+SNIPE-0416|A fene!|
+SNIPE-0417|A fene!|
+SNIPE-0418|Ah, a fene!|
+SNIPE-0419|Ááá.|
+SNIPE-0420|Nnng, ááá.|
+SNIPE-0421|A fene.|
+SNIPE-0422|Ah, a fene.|
+SNIPE-0423|A fene.|
+SNIPE-0424|Nnngg.|
+SNIPE-0425|Szép lövés!|
+SNIPE-0426|Szép lövés, haver!|
+SNIPE-0427|Szép lövés, haver!|
+SNIPE-0428|Nem!|
+SNIPE-0429|Nah!|
+SNIPE-0430|Nah!|
+SNIPE-0431|Nah.|
+SNIPE-0432|Hah!|
+SNIPE-0433|Jah!|
+SNIPE-0434|Áá!|
+SNIPE-0435|Grah!|
+SNIPE-0436|Uh!|
+SNIPE-0437|Uff!|
+SNIPE-0438|Ah!|
+SNIPE-0439|Grah!|
+SNIPE-0440|Remek, te kis!|
+SNIPE-0441|Az istenit!!|
+SNIPE-0442|Semmi gond!|
+SNIPE-0443|Piskóta!|
+SNIPE-0444|Tessék!|
+SNIPE-0445|Remek, te kis.|
+SNIPE-0446|Az istenit.|
+SNIPE-0447|Semmi gond.|
+SNIPE-0448|Piskóta.|
+SNIPE-0449|Tessék.|
+SNIPE-0450|Nem vagy olyan nagyképű most, mi?|
+SNIPE-0451|Szép meneted volt, te korcs.|
+SNIPE-0452|Ahogy jön, úgy megy, te nyálas kis puhány.|
+SNIPE-0453|A tudás mindig legyőzi a szerencsét, te menyét.|
+SNIPE-0454|Kapd be, te zsíros menyét.|
+SNIPE-0455|A csalás csak eddig visz.|
+SNIPE-0456|Ide figyelj, tökfej: véged.|
+SNIPE-0457|Tudod, mit uralsz most? A vérzést.|
+SNIPE-0458|Milyen érzés az a golyó? Jó? Mi? Mi?|
+SNIPE-0459|Istenem, meglőttek. Láttad a jóképű gazembert, aki tette?|
+SNIPE-0460|Kösz a bemelegítést, húgocskám.|
+SNIPE-0461|Kapd be, te korcs.|
+SNIPE-0462|Én remek vagyok. Te halott vagy. Szerintem végeztünk.|
+SNIPE-0463|Tudod, mi közös benned és Jane Austenben? Mindketten halott nők vagytok.|
+SNIPE-0464|Gyanítom, most már csukva tartod a nagy szád.|
+SNIPE-0465|Menj a pokolba, mulya.|
+SNIPE-0466|Óóó, pont a petefészkedbe találtalak.|
+SNIPE-0467|Te... egy... rohadt... szégyen... vagy.|
+SNIPE-0468|Semmi személyes, haver. Csak jobb vagyok.|
+SNIPE-0469|Hallgass valami vicceset? Halott vagy.|
+SNIPE-0470|Itt egy megható történet. Volt egyszer egy ember, meghaltál, én meg boldogan éltem tovább. Vége.|
+SNIPE-0471|Itt egy tanács: legközelebb előbb lőj.|
+SNIPE-0472|Sajnálom, de a saját csapatod fizetett ezért.|
+SNIPE-0473|Hogy tetszik, te nyálas kis korcs?|
+SNIPE-0474|Ott voltál, tele magaddal. Aztán egy pillanatra meglepődve. Aztán halott.|
+SNIPE-0475|Őrtorony előre!|
+SNIPE-0476|Kösz, haver!|
+SNIPE-0477|Értékelem, haver!|
+SNIPE-0478|Az a temetés nem lesz nyitott koporsós!|
+SNIPE-0479|Új felhasználást kell találnod a nyakadnak.|
+SNIPE-0480|Szevasz!|
+SNIPE-0481|Mulya!|
+SNIPE-0482|Vér van a késemen, haver!|
+SNIPE-0483|Maradj csak lent!|
+SNIPE-0484|Ah, bocsánat, haver.|
+SNIPE-0485|Egy kicsit a régi "vág-vág"!|
+SNIPE-0486|Rohadt mulya!|
+SNIPE-0487|Puhány!|
+SNIPE-0488|Rohadt hülye Kémek!|
+SNIPE-0489|Korcs!|
+SNIPE-0490|Pszt!|
+SNIPE-0491|Ints búcsút a fejednek, mulya.|
+SNIPE-0492|Csak állsz ott, mint egy rohadt idióta!|
+SNIPE-0493|Nyugi, nyugi!|
+SNIPE-0494|Kémek, rohadt haszontalanok.|
+SNIPE-0495|Látlak!|
+SNIPE-0496|Az a sisak nem fog megmenteni.|
+SNIPE-0497|Kémkedj ezzel, te flancos rohadt puhány!|
+SNIPE-0498|Na ez aztán rendes rohadt buli volt!|
+SNIPE-0499|Az a temetés nem lesz nyitott koporsós.|
+SNIPE-0500|Új felhasználást kell találnod a nyakadnak.|
+SNIPE-0501|Szevasz.|
+SNIPE-0502|Mulya.|
+SNIPE-0503|Vér van a késemen, haver.|
+SNIPE-0504|Maradj csak lent.|
+SNIPE-0505|Ah, bocsánat, haver.|
+SNIPE-0506|Egy kicsit a régi vág-vág.|
+SNIPE-0507|Rohadt mulya.|
+SNIPE-0508|Puhány.|
+SNIPE-0509|Rohadt hülye Kémek.|
+SNIPE-0510|Korcs.|
+SNIPE-0511|Pszt.|
+SNIPE-0512|Ints búcsút a fejednek, mulya.|
+SNIPE-0513|Csak állsz ott, mint egy rohadt idióta.|
+SNIPE-0514|Nyugi, nyugi.|
+SNIPE-0515|Kémek, rohadt haszontalanok.|
+SNIPE-0516|Látlak.|
+SNIPE-0517|Az a sisak nem fog megmenteni.|
+SNIPE-0518|Kémkedj ezzel, te flancos rohadt puhány.|
+SNIPE-0519|Na ez aztán rendes rohadt buli volt.|
+SNIPE-0520|Kösz, hogy mozdulatlan maradtál, mulya!|
+SNIPE-0521|Kösz, hogy mozdulatlan maradtál, mulya.|
+SNIPE-0522|Ahh, szép darab.|
+SNIPE-0523|Hmmm, vess egy pillantást erre a szép darabra.|
+SNIPE-0524|Nézd meg ezt.|
+SNIPE-0525|Valakinek nagyon rossz napja lesz.|
+SNIPE-0526|Hmmm, szerintem jól fog jönni.|
+SNIPE-0527|Ez aztán szép fegyver.|
+SNIPE-0528|Ez a cucc rohadtul hasznosnak tűnik.|
+SNIPE-0529|Olyan, mint karácsony reggel.|
+SNIPE-0530|Nézd meg ezt, kicsi hercegnő.|
+SNIPE-0531|Menj a pontra, mulya!|
+SNIPE-0532|Gyere a pontra, te rohadt puhány!|
+SNIPE-0533|Kösz, haver!|
+SNIPE-0534|Értékelem!|
+SNIPE-0535|Kösz, haver!|
+SNIPE-0536|Értékelem.|
+SNIPE-0537|Kösz, doki!|
+SNIPE-0538|Kösz, haver!|
+SNIPE-0539|Kösz!|
+SNIPE-0540|Kösz, Kamionsofőr.|
+SNIPE-0541|Jah!|
+SNIPE-0542|Oké.|
+SNIPE-0543|Oké, haver!|
+SNIPE-0544|Rohadt proli!|
+SNIPE-0545|Én igazi ausztrál vagyok, nem valami rohadt rajzfilm!|
+SNIPE-0546|Olyan vízibivaly tetemében aludtam, amelyik keményebb nálad!|
+SNIPE-0547|Ti nagy fejű mulyák!|
+SNIPE-0548|Ti táncoló parádés lovak!|
+SNIPE-0549|Ezeket a pólókat férfiaknak is csinálják?|
+SNIPE-0550|Ti rohadt mulyák!|
+SNIPE-0551|Csupa reménytelen alak vagytok!|
+SNIPE-0552|Mind a tizenkét láb magasnak néz ki a fejetek!|
+SNIPE-0553|Pont a szemed közé ültetek egyet, te fogadó!|
+SNIPE-0554|Kapaszkodj a fejedbe, haver!|
+SNIPE-0555|Négy megyére szétfröcskölöm a fejed belsejét!|
+SNIPE-0556|Rád vadászok, ti korcsok!|
+SNIPE-0557|Húzzatok el, ti korcsok!|
+SNIPE-0558|Húzzatok el, ti rohadt mulyák!|
+SNIPE-0559|Ez igazi piskóta lesz, ti rohadt gyümölcsboltosok!|
+SNIPE-0560|Csapjátok tovább a nagy szátokat, amíg még a rohadt nyakatokon van!|
+SNIPE-0561|Színes esővé változtatlak!|
+SNIPE-0562|Az a sisak szép tál lesz az agyadnak!|
+SNIPE-0563|Húzz el, nagyfejű!|
+SNIPE-0564|Minden, ami a nyakad fölött van, szép vörös köd lesz!|
+SNIPE-0565|Rohadt proli.|
+SNIPE-0566|Én igazi ausztrál vagyok, nem valami rohadt rajzfilm.|
+SNIPE-0567|Olyan vízibivaly tetemében aludtam, amelyik keményebb nálad.|
+SNIPE-0568|Ti nagyfejű mulyák.|
+SNIPE-0569|Ti táncoló parádés lovak.|
+SNIPE-0570|Ezeket a pólókat férfiaknak is csinálják?|
+SNIPE-0571|Ti rohadt mulyák.|
+SNIPE-0572|Csupa reménytelen alak vagytok.|
+SNIPE-0573|Mind a tizenkét láb magasnak néz ki a fejetek.|
+SNIPE-0574|Pont a szemed közé ültetek egyet, te fogadó.|
+SNIPE-0575|Kapaszkodj a fejedbe, haver.|
+SNIPE-0576|Négy megyére szétfröcskölöm a fejed belsejét.|
+SNIPE-0577|Rád vadászok, ti korcsok.|
+SNIPE-0578|Húzzatok el, ti korcsok.|
+SNIPE-0579|Húzzatok el, ti rohadt mulyák.|
+SNIPE-0580|Ez igazi piskóta lesz, ti rohadt gyümölcsboltosok.|
+SNIPE-0581|Csapjátok tovább a nagy szátokat, amíg még a rohadt nyakatokon van.|
+SNIPE-0582|Színes esővé változtatlak.|
+SNIPE-0583|Az a sisak szép tál lesz az agyadnak.|
+SNIPE-0584|Húzz el, nagyfejű.|
+SNIPE-0585|Minden, ami a nyakad fölött van, szép vörös köd lesz.|
+SNIPE-0586|Maradj mozdulatlan!|
+SNIPE-0587|Maradj mozdulatlan.|
+SNIPE-0588|Nyomd a töltést, Doktor!|
+SNIPE-0589|Tölts rám, Doktor!|
+SNIPE-0590|Most, Doktor, most!|
+SNIPE-0591|Most, Doktor, most.|
+SNIPE-0592|Ez most a miénk.|
+SNIPE-0593|Túl könnyű volt, haver.|
+SNIPE-0594|Nem adjuk vissza.|
+SNIPE-0595|Egyszerű. Egyszerű. Egy nekem.|
+SNIPE-0596|Túl könnyű volt, haver!|
+SNIPE-0597|Semmi gond.|
+SNIPE-0598|Nem is volt olyan rossz.|
+SNIPE-0599|Nem is volt olyan nehéz.|
+SNIPE-0600|Hah! Hallasz, ember? Hah!|
+SNIPE-0601|Ez már egyenesen kínos.|
+SNIPE-0602|Tűz! Tűz, tűz!|
+SNIPE-0603|Tűz!|
+SNIPE-0604|Tűz van!|
+SNIPE-0605|Ez nekem szól, fiúk!|
+SNIPE-0606|Így csináljuk mi a bozótban!|
+SNIPE-0607|A mesterlövészet jó munka, haver!|
+SNIPE-0608|Na, akkor!|
+SNIPE-0609|Igen, ez nagyjából rendben van!|
+SNIPE-0610|Semmi gond!|
+SNIPE-0611|Remek.|
+SNIPE-0612|Mind a napi munka része.|
+SNIPE-0613|Mondtam, hogy a mesterlövészet jó munka!|
+SNIPE-0614|Na, azt a fene!|
+SNIPE-0615|Könnyűnek látszik, mert én csinálom.|
+SNIPE-0616|Így kell ezt csinálni!|
+SNIPE-0617|Egész nap bírnám.|
+SNIPE-0618|Ahh, ez remek, haver.|
+SNIPE-0619|Vágjunk bele!|
+SNIPE-0620|Hajrá!|
+SNIPE-0621|Áááá!|
+SNIPE-0622|Gyerünk, haverok!|
+SNIPE-0623|Isten óvja a királynőt!|
+SNIPE-0624|Kapják be!|
+SNIPE-0625|Rendben, haverok! A kocsi visszafelé megy!|
+SNIPE-0626|Megy vissza!|
+SNIPE-0627|A kocsi visszafelé jön!|
+SNIPE-0628|Szép munka, fiúk! A kocsi visszamegy.|
+SNIPE-0629|A kocsi visszavonul!|
+SNIPE-0630|Remek! Megy a kocsi!|
+SNIPE-0631|Szép munka! A bomba visszamegy.|
+SNIPE-0632|A bomba visszafelé megy!|
+SNIPE-0633|Rendben, haverok. A kocsi visszafelé megy.|
+SNIPE-0634|Megy vissza.|
+SNIPE-0635|A kocsi visszafelé jön.|
+SNIPE-0636|Szép munka, fiúk! A kocsi visszamegy!|
+SNIPE-0637|A kocsi visszavonul!|
+SNIPE-0638|Remek! Megy a kocsi.|
+SNIPE-0639|Szép munka! A bomba visszamegy.|
+SNIPE-0640|Rendben. A bomba visszafelé megy!|
+SNIPE-0641|Menjetek a kocsihoz, ti rohadt idióták!|
+SNIPE-0642|A kocsi rossz rohadt irányba megy!|
+SNIPE-0643|Menjetek a kocsihoz, fiúk!|
+SNIPE-0644|A bomba nem mozdul magától, fiúk!|
+SNIPE-0645|A bomba rossz irányba megy!|
+SNIPE-0646|A bomba, fiúk! Ne feledkezzetek meg a bombáról!|
+SNIPE-0647|Toljátok a kocsit a jó irányba!|
+SNIPE-0648|Menjetek a kocsihoz, ti rohadt idióták!|
+SNIPE-0649|A kocsi rossz rohadt irányba megy!|
+SNIPE-0650|Menjetek a kocsihoz, fiúk!|
+SNIPE-0651|A bomba nem mozdul magától, fiúk.|
+SNIPE-0652|A bomba rossz irányba megy!|
+SNIPE-0653|A bomba, fiúk! Ne feledkezzetek meg a bombáról!|
+SNIPE-0654|Toljátok a kocsit a jó irányba!|
+SNIPE-0655|Itt jön a rohadt bomba!|
+SNIPE-0656|Vigyázzatok, fiúk, jön a bomba!|
+SNIPE-0657|A fene egye meg! Jön a bomba!|
+SNIPE-0658|Fogjátok be a pofátokat és állítsátok meg a kocsit!|
+SNIPE-0659|Jön a bomba!|
+SNIPE-0660|Itt jön a kocsi!|
+SNIPE-0661|Itt jön a rohadt bomba!|
+SNIPE-0662|Vigyázzatok, fiúk, jön a bomba!|
+SNIPE-0663|A fene egye meg! Jön a bomba!|
+SNIPE-0664|Fogjátok be a pofátokat és állítsátok meg a kocsit!|
+SNIPE-0665|Jön a bomba!|
+SNIPE-0666|Itt jön a kocsi!|
+SNIPE-0667|Tartsátok mozgásban a kocsit!|
+SNIPE-0668|Tartsátok mozgásban a rohadt kocsit!|
+SNIPE-0669|Tegyétek bele a hátatokat, fiúk!|
+SNIPE-0670|Ez nem kirándulás! Toljátok a kocsit!|
+SNIPE-0671|Toljátok! Azt! A kocsit!|
+SNIPE-0672|Toljátok tovább, fiúk!|
+SNIPE-0673|Toljátok, fiúk! Toljátok!|
+SNIPE-0674|Gyerünk már! Toljátok!|
+SNIPE-0675|Gyerünk, fiúk, toljátok!|
+SNIPE-0676|Hol tanultatok ti tolni, kóbor kutyák?|
+SNIPE-0677|Tartsátok mozgásban a kocsit!|
+SNIPE-0678|Tartsátok mozgásban a rohadt kocsit!|
+SNIPE-0679|Tegyétek bele a hátatokat, fiúk!|
+SNIPE-0680|Ez nem kirándulás! Toljátok a kocsit!|
+SNIPE-0681|Toljátok! Azt! A kocsit!|
+SNIPE-0682|Toljátok tovább, fiúk!|
+SNIPE-0683|Toljátok, fiúk! Toljátok!|
+SNIPE-0684|Gyerünk már! Toljátok!|
+SNIPE-0685|Gyerünk, fiúk, toljátok!|
+SNIPE-0686|Hol tanultatok ti tolni, kóbor kutyák?|
+SNIPE-0687|A kocsihoz, ti mulyák!|
+SNIPE-0688|Maradjatok a kocsinál!|
+SNIPE-0689|Szedjétek össze magatokat és maradjatok a kocsinál!|
+SNIPE-0690|Maradjatok a bomba közelében!|
+SNIPE-0691|Maradjatok a rohadt kocsi közelében!|
+SNIPE-0692|A kocsi, fiúk! Maradjatok vele!|
+SNIPE-0693|Ne lófrálozzatok, menjetek a kocsihoz!|
+SNIPE-0694|A kocsihoz, ti mulyák!|
+SNIPE-0695|Maradjatok a kocsinál!|
+SNIPE-0696|Szedjétek össze magatokat és maradjatok a kocsinál!|
+SNIPE-0697|Maradjatok a bomba közelében!|
+SNIPE-0698|Maradjatok a rohadt kocsi közelében!|
+SNIPE-0699|A kocsi, fiúk! Maradjatok vele!|
+SNIPE-0700|Ne lófrálozzatok, menjetek a bombához!|
+SNIPE-0701|Valamelyikőtöknek meg kéne állítania azt a bombát!|
+SNIPE-0702|Állítsátok meg a rohadt bombát!|
+SNIPE-0703|Állítsátok meg a kocsit, fiúk!|
+SNIPE-0704|Ne hagyjátok tolni azt a bombát!|
+SNIPE-0705|Állítsátok meg a rohadt bombát!|
+SNIPE-0706|Ne engedjétek át a kocsit, fiúk!|
+SNIPE-0707|Valamelyikőtöknek meg kéne állítania azt a bombát!|
+SNIPE-0708|Állítsátok meg a rohadt kocsit!|
+SNIPE-0709|Állítsátok meg a bombát, fiúk!|
+SNIPE-0710|Ne hagyjátok tolni azt a bombát!|
+SNIPE-0711|Ne engedjétek át a kocsit, fiúk!|
+SNIPE-0712|A rohadt kocsi nem mozdul magától!|
+SNIPE-0713|A kocsi nem mozdul, fiúk!|
+SNIPE-0714|A bomba csak áll ott!|
+SNIPE-0715|A bomba nem mozdul!|
+SNIPE-0716|A kocsi csak áll ott!|
+SNIPE-0717|A rohadt kocsi nem mozdul magától!|
+SNIPE-0718|A kocsi nem mozdul, fiúk!|
+SNIPE-0719|A bomba csak áll ott!|
+SNIPE-0720|A bomba nem mozdul!|
+SNIPE-0721|A kocsi csak áll ott!|
+SNIPE-0722|Jah!|
+SNIPE-0723|Király!|
+SNIPE-0724|Remek!|
+SNIPE-0725|Szép munka, haverok!|
+SNIPE-0726|Rendben!|
+SNIPE-0727|Rohadtul elvertük őket!|
+SNIPE-0728|Pompás!|
+SNIPE-0729|Rohadtul pompás!|
+SNIPE-0730|Kém!|
+SNIPE-0731|Kém a közelben!|
+SNIPE-0732|Kém itt!|
+SNIPE-0733|A Felderítő egy Kém!|
+SNIPE-0734|A Katona egy Kém!|
+SNIPE-0735|A Gépágyús egy Kém!|
+SNIPE-0736|A Piró egy Kém!|
+SNIPE-0737|A Robbantós egy Kém!|
+SNIPE-0738|A Szanitéc egy Kém!|
+SNIPE-0739|A Mérnök egy Kém!|
+SNIPE-0740|A Mesterlövész egy Kém!|
+SNIPE-0741|Az a Kém ellenség!|
+SNIPE-0742|Ki sem kellett volna kelj az ágyból.|
+SNIPE-0743|Folyton a hátadon fogod találni magad.|
+SNIPE-0744|Ez kezd túl könnyű lenni, haver.|
+SNIPE-0745|Kifogynak a helyek, ahova lyukat lőhetek beléd.|
+SNIPE-0746|Nem hívnád le inkább a napot?|
+SNIPE-0747|A harc talán nem a te műfajod, fiú.|
+SNIPE-0748|Ha az a stratégiád, hogy önbizalmat adj, működik.|
+SNIPE-0749|Ez kezd kínos lenni.|
+SNIPE-0750|Hányszor haltál meg? Kezdek lenyűgözve lenni.|
+SNIPE-0751|Csak rosszabb lesz, haver.|
+SNIPE-0752|Ennyire vagy képes, és kész.|
+SNIPE-0753|Az istenit, te borzalmas vagy.|
+SNIPE-0754|Olyan a homlokod, mint egy dohányzóasztal.|
+SNIPE-0755|Most nyakláncot kell csinálnom a fogaidból. Bozótlakó szabály.|
+SNIPE-0756|Hova találtaalak? A máj? A vese? Már nyilvántartom sem tartom.|
+SNIPE-0757|Annyira könnyűvé teszed, hogy egyre rosszabb leszek.|
+SNIPE-0758|Még nem végeztem, haver. Korántsem.|
+SNIPE-0759|Csináljuk meg újra.|
+SNIPE-0760|Ez csak most kezdődik.|
+SNIPE-0761|Csak most melegszem be.|
+SNIPE-0762|Az istenit, te borzalmas vagy!|
+SNIPE-0763|Hamarosan újra megöllek, haver.|
+SNIPE-0764|Szerintem hamar megszokod, hogy felnézz rám.|
+SNIPE-0765|Találkozunk öt perc múlva.|
+SNIPE-0766|Az ott kegyelemdöfés volt. Maradj lent, fiú.|
+SNIPE-0767|Kapd be, te félszemű részeg!|
+SNIPE-0768|Megjelöltelek, te dülöngélő skót!|
+SNIPE-0769|Szép reflexek, te bombadobáló skót whiskypazarlás!|
+SNIPE-0770|A legjobb ölt meg, küklopsz!|
+SNIPE-0771|Megvagy, te bombahajigáló mulya!|
+SNIPE-0772|Lepacsázva, te kaktuszevő tökfej!|
+SNIPE-0773|Kapd be, okostojás!|
+SNIPE-0774|Vissza a rajzasztalhoz, zseni!|
+SNIPE-0775|Nem vagy olyan okos, ha kint van az agyad, mi?|
+SNIPE-0776|Itt egy szerkezet, amit meg kéne építened: ami megállítja a golyóimat!|
+SNIPE-0777|Rengeteg új módot találsz ki, hogy megöljelek!|
+SNIPE-0778|Megvagy, te pocakos hájzsák!|
+SNIPE-0779|Kösz a célgyakorlást, te kövér rohadt szörnybemutató!|
+SNIPE-0780|Kerüld ki ezt, te zsíros rezgő vajasgombóc!|
+SNIPE-0781|Hé! Zsír folyik belőled, kövérke!|
+SNIPE-0782|Kösz, hogy ilyen óriási célpont vagy, haver!|
+SNIPE-0783|Most lőttem le a világ legkövérebb emberét!|
+SNIPE-0784|Ez megfogott, te hájas karú együgyű!|
+SNIPE-0785|Mi van, Doki?! Heh, heh, heh!|
+SNIPE-0786|Kapd be, te sarlatán!|
+SNIPE-0787|Ne bömbölj, és vedd be a gyógyszeredet, mint egy férfi!|
+SNIPE-0788|Túl lassú vagy, kuruzsló!|
+SNIPE-0789|Bocs, nővérke, valódi fenyegetésnek néztelek!|
+SNIPE-0790|Hát te egy hátborzongató, néma kis féreg vagy, mi?|
+SNIPE-0791|Senki sem fog hiányolni, te mutáns!|
+SNIPE-0792|Megvagy, te elmebeteg!|
+SNIPE-0793|Ez eloltotta a tüzedet, te rohadt gyújtogató!|
+SNIPE-0794|Tudod, mit jelent a "leuralva", te rohadt őrült?!|
+SNIPE-0795|Lepacsázva, te kis bokapincs!|
+SNIPE-0796|Ez lelassít, te ideges huligán!|
+SNIPE-0797|Lepacsázva, te törpe suhanc!|
+SNIPE-0798|Ezt nem tudtad átugrani, mi? Te drága kis pózoló!|
+SNIPE-0799|Megvagy, te hülye kis kobold!|
+SNIPE-0800|A golyók a vékony végén jönnek ki, haver!|
+SNIPE-0801|Szép próbálkozás, haver, de én vagyok a legjobb!|
+SNIPE-0802|Ezt hívod mesterlövészetnek?|
+SNIPE-0803|Lepacsázva, te vak korcs!|
+SNIPE-0804|Egy Mesterlövésztől a másiknak, haver: Add! Fel!|
+SNIPE-0805|Az enyém vagy, te savanyúfejű tökfej!|
+SNIPE-0806|Csak rakéták, semmi ész, mi, haver?!|
+SNIPE-0807|Kapd be, te rakétázó együgyű!|
+SNIPE-0808|Hé, add ide a lapátod, hogy megássam a sírod!|
+SNIPE-0809|Lepacsázva, te vánszorgó krumplifej!|
+SNIPE-0810|Pihenj! Ha ha ha ha ha ha ha!|
+SNIPE-0811|Osonj át ezen, te álszent gazember!|
+SNIPE-0812|Kapd be, te kétarcú korcs!|
+SNIPE-0813|Hátba szúrd ezt, te kígyó!|
+SNIPE-0814|Ó, vér került az öltönyödre?|
+SNIPE-0815|Leplezve menekülj ebből, te rohadt kísértet!|
+SNIPE-0816|Én! Nyelek! Te rohadt hátbaszúró csaló!|
+SNIPE-0817|Én sem voltam soha a te oldaladon! Mulya!|
+SNIPE-0818|Menjetek a pontra, haverok!|
+SNIPE-0819|Harcoljatok a ponton!|
+SNIPE-0820|Menjetek a pontra!|
+SNIPE-0821|Álljatok a rohadt pontra!|
+SNIPE-0822|Álljatok a pontra, fiúk!|
+SNIPE-0823|A pontra!|
+SNIPE-0824|Menjetek már!|
+SNIPE-0825|Gyerünk, haverok!|
+SNIPE-0826|Menni, menni, menni!|
+SNIPE-0827|Pont jó!|
+SNIPE-0828|Szép munka!|
+SNIPE-0829|Szép volt, haver!|
+SNIPE-0830|Balra!|
+SNIPE-0831|Balra, balra!|
+SNIPE-0832|Balra!|
+SNIPE-0833|Jobbra, jobbra!|
+SNIPE-0834|Jobbra!|
+SNIPE-0835|Jobbra!|
+SNIPE-0836|Segítség!|
+SNIPE-0837|Segíts!|
+SNIPE-0838|Segítség kellene!|
+SNIPE-0839|Segíts letartani!|
+SNIPE-0840|Segíts elfoglalni ezt a rohadt dolgot!|
+SNIPE-0841|Gyere ide és segíts elfoglalni!|
+SNIPE-0842|Gyere ide védeni!|
+SNIPE-0843|Kell egy kéz a védelemhez!|
+SNIPE-0844|Gyertek ide, ti suttyók, és segítsetek védeni!|
+SNIPE-0845|Jönnek!|
+SNIPE-0846|Jönnek!|
+SNIPE-0847|Jönnek!|
+SNIPE-0848|Jönnek.|
+SNIPE-0849|Tolj! Hú!|
+SNIPE-0850|Bagoly tol!|
+SNIPE-0851|Nagyon hasonlítunk, haver. Csak én bagoly vagyok, te meg halott.|
+SNIPE-0852|Leuralva! Hú!|
+SNIPE-0853|Bagolyfej uralom!|
+SNIPE-0854|Bagoly Vizelharc!|
+SNIPE-0855|Imádok bagolyfejű lenni!|
+SNIPE-0856|Istenem, milyen jó vagyok bagolyként!|
+SNIPE-0857|Ó, imádom ezt a bagolyfejet!|
+SNIPE-0858|Hú! Hú!|
+SNIPE-0859|Bagoly Mesterlövész! Támadás!|
+SNIPE-0860|Bagolyfejem van!|
+SNIPE-0861|Bagolyfejű Mesterlövész! Jövök!|
+SNIPE-0862|Hú!|
+SNIPE-0863|Húúú! Csak én vagyok rohadt bagoly?|
+SNIPE-0864|Hú! HÚÚÚ!|
+SNIPE-0865|Egyszarvúak! Toljátok!|
+SNIPE-0866|Toljátok, egyszarvúak! Toljátok!|
+SNIPE-0867|Rohadt egyszarvú vagyok!|
+SNIPE-0868|Egyszarvú erő! Igazam van?!|
+SNIPE-0869|Egyszarvúvá válni volt életem legjobb döntése.|
+SNIPE-0870|Igen, ez pónimágia.|
+SNIPE-0871|Egyszarvú erő.|
+SNIPE-0872|Rohadtul nem rossz egy mágikus pónihoz.|
+SNIPE-0873|A pónimágia titka: golyók.|
+SNIPE-0874|Az egyszarvú királynő most nem hagyhat figyelmen kívül.|
+SNIPE-0875|Ki kér egy rohadt szarvat?!|
+SNIPE-0876|Vizelharc!|
+SNIPE-0877|Bombák el!|
+SNIPE-0878|Figyelem!|
+SNIPE-0879|Ahh, ez szar volt!|
+SNIPE-0880|Ez aztán kétes ügy!|
+SNIPE-0881|A fene!|
+SNIPE-0882|Gyanús!|
+SNIPE-0883|Hát ez aztán igazi ROHADT buli volt!|
+SNIPE-0884|Szép munka, ti élősködők!|
+SNIPE-0885|Spórolhattam volna néhány golyót nektek, fiúk!|
+SNIPE-0886|Gáááá!|
+SNIPE-0887|Gonosz kacaj|
+SNIPE-0888|Rövid kacaj 1|
+SNIPE-0889|Rövid kacaj 2|
+SNIPE-0890|Rövid kacaj 3|
+SNIPE-0891|Rövid kacaj 4|
+SNIPE-0892|Rövid kacaj 5|
+SNIPE-0893|Szanitéc!|
+SNIPE-0894|Szanitéc!|
+SNIPE-0895|Kövess, Doktor!|
+SNIPE-0896|Velem jössz, Doktor!|
+SNIPE-0897|Erre, Doki!|
+SNIPE-0898|Gyerünk, Doktor, kövess!|
+SNIPE-0899|Maradj velem, Doki!|
+SNIPE-0900|Ez aztán a kés!|
+SNIPE-0901|Gyerünk, te mulya!|
+SNIPE-0902|Kész vagy találkozni az élessel?!|
+SNIPE-0903|Vágok neked egy új pofát!|
+SNIPE-0904|Lássuk, mennyi vér van benned!|
+SNIPE-0905|Gyerünk!|
+SNIPE-0906|Szúrási idő!|
+SNIPE-0907|Szúr, szúr, szúr!|
+SNIPE-0908|Vágok neked egy mosolyt!|
+SNIPE-0909|Fel, fel!|
+SNIPE-0910|Mozgassátok fel a felszerelést!|
+SNIPE-0911|Hehehe. Szép.|
+SNIPE-0912|Elveszem!|
+SNIPE-0913|Nem rossz!|
+SNIPE-0914|Hát, boldog Ausztrália Napot nekem.|
+SNIPE-0915|Ez rohadtul megteszi!|
+SNIPE-0916|Huh, ez aztán szép!|
+SNIPE-0917|Ez egy csoda. Rohadt ausztrál karácsonyi csoda!|
+SNIPE-0918|Gazdag vagyok. Gazdag vagyok! Rohadt, piszkos, bűzös gazdag!|
+SNIPE-0919|Hú, hehehehe! Ez rohadtul gyönyörű!|
+SNIPE-0920|Na ezt nem látod mindennap!|
+SNIPE-0921|Rohadtul gyönyörű!|
+SNIPE-0922|Na ez a királynő születésnapja!|
+SNIPE-0923|Gyere a Mesterlövészhez, szépségem.|
+SNIPE-0924|A Mesterlövész jó otthont ad, drágám.|
+SNIPE-0925|Nagyon, nagyon szép!|
+SNIPE-0926|Hehehehehehe. Ilyet nem sokat látsz!|
+SNIPE-0927|A robotok nyomják a rohadt kaput!|
+SNIPE-0928|A robotok a rohadt kapunál vannak!|
+SNIPE-0929|A robotok bevették a kaput!|
+SNIPE-0930|Ah! Mi a rohadt fene történt?|
+SNIPE-0931|Mi történt?|
+SNIPE-0932|Huhbluhbluhbluhbluh! Az istenit!|
+SNIPE-0933|Csodát művelsz, doki!|
+SNIPE-0934|Adagolót ide!|
+SNIPE-0935|Őrtornyot ide!|
+SNIPE-0936|Teleportot ide!|
+SNIPE-0937|A fene!|
+SNIPE-0938|A fene!|
+SNIPE-0939|Ah, a fene!|
+SNIPE-0940|Ááá.|
+SNIPE-0941|Nnng, ááá.|
+SNIPE-0942|A fene.|
+SNIPE-0943|Ah, a fene.|
+SNIPE-0944|A fene.|
+SNIPE-0945|Nnngg.|
+SNIPE-0946|Szép lövés!|
+SNIPE-0947|Szép lövés, haver!|
+SNIPE-0948|Szép lövés, haver!|
+SNIPE-0949|Nem!|
+SNIPE-0950|Nah!|
+SNIPE-0951|Nah!|
+SNIPE-0952|Nah.|
+SNIPE-0953|Hah!|
+SNIPE-0954|Jah!|
+SNIPE-0955|Áá!|
+SNIPE-0956|Grah!|
+SNIPE-0957|Uh!|
+SNIPE-0958|Uff!|
+SNIPE-0959|Ah!|
+SNIPE-0960|Grah!|
+SNIPE-0961|Remek, te kis!|
+SNIPE-0962|Az istenit!!|
+SNIPE-0963|Semmi gond!|
+SNIPE-0964|Piskóta!|
+SNIPE-0965|Tessék!|
+SNIPE-0966|Remek, te kis.|
+SNIPE-0967|Az istenit.|
+SNIPE-0968|Semmi gond.|
+SNIPE-0969|Piskóta.|
+SNIPE-0970|Tessék.|
+SNIPE-0971|Nem vagy olyan nagyképű most, mi?|
+SNIPE-0972|Szép meneted volt, te korcs.|
+SNIPE-0973|Ahogy jön, úgy megy, te nyálas kis puhány.|
+SNIPE-0974|A tudás mindig legyőzi a szerencsét, te menyét.|
+SNIPE-0975|Kapd be, te zsíros menyét.|
+SNIPE-0976|A csalás csak eddig visz.|
+SNIPE-0977|Ide figyelj, tökfej: véged.|
+SNIPE-0978|Tudod, mit uralsz most? A vérzést.|
+SNIPE-0979|Milyen érzés az a golyó? Jó? Mi? Mi?|
+SNIPE-0980|Istenem, meglőttek. Láttad a jóképű gazembert, aki tette?|
+SNIPE-0981|Kösz a bemelegítést, húgocskám.|
+SNIPE-0982|Kapd be, te korcs.|
+SNIPE-0983|Én remek vagyok. Te halott vagy. Szerintem végeztünk.|
+SNIPE-0984|Tudod, mi közös benned és Jane Austenben? Mindketten halott nők vagytok.|
+SNIPE-0985|Gyanítom, most már csukva tartod a nagy szád.|
+SNIPE-0986|Menj a pokolba, mulya.|
+SNIPE-0987|Óóó, pont a petefészkedbe találtalak.|
+SNIPE-0988|Te... egy... rohadt... szégyen... vagy.|
+SNIPE-0989|Semmi személyes, haver. Csak jobb vagyok.|
+SNIPE-0990|Hallgass valami vicceset? Halott vagy.|
+SNIPE-0991|Itt egy megható történet. Volt egyszer egy ember, meghaltál, én meg boldogan éltem tovább. Vége.|
+SNIPE-0992|Itt egy tanács: legközelebb előbb lőj.|
+SNIPE-0993|Sajnálom, de a saját csapatod fizetett ezért.|
+SNIPE-0994|Hogy tetszik, te nyálas kis korcs?|
+SNIPE-0995|Ott voltál, tele magaddal. Aztán egy pillanatra meglepődve. Aztán halott.|
+SNIPE-0996|Őrtorony előre!|
+SNIPE-0997|Ausztrália királya vagyok!|
+SNIPE-0998|Annyi rohadt erő!|
+SNIPE-0999|Rohadt isten vagyok, haver!|
+SNIPE-1000|Rohadtul fantasztikus!|
+SNIPE-1001|Remek.|
+SNIPE-1002|Minden rohadtul megőrült!|
+SNIPE-1003|Csukd be a szemed! Tartsd kint a mágiát!|
+SNIPE-1004|T-túl sok!|
+SNIPE-1005|A mágia a rohadt fejemben van!|
+SNIPE-1006|Csak mágia... Csak mágia!|
+SNIPE-1007|A mágia mindenhol körülöttem van!|
+SNIPE-1008|Leszakadt a híd, fiúk!|
+SNIPE-1009|Itt a boszorkányóra!|
+SNIPE-1010|Leszakadt a híd! Pakoljunk fel!|
+SNIPE-1011|Eljuthatunk a szigetre! Gyerünk!|
+SNIPE-1012|Gurítsuk ezeket a csontokat a pokolba!|
+SNIPE-1013|Csináljunk egy kis rohadt mágiát!|
+SNIPE-1014|Caputus crepitus!|
+SNIPE-1015|Pactum diabolus!|
+SNIPE-1016|Seismela tremoro!|
+SNIPE-1017|Barpo kabalto!|
+SNIPE-1018|Barpo invisium!|
+SNIPE-1019|Imputum fulmenus!|
+SNIPE-1020|Invokum Monoculus!|
+SNIPE-1021|Amplus tripudio!|
+SNIPE-1022|Paidum celeris!|
+SNIPE-1023|Ipsum instantarium!|
+SNIPE-1024|Deus invictus!|
+SNIPE-1025|Mortis animataris!|
+SNIPE-1026|Kösz, haver!|
+SNIPE-1027|Értékelem, haver!|
+SNIPE-1028|Az a temetés nem lesz nyitott koporsós!|
+SNIPE-1029|Új felhasználást kell találnod a nyakadnak.|
+SNIPE-1030|Szevasz!|
+SNIPE-1031|Mulya!|
+SNIPE-1032|Vér van a késemen, haver!|
+SNIPE-1033|Maradj csak lent!|
+SNIPE-1034|Ah, bocsánat, haver.|
+SNIPE-1035|Egy kicsit a régi "vág-vág"!|
+SNIPE-1036|Rohadt mulya!|
+SNIPE-1037|Puhány!|
+SNIPE-1038|Rohadt hülye Kémek!|
+SNIPE-1039|Korcs!|
+SNIPE-1040|Pszt!|
+SNIPE-1041|Ints búcsút a fejednek, mulya.|
+SNIPE-1042|Csak állsz ott, mint egy rohadt idióta!|
+SNIPE-1043|Nyugi, nyugi!|
+SNIPE-1044|Kémek, rohadt haszontalanok.|
+SNIPE-1045|Látlak!|
+SNIPE-1046|Az a sisak nem fog megmenteni.|
+SNIPE-1047|Kémkedj ezzel, te flancos rohadt puhány!|
+SNIPE-1048|Na ez aztán rendes rohadt buli volt!|
+SNIPE-1049|Az a temetés nem lesz nyitott koporsós.|
+SNIPE-1050|Új felhasználást kell találnod a nyakadnak.|
+SNIPE-1051|Szevasz.|
+SNIPE-1052|Mulya.|
+SNIPE-1053|Vér van a késemen, haver.|
+SNIPE-1054|Maradj csak lent.|
+SNIPE-1055|Ah, bocsánat, haver.|
+SNIPE-1056|Egy kicsit a régi vág-vág.|
+SNIPE-1057|Rohadt mulya.|
+SNIPE-1058|Puhány.|
+SNIPE-1059|Rohadt hülye Kémek.|
+SNIPE-1060|Korcs.|
+SNIPE-1061|Pszt.|
+SNIPE-1062|Ints búcsút a fejednek, mulya.|
+SNIPE-1063|Csak állsz ott, mint egy rohadt idióta.|
+SNIPE-1064|Nyugi, nyugi.|
+SNIPE-1065|Kémek, rohadt haszontalanok.|
+SNIPE-1066|Látlak.|
+SNIPE-1067|Az a sisak nem fog megmenteni.|
+SNIPE-1068|Kémkedj ezzel, te flancos rohadt puhány.|
+SNIPE-1069|Na ez aztán rendes rohadt buli volt.|
+SNIPE-1070|Kösz, hogy mozdulatlan maradtál, mulya!|
+SNIPE-1071|Kösz, hogy mozdulatlan maradtál, mulya.|
+SNIPE-1072|Ahh, szép darab.|
+SNIPE-1073|Hmmm, vess egy pillantást erre a szép darabra.|
+SNIPE-1074|Nézd meg ezt.|
+SNIPE-1075|Valakinek nagyon rossz napja lesz.|
+SNIPE-1076|Hmmm, szerintem jól fog jönni.|
+SNIPE-1077|Ez aztán szép fegyver.|
+SNIPE-1078|Ez a cucc rohadtul hasznosnak tűnik.|
+SNIPE-1079|Olyan, mint karácsony reggel.|
+SNIPE-1080|Nézd meg ezt, kicsi hercegnő.|
+SNIPE-1081|Menj a pontra, mulya!|
+SNIPE-1082|Gyere a pontra, te rohadt puhány!|
+SNIPE-1083|Kösz, haver!|
+SNIPE-1084|Értékelem!|
+SNIPE-1085|Kösz, haver!|
+SNIPE-1086|Értékelem.|
+SNIPE-1087|Kösz, doki!|
+SNIPE-1088|Kösz, haver!|
+SNIPE-1089|Kösz!|
+SNIPE-1090|Kösz, Kamionsofőr.|
+SNIPE-1091|Jah!|
+SNIPE-1092|Oké.|
+SNIPE-1093|Oké, haver!|
+SNIPE-1094|Eh! Heh heh heh heh heh!|
+SNIPE-1095|Eh! Ah hah hah!|
+SNIPE-1096|Eh! Heh heh heh! Hah hah hoh! Ó! Mmmph!|
+SNIPE-1097|Hah hah hah hah! Ah ha ha ha!|
+SNIPE-1098|Eh! Igen!|
+SNIPE-1099|Ó! Herr, herr, omph!|
+SNIPE-1100|Heh heh heh heh! Ha ha ha ha! Hah hah, ha ha ha!|
+SNIPE-1101|Ha ha ha ha!|
+SNIPE-1102|Ha ha ha!|
+SNIPE-1103|Ó! Hoh ha ha ha ha!|
+SNIPE-1104|Ó herr! Ha ha ha ha!|
+SNIPE-1105|Egy kis mennydörgés! Egy kis mennydörgés a Dél-Alföldről!|
+SNIPE-1106|Hah! Tedd üvegbe és dugd el!|
+SNIPE-1107|Könnyűnek látszik, mert én csinálom! Hah!|
+SNIPE-1108|Egészségedre, haver!|
+SNIPE-1109|Heh, heh, heh! Egészségedre, haver!|
+SNIPE-1110|Ha ha ha! Semmi gond!|
+SNIPE-1111|Ha ha ha! Szép munka!|
+SNIPE-1112|Heh heh heh! Ez megteszi!|
+SNIPE-1113|Ez megteszi!|
+SNIPE-1114|Hah ha hah! Zseniális!|
+SNIPE-1115|Zseniális!|
+SNIPE-1116|Hihi! Szép munka!|
+SNIPE-1117|Szép munka!|
+SNIPE-1118|Legyen szép napod!|
+SNIPE-1119|Hi hii!|
+SNIPE-1120|Jah, nézz csak, hogy megyek, ha ha ha ha!|
+SNIPE-1121|Konga idő van Ausztráliában!|
+SNIPE-1122|Ó, ó ó, ah!|
+SNIPE-1123|Ó ó, umph ah!|
+SNIPE-1124|Aj í úm úm omph ah!|
+SNIPE-1125|Nézz, ahogy kongázom!|
+SNIPE-1126|Ha hah!|
+SNIPE-1127|Gyertek, ti mulyák!|
+SNIPE-1128|Rendben!|
+SNIPE-1129|Rendben, ti mulyák!|
+SNIPE-1130|Vá hú, hú hú, ha ha ha ha ha hah!|
+SNIPE-1131|Fejlövés konga!|
+SNIPE-1132|Hú hú, ha ha ha!|
+SNIPE-1133|Ha ha ha hah! Konga!|
+SNIPE-1134|KOOOOON-GA!|
+SNIPE-1135|Ééés, egészségedre!|
+SNIPE-1136|Ééés, zseniális!|
+SNIPE-1137|Ha haa!|
+SNIPE-1138|Ho ho ho, ah hah ha ha ha ha!|
+SNIPE-1139|Do-si-do, igen, he ha ha!|
+SNIPE-1140|Ó, nézd a boldog lábaimat!|
+SNIPE-1141|Boldog lábak, boldog lábak!|
+SNIPE-1142|Ha ha ha ha ha ha!|
+SNIPE-1143|Táncoljunk!|
+SNIPE-1144|Táncoljunk, haver!|
+SNIPE-1145|Do-si-do idő!|
+SNIPE-1146|Heheh, táncoljunk, fiúk!|
+SNIPE-1147|Ki jön táncolni?|
+SNIPE-1148|Hujah!|
+SNIPE-1149|Nujah!|
+SNIPE-1150|Huah!|
+SNIPE-1151|Mulya!|
+SNIPE-1152|Ha ha ha ha ha ha!|
+SNIPE-1153|Ha ha ha ha, mulya!|
+SNIPE-1154|Ha ha ha ha, rohadtul zseniális!|
+SNIPE-1155|Ha hah! Ha ha ha hah!|
+SNIPE-1156|Ugh! Ha ha hah ha ha ha ha!|
+SNIPE-1157|Fel veled!|
+SNIPE-1158|Ughh!|
+SNIPE-1159|Uah!|
+SNIPE-1160|Ha haa!|
+SNIPE-1161|Hujah gah!|
+SNIPE-1162|És egy kis ráadás!|
+SNIPE-1163|Hah ha ha!|
+SNIPE-1164|Ki kér egy dobást?|
+SNIPE-1165|Ki kér egy dobást?|
+SNIPE-1166|Lépjetek elő!|
+SNIPE-1167|Én dobok!|
+SNIPE-1168|Én dobok!!|
+SNIPE-1169|Egészségedre, haver!|
+SNIPE-1170|A fene!|
+SNIPE-1171|Az istenit!|
+SNIPE-1172|Az istenit!|
+SNIPE-1173|Hejah, ough!|
+SNIPE-1174|Hejah, FEJLÖVÉS! Hé.|
+SNIPE-1175|AUUUSZTRÁÁÁLIA!|
+SNIPE-1176|Heh heh heh, pont itt!|
+SNIPE-1177|Ingyen fejelés! Az arcom jóvoltából!|
+SNIPE-1178|Gyerünk! A fejem a te fejed ellen!|
+SNIPE-1179|Csináljuk!|
+SNIPE-1180|Gyerünk!|
+SNIPE-1181|Gyerünk!|
+SNIPE-1182|Gyerünk, haver!|
+SNIPE-1183|Gyerünk, haver!|
+SNIPE-1184|Gyerünk, haver!|
+SNIPE-1185|Nincs egész rohadt napom!|
+SNIPE-1186|Látlak, haver.|
+SNIPE-1187|Látlak, te korcs.|
+SNIPE-1188|Megvagy!|
+SNIPE-1189|Bumm, fejlövés!|
+SNIPE-1190|Fejlövés.|
+SNIPE-1191|Egy!|
+SNIPE-1192|Kettő!|
+SNIPE-1193|Három!|
+SNIPE-1194|Háromra!|
+SNIPE-1195|Kő, papír, olló!|
+SNIPE-1196|Játsszunk!|
+SNIPE-1197|Dobjuk!|
+SNIPE-1198|Dobjuk!|
+SNIPE-1199|Ki kér egy dobást?|
+SNIPE-1200|Dobj egyet!|
+SNIPE-1201|Bah!|
+SNIPE-1202|Ááá!|
+SNIPE-1203|Rohadt hülye játék!|
+SNIPE-1204|Te sunyi patkány!|
+SNIPE-1205|Bah! Ki kérte?|
+SNIPE-1206|Kacaj 2|
+SNIPE-1207|Ah ha ha ha!|
+SNIPE-1208|Rövid kacaj 3|
+SNIPE-1209|Megvagy!|
+SNIPE-1210|Remek!|
+SNIPE-1211|Pompás!|
+SNIPE-1212|Remek!|
+SNIPE-1213|Ez aztán király volt!|
+SNIPE-1214|Igen!|
+SNIPE-1215|Ha!|
+SNIPE-1216|Pontosan!|
+SNIPE-1217|A kő veri az ollót!|
+SNIPE-1218|Az olló vágja a papírt!|
+SNIPE-1219|Ez aztán valami.|
+SNIPE-1220|Arany mint arany, haver!|
+SNIPE-1221|Rohadt proli!|
+SNIPE-1222|Én igazi ausztrál vagyok, nem valami rohadt rajzfilm!|
+SNIPE-1223|Olyan vízibivaly tetemében aludtam, amelyik keményebb nálad!|
+SNIPE-1224|Ti nagyfejű mulyák!|
+SNIPE-1225|Ti táncoló parádés lovak!|
+SNIPE-1226|Ezeket a pólókat férfiaknak is csinálják?|
+SNIPE-1227|Ti rohadt mulyák!|
+SNIPE-1228|Csupa reménytelen alak vagytok!|
+SNIPE-1229|Mind a tizenkét láb magasnak néz ki a fejetek!|
+SNIPE-1230|Pont a szemed közé ültetek egyet, te fogadó!|
+SNIPE-1231|Kapaszkodj a fejedbe, haver!|
+SNIPE-1232|Négy megyére szétfröcskölöm a fejed belsejét!|
+SNIPE-1233|Rád vadászok, ti korcsok!|
+SNIPE-1234|Húzzatok el, ti korcsok!|
+SNIPE-1235|Húzzatok el, ti rohadt mulyák!|
+SNIPE-1236|Ez igazi piskóta lesz, ti rohadt gyümölcsboltosok!|
+SNIPE-1237|Csapjátok tovább a nagy szátokat, amíg még a rohadt nyakatokon van!|
+SNIPE-1238|Színes esővé változtatlak!|
+SNIPE-1239|Az a sisak szép tál lesz az agyadnak!|
+SNIPE-1240|Húzz el, nagyfejű!|
+SNIPE-1241|Minden, ami a nyakad fölött van, szép vörös köd lesz!|
+SNIPE-1242|Rohadt proli.|
+SNIPE-1243|Én igazi ausztrál vagyok, nem valami rohadt rajzfilm.|
+SNIPE-1244|Olyan vízibivaly tetemében aludtam, amelyik keményebb nálad.|
+SNIPE-1245|Ti nagyfejű mulyák.|
+SNIPE-1246|Ti táncoló parádés lovak.|
+SNIPE-1247|Ezeket a pólókat férfiaknak is csinálják?|
+SNIPE-1248|Ti rohadt mulyák.|
+SNIPE-1249|Csupa reménytelen alak vagytok.|
+SNIPE-1250|Mind a tizenkét láb magasnak néz ki a fejetek.|
+SNIPE-1251|Pont a szemed közé ültetek egyet, te fogadó.|
+SNIPE-1252|Kapaszkodj a fejedbe, haver.|
+SNIPE-1253|Négy megyére szétfröcskölöm a fejed belsejét.|
+SNIPE-1254|Rád vadászok, ti korcsok.|
+SNIPE-1255|Húzzatok el, ti korcsok.|
+SNIPE-1256|Húzzatok el, ti rohadt mulyák.|
+SNIPE-1257|Ez igazi piskóta lesz, ti rohadt gyümölcsboltosok.|
+SNIPE-1258|Csapjátok tovább a nagy szátokat, amíg még a rohadt nyakatokon van.|
+SNIPE-1259|Színes esővé változtatlak.|
+SNIPE-1260|Az a sisak szép tál lesz az agyadnak.|
+SNIPE-1261|Húzz el, nagyfejű.|
+SNIPE-1262|Minden, ami a nyakad fölött van, szép vörös köd lesz.|
+SNIPE-1263|Maradj mozdulatlan!|
+SNIPE-1264|Maradj mozdulatlan.|
+SNIPE-1265|Egészségedre, haver.|
+SNIPE-1266|Pompás.|
+SNIPE-1267|Ó, remek! Sikerült!|
+SNIPE-1268|Alig volt kihívás.|
+SNIPE-1269|Semmi gond.|
+SNIPE-1270|He he he. Alig izzadtam meg!|
+SNIPE-1271|Rohadtul könnyű volt!|
+SNIPE-1272|És így kell ezt csinálni!|
+SNIPE-1273|Ha ha ha! Remek!|
+SNIPE-1274|Ha ha ha ha ha ha!|
+SNIPE-1275|Ha ha, sikerült!|
+SNIPE-1276|Fú, szép munka, haver!|
+SNIPE-1277|Nem hazudok: ez kemény volt!|
+SNIPE-1278|Jó, hogy megvan az a cucc!|
+SNIPE-1279|Jó, hogy magunk mögött tudjuk ezt!|

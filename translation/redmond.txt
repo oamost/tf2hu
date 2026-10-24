@@ -1,0 +1,111 @@
+REDMO-0001|Jó kavics! Majdnem pokolban vagyok, hülyék! Tegyenek valamit!|
+REDMO-0002|Jó kavics! Majdnem sikerült!|
+REDMO-0003|Leszakadt a híd!|
+REDMO-0004|A híd, bolondok! Hozzák a jó varázslatot!|
+REDMO-0005|Pokol-sziget nyitva! Leszakadt a híd!|
+REDMO-0006|Siessenek! Keljenek át a hídon Pokol-szigetre! Ott vannak a jó varázslatok!|
+REDMO-0007|A híd, lakájok! Nagy varázserőt érzek!|
+REDMO-0008|A híd! Azon túl erő van, mit el sem képzel!|
+REDMO-0009|Ne érjék be ezzel a silány vacakkal! Keljenek át a hídon!|
+REDMO-0010|Siessenek! Át a hídon! Szedjék a legjobb varázslatokat!|
+REDMO-0011|Zombik!|
+REDMO-0012|Pokolzombik!|
+REDMO-0013|Jaj, vérfarkasok! Nem, várjanak, csontvázak! Zombik? Mindegy, fussanak!|
+REDMO-0014|Zombik, nem! Várjanak, hadd nézzem meg! Jaj, istenem! Pokolzombik!|[whispering]
+REDMO-0015|A Csontváz Király! Ó, kavicsgödrök, most aztán nagy bajban vannak!|
+REDMO-0016|Ó, jó, jön a Csontváz Király, NEM! Ez baj!|
+REDMO-0017|Itt a Csontváz Király!|
+REDMO-0018|Felébresztettük a Csontváz Királyt!|
+REDMO-0019|Redmond Mann vagyok, egy meg nem nevezett helyről a síron túlról. Lehet, hogy halott vagyok, de amíg a csekkjeimet beváltják, azt teszik, amit mondok. És azt mondom: taszítsák a bátyámat a pokolba!|
+REDMO-0020|Én vagyok a főnökük, Redmond Mann, a síron túlról. Száz éve egy dolgot kértem maguktól, vastag koponyájú lassúak: lőjék egymást. Most még könnyebbet kérek: tolják a kocsit!|
+REDMO-0021|Redmond Mann vagyok, egy kérésem van: küldjék a bátyámat a pokolba!|
+REDMO-0022|A főnökük vagyok, és van egy munkám: küldjék a bátyámat a pokolba!|
+REDMO-0023|Figyeljenek, maguk gazemberek. Redmond Mann beszél. Az a hulla az idióta bátyámé. Küldjék a pokolba!|
+REDMO-0024|Figyeljenek, maguk banda. Redmond Mann beszél. És van egy munkám: küldjék a bátyámat a pokolba!|
+REDMO-0025|Nem! Neeeeem!|[angry]
+REDMO-0026|Nem! Neeeeeeeeem!|[angry]
+REDMO-0027|Magammal viszem a pokolba!|[angry]
+REDMO-0028|Átkozott Blutarch!|[angry]
+REDMO-0029|Boldog halloweent!|
+REDMO-0030|Átkozott Blutarch!|[angry]
+REDMO-0031|Neeeeem!|[angry]
+REDMO-0032|Nem! Neeeeeem!|[angry]
+REDMO-0033|Nem! Neeeeeeeeeeeeeeeeeeeeeeeeeeeeem!|[shouting]
+REDMO-0034|Nem, maguk hülye szegények!|[angry]
+REDMO-0035|A fene! A BLU csapatot kellett volna felvennem!|[angry]
+REDMO-0036|Vesztünk!|[angry]
+REDMO-0037|Le vagyunk maradva! Harcoljanak keményebben, maguk hülyék!|[angry]
+REDMO-0038|Nyerni fognak!|[angry]
+REDMO-0039|Harcoljanak, maguk bolondok! Vernek minket!|[angry]
+REDMO-0040|A fene egye, vesztünk!|[angry]
+REDMO-0041|A fene! Nyerni fognak!|[angry]
+REDMO-0042|A fene, vesztünk!|[angry]
+REDMO-0043|Az istenit! Vernek minket!|[angry]
+REDMO-0044|A fene, vesztünk!|[angry]
+REDMO-0045|A fene! Vesztünk!|[angry]
+REDMO-0046|Miért nincs még a bátyám a pokolban?|[angry]
+REDMO-0047|Miért fizetem magukat? Tolják a bátyámat a pokolba!|[angry]
+REDMO-0048|Várjanak, közelebb vagyok a pokolhoz, mint a bátyám?|[angry]
+REDMO-0049|Miért nyer a bátyám?|[angry]
+REDMO-0050|Maguk szélhámosok, azt ígérték, a bátyám pokolba kerül!|[angry]
+REDMO-0051|Az istenit, vigyék azt a patkányszagú hullát a pokolba! Vagy kavicsra, végzek magukkal!|[angry]
+REDMO-0052|Mi a kavicsért fizetem magukat?|[angry]
+REDMO-0053|Mi a kavicsért fizetem magukat, maguk semmirekellő banda, mi a kavicsért fizetem magukat?|
+REDMO-0054|Maguk mosdatlan gazemberek! Ez nem kavicstudomány!|[angry]
+REDMO-0055|Átkozott Blutarch!|[angry]
+REDMO-0056|Tolják!|
+REDMO-0057|Toljááák!|
+REDMO-0058|Csak tolják!|
+REDMO-0059|Csak tolják a kocsit!|
+REDMO-0060|Menjenek a kocsihoz!|
+REDMO-0061|Ne hagyják el a kocsit!|
+REDMO-0062|Toljááák!|
+REDMO-0063|Toljáááák!|
+REDMO-0064|A boszorkányóra!|
+REDMO-0065|Éjfél van! Szedjenek varázslatot, amíg lehet!|
+REDMO-0066|Igen, itt a boszorkányóra!|
+REDMO-0067|Igen, eljött a boszorkányóra!|
+REDMO-0068|A boszorkányóra! Amikor elvékonyodik a fal a világok között!|
+REDMO-0069|Éjfél van! Megint!|
+REDMO-0070|A boszorkányóra! Megint!|
+REDMO-0071|Megint éjfél! Szedjenek varázslatot, amíg lehet!|
+REDMO-0072|Megint éjfél?|
+REDMO-0073|Éjfél van! Megint!|
+REDMO-0074|Éjfél van, megint!|[shaky breath]
+REDMO-0075|Szedjenek varázslatot!|
+REDMO-0076|Varázslatok! Mindenhol varázslatok!|
+REDMO-0077|Szedjék a varázslatokat, míg lehet!|
+REDMO-0078|Varázslatot fel és használják!|
+REDMO-0079|Kapják el a varázslatokat! Szórják Blutarch hülye hadseregére!|
+REDMO-0080|Varázslatok!|
+REDMO-0081|Jó! Megjelentek a varázslatok, pont ahogy megterveztem! Igen, igen! Ez a frissítés már-már túl sok értelmet ad, és ez így van rendjén!|[laughs]
+REDMO-0082|Megcsináltam!|[excited]
+REDMO-0083|Igen! Igen igen igen igen! Megcsináltam!|[excited]
+REDMO-0084|Igen! Igen igen igen igen! Megcsináltam! Megcsináltam! Megcsináltam! Megcsináltam! Megcsináltam! Megcsináltam! Megcsináltam! Megcsináltam!|[excited]
+REDMO-0085|Rothadjon a pokolban, Blutarch! Én nyertem!|[excited]
+REDMO-0086|Nézzen rám, apa! Én nyertem!|[excited]
+REDMO-0087|Enyém! A teljes Badlands végre az enyém!|[excited]
+REDMO-0088|Száz év után én vagyok az utolsó, aki áll!|[excited]
+REDMO-0089|Nyertem! Várjanak, hová mennek?|[excited]
+REDMO-0090|Nyertem! Most maguk mind mehetnek a pokolba!|[excited]
+REDMO-0091|Nyertem! És hogy ne kelljen fizetnem maguknak, menjenek a pokolba!|[excited] [laughs]
+REDMO-0092|Igen! Igen! Igen igen igen!|[excited]
+REDMO-0093|Igen, ez az! Tolják!|[excited]
+REDMO-0094|Nyertünk! Tolják!|[excited]
+REDMO-0095|Jó, jó!|[excited]
+REDMO-0096|Igen!|[excited]
+REDMO-0097|Tökéletes!|[excited]
+REDMO-0098|Kavics szent anyja, nyertünk!|[excited]
+REDMO-0099|Bármit is tesznek, folytassák!|[excited]
+REDMO-0100|Bármit is tesznek, működik!|[excited]
+REDMO-0101|Nyertünk! Hallja, Blutarch! Én nyerek!|[excited]
+REDMO-0102|Megcsinálom! Végre tényleg megcsinálom! Én vagyok a legjobb Mann!|[excited]
+REDMO-0103|Nyerek! És maga veszít, Blutarch! Én leszek az utolsó, aki áll!|[excited]
+REDMO-0104|Hogy ízlik az a szellemi alma, Blutarch? Nem kell válaszolnia. Biztosan keserű, fanyar hamu a szájában! Igen, igen, igen igen igen!|[excited]
+REDMO-0105|Nyertünk! Hallja, Blutarch? A Badlands az enyém!|[excited]
+REDMO-0106|Nyertünk! Hallja, Blutarch? Én vagyok a legjobb fiú!|[excited]
+REDMO-0107|Megcsinálom! Küldöm magát a pokolba, Blutarch!|[excited]
+REDMO-0108|Igen! Évekkel ezelőtt kellett volna meghalnom!|[excited]
+REDMO-0109|Igen! Minden gyönyörű szellemtervem valóra válik!|[excited]
+REDMO-0110|Nyertünk! A kilenc szívbe szúrás életem legjobb dolga volt!|[excited]
+REDMO-0111|Igen! A bátyám pokolba küldése a legjobb ötletem a terhességi gép óta! Ami egyébként még mindig nincs kizárva.|[excited]

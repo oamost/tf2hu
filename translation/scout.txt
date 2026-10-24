@@ -1,1725 +1,1722 @@
-```
-id|hungarian|tags
 SCOUT-0001|Ja, így van!|[excited]
-SCOUT-0002|Na, így kell ezt!|[excited]
-SCOUT-0003|Nem is rossz!|
-SCOUT-0004|Pofonegyszerű!|
-SCOUT-0005|Ja, bumm! Ez az, így kell ezt!|[excited]
-SCOUT-0006|Ezt meg tudnám szokni!|
-SCOUT-0007|Hé, most lendültem bele!|
-SCOUT-0008|Na, így kell meccset nyerni!|[excited]
-SCOUT-0009|Így nyer az ember, haver!|
-SCOUT-0010|Ja, jók vagyunk!|
-SCOUT-0011|Én egy győzőgép vagyok, bébi!|
-SCOUT-0012|Mindenben én vagyok a legjobb!|
-SCOUT-0013|Már megint nyertünk? Öregem, rohadt jók vagyunk!|[excited]
-SCOUT-0014|Megint nyertünk? Mehet a többihez.|
-SCOUT-0015|Hajrá, Felderítő! Hajrá!|[excited]
-SCOUT-0016|Így nyernek a legjobb haverok csapatban!|[excited]
-SCOUT-0017|Hé, mi vagyunk a legjobbak! Minden idők legelsőbb, leggyőztesebb bajnokai!|[excited]
-SCOUT-0018|Je-e-e!|[excited]
-SCOUT-0019|Mi van, már vége?|
-SCOUT-0020|A francba, sikerült!|[excited]
-SCOUT-0021|Öregem, mi vagyunk a legjobbak!|[excited]
-SCOUT-0022|És ezzel kész a meccs!|
-SCOUT-0023|Miénk a meccs, srácok!|[excited]
-SCOUT-0024|Hú-hú-hú! Miénk a meccs!|[excited]
-SCOUT-0025|Csak egy újabb győzelem. Na és?|
-SCOUT-0026|Nem tudok veszíteni. Próbáltam. Nem ment.|
-SCOUT-0027|Na, így kell meccset nyerni!|
-SCOUT-0028|Gyere, ütő! Bemutatlak pár koponyának.|
-SCOUT-0029|Csináljuk!|
-SCOUT-0030|Gyerünk, püföljünk pár hülyét!|
-SCOUT-0031|Nyomjuk le ezt a vacak meccset!|
-SCOUT-0032|Nyerjük meg ezt!|
-SCOUT-0033|Ma nyerni akarok!|
-SCOUT-0034|Gyerünk, srácok! Ezt megnyerjük!|
+SCOUT-0002|Így kell csinálni!|[excited]
+SCOUT-0003|Nem is rossz!|[excited]
+SCOUT-0004|Könnyűnek látszik!|[excited]
+SCOUT-0005|Ja, bumm! Így van!|[excited]
+SCOUT-0006|Meg tudnám szokni!|[excited]
+SCOUT-0007|Hé, csak most kezdtem!|[excited]
+SCOUT-0008|Így kell meccset nyerni!|[excited]
+SCOUT-0009|Így nyerünk, haver!|[excited]
+SCOUT-0010|Ja, mi vagyunk a legjobbak!|[excited]
+SCOUT-0011|Nyerni gépezet vagyok, bébi!|[excited]
+SCOUT-0012|Mindenben a legjobb vagyok!|[excited]
+SCOUT-0013|Megint nyertünk? Ember, mi nagyon jók vagyunk!|[excited]
+SCOUT-0014|Megint nyertünk? Dobd a kupacra.|[excited]
+SCOUT-0015|Hajrá, Felderítő! Hajrá, Felderítő!|[excited]
+SCOUT-0016|Így nyer a legjobb barátok csapata!|[excited]
+SCOUT-0017|Hé, mi vagyunk a legjobbak! Mi vagyunk az örök első helyezett bajnokok!|[excited]
+SCOUT-0018|Igen!|[excited]
+SCOUT-0019|Már vége?|[excited]
+SCOUT-0020|Francba, megcsináltuk!|[excited]
+SCOUT-0021|Ember, mi vagyunk a legjobbak!|[excited]
+SCOUT-0022|És megvan a meccs!|[excited]
+SCOUT-0023|Megnyertük a meccset, srácok!|[excited]
+SCOUT-0024|Húúú! Megvan a meccs!|[excited]
+SCOUT-0025|Csak megnyertünk egy meccset. Semmi nagy.|[excited]
+SCOUT-0026|Nem tudok veszíteni. Egyszer próbáltam. Nem ment.|[excited]
+SCOUT-0027|Így kell meccset nyerni!|[excited]
+SCOUT-0028|Gyerünk, ütő. Mutassunk be pár koponyának.|[excited]
+SCOUT-0029|Csináljuk.|
+SCOUT-0030|Menjünk, verjünk szét pár tökfejet.|
+SCOUT-0031|Nyerjük meg ezt a rohadt meccset!|
+SCOUT-0032|Nyerjük meg ezt a meccset!|
+SCOUT-0033|Nyerni akarok!|
+SCOUT-0034|Gyerünk, srácok! Nyerjük meg!|
 SCOUT-0035|Csak én akarok itt nyerni?|
-SCOUT-0036|Ja! Ja, ja, ja! Gyerünk már!|
-SCOUT-0037|Bumm! Hozzunk egy győzelmet!|
-SCOUT-0038|Ki szeret nyerni? Hát én!|
-SCOUT-0039|Kezet fel, aki nyerni akar! Az enyém fent van.|
-SCOUT-0040|Gyerünk, srácok! Ez már számít. Nyerni kell!|
-SCOUT-0041|Ja! Üdv a győztes csapatban!|
-SCOUT-0042|Mindenkinél ott a puccos kalapja? Akkor gyerünk!|
-SCOUT-0043|Mi az, otthon hagytad a kalapod? Mire várunk?|
-SCOUT-0044|Most engedélyre várunk, vagy mi? Gyerünk, csináljuk!|
-SCOUT-0045|Ja, készen állok!|
-SCOUT-0046|Na, ütő, most rajtunk áll minden. Jó, van még öt fickó, de velük nem tudok fejbe vágni senkit. Szóval te meg én, Ütike.|
-SCOUT-0047|Ja, ha-ha! Hatos meccs!|
-SCOUT-0048|Hat fickó a sivatag közepén, és egymást akarják kinyírni. Mindennapos. Nem tudom, te hol nőttél fel, de errefelé ez normális. Mármint a sivatagban.|
-SCOUT-0049|Hat ilyen tökfej van odaát, mi?|
-SCOUT-0050|Még hat rovátka kerül a szerencseütőmre!|
-SCOUT-0051|Hajrá, csapat! Hat kiképzett gyilkos, mi? A legjobbak! És a legjobb barátok. Nem mondjuk ki sokszor, sőt, soha, de mind érezzük. Itt, a szívünkben, tudod? A bará- a barátságot.|
+SCOUT-0036|Ja. Ja, ja, ja! Gyerünk!|[excited]
+SCOUT-0037|Bumm! Hozzuk a győzelmet!|[excited]
+SCOUT-0038|Ki szeret itt nyerni? Én igen!|
+SCOUT-0039|Rendben, emelje a kezét, aki szeret nyerni! Az én kezem fent van.|
+SCOUT-0040|Gyerünk, srácok! Ez számít. Nyerjük meg!|
+SCOUT-0041|Ja, üdv a győztes csapatban!|
+SCOUT-0042|Mindenkin van a menő kalap? Gyerünk!|
+SCOUT-0043|Mi van, elfelejtetted a kalapod? Mire várunk?|
+SCOUT-0044|Engedélyre várunk? Gyerünk, csináljuk!|
+SCOUT-0045|Ja, készen vagyok!|
+SCOUT-0046|Oké, ütő, most rajtunk a sor. Hivatalosan öten vannak még, de velük nem tudok fejbe verni valakit. Szóval te és én, Zúzó.|
+SCOUT-0047|Ja, haha! Hatos cucc!|
+SCOUT-0048|Csak hat fickó a sivatagban, próbálnak megölni egymást. Ez állandóan megy. Nem tudom, hol nőttél fel, de itt ez normális. A sivatagban.|
+SCOUT-0049|Hat ilyen flúgos van náluk, mi?|
+SCOUT-0050|Úgy néz ki, hat új rovátka a szerencse koponyaütőmnek.|
+SCOUT-0051|Hajrá, csapat! Hat kiképzett gyilkos, igazam van? A legjobbak! És legjobb barátok. Nem mondjuk gyakran, vagy soha, de mind érezzük. A szívünkben, tudod? A barát, a barátság.|
 SCOUT-0052|Imádom ezt a játékot!|
-SCOUT-0053|Nyerjünk már, srácok! Fel akarok lépni egy rangot!|
-SCOUT-0054|Jöhet pár közeli telitalálat!|
-SCOUT-0055|Telitalálat! A francba, telitalálat!|[excited]
-SCOUT-0056|Na, melyik oldalon megyünk?|
-SCOUT-0057|Oldalt támadsz, rangot kapsz!|
-SCOUT-0058|Ki viszi az oldalt?|
-SCOUT-0059|Melyikünk támad oldalról?|
-SCOUT-0060|Én megyek oldalra?|
-SCOUT-0061|Ezt előbb tisztázni kellett! Én megyek oldalra?|
-SCOUT-0062|Középen várlak, csigák!|
-SCOUT-0063|Én leszek előbb középen!|
-SCOUT-0064|Buli középen, ha mienk a pont!|
-SCOUT-0065|Nézd meg a szótárban, hogy sokoldalú. Tudod, mit jelent? Azt, hogy mindent meg tudsz csinálni!|
+SCOUT-0053|Hozzunk egy győzelmet, srácok! Fel akarok lépni!|
+SCOUT-0054|Készen állok egy kis húslövésre!|
+SCOUT-0055|Húslövések! Rohadt húslövések!|
+SCOUT-0056|Oké, merre kerülünk?|
+SCOUT-0057|Fogd az oldalt, vedd a rangot!|
+SCOUT-0058|Na, ki megy oldalra?|
+SCOUT-0059|Melyikünk megy oldalra?|
+SCOUT-0060|Én kerülök oldalra?|
+SCOUT-0061|Ezt előbb meg kellett volna beszélni! Én kerülök oldalra?|
+SCOUT-0062|Találkozó Középen, lassúk!|
+SCOUT-0063|Aki utolsó Középre ér, az nem én vagyok!|
+SCOUT-0064|Buli Középen, ha beveszünk!|
+SCOUT-0065|Nézd meg a szótárban, mit jelent a hasznosság. Mindent tudok!|
 SCOUT-0066|Ez nem edzőmeccs!|
-SCOUT-0067|Mi van, azt hitted, ez edzőmeccs? Hát nem az!|
-SCOUT-0068|Ja! Igazi verseny!|
-SCOUT-0069|Láttam ezeket befelé jövet. Hát, nem tűnnek versenyképesnek!|
-SCOUT-0070|Megfigyeltem őket korábban. Borzalmasak.|
-SCOUT-0071|Megfigyeltem őket. Összevissza rohangáltak. Nem győztek meg.|
-SCOUT-0072|Csak edzőmeccs. Csak edzőmeccs! Semmiség!|
-SCOUT-0073|Korábban megnéztem őket. Rútnak néznek ki. Nem akartam mondani, de tényleg. Pocsék a kalapjuk, és az arcuk se valami szép.|
-SCOUT-0074|Csak edzőmeccs, semmi komoly! Senki se számolja a pontokat. Csak, csak bolondozunk egy kicsit! Mókázgatunk.|
-SCOUT-0075|Kész vagytok edzőmeccselni? Mert én igen! Ez csak, csak edzőmeccs, igaz?|
-SCOUT-0076|Van egy vödör csirkém, és jöttem seggeket rúgni! A csirke elfogyott. Jó, hazudtam róla.|
-SCOUT-0077|Kezet fel, aki szeret nyerni! Na, számolom: egy, kettő, három. Ja, az! Jó, rendben!|
-SCOUT-0078|Ja, készen állok! Várj, állj! Pisilnem kell.|
-SCOUT-0079|Nyerjünk már! Nincs erre időm! Randim van! Igazi randi! Ne firtasd!|
-SCOUT-0080|Ez a terv, ütő: én rohanok, mint a szél, te meg a kezemben fejeket versz szét! Világos?|
-SCOUT-0081|Olyan gyors vagyok, hogy biztosítom a lábam! A banknál! Vagyis a bank melletti boltosnál. Na, gyerünk!|
-SCOUT-0082|Olyan gyors vagyok, hogy bronzba öntettem a lábam! Azóta lassabb lettem.|
-SCOUT-0083|Olyan gyors vagyok, hogy bronzba öntettem a lábam! Soha ne csináld ezt! Baromira fáj!|
-SCOUT-0084|Olyan gyors vagyok, hogy bronzba öntettem a lábam! Soha, de soha ne tedd! Pokolian fáj! Úristen!|
-SCOUT-0085|Hé, én kimondom. Itt mindenki fél kimondani, de én kimondom, amit mind gondolunk! Mi mind legjobb barátok vagyunk. Drága, drága jó barátok! Ja, amúgy hétvégén szülinapi buli nálam. Múlt héten senki nem jött el, úgyhogy gondoltam, semmi baj, megtartom még egyszer.|
-SCOUT-0086|Hülyeség ez a vesztés!|
-SCOUT-0087|Ugye nem látták a vereséget?|
-SCOUT-0088|Az nem számít! Csak bemelegítés!|
-SCOUT-0089|Na jó, kipróbáltuk a vereséget. Pocsék volt. Most nyerjünk!|
-SCOUT-0090|Fordítunk az álláson! Jön a mesés győzelem!|
-SCOUT-0091|Gyerünk, srácok, mi vagyunk a gyengébbek! Mutassuk meg!|
-SCOUT-0092|Jó, egyszer mázlijuk volt! Kétszer senkinek sincs mázlija. Lehetetlen!|
-SCOUT-0093|Megfordítjuk a hajót! Indul a Nem Bénázunk Többé! Itt a kapitány beszél! Öveket becsatolni, mert ez a hajó vagy tizenkétszeres hangsebességgel megy!|[excited]
-SCOUT-0094|Srácok, ne kelljen már egyedül nyernem! Most mindenki próbálkozzon! A Felderítőért!|
-SCOUT-0095|Na, srácok, rossz hír: az előzőt elvesztettük. Jó hír: még mindig itt vagyok nektek!|
-SCOUT-0096|Hülyeség a döntetlen!|
-SCOUT-0097|Utálom a döntetlent!|
-SCOUT-0098|Döntsük már el végre!|
-SCOUT-0099|Elegem van a döntetlenből!|
-SCOUT-0100|Nyerjünk végre egyet!|
-SCOUT-0101|Rühellem a döntetlent! Döntsük már el!|
-SCOUT-0102|Most végre megtörjük ezt az állást!|
-SCOUT-0103|Formában vagyok!|
-SCOUT-0104|Ja, egész jól megy!|
+SCOUT-0067|Azt hiszed, ez edzőmeccs? Van egy hírem: nem az!|
+SCOUT-0068|Ja! Verseny cucc!|
+SCOUT-0069|Ember, láttam azokat a fickókat befelé. Ez nem tűnik versenyképesnek!|
+SCOUT-0070|Korábban megnéztem ezeket. Borzalmasak voltak.|
+SCOUT-0071|Korábban megnéztem ezeket. Szét voltak esve. Őszintén, nem vagyok lenyűgözve.|
+SCOUT-0072|Csak edzőmeccs. Csak edzőmeccs! Semmi gond!|
+SCOUT-0073|Korábban megnéztem ezeket. Csúnyák. Nem akartam mondani, de azok. A kalapjaik borzalmasak, az arcuk nem túl jó vagy vonzó.|
+SCOUT-0074|Csak edzőmeccs, semmi gond! Senki nem számol pontot. Csak, csak hülyéskedünk itt! Kicsit bolondozunk.|
+SCOUT-0075|Készen álltok az edzőmeccsre? Én készen állok! Ez, ez csak edzőmeccs, igaz?|
+SCOUT-0076|Van egy vödör csirkém, és seggbe akarok rúgni! És elfogyott a csirke, szóval hazudtam a csirkéről.|
+SCOUT-0077|Emelje a kezét, aki szeret nyerni! Oké, egy, kettő, három. Ja, ez az. Rendben, jó!|
+SCOUT-0078|Ja, készen vagyok! Nem várj, állj. Pisilnem kell.|
+SCOUT-0079|Nyerjünk már! Nincs időm erre! Randim van! Igazi! Ne firtasd.|
+SCOUT-0080|Itt a terv, ütő. Gyorsan futkosok, én vagyok a legjobb, te meg a kezemben vagy, és fejeket törsz! Érted?|
+SCOUT-0081|Olyan gyors vagyok, hogy biztosítottam a lábam. Egy bankkal! Hát, csak egy fickóval, aki a bank melletti boltban dolgozik. Na, gyerünk!|
+SCOUT-0082|Olyan gyors vagyok, hogy bronzba öntettem a lábam! És most már nem vagyok olyan gyors.|
+SCOUT-0083|Olyan gyors vagyok, hogy bronzba öntettem a lábam! Soha ne csináld! Fájdalmas!|
+SCOUT-0084|Olyan gyors vagyok, hogy bronzba öntettem a lábam! Soha ne csináld, nagyon fáj! Istenem!|
+SCOUT-0085|Hé, én kimondom. Mindenki más fél kimondani, de én kimondom, amit mindenki gondol! Mind legjobb barátok vagyunk. Mind kedves, kedves barátok! Szülinapi buli nálam a hétvégén. Múlt héten senki nem jött, szóval úgy döntöttem, semmi gond, megint megtartom.|
+SCOUT-0086|Ember, a vesztés hülyeség!|
+SCOUT-0087|Ugye senki nem látta, hogy veszítettünk?|
+SCOUT-0088|A múlt nem számít! Csak bemelegítés!|
+SCOUT-0089|Rendben, kipróbáltuk a vesztést, és szar. Térjünk vissza a nyeréshez!|
+SCOUT-0090|Hátrányból győzelem! Hamupipőke-történet, most kezdődik!|
+SCOUT-0091|Gyerünk, srácok, mi vagyunk az esélytelenek! Csináljuk meg!|
+SCOUT-0092|Oké, egyszer szerencséjük volt! De kétszer senkinek nincs szerencséje. Lehetetlen.|
+SCOUT-0093|Megfordítjuk a hajót! A HV Nincs Több Szopás indul! Itt a kapitány! Kapcsold be az övet, mert ez a hajó Mach 12-vel megy!|
+SCOUT-0094|Srácok, ne kényszerítsetek, hogy egyedül nyerjek! Most mind próbáljuk! Tedd a Felderítőért!|
+SCOUT-0095|Oké, srácok, rossz hír: elveszítettük az előzőt. Jó hír: még mindig itt vagyok én.|
+SCOUT-0096|A döntetlen hülyeség!|
+SCOUT-0097|A döntetlen a legrosszabb!|
+SCOUT-0098|Törjük meg ezt a döntetlent!|
+SCOUT-0099|Ó, elegem van a döntetlenből!|
+SCOUT-0100|Kezdjünk már nyerni!|
+SCOUT-0101|Ah, utálom a döntetlent! Törjük meg már!|
+SCOUT-0102|Ezt most megtörjük!|
+SCOUT-0103|A zónában vagyok!|
+SCOUT-0104|Ja, egész jól megyünk!|
 SCOUT-0105|Imádok nyerni! Imádom!|
-SCOUT-0106|Ja, így fut egy győztes!|
-SCOUT-0107|Láttál már győztest körbefutni téged?|
-SCOUT-0108|Ez most a miénk lesz!|
-SCOUT-0109|Öregem, tiszta igazságtalan, hogy ilyen jó vagyok!|
-SCOUT-0110|Na, ezt már nem veszíthetjük el!|
-SCOUT-0111|Sorban nyerünk!|
-SCOUT-0112|Köröket futunk ezek körül a balfékek körül!|
-SCOUT-0113|Srácok, én itt vagyok! Naná, hogy nyerni fogunk!|
-SCOUT-0114|Nézz egy győztest, haver! Hopp, túl gyors. Csak egy folt. Talán legközelebb.|
-SCOUT-0115|Ilyen tempóban hat embernél sokkal több kell nekik!|
-SCOUT-0116|Mijük van, hat emberük? Á, kevés lesz.|
-SCOUT-0117|Hé! Hé, ti odaát! Na, milyen íze volt? Szar? Hát persze, azt etettünk veletek!|[mocking]
-SCOUT-0118|Hé! Hé, másik csapat! Állj! Valami fontosat mondok! Pocsékok vagytok! Ha-ha-ha! Ja, ja, ezt kapjátok, lúzerek!|[mocking]
-SCOUT-0119|Vigyázat, lelövöm a poént: nyerni fogunk.|
-SCOUT-0120|Hé, másik csapat! Látjátok a seggem? Egyétek meg! Egyétek a seggem! Ha-ha-ha! Ja!|[mocking]
-SCOUT-0121|Hé, másik csapat! Összedugtuk a fejünket, és hoztunk nektek valamit. Egy jó verést! Mindjárt átmegyünk, és átadjuk!|[mocking]
-SCOUT-0122|Van egy betegségem: képtelen vagyok veszíteni! És a csajok se tudnak ellenállni nekem. Egyik se. Sehol a világon.|
-SCOUT-0123|Szintet léptem!|[excited]
-SCOUT-0124|Ja, ez az!|
-SCOUT-0125|Hopp, új rang!|
-SCOUT-0126|Hű, úgy néz ki, feljebb jutottunk!|
-SCOUT-0127|A francba, emelkedik a rangunk!|
-SCOUT-0128|Ja, új rang!|
-SCOUT-0129|Nincs is jobb a ranglépésnél!|
-SCOUT-0130|Ó, lejjebb estünk. Várj, nem, feljebb jutottunk! Na, így már sokkal jobb!|
-SCOUT-0131|Hú-hú-hú-hú!|[excited]
-SCOUT-0132|Előléptettek? Ez rohadt jó!|
-SCOUT-0133|Ja, ez az! Feljebb léptünk!|
-SCOUT-0134|Ó, hó-hó, klassz! Végre összejött?|
-SCOUT-0135|Nő a fű, repül a madár, süt a nap. És tesó, mi vagyunk a rohadt legjobbak!|
+SCOUT-0106|Ja, így futnak a nyertesek!|
+SCOUT-0107|Látni akarod, ahogy egy nyertes körbefut?|
+SCOUT-0108|Ez a miénk lesz!|
+SCOUT-0109|Ember, igazságtalan, milyen jó vagyok!|
+SCOUT-0110|Most már nem veszíthetünk!|
+SCOUT-0111|Nyertes sorozatban vagyunk!|
+SCOUT-0112|Körbefutjuk azokat a fickókat!|
+SCOUT-0113|Srácok, itt vagyok! Persze hogy nyerünk!|
+SCOUT-0114|Nézd a nyertest akció közben, haver! Hopp, túl gyors. Csak egy homály. Majd legközelebb.|
+SCOUT-0115|Ebben az ütemben sokkal több mint hat fickó kell nekik!|
+SCOUT-0116|Mijük van? Hat fickó? Eh, nem elég.|
+SCOUT-0117|Hé! Hé, másik csapat! Milyen volt? Szar? Ja, mert szart etettek veletek!|
+SCOUT-0118|Hé! Hé, másik csapat! Időt! Valami nagyon fontosat kell mondanom! Szarok vagytok! Hahaha! Ja, ja, kapd be, másik csapat!|
+SCOUT-0119|Spoiler: nyerni fogunk.|
+SCOUT-0120|Hé! Másik csapat! Látod ezt a seggem? Edd meg! Edd meg a seggem! Hahaha! Ja!|
+SCOUT-0121|Hé! Másik csapat! Összegyűltünk, és hoztunk neked valamit. Egy seggverést! Átmenünk és most adjuk át!|
+SCOUT-0122|Van egy zavarom, ami miatt fizikailag lehetetlen veszítenem! És ellenállhatatlan vagyok a hölgyeknek. Minden hölgynek. Mindenhol.|
+SCOUT-0123|Ranglépés!|[excited]
+SCOUT-0124|Ja, megvan!|[excited]
+SCOUT-0125|Hopp, rangot léptünk!|[excited]
+SCOUT-0126|Ó, úgy tűnik, rangot léptünk!|[excited]
+SCOUT-0127|Szent szar, rangot lépünk!|[excited]
+SCOUT-0128|Ja, ranglécés!|[excited]
+SCOUT-0129|Nincs jobb a ranglécésnél!|[excited]
+SCOUT-0130|Ó, rangot vesztettünk. Nem várj, rangot léptünk! Ó, ez sokkal jobb.|[excited]
+SCOUT-0131|Húúú!|[excited]
+SCOUT-0132|Előléptettek? Ó, ez király!|[excited]
+SCOUT-0133|Ja, így van! Ranglécés!|[excited]
+SCOUT-0134|Óhó, szép! Végre megvan?|[excited]
+SCOUT-0135|A fű nő, a madár repül, a nap süt. És testvér, mi vagyunk a rohadt legjobbak!|[proud]
 SCOUT-0136|Szép munka, kölyök!|
-SCOUT-0137|Ez nemcsak jó volt. Történelmi volt!|
-SCOUT-0138|A francba, de királyok vagyunk!|
-SCOUT-0139|Végre észrevették, mekkorát alakítottunk!|
+SCOUT-0137|Ez nem csak jó, ez történelmi jó!|
+SCOUT-0138|Szent szar, mi királyak vagyunk!|
+SCOUT-0139|Végre valaki észrevette, hogy tarolunk!|
 SCOUT-0140|Hé, ja, ja! Híresek vagyunk!|
 SCOUT-0141|Nem rossz, haver. Egyáltalán nem rossz.|
-SCOUT-0142|Ez baromi lenyűgöző!|
-SCOUT-0143|Már benne vagyunk a rekordkönyvben!|
-SCOUT-0144|Figyelem, töritanárok! Most íródott a történelem!|
-SCOUT-0145|Ja, nagyon odacsaptunk!|
-SCOUT-0146|Ja, bizony.|
-SCOUT-0147|Ideje volt, hogy végre észrevegyenek minket!|
-SCOUT-0148|Beszélni akartam veled, mert észrevettem valamit. És hát, meg akartalak dicsérni a munkádért.|
-SCOUT-0149|Kiérdemelted, csirkés vödrös haver! Tényleg! Ne hagyd, hogy elvegyék tőled!|
-SCOUT-0150|Ideje volt egy kis elismerésnek.|
+SCOUT-0142|Ez rohadt lenyűgöző!|
+SCOUT-0143|Hivatalosan is benne vagyunk a rekordokban!|
+SCOUT-0144|Figyelem, történelemtanárok! Mert történelem történt!|
+SCOUT-0145|Ja, nem, taroltunk!|
+SCOUT-0146|Ja, így van.|
+SCOUT-0147|Ideje, hogy egy kis elismerést kapjunk!|
+SCOUT-0148|Beszélni akartam erről, mert észrevettem. És meg akartalak dicsérni a munkádért.|
+SCOUT-0149|Megérdemelted, vödörcsirke haver! Megérdemelted! Ne hagyd, hogy bárki elvegye!|
+SCOUT-0150|Ideje, hogy egy kis elismerést kapjunk.|
 SCOUT-0151|Hé, jó csapat vagyunk!|
-SCOUT-0152|Nyomd, doki!|[shouting]
-SCOUT-0153|Gyerünk, doki, nyomd!|[shouting]
-SCOUT-0154|Nyomd, doki, nyomd!|[shouting]
+SCOUT-0152|Doki, hajrá!|[excited]
+SCOUT-0153|Gyerünk, doki, csináld!|[excited]
+SCOUT-0154|Csináld, doki, csináld!|[excited]
 SCOUT-0155|Héhé, repülök!|[excited]
-SCOUT-0156|Hú-hú-hú!|
-SCOUT-0157|Nézd a tökfejeket lent!|[mocking]
-SCOUT-0158|Hé, látom innen a bázist!|
-SCOUT-0159|Nézz rám, anyu!|
-SCOUT-0160|Ja, ja, ja!|
-SCOUT-0161|Ez az!|
-SCOUT-0162|Megvan, megvan!|
-SCOUT-0163|Semmi gond!|
-SCOUT-0164|Ja, már a miénk!|
-SCOUT-0165|Ki se fulladtam.|
-SCOUT-0166|Megvan, megvan, megvan!|
-SCOUT-0167|Ez vicc, ugye?!|
-SCOUT-0168|Ez csak vicc lehet!|
+SCOUT-0156|Húúú!|[excited]
+SCOUT-0157|Nézzétek a tökfejeket lent!|
+SCOUT-0158|Hé, látom a bázisom innen!|
+SCOUT-0159|Anyu, nézz!|
+SCOUT-0160|Ja, ja, ja!|[excited]
+SCOUT-0161|Ja!|[excited]
+SCOUT-0162|Megvan, megvan!|[excited]
+SCOUT-0163|Semmi gond!|[excited]
+SCOUT-0164|Ja, most a miénk!|[excited]
+SCOUT-0165|Még csak el sem fáradtam.|[excited]
+SCOUT-0166|Megvan, megvan, megvan!|[excited]
+SCOUT-0167|Csak viccelsz!|
+SCOUT-0168|Csak viccelsz velem!|
 SCOUT-0169|Ezt nem hiszem el!|
-SCOUT-0170|Ááááh!|[angry]
-SCOUT-0171|Tűz! Tűz! Tűz!|[panicked, speaking fast]
-SCOUT-0172|Á, égek! Én, én égek!|[panicked, speaking fast]
-SCOUT-0173|Hé, nézzetek! Nézzetek rám!|
-SCOUT-0174|Hé, nézz rám, anyu!|
-SCOUT-0175|Ó, fiúk!|
+SCOUT-0170|Ááá!|
+SCOUT-0171|Tűz, tűz, tűz!|[panicked, speaking fast]
+SCOUT-0172|Ó, égek, égek!|[panicked, speaking fast]
+SCOUT-0173|Hé, nézzetek, nézzetek!|
+SCOUT-0174|Hé, anyu, nézz!|
+SCOUT-0175|Ó, srácok!|
 SCOUT-0176|Szia, anyu!|
-SCOUT-0177|Nézzetek rám!|
-SCOUT-0178|Ezt más kaszt nem tudná!|
-SCOUT-0179|Láttad ezt?|
-SCOUT-0180|Na, látod?|
-SCOUT-0181|Berakom a többi kupa mellé.|
-SCOUT-0182|Nem tudom, kinek köszönjem meg. Á, megvan: magamnak!|
-SCOUT-0183|Bumm! Pofonegyszerű!|
-SCOUT-0184|Játék indul!|[shouting]
-SCOUT-0185|Kapjuk el!|[shouting]
-SCOUT-0186|Egyétek a porom!|[shouting]
-SCOUT-0187|Hú-húúú!|[shouting]
-SCOUT-0188|Intézzük el őket!|[shouting]
-SCOUT-0189|Ha!|
-SCOUT-0190|Nem talált!|[mocking]
-SCOUT-0191|Nem fájt!|[mocking]
-SCOUT-0192|Bevetted!|[mocking]
-SCOUT-0193|Szép próba, haver!|[mocking]
-SCOUT-0194|Na, mi van?|[mocking]
-SCOUT-0195|Nem fáj.|[mocking]
+SCOUT-0177|Nézzetek!|
+SCOUT-0178|Más osztály ezt nem csinálja!|
+SCOUT-0179|Láttad?|
+SCOUT-0180|Látod?|
+SCOUT-0181|A trófeaszobámba teszem, a többi mellé.|
+SCOUT-0182|Nem tudom, kit köszöntsek először. Ó, tudom, magamat!|
+SCOUT-0183|Bumm! Könnyűnek látszik!|
+SCOUT-0184|Játékra fel!|[shouting]
+SCOUT-0185|Kapjuk el őket!|[shouting]
+SCOUT-0186|Egyétek a port!|[shouting]
+SCOUT-0187|Húúú!|[shouting]
+SCOUT-0188|Pusztítsuk őket!|[shouting]
+SCOUT-0189|Ha.|
+SCOUT-0190|Mellément!|
+SCOUT-0191|Nem fájt.|
+SCOUT-0192|Megvagy!|
+SCOUT-0193|Szép próba, haver!|
+SCOUT-0194|Na, mizu?|
+SCOUT-0195|Nem fájt.|
 SCOUT-0196|Hú!|
-SCOUT-0197|Hehe!|
-SCOUT-0198|Héé!|
-SCOUT-0199|Ez az!|
+SCOUT-0197|Hehe.|
+SCOUT-0198|Hé!|
+SCOUT-0199|Ja!|
 SCOUT-0200|Hopp!|
-SCOUT-0201|Vá!|
-SCOUT-0202|Va-ha!|
-SCOUT-0203|Ho-vá!|
-SCOUT-0204|Vá!|
+SCOUT-0201|Vah!|
+SCOUT-0202|Vaha!|
+SCOUT-0203|Hová!|
+SCOUT-0204|Vah!|
 SCOUT-0205|Ha!|
 SCOUT-0206|Nem!|
-SCOUT-0207|Bocsi-ka!|[mocking]
-SCOUT-0208|Nem.|[mocking]
-SCOUT-0209|Kizárva!|[mocking]
+SCOUT-0207|Bocs!|
+SCOUT-0208|Nem.|
+SCOUT-0209|Elutasítva!|
 SCOUT-0210|Suhh!|
 SCOUT-0211|Ping!|
 SCOUT-0212|Mi?!|
 SCOUT-0213|Aha!|
-SCOUT-0214|Pong!|
-SCOUT-0215|Hehehe!|
-SCOUT-0216|Ahaha!|
-SCOUT-0217|Gyenge!|[mocking]
-SCOUT-0218|Tökfej!|[mocking]
-SCOUT-0219|Barom!|[mocking]
-SCOUT-0220|Seggfej!|[mocking]
-SCOUT-0221|Szép célzás!|[mocking]
-SCOUT-0222|Pancser!|[mocking]
-SCOUT-0223|Nyuszi!|[mocking]
+SCOUT-0214|Boing!|
+SCOUT-0215|Eheh.|
+SCOUT-0216|Aheh.|
+SCOUT-0217|Gyenge!|
+SCOUT-0218|Hülye!|
+SCOUT-0219|Idióta!|
+SCOUT-0220|Barom!|
+SCOUT-0221|Szép célzás!|
+SCOUT-0222|Punk!|
+SCOUT-0223|Nyápic!|
 SCOUT-0224|Vissza a feladónak!|
-SCOUT-0225|Jól van, jól van!|
-SCOUT-0226|Hé, most már megy! Most már megy!|[excited]
+SCOUT-0225|Rendben, rendben!|
+SCOUT-0226|Hé, most csináljuk, most csináljuk!|
 SCOUT-0227|Ja, ja, ja!|
-SCOUT-0228|Mi van, vége?|[mocking]
-SCOUT-0229|Hé, arra tovább!|
-SCOUT-0230|Rossz irány, srácok!|[shouting]
-SCOUT-0231|Mi folyik itt?!|
-SCOUT-0232|Francba, a kocsi!|[shouting]
-SCOUT-0233|Valaki tolná végre azt a rohadt kocsit?!|[shouting]
-SCOUT-0234|Hátrafelé megy a kocsi!|[shouting]
-SCOUT-0235|A fenébe, a kocsi!|
-SCOUT-0236|Ne, ne, ne! A kocsi!|[panicked, speaking fast]
-SCOUT-0237|Más is tolja ezt, vagy mi?|
-SCOUT-0238|Meg kell állítanunk!|[shouting]
-SCOUT-0239|Srácok, a fenébe, állítsuk meg!|[shouting]
-SCOUT-0240|Mi a fenét csináltok?!|[shouting]
-SCOUT-0241|Tolni azt a kocsit!|[shouting]
-SCOUT-0242|Menjen az a kocsi!|[shouting]
-SCOUT-0243|Gyerünk, told a kocsit!|[shouting]
-SCOUT-0244|Toljad!|[shouting]
-SCOUT-0245|Gyerünk, lusta disznók!|[shouting]
-SCOUT-0246|Toljátok tovább!|[shouting]
+SCOUT-0228|Mi van, feladtátok?|
+SCOUT-0229|Hé, annak arra kellene mennie!|
+SCOUT-0230|Ez nem a jó irány, srácok!|
+SCOUT-0231|Mi a franc folyik itt?|
+SCOUT-0232|Ó, a fene, a kocsi!|
+SCOUT-0233|Valaki tolja már a rohadt kocsit?|
+SCOUT-0234|A kocsi hátrafelé megy!|
+SCOUT-0235|Ó, jézus, a kocsi!|
+SCOUT-0236|Nem, nem, nem! A kocsi!|
+SCOUT-0237|Más is tolja ezt?|
+SCOUT-0238|Meg kell állítanunk!|
+SCOUT-0239|Ó, srácok, meg kell állítanunk!|
+SCOUT-0240|Mi a francot csinál mindenki?!|
+SCOUT-0241|Toljátok a rohadt kocsit!|
+SCOUT-0242|Tartsátok mozgásban a kocsit!|
+SCOUT-0243|Gyerünk, mozdítsátok a kocsit!|
+SCOUT-0244|Tolj!|
+SCOUT-0245|Hajrá, lusta dögök!|
+SCOUT-0246|Tartsátok tovább!|
 SCOUT-0247|Ja, ja, ja!|
-SCOUT-0248|Mozogjon, srácok!|[shouting]
-SCOUT-0249|Gyerünk, gyerünk!|[shouting]
-SCOUT-0250|Maradjatok a kocsinál!|[shouting]
-SCOUT-0251|Ide gyertek!|[shouting]
-SCOUT-0252|Közelebb, srácok!|[shouting]
-SCOUT-0253|Toljuk együtt!|[shouting]
-SCOUT-0254|Toljuk, vagy mi lesz?|[shouting]
-SCOUT-0255|Segítetek tolni?|[shouting]
-SCOUT-0256|Hé, állítsuk meg!|[shouting]
-SCOUT-0257|Állítsuk meg a kocsit!|[shouting]
-SCOUT-0258|Állítsuk meg azt a vacakot!|[shouting]
-SCOUT-0259|A francba, megállt a kocsi!|[shouting]
-SCOUT-0260|Ki hagyta abba a tolást?!|[shouting]
-SCOUT-0261|Told, told, told!|[shouting]
-SCOUT-0262|Igen!|[excited]
-SCOUT-0263|Sikerült!|[excited]
-SCOUT-0264|Hú-hú-hú!|[excited]
-SCOUT-0265|Király!|[excited]
-SCOUT-0266|Állati!|[excited]
+SCOUT-0248|Tartsátok mozgásban, srácok!|
+SCOUT-0249|Gyerünk, gyerünk, gyerünk!|
+SCOUT-0250|Maradjatok a kocsinál, srácok!|
+SCOUT-0251|Gyertek ide!|
+SCOUT-0252|Maradjatok közel, srácok!|
+SCOUT-0253|Toljuk mind ezt!|
+SCOUT-0254|Toljuk ezt vagy mi?|
+SCOUT-0255|Egy kis segítség a toláshoz?|
+SCOUT-0256|Hé, meg kell állítanunk!|
+SCOUT-0257|Meg kell állítani a kocsit!|
+SCOUT-0258|Állítsuk meg azt a rohadt dolgot!|
+SCOUT-0259|A rohadt kocsi megállt!|
+SCOUT-0260|Mi a franc, ki hagyta abba a tolást?!|
+SCOUT-0261|Tolj, tolj, tolj!|
+SCOUT-0262|IGEN!|[excited]
+SCOUT-0263|Megcsináltam!|[excited]
+SCOUT-0264|Húúú!|[excited]
+SCOUT-0265|Szuper!|[excited]
+SCOUT-0266|Király!|[excited]
 SCOUT-0267|Ó, igen!|[excited]
-SCOUT-0268|Ja, ott egy Kém!|[shouting]
-SCOUT-0269|Kém!|[shouting]
-SCOUT-0270|Itt egy Kém!|[shouting]
-SCOUT-0271|Kém van köztünk!|[shouting]
-SCOUT-0272|A Felderítő egy Kém!|[shouting]
-SCOUT-0273|A Katona egy Kém!|[shouting]
-SCOUT-0274|A Gépágyús egy Kém!|[shouting]
-SCOUT-0275|Az a Piró egy Kém!|[shouting]
-SCOUT-0276|A Robbantós egy Kém!|[shouting]
-SCOUT-0277|Az a Kém nem a miénk!|[shouting]
-SCOUT-0278|A Szanitéc egy Kém!|[shouting]
-SCOUT-0279|Az a sisakos Mérnök Kém!|[shouting]
-SCOUT-0280|A Mesterlövész egy Kém!|[shouting]
-SCOUT-0281|Ledomináltalak, tökfej! Na, gyerünk tovább!|[mocking]
-SCOUT-0282|Ja, így van!|
-SCOUT-0283|Na, próbálkozol?|
-SCOUT-0284|Hé, láttad, ahogy elvertelek?|
-SCOUT-0285|Hé, tökfej, úgyse nyersz!|
-SCOUT-0286|Már unom, hogy ilyen béna vagy.|
-SCOUT-0287|Ha-ha! Nézz magadra! Mintha elütött volna egy teherautó!|[mocking]
-SCOUT-0288|Ízlelgesd, haver! Ilyen a vereség.|
-SCOUT-0289|Nézz magadra! Komolyan, csak nézz magadra!|
-SCOUT-0290|Nem szoktam hülyéket ilyen gyorsan ölni.|
-SCOUT-0291|Nézd csak! Bezúztam a fejed, de az ütőm száraz. Se haj, se semmi rajta!|
-SCOUT-0292|Lépj le, haver. Végeztél.|
-SCOUT-0293|Te egy igazi nagy nulla vagy!|[mocking]
-SCOUT-0294|Ledominállak, te tökfej!|
-SCOUT-0295|Dominálás. Nézz utána!|
-SCOUT-0296|Ennyire futja, barom?|
-SCOUT-0297|Na, lépj ki dühödben! Gyerünk, mindkettőnknek jobb lesz!|[mocking]
-SCOUT-0298|Mi van, sírni fogsz? Most bőgsz?|
-SCOUT-0299|Soha nem hagylak békén. Kinyírlak megint.|
-SCOUT-0300|Legközelebb két szemmel!|
-SCOUT-0301|Ezt robbantsd fel, küklopsz!|
-SCOUT-0302|Én nyertem, részeg bombadobó!|
-SCOUT-0303|Jól helybenhagytalak, te piás!|
-SCOUT-0304|Térlátás, haver. Hallottál róla?|
-SCOUT-0305|Hé, legközelebb ezt találd fel: a lebukást!|
-SCOUT-0306|Építhettél volna egy nemhalógépet!|
-SCOUT-0307|Puskához ne hozz villáskulcsot!|
-SCOUT-0308|Nesze, egy tervrajz: a seggem!|
-SCOUT-0309|Hé, melósruha! Béna vagy!|
-SCOUT-0310|Sokat ért az a védősisak!|
-SCOUT-0311|Úgy elverlek, te kövér, kopasz rohadék!|
-SCOUT-0312|Ma nincs szerencséd, palacsintakép!|
-SCOUT-0313|Négyszázezer dollár kilőni a fegyvered? Ja, jó befektetés volt!|
-SCOUT-0314|A kétszáz dolláros golyók mit sem érnek, ha mellélősz, mi?|
-SCOUT-0315|Ma este elviszem Sashát egy jó steakre. Na, mit szólsz?|
-SCOUT-0316|Most nem vagy olyan kemény, mi, hájfej?|
-SCOUT-0317|Én megeszem a Szendvicseidet! Mindet felfalom!|[mocking]
-SCOUT-0318|Szép volt, hájgolyó! Legközelebb egyél salátát!|
-SCOUT-0319|Hé, hájfej! A kemény ereid nem állítják meg a golyót!|
-SCOUT-0320|Úgy elverlek, te kövér, kopasz, hájas, dagadt dagadék!|
-SCOUT-0321|Diagnózis: béna vagy!|
-SCOUT-0322|Hú-hú-hú, a puskád gyógyszert lő! Milyen félelmetes!|[mocking]
-SCOUT-0323|Hol van most a drága Hippokratészed?|
-SCOUT-0324|Szép próbálkozás, német balfék!|
-SCOUT-0325|Utálom az orvosokat!|[angry]
-SCOUT-0326|Doktor, doktor, doktor.|[sighs]
-SCOUT-0327|Na, most ki ég, mi?|
-SCOUT-0328|Ha élni akartál, szólhattál volna!|
-SCOUT-0329|Mondd utánam: hm-hm-hm, meghaltam!|[mocking]
-SCOUT-0330|Nesze, te előkés barom!|
-SCOUT-0331|Edd meg, te néma tökfej!|
-SCOUT-0332|Ja, szép mozdulatok, motyogó!|
-SCOUT-0333|Én vagyok itt a Felderítő!|
-SCOUT-0334|Ez a pálya kettőnknek túl kicsi.|
-SCOUT-0335|Tűnés, bohóc! Az igazi Felderítő jön!|
-SCOUT-0336|Ezt lődd le, te gyáva féreg!|
-SCOUT-0337|A puccos távcsöveden át biztos jól láttad, ahogy kinyírlak!|
-SCOUT-0338|Ezért kempeltél végig?|
-SCOUT-0339|Kegyelemből öltelek meg. Hisz egy lakókocsiban élsz!|
-SCOUT-0340|Sose találsz el! A pici fejemet se! Olyan pici! Rohadt pici a fejem!|
-SCOUT-0341|Hé, még sisak sincs rajtam!|
-SCOUT-0342|Mi a franc a bajod, haver?|
-SCOUT-0343|Dögölj meg, és húsz fekvőtámasz!|
-SCOUT-0344|Szégyent hozol az egyenruhára, haver!|
-SCOUT-0345|El vagy bocsátva!|
-SCOUT-0346|Nincs annyi krit, hogy megölj!|
-SCOUT-0347|Ezt álcázd!|
-SCOUT-0348|Dominállak, alakváltó patkány!|
-SCOUT-0349|Hátba szúrnál, de közben szétverem a fejed, mi?|
-SCOUT-0350|Héhé, nézd! Átváltoztál egy halottá!|
-SCOUT-0351|Hé, mindenki a pontra!|[shouting]
-SCOUT-0352|Álljatok már a pontra!|[shouting]
-SCOUT-0353|Srácok, irány a pont!|[shouting]
-SCOUT-0354|Menjetek a pontra, hülyék!|[shouting]
-SCOUT-0355|Fi-figyel bárki rám?!|
-SCOUT-0356|Gyerünk, gyerünk, gyerünk!|[shouting]
-SCOUT-0357|Indulás!|[shouting]
-SCOUT-0358|Gyerünk, gyerünk!|[shouting]
-SCOUT-0359|Menjünk már végre!|[shouting]
-SCOUT-0360|Ez az, fiú!|
-SCOUT-0361|Na, erről beszélek!|
-SCOUT-0362|Ezt te hoztad össze!|
-SCOUT-0363|Na jó, ja, ez nem is rossz munka!|
-SCOUT-0364|Jó, balra!|[shouting]
-SCOUT-0365|Balra!|[shouting]
-SCOUT-0366|Balra, balra!|[shouting]
-SCOUT-0367|Jobbra!|[shouting]
-SCOUT-0368|Ja, menjünk jobbra!|[shouting]
-SCOUT-0369|Jobbra, jobbra!|[shouting]
-SCOUT-0370|Segíts!|[shouting]
-SCOUT-0371|Hé, segíts már!|[shouting]
-SCOUT-0372|Mindjárt meghalok!|[panicked, speaking fast]
-SCOUT-0373|Öö, kis segítség?|[tired]
-SCOUT-0374|Hé, segítsetek a pontnál!|[shouting]
-SCOUT-0375|Itt foglalok! Ki jön velem?|[shouting]
-SCOUT-0376|Most tényleg egyedül foglaljam el?!|
-SCOUT-0377|Ide, védeni!|[shouting]
-SCOUT-0378|Védjétek már azt a rohadt pontot!|[shouting]
-SCOUT-0379|Mi van, ezt is egyedül védjem meg?!|
+SCOUT-0268|Ja, ott egy Kém!|
+SCOUT-0269|Kém!|
+SCOUT-0270|Itt egy Kém!|
+SCOUT-0271|Kém van!|
+SCOUT-0272|A rohadt Felderítő egy Kém!|
+SCOUT-0273|A rohadt Katona egy Kém!|
+SCOUT-0274|A rohadt Gépágyús egy Kém!|
+SCOUT-0275|A rohadt Piró egy Kém!|
+SCOUT-0276|A rohadt Robbantós egy Kém!|
+SCOUT-0277|Az a Kém nem közülünk való!|
+SCOUT-0278|A rohadt Szanitéc egy Kém!|
+SCOUT-0279|A rohadt Keménykalap egy Kém!|
+SCOUT-0280|A rohadt Mesterlövész egy Kém!|
+SCOUT-0281|Most kaptál rohadt dominálást, tökfej, rendben, csináljuk!|[mocking]
+SCOUT-0282|Ja, így van!|[mocking]
+SCOUT-0283|Próbálkozol egyáltalán?|[mocking]
+SCOUT-0284|Hé, láttad, hogy ütlek?|[mocking]
+SCOUT-0285|Hé, tökfej, nem fogsz nyerni.|[mocking]
+SCOUT-0286|Kezd unalmas lenni, mennyire szar vagy.|[mocking]
+SCOUT-0287|Haha! Nézz magadra! Úgy nézel ki, mint aki átment a forgalmon!|[mocking]
+SCOUT-0288|Igyál bele, haver. Így ízlik a kudarc.|[mocking]
+SCOUT-0289|Nézz magadra! Úgy értem, nézz magadra.|[mocking]
+SCOUT-0290|Általában nem ölök meg idiótákat ilyen gyorsan.|[mocking]
+SCOUT-0291|Nézd: betörtem a koponyád, az ütőm még száraz. Nincs hajcsomó, semmi.|[mocking]
+SCOUT-0292|Takarodj, haver. Végeztél.|[mocking]
+SCOUT-0293|Te egy borzalom vagy!|[mocking]
+SCOUT-0294|Dominálást kapsz, tökfej!|[mocking]
+SCOUT-0295|Dominálás. Nézd meg a szótárban.|[mocking]
+SCOUT-0296|Ennyi az egész, idióta?|[mocking]
+SCOUT-0297|Ja, kihívlak, lépj ki dühből. Gyerünk, tegyük boldoggá magunkat.|[mocking]
+SCOUT-0298|Ó, mi van, sírni fogsz? Most sírsz?|[mocking]
+SCOUT-0299|Soha nem hagyom abba, hogy megöljelek.|[mocking]
+SCOUT-0300|Ja, legközelebb próbálj két szemmel!|[mocking]
+SCOUT-0301|Robbantsd fel, ciklopsz!|[mocking]
+SCOUT-0302|A jobb ember nyert, te bombadobáló részeg!|[mocking]
+SCOUT-0303|Kipucolták az órádat, rumos!|[mocking]
+SCOUT-0304|Térlátás, haver. Nézz utána.|[mocking]
+SCOUT-0305|Hé, legközelebb ezt találd fel: a lehajolást!|[mocking]
+SCOUT-0306|Ezt kellett volna építened: egy nem-meghaló gépet!|[mocking]
+SCOUT-0307|Ne hozz villáskulcsot lövöldözéshez!|[mocking]
+SCOUT-0308|Itt egy rajz neked: a seggem!|[mocking]
+SCOUT-0309|Hé, munkásruha! Szar vagy!|[mocking]
+SCOUT-0310|Sokat segített az a sisak!|[mocking]
+SCOUT-0311|Leuralak, te kövér, kopasz barom!|[mocking]
+SCOUT-0312|Ma nem a te napod, palacsinta!|[mocking]
+SCOUT-0313|400 ezer dollár, hogy elsüsd azt a fegyvert? Ja, jól elköltött pénz!|[mocking]
+SCOUT-0314|A 200 dolláros golyók nem olyan jók, ha nem találnak semmit, igaz?|[mocking]
+SCOUT-0315|Azt hiszem, ma vacsorára elviszem Sashát egy steakre. Mit szólsz?|[mocking]
+SCOUT-0316|Most már nem olyan nehéz, igaz, hájas?|[mocking]
+SCOUT-0317|Megeszem a szendvicseidet! Mind megeszem!|[mocking]
+SCOUT-0318|Szép munka, móka! Legközelebb egyél salátát!|[mocking]
+SCOUT-0319|Hé, háj, a kemény artériák nem állítják meg a golyókat, igaz?|[mocking]
+SCOUT-0320|Leuralak, te kövér, kopasz, hájas, hájas! Hájas!|[mocking]
+SCOUT-0321|Diagnózis: szar vagy!|[mocking]
+SCOUT-0322|Óhó, a fegyvered gyógyszert lő! Ijesztő!|[mocking]
+SCOUT-0323|Hol van most a drága Hippokratész?|[mocking]
+SCOUT-0324|Szép próbálkozás, német szatyor!|[mocking]
+SCOUT-0325|Utálom az orvosokat!|[mocking]
+SCOUT-0326|Doktor, doktor, doktor.|[sighs, mocking]
+SCOUT-0327|Hé, ki ég most?|[mocking]
+SCOUT-0328|Hé, ha nem akartad, hogy megöljelek, szólhattál volna!|[mocking]
+SCOUT-0329|Ismételd utánam: mhmm-mhmm-mhmm halott vagyok!|[mocking]
+SCOUT-0330|Kapd be, te hülye, előkés idióta!|[mocking]
+SCOUT-0331|Edd meg, te néma, rohadt idióta!|[mocking]
+SCOUT-0332|Ja, szép mozgás, mormogó!|[mocking]
+SCOUT-0333|Én vagyok itt a Felderítő!|[mocking]
+SCOUT-0334|Ez a pálya nem elég nagy kettőnknek.|[mocking]
+SCOUT-0335|Takarodj, bohóc! Hagyd, hogy egy igazi Felderítő dolgozzon!|[mocking]
+SCOUT-0336|Lődd ezt, te rohadt gyáva!|[mocking]
+SCOUT-0337|A menő távcsöveddel biztos szép kilátásod volt, ahogy megöltelek!|[mocking]
+SCOUT-0338|Végig itt táboroztál ezért?!|[mocking]
+SCOUT-0339|Kegyelemölés volt, te egy lakókocsiban élsz!|[mocking]
+SCOUT-0340|Soha nem találsz el! Soha nem találod el a kis fejem! Olyan kicsi, hogy rohadtul kicsi a fejem!|[mocking]
+SCOUT-0341|Hé, még sisakot sem hordok!|[mocking]
+SCOUT-0342|Mi a nagy hibád, testvér?|[mocking]
+SCOUT-0343|Dögölj meg és húsz fekvőtámasz!|[mocking]
+SCOUT-0344|Szégyen vagy az egyenruhára, haver!|[mocking]
+SCOUT-0345|Elbocsátva!|[mocking]
+SCOUT-0346|Nincs elég krit a világon, hogy megöljön!|[mocking]
+SCOUT-0347|Álca ezt!|[mocking]
+SCOUT-0348|Dominálva, te alakváltó patkány!|[mocking]
+SCOUT-0349|Nehéz hátba szúrni valakit, amikor szétverik a fejed, igaz?|[mocking]
+SCOUT-0350|Héhé, nézd, halott fickóvá változtál!|[mocking]
+SCOUT-0351|Hé, a pontra, srácok!|
+SCOUT-0352|Álljatok a rohadt pontra!|
+SCOUT-0353|Menjünk a pontra, srácok!|
+SCOUT-0354|A pontra, ti hülyék!|
+SCOUT-0355|Figyel itt valaki egyáltalán rám?|
+SCOUT-0356|Gyerünk, gyerünk, gyerünk!|
+SCOUT-0357|Gyerünk!|
+SCOUT-0358|Gyerünk, gyerünk!|
+SCOUT-0359|Csak induljunk már el!|
+SCOUT-0360|Szép volt, fiú!|
+SCOUT-0361|Erről beszélek!|
+SCOUT-0362|Ez mind te voltál!|
+SCOUT-0363|Rendben, ja, ez, nem, ez egész jó munka.|
+SCOUT-0364|Rendben, balra!|
+SCOUT-0365|Balra!|
+SCOUT-0366|Bal, bal, bal!|
+SCOUT-0367|Jobbra!|
+SCOUT-0368|Ja, menjünk jobbra!|
+SCOUT-0369|Jobb, jobb, jobb!|
+SCOUT-0370|Segítség!|
+SCOUT-0371|Hé, egy kis segítség?|
+SCOUT-0372|Meghalok itt!|
+SCOUT-0373|Öh, kis segítség?|
+SCOUT-0374|Hé, segítség kell a fogláshoz!|
+SCOUT-0375|Itt foglalok, ki van velem?|
+SCOUT-0376|Egyedül kell elfoglalnom ezt?|
+SCOUT-0377|Gyertek ide, segítsetek védeni!|
+SCOUT-0378|Védjétek a rohadt pontot!|
+SCOUT-0379|Mi van? Egyedül kell védenem ezt?|
 SCOUT-0380|Jönnek!|
 SCOUT-0381|Hé, jönnek!|
 SCOUT-0382|Jönnek!|
-SCOUT-0383|Hozzám se értek!|[mocking]
-SCOUT-0384|Nem ütsz, ha nem vagyok ott!|[mocking]
-SCOUT-0385|Na-na-na-na-na!|[mocking]
-SCOUT-0386|Csak egy elmosódott folt!|
-SCOUT-0387|Hopp!|
-SCOUT-0388|Túl lassú!|[mocking]
-SCOUT-0389|Hopp!|
-SCOUT-0390|Majdnem!|
-SCOUT-0391|Gyerünk már, gyerünk!|
-SCOUT-0392|Működj, francba!|[angry]
-SCOUT-0393|A francba!|
+SCOUT-0383|Érinthetetlen!|
+SCOUT-0384|Nem találod el, ami nincs ott!|
+SCOUT-0385|Vanananana!|
+SCOUT-0386|Rohadt homály vagyok itt!|
+SCOUT-0387|Nesztek!|
+SCOUT-0388|Túl lassú!|
+SCOUT-0389|Nesztek!|
+SCOUT-0390|Olyan közel!|
+SCOUT-0391|Gyerünk, gyerünk!|
+SCOUT-0392|Működj, a fene!|
+SCOUT-0393|Ah, a fene!|
 SCOUT-0394|Mi?!|
-SCOUT-0395|A francba.|
-SCOUT-0396|A francba!|
-SCOUT-0397|Fúúúj!|[mocking]
-SCOUT-0398|Ez egyszerűen hihetetlen!|
-SCOUT-0399|Ez nem történhet meg!|
-SCOUT-0400|Ez pocsék!|
-SCOUT-0401|Komolyan, mind bénák vagytok.|
-SCOUT-0402|Mi a fenét műveltek, srácok?!|
-SCOUT-0403|A fenébe!|
-SCOUT-0404|Ez szívás!|
-SCOUT-0405|Mi a franc volt ez?!|
-SCOUT-0406|Ez rohadt nagy szégyen!|
-SCOUT-0407|Mua-ha-ha-ha!|[laughs]
-SCOUT-0408|Mua-ha-ha-ha!|[laughs]
-SCOUT-0409|Jól elvertelek! Ha-ha-ha!|[laughs]
-SCOUT-0410|Ja, ja! Ha-ha-ha-ha!|[laughs]
-SCOUT-0411|Ha-há!|[laughs]
-SCOUT-0412|Hehe!|[laughs]
-SCOUT-0413|Szanitéc!|[shouting]
-SCOUT-0414|Szanitéc!|[shouting]
-SCOUT-0415|Doki! Gyerünk már!|[shouting]
-SCOUT-0416|Gyerünk, doki, kövess!|
-SCOUT-0417|Erre, doki!|
-SCOUT-0418|Doki, erre!|
-SCOUT-0419|Kövess, doki!|
-SCOUT-0420|Gyerünk!|
-SCOUT-0421|Rajta!|
-SCOUT-0422|Csináljuk!|
-SCOUT-0423|Te meg én.|
-SCOUT-0424|Fel az öklöt!|
-SCOUT-0425|Gyerünk, keményfiú!|[mocking]
-SCOUT-0426|Ha most rendelsz, kapsz még egy verést! Teljesen ingyen!|[mocking]
-SCOUT-0427|Fejen ütlek, a torkodig jutok!|
-SCOUT-0428|Olyan puha a koponyád! Könnyű dolgom van!|
-SCOUT-0429|Villámkérdés: mennyi idő agyonverni egy hülyét? Bzz! Lejárt! Meghaltál.|
-SCOUT-0430|Olyan vagy, mint egy lassított karambol. Nézem, ahogy kirepülsz a szélvédőn.|
-SCOUT-0431|Rondák temetője, zárt koporsó jár neked!|
-SCOUT-0432|Mi van, hülye vagy?!|
-SCOUT-0433|Előre, előre!|[shouting]
-SCOUT-0434|Előre már!|[shouting]
-SCOUT-0435|Előre!|[shouting]
-SCOUT-0436|Adagolót ide!|
-SCOUT-0437|Őrtornyot ide!|
-SCOUT-0438|Teleportot ide!|
-SCOUT-0439|Pfuj!|
-SCOUT-0440|Nekünk annyi!|
+SCOUT-0395|Ó, a fene.|
+SCOUT-0396|Ah, a fene!|
+SCOUT-0397|Búúú!|[mocking]
+SCOUT-0398|Rohadt hihetetlen!|[mocking]
+SCOUT-0399|Ez nem történt meg!|[mocking]
+SCOUT-0400|Ez jégen is szar.|[mocking]
+SCOUT-0401|Nem, komolyan, mind szarok vagytok.|[mocking]
+SCOUT-0402|Mi a franc bajotok van?|[mocking]
+SCOUT-0403|Ó, jézus!|[mocking]
+SCOUT-0404|Ez szar!|[mocking]
+SCOUT-0405|Mi a franc volt ez a szar?|[mocking]
+SCOUT-0406|Ez egy rohadt szégyen!|[mocking]
+SCOUT-0407|Hahaha|[laughs]
+SCOUT-0408|Hahaha|[laughs]
+SCOUT-0409|Megvagy!|[laughs]
+SCOUT-0410|Igen, igen!|[laughs]
+SCOUT-0411|Haha!|[laughs]
+SCOUT-0412|Hehe|[laughs]
+SCOUT-0413|Szanitéc!|[panicked, speaking fast]
+SCOUT-0414|SZANITÉC!|[shouting]
+SCOUT-0415|Doki! Gyerünk, ember!|[panicked, speaking fast]
+SCOUT-0416|Gyerünk, doki, kövess.|
+SCOUT-0417|Erre, doki.|
+SCOUT-0418|Doki, erre.|
+SCOUT-0419|Kövess, doki.|
+SCOUT-0420|Gyerünk.|
+SCOUT-0421|Hozd.|
+SCOUT-0422|Csináljuk.|
+SCOUT-0423|Te és én.|
+SCOUT-0424|Tedd fel, haver.|
+SCOUT-0425|Gyerünk, keményfiú!|
+SCOUT-0426|Ha most rendelsz, ingyen adok egy második verést.|
+SCOUT-0427|Addig verem a koponyád, míg el nem érem a manduládat.|
+SCOUT-0428|Ember, olyan puha a koponyád, hogy ez könnyű!|
+SCOUT-0429|Kvíz: mennyi idő megölni egy idiótát? Bocs, lejárt az idő, halott vagy.|
+SCOUT-0430|Olyan vagy, mint egy lassított autóbaleset. Nézem, ahogy átrepülsz a szélvédőn.|
+SCOUT-0431|Haver, zárt koporsót kapnál a csúnya temetőben.|
+SCOUT-0432|Mi a baj? Rohadt hülye vagy?|
+SCOUT-0433|Feljebb, feljebb!|
+SCOUT-0434|Gyerünk, feljebb!|
+SCOUT-0435|Menjünk feljebb!|
+SCOUT-0436|Adagoló kell ide.|
+SCOUT-0437|Őrtorony kell ide.|
+SCOUT-0438|Teleport kell ide.|
+SCOUT-0439|Ugh!|
+SCOUT-0440|Meg vagyunk csinálva!|
 SCOUT-0441|Hülye, hülye, hülye!|
-SCOUT-0442|Áá, francba!|
-SCOUT-0443|Na, ez nem néz ki jól. Öö, hát.|
+SCOUT-0442|Áh!|
+SCOUT-0443|Oké, ez nem néz ki jól, öh.|
 SCOUT-0444|Szép lövés!|
-SCOUT-0445|Hé, szép találat!|
-SCOUT-0446|Csak így tovább, bajnok!|
-SCOUT-0447|Öö, nem.|
+SCOUT-0445|Hé, szép lövés!|
+SCOUT-0446|Szép volt, ütős!|
+SCOUT-0447|Öh, nem.|
 SCOUT-0448|Nem!|
-SCOUT-0449|Kizárt!|
-SCOUT-0450|Ááááh!|[shouting]
-SCOUT-0451|Ááh!|[shouting]
-SCOUT-0452|Áh!|
-SCOUT-0453|Nnngh!|
-SCOUT-0454|Uh!|
-SCOUT-0455|Pfuj!|
+SCOUT-0449|Dehogy!|
+SCOUT-0450|Ááá!|[panicked]
+SCOUT-0451|Áh!|[panicked]
+SCOUT-0452|Ah!|[panicked]
+SCOUT-0453|Nnrg!|[panicked]
+SCOUT-0454|Uh!|[panicked]
+SCOUT-0455|Ugh!|[panicked]
 SCOUT-0456|Uh!|
-SCOUT-0457|Árgh!|
+SCOUT-0457|Argh!|
 SCOUT-0458|Au!|
-SCOUT-0459|Áh!|
-SCOUT-0460|Pfuj!|
-SCOUT-0461|Uff!|
+SCOUT-0459|Ah!|
+SCOUT-0460|Ugh!|
+SCOUT-0461|Uf!|
 SCOUT-0462|Puh!|
 SCOUT-0463|Nf!|
-SCOUT-0464|Ha-ha-ha, ja!|[laughs]
+SCOUT-0464|Haha, ja.|[laughs]
 SCOUT-0465|Rendben!|
-SCOUT-0466|Hé, nagyon megy nekünk!|
+SCOUT-0466|Hé, égünk!|
 SCOUT-0467|Hú!|
-SCOUT-0468|Na, erről beszélek!|
-SCOUT-0469|Kicsináltalak!|
-SCOUT-0470|Na, most tetszem, tökfej?|
-SCOUT-0471|Na, ez hogy tetszett, agyhalott?|
-SCOUT-0472|Bumm! Visszajöttem, hülye!|
-SCOUT-0473|Emlékszel rám? Hát persze!|
-SCOUT-0474|Soha többet ne húzz ujjat velem!|[angry]
-SCOUT-0475|Na, mit tanultunk? Mindig én nyerek!|
-SCOUT-0476|Most ki a kemény legény, mi? Ki?|
-SCOUT-0477|Még most is vicces, bohóc?|
-SCOUT-0478|Őrtorony elöl!|[shouting]
-SCOUT-0479|Őrtorony fent!|[shouting]
-SCOUT-0480|Őrtornyuk van odafent!|[shouting]
-SCOUT-0481|Szép volt, haver!|
-SCOUT-0482|Elkaptuk, elkaptuk!|
-SCOUT-0483|Edd meg, hájgolyó!|
-SCOUT-0484|Paff!|
+SCOUT-0468|Erről beszélek!|
+SCOUT-0469|Kiütöttelek!|
+SCOUT-0470|Na, hogy tetszem most, tökfej?|
+SCOUT-0471|Tetszik, mogyoró?|
+SCOUT-0472|Bumm! Visszatértem, hülye!|
+SCOUT-0473|Emlékszel rám? Ja, emlékszel!|
+SCOUT-0474|Ne merj még egyszer átvágni!|
+SCOUT-0475|Mit tanultunk? Mindig én nyerek!|
+SCOUT-0476|Ki a keményfiú most, mi, keményfiú?|
+SCOUT-0477|Még mindig viccesnek hiszed magad, viccesfiú?|
+SCOUT-0478|Őrtorony előre!|
+SCOUT-0479|Őrtorony fent!|
+SCOUT-0480|Van egy Őrtornyuk fent!|
+SCOUT-0481|Szép volt, pajtás!|
+SCOUT-0482|Megvannak, megvannak!|
+SCOUT-0483|Edd meg, hájas!|
+SCOUT-0484|Bumm!|
 SCOUT-0485|Bumm!|
-SCOUT-0486|Hé, ütésre fel!|
-SCOUT-0487|Búcsúzhatsz a titkos vackodtól, hülye!|
-SCOUT-0488|Hé, rólam kéne baseballkártyát csinálni!|
-SCOUT-0489|Ez telitalálat!|
-SCOUT-0490|Hé, valaki számolja, hány fejet vertem be?|
-SCOUT-0491|Szétvertem a hülye cuccod, barom!|
-SCOUT-0492|Na, milyen érzés, nyuszi?|
-SCOUT-0493|Na, most mit okoskodsz?|
-SCOUT-0494|Állj már a rohadt pontra, barom!|[shouting]
-SCOUT-0495|Mi a franc bajod van? Állj a pontra!|[shouting]
-SCOUT-0496|Menj már a pontra, seggfej!|[shouting]
-SCOUT-0497|Odatolnád már a segged a pontra?!|[shouting]
-SCOUT-0498|Milyen az idő ott, hülye? Nyomás a pontra!|[shouting]
-SCOUT-0499|Bocs, nem akartalak eltalálni. Várj, dehogynem!|
-SCOUT-0500|Ó, ez biztos koponyatörés!|
-SCOUT-0501|Hú, ezt telibe kaptad!|
-SCOUT-0502|Nesze, ezt csengesse!|
-SCOUT-0503|A pálya végébe!|
-SCOUT-0504|Ez aztán a hazafutás!|
-SCOUT-0505|Ezt jól elkaptad!|
-SCOUT-0506|Szép védés, tökfej!|
-SCOUT-0507|Jó kezek, haver!|
+SCOUT-0486|Hé, ütőre fel!|
+SCOUT-0487|Ints búcsút a titkos szarodnak, barom!|
+SCOUT-0488|Hé, nekem baseball-kártyán kellene lennem!|
+SCOUT-0489|Ezerrel ütök!|
+SCOUT-0490|Hé, valaki számolja a fejes ütéseimet?|
+SCOUT-0491|Eltörtem a hülye szarodat, idióta!|
+SCOUT-0492|Milyen érzés, nyápic?|
+SCOUT-0493|Van most valami okos mondanivalód?|
+SCOUT-0494|Állj a rohadt pontra, idióta!|
+SCOUT-0495|Mi a franc bajod? Állj a rohadt pontra!|
+SCOUT-0496|Menj a rohadt pontra, barom!|
+SCOUT-0497|Légy szíves, tedd a seggedet a rohadt pontra!|
+SCOUT-0498|Milyen idő van ott, barom? Menj a rohadt pontra!|
+SCOUT-0499|Ó, bocs, nem akartalak eltalálni. Nem várj, de igen.|
+SCOUT-0500|Ó, ez tuti koponyatörés!|
+SCOUT-0501|Ó, azt mind megkaptam.|
+SCOUT-0502|Itt egy horpadás!|
+SCOUT-0503|Belváros!|
+SCOUT-0504|Hazafutás!|
+SCOUT-0505|Szép darab volt!|
+SCOUT-0506|Szép elkapás, tökfej!|
+SCOUT-0507|Szép kezek, haver!|
 SCOUT-0508|Szép elkapás, hülye!|
-SCOUT-0509|Jó lebukás!|
-SCOUT-0510|Szép mozdulat!|
-SCOUT-0511|Hé, figyelj!|
+SCOUT-0509|Szép kikerülés!|
+SCOUT-0510|Szép tempó!|
+SCOUT-0511|Hé, figyelem!|
 SCOUT-0512|Ding-dong!|
-SCOUT-0513|Gyorsan gondolkodj, tökfej!|
-SCOUT-0514|Nagyon ügyes vagy, hülye!|[mocking]
-SCOUT-0515|Üssünk!|
-SCOUT-0516|Kapd el!|
-SCOUT-0517|Suhintás!|
-SCOUT-0518|Ez már nagy liga!|
-SCOUT-0519|Megvan újra a labdám!|
-SCOUT-0520|Játék indul!|[shouting]
-SCOUT-0521|Labdám megvan!|
-SCOUT-0522|Ó, itt a labdám!|
+SCOUT-0513|Gondolkozz gyorsan, mogyoró!|
+SCOUT-0514|Egész sima, hülye!|
+SCOUT-0515|Ütőre fel!|
+SCOUT-0516|Kapd el.|
+SCOUT-0517|Ütésre fel!|
+SCOUT-0518|Nagyliga!|
+SCOUT-0519|Visszaszereztem a labdát!|
+SCOUT-0520|Játékra fel!|
+SCOUT-0521|Megvan a labdám!|
+SCOUT-0522|Ó, ott a labdám!|
 SCOUT-0523|Imádom a labdám!|
-SCOUT-0524|Kösz, haver!|
+SCOUT-0524|Kösz, pajtás!|
 SCOUT-0525|Ja, ja, kösz!|
-SCOUT-0526|Na, most már jól vagyok.|
-SCOUT-0527|Ja, köszi, doki.|[sighs]
+SCOUT-0526|Rendben, jól érzem magam.|
+SCOUT-0527|Ja, kösz, doki.|[sighs]
 SCOUT-0528|Kösz, doki.|
-SCOUT-0529|Kösz a fuvart!|
-SCOUT-0530|Hé, szép munka, sisakos!|
-SCOUT-0531|Kösz, keményfiú!|
-SCOUT-0532|Hú-hú-hú-húú!|[excited]
-SCOUT-0533|Je-je-je-é!|[excited]
+SCOUT-0529|Kösz az utat!|
+SCOUT-0530|Hé, szép munka, sisak!|
+SCOUT-0531|Kösz ezért, keményfiú!|
+SCOUT-0532|Húúúú!|[excited]
+SCOUT-0533|Jeee!|[excited]
 SCOUT-0534|Húúúú!|[excited]
-SCOUT-0535|Jehehe!|[excited]
-SCOUT-0536|Ez az!|
+SCOUT-0535|Jeee!|[excited]
+SCOUT-0536|Ja!|
 SCOUT-0537|Ja, értem!|
-SCOUT-0538|Vettem!|
-SCOUT-0539|Körbefutlak, te szerencsétlen!|[mocking]
-SCOUT-0540|Óóó, de nagyon ijesztő vagy!|[mocking]
-SCOUT-0541|Ja, gyere, mondd ezt az arcomba, keményfiú!|[mocking]
-SCOUT-0542|Most már nem vagy kemény, mi? Mi?!|[mocking]
-SCOUT-0543|Lefejellek! Lefejellek! Lefejellek!|[shouting]
-SCOUT-0544|Ja, gyere csak, te rohadt nyuszi!|[mocking]
-SCOUT-0545|Ki kér ebből?!|[mocking]
-SCOUT-0546|Búcsúzz a térdkalácsodtól, tökfej!|[mocking]
-SCOUT-0547|Hé, sokat ért az a puska, mi?|
-SCOUT-0548|Mit bámulsz?!|[shouting]
-SCOUT-0549|A fejed egy rohadt ütőmágnes!|
-SCOUT-0550|Hé, tökfej! Hozzád beszélek!|[shouting]
-SCOUT-0551|Mind lúzerek vagytok!|[mocking]
-SCOUT-0552|Hé, nyuszik!|
-SCOUT-0553|Béna nyuszik!|
-SCOUT-0554|Rátok még az erőfeszítés is kár!|
-SCOUT-0555|Mindjárt kaptok egy jó nagy verést, hülyék!|
-SCOUT-0556|Ó, hé! Béna vagy.|
-SCOUT-0557|Nyomd, doki!|[shouting]
-SCOUT-0558|Gyerünk, doki, nyomd!|[shouting]
-SCOUT-0559|Nyomd, doki, nyomd!|[shouting]
+SCOUT-0538|Értem!|
+SCOUT-0539|Körbefutlak!|
+SCOUT-0540|Óóó, ja, nagyon ijesztő vagy!|
+SCOUT-0541|Ja, gyere ide, és mondd ezt az arcomba, keményfiú!|
+SCOUT-0542|Már nem vagy olyan kemény, igaz? Igaz?!|
+SCOUT-0543|Fejbe foglak fejelni, fejbe foglak fejelni, fejbe foglak fejelni!|
+SCOUT-0544|Ja, gyere, kapj belőle, te rohadt nyápic!|
+SCOUT-0545|Ki kér ebből?|
+SCOUT-0546|Köszönj el a térdkalácsaidtól, tökfej!|
+SCOUT-0547|Hé, sok hasznod volt abból a fegyverből!|
+SCOUT-0548|Mit bámulsz?!|
+SCOUT-0549|A fejed rohadt ütőmágnes!|
+SCOUT-0550|Hé, tökfej, hozzád beszélek!|
+SCOUT-0551|Mind vesztesek vagytok!|
+SCOUT-0552|Hé, nyápicok!|
+SCOUT-0553|Nyápicok, szarok vagytok!|
+SCOUT-0554|Ti tökfejek nem is értek meg ennyi fáradságot.|
+SCOUT-0555|Ti idióták igazi verést kaptok.|
+SCOUT-0556|Ó, hé! Szarok vagytok.|
+SCOUT-0557|Doki, hajrá!|[excited]
+SCOUT-0558|Gyerünk, doki, csináld!|[excited]
+SCOUT-0559|Csináld, doki, csináld!|[excited]
 SCOUT-0560|Héhé, repülök!|[excited]
-SCOUT-0561|Hú-hú-hú!|
-SCOUT-0562|Nézd a tökfejeket lent!|[mocking]
-SCOUT-0563|Hé, látom innen a bázist!|
-SCOUT-0564|Nézz rám, anyu!|
-SCOUT-0565|Ja, ja, ja!|
-SCOUT-0566|Ez az!|
-SCOUT-0567|Megvan, megvan!|
-SCOUT-0568|Semmi gond!|
-SCOUT-0569|Ja, már a miénk!|
-SCOUT-0570|Ki se fulladtam.|
-SCOUT-0571|Megvan, megvan, megvan!|
-SCOUT-0572|Ez vicc, ugye?!|
-SCOUT-0573|Ez csak vicc lehet!|
+SCOUT-0561|Húúú!|[excited]
+SCOUT-0562|Nézzétek a tökfejeket lent!|
+SCOUT-0563|Hé, látom a bázisom innen!|
+SCOUT-0564|Anyu, nézz!|
+SCOUT-0565|Ja, ja, ja!|[excited]
+SCOUT-0566|Ja!|[excited]
+SCOUT-0567|Megvan, megvan!|[excited]
+SCOUT-0568|Semmi gond!|[excited]
+SCOUT-0569|Ja, most a miénk!|[excited]
+SCOUT-0570|Még csak el sem fáradtam.|[excited]
+SCOUT-0571|Megvan, megvan, megvan!|[excited]
+SCOUT-0572|Csak viccelsz!|
+SCOUT-0573|Csak viccelsz velem!|
 SCOUT-0574|Ezt nem hiszem el!|
-SCOUT-0575|Ááááh!|[angry]
-SCOUT-0576|Tűz! Tűz! Tűz!|[panicked, speaking fast]
-SCOUT-0577|Á, égek! Én, én égek!|[panicked, speaking fast]
-SCOUT-0578|Hé, nézzetek! Nézzetek rám!|
-SCOUT-0579|Hé, nézz rám, anyu!|
-SCOUT-0580|Ó, fiúk!|
+SCOUT-0575|Ááá!|
+SCOUT-0576|Tűz, tűz, tűz!|[panicked, speaking fast]
+SCOUT-0577|Ó, égek, égek!|[panicked, speaking fast]
+SCOUT-0578|Hé, nézzetek, nézzetek!|
+SCOUT-0579|Hé, anyu, nézz!|
+SCOUT-0580|Ó, srácok!|
 SCOUT-0581|Szia, anyu!|
-SCOUT-0582|Nézzetek rám!|
-SCOUT-0583|Ezt más kaszt nem tudná!|
-SCOUT-0584|Láttad ezt?|
-SCOUT-0585|Na, látod?|
-SCOUT-0586|Berakom a többi kupa mellé.|
-SCOUT-0587|Nem tudom, kinek köszönjem meg. Á, megvan: magamnak!|
-SCOUT-0588|Bumm! Pofonegyszerű!|
-SCOUT-0589|Játék indul!|[shouting]
-SCOUT-0590|Kapjuk el!|[shouting]
-SCOUT-0591|Egyétek a porom!|[shouting]
-SCOUT-0592|Hú-húúú!|[shouting]
-SCOUT-0593|Intézzük el őket!|[shouting]
-SCOUT-0594|Ha!|
-SCOUT-0595|Nem talált!|[mocking]
-SCOUT-0596|Nem fájt!|[mocking]
-SCOUT-0597|Bevetted!|[mocking]
-SCOUT-0598|Szép próba, haver!|[mocking]
-SCOUT-0599|Na, mi van?|[mocking]
-SCOUT-0600|Nem fáj.|[mocking]
+SCOUT-0582|Nézzetek!|
+SCOUT-0583|Más osztály ezt nem csinálja!|
+SCOUT-0584|Láttad?|
+SCOUT-0585|Látod?|
+SCOUT-0586|A trófeaszobámba teszem, a többi mellé.|
+SCOUT-0587|Nem tudom, kit köszöntsek először. Ó, tudom, magamat!|
+SCOUT-0588|Bumm! Könnyűnek látszik!|
+SCOUT-0589|Játékra fel!|[shouting]
+SCOUT-0590|Kapjuk el őket!|[shouting]
+SCOUT-0591|Egyétek a port!|[shouting]
+SCOUT-0592|Húúú!|[shouting]
+SCOUT-0593|Pusztítsuk őket!|[shouting]
+SCOUT-0594|Ha.|
+SCOUT-0595|Mellément!|
+SCOUT-0596|Nem fájt.|
+SCOUT-0597|Megvagy!|
+SCOUT-0598|Szép próba, haver!|
+SCOUT-0599|Na, mizu?|
+SCOUT-0600|Nem fájt.|
 SCOUT-0601|Hú!|
-SCOUT-0602|Hehe!|
-SCOUT-0603|Héé!|
-SCOUT-0604|Ez az!|
+SCOUT-0602|Hehe.|
+SCOUT-0603|Hé!|
+SCOUT-0604|Ja!|
 SCOUT-0605|Hopp!|
-SCOUT-0606|Vá!|
-SCOUT-0607|Va-ha!|
-SCOUT-0608|Ho-vá!|
-SCOUT-0609|Vá!|
+SCOUT-0606|Vah!|
+SCOUT-0607|Vaha!|
+SCOUT-0608|Hová!|
+SCOUT-0609|Vah!|
 SCOUT-0610|Ha!|
 SCOUT-0611|Nem!|
-SCOUT-0612|Bocsi-ka!|[mocking]
-SCOUT-0613|Nem.|[mocking]
-SCOUT-0614|Kizárva!|[mocking]
+SCOUT-0612|Bocs!|
+SCOUT-0613|Nem.|
+SCOUT-0614|Elutasítva!|
 SCOUT-0615|Suhh!|
 SCOUT-0616|Ping!|
 SCOUT-0617|Mi?!|
 SCOUT-0618|Aha!|
-SCOUT-0619|Pong!|
-SCOUT-0620|Hehehe!|
-SCOUT-0621|Ahaha!|
-SCOUT-0622|Gyenge!|[mocking]
-SCOUT-0623|Tökfej!|[mocking]
-SCOUT-0624|Barom!|[mocking]
-SCOUT-0625|Seggfej!|[mocking]
-SCOUT-0626|Szép célzás!|[mocking]
-SCOUT-0627|Pancser!|[mocking]
-SCOUT-0628|Nyuszi!|[mocking]
+SCOUT-0619|Boing!|
+SCOUT-0620|Eheh.|
+SCOUT-0621|Aheh.|
+SCOUT-0622|Gyenge!|
+SCOUT-0623|Hülye!|
+SCOUT-0624|Idióta!|
+SCOUT-0625|Barom!|
+SCOUT-0626|Szép célzás!|
+SCOUT-0627|Punk!|
+SCOUT-0628|Nyápic!|
 SCOUT-0629|Vissza a feladónak!|
-SCOUT-0630|Jól van, jól van!|
-SCOUT-0631|Hé, most már megy! Most már megy!|[excited]
+SCOUT-0630|Rendben, rendben!|
+SCOUT-0631|Hé, most csináljuk, most csináljuk!|
 SCOUT-0632|Ja, ja, ja!|
-SCOUT-0633|Mi van, vége?|[mocking]
-SCOUT-0634|Hé, arra tovább!|
-SCOUT-0635|Rossz irány, srácok!|[shouting]
-SCOUT-0636|Mi folyik itt?!|
-SCOUT-0637|Francba, a kocsi!|[shouting]
-SCOUT-0638|Valaki tolná végre azt a rohadt kocsit?!|[shouting]
-SCOUT-0639|Hátrafelé megy a kocsi!|[shouting]
-SCOUT-0640|A fenébe, a kocsi!|
-SCOUT-0641|Ne, ne, ne! A kocsi!|[panicked, speaking fast]
-SCOUT-0642|Más is tolja ezt, vagy mi?|
-SCOUT-0643|Meg kell állítanunk!|[shouting]
-SCOUT-0644|Srácok, a fenébe, állítsuk meg!|[shouting]
-SCOUT-0645|Mi a fenét csináltok?!|[shouting]
-SCOUT-0646|Tolni azt a kocsit!|[shouting]
-SCOUT-0647|Menjen az a kocsi!|[shouting]
-SCOUT-0648|Gyerünk, told a kocsit!|[shouting]
-SCOUT-0649|Toljad!|[shouting]
-SCOUT-0650|Gyerünk, lusta disznók!|[shouting]
-SCOUT-0651|Toljátok tovább!|[shouting]
+SCOUT-0633|Mi van, feladtátok?|
+SCOUT-0634|Hé, annak arra kellene mennie!|
+SCOUT-0635|Ez nem a jó irány, srácok!|
+SCOUT-0636|Mi a franc folyik itt?|
+SCOUT-0637|Ó, a fene, a kocsi!|
+SCOUT-0638|Valaki tolja már a rohadt kocsit?|
+SCOUT-0639|A kocsi hátrafelé megy!|
+SCOUT-0640|Ó, jézus, a kocsi!|
+SCOUT-0641|Nem, nem, nem! A kocsi!|
+SCOUT-0642|Más is tolja ezt?|
+SCOUT-0643|Meg kell állítanunk!|
+SCOUT-0644|Ó, srácok, meg kell állítanunk!|
+SCOUT-0645|Mi a francot csinál mindenki?!|
+SCOUT-0646|Toljátok a rohadt kocsit!|
+SCOUT-0647|Tartsátok mozgásban a kocsit!|
+SCOUT-0648|Gyerünk, mozdítsátok a kocsit!|
+SCOUT-0649|Tolj!|
+SCOUT-0650|Hajrá, lusta dögök!|
+SCOUT-0651|Tartsátok tovább!|
 SCOUT-0652|Ja, ja, ja!|
-SCOUT-0653|Mozogjon, srácok!|[shouting]
-SCOUT-0654|Gyerünk, gyerünk!|[shouting]
-SCOUT-0655|Maradjatok a kocsinál!|[shouting]
-SCOUT-0656|Ide gyertek!|[shouting]
-SCOUT-0657|Közelebb, srácok!|[shouting]
-SCOUT-0658|Toljuk együtt!|[shouting]
-SCOUT-0659|Toljuk, vagy mi lesz?|[shouting]
-SCOUT-0660|Segítetek tolni?|[shouting]
-SCOUT-0661|Hé, állítsuk meg!|[shouting]
-SCOUT-0662|Állítsuk meg a kocsit!|[shouting]
-SCOUT-0663|Állítsuk meg azt a vacakot!|[shouting]
-SCOUT-0664|A francba, megállt a kocsi!|[shouting]
-SCOUT-0665|Ki hagyta abba a tolást?!|[shouting]
-SCOUT-0666|Told, told, told!|[shouting]
-SCOUT-0667|Igen!|[excited]
-SCOUT-0668|Sikerült!|[excited]
-SCOUT-0669|Hú-hú-hú!|[excited]
-SCOUT-0670|Király!|[excited]
-SCOUT-0671|Állati!|[excited]
+SCOUT-0653|Tartsátok mozgásban, srácok!|
+SCOUT-0654|Gyerünk, gyerünk, gyerünk!|
+SCOUT-0655|Maradjatok a kocsinál, srácok!|
+SCOUT-0656|Gyertek ide!|
+SCOUT-0657|Maradjatok közel, srácok!|
+SCOUT-0658|Toljuk mind ezt!|
+SCOUT-0659|Toljuk ezt vagy mi?|
+SCOUT-0660|Egy kis segítség a toláshoz?|
+SCOUT-0661|Hé, meg kell állítanunk!|
+SCOUT-0662|Meg kell állítani a kocsit!|
+SCOUT-0663|Állítsuk meg azt a rohadt dolgot!|
+SCOUT-0664|A rohadt kocsi megállt!|
+SCOUT-0665|Mi a franc, ki hagyta abba a tolást?!|
+SCOUT-0666|Tolj, tolj, tolj!|
+SCOUT-0667|IGEN!|[excited]
+SCOUT-0668|Megcsináltam!|[excited]
+SCOUT-0669|Húúú!|[excited]
+SCOUT-0670|Szuper!|[excited]
+SCOUT-0671|Király!|[excited]
 SCOUT-0672|Ó, igen!|[excited]
-SCOUT-0673|Ja, ott egy Kém!|[shouting]
-SCOUT-0674|Kém!|[shouting]
-SCOUT-0675|Itt egy Kém!|[shouting]
-SCOUT-0676|Kém van köztünk!|[shouting]
-SCOUT-0677|A Felderítő egy Kém!|[shouting]
-SCOUT-0678|A Katona egy Kém!|[shouting]
-SCOUT-0679|A Gépágyús egy Kém!|[shouting]
-SCOUT-0680|Az a Piró egy Kém!|[shouting]
-SCOUT-0681|A Robbantós egy Kém!|[shouting]
-SCOUT-0682|Az a Kém nem a miénk!|[shouting]
-SCOUT-0683|A Szanitéc egy Kém!|[shouting]
-SCOUT-0684|Az a sisakos Mérnök Kém!|[shouting]
-SCOUT-0685|A Mesterlövész egy Kém!|[shouting]
-SCOUT-0686|Ledomináltalak, tökfej! Na, gyerünk tovább!|[mocking]
-SCOUT-0687|Ja, így van!|
-SCOUT-0688|Na, próbálkozol?|
-SCOUT-0689|Hé, láttad, ahogy elvertelek?|
-SCOUT-0690|Hé, tökfej, úgyse nyersz!|
-SCOUT-0691|Már unom, hogy ilyen béna vagy.|
-SCOUT-0692|Ha-ha! Nézz magadra! Mintha elütött volna egy teherautó!|[mocking]
-SCOUT-0693|Ízlelgesd, haver! Ilyen a vereség.|
-SCOUT-0694|Nézz magadra! Komolyan, csak nézz magadra!|
-SCOUT-0695|Nem szoktam hülyéket ilyen gyorsan ölni.|
-SCOUT-0696|Nézd csak! Bezúztam a fejed, de az ütőm száraz. Se haj, se semmi rajta!|
-SCOUT-0697|Lépj le, haver. Végeztél.|
-SCOUT-0698|Te egy igazi nagy nulla vagy!|[mocking]
-SCOUT-0699|Ledominállak, te tökfej!|
-SCOUT-0700|Dominálás. Nézz utána!|
-SCOUT-0701|Ennyire futja, barom?|
-SCOUT-0702|Na, lépj ki dühödben! Gyerünk, mindkettőnknek jobb lesz!|[mocking]
-SCOUT-0703|Mi van, sírni fogsz? Most bőgsz?|
-SCOUT-0704|Soha nem hagylak békén. Kinyírlak megint.|
-SCOUT-0705|Legközelebb két szemmel!|
-SCOUT-0706|Ezt robbantsd fel, küklopsz!|
-SCOUT-0707|Én nyertem, részeg bombadobó!|
-SCOUT-0708|Jól helybenhagytalak, te piás!|
-SCOUT-0709|Térlátás, haver. Hallottál róla?|
-SCOUT-0710|Hé, legközelebb ezt találd fel: a lebukást!|
-SCOUT-0711|Építhettél volna egy nemhalógépet!|
-SCOUT-0712|Puskához ne hozz villáskulcsot!|
-SCOUT-0713|Nesze, egy tervrajz: a seggem!|
-SCOUT-0714|Hé, melósruha! Béna vagy!|
-SCOUT-0715|Sokat ért az a védősisak!|
-SCOUT-0716|Úgy elverlek, te kövér, kopasz rohadék!|
-SCOUT-0717|Ma nincs szerencséd, palacsintakép!|
-SCOUT-0718|Négyszázezer dollár kilőni a fegyvered? Ja, jó befektetés volt!|
-SCOUT-0719|A kétszáz dolláros golyók mit sem érnek, ha mellélősz, mi?|
-SCOUT-0720|Ma este elviszem Sashát egy jó steakre. Na, mit szólsz?|
-SCOUT-0721|Most nem vagy olyan kemény, mi, hájfej?|
-SCOUT-0722|Én megeszem a Szendvicseidet! Mindet felfalom!|[mocking]
-SCOUT-0723|Szép volt, hájgolyó! Legközelebb egyél salátát!|
-SCOUT-0724|Hé, hájfej! A kemény ereid nem állítják meg a golyót!|
-SCOUT-0725|Úgy elverlek, te kövér, kopasz, hájas, dagadt dagadék!|
-SCOUT-0726|Diagnózis: béna vagy!|
-SCOUT-0727|Hú-hú-hú, a puskád gyógyszert lő! Milyen félelmetes!|[mocking]
-SCOUT-0728|Hol van most a drága Hippokratészed?|
-SCOUT-0729|Szép próbálkozás, német balfék!|
-SCOUT-0730|Utálom az orvosokat!|[angry]
-SCOUT-0731|Doktor, doktor, doktor.|[sighs]
-SCOUT-0732|Na, most ki ég, mi?|
-SCOUT-0733|Ha élni akartál, szólhattál volna!|
-SCOUT-0734|Mondd utánam: hm-hm-hm, meghaltam!|[mocking]
-SCOUT-0735|Nesze, te előkés barom!|
-SCOUT-0736|Edd meg, te néma tökfej!|
-SCOUT-0737|Ja, szép mozdulatok, motyogó!|
-SCOUT-0738|Én vagyok itt a Felderítő!|
-SCOUT-0739|Ez a pálya kettőnknek túl kicsi.|
-SCOUT-0740|Tűnés, bohóc! Az igazi Felderítő jön!|
-SCOUT-0741|Ezt lődd le, te gyáva féreg!|
-SCOUT-0742|A puccos távcsöveden át biztos jól láttad, ahogy kinyírlak!|
-SCOUT-0743|Ezért kempeltél végig?|
-SCOUT-0744|Kegyelemből öltelek meg. Hisz egy lakókocsiban élsz!|
-SCOUT-0745|Sose találsz el! A pici fejemet se! Olyan pici! Rohadt pici a fejem!|
-SCOUT-0746|Hé, még sisak sincs rajtam!|
-SCOUT-0747|Mi a franc a bajod, haver?|
-SCOUT-0748|Dögölj meg, és húsz fekvőtámasz!|
-SCOUT-0749|Szégyent hozol az egyenruhára, haver!|
-SCOUT-0750|El vagy bocsátva!|
-SCOUT-0751|Nincs annyi krit, hogy megölj!|
-SCOUT-0752|Ezt álcázd!|
-SCOUT-0753|Dominállak, alakváltó patkány!|
-SCOUT-0754|Hátba szúrnál, de közben szétverem a fejed, mi?|
-SCOUT-0755|Héhé, nézd! Átváltoztál egy halottá!|
-SCOUT-0756|Hé, mindenki a pontra!|[shouting]
-SCOUT-0757|Álljatok már a pontra!|[shouting]
-SCOUT-0758|Srácok, irány a pont!|[shouting]
-SCOUT-0759|Menjetek a pontra, hülyék!|[shouting]
-SCOUT-0760|Fi-figyel bárki rám?!|
-SCOUT-0761|Gyerünk, gyerünk, gyerünk!|[shouting]
-SCOUT-0762|Indulás!|[shouting]
-SCOUT-0763|Gyerünk, gyerünk!|[shouting]
-SCOUT-0764|Menjünk már végre!|[shouting]
-SCOUT-0765|Ez az, fiú!|
-SCOUT-0766|Na, erről beszélek!|
-SCOUT-0767|Ezt te hoztad össze!|
-SCOUT-0768|Na jó, ja, ez nem is rossz munka!|
-SCOUT-0769|Jó, balra!|[shouting]
-SCOUT-0770|Balra!|[shouting]
-SCOUT-0771|Balra, balra!|[shouting]
-SCOUT-0772|Jobbra!|[shouting]
-SCOUT-0773|Ja, menjünk jobbra!|[shouting]
-SCOUT-0774|Jobbra, jobbra!|[shouting]
-SCOUT-0775|Segíts!|[shouting]
-SCOUT-0776|Hé, segíts már!|[shouting]
-SCOUT-0777|Mindjárt meghalok!|[panicked, speaking fast]
-SCOUT-0778|Öö, kis segítség?|[tired]
-SCOUT-0779|Hé, segítsetek a pontnál!|[shouting]
-SCOUT-0780|Itt foglalok! Ki jön velem?|[shouting]
-SCOUT-0781|Most tényleg egyedül foglaljam el?!|
-SCOUT-0782|Ide, védeni!|[shouting]
-SCOUT-0783|Védjétek már azt a rohadt pontot!|[shouting]
-SCOUT-0784|Mi van, ezt is egyedül védjem meg?!|
+SCOUT-0673|Ja, ott egy Kém!|
+SCOUT-0674|Kém!|
+SCOUT-0675|Itt egy Kém!|
+SCOUT-0676|Kém van!|
+SCOUT-0677|A rohadt Felderítő egy Kém!|
+SCOUT-0678|A rohadt Katona egy Kém!|
+SCOUT-0679|A rohadt Gépágyús egy Kém!|
+SCOUT-0680|A rohadt Piró egy Kém!|
+SCOUT-0681|A rohadt Robbantós egy Kém!|
+SCOUT-0682|Az a Kém nem közülünk való!|
+SCOUT-0683|A rohadt Szanitéc egy Kém!|
+SCOUT-0684|A rohadt Keménykalap egy Kém!|
+SCOUT-0685|A rohadt Mesterlövész egy Kém!|
+SCOUT-0686|Most kaptál rohadt dominálást, tökfej, rendben, csináljuk!|[mocking]
+SCOUT-0687|Ja, így van!|[mocking]
+SCOUT-0688|Próbálkozol egyáltalán?|[mocking]
+SCOUT-0689|Hé, láttad, hogy ütlek?|[mocking]
+SCOUT-0690|Hé, tökfej, nem fogsz nyerni.|[mocking]
+SCOUT-0691|Kezd unalmas lenni, mennyire szar vagy.|[mocking]
+SCOUT-0692|Haha! Nézz magadra! Úgy nézel ki, mint aki átment a forgalmon!|[mocking]
+SCOUT-0693|Igyál bele, haver. Így ízlik a kudarc.|[mocking]
+SCOUT-0694|Nézz magadra! Úgy értem, nézz magadra.|[mocking]
+SCOUT-0695|Általában nem ölök meg idiótákat ilyen gyorsan.|[mocking]
+SCOUT-0696|Nézd: betörtem a koponyád, az ütőm még száraz. Nincs hajcsomó, semmi.|[mocking]
+SCOUT-0697|Takarodj, haver. Végeztél.|[mocking]
+SCOUT-0698|Te egy borzalom vagy!|[mocking]
+SCOUT-0699|Dominálást kapsz, tökfej!|[mocking]
+SCOUT-0700|Dominálás. Nézd meg a szótárban.|[mocking]
+SCOUT-0701|Ennyi az egész, idióta?|[mocking]
+SCOUT-0702|Ja, kihívlak, lépj ki dühből. Gyerünk, tegyük boldoggá magunkat.|[mocking]
+SCOUT-0703|Ó, mi van, sírni fogsz? Most sírsz?|[mocking]
+SCOUT-0704|Soha nem hagyom abba, hogy megöljelek.|[mocking]
+SCOUT-0705|Ja, legközelebb próbálj két szemmel!|[mocking]
+SCOUT-0706|Robbantsd fel, ciklopsz!|[mocking]
+SCOUT-0707|A jobb ember nyert, te bombadobáló részeg!|[mocking]
+SCOUT-0708|Kipucolták az órádat, rumos!|[mocking]
+SCOUT-0709|Térlátás, haver. Nézz utána.|[mocking]
+SCOUT-0710|Hé, legközelebb ezt találd fel: a lehajolást!|[mocking]
+SCOUT-0711|Ezt kellett volna építened: egy nem-meghaló gépet!|[mocking]
+SCOUT-0712|Ne hozz villáskulcsot lövöldözéshez!|[mocking]
+SCOUT-0713|Itt egy rajz neked: a seggem!|[mocking]
+SCOUT-0714|Hé, munkásruha! Szar vagy!|[mocking]
+SCOUT-0715|Sokat segített az a sisak!|[mocking]
+SCOUT-0716|Leuralak, te kövér, kopasz barom!|[mocking]
+SCOUT-0717|Ma nem a te napod, palacsinta!|[mocking]
+SCOUT-0718|400 ezer dollár, hogy elsüsd azt a fegyvert? Ja, jól elköltött pénz!|[mocking]
+SCOUT-0719|A 200 dolláros golyók nem olyan jók, ha nem találnak semmit, igaz?|[mocking]
+SCOUT-0720|Azt hiszem, ma vacsorára elviszem Sashát egy steakre. Mit szólsz?|[mocking]
+SCOUT-0721|Most már nem olyan nehéz, igaz, hájas?|[mocking]
+SCOUT-0722|Megeszem a szendvicseidet! Mind megeszem!|[mocking]
+SCOUT-0723|Szép munka, móka! Legközelebb egyél salátát!|[mocking]
+SCOUT-0724|Hé, háj, a kemény artériák nem állítják meg a golyókat, igaz?|[mocking]
+SCOUT-0725|Leuralak, te kövér, kopasz, hájas, hájas! Hájas!|[mocking]
+SCOUT-0726|Diagnózis: szar vagy!|[mocking]
+SCOUT-0727|Óhó, a fegyvered gyógyszert lő! Ijesztő!|[mocking]
+SCOUT-0728|Hol van most a drága Hippokratész?|[mocking]
+SCOUT-0729|Szép próbálkozás, német szatyor!|[mocking]
+SCOUT-0730|Utálom az orvosokat!|[mocking]
+SCOUT-0731|Doktor, doktor, doktor.|[sighs, mocking]
+SCOUT-0732|Hé, ki ég most?|[mocking]
+SCOUT-0733|Hé, ha nem akartad, hogy megöljelek, szólhattál volna!|[mocking]
+SCOUT-0734|Ismételd utánam: mhmm-mhmm-mhmm halott vagyok!|[mocking]
+SCOUT-0735|Kapd be, te hülye, előkés idióta!|[mocking]
+SCOUT-0736|Edd meg, te néma, rohadt idióta!|[mocking]
+SCOUT-0737|Ja, szép mozgás, mormogó!|[mocking]
+SCOUT-0738|Én vagyok itt a Felderítő!|[mocking]
+SCOUT-0739|Ez a pálya nem elég nagy kettőnknek.|[mocking]
+SCOUT-0740|Takarodj, bohóc! Hagyd, hogy egy igazi Felderítő dolgozzon!|[mocking]
+SCOUT-0741|Lődd ezt, te rohadt gyáva!|[mocking]
+SCOUT-0742|A menő távcsöveddel biztos szép kilátásod volt, ahogy megöltelek!|[mocking]
+SCOUT-0743|Végig itt táboroztál ezért?!|[mocking]
+SCOUT-0744|Kegyelemölés volt, te egy lakókocsiban élsz!|[mocking]
+SCOUT-0745|Soha nem találsz el! Soha nem találod el a kis fejem! Olyan kicsi, hogy rohadtul kicsi a fejem!|[mocking]
+SCOUT-0746|Hé, még sisakot sem hordok!|[mocking]
+SCOUT-0747|Mi a nagy hibád, testvér?|[mocking]
+SCOUT-0748|Dögölj meg és húsz fekvőtámasz!|[mocking]
+SCOUT-0749|Szégyen vagy az egyenruhára, haver!|[mocking]
+SCOUT-0750|Elbocsátva!|[mocking]
+SCOUT-0751|Nincs elég krit a világon, hogy megöljön!|[mocking]
+SCOUT-0752|Álca ezt!|[mocking]
+SCOUT-0753|Dominálva, te alakváltó patkány!|[mocking]
+SCOUT-0754|Nehéz hátba szúrni valakit, amikor szétverik a fejed, igaz?|[mocking]
+SCOUT-0755|Héhé, nézd, halott fickóvá változtál!|[mocking]
+SCOUT-0756|Hé, a pontra, srácok!|
+SCOUT-0757|Álljatok a rohadt pontra!|
+SCOUT-0758|Menjünk a pontra, srácok!|
+SCOUT-0759|A pontra, ti hülyék!|
+SCOUT-0760|Figyel itt valaki egyáltalán rám?|
+SCOUT-0761|Gyerünk, gyerünk, gyerünk!|
+SCOUT-0762|Gyerünk!|
+SCOUT-0763|Gyerünk, gyerünk!|
+SCOUT-0764|Csak induljunk már el!|
+SCOUT-0765|Szép volt, fiú!|
+SCOUT-0766|Erről beszélek!|
+SCOUT-0767|Ez mind te voltál!|
+SCOUT-0768|Rendben, ja, ez, nem, ez egész jó munka.|
+SCOUT-0769|Rendben, balra!|
+SCOUT-0770|Balra!|
+SCOUT-0771|Bal, bal, bal!|
+SCOUT-0772|Jobbra!|
+SCOUT-0773|Ja, menjünk jobbra!|
+SCOUT-0774|Jobb, jobb, jobb!|
+SCOUT-0775|Segítség!|
+SCOUT-0776|Hé, egy kis segítség?|
+SCOUT-0777|Meghalok itt!|
+SCOUT-0778|Öh, kis segítség?|
+SCOUT-0779|Hé, segítség kell a fogláshoz!|
+SCOUT-0780|Itt foglalok, ki van velem?|
+SCOUT-0781|Egyedül kell elfoglalnom ezt?|
+SCOUT-0782|Gyertek ide, segítsetek védeni!|
+SCOUT-0783|Védjétek a rohadt pontot!|
+SCOUT-0784|Mi van? Egyedül kell védenem ezt?|
 SCOUT-0785|Jönnek!|
 SCOUT-0786|Hé, jönnek!|
 SCOUT-0787|Jönnek!|
-SCOUT-0788|Hozzám se értek!|[mocking]
-SCOUT-0789|Nem ütsz, ha nem vagyok ott!|[mocking]
-SCOUT-0790|Na-na-na-na-na!|[mocking]
-SCOUT-0791|Csak egy elmosódott folt!|
-SCOUT-0792|Hopp!|
-SCOUT-0793|Túl lassú!|[mocking]
-SCOUT-0794|Hopp!|
-SCOUT-0795|Majdnem!|
-SCOUT-0796|Gyerünk már, gyerünk!|
-SCOUT-0797|Működj, francba!|[angry]
-SCOUT-0798|A francba!|
+SCOUT-0788|Érinthetetlen!|
+SCOUT-0789|Nem találod el, ami nincs ott!|
+SCOUT-0790|Vanananana!|
+SCOUT-0791|Rohadt homály vagyok itt!|
+SCOUT-0792|Nesztek!|
+SCOUT-0793|Túl lassú!|
+SCOUT-0794|Nesztek!|
+SCOUT-0795|Olyan közel!|
+SCOUT-0796|Gyerünk, gyerünk!|
+SCOUT-0797|Működj, a fene!|
+SCOUT-0798|Ah, a fene!|
 SCOUT-0799|Mi?!|
-SCOUT-0800|A francba.|
-SCOUT-0801|A francba!|
-SCOUT-0802|Fúúúj!|[mocking]
-SCOUT-0803|Ez egyszerűen hihetetlen!|
-SCOUT-0804|Ez nem történhet meg!|
-SCOUT-0805|Ez pocsék!|
-SCOUT-0806|Komolyan, mind bénák vagytok.|
-SCOUT-0807|Mi a fenét műveltek, srácok?!|
-SCOUT-0808|A fenébe!|
-SCOUT-0809|Ez szívás!|
-SCOUT-0810|Mi a franc volt ez?!|
-SCOUT-0811|Ez rohadt nagy szégyen!|
-SCOUT-0812|Mua-ha-ha-ha!|[laughs]
-SCOUT-0813|Mua-ha-ha-ha!|[laughs]
-SCOUT-0814|Jól elvertelek! Ha-ha-ha!|[laughs]
-SCOUT-0815|Ja, ja! Ha-ha-ha-ha!|[laughs]
-SCOUT-0816|Ha-há!|[laughs]
-SCOUT-0817|Hehe!|[laughs]
-SCOUT-0818|Szanitéc!|[shouting]
-SCOUT-0819|Szanitéc!|[shouting]
-SCOUT-0820|Doki! Gyerünk már!|[shouting]
-SCOUT-0821|Gyerünk, doki, kövess!|
-SCOUT-0822|Erre, doki!|
-SCOUT-0823|Doki, erre!|
-SCOUT-0824|Kövess, doki!|
-SCOUT-0825|Gyerünk!|
-SCOUT-0826|Rajta!|
-SCOUT-0827|Csináljuk!|
-SCOUT-0828|Te meg én.|
-SCOUT-0829|Fel az öklöt!|
-SCOUT-0830|Gyerünk, keményfiú!|[mocking]
-SCOUT-0831|Ha most rendelsz, kapsz még egy verést! Teljesen ingyen!|[mocking]
-SCOUT-0832|Fejen ütlek, a torkodig jutok!|
-SCOUT-0833|Olyan puha a koponyád! Könnyű dolgom van!|
-SCOUT-0834|Villámkérdés: mennyi idő agyonverni egy hülyét? Bzz! Lejárt! Meghaltál.|
-SCOUT-0835|Olyan vagy, mint egy lassított karambol. Nézem, ahogy kirepülsz a szélvédőn.|
-SCOUT-0836|Rondák temetője, zárt koporsó jár neked!|
-SCOUT-0837|Mi van, hülye vagy?!|
-SCOUT-0838|Előre, előre!|[shouting]
-SCOUT-0839|Előre már!|[shouting]
-SCOUT-0840|Előre!|[shouting]
-SCOUT-0841|Adagolót ide!|
-SCOUT-0842|Őrtornyot ide!|
-SCOUT-0843|Teleportot ide!|
-SCOUT-0844|Pfuj!|
-SCOUT-0845|Nekünk annyi!|
+SCOUT-0800|Ó, a fene.|
+SCOUT-0801|Ah, a fene!|
+SCOUT-0802|Búúú!|[mocking]
+SCOUT-0803|Rohadt hihetetlen!|[mocking]
+SCOUT-0804|Ez nem történt meg!|[mocking]
+SCOUT-0805|Ez jégen is szar.|[mocking]
+SCOUT-0806|Nem, komolyan, mind szarok vagytok.|[mocking]
+SCOUT-0807|Mi a franc bajotok van?|[mocking]
+SCOUT-0808|Ó, jézus!|[mocking]
+SCOUT-0809|Ez szar!|[mocking]
+SCOUT-0810|Mi a franc volt ez a szar?|[mocking]
+SCOUT-0811|Ez egy rohadt szégyen!|[mocking]
+SCOUT-0812|Hahaha|[laughs]
+SCOUT-0813|Hahaha|[laughs]
+SCOUT-0814|Megvagy!|[laughs]
+SCOUT-0815|Igen, igen!|[laughs]
+SCOUT-0816|Haha!|[laughs]
+SCOUT-0817|Hehe|[laughs]
+SCOUT-0818|Szanitéc!|[panicked, speaking fast]
+SCOUT-0819|SZANITÉC!|[shouting]
+SCOUT-0820|Doki! Gyerünk, ember!|[panicked, speaking fast]
+SCOUT-0821|Gyerünk, doki, kövess.|
+SCOUT-0822|Erre, doki.|
+SCOUT-0823|Doki, erre.|
+SCOUT-0824|Kövess, doki.|
+SCOUT-0825|Gyerünk.|
+SCOUT-0826|Hozd.|
+SCOUT-0827|Csináljuk.|
+SCOUT-0828|Te és én.|
+SCOUT-0829|Tedd fel, haver.|
+SCOUT-0830|Gyerünk, keményfiú!|
+SCOUT-0831|Ha most rendelsz, ingyen adok egy második verést.|
+SCOUT-0832|Addig verem a koponyád, míg el nem érem a manduládat.|
+SCOUT-0833|Ember, olyan puha a koponyád, hogy ez könnyű!|
+SCOUT-0834|Kvíz: mennyi idő megölni egy idiótát? Bocs, lejárt az idő, halott vagy.|
+SCOUT-0835|Olyan vagy, mint egy lassított autóbaleset. Nézem, ahogy átrepülsz a szélvédőn.|
+SCOUT-0836|Haver, zárt koporsót kapnál a csúnya temetőben.|
+SCOUT-0837|Mi a baj? Rohadt hülye vagy?|
+SCOUT-0838|Feljebb, feljebb!|
+SCOUT-0839|Gyerünk, feljebb!|
+SCOUT-0840|Menjünk feljebb!|
+SCOUT-0841|Adagoló kell ide.|
+SCOUT-0842|Őrtorony kell ide.|
+SCOUT-0843|Teleport kell ide.|
+SCOUT-0844|Ugh!|
+SCOUT-0845|Meg vagyunk csinálva!|
 SCOUT-0846|Hülye, hülye, hülye!|
-SCOUT-0847|Áá, francba!|
-SCOUT-0848|Na, ez nem néz ki jól. Öö, hát.|
+SCOUT-0847|Áh!|
+SCOUT-0848|Oké, ez nem néz ki jól, öh.|
 SCOUT-0849|Szép lövés!|
-SCOUT-0850|Hé, szép találat!|
-SCOUT-0851|Csak így tovább, bajnok!|
-SCOUT-0852|Öö, nem.|
+SCOUT-0850|Hé, szép lövés!|
+SCOUT-0851|Szép volt, ütős!|
+SCOUT-0852|Öh, nem.|
 SCOUT-0853|Nem!|
-SCOUT-0854|Kizárt!|
-SCOUT-0855|Ááááh!|[shouting]
-SCOUT-0856|Ááh!|[shouting]
-SCOUT-0857|Áh!|
-SCOUT-0858|Nnngh!|
-SCOUT-0859|Uh!|
-SCOUT-0860|Pfuj!|
+SCOUT-0854|Dehogy!|
+SCOUT-0855|Ááá!|[panicked]
+SCOUT-0856|Áh!|[panicked]
+SCOUT-0857|Ah!|[panicked]
+SCOUT-0858|Nnrg!|[panicked]
+SCOUT-0859|Uh!|[panicked]
+SCOUT-0860|Ugh!|[panicked]
 SCOUT-0861|Uh!|
-SCOUT-0862|Árgh!|
+SCOUT-0862|Argh!|
 SCOUT-0863|Au!|
-SCOUT-0864|Áh!|
-SCOUT-0865|Pfuj!|
-SCOUT-0866|Uff!|
+SCOUT-0864|Ah!|
+SCOUT-0865|Ugh!|
+SCOUT-0866|Uf!|
 SCOUT-0867|Puh!|
 SCOUT-0868|Nf!|
-SCOUT-0869|Ha-ha-ha, ja!|[laughs]
+SCOUT-0869|Haha, ja.|[laughs]
 SCOUT-0870|Rendben!|
-SCOUT-0871|Hé, nagyon megy nekünk!|
+SCOUT-0871|Hé, égünk!|
 SCOUT-0872|Hú!|
-SCOUT-0873|Na, erről beszélek!|
-SCOUT-0874|Kicsináltalak!|
-SCOUT-0875|Na, most tetszem, tökfej?|
-SCOUT-0876|Na, ez hogy tetszett, agyhalott?|
-SCOUT-0877|Bumm! Visszajöttem, hülye!|
-SCOUT-0878|Emlékszel rám? Hát persze!|
-SCOUT-0879|Soha többet ne húzz ujjat velem!|[angry]
-SCOUT-0880|Na, mit tanultunk? Mindig én nyerek!|
-SCOUT-0881|Most ki a kemény legény, mi? Ki?|
-SCOUT-0882|Még most is vicces, bohóc?|
-SCOUT-0883|Őrtorony elöl!|[shouting]
-SCOUT-0884|Őrtorony fent!|[shouting]
-SCOUT-0885|Őrtornyuk van odafent!|[shouting]
-SCOUT-0886|Szép volt, haver!|
-SCOUT-0887|Elkaptuk, elkaptuk!|
-SCOUT-0888|Edd meg, hájgolyó!|
-SCOUT-0889|Paff!|
+SCOUT-0873|Erről beszélek!|
+SCOUT-0874|Kiütöttelek!|
+SCOUT-0875|Na, hogy tetszem most, tökfej?|
+SCOUT-0876|Tetszik, mogyoró?|
+SCOUT-0877|Bumm! Visszatértem, hülye!|
+SCOUT-0878|Emlékszel rám? Ja, emlékszel!|
+SCOUT-0879|Ne merj még egyszer átvágni!|
+SCOUT-0880|Mit tanultunk? Mindig én nyerek!|
+SCOUT-0881|Ki a keményfiú most, mi, keményfiú?|
+SCOUT-0882|Még mindig viccesnek hiszed magad, viccesfiú?|
+SCOUT-0883|Őrtorony előre!|
+SCOUT-0884|Őrtorony fent!|
+SCOUT-0885|Van egy Őrtornyuk fent!|
+SCOUT-0886|Szép volt, pajtás!|
+SCOUT-0887|Megvannak, megvannak!|
+SCOUT-0888|Edd meg, hájas!|
+SCOUT-0889|Bumm!|
 SCOUT-0890|Bumm!|
-SCOUT-0891|Hé, ütésre fel!|
-SCOUT-0892|Búcsúzhatsz a titkos vackodtól, hülye!|
-SCOUT-0893|Hé, rólam kéne baseballkártyát csinálni!|
-SCOUT-0894|Ez telitalálat!|
-SCOUT-0895|Hé, valaki számolja, hány fejet vertem be?|
-SCOUT-0896|Szétvertem a hülye cuccod, barom!|
-SCOUT-0897|Na, milyen érzés, nyuszi?|
-SCOUT-0898|Na, most mit okoskodsz?|
-SCOUT-0899|Állj már a rohadt pontra, barom!|[shouting]
-SCOUT-0900|Mi a franc bajod van? Állj a pontra!|[shouting]
-SCOUT-0901|Menj már a pontra, seggfej!|[shouting]
-SCOUT-0902|Odatolnád már a segged a pontra?!|[shouting]
-SCOUT-0903|Milyen az idő ott, hülye? Nyomás a pontra!|[shouting]
-SCOUT-0904|Bocs, nem akartalak eltalálni. Várj, dehogynem!|
-SCOUT-0905|Ó, ez biztos koponyatörés!|
-SCOUT-0906|Hú, ezt telibe kaptad!|
-SCOUT-0907|Nesze, ezt csengesse!|
-SCOUT-0908|A pálya végébe!|
-SCOUT-0909|Ez aztán a hazafutás!|
-SCOUT-0910|Ezt jól elkaptad!|
-SCOUT-0911|Szép védés, tökfej!|
-SCOUT-0912|Jó kezek, haver!|
+SCOUT-0891|Hé, ütőre fel!|
+SCOUT-0892|Ints búcsút a titkos szarodnak, barom!|
+SCOUT-0893|Hé, nekem baseball-kártyán kellene lennem!|
+SCOUT-0894|Ezerrel ütök!|
+SCOUT-0895|Hé, valaki számolja a fejes ütéseimet?|
+SCOUT-0896|Eltörtem a hülye szarodat, idióta!|
+SCOUT-0897|Milyen érzés, nyápic?|
+SCOUT-0898|Van most valami okos mondanivalód?|
+SCOUT-0899|Állj a rohadt pontra, idióta!|
+SCOUT-0900|Mi a franc bajod? Állj a rohadt pontra!|
+SCOUT-0901|Menj a rohadt pontra, barom!|
+SCOUT-0902|Légy szíves, tedd a seggedet a rohadt pontra!|
+SCOUT-0903|Milyen idő van ott, barom? Menj a rohadt pontra!|
+SCOUT-0904|Ó, bocs, nem akartalak eltalálni. Nem várj, de igen.|
+SCOUT-0905|Ó, ez tuti koponyatörés!|
+SCOUT-0906|Ó, azt mind megkaptam.|
+SCOUT-0907|Itt egy horpadás!|
+SCOUT-0908|Belváros!|
+SCOUT-0909|Hazafutás!|
+SCOUT-0910|Szép darab volt!|
+SCOUT-0911|Szép elkapás, tökfej!|
+SCOUT-0912|Szép kezek, haver!|
 SCOUT-0913|Szép elkapás, hülye!|
-SCOUT-0914|Jó lebukás!|
-SCOUT-0915|Szép mozdulat!|
-SCOUT-0916|Hé, figyelj!|
+SCOUT-0914|Szép kikerülés!|
+SCOUT-0915|Szép tempó!|
+SCOUT-0916|Hé, figyelem!|
 SCOUT-0917|Ding-dong!|
-SCOUT-0918|Gyorsan gondolkodj, tökfej!|
-SCOUT-0919|Nagyon ügyes vagy, hülye!|[mocking]
-SCOUT-0920|Üssünk!|
-SCOUT-0921|Kapd el!|
-SCOUT-0922|Suhintás!|
-SCOUT-0923|Ez már nagy liga!|
-SCOUT-0924|Megvan újra a labdám!|
-SCOUT-0925|Játék indul!|[shouting]
-SCOUT-0926|Labdám megvan!|
-SCOUT-0927|Ó, itt a labdám!|
+SCOUT-0918|Gondolkozz gyorsan, mogyoró!|
+SCOUT-0919|Egész sima, hülye!|
+SCOUT-0920|Ütőre fel!|
+SCOUT-0921|Kapd el.|
+SCOUT-0922|Ütésre fel!|
+SCOUT-0923|Nagyliga!|
+SCOUT-0924|Visszaszereztem a labdát!|
+SCOUT-0925|Játékra fel!|
+SCOUT-0926|Megvan a labdám!|
+SCOUT-0927|Ó, ott a labdám!|
 SCOUT-0928|Imádom a labdám!|
-SCOUT-0929|Kösz, haver!|
+SCOUT-0929|Kösz, pajtás!|
 SCOUT-0930|Ja, ja, kösz!|
-SCOUT-0931|Na, most már jól vagyok.|
-SCOUT-0932|Ja, köszi, doki.|[sighs]
+SCOUT-0931|Rendben, jól érzem magam.|
+SCOUT-0932|Ja, kösz, doki.|[sighs]
 SCOUT-0933|Kösz, doki.|
-SCOUT-0934|Kösz a fuvart!|
-SCOUT-0935|Hé, szép munka, sisakos!|
-SCOUT-0936|Kösz, keményfiú!|
-SCOUT-0937|Hú-hú-hú-húú!|[excited]
-SCOUT-0938|Je-je-je-é!|[excited]
+SCOUT-0934|Kösz az utat!|
+SCOUT-0935|Hé, szép munka, sisak!|
+SCOUT-0936|Kösz ezért, keményfiú!|
+SCOUT-0937|Húúúú!|[excited]
+SCOUT-0938|Jeee!|[excited]
 SCOUT-0939|Húúúú!|[excited]
-SCOUT-0940|Jehehe!|[excited]
-SCOUT-0941|Ez az!|
+SCOUT-0940|Jeee!|[excited]
+SCOUT-0941|Ja!|
 SCOUT-0942|Ja, értem!|
-SCOUT-0943|Vettem!|
-SCOUT-0944|Körbefutlak, te szerencsétlen!|[mocking]
-SCOUT-0945|Óóó, de nagyon ijesztő vagy!|[mocking]
-SCOUT-0946|Ja, gyere, mondd ezt az arcomba, keményfiú!|[mocking]
-SCOUT-0947|Most már nem vagy kemény, mi? Mi?!|[mocking]
-SCOUT-0948|Lefejellek! Lefejellek! Lefejellek!|[shouting]
-SCOUT-0949|Ja, gyere csak, te rohadt nyuszi!|[mocking]
-SCOUT-0950|Ki kér ebből?!|[mocking]
-SCOUT-0951|Búcsúzz a térdkalácsodtól, tökfej!|[mocking]
-SCOUT-0952|Hé, sokat ért az a puska, mi?|
-SCOUT-0953|Mit bámulsz?!|[shouting]
-SCOUT-0954|A fejed egy rohadt ütőmágnes!|
-SCOUT-0955|Hé, tökfej! Hozzád beszélek!|[shouting]
-SCOUT-0956|Mind lúzerek vagytok!|[mocking]
-SCOUT-0957|Hé, nyuszik!|
-SCOUT-0958|Béna nyuszik!|
-SCOUT-0959|Rátok még az erőfeszítés is kár!|
-SCOUT-0960|Mindjárt kaptok egy jó nagy verést, hülyék!|
-SCOUT-0961|Ó, hé! Béna vagy.|
-SCOUT-0962|Nyomd, doki!|[shouting]
-SCOUT-0963|Gyerünk, doki, nyomd!|[shouting]
-SCOUT-0964|Nyomd, doki, nyomd!|[shouting]
+SCOUT-0943|Értem!|
+SCOUT-0944|Körbefutlak!|
+SCOUT-0945|Óóó, ja, nagyon ijesztő vagy!|
+SCOUT-0946|Ja, gyere ide, és mondd ezt az arcomba, keményfiú!|
+SCOUT-0947|Már nem vagy olyan kemény, igaz? Igaz?!|
+SCOUT-0948|Fejbe foglak fejelni, fejbe foglak fejelni, fejbe foglak fejelni!|
+SCOUT-0949|Ja, gyere, kapj belőle, te rohadt nyápic!|
+SCOUT-0950|Ki kér ebből?|
+SCOUT-0951|Köszönj el a térdkalácsaidtól, tökfej!|
+SCOUT-0952|Hé, sok hasznod volt abból a fegyverből!|
+SCOUT-0953|Mit bámulsz?!|
+SCOUT-0954|A fejed rohadt ütőmágnes!|
+SCOUT-0955|Hé, tökfej, hozzád beszélek!|
+SCOUT-0956|Mind vesztesek vagytok!|
+SCOUT-0957|Hé, nyápicok!|
+SCOUT-0958|Nyápicok, szarok vagytok!|
+SCOUT-0959|Ti tökfejek nem is értek meg ennyi fáradságot.|
+SCOUT-0960|Ti idióták igazi verést kaptok.|
+SCOUT-0961|Ó, hé! Szarok vagytok.|
+SCOUT-0962|Doki, hajrá!|[excited]
+SCOUT-0963|Gyerünk, doki, csináld!|[excited]
+SCOUT-0964|Csináld, doki, csináld!|[excited]
 SCOUT-0965|Héhé, repülök!|[excited]
-SCOUT-0966|Hú-hú-hú!|
-SCOUT-0967|Nézd a tökfejeket lent!|[mocking]
-SCOUT-0968|Hé, látom innen a bázist!|
-SCOUT-0969|Nézz rám, anyu!|
-SCOUT-0970|Ja, ja, ja!|
-SCOUT-0971|Ez az!|
-SCOUT-0972|Megvan, megvan!|
-SCOUT-0973|Semmi gond!|
-SCOUT-0974|Ja, már a miénk!|
-SCOUT-0975|Ki se fulladtam.|
-SCOUT-0976|Megvan, megvan, megvan!|
-SCOUT-0977|Ez vicc, ugye?!|
-SCOUT-0978|Ez csak vicc lehet!|
+SCOUT-0966|Húúú!|[excited]
+SCOUT-0967|Nézzétek a tökfejeket lent!|
+SCOUT-0968|Hé, látom a bázisom innen!|
+SCOUT-0969|Anyu, nézz!|
+SCOUT-0970|Ja, ja, ja!|[excited]
+SCOUT-0971|Ja!|[excited]
+SCOUT-0972|Megvan, megvan!|[excited]
+SCOUT-0973|Semmi gond!|[excited]
+SCOUT-0974|Ja, most a miénk!|[excited]
+SCOUT-0975|Még csak el sem fáradtam.|[excited]
+SCOUT-0976|Megvan, megvan, megvan!|[excited]
+SCOUT-0977|Csak viccelsz!|
+SCOUT-0978|Csak viccelsz velem!|
 SCOUT-0979|Ezt nem hiszem el!|
-SCOUT-0980|Ááááh!|[angry]
-SCOUT-0981|Tűz! Tűz! Tűz!|[panicked, speaking fast]
-SCOUT-0982|Á, égek! Én, én égek!|[panicked, speaking fast]
-SCOUT-0983|Hé, nézzetek! Nézzetek rám!|
-SCOUT-0984|Hé, nézz rám, anyu!|
-SCOUT-0985|Ó, fiúk!|
+SCOUT-0980|Ááá!|
+SCOUT-0981|Tűz, tűz, tűz!|[panicked, speaking fast]
+SCOUT-0982|Ó, égek, égek!|[panicked, speaking fast]
+SCOUT-0983|Hé, nézzetek, nézzetek!|
+SCOUT-0984|Hé, anyu, nézz!|
+SCOUT-0985|Ó, srácok!|
 SCOUT-0986|Szia, anyu!|
-SCOUT-0987|Nézzetek rám!|
-SCOUT-0988|Ezt más kaszt nem tudná!|
-SCOUT-0989|Láttad ezt?|
-SCOUT-0990|Na, látod?|
-SCOUT-0991|Berakom a többi kupa mellé.|
-SCOUT-0992|Nem tudom, kinek köszönjem meg. Á, megvan: magamnak!|
-SCOUT-0993|Bumm! Pofonegyszerű!|
-SCOUT-0994|Játék indul!|[shouting]
-SCOUT-0995|Kapjuk el!|[shouting]
-SCOUT-0996|Egyétek a porom!|[shouting]
-SCOUT-0997|Hú-húúú!|[shouting]
-SCOUT-0998|Intézzük el őket!|[shouting]
-SCOUT-0999|Ha!|
-SCOUT-1000|Nem talált!|[mocking]
-SCOUT-1001|Nem fájt!|[mocking]
-SCOUT-1002|Bevetted!|[mocking]
-SCOUT-1003|Szép próba, haver!|[mocking]
-SCOUT-1004|Na, mi van?|[mocking]
-SCOUT-1005|Nem fáj.|[mocking]
+SCOUT-0987|Nézzetek!|
+SCOUT-0988|Más osztály ezt nem csinálja!|
+SCOUT-0989|Láttad?|
+SCOUT-0990|Látod?|
+SCOUT-0991|A trófeaszobámba teszem, a többi mellé.|
+SCOUT-0992|Nem tudom, kit köszöntsek először. Ó, tudom, magamat!|
+SCOUT-0993|Bumm! Könnyűnek látszik!|
+SCOUT-0994|Játékra fel!|[shouting]
+SCOUT-0995|Kapjuk el őket!|[shouting]
+SCOUT-0996|Egyétek a port!|[shouting]
+SCOUT-0997|Húúú!|[shouting]
+SCOUT-0998|Pusztítsuk őket!|[shouting]
+SCOUT-0999|Ha.|
+SCOUT-1000|Mellément!|
+SCOUT-1001|Nem fájt.|
+SCOUT-1002|Megvagy!|
+SCOUT-1003|Szép próba, haver!|
+SCOUT-1004|Na, mizu?|
+SCOUT-1005|Nem fájt.|
 SCOUT-1006|Hú!|
-SCOUT-1007|Hehe!|
-SCOUT-1008|Héé!|
-SCOUT-1009|Ez az!|
+SCOUT-1007|Hehe.|
+SCOUT-1008|Hé!|
+SCOUT-1009|Ja!|
 SCOUT-1010|Hopp!|
-SCOUT-1011|Vá!|
-SCOUT-1012|Va-ha!|
-SCOUT-1013|Ho-vá!|
-SCOUT-1014|Vá!|
+SCOUT-1011|Vah!|
+SCOUT-1012|Vaha!|
+SCOUT-1013|Hová!|
+SCOUT-1014|Vah!|
 SCOUT-1015|Ha!|
 SCOUT-1016|Nem!|
-SCOUT-1017|Bocsi-ka!|[mocking]
-SCOUT-1018|Nem.|[mocking]
-SCOUT-1019|Kizárva!|[mocking]
+SCOUT-1017|Bocs!|
+SCOUT-1018|Nem.|
+SCOUT-1019|Elutasítva!|
 SCOUT-1020|Suhh!|
 SCOUT-1021|Ping!|
 SCOUT-1022|Mi?!|
 SCOUT-1023|Aha!|
-SCOUT-1024|Pong!|
-SCOUT-1025|Hehehe!|
-SCOUT-1026|Ahaha!|
-SCOUT-1027|Gyenge!|[mocking]
-SCOUT-1028|Tökfej!|[mocking]
-SCOUT-1029|Barom!|[mocking]
-SCOUT-1030|Seggfej!|[mocking]
-SCOUT-1031|Szép célzás!|[mocking]
-SCOUT-1032|Pancser!|[mocking]
-SCOUT-1033|Nyuszi!|[mocking]
+SCOUT-1024|Boing!|
+SCOUT-1025|Eheh.|
+SCOUT-1026|Aheh.|
+SCOUT-1027|Gyenge!|
+SCOUT-1028|Hülye!|
+SCOUT-1029|Idióta!|
+SCOUT-1030|Barom!|
+SCOUT-1031|Szép célzás!|
+SCOUT-1032|Punk!|
+SCOUT-1033|Nyápic!|
 SCOUT-1034|Vissza a feladónak!|
-SCOUT-1035|Jól van, jól van!|
-SCOUT-1036|Hé, most már megy! Most már megy!|[excited]
+SCOUT-1035|Rendben, rendben!|
+SCOUT-1036|Hé, most csináljuk, most csináljuk!|
 SCOUT-1037|Ja, ja, ja!|
-SCOUT-1038|Mi van, vége?|[mocking]
-SCOUT-1039|Hé, arra tovább!|
-SCOUT-1040|Rossz irány, srácok!|[shouting]
-SCOUT-1041|Mi folyik itt?!|
-SCOUT-1042|Francba, a kocsi!|[shouting]
-SCOUT-1043|Valaki tolná végre azt a rohadt kocsit?!|[shouting]
-SCOUT-1044|Hátrafelé megy a kocsi!|[shouting]
-SCOUT-1045|A fenébe, a kocsi!|
-SCOUT-1046|Ne, ne, ne! A kocsi!|[panicked, speaking fast]
-SCOUT-1047|Más is tolja ezt, vagy mi?|
-SCOUT-1048|Meg kell állítanunk!|[shouting]
-SCOUT-1049|Srácok, a fenébe, állítsuk meg!|[shouting]
-SCOUT-1050|Mi a fenét csináltok?!|[shouting]
-SCOUT-1051|Tolni azt a kocsit!|[shouting]
-SCOUT-1052|Menjen az a kocsi!|[shouting]
-SCOUT-1053|Gyerünk, told a kocsit!|[shouting]
-SCOUT-1054|Toljad!|[shouting]
-SCOUT-1055|Gyerünk, lusta disznók!|[shouting]
-SCOUT-1056|Toljátok tovább!|[shouting]
+SCOUT-1038|Mi van, feladtátok?|
+SCOUT-1039|Hé, annak arra kellene mennie!|
+SCOUT-1040|Ez nem a jó irány, srácok!|
+SCOUT-1041|Mi a franc folyik itt?|
+SCOUT-1042|Ó, a fene, a kocsi!|
+SCOUT-1043|Valaki tolja már a rohadt kocsit?|
+SCOUT-1044|A kocsi hátrafelé megy!|
+SCOUT-1045|Ó, jézus, a kocsi!|
+SCOUT-1046|Nem, nem, nem! A kocsi!|
+SCOUT-1047|Más is tolja ezt?|
+SCOUT-1048|Meg kell állítanunk!|
+SCOUT-1049|Ó, srácok, meg kell állítanunk!|
+SCOUT-1050|Mi a francot csinál mindenki?!|
+SCOUT-1051|Toljátok a rohadt kocsit!|
+SCOUT-1052|Tartsátok mozgásban a kocsit!|
+SCOUT-1053|Gyerünk, mozdítsátok a kocsit!|
+SCOUT-1054|Tolj!|
+SCOUT-1055|Hajrá, lusta dögök!|
+SCOUT-1056|Tartsátok tovább!|
 SCOUT-1057|Ja, ja, ja!|
-SCOUT-1058|Mozogjon, srácok!|[shouting]
-SCOUT-1059|Gyerünk, gyerünk!|[shouting]
-SCOUT-1060|Maradjatok a kocsinál!|[shouting]
-SCOUT-1061|Ide gyertek!|[shouting]
-SCOUT-1062|Közelebb, srácok!|[shouting]
-SCOUT-1063|Toljuk együtt!|[shouting]
-SCOUT-1064|Toljuk, vagy mi lesz?|[shouting]
-SCOUT-1065|Segítetek tolni?|[shouting]
-SCOUT-1066|Hé, állítsuk meg!|[shouting]
-SCOUT-1067|Állítsuk meg a kocsit!|[shouting]
-SCOUT-1068|Állítsuk meg azt a vacakot!|[shouting]
-SCOUT-1069|A francba, megállt a kocsi!|[shouting]
-SCOUT-1070|Ki hagyta abba a tolást?!|[shouting]
-SCOUT-1071|Told, told, told!|[shouting]
-SCOUT-1072|Igen!|[excited]
-SCOUT-1073|Sikerült!|[excited]
-SCOUT-1074|Hú-hú-hú!|[excited]
-SCOUT-1075|Király!|[excited]
-SCOUT-1076|Állati!|[excited]
+SCOUT-1058|Tartsátok mozgásban, srácok!|
+SCOUT-1059|Gyerünk, gyerünk, gyerünk!|
+SCOUT-1060|Maradjatok a kocsinál, srácok!|
+SCOUT-1061|Gyertek ide!|
+SCOUT-1062|Maradjatok közel, srácok!|
+SCOUT-1063|Toljuk mind ezt!|
+SCOUT-1064|Toljuk ezt vagy mi?|
+SCOUT-1065|Egy kis segítség a toláshoz?|
+SCOUT-1066|Hé, meg kell állítanunk!|
+SCOUT-1067|Meg kell állítani a kocsit!|
+SCOUT-1068|Állítsuk meg azt a rohadt dolgot!|
+SCOUT-1069|A rohadt kocsi megállt!|
+SCOUT-1070|Mi a franc, ki hagyta abba a tolást?!|
+SCOUT-1071|Tolj, tolj, tolj!|
+SCOUT-1072|IGEN!|[excited]
+SCOUT-1073|Megcsináltam!|[excited]
+SCOUT-1074|Húúú!|[excited]
+SCOUT-1075|Szuper!|[excited]
+SCOUT-1076|Király!|[excited]
 SCOUT-1077|Ó, igen!|[excited]
-SCOUT-1078|Ja, ott egy Kém!|[shouting]
-SCOUT-1079|Kém!|[shouting]
-SCOUT-1080|Itt egy Kém!|[shouting]
-SCOUT-1081|Kém van köztünk!|[shouting]
-SCOUT-1082|A Felderítő egy Kém!|[shouting]
-SCOUT-1083|A Katona egy Kém!|[shouting]
-SCOUT-1084|A Gépágyús egy Kém!|[shouting]
-SCOUT-1085|Az a Piró egy Kém!|[shouting]
-SCOUT-1086|A Robbantós egy Kém!|[shouting]
-SCOUT-1087|Az a Kém nem a miénk!|[shouting]
-SCOUT-1088|A Szanitéc egy Kém!|[shouting]
-SCOUT-1089|Az a sisakos Mérnök Kém!|[shouting]
-SCOUT-1090|A Mesterlövész egy Kém!|[shouting]
-SCOUT-1091|Ledomináltalak, tökfej! Na, gyerünk tovább!|[mocking]
-SCOUT-1092|Ja, így van!|
-SCOUT-1093|Na, próbálkozol?|
-SCOUT-1094|Hé, láttad, ahogy elvertelek?|
-SCOUT-1095|Hé, tökfej, úgyse nyersz!|
-SCOUT-1096|Már unom, hogy ilyen béna vagy.|
-SCOUT-1097|Ha-ha! Nézz magadra! Mintha elütött volna egy teherautó!|[mocking]
-SCOUT-1098|Ízlelgesd, haver! Ilyen a vereség.|
-SCOUT-1099|Nézz magadra! Komolyan, csak nézz magadra!|
-SCOUT-1100|Nem szoktam hülyéket ilyen gyorsan ölni.|
-SCOUT-1101|Nézd csak! Bezúztam a fejed, de az ütőm száraz. Se haj, se semmi rajta!|
-SCOUT-1102|Lépj le, haver. Végeztél.|
-SCOUT-1103|Te egy igazi nagy nulla vagy!|[mocking]
-SCOUT-1104|Ledominállak, te tökfej!|
-SCOUT-1105|Dominálás. Nézz utána!|
-SCOUT-1106|Ennyire futja, barom?|
-SCOUT-1107|Na, lépj ki dühödben! Gyerünk, mindkettőnknek jobb lesz!|[mocking]
-SCOUT-1108|Mi van, sírni fogsz? Most bőgsz?|
-SCOUT-1109|Soha nem hagylak békén. Kinyírlak megint.|
-SCOUT-1110|Legközelebb két szemmel!|
-SCOUT-1111|Ezt robbantsd fel, küklopsz!|
-SCOUT-1112|Én nyertem, részeg bombadobó!|
-SCOUT-1113|Jól helybenhagytalak, te piás!|
-SCOUT-1114|Térlátás, haver. Hallottál róla?|
-SCOUT-1115|Hé, legközelebb ezt találd fel: a lebukást!|
-SCOUT-1116|Építhettél volna egy nemhalógépet!|
-SCOUT-1117|Puskához ne hozz villáskulcsot!|
-SCOUT-1118|Nesze, egy tervrajz: a seggem!|
-SCOUT-1119|Hé, melósruha! Béna vagy!|
-SCOUT-1120|Sokat ért az a védősisak!|
-SCOUT-1121|Úgy elverlek, te kövér, kopasz rohadék!|
-SCOUT-1122|Ma nincs szerencséd, palacsintakép!|
-SCOUT-1123|Négyszázezer dollár kilőni a fegyvered? Ja, jó befektetés volt!|
-SCOUT-1124|A kétszáz dolláros golyók mit sem érnek, ha mellélősz, mi?|
-SCOUT-1125|Ma este elviszem Sashát egy jó steakre. Na, mit szólsz?|
-SCOUT-1126|Most nem vagy olyan kemény, mi, hájfej?|
-SCOUT-1127|Én megeszem a Szendvicseidet! Mindet felfalom!|[mocking]
-SCOUT-1128|Szép volt, hájgolyó! Legközelebb egyél salátát!|
-SCOUT-1129|Hé, hájfej! A kemény ereid nem állítják meg a golyót!|
-SCOUT-1130|Úgy elverlek, te kövér, kopasz, hájas, dagadt dagadék!|
-SCOUT-1131|Diagnózis: béna vagy!|
-SCOUT-1132|Hú-hú-hú, a puskád gyógyszert lő! Milyen félelmetes!|[mocking]
-SCOUT-1133|Hol van most a drága Hippokratészed?|
-SCOUT-1134|Szép próbálkozás, német balfék!|
-SCOUT-1135|Utálom az orvosokat!|[angry]
-SCOUT-1136|Doktor, doktor, doktor.|[sighs]
-SCOUT-1137|Na, most ki ég, mi?|
-SCOUT-1138|Ha élni akartál, szólhattál volna!|
-SCOUT-1139|Mondd utánam: hm-hm-hm, meghaltam!|[mocking]
-SCOUT-1140|Nesze, te előkés barom!|
-SCOUT-1141|Edd meg, te néma tökfej!|
-SCOUT-1142|Ja, szép mozdulatok, motyogó!|
-SCOUT-1143|Én vagyok itt a Felderítő!|
-SCOUT-1144|Ez a pálya kettőnknek túl kicsi.|
-SCOUT-1145|Tűnés, bohóc! Az igazi Felderítő jön!|
-SCOUT-1146|Ezt lődd le, te gyáva féreg!|
-SCOUT-1147|A puccos távcsöveden át biztos jól láttad, ahogy kinyírlak!|
-SCOUT-1148|Ezért kempeltél végig?|
-SCOUT-1149|Kegyelemből öltelek meg. Hisz egy lakókocsiban élsz!|
-SCOUT-1150|Sose találsz el! A pici fejemet se! Olyan pici! Rohadt pici a fejem!|
-SCOUT-1151|Hé, még sisak sincs rajtam!|
-SCOUT-1152|Mi a franc a bajod, haver?|
-SCOUT-1153|Dögölj meg, és húsz fekvőtámasz!|
-SCOUT-1154|Szégyent hozol az egyenruhára, haver!|
-SCOUT-1155|El vagy bocsátva!|
-SCOUT-1156|Nincs annyi krit, hogy megölj!|
-SCOUT-1157|Ezt álcázd!|
-SCOUT-1158|Dominállak, alakváltó patkány!|
-SCOUT-1159|Hátba szúrnál, de közben szétverem a fejed, mi?|
-SCOUT-1160|Héhé, nézd! Átváltoztál egy halottá!|
-SCOUT-1161|Hé, mindenki a pontra!|[shouting]
-SCOUT-1162|Álljatok már a pontra!|[shouting]
-SCOUT-1163|Srácok, irány a pont!|[shouting]
-SCOUT-1164|Menjetek a pontra, hülyék!|[shouting]
-SCOUT-1165|Fi-figyel bárki rám?!|
-SCOUT-1166|Gyerünk, gyerünk, gyerünk!|[shouting]
-SCOUT-1167|Indulás!|[shouting]
-SCOUT-1168|Gyerünk, gyerünk!|[shouting]
-SCOUT-1169|Menjünk már végre!|[shouting]
-SCOUT-1170|Ez az, fiú!|
-SCOUT-1171|Na, erről beszélek!|
-SCOUT-1172|Ezt te hoztad össze!|
-SCOUT-1173|Na jó, ja, ez nem is rossz munka!|
-SCOUT-1174|Jó, balra!|[shouting]
-SCOUT-1175|Jó, balra!|[shouting]
-SCOUT-1176|Balra!|[shouting]
-SCOUT-1177|Balra!|[shouting]
-SCOUT-1178|Balra, balra!|[shouting]
-SCOUT-1179|Balra, balra!|[shouting]
-SCOUT-1180|Jobbra!|[shouting]
-SCOUT-1181|Jobbra!|[shouting]
-SCOUT-1182|Ja, menjünk jobbra!|[shouting]
-SCOUT-1183|Ja, menjünk jobbra!|[shouting]
-SCOUT-1184|Jobbra, jobbra!|[shouting]
-SCOUT-1185|Jobbra, jobbra!|[shouting]
-SCOUT-1186|Segíts!|[shouting]
-SCOUT-1187|Hé, segíts már!|[shouting]
-SCOUT-1188|Mindjárt meghalok!|[panicked, speaking fast]
-SCOUT-1189|Öö, kis segítség?|[tired]
-SCOUT-1190|Hé, segítsetek a pontnál!|[shouting]
-SCOUT-1191|Itt foglalok! Ki jön velem?|[shouting]
-SCOUT-1192|Most tényleg egyedül foglaljam el?!|
-SCOUT-1193|Ide, védeni!|[shouting]
-SCOUT-1194|Védjétek már azt a rohadt pontot!|[shouting]
-SCOUT-1195|Mi van, ezt is egyedül védjem meg?!|
+SCOUT-1078|Ja, ott egy Kém!|
+SCOUT-1079|Kém!|
+SCOUT-1080|Itt egy Kém!|
+SCOUT-1081|Kém van!|
+SCOUT-1082|A rohadt Felderítő egy Kém!|
+SCOUT-1083|A rohadt Katona egy Kém!|
+SCOUT-1084|A rohadt Gépágyús egy Kém!|
+SCOUT-1085|A rohadt Piró egy Kém!|
+SCOUT-1086|A rohadt Robbantós egy Kém!|
+SCOUT-1087|Az a Kém nem közülünk való!|
+SCOUT-1088|A rohadt Szanitéc egy Kém!|
+SCOUT-1089|A rohadt Keménykalap egy Kém!|
+SCOUT-1090|A rohadt Mesterlövész egy Kém!|
+SCOUT-1091|Most kaptál rohadt dominálást, tökfej, rendben, csináljuk!|[mocking]
+SCOUT-1092|Ja, így van!|[mocking]
+SCOUT-1093|Próbálkozol egyáltalán?|[mocking]
+SCOUT-1094|Hé, láttad, hogy ütlek?|[mocking]
+SCOUT-1095|Hé, tökfej, nem fogsz nyerni.|[mocking]
+SCOUT-1096|Kezd unalmas lenni, mennyire szar vagy.|[mocking]
+SCOUT-1097|Haha! Nézz magadra! Úgy nézel ki, mint aki átment a forgalmon!|[mocking]
+SCOUT-1098|Igyál bele, haver. Így ízlik a kudarc.|[mocking]
+SCOUT-1099|Nézz magadra! Úgy értem, nézz magadra.|[mocking]
+SCOUT-1100|Általában nem ölök meg idiótákat ilyen gyorsan.|[mocking]
+SCOUT-1101|Nézd: betörtem a koponyád, az ütőm még száraz. Nincs hajcsomó, semmi.|[mocking]
+SCOUT-1102|Takarodj, haver. Végeztél.|[mocking]
+SCOUT-1103|Te egy borzalom vagy!|[mocking]
+SCOUT-1104|Dominálást kapsz, tökfej!|[mocking]
+SCOUT-1105|Dominálás. Nézd meg a szótárban.|[mocking]
+SCOUT-1106|Ennyi az egész, idióta?|[mocking]
+SCOUT-1107|Ja, kihívlak, lépj ki dühből. Gyerünk, tegyük boldoggá magunkat.|[mocking]
+SCOUT-1108|Ó, mi van, sírni fogsz? Most sírsz?|[mocking]
+SCOUT-1109|Soha nem hagyom abba, hogy megöljelek.|[mocking]
+SCOUT-1110|Ja, legközelebb próbálj két szemmel!|[mocking]
+SCOUT-1111|Robbantsd fel, ciklopsz!|[mocking]
+SCOUT-1112|A jobb ember nyert, te bombadobáló részeg!|[mocking]
+SCOUT-1113|Kipucolták az órádat, rumos!|[mocking]
+SCOUT-1114|Térlátás, haver. Nézz utána.|[mocking]
+SCOUT-1115|Hé, legközelebb ezt találd fel: a lehajolást!|[mocking]
+SCOUT-1116|Ezt kellett volna építened: egy nem-meghaló gépet!|[mocking]
+SCOUT-1117|Ne hozz villáskulcsot lövöldözéshez!|[mocking]
+SCOUT-1118|Itt egy rajz neked: a seggem!|[mocking]
+SCOUT-1119|Hé, munkásruha! Szar vagy!|[mocking]
+SCOUT-1120|Sokat segített az a sisak!|[mocking]
+SCOUT-1121|Leuralak, te kövér, kopasz barom!|[mocking]
+SCOUT-1122|Ma nem a te napod, palacsinta!|[mocking]
+SCOUT-1123|400 ezer dollár, hogy elsüsd azt a fegyvert? Ja, jól elköltött pénz!|[mocking]
+SCOUT-1124|A 200 dolláros golyók nem olyan jók, ha nem találnak semmit, igaz?|[mocking]
+SCOUT-1125|Azt hiszem, ma vacsorára elviszem Sashát egy steakre. Mit szólsz?|[mocking]
+SCOUT-1126|Most már nem olyan nehéz, igaz, hájas?|[mocking]
+SCOUT-1127|Megeszem a szendvicseidet! Mind megeszem!|[mocking]
+SCOUT-1128|Szép munka, móka! Legközelebb egyél salátát!|[mocking]
+SCOUT-1129|Hé, háj, a kemény artériák nem állítják meg a golyókat, igaz?|[mocking]
+SCOUT-1130|Leuralak, te kövér, kopasz, hájas, hájas! Hájas!|[mocking]
+SCOUT-1131|Diagnózis: szar vagy!|[mocking]
+SCOUT-1132|Óhó, a fegyvered gyógyszert lő! Ijesztő!|[mocking]
+SCOUT-1133|Hol van most a drága Hippokratész?|[mocking]
+SCOUT-1134|Szép próbálkozás, német szatyor!|[mocking]
+SCOUT-1135|Utálom az orvosokat!|[mocking]
+SCOUT-1136|Doktor, doktor, doktor.|[sighs, mocking]
+SCOUT-1137|Hé, ki ég most?|[mocking]
+SCOUT-1138|Hé, ha nem akartad, hogy megöljelek, szólhattál volna!|[mocking]
+SCOUT-1139|Ismételd utánam: mhmm-mhmm-mhmm halott vagyok!|[mocking]
+SCOUT-1140|Kapd be, te hülye, előkés idióta!|[mocking]
+SCOUT-1141|Edd meg, te néma, rohadt idióta!|[mocking]
+SCOUT-1142|Ja, szép mozgás, mormogó!|[mocking]
+SCOUT-1143|Én vagyok itt a Felderítő!|[mocking]
+SCOUT-1144|Ez a pálya nem elég nagy kettőnknek.|[mocking]
+SCOUT-1145|Takarodj, bohóc! Hagyd, hogy egy igazi Felderítő dolgozzon!|[mocking]
+SCOUT-1146|Lődd ezt, te rohadt gyáva!|[mocking]
+SCOUT-1147|A menő távcsöveddel biztos szép kilátásod volt, ahogy megöltelek!|[mocking]
+SCOUT-1148|Végig itt táboroztál ezért?!|[mocking]
+SCOUT-1149|Kegyelemölés volt, te egy lakókocsiban élsz!|[mocking]
+SCOUT-1150|Soha nem találsz el! Soha nem találod el a kis fejem! Olyan kicsi, hogy rohadtul kicsi a fejem!|[mocking]
+SCOUT-1151|Hé, még sisakot sem hordok!|[mocking]
+SCOUT-1152|Mi a nagy hibád, testvér?|[mocking]
+SCOUT-1153|Dögölj meg és húsz fekvőtámasz!|[mocking]
+SCOUT-1154|Szégyen vagy az egyenruhára, haver!|[mocking]
+SCOUT-1155|Elbocsátva!|[mocking]
+SCOUT-1156|Nincs elég krit a világon, hogy megöljön!|[mocking]
+SCOUT-1157|Álca ezt!|[mocking]
+SCOUT-1158|Dominálva, te alakváltó patkány!|[mocking]
+SCOUT-1159|Nehéz hátba szúrni valakit, amikor szétverik a fejed, igaz?|[mocking]
+SCOUT-1160|Héhé, nézd, halott fickóvá változtál!|[mocking]
+SCOUT-1161|Hé, a pontra, srácok!|
+SCOUT-1162|Álljatok a rohadt pontra!|
+SCOUT-1163|Menjünk a pontra, srácok!|
+SCOUT-1164|A pontra, ti hülyék!|
+SCOUT-1165|Figyel itt valaki egyáltalán rám?|
+SCOUT-1166|Gyerünk, gyerünk, gyerünk!|
+SCOUT-1167|Gyerünk!|
+SCOUT-1168|Gyerünk, gyerünk!|
+SCOUT-1169|Csak induljunk már el!|
+SCOUT-1170|Szép volt, fiú!|
+SCOUT-1171|Erről beszélek!|
+SCOUT-1172|Ez mind te voltál!|
+SCOUT-1173|Rendben, ja, ez, nem, ez egész jó munka.|
+SCOUT-1174|Rendben, balra!|
+SCOUT-1175|Rendben, balra!|
+SCOUT-1176|Balra!|
+SCOUT-1177|Balra!|
+SCOUT-1178|Bal, bal, bal!|
+SCOUT-1179|Bal, bal, bal!|
+SCOUT-1180|Jobbra!|
+SCOUT-1181|Jobbra!|
+SCOUT-1182|Ja, menjünk jobbra!|
+SCOUT-1183|Ja, menjünk jobbra!|
+SCOUT-1184|Jobb, jobb, jobb!|
+SCOUT-1185|Jobb, jobb, jobb!|
+SCOUT-1186|Segítség!|
+SCOUT-1187|Hé, egy kis segítség?|
+SCOUT-1188|Meghalok itt!|
+SCOUT-1189|Öh, kis segítség?|
+SCOUT-1190|Hé, segítség kell a fogláshoz!|
+SCOUT-1191|Itt foglalok, ki van velem?|
+SCOUT-1192|Egyedül kell elfoglalnom ezt?|
+SCOUT-1193|Gyertek ide, segítsetek védeni!|
+SCOUT-1194|Védjétek a rohadt pontot!|
+SCOUT-1195|Mi van? Egyedül kell védenem ezt?|
 SCOUT-1196|Jönnek!|
 SCOUT-1197|Hé, jönnek!|
 SCOUT-1198|Jönnek!|
-SCOUT-1199|Hozzám se értek!|[mocking]
-SCOUT-1200|Nem ütsz, ha nem vagyok ott!|[mocking]
-SCOUT-1201|Na-na-na-na-na!|[mocking]
-SCOUT-1202|Csak egy elmosódott folt!|
-SCOUT-1203|Hopp!|
-SCOUT-1204|Túl lassú!|[mocking]
-SCOUT-1205|Hopp!|
-SCOUT-1206|Majdnem!|
-SCOUT-1207|Gyerünk már, gyerünk!|
-SCOUT-1208|Működj, francba!|[angry]
-SCOUT-1209|A francba!|
+SCOUT-1199|Érinthetetlen!|
+SCOUT-1200|Nem találod el, ami nincs ott!|
+SCOUT-1201|Vanananana!|
+SCOUT-1202|Rohadt homály vagyok itt!|
+SCOUT-1203|Nesztek!|
+SCOUT-1204|Túl lassú!|
+SCOUT-1205|Nesztek!|
+SCOUT-1206|Olyan közel!|
+SCOUT-1207|Gyerünk, gyerünk!|
+SCOUT-1208|Működj, a fene!|
+SCOUT-1209|Ah, a fene!|
 SCOUT-1210|Mi?!|
-SCOUT-1211|A francba.|
-SCOUT-1212|A francba!|
-SCOUT-1213|Semmi baj, srácok! Rémkalap és én elintézzük!|
-SCOUT-1214|Rémkalappal miénk a pont!|
-SCOUT-1215|Légy résen, Rémkalap!|
-SCOUT-1216|Rémkalap, mit műveltél?!|
-SCOUT-1217|Told, Rémkalap! Told!|[shouting]
-SCOUT-1218|Gyerünk, Rémkalap! Told! Hiszek benned!|[shouting]
-SCOUT-1219|Sikerült, Rémkalap! Ketten csináltuk meg!|[excited]
-SCOUT-1220|Héhé, sikerült, Rémkalap! Te vagy a legjobb barátom!|[excited]
-SCOUT-1221|Sikerült, Rémkalap! Mert mi legjobb barátok vagyunk!|[excited]
-SCOUT-1222|Várj, amíg a fiúk meglátják ezt, Rémkalap!|
-SCOUT-1223|Egy jóképű pasas dominált le egy rémes kalapban! Szokj hozzá!|[mocking]
-SCOUT-1224|Tudom, mire gondolsz: vajon ez a szellemkalapos fickó ijesztett halálra? Dehogy! Én nyírtalak ki.|
-SCOUT-1225|Szép munka, Rémkalap!|
-SCOUT-1226|Megcsináljuk, Rémkalap!|
-SCOUT-1227|Te meg én, Rémkalap!|
-SCOUT-1228|Mentsd magad, Rémkalap!|[panicked, speaking fast]
-SCOUT-1229|Rémkalap! Ez mind a te hibád!|[shouting]
-SCOUT-1230|Úristen, ég a szellemkalapom!|[panicked, speaking fast]
-SCOUT-1231|Nagy izmok? Pipa! Rémes kalap? Pipa! Na, ez az! Csináljuk!|
-SCOUT-1232|Te meg én, rémes szellemkalap! Gyerünk!|
-SCOUT-1233|A terv, Rémkalap: én rohanok, és király leszek. Te lebegsz a fejem fölött. Világos?|
-SCOUT-1234|Nézd ezt a kalapot! Olyan rémes, hogy a fejem is megijedt!|
-SCOUT-1235|Akarsz valami ijesztőt látni? Nézz kicsit a fejem fölé! Ja, ez az. Rémes szellemkalap!|
-SCOUT-1236|Öregem, nézd ezt a rémes kalapot! Lebeg a fejem fölött, mint egy szellem. Ez a kalap olyan jó, hogy magamra vagyok irigy!|
-SCOUT-1237|Hé, nézd a rémes kalapom! Rémesen drága volt! Ja, gazdag vagyok.|
-SCOUT-1238|Majd leesik az álluk a kalapomtól! Bumm! Ja, kísértet lakik benne.|
-SCOUT-1239|Észrevettetek rajtam valami újat? Mondjuk a fejem tetején? Ja, ez egy szuperijesztő kalap. Nem nagy ügy.|
-SCOUT-1240|Ne nézz oda, Rémkalap!|[panicked, speaking fast]
-SCOUT-1241|Úristen, majdnem olyan rémes, mint a kalapom!|
-SCOUT-1242|Gyerünk, told! Egyszarvúerő!|[shouting]
-SCOUT-1243|A barátság rohadt nagy varázslat, haver!|
-SCOUT-1244|Kikezdesz a lóval? Megkapod a szarvát!|
-SCOUT-1245|Hű, de beléd rúgtam a kis patámmal!|
-SCOUT-1246|Na, így csap oda egy igazi egyszarvú!|
-SCOUT-1247|Így intézi el a dolgokat egy egyszarvú, fiam!|
-SCOUT-1248|Hol a mesebeli boldog véged, Aranyhaj? Hová tűnt, mi?!|
-SCOUT-1249|Valahányszor megöl egy egyszarvú, kívánhatsz egyet!|
-SCOUT-1250|Ja, hallottam, hogy kinevettél! De sebaj, mert meghaltál!|
-SCOUT-1251|A pónivarázsom nem működik!|[panicked, speaking fast]
+SCOUT-1211|Ó, a fene.|
+SCOUT-1212|Ah, a fene!|
+SCOUT-1213|Hé, semmi baj, srácok. Ijesztő Kalap és én megoldjuk!|
+SCOUT-1214|Ijesztő Kalap és én megvesszük a pontot!|
+SCOUT-1215|Maradj hideg, Ijesztő Kalap!|
+SCOUT-1216|Ijesztő Kalap, mit tettél?!|
+SCOUT-1217|Tolj, Ijesztő Kalap! Tolj!|
+SCOUT-1218|Gyerünk, Ijesztő Kalap! Tolj! Hiszek benned!|
+SCOUT-1219|Megcsináltuk, Ijesztő Kalap! Együtt csináltuk.|
+SCOUT-1220|Hé, megcsináltuk, Ijesztő Kalap! Te vagy a legjobb barátom.|
+SCOUT-1221|Megcsináltuk, Ijesztő Kalap! Azért csináltuk, mert legjobb barátok vagyunk.|
+SCOUT-1222|Meglátják a srácok, Ijesztő Kalap!|
+SCOUT-1223|Most egy jóképű fickó dominált, ijesztő kalapban. Fogadd el!|
+SCOUT-1224|Tudom, mit kérdezel: megijesztett ez a szellemkalap? Nem, csak megöltelek.|
+SCOUT-1225|Szép munka, Ijesztő Kalap!|
+SCOUT-1226|Csináljuk, Ijesztő Kalap!|
+SCOUT-1227|Te és én, Ijesztő Kalap!|
+SCOUT-1228|Mentsd meg magad, Ijesztő Kalap!|[panicked, speaking fast]
+SCOUT-1229|Ijesztő Kalap! Ez mind a te hibád!|[panicked, speaking fast]
+SCOUT-1230|Istenem, ég a szellemkalapom!|
+SCOUT-1231|Nagy izmok? Megvan. Ijesztő kalap? Megvan. Rendben, ja! Csináljuk!|
+SCOUT-1232|Te és én, ijesztő szellemkalap! Csináljuk!|
+SCOUT-1233|Nézzük a tervet, Ijesztő Kalap. Futkosok és király vagyok, te meg lebegsz a fejem felett. Érted?|
+SCOUT-1234|Ember, nézd ezt a kalapot! Olyan ijesztő, hogy a fejem is megijedt!|
+SCOUT-1235|Látni akarsz valami ijesztőt? Nézz kicsit a fejem fölé. Ja. Így van, ijesztő szellemkalap.|
+SCOUT-1236|Ember, nézd ezt az ijesztő kalapot, úgy lebeg a fejem felett, mint egy szellem. Olyan jó, irigylem magam!|
+SCOUT-1237|Hé! Nézd az ijesztő kalapom! Ijesztően drága! Ja, gazdag vagyok.|
+SCOUT-1238|Meglátják ezek a srácok a kalapom! BAM! Ja, kísértetjárta.|
+SCOUT-1239|Észrevettetek valami újat rajtam? Konkrétan a fejem tetején? Ja, ez egy szuper ijesztő kalap. Semmi nagy.|
+SCOUT-1240|Ne nézz, Ijesztő Kalap!|
+SCOUT-1241|Istenem, ez majdnem olyan ijesztő, mint a kalapom!|
+SCOUT-1242|Gyerünk, tolj! Egyszarvú-erő!|
+SCOUT-1243|A barátság rohadtul varázslatos, haver!|
+SCOUT-1244|Belekötsz a lóba? Kapod a szarvat!|
+SCOUT-1245|Ó, most klopfoltam a patám a seggedbe!|
+SCOUT-1246|Így osztja az egyszarvú a rohadt fájdalmat!|
+SCOUT-1247|Így csinálja meg az egyszarvú, fiam!|
+SCOUT-1248|Hol a tündérmese vége, Rapunzel? Mi? Hova lett?!|
+SCOUT-1249|Minden alkalommal, ha egy egyszarvú megöl, kívánhatsz egyet!|
+SCOUT-1250|Ja, hallottam, ahogy nevetsz. De semmi baj, mert halott vagy!|
+SCOUT-1251|A póni varázsom semmit nem tesz!|
 SCOUT-1252|Ég az egyszarvú! Ég az egyszarvú!|[panicked, speaking fast]
-SCOUT-1253|Kipp-kopp, erre! Én vagyok a szép rózsaszín ló!|
-SCOUT-1254|Ja, csak nevessetek! Tudjátok, mit imádnak a csajok? Az egyszarvúkat! Nézz utána!|
-SCOUT-1255|Rám nem rakhatsz nyerget, tesó! Olyan vagyok, mint a rózsaszín szél.|
-SCOUT-1256|Ja, nevess csak! Ezzel aztán felöklellek!|
-SCOUT-1257|Nem vagyok egyszarvú! Én egy rózsaszín orrszarvú vagyok!|
-SCOUT-1258|Egyszarvúerő!|[excited]
-SCOUT-1259|Én vagyok a szarvas rémálom!|
-SCOUT-1260|Legyőzhetetlen egyszarvú vagyok!|[excited]
-SCOUT-1261|Fúúúj!|[mocking]
-SCOUT-1262|Ez egyszerűen hihetetlen!|
-SCOUT-1263|Ez nem történhet meg!|
-SCOUT-1264|Ez pocsék!|
-SCOUT-1265|Komolyan, mind bénák vagytok.|
-SCOUT-1266|Mi a fenét műveltek, srácok?!|
-SCOUT-1267|A fenébe!|
-SCOUT-1268|Ez szívás!|
-SCOUT-1269|Mi a franc volt ez?!|
-SCOUT-1270|Ez rohadt nagy szégyen!|
-SCOUT-1271|Mua-ha-ha-ha!|[laughs]
-SCOUT-1272|Mua-ha-ha-ha!|[laughs]
-SCOUT-1273|Jól elvertelek! Ha-ha-ha!|[laughs]
-SCOUT-1274|Ja, ja! Ha-ha-ha-ha!|[laughs]
-SCOUT-1275|Ha-há!|[laughs]
-SCOUT-1276|Hehe!|[laughs]
-SCOUT-1277|Szanitéc!|[shouting]
-SCOUT-1278|Szanitéc!|[shouting]
-SCOUT-1279|Doki! Gyerünk már!|[shouting]
-SCOUT-1280|Gyerünk, doki, kövess!|
-SCOUT-1281|Erre, doki!|
-SCOUT-1282|Doki, erre!|
-SCOUT-1283|Kövess, doki!|
-SCOUT-1284|Gyerünk!|
-SCOUT-1285|Rajta!|
-SCOUT-1286|Csináljuk!|
-SCOUT-1287|Te meg én.|
-SCOUT-1288|Fel az öklöt!|
-SCOUT-1289|Gyerünk, keményfiú!|[mocking]
-SCOUT-1290|Ha most rendelsz, kapsz még egy verést! Teljesen ingyen!|[mocking]
-SCOUT-1291|Fejen ütlek, a torkodig jutok!|
-SCOUT-1292|Olyan puha a koponyád! Könnyű dolgom van!|
-SCOUT-1293|Villámkérdés: mennyi idő agyonverni egy hülyét? Bzz! Lejárt! Meghaltál.|
-SCOUT-1294|Olyan vagy, mint egy lassított karambol. Nézem, ahogy kirepülsz a szélvédőn.|
-SCOUT-1295|Rondák temetője, zárt koporsó jár neked!|
-SCOUT-1296|Mi van, hülye vagy?!|
-SCOUT-1297|Előre, előre!|[shouting]
-SCOUT-1298|Előre már!|[shouting]
-SCOUT-1299|Előre!|[shouting]
-SCOUT-1300|Ez az!|
-SCOUT-1301|Klassz!|
-SCOUT-1302|Ó, igen!|[excited]
-SCOUT-1303|Király.|
-SCOUT-1304|Gyere apucihoz!|
-SCOUT-1305|Ó, igen!|[excited]
-SCOUT-1306|Életemben először nem jutok szóhoz!|[excited]
-SCOUT-1307|Tökéletes!|
-SCOUT-1308|Óóó! Ez az!|[excited]
-SCOUT-1309|Ó, de gyönyörű!|
-SCOUT-1310|Hát persze! De még mennyire!|
-SCOUT-1311|Hűha!|[excited]
-SCOUT-1312|Nem tudom, hogyan, de ettől még jóképűbb lettem!|
-SCOUT-1313|A mindenit!|
-SCOUT-1314|Azt a szentséges rohadt mindenit!|[excited]
-SCOUT-1315|Úristen! Úristen! Úristen!|[excited]
-SCOUT-1316|Francba, robotok vannak a kapunál!|[shouting]
-SCOUT-1317|Robotok foglalják a kaput!|[shouting]
-SCOUT-1318|Robotok támadják a kaput!|[shouting]
-SCOUT-1319|A robotoké a kapu!|[shouting]
-SCOUT-1320|A kapu a robotoké!|[shouting]
-SCOUT-1321|A halál hülyeség!|
-SCOUT-1322|Bumm! Vissza a halálból!|
-SCOUT-1323|Visszajöttem, bébi!|
-SCOUT-1324|Á, a halál semmiség!|
-SCOUT-1325|Kapd be, Halál!|
-SCOUT-1326|Túl szép vagyok meghalni!|
-SCOUT-1327|Visszatértem!|
-SCOUT-1328|A halálhírem rohadt nagy kamu volt!|
-SCOUT-1329|Adagolót ide!|
-SCOUT-1330|Őrtornyot ide!|
-SCOUT-1331|Teleportot ide!|
-SCOUT-1332|Pfuj!|
-SCOUT-1333|Nekünk annyi!|
+SCOUT-1253|Klipp-klop, erre! Csinos rózsaszín ló vagyok!|
+SCOUT-1254|Ja, nevess csak! Tudod, mit imádnak a lányok? Az egyszarvúakat! Nézz utána!|
+SCOUT-1255|Nem lehet rám nyerget tenni, testvér! Olyan vagyok, mint a rózsaszín szél.|
+SCOUT-1256|Ja, nevess csak! Felnyársalom a segged ezzel.|
+SCOUT-1257|Nem egyszarvú vagyok! Rózsaszín orrszarvú vagyok!|
+SCOUT-1258|Egyszarvú-erő!|
+SCOUT-1259|Szarvas lidércnyomás vagyok!|
+SCOUT-1260|Legyőzhetetlen egyszarvú vagyok!|
+SCOUT-1261|Búúú!|[mocking]
+SCOUT-1262|Rohadt hihetetlen!|[mocking]
+SCOUT-1263|Ez nem történt meg!|[mocking]
+SCOUT-1264|Ez jégen is szar.|[mocking]
+SCOUT-1265|Nem, komolyan, mind szarok vagytok.|[mocking]
+SCOUT-1266|Mi a franc bajotok van?|[mocking]
+SCOUT-1267|Ó, jézus!|[mocking]
+SCOUT-1268|Ez szar!|[mocking]
+SCOUT-1269|Mi a franc volt ez a szar?|[mocking]
+SCOUT-1270|Ez egy rohadt szégyen!|[mocking]
+SCOUT-1271|Hahaha|[laughs]
+SCOUT-1272|Hahaha|[laughs]
+SCOUT-1273|Megvagy!|[laughs]
+SCOUT-1274|Igen, igen!|[laughs]
+SCOUT-1275|Haha!|[laughs]
+SCOUT-1276|Hehe|[laughs]
+SCOUT-1277|Szanitéc!|[panicked, speaking fast]
+SCOUT-1278|SZANITÉC!|[shouting]
+SCOUT-1279|Doki! Gyerünk, ember!|[panicked, speaking fast]
+SCOUT-1280|Gyerünk, doki, kövess.|
+SCOUT-1281|Erre, doki.|
+SCOUT-1282|Doki, erre.|
+SCOUT-1283|Kövess, doki.|
+SCOUT-1284|Gyerünk.|
+SCOUT-1285|Hozd.|
+SCOUT-1286|Csináljuk.|
+SCOUT-1287|Te és én.|
+SCOUT-1288|Tedd fel, haver.|
+SCOUT-1289|Gyerünk, keményfiú!|
+SCOUT-1290|Ha most rendelsz, ingyen adok egy második verést.|
+SCOUT-1291|Addig verem a koponyád, míg el nem érem a manduládat.|
+SCOUT-1292|Ember, olyan puha a koponyád, hogy ez könnyű!|
+SCOUT-1293|Kvíz: mennyi idő megölni egy idiótát? Bocs, lejárt az idő, halott vagy.|
+SCOUT-1294|Olyan vagy, mint egy lassított autóbaleset. Nézem, ahogy átrepülsz a szélvédőn.|
+SCOUT-1295|Haver, zárt koporsót kapnál a csúnya temetőben.|
+SCOUT-1296|Mi a baj? Rohadt hülye vagy?|
+SCOUT-1297|Feljebb, feljebb!|
+SCOUT-1298|Gyerünk, feljebb!|
+SCOUT-1299|Menjünk feljebb!|
+SCOUT-1300|Ja!|
+SCOUT-1301|Szép!|
+SCOUT-1302|Ó, igen!|[laughs]
+SCOUT-1303|Szuper.|
+SCOUT-1304|Gyere apához!|
+SCOUT-1305|Ó, igen!|[laughs]
+SCOUT-1306|Életemben először szót sem találok.|
+SCOUT-1307|Ez tökéletes.|
+SCOUT-1308|Óóó! Ja!|
+SCOUT-1309|Ó! Ez gyönyörű!|
+SCOUT-1310|Ó, abszolút! Abszolút rohadtul!|
+SCOUT-1311|VÁÓ!|
+SCOUT-1312|Nem tudom, hogy csinálta, de ettől még jóképűbb lettem!|
+SCOUT-1313|Szent szar!|
+SCOUT-1314|Ó, szent rohadt hülye szar!|
+SCOUT-1315|Istenem! Istenem! ISTENEM!|
+SCOUT-1316|Ó, a fene! Robotok a kapunál!|[panicked, speaking fast]
+SCOUT-1317|A robotok elveszik a kaput!|[panicked, speaking fast]
+SCOUT-1318|Robotok támadják a kaput!|[panicked, speaking fast]
+SCOUT-1319|A robotok elvették a kaput!|[panicked, speaking fast]
+SCOUT-1320|A robotoké a kapu!|[panicked, speaking fast]
+SCOUT-1321|A halál hülye!|[excited]
+SCOUT-1322|Bumm! Vissza a halálból!|[excited]
+SCOUT-1323|Visszatértem, bébi!|[excited]
+SCOUT-1324|Eh, a halál semmi!|[excited]
+SCOUT-1325|Kapd be, Halál!|[excited]
+SCOUT-1326|Túl jóképű vagyok a halálhoz!|[excited]
+SCOUT-1327|Visszatértem!|[excited]
+SCOUT-1328|A halálhírem baromság volt!|[excited]
+SCOUT-1329|Adagoló kell ide.|
+SCOUT-1330|Őrtorony kell ide.|
+SCOUT-1331|Teleport kell ide.|
+SCOUT-1332|Ugh!|
+SCOUT-1333|Meg vagyunk csinálva!|
 SCOUT-1334|Hülye, hülye, hülye!|
-SCOUT-1335|Áá, francba!|
-SCOUT-1336|Na, ez nem néz ki jól. Öö, hát.|
+SCOUT-1335|Áh!|
+SCOUT-1336|Oké, ez nem néz ki jól, öh.|
 SCOUT-1337|Szép lövés!|
-SCOUT-1338|Hé, szép találat!|
-SCOUT-1339|Csak így tovább, bajnok!|
-SCOUT-1340|Öö, nem.|
+SCOUT-1338|Hé, szép lövés!|
+SCOUT-1339|Szép volt, ütős!|
+SCOUT-1340|Öh, nem.|
 SCOUT-1341|Nem!|
-SCOUT-1342|Kizárt!|
-SCOUT-1343|Ááááh!|[shouting]
-SCOUT-1344|Ááh!|[shouting]
-SCOUT-1345|Áh!|
-SCOUT-1346|Nnngh!|
-SCOUT-1347|Uh!|
-SCOUT-1348|Pfuj!|
+SCOUT-1342|Dehogy!|
+SCOUT-1343|Ááá!|[panicked]
+SCOUT-1344|Áh!|[panicked]
+SCOUT-1345|Ah!|[panicked]
+SCOUT-1346|Nnrg!|[panicked]
+SCOUT-1347|Uh!|[panicked]
+SCOUT-1348|Ugh!|[panicked]
 SCOUT-1349|Uh!|
-SCOUT-1350|Árgh!|
+SCOUT-1350|Argh!|
 SCOUT-1351|Au!|
-SCOUT-1352|Áh!|
-SCOUT-1353|Pfuj!|
-SCOUT-1354|Uff!|
+SCOUT-1352|Ah!|
+SCOUT-1353|Ugh!|
+SCOUT-1354|Uf!|
 SCOUT-1355|Puh!|
 SCOUT-1356|Nf!|
-SCOUT-1357|Ha-ha-ha, ja!|[laughs]
+SCOUT-1357|Haha, ja.|[laughs]
 SCOUT-1358|Rendben!|
-SCOUT-1359|Hé, nagyon megy nekünk!|
+SCOUT-1359|Hé, égünk!|
 SCOUT-1360|Hú!|
-SCOUT-1361|Na, erről beszélek!|
-SCOUT-1362|Kicsináltalak!|
-SCOUT-1363|Na, most tetszem, tökfej?|
-SCOUT-1364|Na, ez hogy tetszett, agyhalott?|
-SCOUT-1365|Bumm! Visszajöttem, hülye!|
-SCOUT-1366|Emlékszel rám? Hát persze!|
-SCOUT-1367|Soha többet ne húzz ujjat velem!|[angry]
-SCOUT-1368|Na, mit tanultunk? Mindig én nyerek!|
-SCOUT-1369|Most ki a kemény legény, mi? Ki?|
-SCOUT-1370|Még most is vicces, bohóc?|
-SCOUT-1371|Őrtorony elöl!|[shouting]
-SCOUT-1372|Őrtorony fent!|[shouting]
-SCOUT-1373|Őrtornyuk van odafent!|[shouting]
-SCOUT-1374|Uhh!|
-SCOUT-1375|Bleh!|
-SCOUT-1376|Ajaj.|
+SCOUT-1361|Erről beszélek!|
+SCOUT-1362|Kiütöttelek!|
+SCOUT-1363|Na, hogy tetszem most, tökfej?|
+SCOUT-1364|Tetszik, mogyoró?|
+SCOUT-1365|Bumm! Visszatértem, hülye!|
+SCOUT-1366|Emlékszel rám? Ja, emlékszel!|
+SCOUT-1367|Ne merj még egyszer átvágni!|
+SCOUT-1368|Mit tanultunk? Mindig én nyerek!|
+SCOUT-1369|Ki a keményfiú most, mi, keményfiú?|
+SCOUT-1370|Még mindig viccesnek hiszed magad, viccesfiú?|
+SCOUT-1371|Őrtorony előre!|
+SCOUT-1372|Őrtorony fent!|
+SCOUT-1373|Van egy Őrtornyuk fent!|
+SCOUT-1374|Uuh!|
+SCOUT-1375|Bluh!|
+SCOUT-1376|Uh oh.|
 SCOUT-1377|Ó, ez nem jó.|
-SCOUT-1378|Ja, de jól nézek ki!|
-SCOUT-1379|Ez nem varázslat, én tényleg ilyen jó vagyok!|
+SCOUT-1378|Ja, jól néz ki itt!|
+SCOUT-1379|Ez nem varázslat, ilyen jó vagyok!|
 SCOUT-1380|Hé, nézd a lábam!|
-SCOUT-1381|Táncra születtem! Táncra, tesó!|[excited]
-SCOUT-1382|Ó, francba.|
-SCOUT-1383|A francba.|
-SCOUT-1384|Gravitáció? Kit érdekel a gravitáció?!|
-SCOUT-1385|Hehe, bomba van a fejeden! Francba, az én fejemen is bomba van!|[panicked, speaking fast]
-SCOUT-1386|Francba, bomba a fejemen!|[panicked, speaking fast]
-SCOUT-1387|Fejbomba! Fejbomba!|[panicked, speaking fast]
-SCOUT-1388|Fejbomba! Fejbomba! Félre!|[panicked, speaking fast]
-SCOUT-1389|Úristen, mekkora a fejem!|
-SCOUT-1390|Úristen. Óriási a fejem!|
-SCOUT-1391|Á, milyen pici, apró fejem lett!|
-SCOUT-1392|Á, a pici kis fejem!|
-SCOUT-1393|Ó, milyen kicsi a fejem!|
-SCOUT-1394|Ó, mekkora a fejem!|
-SCOUT-1395|Á, a vérem! Elvarázsolta az összes véremet!|
+SCOUT-1381|Táncra születtem! Táncra születtem, testvér!|
+SCOUT-1382|Ó, a fene.|
+SCOUT-1383|Ó, a fene.|
+SCOUT-1384|Gravitáció? Kit érdekel a gravitáció?|
+SCOUT-1385|Hehe, bombád van a fejeden. Ó, a fene, bombám van a fejemen!|
+SCOUT-1386|Ó, a fene, bombám van a fejemen!|
+SCOUT-1387|Bomba a fejemen! Bomba a fejemen!|
+SCOUT-1388|Fejbomba, fejbomba, jön!|
+SCOUT-1389|Istenem, óriási a fejem!|
+SCOUT-1390|Istenem. Óriási a fejem!|
+SCOUT-1391|Á, kicsi a fejem itt!|
+SCOUT-1392|Á, a kicsi fejem!|
+SCOUT-1393|Ó, olyan kicsi a fejem!|
+SCOUT-1394|Ó, olyan nagy a fejem!|
+SCOUT-1395|Á, a vérem! Kiírta az összes véremet!|
 SCOUT-1396|A vérem!|
 SCOUT-1397|Á, a vérem!|
-SCOUT-1398|Ó, az én gyönyörű fejem!|
-SCOUT-1399|Ne nézz rám! Szörnyen festek!|
-SCOUT-1400|Ne nézz rám! Picit kevésbé vagyok jóképű!|
-SCOUT-1401|Itt aztán kicsi lettem!|
-SCOUT-1402|A szentségit, ez sose ér véget!|[shouting]
-SCOUT-1403|Öregem, ezt a varázslót szétszedem!|[excited]
-SCOUT-1404|Ja! Merre vagy, Merasmus?|
-SCOUT-1405|Je-he-ha-ja!|[excited]
-SCOUT-1406|Ó, a pokolba, igen!|[excited]
-SCOUT-1407|Hú-hú-hú-hú!|[excited]
-SCOUT-1408|Merre vagy, Merasmus? Gyere elő, te hülye varázsló!|[shouting]
-SCOUT-1409|Héhé, Siegfried és Roy! Úgy elintézlek benneteket!|
-SCOUT-1410|Hú! Ezt nézd meg, Casper!|
-SCOUT-1411|Úgy elintézlek téged!|
-SCOUT-1412|Katona! Ha egy varázsló lakótársnak hív, mondj nemet!|
-SCOUT-1413|Jobb, ha elbújsz, te pálcalóbáló tökfej!|
-SCOUT-1414|Úgy félek!|[mocking]
-SCOUT-1415|Á! Futás!|[panicked, speaking fast]
-SCOUT-1416|Gyere elő, te áttetsző mályvacukor!|[mocking]
-SCOUT-1417|Bújj elő, varázspofám!|[mocking]
-SCOUT-1418|Úgy utálom a varázslókat!|
-SCOUT-1419|Hol a fenében van az a varázsló?!|
-SCOUT-1420|Hé, Houdini, hova bújtál?|
-SCOUT-1421|Jaj, bújj már elő, hülye varázsló!|
-SCOUT-1422|Senki se szeret varázslókat, érted? Egyedül fogsz meghalni!|[mocking]
-SCOUT-1423|Úgy utálom a szellemeket!|
-SCOUT-1424|Utálom a szellemeket! Váljatok már végre szilárddá, hülye szellemek!|
-SCOUT-1425|Tudod mit? Nem ijesztő vagy, csak fura.|
-SCOUT-1426|Betöröm a kis szellemkoponyád, varázsfiú!|
-SCOUT-1427|Megbánod még, hogy a sötét mágiába kezdtél!|
-SCOUT-1428|Majd én megmutatom a kozmikus borzalmat, H. P. Hülyecraft!|[laughs]
-SCOUT-1429|Nő a fű, süt a nap, száll a madár, és tesó, én feltámadok!|[excited]
-SCOUT-1430|Agyvelő! Ölni tudnék egy falatért!|
-SCOUT-1431|Imádom az agyat!|
-SCOUT-1432|Ó, tudod, mi esne most jól? Egy kis agyvelő! Finom!|
-SCOUT-1433|Nem eredeti, de igaz: imádom az agyvelőt!|
-SCOUT-1434|Toljátok a múmiát!|[shouting]
-SCOUT-1435|Én vagyok minden mágia ura!|[excited]
-SCOUT-1436|Én egy rohadt varázsló vagyok!|[excited]
-SCOUT-1437|Át nem jutsz rajtam, a francba!|[shouting]
-SCOUT-1438|Csordultig vagyok varázslattal!|
-SCOUT-1439|Imádom! A! Mágiát!|[excited]
-SCOUT-1440|Ó, most jön a varázslat!|[excited]
-SCOUT-1441|Nem lehet megállítani a mágiát!|
-SCOUT-1442|Mennyi varázslat!|
-SCOUT-1443|Ez most komoly?!|
-SCOUT-1444|Megtörténik! Úristen, tényleg megtörténik!|[panicked, speaking fast]
-SCOUT-1445|Túl sok a mágia! Túl sok a mágia!|[panicked, speaking fast]
-SCOUT-1446|Ne! Ne! Túl sok a mágia!|[panicked, speaking fast]
-SCOUT-1447|Isten dolgába avatkoztunk!|
-SCOUT-1448|Ó, ne! Tudtam, hogy ez lesz! Előre láttam!|
-SCOUT-1449|Leért a híd!|[shouting]
-SCOUT-1450|Hú, ott a híd!|[excited]
-SCOUT-1451|Hé, mindenki a hídra!|[shouting]
-SCOUT-1452|Hídra fel, mindenki!|[shouting]
-SCOUT-1453|Irány a sziget!|[shouting]
-SCOUT-1454|Hú-hú-hú! Gyerünk az ingyen cuccért!|[excited]
-SCOUT-1455|Boszorkányóra van! Gyerünk!|[excited]
-SCOUT-1456|Ingyen cucc!|[excited]
-SCOUT-1457|Toljuk a múmiát, srácok!|
-SCOUT-1458|Ez az öreg csontváz nem fog magától mozogni!|
-SCOUT-1459|Cay-pee-tus crap-itus!|[shouting]
-SCOUT-1460|Pactum diabolus!|[shouting]
-SCOUT-1461|Seismela tremoro!|[shouting]
-SCOUT-1462|Barbo kabulto!|[shouting]
-SCOUT-1463|Barpo invisium!|[shouting]
-SCOUT-1464|Imputum fulmenus!|[shouting]
-SCOUT-1465|Invokum MONOCULUS!|[shouting]
-SCOUT-1466|Amplus tray-pudio!|[shouting]
-SCOUT-1467|Paidum celeris!|[shouting]
-SCOUT-1468|Ipsum insantarium!|[shouting]
-SCOUT-1469|Deus invictus!|[shouting]
-SCOUT-1470|Mortis animataris!|[shouting]
-SCOUT-1471|Szép volt, haver!|
-SCOUT-1472|Elkaptuk, elkaptuk!|
-SCOUT-1473|Edd meg, hájgolyó!|
-SCOUT-1474|Paff!|
+SCOUT-1398|Ó, a gyönyörű fejem!|
+SCOUT-1399|Ne nézz rám, ronda vagyok!|
+SCOUT-1400|Ne nézz rám, kicsit kevésbé vagyok jóképű!|
+SCOUT-1401|Nagyon kicsi itt!|
+SCOUT-1402|Szent szar, ez örökké tart!|[shouting]
+SCOUT-1403|Ó, ember! Elkapom azt a varázslót!|[excited]
+SCOUT-1404|Ja! Hol vagy, Merasmus?|[excited]
+SCOUT-1405|Jeee!|[excited]
+SCOUT-1406|Ó, pokol igen!|[excited]
+SCOUT-1407|Húúú!|[excited]
+SCOUT-1408|Hol vagy, Merasmus? Kihívlak, te hülye varázsló!|[excited]
+SCOUT-1409|Hé, Siegfried és Roy! Elintézlek titeket!|[excited]
+SCOUT-1410|Hú! Nézd, Casper!|[excited]
+SCOUT-1411|Elintézlek titeket!|[excited]
+SCOUT-1412|Ha legközelebb egy varázsló a lakótársának kér, mondj nemet, Katona!|
+SCOUT-1413|Ja, jobb, ha elrejtőzöl, te pálcát lengető idióta!|
+SCOUT-1414|Úgy félek!|
+SCOUT-1415|Á! Futok!|[panicked, speaking fast]
+SCOUT-1416|Gyere elő, te átlátszó mályvacukor!|
+SCOUT-1417|Gyere ki, varázsfőzet!|
+SCOUT-1418|Nagyon utálom a varázslókat.|
+SCOUT-1419|Hol a francban van az a varázsló?|
+SCOUT-1420|Hé, Houdini, hol bujkálsz?|
+SCOUT-1421|Ó, gyere elő, te hülye varázsló.|
+SCOUT-1422|Senki nem szereti a varázslókat, hallod? Egyedül fogsz meghalni.|
+SCOUT-1423|Nagyon utálom a szellemeket.|
+SCOUT-1424|Nagyon utálom a szellemeket. Legyetek már szilárdak, hülye szellemek.|
+SCOUT-1425|Tudod mit, nem vagy ijesztő, csak fura.|
+SCOUT-1426|Bezúzom a kis szellem koponyád, varázsember!|
+SCOUT-1427|Megbánod, hogy valaha a sötét művészetekbe kezdtél!|
+SCOUT-1428|Megmutatom neked az eldritch horrort, H.P. Hülyecraft!|[laughs]
+SCOUT-1429|A fű nő, a nap süt, a madár repül, és testvér, én visszatérek a halálból!|
+SCOUT-1430|Agyak! Ember, megölnék egy kis agyért!|
+SCOUT-1431|Hé, imádom az agyakat!|
+SCOUT-1432|Ó, tudod, mi esne jól? Agyak! Finomak!|
+SCOUT-1433|Nem eredeti, de igaz, imádom az agyakat.|
+SCOUT-1434|Mozdítsd a múmiát!|
+SCOUT-1435|Én vagyok minden mágia ura!|
+SCOUT-1436|Rohadt varázsló vagyok!|
+SCOUT-1437|Nem mehetsz át!|
+SCOUT-1438|Tele vagyok rohadt mágiával!|
+SCOUT-1439|Imádom a mágiát!|
+SCOUT-1440|Ó, itt a mágia ideje!|
+SCOUT-1441|Nem tudom abbahagyni a mágiát!|
+SCOUT-1442|Annyi mágia!|
+SCOUT-1443|Rohadtul viccelsz velem?|
+SCOUT-1444|Történik! Istenem! Történik!|
+SCOUT-1445|Túl sok a mágia! Túl sok a mágia!|
+SCOUT-1446|Nem! NEM! Túl sok a mágia!|
+SCOUT-1447|Isten területén dolgoztunk!|
+SCOUT-1448|Ó, nem! Tudtam, hogy ez lesz! Előre láttam!|
+SCOUT-1449|Leszakadt a híd!|
+SCOUT-1450|Hú! Ott a híd!|
+SCOUT-1451|Hé, a hídhoz!|
+SCOUT-1452|Híd idő, mindenki!|
+SCOUT-1453|A szigetre!|
+SCOUT-1454|Húúú! Menjünk ingyen cuccért!|
+SCOUT-1455|Itt a boszorkányóra! Gyerünk!|
+SCOUT-1456|Ingyen cucc!|
+SCOUT-1457|Mozdítsuk meg a múmiát, srácok!|
+SCOUT-1458|Ez az öreg fosszília nem mozdul magától, srácok!|
+SCOUT-1459|Kápi-tusz szar-itusz!|
+SCOUT-1460|Paktum diabolusz!|
+SCOUT-1461|Szeizmela tremoró!|
+SCOUT-1462|Barbo kabultó!|
+SCOUT-1463|Barpo invízium!|
+SCOUT-1464|Imputum fulmenusz!|
+SCOUT-1465|Invokum MONOCULUS!|
+SCOUT-1466|Amplusz tré-púdió!|
+SCOUT-1467|Pajdum celerisz!|
+SCOUT-1468|Ipszum inszantárium!|
+SCOUT-1469|Deusz inviktusz!|
+SCOUT-1470|Mortisz animatarisz!|
+SCOUT-1471|Szép volt, pajtás!|
+SCOUT-1472|Megvannak, megvannak!|
+SCOUT-1473|Edd meg, hájas!|
+SCOUT-1474|Bumm!|
 SCOUT-1475|Bumm!|
-SCOUT-1476|Hé, ütésre fel!|
-SCOUT-1477|Búcsúzhatsz a titkos vackodtól, hülye!|
-SCOUT-1478|Hé, rólam kéne baseballkártyát csinálni!|
-SCOUT-1479|Ez telitalálat!|
-SCOUT-1480|Hé, valaki számolja, hány fejet vertem be?|
-SCOUT-1481|Szétvertem a hülye cuccod, barom!|
-SCOUT-1482|Na, milyen érzés, nyuszi?|
-SCOUT-1483|Na, most mit okoskodsz?|
-SCOUT-1484|Állj már a rohadt pontra, barom!|[shouting]
-SCOUT-1485|Mi a franc bajod van? Állj a pontra!|[shouting]
-SCOUT-1486|Menj már a pontra, seggfej!|[shouting]
-SCOUT-1487|Odatolnád már a segged a pontra?!|[shouting]
-SCOUT-1488|Milyen az idő ott, hülye? Nyomás a pontra!|[shouting]
-SCOUT-1489|Bocs, nem akartalak eltalálni. Várj, dehogynem!|
-SCOUT-1490|Ó, ez biztos koponyatörés!|
-SCOUT-1491|Hú, ezt telibe kaptad!|
-SCOUT-1492|Nesze, ezt csengesse!|
-SCOUT-1493|A pálya végébe!|
-SCOUT-1494|Ez aztán a hazafutás!|
-SCOUT-1495|Ezt jól elkaptad!|
-SCOUT-1496|Szép védés, tökfej!|
-SCOUT-1497|Jó kezek, haver!|
+SCOUT-1476|Hé, ütőre fel!|
+SCOUT-1477|Ints búcsút a titkos szarodnak, barom!|
+SCOUT-1478|Hé, nekem baseball-kártyán kellene lennem!|
+SCOUT-1479|Ezerrel ütök!|
+SCOUT-1480|Hé, valaki számolja a fejes ütéseimet?|
+SCOUT-1481|Eltörtem a hülye szarodat, idióta!|
+SCOUT-1482|Milyen érzés, nyápic?|
+SCOUT-1483|Van most valami okos mondanivalód?|
+SCOUT-1484|Állj a rohadt pontra, idióta!|
+SCOUT-1485|Mi a franc bajod? Állj a rohadt pontra!|
+SCOUT-1486|Menj a rohadt pontra, barom!|
+SCOUT-1487|Légy szíves, tedd a seggedet a rohadt pontra!|
+SCOUT-1488|Milyen idő van ott, barom? Menj a rohadt pontra!|
+SCOUT-1489|Ó, bocs, nem akartalak eltalálni. Nem várj, de igen.|
+SCOUT-1490|Ó, ez tuti koponyatörés!|
+SCOUT-1491|Ó, azt mind megkaptam.|
+SCOUT-1492|Itt egy horpadás!|
+SCOUT-1493|Belváros!|
+SCOUT-1494|Hazafutás!|
+SCOUT-1495|Szép darab volt!|
+SCOUT-1496|Szép elkapás, tökfej!|
+SCOUT-1497|Szép kezek, haver!|
 SCOUT-1498|Szép elkapás, hülye!|
-SCOUT-1499|Jó lebukás!|
-SCOUT-1500|Szép mozdulat!|
-SCOUT-1501|Hé, figyelj!|
+SCOUT-1499|Szép kikerülés!|
+SCOUT-1500|Szép tempó!|
+SCOUT-1501|Hé, figyelem!|
 SCOUT-1502|Ding-dong!|
-SCOUT-1503|Gyorsan gondolkodj, tökfej!|
-SCOUT-1504|Nagyon ügyes vagy, hülye!|[mocking]
-SCOUT-1505|Üssünk!|
-SCOUT-1506|Kapd el!|
-SCOUT-1507|Suhintás!|
-SCOUT-1508|Ez már nagy liga!|
-SCOUT-1509|Megvan újra a labdám!|
-SCOUT-1510|Játék indul!|[shouting]
-SCOUT-1511|Labdám megvan!|
-SCOUT-1512|Ó, itt a labdám!|
+SCOUT-1503|Gondolkozz gyorsan, mogyoró!|
+SCOUT-1504|Egész sima, hülye!|
+SCOUT-1505|Ütőre fel!|
+SCOUT-1506|Kapd el.|
+SCOUT-1507|Ütésre fel!|
+SCOUT-1508|Nagyliga!|
+SCOUT-1509|Visszaszereztem a labdát!|
+SCOUT-1510|Játékra fel!|
+SCOUT-1511|Megvan a labdám!|
+SCOUT-1512|Ó, ott a labdám!|
 SCOUT-1513|Imádom a labdám!|
-SCOUT-1514|Kösz, haver!|
+SCOUT-1514|Kösz, pajtás!|
 SCOUT-1515|Ja, ja, kösz!|
-SCOUT-1516|Na, most már jól vagyok.|
-SCOUT-1517|Ja, köszi, doki.|[sighs]
+SCOUT-1516|Rendben, jól érzem magam.|
+SCOUT-1517|Ja, kösz, doki.|[sighs]
 SCOUT-1518|Kösz, doki.|
-SCOUT-1519|Kösz a fuvart!|
-SCOUT-1520|Hé, szép munka, sisakos!|
-SCOUT-1521|Kösz, keményfiú!|
-SCOUT-1522|Hú-hú-hú-húú!|[excited]
-SCOUT-1523|Je-je-je-é!|[excited]
+SCOUT-1519|Kösz az utat!|
+SCOUT-1520|Hé, szép munka, sisak!|
+SCOUT-1521|Kösz ezért, keményfiú!|
+SCOUT-1522|Húúúú!|[excited]
+SCOUT-1523|Jeee!|[excited]
 SCOUT-1524|Húúúú!|[excited]
-SCOUT-1525|Jehehe!|[excited]
-SCOUT-1526|Ez az!|
+SCOUT-1525|Jeee!|[excited]
+SCOUT-1526|Ja!|
 SCOUT-1527|Ja, értem!|
-SCOUT-1528|Vettem!|
-SCOUT-1529|Nem néznél ki így, ha nem csinálnád ezt, meg ezt, és főleg ezt!|[excited]
-SCOUT-1530|Á, jegyezd meg: te vagy a legjobb a tornában!|
-SCOUT-1531|Ja! Most ki kövér, anya? Most ki?!|[excited]
-SCOUT-1532|Fitnesz! Imádom a fitneszt!|[excited]
-SCOUT-1533|Fitnesz! Imádom a fitneszt!|[excited]
-SCOUT-1534|Ideje kalóriát égetni!|
-SCOUT-1535|Nő a fű, száll a madár, és tesó, a Felderítő edz!|
-SCOUT-1536|Jól megizzadok! Érzem, hogy ég!|
-SCOUT-1537|Jól megizzadok! Érzem, hogy ég!|
-SCOUT-1538|Érzem, hogy ég! Még mindig! Ó, igen, ég! Hadd égjen!|
-SCOUT-1539|Jegyezd meg: te vagy a legjobb a tornában!|
-SCOUT-1540|Jegyezd meg: higgy magadban és a saját álmaidban!|
-SCOUT-1541|Soha ne hagyd abba! Higgy az álmaidban!|
-SCOUT-1542|Nehogy feladd! Higgy tovább az álmaidban!|
-SCOUT-1543|Érezd, ahogy ég! Én érzem! Még mindig! Ó, igen! Érzem, hogy égsz!|
-SCOUT-1544|Bumm! Segges móka!|
-SCOUT-1545|Bumm! Segges móka!|
-SCOUT-1546|Bumm! Seggidő!|
-SCOUT-1547|Bumm! Seggidő!|
-SCOUT-1548|Hú! Fenékcsapás!|
-SCOUT-1549|És bumm! Kezdődik a fenékcsapkodás!|
-SCOUT-1550|Ja! Csapd meg azt a feneket!|
-SCOUT-1551|Bumm! Két farpofa és egy álom!|
-SCOUT-1552|Bumm! Ja, csapkodom a popóm!|
+SCOUT-1528|Értem!|
+SCOUT-1529|Nem néznél ki így, ha nem lenne egy kis ez, meg egy kis az, meg egy csomó ez!|
+SCOUT-1530|Feljegyzés: te vagy a legjobb edzésben!|
+SCOUT-1531|Ja! Ki a hájas most, anyu? Ki a hájas most!|
+SCOUT-1532|Fitnessz! Imádom a fitneszt!|
+SCOUT-1533|Fitnessz! Imádom a fitneszt!|
+SCOUT-1534|Ideje kalóriát ölni!|
+SCOUT-1535|A fű nő, a madár repül, és testvér, a Felderítő edz!|
+SCOUT-1536|Izzadunk! Érezzük az égést!|
+SCOUT-1537|Izzadunk! Érezzük az égést!|
+SCOUT-1538|Érezd az égést! Érzem! Érezd tovább! Ó, ja, ja, érzem! Égess!|
+SCOUT-1539|Feljegyzés: te vagy a legjobb edzésben!|
+SCOUT-1540|Feljegyzés: higgy magadban és az álmaidban!|
+SCOUT-1541|Soha ne állj meg! Soha ne hagyd abba hinni az álmaidban!|
+SCOUT-1542|Ne tedd! Ne hagyd abba hinni azokban az álmokban!|
+SCOUT-1543|Érezd az égést! Érzem! Érezd tovább! Ó, ja! Ja, érzem, ahogy égsz!|
+SCOUT-1544|Bumm! Seggcucc!|
+SCOUT-1545|Bumm! Seggcucc!|
+SCOUT-1546|Bumm! Seggidők!|
+SCOUT-1547|Bumm! Seggidők!|
+SCOUT-1548|Hú! Seggcsapás!|
+SCOUT-1549|És bumm! Seggcsapkodós idők!|
+SCOUT-1550|Ja! Csapd a seggét!|
+SCOUT-1551|Bumm! Két fenék és egy álom!|
+SCOUT-1552|Bumm! Ja, csapom a seggem!|
 SCOUT-1553|Bumm! Egy keréken!|
-SCOUT-1554|Bumm! Egykerék!|
-SCOUT-1555|Bumm! Moped egykeréken!|
-SCOUT-1556|Egy hülye mopedkeréken megyek!|
+SCOUT-1554|Bumm! Kerék!|
+SCOUT-1555|Bumm! Mopedkerék!|
+SCOUT-1556|Egy hülye mopedkeréken!|
 SCOUT-1557|Hú, itt vagyok!|
-SCOUT-1558|Brümm, na-na-na-na! Bíp-bíp!|
-SCOUT-1559|Hé, az utamból, tökfej! Bíp-bíp!|[shouting]
-SCOUT-1560|Hé, lassabban ott, Felderítő! Nem megy! Túl gyors, túl gyors!|[mocking]
-SCOUT-1561|Hé, remélem, az első kerekem nem tériszonyos! Az eget karcoljuk!|
-SCOUT-1562|Növessz szárnyat, kerék! Irány a menny!|
-SCOUT-1563|Itt az egykerék!|
-SCOUT-1564|Hé, Felderítő, mit csinálsz? Ó, én csak száguldozom!|
-SCOUT-1565|Ó, ki az a fickó a nagy, gyors motoron? Ja, csak a Felderítő. Száguld. Ez a dolgom.|
+SCOUT-1558|Rrrrr na na na na na! Bíp bíp!|
+SCOUT-1559|Hé, takarodj az utamból, tökfej! Bíp bíp!|
+SCOUT-1560|Hé, lassíts ott, Felderítő! Ó, nem tudok. Túl gyors, túl gyors!|
+SCOUT-1561|Hé, hé, remélem, az első kerék nem fél a magasságtól. Kaparjuk az eget!|
+SCOUT-1562|Tegyél szárnyakat, első kerék, megyünk a mennybe!|
+SCOUT-1563|Kerékidő!|
+SCOUT-1564|Ó, hé, Felderítő, öh, mit csinálsz? Ó, csak gyorsan vezetek!|
+SCOUT-1565|Ó, ki az a fickó a nagy, gyors motoron? Ja, az csak a Felderítő. Gyorsan vezet. Ezt csinálom.|
 SCOUT-1566|Hopp!|
-SCOUT-1567|Je-hé!|[excited]
-SCOUT-1568|Brüüümm! Egykerék!|
-SCOUT-1569|Elég férfias motor ez itt.|
-SCOUT-1570|Figyelem, hölgyeim! Itt egy fickó nagy motorral!|
-SCOUT-1571|Öregem, ez óriási!|
-SCOUT-1572|Pöf-pöf-pöf, itt jövök!|
-SCOUT-1573|Brüüüm, bíp-bíp!|
+SCOUT-1567|Jeee!|
+SCOUT-1568|Vrrrrr! Kerék!|
+SCOUT-1569|Elég férfias motor.|
+SCOUT-1570|Figyelem, hölgyeim! Nagy motoros fickó!|
+SCOUT-1571|Ember, ez hatalmas!|
+SCOUT-1572|Pöttpött, itt megyek!|
+SCOUT-1573|Vrrrr bíp bíp|
 SCOUT-1574|Hé, hé! Ja!|
-SCOUT-1575|Héhé, ja!|
-SCOUT-1576|Konga!|[excited]
-SCOUT-1577|Ó, igen!|[excited]
-SCOUT-1578|Konga? Naná, hogy igen!|
-SCOUT-1579|Dun-da-dun-dun-da, ja!|
-SCOUT-1580|Héhé, dun-dum-dum-dár!|
-SCOUT-1581|Ja! Tánc, tánc!|[excited]
-SCOUT-1582|Dun-dum-der-der, ja!|
+SCOUT-1575|Heh hé, ja!|
+SCOUT-1576|KONGA!|
+SCOUT-1577|Ó, igen!|
+SCOUT-1578|Konga? Ó, pokol igen!|
+SCOUT-1579|Dun da dun dun da, ja!|
+SCOUT-1580|Heh hé, dun dum dum der!|
+SCOUT-1581|Ja! Tánc, tánc!|
+SCOUT-1582|Dun dum der der, ja!|
 SCOUT-1583|Táncolok!|
-SCOUT-1584|Semmi gond. Mindig ezt csinálom. Pénzért is menne. Nem teszem, de menne!|
-SCOUT-1585|Megmutatom, bohócok, hogy kell kongázni!|
-SCOUT-1586|Ó, ja! Konga-idő!|[excited]
-SCOUT-1587|Konga? Naná, hogy igen!|
-SCOUT-1588|Latin ritmusok? Imádom a latin ritmust!|
-SCOUT-1589|Hüpp-hüpp, hüühühü!|[sad] [shaky breath]
-SCOUT-1590|Ja! Ez most tényleg megtörtént!|
-SCOUT-1591|Na, így kell ezt!|
-SCOUT-1592|Bumm! Na, így kell táncolni!|[excited]
-SCOUT-1593|Bumm! Én egy táncgép vagyok!|[excited]
-SCOUT-1594|Ja! A táncot nem állíthatod meg!|
-SCOUT-1595|Dun-da, ja!|
-SCOUT-1596|Hú-hú-hú!|
-SCOUT-1597|Dá-da-dáá, da-dá!|
-SCOUT-1598|Akarsz táncolni?|
-SCOUT-1599|Hú-hú-hú, ja! Hé, hé, hé, hé!|[excited]
-SCOUT-1600|Dó-szi-dó!|
-SCOUT-1601|Dó-szi-dó idő!|
-SCOUT-1602|Tudok én mozogni!|
-SCOUT-1603|Táncra fel!|
-SCOUT-1604|Tele vagyok tánclépésekkel!|
-SCOUT-1605|Túl sok ritmus van bennem!|
-SCOUT-1606|Táncolnom kell! Muszáj táncolnom!|
+SCOUT-1584|Semmi gond. Mindig csinálom. Pénzért is csinálhatnám, nem teszem, de tudnám!|
+SCOUT-1585|Hé, megmutatom nektek, bohócok, hogy kell kongázni!|
+SCOUT-1586|Ó, igen! Kongaidők!|
+SCOUT-1587|Konga? Ó, pokol igen!|
+SCOUT-1588|Azok latin ritmusok? Imádom a latin ritmusokat!|
+SCOUT-1589|Hüüü!|[sad]
+SCOUT-1590|Ja! Most megtörtént!|
+SCOUT-1591|Így kell csinálni!|
+SCOUT-1592|Bumm! Így kell táncolni!|
+SCOUT-1593|Bumm! Táncgép vagyok!|
+SCOUT-1594|Ja! A táncot nem lehet megállítani!|
+SCOUT-1595|Dun da, ja!|
+SCOUT-1596|Ó, hó hú!|
+SCOUT-1597|Da da daa, da da!|
+SCOUT-1598|Táncolni akarsz?|
+SCOUT-1599|Húúú, ja! Hé, hé, hé, hé!|
+SCOUT-1600|Do-si-do!|
+SCOUT-1601|Do-si-do idők!|
+SCOUT-1602|Megvannak a mozdulataim!|
+SCOUT-1603|Táncoljunk!|
+SCOUT-1604|Tele vagyok táncmozdulatokkal!|
+SCOUT-1605|Túl sok ritmusom van itt!|
+SCOUT-1606|Táncolnom kell, táncolnom kell!|
 SCOUT-1607|Táncolnom kell!|
-SCOUT-1608|Uh-já!|
+SCOUT-1608|Uhjá!|
 SCOUT-1609|Ugh!|
 SCOUT-1610|Bumm!|
 SCOUT-1611|Bumm!|
-SCOUT-1612|Huh-huh!|
+SCOUT-1612|Huh huh!|
 SCOUT-1613|Megtisztelsz, uram!|
 SCOUT-1614|Megtisztelsz!|
 SCOUT-1615|Megtisztelsz.|
-SCOUT-1616|Ez az!|
+SCOUT-1616|Ja!|
 SCOUT-1617|Tökéletes landolás!|
-SCOUT-1618|Láttad a pörgést?|
+SCOUT-1618|Láttad, hova fordítottalak?|
 SCOUT-1619|Klasszikus!|
-SCOUT-1620|Ha-ha, ja!|
+SCOUT-1620|Haha, ja!|
 SCOUT-1621|Klasszikus!|
-SCOUT-1622|Ez mind a te érdemed, bébi!|
-SCOUT-1623|Urrá!|
-SCOUT-1624|Urrá!|
-SCOUT-1625|Na, csináljuk! Forgassunk egyet!|
-SCOUT-1626|Uh, ja!|
-SCOUT-1627|Uh-ná!|
-SCOUT-1628|Fel is emellek!|
-SCOUT-1629|Húú!|
-SCOUT-1630|Hú-hú-hú!|
-SCOUT-1631|Je-e!|
-SCOUT-1632|Ez az!|
-SCOUT-1633|Bumm!|
-SCOUT-1634|Bumm!|
-SCOUT-1635|Repülök!|[excited]
-SCOUT-1636|Szállok!|[excited]
-SCOUT-1637|Szárnyalok!|[excited]
-SCOUT-1638|Pörgés!|
-SCOUT-1639|Pörgünk?|
+SCOUT-1622|Te, ez mind te vagy, bébi!|
+SCOUT-1623|Uhrah!|
+SCOUT-1624|UHRAH!|
+SCOUT-1625|Rendben, csináljuk! Egy kis forgás!|
+SCOUT-1626|UHJÁ!|
+SCOUT-1627|UHNNAH!|
+SCOUT-1628|Feldoblak!|
+SCOUT-1629|Húúú!|
+SCOUT-1630|Húúú!|
+SCOUT-1631|Ja-ja!|
+SCOUT-1632|Ja!|
+SCOUT-1633|BUMM!|
+SCOUT-1634|BUMM!|
+SCOUT-1635|Repülök!|
+SCOUT-1636|Levegőben!|
+SCOUT-1637|Levegőben!|
+SCOUT-1638|Forgás!|
+SCOUT-1639|Forgunk?|
 SCOUT-1640|Hú, csináljuk!|
 SCOUT-1641|Hú, csináljuk!|
-SCOUT-1642|Bumm! Ideje pörögni!|
-SCOUT-1643|Pörgésre fel!|
-SCOUT-1644|Ki pörögne?|
-SCOUT-1645|Itt vagyok!|
-SCOUT-1646|Tudod, mi a dolgod!|
-SCOUT-1647|Ki kér egy fejelést?|
-SCOUT-1648|Fejeljünk egyet! Gyerünk!|
-SCOUT-1649|Húú!|
+SCOUT-1642|Bumm! Forgatás!|
+SCOUT-1643|Forgatás!|
+SCOUT-1644|Ki akar fordulni?|
+SCOUT-1645|Itt!|
+SCOUT-1646|Tudod, mit kell tenni!|
+SCOUT-1647|Ki akar fejelést?|
+SCOUT-1648|Fejeljünk! Csináljuk!|
+SCOUT-1649|Hú!|
 SCOUT-1650|Kemény, mint a kő!|
 SCOUT-1651|Bumm! Ez koponyatörés!|
 SCOUT-1652|Ez rohadtul fájt!|
-SCOUT-1653|Ez az!|
-SCOUT-1654|Ez az!|
+SCOUT-1653|Ja!|
+SCOUT-1654|Ja!|
 SCOUT-1655|Gyerünk!|
 SCOUT-1656|Gyerünk!|
-SCOUT-1657|Gyere már.|
+SCOUT-1657|Gyerünk.|
 SCOUT-1658|Csináljuk!|
-SCOUT-1659|Most kezdődik!|
-SCOUT-1660|Ki akar egy kis mókát?|
+SCOUT-1659|Ó, benne vagyunk!|
+SCOUT-1660|Ki akar jó időt?|
 SCOUT-1661|Csináljuk!|
 SCOUT-1662|Csináljuk!|
 SCOUT-1663|Hé!|
-SCOUT-1664|He-he, hé!|
-SCOUT-1665|Héhé, ja!|
-SCOUT-1666|Héhé, ja-he-he!|
-SCOUT-1667|Ja, ilyen az, ha zseni vagy!|
-SCOUT-1668|Gyilkológép vagyok.|[tired]
-SCOUT-1669|Ó, ja. Én vagyok a legjobb.|[tired]
-SCOUT-1670|Pofonegyszerűnek látszik!|[tired]
+SCOUT-1664|Heh heh, hé!|
+SCOUT-1665|Hé-he, ja!|
+SCOUT-1666|Hé-he, ja-hé!|
+SCOUT-1667|Ja, ez van, ha zseni vagy.|
+SCOUT-1668|Halálgép vagyok.|[tired]
+SCOUT-1669|Ó, igen. Én vagyok a legjobb.|[tired]
+SCOUT-1670|Könnyűnek látszik!|[tired]
 SCOUT-1671|Egy!|
 SCOUT-1672|Kettő!|
 SCOUT-1673|Három!|
-SCOUT-1674|Egy, kettő, három!|
+SCOUT-1674|Egy, kettő, három.|
 SCOUT-1675|Háromra!|
 SCOUT-1676|Kő, papír, olló!|
 SCOUT-1677|Kő, papír, olló!|
 SCOUT-1678|Ki akar dobni?|
 SCOUT-1679|Ki akar játszani?|
-SCOUT-1680|Dobna valaki?|
-SCOUT-1681|Ó, francba.|
-SCOUT-1682|Ez szívás.|
-SCOUT-1683|Mi a?!|
-SCOUT-1684|Pedig biztos voltam benne!|
-SCOUT-1685|Várj, várj! Valami veri a követ?!|
-SCOUT-1686|Itt a papír, tessék!|
-SCOUT-1687|He-he! Kő! Zúz-zúz!|
-SCOUT-1688|Olló veri a papírt!|
+SCOUT-1680|Valaki dobni akar?|
+SCOUT-1681|Ó, a fene.|
+SCOUT-1682|Ez szar.|
+SCOUT-1683|Mi a?|
+SCOUT-1684|Esküszöm, nálam volt.|
+SCOUT-1685|Várj, várj. Valami veri a követ?|
+SCOUT-1686|Papírt tessék!|
+SCOUT-1687|Heh ha! Kő! Zúz-zúz!|
+SCOUT-1688|Olló vágja a papírt!|
 SCOUT-1689|Papír!|
-SCOUT-1690|Na, mit szólsz ehhez?|
-SCOUT-1691|Körbefutlak, te szerencsétlen!|[mocking]
-SCOUT-1692|Óóó, de nagyon ijesztő vagy!|[mocking]
-SCOUT-1693|Ja, gyere, mondd ezt az arcomba, keményfiú!|[mocking]
-SCOUT-1694|Most már nem vagy kemény, mi? Mi?!|[mocking]
-SCOUT-1695|Lefejellek! Lefejellek! Lefejellek!|[shouting]
-SCOUT-1696|Ja, gyere csak, te rohadt nyuszi!|[mocking]
-SCOUT-1697|Ki kér ebből?!|[mocking]
-SCOUT-1698|Búcsúzz a térdkalácsodtól, tökfej!|[mocking]
-SCOUT-1699|Hé, sokat ért az a puska, mi?|
-SCOUT-1700|Mit bámulsz?!|[shouting]
-SCOUT-1701|A fejed egy rohadt ütőmágnes!|
-SCOUT-1702|Hé, tökfej! Hozzád beszélek!|[shouting]
-SCOUT-1703|Mind lúzerek vagytok!|[mocking]
-SCOUT-1704|Hé, nyuszik!|
-SCOUT-1705|Béna nyuszik!|
-SCOUT-1706|Rátok még az erőfeszítés is kár!|
-SCOUT-1707|Mindjárt kaptok egy jó nagy verést, hülyék!|
-SCOUT-1708|Ó, hé! Béna vagy.|
-SCOUT-1709|Van egy vödör csirkém. Csináljuk!|
-SCOUT-1710|Hé, ja, ja! Hogy vagy?|
+SCOUT-1690|Mit szólsz ehhez?|
+SCOUT-1691|Körbefutlak!|
+SCOUT-1692|Óóó, ja, nagyon ijesztő vagy!|
+SCOUT-1693|Ja, gyere ide, és mondd ezt az arcomba, keményfiú!|
+SCOUT-1694|Már nem vagy olyan kemény, igaz? Igaz?!|
+SCOUT-1695|Fejbe foglak fejelni, fejbe foglak fejelni, fejbe foglak fejelni!|
+SCOUT-1696|Ja, gyere, kapj belőle, te rohadt nyápic!|
+SCOUT-1697|Ki kér ebből?|
+SCOUT-1698|Köszönj el a térdkalácsaidtól, tökfej!|
+SCOUT-1699|Hé, sok hasznod volt abból a fegyverből!|
+SCOUT-1700|Mit bámulsz?!|
+SCOUT-1701|A fejed rohadt ütőmágnes!|
+SCOUT-1702|Hé, tökfej, hozzád beszélek!|
+SCOUT-1703|Mind vesztesek vagytok!|
+SCOUT-1704|Hé, nyápicok!|
+SCOUT-1705|Nyápicok, szarok vagytok!|
+SCOUT-1706|Ti tökfejek nem is értek meg ennyi fáradságot.|
+SCOUT-1707|Ti idióták igazi verést kaptok.|
+SCOUT-1708|Ó, hé! Szarok vagytok.|
+SCOUT-1709|Van egy vödör csirkém. Csináljuk.|
+SCOUT-1710|Hé, ja, ja! Mizu ott?|
 SCOUT-1711|Van egy vödör csirkém! Csináljuk!|
-SCOUT-1712|Ó-hó-hó, öregem. Tipikus Felderítő.|
-SCOUT-1713|Hé, most lendültem bele!|
-SCOUT-1714|Hú, már vége?|
-SCOUT-1715|Na, így kell ezt!|[excited]
-SCOUT-1716|Pofonegyszerű!|
-SCOUT-1717|Ja, bumm! Ez az, így kell ezt!|[excited]
-SCOUT-1718|Ja! Sikerült!|[excited]
-SCOUT-1719|Öregem, totál kinyírtuk azt a rohadt feladatot!|[excited]
-SCOUT-1720|A francba, sikerült!|[excited]
-SCOUT-1721|Hó-hó-hó, klassz! Végre összejött?|
-SCOUT-1722|Hú-hú-hú-hú!|[excited]
-```
+SCOUT-1712|Óhó, ember. Klasszikus Felderítő.|
+SCOUT-1713|Hé, csak most kezdtem!|
+SCOUT-1714|Ó, már vége?|
+SCOUT-1715|Így kell csinálni!|
+SCOUT-1716|Könnyűnek látszik!|
+SCOUT-1717|Ja, bumm! Így van!|
+SCOUT-1718|Ja! Megcsináltuk!|[excited]
+SCOUT-1719|Ember, szétvertük azt a rohadt célpontot!|[excited]
+SCOUT-1720|Francba, megcsináltuk!|[excited]
+SCOUT-1721|Hóhó, szép! Végre megvan?|[excited]
+SCOUT-1722|Húúú!|[excited]
