@@ -13,6 +13,9 @@ Sources, in order of precedence, all joined by exact file identity:
                 an event to check against.
 4. ``event``  - lines with no twin, whose soundscripts name the same response
                 for the class, the normal robot and the mighty robot variant.
+5. ``asr``    - the last resort for lines no curated source resolves: a
+                recogniser transcript of the clip itself, accepted only when the
+                recogniser judged the clip to contain words.
 
 Nothing here matches on approximate similarity: a stem test that ignored the
 trailing number produced thousands of false matches and was discarded.
@@ -32,6 +35,7 @@ TF_DIR = "/private/SteamLibrary/steamapps/common/Team Fortress 2/tf"
 VO_VPK = os.path.join(TF_DIR, "tf2_sound_vo_english_dir.vpk")
 MISC_VPK = os.path.join(TF_DIR, "tf2_misc_dir.vpk")
 REPO_JSON = "thirdparty/voicesrc"
+ASR_TSV = "bin/staging/asr_unresolved.tsv"
 
 VO_PREFIX = "sound/vo/"
 
@@ -249,11 +253,47 @@ def _marker_twins(rel: str) -> list[str]:
             if variant and variant != name]
 
 
+def _asr_transcripts() -> dict[str, str]:
+    """Speech-recognition text for lines no curated source resolves.
+
+    Only used as the last resort, because a recogniser on a one-second
+    stylised shout produces plausible-looking noise as easily as words.  A row
+    is accepted only when the recogniser itself judged it to contain words: an
+    empty transcript on a wordless line is evidence of wordlessness, not a
+    transcription, and must not be pressed into service as English text.
+
+    The file is produced outside the normal build, so its absence is normal and
+    simply means no ASR tier yet.
+    """
+    path = ASR_TSV
+    if not os.path.exists(path):
+        return {}
+    out: dict[str, str] = {}
+    with open(path, encoding="utf-8") as handle:
+        header = next(handle, "").rstrip("\n").split("\t")
+        try:
+            id_at = header.index("id")
+            text_at = header.index("transcript")
+            hint_at = header.index("verdict_hint")
+        except ValueError:
+            return {}
+        for line in handle:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) <= max(id_at, text_at, hint_at):
+                continue
+            transcript = parts[text_at].strip()
+            if parts[hint_at].strip() != "words" or not transcript:
+                continue
+            out[parts[id_at].strip().lower()] = transcript
+    return out
+
+
 def load() -> dict[str, TextRecord]:
     """Return ``path -> TextRecord`` for the whole installed corpus."""
     repo = _repo_transcripts()
     phoneme = _phoneme_text()
     events = _voice_events()
+    asr = _asr_transcripts()
 
     file_to_events: dict[str, list[str]] = {}
     for event, waves in events.items():
@@ -332,6 +372,13 @@ def load() -> dict[str, TextRecord]:
             # The event points at several different lines and no twin settles
             # it: this needs a human or ASR.
             result[path] = TextRecord("", "ambiguous")
+            continue
+
+        # Tier 5: recognition of the clip itself.  Last resort and labelled as
+        # such, because an ASR transcript is evidence of wording, not authority
+        # on spelling: the package tells the translator to check it by ear.
+        if rel in asr:
+            result[path] = TextRecord(asr[rel], "asr")
             continue
 
         # Unresolved: needs ASR.  Never silently guessed.

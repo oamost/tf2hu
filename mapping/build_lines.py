@@ -31,7 +31,7 @@ from mapping import context, measure_durations, roster, text_sources
 
 OUT = "bin/staging/lines.tsv"
 COLUMNS = ("id", "speaker", "verdict", "seconds", "english", "delivery",
-           "situation", "situation_source")
+           "situation", "situation_source", "text_source")
 
 #: Transcripts that are not words: pure vocal noise written as a syllable.
 _NONLEXICAL = {
@@ -71,6 +71,11 @@ def classify_verdict(speaker: str, record: text_sources.TextRecord,
         return "carry"
     if record.source.startswith("phoneme") and _fragment(spoken):
         return "check"
+    if record.source == "asr":
+        # The recogniser says the clip contains words, but on a one-second
+        # stylised shout it can produce confident nonsense.  Translate the
+        # intent, and hear the clip before trusting the wording.
+        return "check"
     return "translate"
 
 
@@ -93,6 +98,7 @@ def build() -> list[dict]:
             "delivery": delivery,
             "situation": situation,
             "situation_source": source,
+            "text_source": record.source,
         })
     return rows
 
@@ -152,6 +158,16 @@ def report(rows: list[dict]) -> None:
     print(f"\nsituation evidence: {described}/{translated} "
           f"({100*described/translated:.1f}%) described")
     for source, count in sources.most_common():
+        print(f"  {count:6d}  {source}")
+
+    # Which authority each English text came from, so a regression in an early
+    # tier cannot be hidden by a later one quietly picking up the slack.  Only
+    # lines that need text are counted: a wordless line has no authority to
+    # report, and its absence is not a gap.
+    texts = collections.Counter(r["text_source"] for r in rows
+                                if r["verdict"] in ("translate", "check"))
+    print(f"\nenglish text authority over {sum(texts.values())} translatable lines:")
+    for source, count in texts.most_common():
         print(f"  {count:6d}  {source}")
 
 

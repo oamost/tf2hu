@@ -96,7 +96,12 @@ def build_package(speaker: str, rows: list[dict]) -> tuple[Package, list[tuple[s
         line_id = f"{prefix}-{number:04d}"
         delivery = row["delivery"]
         situation = row["situation"]
-        if row["verdict"] == "check":
+        if row["verdict"] == "check" and row.get("text_source") == "asr":
+            situation = ("English is a machine transcript of this exact clip, so "
+                         "the wording may be misheard; the situation is the truth, "
+                         "translate what the clip is doing and keep it short. "
+                         + situation)
+        elif row["verdict"] == "check":
             situation = ("source text is a phonetic fragment, not a transcript; "
                          "translate the intent and keep it very short. " + situation)
         lines.append(Line(
