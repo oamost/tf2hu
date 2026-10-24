@@ -302,7 +302,7 @@ def _marker_twins(rel: str) -> list[str]:
     wording is identical in 3,390 and different in 0.
     """
     name = rel.rsplit("/", 1)[-1]
-    stems = {name, re.sub(r"_?mvm(_?\d+)$", r"\1", name)}
+    stems = {name, re.sub(r"_?mvm(_?\d+)(\.[^.]+)$", r"\1\2", name)}
     out: list[str] = []
     for stem in sorted(stems):
         out.extend((

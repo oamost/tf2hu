@@ -11,6 +11,25 @@ from mapping.context import split_annotation
 
 
 class TextSourceTests(unittest.TestCase):
+    def test_robot_marker_before_number_preserves_extension_and_identity(self):
+        for extension in ("mp3", "wav"):
+            with self.subTest(extension=extension):
+                variants = text_sources._marker_twins(
+                    f"mvm/norm/engineer_mvm_dominationengineer_mvm01.{extension}")
+                self.assertIn(f"engineer_dominationengineer01.{extension}", variants)
+                self.assertNotIn(f"engineer_dominationengineer02.{extension}", variants)
+                self.assertTrue(all(path.endswith(f".{extension}") for path in variants))
+
+    def test_robot_repeated_marker_uses_exact_repo_twin_before_wrong_asr(self):
+        target = "mvm/norm/engineer_mvm_dominationengineer_mvm06.mp3"
+        donor = "engineer_dominationengineer06.mp3"
+        records = self.resolve(
+            [target, donor],
+            repo={donor: {"transcript": "I'm wolverine-mean, you son of a bitch!"}},
+            asr={target: "I'm all over being mean, you son of a bitch."})
+        self.assertEqual((records[target].text, records[target].source),
+                         ("I'm wolverine-mean, you son of a bitch!", "repo_via_twin"))
+
     def resolve(self, paths, repo=None, phoneme=None, events=None, asr=None,
                  reviews=None, aliases=None, audio=None):
         with (patch.object(text_sources, "inventory", return_value=paths),
