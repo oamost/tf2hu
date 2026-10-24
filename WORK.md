@@ -79,7 +79,6 @@ Rules:
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
 | T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
 | T5.11 | Transcribe the 296 installed lines that no source resolves (engineer 28, heavy 27, scout 40, demoman 39, soldier 31, pyro 37, administrator 27, spy 25, medic 18, sniper 12, bot_worker 9, merasmus 2, pauling 1) with one ASR pass, then classify each as translate or carry | An untranscribed line cannot be translated and cannot honestly be carried: silence in the transcript is not evidence of silence in the audio |
-| T5.12 | Resolve the last 46 lines whose situation is still a raw concept token rather than an evidenced description | A line translated without its situation loses the joke; the residual must reach zero before it is called done |
 
 ## Tier 6 — Dubbing production
 

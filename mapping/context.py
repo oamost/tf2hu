@@ -294,16 +294,37 @@ def _cosmetic(tok: str) -> tuple[str, str] | None:
 
 
 _RPS = {
-    "countgo": ("counting down to the throw", "playful"),
-    "countpaper": ("counting out paper", "playful"),
-    "countrock": ("counting out rock", "playful"),
-    "countscissor": ("counting out scissors", "playful"),
-    "paperwin": ("winning with paper", "gloating"),
-    "rockwin": ("winning with rock", "gloating"),
-    "scissorwin": ("winning with scissors", "gloating"),
-    "win": ("winning the round", "gloating"),
-    "lose": ("losing the round", "flat, annoyed"),
-    "tie": ("the round is a tie", "flat"),
+    "countgo": ("calling go in rock-paper-scissors", "playful, competitive"),
+    "countone": ("counting to one before rock-paper-scissors",
+                 "playful, competitive"),
+    "counttwo": ("counting to two before rock-paper-scissors",
+                 "playful, competitive"),
+    "countthree": ("counting to three before rock-paper-scissors",
+                   "playful, competitive"),
+    "countpaper": ("throwing paper in rock-paper-scissors",
+                   "playful, competitive"),
+    "countrock": ("throwing rock in rock-paper-scissors",
+                  "playful, competitive"),
+    "countscissor": ("throwing scissors in rock-paper-scissors",
+                     "playful, competitive"),
+    "paperwin": ("winning rock-paper-scissors with paper over rock",
+                 "playful, competitive"),
+    "rockwin": ("winning rock-paper-scissors with rock over scissors",
+                "playful, competitive"),
+    "scissorwin": ("winning rock-paper-scissors with scissors over paper",
+                   "playful, competitive"),
+    "regretpaper": ("regretting the choice after losing rock-paper-scissors",
+                    "playful, competitive"),
+    "regretrock": ("regretting the choice after losing rock-paper-scissors",
+                   "playful, competitive"),
+    "regretscissor": ("regretting the choice after losing rock-paper-scissors",
+                      "playful, competitive"),
+    "hold": ("waiting for someone to join rock-paper-scissors",
+             "inviting, impatient"),
+    "start": ("inviting someone to play rock-paper-scissors", "inviting"),
+    "win": ("winning rock-paper-scissors", "satisfied"),
+    "lose": ("losing rock-paper-scissors", "disappointed"),
+    "tie": ("tying at rock-paper-scissors", "frustrated"),
 }
 
 
@@ -312,6 +333,43 @@ def _rps(tok: str) -> tuple[str, str] | None:
         return None
     rest = re.sub(r"^rps_?", "", tok)
     return _RPS.get(rest)
+
+
+def _class_callout(tok: str, rel: str) -> tuple[str, str] | None:
+    """MvM callout that names an enemy class and nothing else."""
+    if tok not in _CLASS_ALIASES or "_mvm_" not in rel:
+        return None
+    return (f"spotting an enemy {_CLASS_ALIASES[tok]} in MvM",
+            "urgent, warning the team")
+
+
+def _tableflip(tok: str) -> tuple[str, str] | None:
+    if not tok.startswith("tableflip"):
+        return None
+    rest = tok[len("tableflip"):]
+    if "laugh" in rest:
+        return ("laughing during the table-flip taunt", "gleeful, brief")
+    if "eat" in rest or "sandvich" in rest:
+        return ("eating a Sandvich during the table-flip taunt",
+                "satisfied, eating")
+    return ("straining to flip the table during the table-flip taunt",
+            "forceful, exerting")
+
+
+def _guzzle(tok: str) -> tuple[str, str] | None:
+    if not tok.startswith("guzzle"):
+        return None
+    if "burp" in tok:
+        return ("burping while drinking during the Engineer taunt",
+                "sated, tipsy")
+    return ("drinking during the Engineer taunt", "tipsy")
+
+
+def _dosido(tok: str) -> tuple[str, str] | None:
+    if "dosido" not in tok:
+        return None
+    return ("inviting opponents to dance during a Spy taunt",
+            "taunting, inviting")
 
 
 # ---------------------------------------------------------------------------
@@ -553,6 +611,14 @@ LEXICON: dict[str, tuple[str, str]] = {
     "loot_godlike": ("exceptional loot awarded", "announcement, awed"),
     "robot": ("robot voice variant of a class line", "robotic, processed"),
     "robot_see_ghost": ("a robot reacts to a ghost", "robotic, alarmed"),
+    "autodestroyedsentry": ("the Engineer's Sentry is destroyed",
+                            "urgent, calling out a building lost"),
+    "autodestroyeddispenser": ("the Engineer's Dispenser is destroyed",
+                               "urgent, calling out a building lost"),
+    "autodestroyedteleporter": ("the Engineer's Teleporter is destroyed",
+                                "urgent, calling out a building lost"),
+    "feelgood": ("finishing the Disco Fever taunt", "smug, pleased"),
+    "eyeball": ("MONOCULUS roaring or laughing", "booming, gleeful"),
     "giant_robot": ("a giant robot variant of a class line",
                     "robotic, booming"),
     "mannhattan_gate_atk": ("Mannhattan gate under attack",
@@ -778,7 +844,13 @@ def resolve(path: str, note: str = "") -> tuple[str, str, str]:
             situation, delivery = LEXICON[tok]
             source = "lexicon"
             break
-        for family in (_cart, _contract, _spell, _cosmetic):
+        hit = _class_callout(tok, path.lower())
+        if hit:
+            situation, delivery = hit
+            source = "family"
+            break
+        for family in (_cart, _contract, _spell, _cosmetic, _rps, _tableflip,
+                       _guzzle, _dosido):
             hit = family(tok)
             if hit:
                 situation, delivery = hit

@@ -144,6 +144,7 @@ def report(rows: list[dict]) -> None:
 
     # How much of each line's situation is described by evidence rather than
     # handed back as a raw token.
+    translated = by_verdict["translate"] + by_verdict["check"]
     sources = collections.Counter(r["situation_source"] for r in rows
                                   if r["verdict"] in ("translate", "check"))
     described = sum(count for source, count in sources.items()
