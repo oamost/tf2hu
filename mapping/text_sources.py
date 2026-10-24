@@ -4,18 +4,20 @@ Sources, in order of precedence, all joined by exact file identity:
 
 1. ``owner_review`` - owner-confirmed exact-path wording or wordlessness.
 2. ``repo``   - path-keyed community transcripts (spelling authority).
-3. ``phoneme``- the game's own ``game_sounds_vo_phonemes.txt`` PLAINTEXT block.
+3. ``wiki_caption`` - exact installed-path captions from archived public pages,
+                      with per-row provenance; not owner listening confirmation.
+4. ``phoneme``- the game's own ``game_sounds_vo_phonemes.txt`` PLAINTEXT block.
                 Phonetic rather than orthographic, so corroboration and timing
                 only, never the spelling authority.
-4. ``repo_via_audio_identity`` - a direct repo donor with the same raw game bytes.
-5. ``twin``   - a robot/MvM line whose exact name, with only the ``mvm``/``m_``
+5. ``repo_via_audio_identity`` - a direct repo donor with the same raw game bytes.
+6. ``twin``   - a robot/MvM line whose exact name, with only the ``mvm``/``m_``
                 markers removed, is another installed line.  The MvM sets are
                 re-processed recordings of the same response, so the wording is
                 the same; measured identical on 3,390/3,390 lines that also had
                 an event to check against.
-6. ``event``  - lines with no twin, whose soundscripts name the same response
+7. ``event``  - lines with no twin, whose soundscripts name the same response
                 for the class, the normal robot and the mighty robot variant.
-7. ``asr``    - the last resort for lines no curated source resolves: a
+8. ``asr``    - the last resort for lines no curated source resolves: a
                 recogniser transcript of the clip itself, accepted only when the
                 recogniser judged the clip to contain words.
 
@@ -32,6 +34,7 @@ import json
 import os
 import re
 from dataclasses import dataclass
+from urllib.parse import urlparse
 
 import srctools.vpk
 from mapping.roster import SFX, classify
@@ -43,6 +46,7 @@ REPO_JSON = "thirdparty/voicesrc"
 ASR_TSV = "bin/staging/asr_unresolved.tsv"
 VOICE_REVIEWS_TSV = "mapping/voice_reviews.tsv"
 AUDIO_ALIASES_TSV = "mapping/audio_aliases.tsv"
+PUBLIC_TRANSCRIPTS_TSV = "mapping/public_transcripts.tsv"
 
 VO_PREFIX = "sound/vo/"
 
@@ -371,6 +375,37 @@ def _voice_reviews() -> dict[str, tuple[str, str]]:
     return reviews
 
 
+def _public_transcripts() -> dict[str, str]:
+    """Audited archived captions, keyed only to installed voice-file identities.
+
+    URLs are inert provenance: resolution never downloads or matches media names.
+    An absent or malformed table is a data error, not permission to guess.
+    """
+    captions: dict[str, str] = {}
+    installed = {path.lower() for path in inventory()}
+    with open(PUBLIC_TRANSCRIPTS_TSV, encoding="utf-8", newline="") as handle:
+        rows = csv.reader(handle, delimiter="\t")
+        if next(rows, None) != ["id", "transcript", "source_url", "media_url", "evidence"]:
+            raise ValueError("invalid public transcript header")
+        for line, fields in enumerate(rows, 2):
+            if len(fields) != 5:
+                raise ValueError(f"invalid public transcript at line {line}")
+            target, transcript, source_url, media_url, evidence = fields
+            safe_path = (bool(re.fullmatch(r"[a-z0-9_/-]+\.(?:mp3|wav)", target))
+                         and all(part not in ("", ".", "..") for part in target.split("/")))
+            def valid_url(url: str) -> bool:
+                parsed = urlparse(url)
+                return (url == url.strip() and parsed.scheme == "https"
+                        and bool(parsed.netloc) and not any(ch.isspace() for ch in url))
+            if (not safe_path or target not in installed or target in captions
+                    or not transcript.strip() or transcript != transcript.strip()
+                    or not valid_url(source_url) or not valid_url(media_url)
+                    or not evidence.strip()):
+                raise ValueError(f"invalid or duplicate public transcript at line {line}")
+            captions[target] = transcript
+    return captions
+
+
 def _audio_aliases() -> dict[str, tuple[str, str]]:
     """Measured raw-file identities; neither ASR nor name resemblance is evidence."""
     aliases: dict[str, tuple[str, str]] = {}
@@ -408,6 +443,7 @@ def load() -> dict[str, TextRecord]:
     events = _voice_events()
     asr = _asr_transcripts()
     reviews = _voice_reviews()
+    public = _public_transcripts()
     aliases = _audio_aliases()
 
     file_to_events: dict[str, list[str]] = {}
@@ -435,11 +471,13 @@ def load() -> dict[str, TextRecord]:
         key = phoneme_stem.get(rel.rsplit(".", 1)[0])
         return phoneme[key] if key else ""
 
-    def lookup(rel: str) -> tuple[str, str, str]:
+    def lookup(rel: str, *, allow_public: bool = True) -> tuple[str, str, str]:
         """Return (text, authority, foreign language) for one file."""
         record = repo.get(rel) or {}
         text = (record.get("transcript") or "").strip()
         kind = "repo"
+        if not text and allow_public and rel in public:
+            text, kind = public[rel], "wiki_caption"
         if not text:
             text, kind = phoneme_text(rel), "phoneme"
         if not text:
@@ -480,7 +518,7 @@ def load() -> dict[str, TextRecord]:
         out: list[str] = []
         for name in _marker_twins(rel):
             for candidate in [name, *taunt_index.get(name, [])]:
-                if candidate in resolved:
+                if candidate in resolved and resolved[candidate][1] != "wiki_caption":
                     out.append(candidate)
         return list(dict.fromkeys(out))
 
@@ -527,7 +565,7 @@ def load() -> dict[str, TextRecord]:
                 continue
             matched = True
             for wave in events[base]:
-                text, kind, language = lookup(_rel(wave))
+                text, kind, language = lookup(_rel(wave), allow_public=False)
                 if text:
                     # A repo candidate outranks a phonetic one for the same
                     # line, so the spelling authority survives the join.

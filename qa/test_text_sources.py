@@ -8,6 +8,7 @@ from unittest.mock import patch
 from mapping import text_sources
 from mapping.build_lines import classify_verdict
 from mapping.context import split_annotation
+from mapping.roster import PROFILES
 
 
 class TextSourceTests(unittest.TestCase):
@@ -31,16 +32,103 @@ class TextSourceTests(unittest.TestCase):
                          ("I'm wolverine-mean, you son of a bitch!", "repo_via_twin"))
 
     def resolve(self, paths, repo=None, phoneme=None, events=None, asr=None,
-                 reviews=None, aliases=None, audio=None):
+                  reviews=None, aliases=None, audio=None, public=None):
         with (patch.object(text_sources, "inventory", return_value=paths),
               patch.object(text_sources, "_repo_transcripts", return_value=repo or {}),
               patch.object(text_sources, "_phoneme_text", return_value=phoneme or {}),
               patch.object(text_sources, "_voice_events", return_value=events or {}),
-              patch.object(text_sources, "_asr_transcripts", return_value=asr or {}),
+               patch.object(text_sources, "_asr_transcripts", return_value=asr or {}),
+               patch.object(text_sources, "_public_transcripts", return_value=public or {}),
                patch.object(text_sources, "_voice_reviews", return_value=reviews or {}),
                patch.object(text_sources, "_audio_aliases", return_value=aliases or {}),
                patch.object(text_sources, "_audio_bytes", side_effect=(audio or {}).get)):
             return text_sources.load()
+
+    def test_public_caption_beats_phoneme_and_wrong_asr_only_on_exact_target(self):
+        target = "bot_worker/tinybot_crosspaths_03.mp3"
+        neighbor = "bot_worker/tinybot_crosspaths_04.mp3"
+        records = self.resolve([target, neighbor], public={target: "Path not found."},
+                               phoneme={target: "Phonetic."},
+                               asr={target: "Path is found.", neighbor: "Neighbor ASR."})
+        self.assertEqual((records[target].text, records[target].source),
+                         ("Path not found.", "wiki_caption"))
+        self.assertEqual((records[neighbor].text, records[neighbor].source),
+                         ("Neighbor ASR.", "asr"))
+
+    def test_direct_repo_and_owner_review_outrank_public_caption(self):
+        direct, approved = "heavy_yell4.mp3", "heavy_yell5.mp3"
+        records = self.resolve([direct, approved], public={direct: "Wrong.", approved: "Wrong."},
+                               repo={direct: {"transcript": "Direct."}},
+                               reviews={approved: ("translate", "Approved.")})
+        self.assertEqual((records[direct].text, records[direct].source), ("Direct.", "repo"))
+        self.assertEqual((records[approved].text, records[approved].source),
+                         ("Approved.", "owner_review"))
+
+    def test_public_caption_is_never_inherited_by_twins_or_events(self):
+        donor = "scout_call01.mp3"
+        twin = "mvm/norm/scout_mvm_call01.mp3"
+        event_target = "mvm/mght/scout_mvm_m_alert01.mp3"
+        records = self.resolve([donor, twin, event_target], public={donor: "Caption."},
+                               events={"scout.mvm_alert": ["vo/" + event_target],
+                                       "scout.alert": ["vo/" + donor]})
+        self.assertEqual((records[donor].text, records[donor].source),
+                         ("Caption.", "wiki_caption"))
+        self.assertEqual(records[twin].text, "")
+        self.assertEqual(records[event_target].text, "")
+
+    def test_public_caption_annotation_carries_but_robot_words_translate(self):
+        grunt = "taunts/pyro/pyro_taunt_head_pain_03.mp3"
+        robot = "bot_worker/tinybot_incidental_01.mp3"
+        records = self.resolve([grunt, robot], public={grunt: "(exhausted grunt)",
+                                                        robot: "Beep boop."})
+        for path, verdict in ((grunt, "carry"), (robot, "translate")):
+            spoken, _ = split_annotation(records[path].text)
+            self.assertEqual(classify_verdict("pyro" if path == grunt else "bot_worker",
+                                              records[path], spoken), verdict)
+        self.assertFalse(PROFILES["bot_worker"].non_verbal)
+
+    def test_public_reader_rejects_invalid_rows_and_unknown_installed_targets(self):
+        header = "id\ttranscript\tsource_url\tmedia_url\tevidence\n"
+        good = ("bot_worker/tinybot_incidental_01.mp3\tBeep boop.\t"
+                "https://web.archive.org/web/20241220021149id_/https://wiki.teamfortress.com/wiki/Robot_Destruction\t"
+                "https://wiki.teamfortress.com/w/images/4/40/Tinybot_incidental_01.wav\t"
+                "revision=3881893; stock sound event\n")
+        for data in (header + good + good,
+                     header + good.replace("Beep boop.", "  "),
+                     header + good.replace("bot_worker/", "../bot_worker/"),
+                     header + good.replace("bot_worker/", "/bot_worker/"),
+                     header + good.replace(".mp3\t", ".ogg\t"),
+                     header + good.replace("revision=3881893; stock sound event", ""),
+                     header + good.replace("https://wiki.teamfortress.com/w/images/", ""),
+                     header + good.replace("tinybot_incidental_01", "tinybot_unknown"),
+                     "bad\theader\n" + good,
+                     header + good.rstrip("\n") + "\textra\n"):
+            with self.subTest(data=data):
+                with patch.object(text_sources, "PUBLIC_TRANSCRIPTS_TSV", "fixture.tsv"), \
+                     patch.object(text_sources, "inventory", return_value=["bot_worker/tinybot_incidental_01.mp3"]), \
+                     patch("builtins.open", return_value=io.StringIO(data)):
+                    with self.assertRaises(ValueError):
+                        text_sources._public_transcripts()
+
+    def test_committed_public_captions_match_fifteen_installed_paths(self):
+        expected = {
+            "bot_worker/tinybot_incidental_01.mp3": "Beep boop.",
+            "bot_worker/tinybot_incidental_02.mp3": "Beep boop beep.",
+            "bot_worker/tinybot_crosspaths_03.mp3": "Path not found.",
+            "bot_worker/tinybot_crosspaths_05.mp3": "Er-ror.",
+            "bot_worker/tinybot_crosspaths_06.mp3": "Error.",
+            "bot_worker/tinybot_takedamage_01.mp3": "Oww.",
+            "bot_worker/tinybot_takedamage_09.mp3": "Ow.",
+            "bot_worker/tinybot_death_01.mp3": "Oh no.",
+            "bot_worker/tinybot_death_02.mp3": "(gurgling noise)",
+            "taunts/pyro/pyro_taunt_head_pain_03.mp3": "(exhausted grunt)",
+            "compmode/cm_admin_stalemate.mp3": "Stalemate!",
+            "taunts/demo/demo_aerobic_boom_02.mp3": "And boom!",
+            "taunts/demo/demo_aerobic_boom_03.mp3": "And...boom goes the bomb! Ha ha!",
+            "taunts/demo/demo_aerobic_boom_04.mp3": "And..boom goes the bomb!",
+            "taunts/medic_taunt_kill_08.mp3": "Vell, you'll be dead soon!",
+        }
+        self.assertEqual(text_sources._public_transcripts(), expected)
 
     def test_exact_audio_identity_uses_direct_repo_donor_before_asr(self):
         target = "heavy_yell5.mp3"

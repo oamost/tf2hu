@@ -446,10 +446,10 @@ PROFILES: dict[str, Profile] = {
     ),
     "bot_worker": Profile(
         name="Tiny robot worker",
-        register="nincs szó",
-        voice="A knee-high maintenance robot. Beeps and whistles, no language.",
-        habits="Nincs fordítható szöveg; a hang marad.",
-        non_verbal=True,
+        register="nincs megszólítás",
+        voice="A tiny synthetic robot with short mechanical English phrases and vocal beeps.",
+        habits=("Rövid, gépies mondatok; a szavakat és kimondott hangutánzó "
+                "szótagokat fordítsd, a kifejezetten nem verbális hangokat tartsd meg."),
     ),
     "monoculus": Profile(
         name="MONOCULUS",
