@@ -28,7 +28,6 @@ Rules:
 
 | # | What | Why |
 |---|---|---|
-| T1.4 | Cross-check the legacy coverage numbers against the current game build (VPK voice-line counts) before relying on them | Its picture of the corpus may be stale; numbers must be verified against the game we actually have |
 
 ## Tier 2 — Game extraction into `input/`
 
