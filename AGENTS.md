@@ -20,10 +20,13 @@ of scope by owner decision.
 ## 2. Repository and asset roles
 
 - `/private/tf2hu` — the one and only development repository.
-- `/private/tf2datasetgen` — legacy reference repository. It is **read-only for
-  this project**. Mine it for reusable data and information only (mappings,
-  transcripts, translations, notes, coverage data). Never develop, refactor or
-  fix it.
+- `/private/tf2datasetgen` — legacy reference repository, **read-only**. It is a
+  source of **method intel only**: how the previous implementation worked, what it
+  did well, what it did badly, what it abandoned and why. **No content may be
+  copied from it** — no translations, no English transcripts, no mapping tables, no
+  exported data. Anything that looks like data must be re-derived from the game or
+  authored here. It will be deleted once this intel is collected, and nothing in
+  this project may depend on it. Never develop, refactor or fix it.
 - `/private/SteamLibrary/steamapps/common/Team Fortress 2/` — the game
   installation. Use it **read-only** as the source for (a) audio extraction and
   (b) text extraction, and for (c) idempotency testing between extraction and
@@ -41,8 +44,9 @@ The legacy pipeline and its toolchain are **not** the baseline. Do not inherit
 its tools, architecture or parameters by default. Every quality-relevant choice
 (ASR/alignment, translation, TTS/voice cloning, post-processing, packaging) must
 be researched and selected on evidence: options compared, trade-offs stated,
-decisions recorded, and results measured. Reuse legacy *data* freely; re-derive
-the *method* deliberately.
+decisions recorded, and results measured. The legacy repository is evidence about
+**method**, never a source of **data**: re-derive every artifact from the game or
+author it here, and copy nothing out of it.
 
 ### Language and stack policy
 
@@ -174,7 +178,10 @@ preflight passes. Every new session must, before doing anything else:
 1. **Run** `python3 qa/preflight.py --new-session` at the start of a fresh
    session and confirm every check is `PASS`. Subagents run
    `python3 qa/preflight.py` without the flag so they append to the current
-   session log instead of truncating it.
+   session log instead of truncating it. **Read-only subagents are exempt:** they
+   must not write anything at all, including the log, and they inherit the
+   orchestrator's verified preflight; they report findings back and the
+   orchestrator does the logging.
 2. **Read** `AGENTS.md` (this file) and `WORK.md`, and state which work item is
    being picked up.
 3. **Superpowers** — verify the Superpowers plugin is active and its skills are
@@ -380,8 +387,11 @@ instruction. Never substitute silently.
 **Failure.** At most two delegated attempts per task; after that the orchestrator
 does the work itself or re-scopes it. No retry loops.
 
-**Preflight.** Subagents run `python3 qa/preflight.py` (never `--new-session`) in
-the shared checkout and log to the shared `log.txt` like everything else.
+**Preflight.** Writing subagents run `python3 qa/preflight.py` (never
+`--new-session`) in the shared checkout and log to the shared `log.txt` like
+everything else. Read-only subagents run nothing and write nothing, including the
+log: they inherit the orchestrator's verified preflight, and the orchestrator
+records whatever they report.
 
 **Resources.** CPU, RAM and GPU are unrestricted. The orchestrator must never
 throttle, serialise or hold back work because of what else is running on the

@@ -24,14 +24,14 @@ Rules:
 | T0.18 | Implement the bootstrap dependency installer: resumable, checksum-verified, offline-safe, confined to `thirdparty/`, never implicit mid-run | Missing dependencies must be fixable without manual steps or surprise multi-GB downloads |
 | T0.24 | Design and freeze the catalog schema in `schema.sql`: `line`, `speaker`, `class`, `voice_profile`, `context`, `translation`, `glossary`, `pronunciation`, `model`, `take`, `qa_run`, `qa_result`, `install_map`, `run`, `step_run`, `dependency` | Every later component depends on stable identities and hashes; the schema is the contract the runner, loader and QA build on |
 
-## Tier 1 — Legacy mining (`tf2datasetgen`)
+## Tier 1 — Legacy method intel (`tf2datasetgen`)
 
 | # | What | Why |
 |---|---|---|
-| T1.1 | Inventory the legacy repository: file tree, data formats, counts, coverage reports | Know exactly what reusable material exists before touching it |
-| T1.2 | Extract reusable mapping data (voice↔class↔transcript master map, per-class slices, wiki transcripts, existing HU translations) into `mapping/` with provenance notes | The 12,728-line voice inventory and its transcripts are the most expensive legacy asset |
-| T1.3 | Extract reusable TF2 knowledge (audio modding notes, coverage report, rejected-approach rationale for XTTS/Piper) as reference documents | Avoid repeating dead ends while not inheriting the old pipeline |
-| T1.4 | Audit legacy data quality against the current game build: missing/extra files, duplicates, translation coverage, stale paths | Legacy data must be trusted only where verified |
+| T1.1 | Inventory the legacy repository for method intel only: layout, data formats (field names, never values), stage-by-stage pipeline, tool and model choices, coverage counts, strengths, weaknesses, abandoned approaches | Understand how the previous implementation worked before designing ours, without importing its content |
+| T1.2 | Distil the intel into a method assessment: what to adopt, what to avoid, what must be re-derived from the game, each tied to an observed weakness and an evidence path | Turn observation into a plan that builds on top of the old work rather than copying it |
+| T1.3 | Capture the engine and operational constraints the legacy work discovered (override mechanics, path rules, format and loudness requirements) as Agent Memory notes | Preserve hard-won operational knowledge without copying files into the repo |
+| T1.4 | Cross-check the legacy coverage numbers against the current game build (VPK voice-line counts) before relying on them | Its picture of the corpus may be stale; numbers must be verified against the game we actually have |
 
 ## Tier 2 — Game extraction into `input/`
 

@@ -354,6 +354,9 @@ def check_git() -> None:
         ignored = False
     record("PASS" if ignored else "FAIL", "state/ is gitignored",
            "machine state stays out of history" if ignored else "state/ would be committed")
+    remotes = run(["git", "remote"]).stdout.split()
+    record("PASS" if remotes else "WARN", "git remote configured",
+           ", ".join(remotes) if remotes else "local-only clone; nothing is backed up")
 
 
 def check_model_store() -> None:
