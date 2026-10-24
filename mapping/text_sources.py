@@ -67,6 +67,23 @@ def inventory() -> list[str]:
 # Source 1: path-keyed community transcripts
 # ---------------------------------------------------------------------------
 
+def _clean_transcript(text: str) -> str:
+    """Strip community-transcript markup from a spoken line.
+
+    The corpus is wiki-derived, so a few lines carry markup that the game never
+    speaks: ``{{botignore|bat}}`` guards a word against being auto-linked, and
+    one line carries an editor's note in an HTML comment.  Left in place they
+    would be translated as if they were dialogue, so the template is reduced to
+    its last parameter (the word that was protected) and the comment is dropped.
+    """
+    if not text:
+        return ""
+    text = re.sub(r"\{\{[^{}]*\|([^{}|]*)\}\}", r"\1", text)
+    text = re.sub(r"\{\{[^{}]*\}\}", "", text)
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def _repo_transcripts() -> dict[str, dict]:
     records: dict[str, dict] = {}
 
@@ -77,6 +94,9 @@ def _repo_transcripts() -> dict[str, dict]:
             if keys:
                 for key in keys:
                     value = node[key] if isinstance(node[key], dict) else {}
+                    if isinstance(value.get("transcript"), str):
+                        value = dict(value)
+                        value["transcript"] = _clean_transcript(value["transcript"])
                     rel = key[len(VO_PREFIX):].lower()
                     records[rel] = value
                 return

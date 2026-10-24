@@ -48,6 +48,7 @@ def installed() -> set[str]:
 def main() -> int:
     rows = load_lines()
     present = installed()
+    from pipeline import drama3_tags
     expected = collections.Counter(
         row["speaker"] for row in rows if row["verdict"] in ("translate", "check")
     )
@@ -56,6 +57,8 @@ def main() -> int:
     )
 
     failures: list[str] = []
+    for defect in drama3_tags.example_defects():
+        failures.append(f"tag vocabulary: {defect}")
     seen_ids: dict[str, str] = {}
     total_lines = 0
 

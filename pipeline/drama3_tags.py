@@ -28,7 +28,7 @@ VOCABULARY: tuple[tuple[str, str, str], ...] = (
     ("[excited]", "triumph, delight, forward energy",
      "[excited] Sikerült! Megvan!"),
     ("[panicked, speaking fast]", "fear, urgency, rushing the words",
-     "[panicked, speaking fast] Futás, futás, FUTÁS!"),
+     "[panicked, speaking fast] Futás, futás, futás!"),
     ("[shouting]", "full-voice shout across a battlefield",
      "[shouting] Vigyázz, mögötted!"),
     ("[whispering]", "quiet, intimate or menacing",
@@ -92,3 +92,32 @@ def event_table() -> list[tuple[str, str]]:
 
 def scoped_table() -> list[tuple[str, str]]:
     return list(SCOPED)
+
+
+def example_defects() -> list[str]:
+    """Check the examples against the rules they illustrate.
+
+    A worked example teaches a model more reliably than a stated rule, so an
+    example that breaks a rule is a defect with real consequences: the whole
+    session's output inherits the habit.
+    """
+    problems: list[str] = []
+    for tag, _meaning, example in VOCABULARY:
+        text = example.split("]", 1)[1] if example.startswith("[") else example
+        text = text.strip()
+        if "\u2026" in text or "..." in text:
+            problems.append(f"{tag}: example uses an ellipsis")
+        if "[" in text or "]" in text:
+            problems.append(f"{tag}: example has a square bracket in the Hungarian")
+        for word in text.split():
+            letters = "".join(ch for ch in word if ch.isalpha())
+            if len(letters) > 2 and letters.isupper():
+                problems.append(f"{tag}: example uses ALL CAPS for '{word}'")
+    for tag, _meaning in EVENTS:
+        if not tag.endswith("]"):
+            problems.append(f"{tag}: malformed event tag")
+    for tag, _meaning in SCOPED:
+        open_tag, close_tag = tag.split("\u2026")
+        if close_tag != open_tag.replace("<", "</", 1):
+            problems.append(f"{tag}: scoped tag is not closed by its own name")
+    return problems

@@ -82,8 +82,13 @@ def render_prompt(package: Package) -> str:
         "",
         "- Never skip, merge, split or renumber an id. Every input id appears "
         "exactly once.",
+        "- Never invent an id. Use only the ids that appear in the attached "
+        "file; an id that is not in the file is a defect.",
         "- The third field is optional and may be empty. Do not put anything "
         "after it.",
+        "- Rows that are identical in all six fields are the same recording, "
+        "reused by the game in another place. Give them the same Hungarian and "
+        "the same tags; do not vary them for variety's sake.",
         "- No prose, no headings, no explanation, no notes - only the block.",
         "",
         "## If the set does not fit in one reply",
@@ -98,7 +103,12 @@ def render_prompt(package: Package) -> str:
         "1. Natural Hungarian first. Keep the joke, the attitude and the timing; "
         "sacrifice literal accuracy instead of rhythm.",
         "2. Stay inside the syllable budget given per line. A line that does not "
-        "fit its slot is a defect even if it is beautiful.",
+        "fit its slot is a defect even if it is beautiful. When a faithful "
+        "Hungarian sentence cannot fit, cut information rather than speed: say "
+        "the one thing the line most needs to say, in the fewest natural "
+        "syllables. Never pad a short slot with filler and never leave a line "
+        "untranslated to avoid the problem; on a very short slot a single "
+        "interjection that lands the joke is the correct answer.",
         "3. Use the glossary exactly. Names marked as never translated stay "
         "English, in Latin script, unchanged.",
         "4. Use only the performance tags defined in the attached file. Square "
@@ -163,22 +173,31 @@ def render_data(package: Package) -> str:
     out.append("")
     out.append("## 4. Drama 3 performance tags")
     out.append("")
-    out.append("Put directions in the **tags** field, never inside the "
-               "Hungarian sentence. Use only these:")
+    out.append("Put square-bracket directions in the **tags** field, never "
+               "inside the Hungarian sentence. Use only these:")
     out.append("")
     out.append("| Tag | Meaning | Example |")
     out.append("|---|---|---|")
     for tag, meaning, example in package.tag_vocabulary:
         out.append(f"| `{tag}` | {_clean(meaning)} | {_clean(example)} |")
     out.append("")
-    out.append("Point events, placed in the tags field at the moment they "
-               "happen:")
+    out.append("Point events, placed in the tags field:")
     out.append("")
     for tag, meaning in package.tag_events:
         out.append(f"- `{tag}` - {_clean(meaning)}")
     out.append("")
-    out.append("Word-scoped tags, placed **inside** the Hungarian sentence "
-               "around the affected words:")
+    out.append("An event in the tags field belongs to the whole line and the "
+               "performer places it naturally: a laugh lands where the laugh "
+               "would go, not mechanically at the start. Do not try to encode "
+               "an exact mid-sentence position; if a specific word or phrase "
+               "has to change pace or volume, that is what the word-scoped tags "
+               "below are for.")
+    out.append("")
+    out.append("Word-scoped tags are the one exception: they are written "
+               "**inside** the Hungarian sentence, around the affected words, "
+               "because they attach to those words and nothing else. Square "
+               "brackets stay in the tags field; angle brackets go in the "
+               "sentence. Never mix the two up:")
     out.append("")
     for tag, meaning in package.tag_scoped:
         out.append(f"- `{tag}` - {_clean(meaning)}")
