@@ -1,0 +1,81 @@
+id	speaker	role	seconds	evidence
+compmode/cm_demo_gamewon_01.mp3	demoman	question	4.4408	transcript punctuation (?); source=repo
+demoman_cheers01.mp3	demoman	plain_statement	2.1761	transcript plain wording; source=repo
+demoman_item_unicorn_on_fire01.mp3	demoman	yell_battlecry	2.3068	transcript annotation (yell/shout)
+demoman_laughevil01.mp3	demoman	laugh_nonverbal	2.2022	filename nonverbal token (delivery unverified)
+demoman_gibberish12.mp3	demoman	longline	10.6398	longest remaining eligible clip by measured duration; source=repo
+compmode/cm_engie_gamewon_02.mp3	engineer	question	2.6384	transcript punctuation (?); source=repo
+compmode/cm_engie_pregamelostlast_06.mp3	engineer	plain_statement	2.1159	transcript plain wording; source=repo
+engineer_paincrticialdeath01.mp3	engineer	yell_battlecry	1.4969	transcript annotation (yell/shout)
+engineer_laughevil01.mp3	engineer	laugh_nonverbal	1.2880	filename nonverbal token (delivery unverified)
+compmode/cm_engie_pregamewonlast_rare_01.mp3	engineer	longline	9.1167	longest remaining eligible clip by measured duration; source=repo
+compmode/cm_heavy_gamewon_comp_03.mp3	heavy	question	4.1535	transcript punctuation (?); source=repo
+compmode/cm_heavy_matchwon_02.mp3	heavy	plain_statement	1.0971	transcript plain wording; source=repo
+heavy_paincrticialdeath01.mp3	heavy	yell_battlecry	2.2022	transcript annotation (yell/shout)
+heavy_laughevil01.mp3	heavy	laugh_nonverbal	1.4447	filename nonverbal token (delivery unverified)
+compmode/cm_heavy_rankup_highest_01.mp3	heavy	longline	19.5918	longest remaining eligible clip by measured duration; source=repo
+medic_autocappedintelligence03.mp3	medic	question	3.4561	transcript punctuation (?); source=repo
+medic_activatecharge01.mp3	medic	plain_statement	1.4186	transcript plain wording; source=repo
+medic_item_birdhead_round_start07.mp3	medic	yell_battlecry	3.4039	transcript annotation (yell/shout)
+medic_laughevil02.mp3	medic	laugh_nonverbal	0.8961	filename nonverbal token (delivery unverified)
+medic_sf12_seeking04.mp3	medic	longline	10.7443	longest remaining eligible clip by measured duration; source=repo
+mvm/mght/pyro_mvm_m_paincrticialdeath01.mp3	pyro	yell_battlecry	2.2806	transcript annotation (yell/shout)
+mvm/mght/pyro_mvm_m_laughevil01.mp3	pyro	laugh_nonverbal	2.3952	filename nonverbal token (delivery unverified)
+compmode/cm_scout_gamewon_13.mp3	scout	question	2.9257	transcript punctuation (?); source=repo
+compmode/cm_scout_matchwon_08.mp3	scout	plain_statement	1.8547	transcript plain wording; source=repo
+mvm/mght/scout_mvm_m_paincrticialdeath01.mp3	scout	yell_battlecry	3.8913	transcript annotation (yell/shout)
+mvm/mght/scout_mvm_m_laughevil02.mp3	scout	laugh_nonverbal	2.4050	filename nonverbal token (delivery unverified)
+compmode/cm_scout_pregamefirst_rare_10.mp3	scout	longline	15.3078	longest remaining eligible clip by measured duration; source=repo
+compmode/cm_sniper_gamewon_6s_01.mp3	sniper	question	2.4032	transcript punctuation (?); source=repo
+compmode/cm_sniper_gamewon_09.mp3	sniper	plain_statement	1.7241	transcript plain wording; source=repo
+mvm/norm/sniper_mvm_paincrticialdeath01.mp3	sniper	yell_battlecry	2.1180	transcript annotation (yell/shout)
+mvm/norm/sniper_mvm_laughevil01.mp3	sniper	laugh_nonverbal	2.2358	filename nonverbal token (delivery unverified)
+sniper_revenge25.mp3	sniper	longline	7.5312	longest remaining eligible clip by measured duration; source=repo
+compmode/cm_soldier_gamewon_rare_09.mp3	soldier	question	3.8661	transcript punctuation (?); source=repo
+mvm/mght/soldier_mvm_m_autocappedintelligence01.mp3	soldier	plain_statement	1.8627	transcript plain wording; source=repo_via_twin
+mvm/mght/soldier_mvm_m_paincrticialdeath01.mp3	soldier	yell_battlecry	2.3329	transcript annotation (yell/shout)
+mvm/mght/soldier_mvm_m_laughevil01.mp3	soldier	laugh_nonverbal	1.8104	filename nonverbal token (delivery unverified)
+soldier_sf12_seeking09.mp3	soldier	longline	15.4986	longest remaining eligible clip by measured duration; source=repo
+compmode/cm_spy_matchwon_11.mp3	spy	question	3.9445	transcript punctuation (?); source=repo
+compmode/cm_spy_pregamefirst_04.mp3	spy	plain_statement	2.2465	transcript plain wording; source=repo
+mvm/norm/spy_mvm_paincrticialdeath01.mp3	spy	yell_battlecry	2.9315	transcript annotation (yell/shout)
+mvm/norm/spy_mvm_laughevil01.mp3	spy	laugh_nonverbal	2.6870	filename nonverbal token (delivery unverified)
+spy_item_unicorn_round_start03.mp3	spy	longline	9.9606	longest remaining eligible clip by measured duration; source=repo
+announcer_dec_missionbegins60s04.mp3	administrator	question	3.1427	transcript punctuation (?); source=repo
+announcer_am_capenabled01.mp3	administrator	plain_statement	3.6129	transcript plain wording; source=repo
+announcer_attack_controlpoints.mp3	administrator	yell_battlecry	3.5345	filename battle/action token (delivery unverified)
+mvm_general_destruction04.mp3	administrator	laugh_nonverbal	4.2398	transcript annotation nonverbal token (delivery unverified)
+compmode/cm_admin_callout_no_rare_01.mp3	administrator	longline	16.8831	longest remaining eligible clip by measured duration; source=repo
+halloween_mann_brothers/sf13_blutarch_almost_lost06.mp3	blutarch	question	3.0382	transcript punctuation (?); source=repo
+halloween_mann_brothers/sf13_blutarch_enemies11.mp3	blutarch	plain_statement	2.1239	transcript plain wording; source=repo
+halloween_mann_brothers/sf13_blutarch_misc01.mp3	blutarch	laugh_nonverbal	4.6055	transcript annotation nonverbal token (delivery unverified)
+halloween_mann_brothers/sf13_blutarch_misc05.mp3	blutarch	longline	22.9174	longest remaining eligible clip by measured duration; source=repo
+halloween_bombinomicon/sf13_bcon_end01.mp3	bombinomicon	question	3.8480	transcript punctuation (?); source=repo
+halloween_bombinomicon/sf13_bcon_end02.mp3	bombinomicon	plain_statement	2.0194	transcript plain wording; source=repo
+halloween_bombinomicon/sf13_bcon_end07.mp3	bombinomicon	laugh_nonverbal	7.4006	transcript annotation nonverbal token (delivery unverified)
+halloween_bombinomicon/sf13_bcon_end12.mp3	bombinomicon	longline	18.4243	longest remaining eligible clip by measured duration; source=repo
+bot_worker/tinybot_takedamage_01.mp3	bot_worker	laugh_nonverbal	0.4782	filename nonverbal token (delivery unverified)
+halloween_boss/knight_attack01.mp3	hhh	yell_battlecry	1.0790	filename battle/action token (delivery unverified)
+halloween_boss/knight_laugh01.mp3	hhh	laugh_nonverbal	2.2022	filename nonverbal token (delivery unverified)
+halloween_mann_brothers/sf13_mannbros_argue03.mp3	mann_brothers	question	9.1769	transcript punctuation (?); source=repo
+halloween_mann_brothers/sf13_mannbros_argue04.mp3	mann_brothers	laugh_nonverbal	10.7182	transcript annotation nonverbal token (delivery unverified)
+halloween_mann_brothers/sf13_mannbros_argue21.mp3	mann_brothers	longline	26.0259	longest remaining eligible clip by measured duration; source=repo
+halloween_merasmus/hall2015_fightmeras_04.mp3	merasmus	question	6.0945	transcript punctuation (?); source=repo
+halloween_merasmus/hall2015_fightmeras_12.mp3	merasmus	plain_statement	11.4235	transcript plain wording; source=repo
+halloween_merasmus/sf12_attacks01.mp3	merasmus	yell_battlecry	1.7321	filename battle/action token (delivery unverified)
+halloween_merasmus/hall2015_contractwin_07.mp3	merasmus	laugh_nonverbal	3.2211	transcript annotation nonverbal token (delivery unverified)
+halloween_merasmus/sf14_merasmus_round_return_20.mp3	merasmus	longline	43.7369	longest remaining eligible clip by measured duration; source=repo
+halloween_eyeball/eyeball_biglaugh01.mp3	monoculus	laugh_nonverbal	4.7361	filename nonverbal token (delivery unverified)
+pauling/plng_contract_complete_allclass_28.mp3	pauling	question	2.3068	transcript punctuation (?); source=repo
+pauling/plng_contract_50_allclass_01.mp3	pauling	plain_statement	0.7394	transcript plain wording; source=repo
+toughbreak/plng_toughbreak_contractgiverare_ambush.mp3	pauling	yell_battlecry	17.7712	transcript annotation (yell/shout)
+toughbreak/plng_toughbreak_contractgiverare_boxing.mp3	pauling	laugh_nonverbal	17.0398	transcript annotation nonverbal token (delivery unverified)
+toughbreak/plng_toughbreak_contractgiverare_beergarden.mp3	pauling	longline	35.5868	longest remaining eligible clip by measured duration; source=repo
+halloween_mann_brothers/sf13_redmond_enemies03.mp3	redmond	question	6.4602	transcript punctuation (?); source=repo
+halloween_mann_brothers/sf13_redmond_spells_long01.mp3	redmond	laugh_nonverbal	11.0839	transcript annotation nonverbal token (delivery unverified)
+halloween_mann_brothers/sf13_redmond_intro_long02.mp3	redmond	longline	20.2790	longest remaining eligible clip by measured duration; source=repo
+items/wheatley_sapper/wheatley_player_death01.mp3	wheatley	question	5.8332	transcript punctuation (?); source=repo
+items/wheatley_sapper/wheatley_player_death09.mp3	wheatley	plain_statement	2.7247	transcript plain wording; source=repo
+items/wheatley_sapper/wheatley_sapper_attack01.mp3	wheatley	yell_battlecry	2.0455	filename battle/action token (delivery unverified)
+items/wheatley_sapper/wheatley_player_death24.mp3	wheatley	laugh_nonverbal	2.3329	transcript annotation nonverbal token (delivery unverified)
+items/wheatley_sapper/wheatley_sapper_idle02.mp3	wheatley	longline	39.6880	longest remaining eligible clip by measured duration; source=repo

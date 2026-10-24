@@ -113,7 +113,10 @@ class TextSourceTests(unittest.TestCase):
                          ("Real neighbor words.", "repo"))
 
     def test_committed_owner_reviews_have_only_seven_confirmed_decisions(self):
-        self.assertEqual(text_sources._voice_reviews(), {
+        reviews = text_sources._voice_reviews()
+        scout_reviews = {path: decision for path, decision in reviews.items()
+                         if path.startswith(("compmode/cm_scout_", "taunts/scout/"))}
+        self.assertEqual(scout_reviews, {
             "compmode/cm_scout_summary_callout_11.mp3": ("translate", "Yeah, that's right."),
             "compmode/cm_scout_summary_callout_15.mp3": (
                 "translate", "About time we got a little recognition around here."),
@@ -124,6 +127,21 @@ class TextSourceTests(unittest.TestCase):
             "taunts/scout/scout_taunt_flip_int_03.mp3": ("translate", "Flippin'!"),
             "taunts/scout/scout_taunt_rps_win_51.mp3": ("translate", "Paper!"),
         })
+
+    def test_every_hhh_and_monoculus_manifest_path_has_owner_carry_review(self):
+        import csv
+        from mapping import roster
+        with open("mapping/manifest_audio.tsv", encoding="utf-8", newline="") as stream:
+            paths = [row["path"][len("sound/vo/"):] for row in csv.DictReader(stream, delimiter="\t")]
+        expected = {path for path in paths if roster.classify(path) in {"hhh", "monoculus"}}
+        reviews = text_sources._voice_reviews()
+        self.assertTrue(expected)
+        scout = {path for path in reviews if path.startswith(("compmode/cm_scout_", "taunts/scout/"))}
+        self.assertEqual(len(scout), 7)
+        self.assertEqual(set(reviews), scout | expected)
+        self.assertTrue(expected <= reviews.keys(), f"missing reviews: {sorted(expected - reviews.keys())}")
+        for path in expected:
+            self.assertEqual(reviews[path], ("carry", ""), path)
 
     def test_owner_translates_exact_clips_over_provisional_sources(self):
         approved = {

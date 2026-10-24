@@ -438,10 +438,11 @@ PROFILES: dict[str, Profile] = {
         name="Horseless Headless Horsemann",
         register="nincs szó",
         voice=(
-            "A headless axe-wielding horror that repeats one word. Almost "
-            "entirely non-verbal."
+            "A wordless headless axe-wielding horror: cries, roars, and other "
+            "nonverbal sounds only; never spoken words."
         ),
-        habits="Egyszavas, hátborzongató ismétlés; a szó magyar.",
+        habits="Nincs fordítható szöveg; a hang marad.",
+        non_verbal=True,
     ),
     "bot_worker": Profile(
         name="Tiny robot worker",
