@@ -86,7 +86,6 @@ Rules:
 | T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
 | T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
 | T6.7 | Emit one translation package per voice owner: a pasted prompt plus an uploadable Markdown file carrying the character brief, Hungarian register, shared glossary, Drama 3 tag vocabulary, and one row per line with `sec`, `syll`, `english`, `delivery`, `situation`; every Hungarian line is authored with its performance tags from the start | The owner translates in web ChatGPT to save tokens, so the package must be self-sufficient, single-file per speaker, and must never need a post-hoc tagging pass |
-| T6.8 | Apply the carry-over rule: a line with zero words is copied from the game into `output/` unchanged and counted as the Hungarian rendition, never synthesized; any line containing even one word is translated | Synthesizing a scream or a laugh destroys it, while carrying a line that contains a word would ship undetected English |
 
 ## Tier 7 — Installment and round-trip
 

@@ -83,6 +83,7 @@ Rules:
 
 | # | What | Why | Proof |
 |---|---|---|---|
+| T6.8 | Apply the carry-over rule: a line with zero words is copied from the game into `output/` unchanged and counted as the Hungarian rendition, never synthesized; any line containing even one word is translated | Synthesizing a scream or a laugh destroys it, while carrying a line that contains a word would ship undetected English | `mapping/carry_audio.py` (commit `3333f6e`) selects only canonical `carry` verdicts, checks input size/CRC against the extraction manifest, and emits original bytes through staging and atomic replacement. Independent verifier `ses_e90b21592ffeJDS8vU8h1v4FyV` approved the code and reproduced six focused tests, first emit `664 copied`, second emit `0 copied / 664 kept`, and independent input/output byte equality for all 664 clips, including 46 Scout carries and both newly owner-confirmed wordless clips. No unselected outputs changed. Fresh orchestrator `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. thirdparty/venv/bin/python -m mapping.carry_audio --verify` exits 0: `carry_clips=664 copied=0 kept=664 verify_only=True`. Word-bearing and unresolved lines are excluded; their translation/synthesis remains separate outstanding work. |
 
 ## Tier 7 — Installment and round-trip
 
