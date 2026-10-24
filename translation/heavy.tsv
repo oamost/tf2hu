@@ -1,0 +1,1412 @@
+id	path	hungarian	tags
+HEAVY-0001	compmode/cm_heavy_gamewon_01.mp3	He he heh!	
+HEAVY-0002	compmode/cm_heavy_gamewon_02.mp3	Igen, ez jó!	
+HEAVY-0003	compmode/cm_heavy_gamewon_03.mp3	Ez így jó!	
+HEAVY-0004	compmode/cm_heavy_gamewon_04.mp3	Ó, Gépágyús csak most kezdte!	
+HEAVY-0005	compmode/cm_heavy_gamewon_05.mp3	Erősek vagyunk! Nyertünk! És ezzel vége!	
+HEAVY-0006	compmode/cm_heavy_gamewon_06.mp3	Ha ha ha! Erősek vagyunk! Ti kicsik vagytok! És így nyerünk!	
+HEAVY-0007	compmode/cm_heavy_gamewon_6s_01.mp3	Gépágyús a hatos dísze!	
+HEAVY-0008	compmode/cm_heavy_gamewon_comp_01.mp3	Szép nap a halálra! A másik csapatnak!	
+HEAVY-0009	compmode/cm_heavy_gamewon_comp_02.mp3	Megnyertük a játékot! Hah ha ha!	
+HEAVY-0010	compmode/cm_heavy_gamewon_comp_03.mp3	Versenyképes? Nem jó szó erre a meccsre.	
+HEAVY-0011	compmode/cm_heavy_gamewon_rare_01.mp3	Ma győztünk! Nincs több bébi, aki ellen harcoljunk! Minden bébivel harcoltunk.	
+HEAVY-0012	compmode/cm_heavy_gamewon_rare_02.mp3	Szendvicset mindenkinek! Megérdemeltük!	
+HEAVY-0013	compmode/cm_heavy_matchwon_01.mp3	Hmm.	
+HEAVY-0014	compmode/cm_heavy_matchwon_02.mp3	Heh he he he.	
+HEAVY-0015	compmode/cm_heavy_matchwon_03.mp3	Hát, kész.	
+HEAVY-0016	compmode/cm_heavy_matchwon_04.mp3	Végre, elintéztük!	
+HEAVY-0017	compmode/cm_heavy_matchwon_05.mp3	Nyertünk! Ez nagyon jó!	
+HEAVY-0018	compmode/cm_heavy_matchwon_06.mp3	Nyertünk! Ez elvárható volt.	
+HEAVY-0019	compmode/cm_heavy_matchwon_07.mp3	Nyert a csapat!	
+HEAVY-0020	compmode/cm_heavy_matchwon_08.mp3	Megnyertük a meccset! Ha ha ha ha!	
+HEAVY-0021	compmode/cm_heavy_matchwon_09.mp3	Igen, persze!	
+HEAVY-0022	compmode/cm_heavy_matchwon_10.mp3	Da, ez az!	
+HEAVY-0023	compmode/cm_heavy_pregamefirst_01.mp3	Itt jön Gépágyús, bébik!	
+HEAVY-0024	compmode/cm_heavy_pregamefirst_02.mp3	Fussatok és bújjatok, bébik!	
+HEAVY-0025	compmode/cm_heavy_pregamefirst_03.mp3	Gépágyús kész! He ha ha!	
+HEAVY-0026	compmode/cm_heavy_pregamefirst_04.mp3	Izgalmas, da?	
+HEAVY-0027	compmode/cm_heavy_pregamefirst_05.mp3	Da, ez nagyon könnyű lesz!	
+HEAVY-0028	compmode/cm_heavy_pregamefirst_06.mp3	Szétzúzzuk őket!	
+HEAVY-0029	compmode/cm_heavy_pregamefirst_07.mp3	Szétzúzzuk őket!	
+HEAVY-0030	compmode/cm_heavy_pregamefirst_08.mp3	Csapat! Hiszek mindnyájatokban!	
+HEAVY-0031	compmode/cm_heavy_pregamefirst_09.mp3	Da di da da! Ez a mi moráldalunk!	
+HEAVY-0032	compmode/cm_heavy_pregamefirst_6s_01.mp3	Hat ember kevés Gépágyús ellen!	
+HEAVY-0033	compmode/cm_heavy_pregamefirst_6s_02.mp3	Hat ember nem győz le Gépágyúst.	
+HEAVY-0034	compmode/cm_heavy_pregamefirst_6s_03.mp3	Gépágyús a hatos legnagyobb titka.	
+HEAVY-0035	compmode/cm_heavy_pregamefirst_comp_01.mp3	Szép nap a halálra! A másik csapatnak!	
+HEAVY-0036	compmode/cm_heavy_pregamefirst_comp_02.mp3	Láttam az ellenséget! Mi vagyunk az! De picikék.	
+HEAVY-0037	compmode/cm_heavy_pregamefirst_rare_01.mp3	Szétzúzzuk őket! Aztán Felderítő feltakarít.	
+HEAVY-0038	compmode/cm_heavy_pregamelostlast_01.mp3	Most kezdjük el a győzelmet.	
+HEAVY-0039	compmode/cm_heavy_pregamelostlast_02.mp3	Minden kis csapattárs maradjon nyugodt. Most nyerünk!	
+HEAVY-0040	compmode/cm_heavy_pregamelostlast_03.mp3	Itt a terv: nincs több vesztés!	
+HEAVY-0041	compmode/cm_heavy_pregamelostlast_04.mp3	Aggódnék, ha nem lennék óriás!	
+HEAVY-0042	compmode/cm_heavy_pregamelostlast_05.mp3	Szép nap a hatosra!	
+HEAVY-0043	compmode/cm_heavy_pregamelostlast_06.mp3	Ez nem szokásos munka Gépágyúsnak. De megcsinálom!	
+HEAVY-0044	compmode/cm_heavy_pregamelostlast_07.mp3	Nem veszítünk újra!	
+HEAVY-0045	compmode/cm_heavy_pregamelostlast_08.mp3	Soha ne add fel!	
+HEAVY-0046	compmode/cm_heavy_pregamelostlast_09.mp3	A nagy visszatérés MOST kezdődik!	
+HEAVY-0047	compmode/cm_heavy_pregamelostlast_10.mp3	Ezúttal elpusztítjuk őket!	
+HEAVY-0048	compmode/cm_heavy_pregametie_01.mp3	Döntetlen! Ez senkinek sem jó!	
+HEAVY-0049	compmode/cm_heavy_pregametie_02.mp3	Most fizetnek a döntetlenért!	
+HEAVY-0050	compmode/cm_heavy_pregametie_03.mp3	Döntetlen? Ki tette ezt? Hogy történhetett?	
+HEAVY-0051	compmode/cm_heavy_pregametie_04.mp3	Gépágyús jó a döntetlenek megtörésében! Mindent megtör!	
+HEAVY-0052	compmode/cm_heavy_pregamewonlast_01.mp3	Megtörtük őket. Most befejezzük!	
+HEAVY-0053	compmode/cm_heavy_pregamewonlast_02.mp3	Nyugalom! Még nem nyertünk!	
+HEAVY-0054	compmode/cm_heavy_pregamewonlast_03.mp3	Jól haladunk!	
+HEAVY-0055	compmode/cm_heavy_pregamewonlast_04.mp3	Most nincs idő kegyelemre!	
+HEAVY-0056	compmode/cm_heavy_pregamewonlast_05.mp3	Da dun dun da dun dun! Ha ha ha ha ha!	
+HEAVY-0057	compmode/cm_heavy_pregamewonlast_06.mp3	Da da da da! Mindenki!	
+HEAVY-0058	compmode/cm_heavy_rankup_01.mp3	Gépágyús rang nélkül is dísze a csapatnak!	
+HEAVY-0059	compmode/cm_heavy_rankup_02.mp3	Tetszik ez a rang!	
+HEAVY-0060	compmode/cm_heavy_rankup_03.mp3	Ez a rang jobb! Heh! Gépágyúsnak tetszik!	
+HEAVY-0061	compmode/cm_heavy_rankup_04.mp3	Rang lépés!	
+HEAVY-0062	compmode/cm_heavy_rankup_05.mp3	Nem a legjobb, de jó!	
+HEAVY-0063	compmode/cm_heavy_rankup_06.mp3	Nagyon jó!	
+HEAVY-0064	compmode/cm_heavy_rankup_07.mp3	Rangot szereztünk!	
+HEAVY-0065	compmode/cm_heavy_rankup_08.mp3	Előléptünk!	
+HEAVY-0066	compmode/cm_heavy_rankup_09.mp3	Új rang! Nagyon jó.	
+HEAVY-0067	compmode/cm_heavy_rankup_10.mp3	Gépágyús megszokja!	
+HEAVY-0068	compmode/cm_heavy_rankup_11.mp3	Ez rendben van.	
+HEAVY-0069	compmode/cm_heavy_rankup_12.mp3	Igen! Nem váratlan.	
+HEAVY-0070	compmode/cm_heavy_rankup_14.mp3	Igen! Gépágyús erősebb!	
+HEAVY-0071	compmode/cm_heavy_rankup_15.mp3	Ha ha! Igen, megcsináltuk!	
+HEAVY-0072	compmode/cm_heavy_rankup_16.mp3	Nem volt könnyű feladat, de kész!	
+HEAVY-0073	compmode/cm_heavy_rankup_highest_01.mp3	Oroszországban, ha a kéz rohadt, levágod a kezet. Ha a kar rohadt, levágod a kart. De ha a szív rohadt, levágod a lábat. Ez orosz szerelmi dal. Hmm. Gépágyúsnak valami van a szemében.	
+HEAVY-0074	compmode/cm_heavy_rankup_rare_01.mp3	Tetszik az új rang? Gépágyúsnak tetszik!	
+HEAVY-0075	compmode/cm_heavy_rankup_rare_02.mp3	A teli répás hordóban mindig akad egy jó répa. Ma mi vagyunk az a répa!	
+HEAVY-0076	compmode/cm_heavy_summary_callout_01.mp3	Da, ez jó!	
+HEAVY-0077	compmode/cm_heavy_summary_callout_02.mp3	Te vagy a legjobb!	
+HEAVY-0078	compmode/cm_heavy_summary_callout_03.mp3	Te vagy mind közül a legjobb.	
+HEAVY-0079	compmode/cm_heavy_summary_callout_04.mp3	Gépágyús büszke rád!	
+HEAVY-0080	compmode/cm_heavy_summary_callout_05.mp3	Óriás vagy ott, ahol számít: testméretben!	
+HEAVY-0081	compmode/cm_heavy_summary_callout_06.mp3	Ha ha hah!	
+HEAVY-0082	heavy_activatecharge01.mp3	Töltsd be, Doktor!	
+HEAVY-0083	heavy_activatecharge02.mp3	Indítsd a töltést!	
+HEAVY-0084	heavy_activatecharge03.mp3	Tölts be!	
+HEAVY-0085	heavy_activatecharge04.mp3	Most, Doktor!	
+HEAVY-0086	heavy_autocappedcontrolpoint01.mp3	Gyere, lökj le!	
+HEAVY-0087	heavy_autocappedcontrolpoint02.mp3	A miénk!	
+HEAVY-0088	heavy_autocappedcontrolpoint03.mp3	Gyere, vedd vissza!	
+HEAVY-0089	heavy_autocappedintelligence01.mp3	Hosszú utazás volt!	
+HEAVY-0090	heavy_autocappedintelligence02.mp3	Sok gyávát öltem meg ezért.	
+HEAVY-0091	heavy_autocappedintelligence03.mp3	Nem szokásos munkám, de hát! Eheheh.	
+HEAVY-0092	heavy_autodejectedtie01.mp3	Veszítünk, de ők sem nyernek?	
+HEAVY-0093	heavy_autodejectedtie02.mp3	Mindenki veszít! Mindenki! Ha ha!	[laughs]
+HEAVY-0094	heavy_autodejectedtie03.mp3	Aaaagh!	
+HEAVY-0095	heavy_autoonfire01.mp3	Tűz van! Tűz van! Minden lángol!	[panicked]
+HEAVY-0096	heavy_autoonfire02.mp3	Tűz van, égek!	[panicked]
+HEAVY-0097	heavy_autoonfire03.mp3	Égek, égek!	[panicked]
+HEAVY-0098	heavy_autoonfire04.mp3	A húsom ég, mindenem lángol!	[panicked]
+HEAVY-0099	heavy_autoonfire05.mp3	Agh, agh, tűz van mindenhol, égek!	[panicked]
+HEAVY-0100	heavy_award01.mp3	Nézzetek rám! Nézzetek rám!	
+HEAVY-0101	heavy_award02.mp3	Én vagyok a hős!	
+HEAVY-0102	heavy_award03.mp3	Szép nap ez az Óriás Embernek!	
+HEAVY-0103	heavy_award04.mp3	Mindenki! Nézzetek rám!	
+HEAVY-0104	heavy_award05.mp3	Igen, igen!	
+HEAVY-0105	heavy_award06.mp3	Ez nagyon jó!	
+HEAVY-0106	heavy_award07.mp3	Nagyon jó, nagyon NAGYON jó!	
+HEAVY-0107	heavy_award08.mp3	A legveszélyesebb ember vagyok a VILÁGON!	
+HEAVY-0108	heavy_award09.mp3	Ki mer most szembeszállni velem?	
+HEAVY-0109	heavy_award10.mp3	Féljetek tőlem, gyávák!	
+HEAVY-0110	heavy_award11.mp3	Dísze vagyok a csapatnak.	
+HEAVY-0111	heavy_award12.mp3	Az érem! Olyan picike!	
+HEAVY-0112	heavy_award13.mp3	Rengeteg érmém van!	
+HEAVY-0113	heavy_award14.mp3	Még egy érem! Ez jó!	
+HEAVY-0114	heavy_award15.mp3	Nagy háborús hős vagyok!	
+HEAVY-0115	heavy_award16.mp3	Most én vagyok a csapat királya!	
+HEAVY-0116	heavy_battlecry01.mp3	Itt jövök, felkészülj!	[shouting]
+HEAVY-0117	heavy_battlecry02.mp3	Meneküljetek, gyávák!	[shouting]
+HEAVY-0118	heavy_battlecry03.mp3	Raaaaaaaaagh!	[shouting]
+HEAVY-0119	heavy_battlecry04.mp3	Bújjatok el, gyávák!	[shouting]
+HEAVY-0120	heavy_battlecry05.mp3	Yaaaaaaaaaaaagh!	[shouting]
+HEAVY-0121	heavy_battlecry06.mp3	Élek, élek!	[shouting]
+HEAVY-0122	heavy_cartgoingbackdefense01.mp3	Hajrá, csapat, hajrá, előre, gyerünk!	
+HEAVY-0123	heavy_cartgoingbackdefense02.mp3	Visszaküldjük a pici kocsit haza!	
+HEAVY-0124	heavy_cartgoingbackdefense03.mp3	Most már a mi kocsink!	
+HEAVY-0125	heavy_cartgoingbackdefense04.mp3	Szép munka, mindenki!	
+HEAVY-0126	heavy_cartgoingbackdefense05.mp3	Vigyük vissza a kocsit!	
+HEAVY-0127	heavy_cartgoingbackdefense06.mp3	Igen! Visszatoljuk a kocsit!	
+HEAVY-0128	heavy_cartgoingbackdefense07.mp3	Visszatoljuk a kocsit!	
+HEAVY-0129	heavy_cartgoingbackdefense08.mp3	Szép munka volt, mindenki!	
+HEAVY-0130	heavy_cartgoingbackoffense01.mp3	A kocsi rossz felé megy!	
+HEAVY-0131	heavy_cartgoingbackoffense02.mp3	Neeeem!	
+HEAVY-0132	heavy_cartgoingbackoffense03.mp3	Kis emberek ellopják a kocsinkat!	
+HEAVY-0133	heavy_cartgoingbackoffense04.mp3	Agh! Elment a kocsi!	
+HEAVY-0134	heavy_cartgoingbackoffense05.mp3	Bébi csapaté a kocsi!	
+HEAVY-0135	heavy_cartgoingbackoffense06.mp3	Másik csapaté a kocsi!	
+HEAVY-0136	heavy_cartgoingbackoffense07.mp3	Nem! A kocsi rossz felé megy!	
+HEAVY-0137	heavy_cartmovingforwarddefense01.mp3	A kocsihoz, emberek!	
+HEAVY-0138	heavy_cartmovingforwarddefense02.mp3	Állítsuk meg a kocsit!	
+HEAVY-0139	heavy_cartmovingforwarddefense03.mp3	Állítsuk meg a kocsit.	
+HEAVY-0140	heavy_cartmovingforwarddefense04.mp3	Óóó neeeem! A pici kocsi elkezdett mozogni!	
+HEAVY-0141	heavy_cartmovingforwarddefense05.mp3	Argh! Hova megy a kocsi?	
+HEAVY-0142	heavy_cartmovingforwarddefense06.mp3	Aiiieeghh! Hova megy a kocsi? Hova megy?	
+HEAVY-0143	heavy_cartmovingforwardoffense01.mp3	Toljuk tovább!	
+HEAVY-0144	heavy_cartmovingforwardoffense02.mp3	Toljuk tovább a pici kocsit!	
+HEAVY-0145	heavy_cartmovingforwardoffense03.mp3	Előre, dicső kocsi!	
+HEAVY-0146	heavy_cartmovingforwardoffense04.mp3	Menjünk tovább!	
+HEAVY-0147	heavy_cartmovingforwardoffense05.mp3	Mindenki! Toljuk!	
+HEAVY-0148	heavy_cartmovingforwardoffense06.mp3	Toljuuuuk!	
+HEAVY-0149	heavy_cartmovingforwardoffense07.mp3	Gyerünk!	
+HEAVY-0150	heavy_cartmovingforwardoffense08.mp3	Toljuk, toljuk a kocsit!	
+HEAVY-0151	heavy_cartmovingforwardoffense09.mp3	Gyerünk, gyerünk, davay!	
+HEAVY-0152	heavy_cartmovingforwardoffense10.mp3	Gyerünk, gyerünk, toljuk a kocsit!	
+HEAVY-0153	heavy_cartmovingforwardoffense11.mp3	Mindenki, toljuk a kocsit!	
+HEAVY-0154	heavy_cartmovingforwardoffense12.mp3	Mindannyian toljuk!	
+HEAVY-0155	heavy_cartmovingforwardoffense13.mp3	Toljuk a kocsit!	
+HEAVY-0156	heavy_cartmovingforwardoffense14.mp3	Toljuk, toljuk!	
+HEAVY-0157	heavy_cartmovingforwardoffense15.mp3	Ne féljetek a bombától! Toljuk!	
+HEAVY-0158	heavy_cartmovingforwardoffense16.mp3	Toljuk a bombakocsit! GYERÜNK!	
+HEAVY-0159	heavy_cartmovingforwardoffense17.mp3	Előre, nagy bombakocsi!	
+HEAVY-0160	heavy_cartstaycloseoffense01.mp3	Maradjatok a kocsinál!	
+HEAVY-0161	heavy_cartstaycloseoffense02.mp3	Maradjatok közel a kocsihoz!	
+HEAVY-0162	heavy_cartstaycloseoffense03.mp3	Gyertek mind a kocsihoz!	
+HEAVY-0163	heavy_cartstaycloseoffense04.mp3	Gyertek a bombakocsihoz!	
+HEAVY-0164	heavy_cartstaycloseoffense05.mp3	GYERTEK A BOMBAKOCSIHOZ!	
+HEAVY-0165	heavy_cartstaycloseoffense06.mp3	A bomba barát! Gyertek, látogassátok meg!	
+HEAVY-0166	heavy_cartstopitdefense01.mp3	Álljatok a kocsi mellé!	
+HEAVY-0167	heavy_cartstopitdefense02.mp3	Álljatok a kocsihoz!	
+HEAVY-0168	heavy_cartstopitdefense03.mp3	Megállítjuk a kocsit!	
+HEAVY-0169	heavy_cartstopitdefense04.mp3	Gyertek a bombakocsihoz!	
+HEAVY-0170	heavy_cartstoppedoffense01.mp3	A kocsi nem tolja magát!	
+HEAVY-0171	heavy_cartstoppedoffense02.mp3	Tolni kell a pici kocsit!	
+HEAVY-0172	heavy_cartstoppedoffense03.mp3	Argh! A kocsi nem mozog!	
+HEAVY-0173	heavy_cartstoppedoffense04.mp3	A bomba megállt!	
+HEAVY-0174	heavy_cheers01.mp3	Igeeeen!	
+HEAVY-0175	heavy_cheers02.mp3	Ouuuuugh!	
+HEAVY-0176	heavy_cheers03.mp3	Mennyi vér! Minden csupa vér!	
+HEAVY-0177	heavy_cheers04.mp3	Ahahaha!	
+HEAVY-0178	heavy_cheers05.mp3	Mi gyilkosok vagyunk!	
+HEAVY-0179	heavy_cheers06.mp3	Óriás vagyok!	
+HEAVY-0180	heavy_cheers07.mp3	Dah da da-dah da da-da-da-da-da-dahhhh!	
+HEAVY-0181	heavy_cheers08.mp3	Do do doh do. Do do do do. Gyere énekelj velem! Do do do doh do.	
+HEAVY-0182	heavy_cloakedspy01.mp3	Egy kém van!	
+HEAVY-0183	heavy_cloakedspy02.mp3	Látok egy kémet!	
+HEAVY-0184	heavy_cloakedspy03.mp3	Egy kém!	
+HEAVY-0185	heavy_cloakedspy04.mp3	Kémkedem a kis szememmel!	
+HEAVY-0186	heavy_cloakedspyidentify01.mp3	Felderítő kém!	
+HEAVY-0187	heavy_cloakedspyidentify02.mp3	Katona, kém!	
+HEAVY-0188	heavy_cloakedspyidentify03.mp3	Gépágyús kém!	
+HEAVY-0189	heavy_cloakedspyidentify04.mp3	Piró, az ott egy kém!	
+HEAVY-0190	heavy_cloakedspyidentify05.mp3	Robbantós is kém!	
+HEAVY-0191	heavy_cloakedspyidentify06.mp3	Kém, de nem a miénk!	
+HEAVY-0192	heavy_cloakedspyidentify07.mp3	Szanitéc kém!	
+HEAVY-0193	heavy_cloakedspyidentify08.mp3	Mérnök is kém!	
+HEAVY-0194	heavy_cloakedspyidentify09.mp3	Mesterlövész kém!	
+HEAVY-0195	heavy_domination01.mp3	Kicsi, kicsi ember.	
+HEAVY-0196	heavy_domination02.mp3	Nem vagy ellenfél nekem!	
+HEAVY-0197	heavy_domination03.mp3	Nyugodtan sírhatsz, bébi.	
+HEAVY-0198	heavy_domination04.mp3	Nem bújhatsz el, gyáva.	
+HEAVY-0199	heavy_domination05.mp3	Fuss haza anyukához!	
+HEAVY-0200	heavy_domination06.mp3	Bújj el, gyáva! Megtalállak.	
+HEAVY-0201	heavy_domination07.mp3	Szétnyomtalak, mint egy bogarat!	
+HEAVY-0202	heavy_domination08.mp3	Van egy tervem: még több fájdalom!	
+HEAVY-0203	heavy_domination10.mp3	Bébi pelenkaszagot érzek?	
+HEAVY-0204	heavy_domination11.mp3	Uh oh! Valaki bevizelt, azt hiszem!	
+HEAVY-0205	heavy_domination12.mp3	Megint jövök érted!	
+HEAVY-0206	heavy_domination13.mp3	Végtelen fájdalmat ígérek neked.	
+HEAVY-0207	heavy_domination14.mp3	Nem tudsz legyőzni!	
+HEAVY-0208	heavy_domination15.mp3	Az az égés? Az a szégyen.	
+HEAVY-0209	heavy_domination16.mp3	Megöllek, és megöllek, és megöllek!	
+HEAVY-0210	heavy_domination17.mp3	Halott vagy. Nem nagy meglepetés.	
+HEAVY-0211	heavy_domination18.mp3	Téged megölni most teljes munka.	
+HEAVY-0212	heavy_fairyprincess01.mp3	Gépágyús a legszebb hercegnő!	
+HEAVY-0213	heavy_fairyprincess02.mp3	Gépágyús mese. Életre kelt!	
+HEAVY-0214	heavy_fairyprincess03.mp3	Gépágyús kívánságtündér. Kívánj!	
+HEAVY-0215	heavy_fairyprincess04.mp3	Gépágyús cukorból van!	
+HEAVY-0216	heavy_fairyprincess05.mp3	Ohh. Gépágyús részeg.	
+HEAVY-0217	heavy_fairyprincess06.mp3	Bah, Gépágyús megbánta a jelmezt.	
+HEAVY-0218	heavy_fairyprincess07.mp3	Ohh. Ez rossz jelmezválasztás volt.	
+HEAVY-0219	heavy_fairyprincess08.mp3	AZT KÍVÁNTAD, HOGY GÉPÁGYÚS MEGÖLJÖN? KÍVÁNSÁG TELJESÜLT!	
+HEAVY-0220	heavy_fairyprincess09.mp3	Kislánynak vagyok öltözve. Te vagy a legnagyobb bébi!	
+HEAVY-0221	heavy_fairyprincess10.mp3	Mindenki! A barátság hülye varázslat!	
+HEAVY-0222	heavy_fairyprincess11.mp3	Fésüld meg Gépágyús haját! FÉSÜLD!	
+HEAVY-0223	heavy_fairyprincess12.mp3	Ne nevess Gépágyúson!	
+HEAVY-0224	heavy_fairyprincess13.mp3	Gyere közelebb. Gépágyús kicsi tündér. Nem nyom össze.	
+HEAVY-0225	heavy_fairyprincess14.mp3	Mondd Gépágyúsnak, hogy ő a legszebb hercegnő! MOST!	
+HEAVY-0226	heavy_fairyprincess15.mp3	Szép kis hercegnő jött, hogy MEGÖLJÖN!	
+HEAVY-0227	heavy_fairyprincess16.mp3	Gépágyús: Anasztázia, orosz hercegnő. Komoly történelmi JELMEZ!	
+HEAVY-0228	heavy_fairyprincess17.mp3	Az orosz fogtündér eljött a fogaidért!	
+HEAVY-0229	heavy_fairyprincess18.mp3	Add a fogaidat az orosz fogtündérnek. Azok a nép fogai. Mindenkinek!	
+HEAVY-0230	heavy_fairyprincess19.mp3	Az orosz fogtündér eljött MINDEN FOGADÉRT! Ha ha ha!	[laughs]
+HEAVY-0231	heavy_fightoncap01.mp3	A pontra!	
+HEAVY-0232	heavy_fightoncap02.mp3	Harcoljatok a ponton!	
+HEAVY-0233	heavy_fightoncap03.mp3	Gyertek a pontra!	
+HEAVY-0234	heavy_fightoncap04.mp3	Menjetek a pontra!	
+HEAVY-0235	heavy_generic01.mp3	Csókolj meg.	
+HEAVY-0236	heavy_go01.mp3	Gyerünk! Gyerünk! Gyerünk!	
+HEAVY-0237	heavy_go02.mp3	Gyerünk!	
+HEAVY-0238	heavy_go03.mp3	Mozgás!	
+HEAVY-0239	heavy_goodjob01.mp3	Ez jó.	
+HEAVY-0240	heavy_goodjob02.mp3	Jóóó!	
+HEAVY-0241	heavy_goodjob03.mp3	Szép munka!	
+HEAVY-0242	heavy_goodjob04.mp3	Khorosho!	
+HEAVY-0243	heavy_headleft01.mp3	Balra!	
+HEAVY-0244	heavy_headleft02.mp3	Balra!	
+HEAVY-0245	heavy_headleft03.mp3	Balra!	
+HEAVY-0246	heavy_headright01.mp3	Jobbra!	
+HEAVY-0247	heavy_headright02.mp3	Jobbra!	
+HEAVY-0248	heavy_headright03.mp3	Jobbra!	
+HEAVY-0249	heavy_helpme01.mp3	Segítség!	
+HEAVY-0250	heavy_helpme02.mp3	Azonnal segítsetek!	
+HEAVY-0251	heavy_helpme03.mp3	Segítsetek!	
+HEAVY-0252	heavy_helpmecapture01.mp3	Foglaljátok el a pontot!	
+HEAVY-0253	heavy_helpmecapture02.mp3	Segítsetek elfoglalni!	
+HEAVY-0254	heavy_helpmecapture03.mp3	Segíts foglalni!	
+HEAVY-0255	heavy_helpmedefend01.mp3	Itt védekezzetek!	
+HEAVY-0256	heavy_helpmedefend02.mp3	Ki áll velem? Ki elég férfi?	
+HEAVY-0257	heavy_helpmedefend03.mp3	Segítség, védjetek!	
+HEAVY-0258	heavy_incoming01.mp3	Jönnek!	
+HEAVY-0259	heavy_incoming02.mp3	Közelednek!	
+HEAVY-0260	heavy_incoming03.mp3	KÖZELEDNEK MÁÁÁÁR!	
+HEAVY-0261	heavy_item_birdhead_domination01.mp3	Ahogy ígértem, Gépágyús most tojást rak a szádba.	
+HEAVY-0262	heavy_item_birdhead_domination02.mp3	Most Madár Gépágyús kihányja a férgeket a torkodon.	
+HEAVY-0263	heavy_item_birdhead_round_start01.mp3	Fussatok, gyávák! Csirip csirip csiriiip!	
+HEAVY-0264	heavy_item_birdhead_round_start02.mp3	Gépágyúsnak pici madárfeje van! Ne beszélj erről.	
+HEAVY-0265	heavy_item_birdhead_round_start03.mp3	Jövök, gyávák! Tojást rakni a szátokba!	
+HEAVY-0266	heavy_item_birdhead_round_start04.mp3	Élek! Groteszk madárfejjel. Borzasztó!	
+HEAVY-0267	heavy_item_birdhead_round_start05.mp3	Madár-Gépágyús él! Rejtsétek a magokat, gyávák!	
+HEAVY-0268	heavy_item_birdhead_uber01.mp3	Csirip-csiriiip! Ha ha ha ha ha!	
+HEAVY-0269	heavy_item_birdhead_uber02.mp3	Bújjatok, férgek! Ha ha ha ha!	
+HEAVY-0270	heavy_item_birdhead_uber03.mp3	Bújjatok, férgek! Mászzatok a golyóálló Madár-Gépágyústól!	
+HEAVY-0271	heavy_item_unicorn_domination01.mp3	Gépágyús rózsaszín póni jelmezben, és te vagy a legnagyobb idióta.	
+HEAVY-0272	heavy_item_unicorn_domination02.mp3	Ha ha ha ha! Igen, a rózsaszín parókás férfi nevet rajtad!	
+HEAVY-0273	heavy_item_unicorn_round_start01.mp3	Nem bújhatsz el a póni Gépágyús elől!	
+HEAVY-0274	heavy_item_unicorn_round_start02.mp3	Mennyi unikornis!	
+HEAVY-0275	heavy_item_unicorn_round_start03.mp3	Gépágyús varázslatos rózsaszín ló!	
+HEAVY-0276	heavy_item_unicorn_round_start04.mp3	Gépágyús varázsló rózsaszín ló! Többet nem említjük.	
+HEAVY-0277	heavy_item_unicorn_round_start05.mp3	Fussatok, gyávák! Fussatok a mágikus póni Gépágyústól!	
+HEAVY-0278	heavy_item_unicorn_uber01.mp3	Ha ha ha! Golyóálló rózsaszín póni vagyok!	
+HEAVY-0279	heavy_item_unicorn_uber02.mp3	Bújj a rózsaszín sörény mögé, Doktor!	
+HEAVY-0280	heavy_item_unicorn_uber03.mp3	Én vagyok a varázslatos halálpóni.	
+HEAVY-0281	heavy_jeers01.mp3	Búúúúúú!	
+HEAVY-0282	heavy_jeers02.mp3	Aaaaaaagh!	
+HEAVY-0283	heavy_jeers03.mp3	Hülye, hülye, hülye, hülye!	
+HEAVY-0284	heavy_jeers04.mp3	Neeeeem!	
+HEAVY-0285	heavy_jeers05.mp3	Ohhh, milyen szomorú nap!	
+HEAVY-0286	heavy_jeers06.mp3	Melyikőtök sír itt?	
+HEAVY-0287	heavy_jeers07.mp3	Bah! Túl sok kicsi ember ebben a csapatban!	
+HEAVY-0288	heavy_jeers08.mp3	Mondd, hol rontottuk el ennyire?	
+HEAVY-0289	heavy_jeers09.mp3	Hogy történhetett?	
+HEAVY-0290	heavy_laugherbigsnort01.mp3	Ha ha ha ha ha ha ha!	
+HEAVY-0291	heavy_laughevil04.mp3	Hőhőhő!	
+HEAVY-0292	heavy_laughlong02.mp3	Ho, hohoho, ez bizony térdre vág!	
+HEAVY-0293	heavy_laughshort01.mp3	Haha!	
+HEAVY-0294	heavy_laughshort02.mp3	Hah!	
+HEAVY-0295	heavy_medic01.mp3	Szanitéc!	
+HEAVY-0296	heavy_medic02.mp3	SZANITÉC!	
+HEAVY-0297	heavy_medic03.mp3	Doktor!	
+HEAVY-0298	heavy_medicfollow01.mp3	Gyere, Doktor.	
+HEAVY-0299	heavy_medicfollow02.mp3	Együtt megyünk, Doktor.	
+HEAVY-0300	heavy_medicfollow03.mp3	Doktor, erre!	
+HEAVY-0301	heavy_medicfollow04.mp3	Csapatidő, Doktor!	
+HEAVY-0302	heavy_medicfollow05.mp3	Gyere, Doktor.	
+HEAVY-0303	heavy_medicfollow06.mp3	Gyere!	
+HEAVY-0304	heavy_medicfollow07.mp3	Gyere már, Doktor.	
+HEAVY-0305	heavy_meleedare01.mp3	Harcolj, mint egy nagy ember!	
+HEAVY-0306	heavy_meleedare02.mp3	Ahh, a fegyver bébié!	
+HEAVY-0307	heavy_meleedare03.mp3	Harcolj velem, gyáva!	
+HEAVY-0308	heavy_meleedare04.mp3	Üss meg. Merészeld, ha mersz.	
+HEAVY-0309	heavy_meleedare05.mp3	Puszta kézzel öllek meg!	
+HEAVY-0310	heavy_meleedare06.mp3	Birkózzunk, kicsi ember!	
+HEAVY-0311	heavy_meleedare07.mp3	Emeld az öklöd.	
+HEAVY-0312	heavy_meleedare08.mp3	Shh! Sasha most alszik.	
+HEAVY-0313	heavy_meleedare09.mp3	Nem fair fegyvert használni egy pici emberen.	
+HEAVY-0314	heavy_meleedare10.mp3	Miért pazarolj golyót egy picire?	
+HEAVY-0315	heavy_meleedare11.mp3	Harcolj!	
+HEAVY-0316	heavy_meleedare12.mp3	Gyere, vívjunk, mint férfiak.	
+HEAVY-0317	heavy_meleedare13.mp3	Harcoljunk: ember a pici bébi ellen.	
+HEAVY-0318	heavy_meleeing01.mp3	BUM!	
+HEAVY-0319	heavy_meleeing02.mp3	AUGHN!	
+HEAVY-0320	heavy_meleeing03.mp3	Ezt kapd!	
+HEAVY-0321	heavy_meleeing04.mp3	És ezt!	
+HEAVY-0322	heavy_meleeing05.mp3	És azt!	
+HEAVY-0323	heavy_meleeing06.mp3	És ezt!	
+HEAVY-0324	heavy_meleeing07.mp3	Jobbra!	
+HEAVY-0325	heavy_meleeing08.mp3	Balra!	
+HEAVY-0326	heavy_moveup01.mp3	Vidd fel!	
+HEAVY-0327	heavy_moveup02.mp3	Vidd előre a cuccot!	
+HEAVY-0328	heavy_moveup03.mp3	Vidd fel a gépet!	
+HEAVY-0329	heavy_mvm_ask_ready01.mp3	Mindenki készen áll?	
+HEAVY-0330	heavy_mvm_ask_ready02.mp3	Ki nem áll készen?	
+HEAVY-0331	heavy_mvm_ask_ready03.mp3	Melyik gyáva nem áll készen harcolni?	
+HEAVY-0332	heavy_mvm_ask_ready04.mp3	Ki nem kész a harcra?	
+HEAVY-0333	heavy_mvm_bomb_destroyed01.mp3	A bomba halott.	
+HEAVY-0334	heavy_mvm_bomb_see01.mp3	Bomba!	
+HEAVY-0335	heavy_mvm_bomb_see02.mp3	A fémgyávák viszik a bombát!	
+HEAVY-0336	heavy_mvm_bomb_upgrade01.mp3	A bombavivő erősebb lett!	
+HEAVY-0337	heavy_mvm_bomb_upgrade02.mp3	A bombavivő erősebb!	
+HEAVY-0338	heavy_mvm_class_is_dead01.mp3	A Mérnök halott!	
+HEAVY-0339	heavy_mvm_class_is_dead02.mp3	A Kém meghalt!	
+HEAVY-0340	heavy_mvm_class_is_dead03.mp3	Felderítő halott!	
+HEAVY-0341	heavy_mvm_class_is_dead04.mp3	Gépágyús halott.	
+HEAVY-0342	heavy_mvm_class_is_dead05.mp3	Robbantós halott!	
+HEAVY-0343	heavy_mvm_class_is_dead06.mp3	Mesterlövész halott!	
+HEAVY-0344	heavy_mvm_class_is_dead07.mp3	Piró halott!	
+HEAVY-0345	heavy_mvm_class_is_dead08.mp3	Szanitéc halott!	
+HEAVY-0346	heavy_mvm_close_call01.mp3	Huh, ez közel volt.	
+HEAVY-0347	heavy_mvm_close_call02.mp3	Fú. Túl öreg és túl nagy vagyok ehhez.	
+HEAVY-0348	heavy_mvm_collect_credits01.mp3	Össze kell gyűjteni a pénzt.	
+HEAVY-0349	heavy_mvm_collect_credits02.mp3	Gyertek, szedjük össze a pénzt!	
+HEAVY-0350	heavy_mvm_collect_credits03.mp3	A pénz nem vár örökké!	
+HEAVY-0351	heavy_mvm_collect_credits04.mp3	Elveszítjük a pénzt!	
+HEAVY-0352	heavy_mvm_encourage_upgrade01.mp3	Fejlesztőállomáshoz!	
+HEAVY-0353	heavy_mvm_encourage_upgrade02.mp3	Fejlesztés, fejlesztés!	
+HEAVY-0354	heavy_mvm_encourage_upgrade03.mp3	Minden kicsi fejlesszen!	
+HEAVY-0355	heavy_mvm_get_upgrade01.mp3	Jól érzem magam.	
+HEAVY-0356	heavy_mvm_get_upgrade02.mp3	Szép nap ez az Óriás Embernek.	
+HEAVY-0357	heavy_mvm_get_upgrade03.mp3	Nagyobbnak érzem magam. Jó.	
+HEAVY-0358	heavy_mvm_get_upgrade04.mp3	Da, ez segíteni fog.	
+HEAVY-0359	heavy_mvm_get_upgrade05.mp3	Hmmm, a pici robotok nagy bajban vannak.	
+HEAVY-0360	heavy_mvm_get_upgrade06.mp3	Hozz nekem robotokat harcolni.	
+HEAVY-0361	heavy_mvm_giant_robot01.mp3	A fémóriás öl meg minket!	
+HEAVY-0362	heavy_mvm_giant_robot02.mp3	Nem vagy olyan hatalmas, pici óriás!	
+HEAVY-0363	heavy_mvm_giant_robot03.mp3	Az óriásroboté a bomba!	
+HEAVY-0364	heavy_mvm_giant_robot04.mp3	Fémóriás!	
+HEAVY-0365	heavy_mvm_kill_rocket01.mp3	Viszlát rakéta! Ha!	
+HEAVY-0366	heavy_mvm_kill_rocket02.mp3	Megölöm a rakétákat!	
+HEAVY-0367	heavy_mvm_kill_rocket03.mp3	Halj meg, rakéta!	
+HEAVY-0368	heavy_mvm_loot_common01.mp3	Hmm. Ez nagyon szép.	
+HEAVY-0369	heavy_mvm_loot_common02.mp3	Hmm! Jó cucc.	
+HEAVY-0370	heavy_mvm_loot_godlike01.mp3	Ez a legjobb dolog! A legeslegjobb!	
+HEAVY-0371	heavy_mvm_loot_godlike02.mp3	Tökéletes!	
+HEAVY-0372	heavy_mvm_loot_godlike03.mp3	Ja da da da da da! Ez a legjobb dolog! Gépágyúsé a legeslegjobb! Az övé, ne nyúlj hozzá, mert megöl téged! Da dum da dum dum da dum da!	[laughs]
+HEAVY-0373	heavy_mvm_loot_rare01.mp3	Nagyon szép!	
+HEAVY-0374	heavy_mvm_loot_rare02.mp3	Ah, ilyet nem sokat láttam!	
+HEAVY-0375	heavy_mvm_loot_rare03.mp3	Ezt kincsként őrzöm!	
+HEAVY-0376	heavy_mvm_mannhattan_gate_atk01.mp3	Robotok a kapunál!	
+HEAVY-0377	heavy_mvm_mannhattan_gate_atk02.mp3	Fémemberek a kapunál!	
+HEAVY-0378	heavy_mvm_mannhattan_gate_take01.mp3	A robotok beveték a kaput!	
+HEAVY-0379	heavy_mvm_mighty_robot01.mp3	A fémóriás öl meg minket!	
+HEAVY-0380	heavy_mvm_mighty_robot02.mp3	Nem vagy olyan hatalmas, pici óriás.	
+HEAVY-0381	heavy_mvm_mighty_robot03.mp3	Az óriásroboté a bomba!	
+HEAVY-0382	heavy_mvm_mighty_robot04.mp3	Fémóriás!	
+HEAVY-0383	heavy_mvm_rage01.mp3	Nagyon mérges vagyok!	[angry]
+HEAVY-0384	heavy_mvm_rage02.mp3	Utálom a fémet!	[angry]
+HEAVY-0385	heavy_mvm_rage03.mp3	Utálom a robotokat!	[angry]
+HEAVY-0386	heavy_mvm_rage04.mp3	Robotok! Szétzúzlak titeket!	[angry]
+HEAVY-0387	heavy_mvm_resurrect01.mp3	A halál csak feldühíti Gépágyúst!	
+HEAVY-0388	heavy_mvm_resurrect02.mp3	Ha ha ha ha! Gépágyús visszatért, bébik!	
+HEAVY-0389	heavy_mvm_resurrect03.mp3	Kösz az életet, doki!	
+HEAVY-0390	heavy_mvm_resurrect04.mp3	Itt vagyok újra!	
+HEAVY-0391	heavy_mvm_resurrect05.mp3	Ha ha ha!	
+HEAVY-0392	heavy_mvm_resurrect06.mp3	Ho ho ho ho ho!	
+HEAVY-0393	heavy_mvm_resurrect07.mp3	Ki ölte meg?!	
+HEAVY-0394	heavy_mvm_robot_sapped01.mp3	Robot mentesítve!	
+HEAVY-0395	heavy_mvm_robot_sapped02.mp3	Mentesítő robot!	
+HEAVY-0396	heavy_mvm_say_ready01.mp3	Kész vagyok!	
+HEAVY-0397	heavy_mvm_say_ready02.mp3	Kész vagyok.	
+HEAVY-0398	heavy_mvm_say_ready03.mp3	Kész vagyok a robotokra.	
+HEAVY-0399	heavy_mvm_say_ready04.mp3	Akkor kezdjük.	
+HEAVY-0400	heavy_mvm_say_ready05.mp3	Hozz fémembereket harcolni.	
+HEAVY-0401	heavy_mvm_sentry_buster01.mp3	Őrtorony-robbantó!	
+HEAVY-0402	heavy_mvm_sentry_buster02.mp3	Szétzúztam a pici Őrtorony-robbantót!	
+HEAVY-0403	heavy_mvm_sniper01.mp3	Mesterlövész!	
+HEAVY-0404	heavy_mvm_stand_alone01.mp3	Egyedül vagyok.	
+HEAVY-0405	heavy_mvm_stand_alone02.mp3	Robotok! Egyedül győzlek le titeket!	
+HEAVY-0406	heavy_mvm_tank_alert01.mp3	Taaaank!	
+HEAVY-0407	heavy_mvm_tank_alert02.mp3	Lőjétek a tankot!	
+HEAVY-0408	heavy_mvm_tank_alert03.mp3	Mindenki, lőjétek a tankot!	
+HEAVY-0409	heavy_mvm_tank_dead01.mp3	A tank elpusztult!	
+HEAVY-0410	heavy_mvm_tank_deploy01.mp3	A tank lerakja a bombát!	
+HEAVY-0411	heavy_mvm_taunt01.mp3	Fémemberek pusztítója vagyok.	
+HEAVY-0412	heavy_mvm_taunt02.mp3	Fémgyávák, fussatok az óriástól!	[laughs]
+HEAVY-0413	heavy_mvm_wave_end01.mp3	Visszavertük őket!	
+HEAVY-0414	heavy_mvm_wave_end02.mp3	Fussatok, robotok! Vissza a fém bébi házba!	
+HEAVY-0415	heavy_mvm_wave_end03.mp3	Robotok! Nem nyerhettek!	
+HEAVY-0416	heavy_mvm_wave_end04.mp3	Az ember a legjobb!	
+HEAVY-0417	heavy_mvm_wave_end05.mp3	Robotok! Szétzúzlak. Picikék vagytok.	
+HEAVY-0418	heavy_needdispenser01.mp3	Adagolót ide!	
+HEAVY-0419	heavy_needsentry01.mp3	Őrtornyot ide.	
+HEAVY-0420	heavy_needteleporter01.mp3	Teleportot ide.	
+HEAVY-0421	heavy_negativevocalization01.mp3	Bah!	
+HEAVY-0422	heavy_negativevocalization02.mp3	Ó neeeem!	
+HEAVY-0423	heavy_negativevocalization03.mp3	Ez nem jó!	
+HEAVY-0424	heavy_negativevocalization04.mp3	Nagyon rossz!	
+HEAVY-0425	heavy_negativevocalization05.mp3	Ez rossz!	
+HEAVY-0426	heavy_negativevocalization06.mp3	Ó, ez nagyon rossz!	
+HEAVY-0427	heavy_niceshot01.mp3	Jó lövés!	
+HEAVY-0428	heavy_niceshot02.mp3	Puff! Hahaha!	
+HEAVY-0429	heavy_niceshot03.mp3	Szép lövés!	
+HEAVY-0430	heavy_no01.mp3	Net!	
+HEAVY-0431	heavy_no02.mp3	Nem!	
+HEAVY-0432	heavy_no03.mp3	Nem lehetséges!	
+HEAVY-0433	heavy_positivevocalization01.mp3	Nagyon boldog vagyok!	
+HEAVY-0434	heavy_positivevocalization02.mp3	Milyen jó idők!	
+HEAVY-0435	heavy_positivevocalization03.mp3	Élek! Érzem, hogy élek!	
+HEAVY-0436	heavy_positivevocalization04.mp3	Nagyon jó!	
+HEAVY-0437	heavy_positivevocalization05.mp3	Da, ez működni fog!	
+HEAVY-0438	heavy_revenge01.mp3	Semmit sem jelentesz nekem.	
+HEAVY-0439	heavy_revenge02.mp3	Elfogyott a szerencséd.	
+HEAVY-0440	heavy_revenge03.mp3	Ez legyen neked tanulság.	
+HEAVY-0441	heavy_revenge04.mp3	Soha, soha ne dühíts fel.	
+HEAVY-0442	heavy_revenge05.mp3	Nem vagy olyan jó, mint hiszed.	
+HEAVY-0443	heavy_revenge06.mp3	Szégyelled magad, igaz?	
+HEAVY-0444	heavy_revenge07.mp3	Ezt már rég meg kellett tennem!	
+HEAVY-0445	heavy_revenge08.mp3	Azt hitted, legyőzhetsz?	
+HEAVY-0446	heavy_revenge09.mp3	Azt hitted, elfelejtettelek?!	
+HEAVY-0447	heavy_revenge10.mp3	Ó nem, téged nem felejtettelek el!	
+HEAVY-0448	heavy_revenge11.mp3	Szerintem harcolj valaki sokkal, sokkal kisebbel.	
+HEAVY-0449	heavy_revenge12.mp3	Most már emlékszel rám?!	
+HEAVY-0450	heavy_revenge13.mp3	Legközelebb a saját méreteddel szállj szembe!	
+HEAVY-0451	heavy_revenge14.mp3	Még nem végeztem veled!	
+HEAVY-0452	heavy_revenge15.mp3	Ez csak a kezdete a fájdalomnak, amit okozok neked.	
+HEAVY-0453	heavy_sandwichtaunt01.mp3	Ahh, milyen laktató! Hahaha!	
+HEAVY-0454	heavy_sandwichtaunt02.mp3	Szaftos és finom! Heheha!	
+HEAVY-0455	heavy_sandwichtaunt03.mp3	A szendvics erőt ad!	
+HEAVY-0456	heavy_sandwichtaunt04.mp3	Tele vagyok szendviccsel, és jövök érted!	
+HEAVY-0457	heavy_sandwichtaunt05.mp3	A szendvics és én jövünk érted!	
+HEAVY-0458	heavy_sandwichtaunt06.mp3	Ne fuss! Csak sonka!	
+HEAVY-0459	heavy_sandwichtaunt07.mp3	A szalámi tökéletes üzemanyag pici gyávák öléséhez!	
+HEAVY-0460	heavy_sandwichtaunt08.mp3	Szeendvics, szendvics!	
+HEAVY-0461	heavy_sandwichtaunt09.mp3	Én és a szendvicsem.	
+HEAVY-0462	heavy_sandwichtaunt10.mp3	Mit mondtál, szendvics? Ölj meg mindenkit? Jó ötlet! Hahaha!	
+HEAVY-0463	heavy_sandwichtaunt11.mp3	Nézzétek, ahogy a pici emberkék menekülnek a szendvics elől!	
+HEAVY-0464	heavy_sandwichtaunt12.mp3	Kiszámíthatatlan vagy, szendvics, de jó zsaru!	
+HEAVY-0465	heavy_sandwichtaunt13.mp3	A szendvics és én elverünk téged!	
+HEAVY-0466	heavy_sandwichtaunt14.mp3	Öljétek meg mindet! Hahaha!	
+HEAVY-0467	heavy_sandwichtaunt15.mp3	Meneküljetek a szendvics elől!	
+HEAVY-0468	heavy_sandwichtaunt16.mp3	Szalámi! Hahahaha!	
+HEAVY-0469	heavy_sandwichtaunt17.mp3	Ez finom volt!	
+HEAVY-0470	heavy_sentryahead01.mp3	Őrtorony!	
+HEAVY-0471	heavy_sentryahead02.mp3	Őrtorony!	
+HEAVY-0472	heavy_sf12_attack01.mp3	Éppen feltöltődik!	
+HEAVY-0473	heavy_sf12_attack02.mp3	TÁMADÁS! MOST AZONNAL!	
+HEAVY-0474	heavy_sf12_attack03.mp3	MOST! TÁMADJATOK!	
+HEAVY-0475	heavy_sf12_attack04.mp3	Mindenki! A varázslóra!	
+HEAVY-0476	heavy_sf12_attack05.mp3	MOST! Támadjátok a varázslót!	
+HEAVY-0477	heavy_sf12_badmagic01.mp3	Gépágyús feje nagy!	
+HEAVY-0478	heavy_sf12_badmagic02.mp3	Gépágyúsnak bébi feje van!	
+HEAVY-0479	heavy_sf12_badmagic03.mp3	Bomba a fejen? Most már mindent látott Gépágyús!	
+HEAVY-0480	heavy_sf12_badmagic04.mp3	Mennyi vér mindenhol!	
+HEAVY-0481	heavy_sf12_badmagic05.mp3	Hahaha! Fuss, gravitáció, fuss!	
+HEAVY-0482	heavy_sf12_badmagic06.mp3	Óóóóó, ez nem lehet!	
+HEAVY-0483	heavy_sf12_badmagic07.mp3	Huh, Gépágyús furaul érzi magát.	
+HEAVY-0484	heavy_sf12_badmagic08.mp3	Ó, Gépágyús nem érzi jól magát.	
+HEAVY-0485	heavy_sf12_badmagic09.mp3	Hoh, valami megváltozott.	
+HEAVY-0486	heavy_sf12_badmagic10.mp3	Ugh, Gépágyús utálja a mágiát.	
+HEAVY-0487	heavy_sf12_bombinomicon01.mp3	Varázslónál a könyvbomba!	
+HEAVY-0488	heavy_sf12_bombinomicon02.mp3	Megvan neki a bombakönyv!	
+HEAVY-0489	heavy_sf12_bombinomicon03.mp3	Támadjátok a könyvet!	
+HEAVY-0490	heavy_sf12_goodmagic01.mp3	Gépágyús repül! Ez élete legnagyobb pillanata!	
+HEAVY-0491	heavy_sf12_goodmagic02.mp3	Gépágyús sebezhetetlen!	
+HEAVY-0492	heavy_sf12_goodmagic03.mp3	Hah! A hülye varázsló sebezhetetlenné tett!	
+HEAVY-0493	heavy_sf12_healing01.mp3	A varázsló gyógyul!	
+HEAVY-0494	heavy_sf12_healing02.mp3	Öljétek meg! Gyógyítja magát!	
+HEAVY-0495	heavy_sf12_seeking01.mp3	Ja da jalatata. Keresem a varázslót. Szétzúzom. Ja didamdá jamdal.	
+HEAVY-0496	heavy_sf12_seeking02.mp3	Díjantojá Javozongejalavuzhá. Ez a dal, amikor a varázslót keresem. Hejgavlalasámo herdaláhtaráh!	
+HEAVY-0497	heavy_sf12_seeking03.mp3	GYERE KI, VARÁZSLÓ!	
+HEAVY-0498	heavy_sf12_seeking04.mp3	Mutasd magad, bébi varázsló!	
+HEAVY-0499	heavy_sf12_seeking05.mp3	A gyáva varázsló ne bújjon!	
+HEAVY-0500	heavy_sf12_seeking06.mp3	Bújócskázni akarsz, varázsló?	
+HEAVY-0501	heavy_sf13_cart_forward01.mp3	Toljuk! Toljuk az öregembert!	
+HEAVY-0502	heavy_sf13_cart_forward02.mp3	Toljuk a halottat!	
+HEAVY-0503	heavy_sf13_cart_forward03.mp3	Toljuk a kocsit!	
+HEAVY-0504	heavy_sf13_cart_forward04.mp3	Toljuk tovább a halottat!	
+HEAVY-0505	heavy_sf13_influx_big01.mp3	Mennyi mágia!	
+HEAVY-0506	heavy_sf13_influx_big02.mp3	Ha-ha! Fussatok, bébik!	
+HEAVY-0507	heavy_sf13_influx_big04.mp3	Ha-ha! Mennyi erő!	
+HEAVY-0508	heavy_sf13_influx_big05.mp3	Ó, ha-ha-ha! Mennyi mágia!	
+HEAVY-0509	heavy_sf13_magic_reac01.mp3	Gépágyús nem hisz a szemének!	
+HEAVY-0510	heavy_sf13_magic_reac02.mp3	Rettenetes mágia!	
+HEAVY-0511	heavy_sf13_magic_reac03.mp3	Minden teljesen őrült!	
+HEAVY-0512	heavy_sf13_midnight02.mp3	Híd, elvtársak!	
+HEAVY-0513	heavy_sf13_midnight04.mp3	A híd leomlott!	
+HEAVY-0514	heavy_sf13_spell_bombhead01.mp3	Caputus crepitus!	
+HEAVY-0515	heavy_sf13_spell_devil_bargain01.mp3	Pactum diabolus!	
+HEAVY-0516	heavy_sf13_spell_earthquake01.mp3	Seismela tremoro!	
+HEAVY-0517	heavy_sf13_spell_generic04.mp3	Barpo kabalto!	
+HEAVY-0518	heavy_sf13_spell_invisibility01.mp3	Barpo invisium!	
+HEAVY-0519	heavy_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	
+HEAVY-0520	heavy_sf13_spell_summon_monoculous01.mp3	Invokum MONOCULUS!	
+HEAVY-0521	heavy_sf13_spell_super_jump01.mp3	Amplus tripudio!	
+HEAVY-0522	heavy_sf13_spell_super_speed01.mp3	Paidum celeris!	
+HEAVY-0523	heavy_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	
+HEAVY-0524	heavy_sf13_spell_uber01.mp3	Deus invictus!	
+HEAVY-0525	heavy_sf13_spell_zombie_horde01.mp3	Mortis animataris!	
+HEAVY-0526	heavy_singing03.mp3	Gyerünk, gyerünk, gyerünk!	[singing]
+HEAVY-0527	heavy_singing04.mp3	Toljuk, toljuk, toljuk!	[singing]
+HEAVY-0528	heavy_singing05.mp3	Mi a baj veled? Mi bajod van?	
+HEAVY-0529	heavy_specialcompleted-assistedkill01.mp3	Jó csapat vagyunk!	
+HEAVY-0530	heavy_specialcompleted01.mp3	Ja-ta-ta-ta-ta-ta-ta-ta ja-ta-ta-ta-ta-ta-ta-ta do-de-da-va-da-da-dada! Bumm-Bumm!	
+HEAVY-0531	heavy_specialcompleted02.mp3	Szétzúzom a gyávák játékait!	
+HEAVY-0532	heavy_specialcompleted03.mp3	Több törmelék, kevesebb baj!	
+HEAVY-0533	heavy_specialcompleted04.mp3	Bújj mögém, doki!	
+HEAVY-0534	heavy_specialcompleted05.mp3	Itt az idő gyávát ölni!	
+HEAVY-0535	heavy_specialcompleted06.mp3	GOLYÓÁLLÓ VAGYOK!!!	
+HEAVY-0536	heavy_specialcompleted07.mp3	Vzzzzzt! Rahrahrahrah! Vrrrrr! Wahahahaaaaaa!	
+HEAVY-0537	heavy_specialcompleted08.mp3	Óóóó, fuss, fuss, jövök érted!	
+HEAVY-0538	heavy_specialcompleted09.mp3	Sírj még egy kicsit!	
+HEAVY-0539	heavy_specialcompleted10.mp3	Weeeeeee! Waaaaaaa!	
+HEAVY-0540	heavy_specials01.mp3	Most már nincs doktorod!	
+HEAVY-0541	heavy_specials02.mp3	Az én doktorom él!	
+HEAVY-0542	heavy_specials03.mp3	A doktorod halott!	
+HEAVY-0543	heavy_specials04.mp3	Te kezdted! Hahahahaha!	
+HEAVY-0544	heavy_specials05.mp3	Hol a doktorod, gyáva?	
+HEAVY-0545	heavy_specialweapon01.mp3	Az ökleim! ACÉLBÓL VANNAK!	
+HEAVY-0546	heavy_specialweapon02.mp3	Új fegyverem van!	
+HEAVY-0547	heavy_specialweapon03.mp3	Új fegyverem van!	
+HEAVY-0548	heavy_specialweapon04.mp3	Féljetek az új fegyveremtől!	
+HEAVY-0549	heavy_specialweapon05.mp3	Új módom van gyávák ölésére.	
+HEAVY-0550	heavy_specialweapon06.mp3	Az új fegyver nem fair a piciknek.	
+HEAVY-0551	heavy_specialweapon07.mp3	Gépágyús vagyok, és ez az új fegyverem.	
+HEAVY-0552	heavy_specialweapon08.mp3	Az új fegyver jó!	
+HEAVY-0553	heavy_specialweapon09.mp3	Igen. Tetszik ez az új fegyver.	
+HEAVY-0554	heavy_standonthepoint01.mp3	Te! Hülye! Gyere, állj a pontra!	
+HEAVY-0555	heavy_standonthepoint02.mp3	Gyáva! A pontra!	
+HEAVY-0556	heavy_standonthepoint03.mp3	Te! Bébi! Kússz a pontra!	
+HEAVY-0557	heavy_standonthepoint04.mp3	A pontra, hülye!	
+HEAVY-0558	heavy_thanks01.mp3	Köszönöm!	
+HEAVY-0559	heavy_thanks02.mp3	Nagyon köszönöm!	
+HEAVY-0560	heavy_thanks03.mp3	Köszönöm!	
+HEAVY-0561	heavy_thanksfortheheal01.mp3	Köszönöm, doki!	
+HEAVY-0562	heavy_thanksfortheheal02.mp3	Jó vagy, doki!	
+HEAVY-0563	heavy_thanksfortheheal03.mp3	Imádom ezt a doktort!	
+HEAVY-0564	heavy_thanksfortheteleporter01.mp3	Kösz a fuvart!	
+HEAVY-0565	heavy_thanksfortheteleporter02.mp3	Kellemes út volt!	
+HEAVY-0566	heavy_thanksfortheteleporter03.mp3	A Mérnök dísze a csapatnak!	
+HEAVY-0567	heavy_yell1.mp3	Uweeehhhhh!	
+HEAVY-0568	heavy_yell10.mp3	Ki küldte a bébiket harcolni?	
+HEAVY-0569	heavy_yell11.mp3	Ti mind bébik vagytok!	
+HEAVY-0570	heavy_yell12.mp3	Itt az idő futni, gyávák!	
+HEAVY-0571	heavy_yell13.mp3	Golyóálló vagyok!	
+HEAVY-0572	heavy_yell14.mp3	Vzzzzzt! Rahrahrahrah! Vrrrrr! Wahahahaaaaaa!	
+HEAVY-0573	heavy_yell15.mp3	Óóóó, fuss, fuss, jövök érted!	
+HEAVY-0574	heavy_yell2.mp3	Uwaaaaaaah!	
+HEAVY-0575	heavy_yell3.mp3	Wahahahahaha!	
+HEAVY-0576	heavy_yell4.mp3	Sírj még egy kicsit!	
+HEAVY-0577	heavy_yell5.mp3	Sírj még egy kicsit!	
+HEAVY-0578	heavy_yell6.mp3	Olyan kicsi vagy! Ez vicces nekem!	
+HEAVY-0579	heavy_yell7.mp3	Ideje bújni, gyávák!	
+HEAVY-0580	heavy_yell8.mp3	Jövök már érted!	
+HEAVY-0581	heavy_yell9.mp3	Csak sírj tovább, bébi!	
+HEAVY-0582	heavy_yes01.mp3	Da.	
+HEAVY-0583	heavy_yes02.mp3	Igen.	
+HEAVY-0584	heavy_yes03.mp3	Nagyon jól.	
+HEAVY-0585	mvm/mght/heavy_mvm_m_activatecharge01.mp3	Töltsd be, Doktor!	
+HEAVY-0586	mvm/mght/heavy_mvm_m_activatecharge02.mp3	Indítsd a töltést!	
+HEAVY-0587	mvm/mght/heavy_mvm_m_activatecharge03.mp3	Tölts be!	
+HEAVY-0588	mvm/mght/heavy_mvm_m_activatecharge04.mp3	Most, Doktor!	
+HEAVY-0589	mvm/mght/heavy_mvm_m_autocappedcontrolpoint01.mp3	Gyere, lökj le!	
+HEAVY-0590	mvm/mght/heavy_mvm_m_autocappedcontrolpoint02.mp3	A miénk!	
+HEAVY-0591	mvm/mght/heavy_mvm_m_autocappedcontrolpoint03.mp3	Gyere, vedd vissza!	
+HEAVY-0592	mvm/mght/heavy_mvm_m_autocappedintelligence01.mp3	Hosszú utazás volt!	
+HEAVY-0593	mvm/mght/heavy_mvm_m_autocappedintelligence02.mp3	Sok gyávát öltem meg ezért.	
+HEAVY-0594	mvm/mght/heavy_mvm_m_autocappedintelligence03.mp3	Nem szokásos munkám, de hát! Eheheh.	
+HEAVY-0595	mvm/mght/heavy_mvm_m_autodejectedtie01.mp3	Veszítünk, de ők sem nyernek?	
+HEAVY-0596	mvm/mght/heavy_mvm_m_autodejectedtie02.mp3	Mindenki veszít! Mindenki! Ha ha!	[laughs]
+HEAVY-0597	mvm/mght/heavy_mvm_m_autodejectedtie03.mp3	Aaaagh!	
+HEAVY-0598	mvm/mght/heavy_mvm_m_autoonfire01.mp3	Tűz van! Tűz van! Minden lángol!	[panicked]
+HEAVY-0599	mvm/mght/heavy_mvm_m_autoonfire02.mp3	Tűz van, égek!	[panicked]
+HEAVY-0600	mvm/mght/heavy_mvm_m_autoonfire03.mp3	Égek, égek!	[panicked]
+HEAVY-0601	mvm/mght/heavy_mvm_m_autoonfire04.mp3	A húsom ég, mindenem lángol!	[panicked]
+HEAVY-0602	mvm/mght/heavy_mvm_m_autoonfire05.mp3	Agh, agh, tűz van mindenhol, égek!	[panicked]
+HEAVY-0603	mvm/mght/heavy_mvm_m_award01.mp3	Nézzetek rám! Nézzetek rám!	
+HEAVY-0604	mvm/mght/heavy_mvm_m_award02.mp3	Én vagyok a hős!	
+HEAVY-0605	mvm/mght/heavy_mvm_m_award03.mp3	Szép nap ez az Óriás Embernek!	
+HEAVY-0606	mvm/mght/heavy_mvm_m_award04.mp3	Mindenki! Nézzetek rám!	
+HEAVY-0607	mvm/mght/heavy_mvm_m_award05.mp3	Igen, igen!	
+HEAVY-0608	mvm/mght/heavy_mvm_m_award06.mp3	Ez nagyon jó!	
+HEAVY-0609	mvm/mght/heavy_mvm_m_award07.mp3	Nagyon jó, nagyon NAGYON jó!	
+HEAVY-0610	mvm/mght/heavy_mvm_m_award08.mp3	A legveszélyesebb ember vagyok a VILÁGON!	
+HEAVY-0611	mvm/mght/heavy_mvm_m_award09.mp3	Ki mer most szembeszállni velem?	
+HEAVY-0612	mvm/mght/heavy_mvm_m_award10.mp3	Féljetek tőlem, gyávák!	
+HEAVY-0613	mvm/mght/heavy_mvm_m_award11.mp3	Dísze vagyok a csapatnak.	
+HEAVY-0614	mvm/mght/heavy_mvm_m_award12.mp3	Az érem! Olyan picike!	
+HEAVY-0615	mvm/mght/heavy_mvm_m_award13.mp3	Rengeteg érmém van!	
+HEAVY-0616	mvm/mght/heavy_mvm_m_award14.mp3	Még egy érem! Ez jó!	
+HEAVY-0617	mvm/mght/heavy_mvm_m_award15.mp3	Nagy háborús hős vagyok!	
+HEAVY-0618	mvm/mght/heavy_mvm_m_award16.mp3	Most én vagyok a csapat királya!	
+HEAVY-0619	mvm/mght/heavy_mvm_m_battlecry01.mp3	Itt jövök, felkészülj!	[shouting]
+HEAVY-0620	mvm/mght/heavy_mvm_m_battlecry02.mp3	Meneküljetek, gyávák!	[shouting]
+HEAVY-0621	mvm/mght/heavy_mvm_m_battlecry03.mp3	Raaaaaaaaagh!	[shouting]
+HEAVY-0622	mvm/mght/heavy_mvm_m_battlecry04.mp3	Bújjatok el, gyávák!	[shouting]
+HEAVY-0623	mvm/mght/heavy_mvm_m_battlecry05.mp3	Yaaaaaaaaaaaagh!	[shouting]
+HEAVY-0624	mvm/mght/heavy_mvm_m_battlecry06.mp3	Élek, élek!	[shouting]
+HEAVY-0625	mvm/mght/heavy_mvm_m_cartgoingbackdefense01.mp3	Hajrá, csapat, hajrá, előre, gyerünk!	
+HEAVY-0626	mvm/mght/heavy_mvm_m_cartgoingbackdefense02.mp3	Visszaküldjük a pici kocsit haza!	
+HEAVY-0627	mvm/mght/heavy_mvm_m_cartgoingbackdefense03.mp3	Most már a mi kocsink!	
+HEAVY-0628	mvm/mght/heavy_mvm_m_cartgoingbackdefense04.mp3	Szép munka, mindenki!	
+HEAVY-0629	mvm/mght/heavy_mvm_m_cartgoingbackdefense05.mp3	Vigyük vissza a kocsit!	
+HEAVY-0630	mvm/mght/heavy_mvm_m_cartgoingbackdefense06.mp3	Igen! Visszatoljuk a kocsit!	
+HEAVY-0631	mvm/mght/heavy_mvm_m_cartgoingbackdefense07.mp3	Visszatoljuk a kocsit!	
+HEAVY-0632	mvm/mght/heavy_mvm_m_cartgoingbackdefense08.mp3	Szép munka volt, mindenki!	
+HEAVY-0633	mvm/mght/heavy_mvm_m_cartgoingbackoffense01.mp3	A kocsi rossz felé megy!	
+HEAVY-0634	mvm/mght/heavy_mvm_m_cartgoingbackoffense02.mp3	Neeeem!	
+HEAVY-0635	mvm/mght/heavy_mvm_m_cartgoingbackoffense03.mp3	Kis emberek ellopják a kocsinkat!	
+HEAVY-0636	mvm/mght/heavy_mvm_m_cartgoingbackoffense04.mp3	Agh! Elment a kocsi!	
+HEAVY-0637	mvm/mght/heavy_mvm_m_cartgoingbackoffense05.mp3	Bébi csapaté a kocsi!	
+HEAVY-0638	mvm/mght/heavy_mvm_m_cartgoingbackoffense06.mp3	Másik csapaté a kocsi!	
+HEAVY-0639	mvm/mght/heavy_mvm_m_cartgoingbackoffense07.mp3	Nem! A kocsi rossz felé megy!	
+HEAVY-0640	mvm/mght/heavy_mvm_m_cartmovingforwarddefense01.mp3	A kocsihoz, emberek!	
+HEAVY-0641	mvm/mght/heavy_mvm_m_cartmovingforwarddefense02.mp3	Állítsuk meg a kocsit!	
+HEAVY-0642	mvm/mght/heavy_mvm_m_cartmovingforwarddefense03.mp3	Állítsuk meg a kocsit.	
+HEAVY-0643	mvm/mght/heavy_mvm_m_cartmovingforwarddefense04.mp3	Óóó neeeem! A pici kocsi elkezdett mozogni!	
+HEAVY-0644	mvm/mght/heavy_mvm_m_cartmovingforwarddefense05.mp3	Argh! Hova megy a kocsi?	
+HEAVY-0645	mvm/mght/heavy_mvm_m_cartmovingforwarddefense06.mp3	Aiiieeghh! Hova megy a kocsi? Hova megy?	
+HEAVY-0646	mvm/mght/heavy_mvm_m_cartmovingforwardoffense01.mp3	Toljuk tovább!	
+HEAVY-0647	mvm/mght/heavy_mvm_m_cartmovingforwardoffense02.mp3	Toljuk tovább a pici kocsit!	
+HEAVY-0648	mvm/mght/heavy_mvm_m_cartmovingforwardoffense03.mp3	Előre, dicső kocsi!	
+HEAVY-0649	mvm/mght/heavy_mvm_m_cartmovingforwardoffense04.mp3	Menjünk tovább!	
+HEAVY-0650	mvm/mght/heavy_mvm_m_cartmovingforwardoffense05.mp3	Mindenki! Toljuk!	
+HEAVY-0651	mvm/mght/heavy_mvm_m_cartmovingforwardoffense06.mp3	Toljuuuuk!	
+HEAVY-0652	mvm/mght/heavy_mvm_m_cartmovingforwardoffense07.mp3	Gyerünk!	
+HEAVY-0653	mvm/mght/heavy_mvm_m_cartmovingforwardoffense08.mp3	Toljuk, toljuk a kocsit!	
+HEAVY-0654	mvm/mght/heavy_mvm_m_cartmovingforwardoffense09.mp3	Gyerünk, gyerünk, davay!	
+HEAVY-0655	mvm/mght/heavy_mvm_m_cartmovingforwardoffense10.mp3	Gyerünk, gyerünk, toljuk a kocsit!	
+HEAVY-0656	mvm/mght/heavy_mvm_m_cartmovingforwardoffense11.mp3	Mindenki, toljuk a kocsit!	
+HEAVY-0657	mvm/mght/heavy_mvm_m_cartmovingforwardoffense12.mp3	Mindannyian toljuk!	
+HEAVY-0658	mvm/mght/heavy_mvm_m_cartmovingforwardoffense13.mp3	Toljuk a kocsit!	
+HEAVY-0659	mvm/mght/heavy_mvm_m_cartmovingforwardoffense14.mp3	Toljuk, toljuk!	
+HEAVY-0660	mvm/mght/heavy_mvm_m_cartmovingforwardoffense15.mp3	Ne féljetek a bombától! Toljuk!	
+HEAVY-0661	mvm/mght/heavy_mvm_m_cartmovingforwardoffense16.mp3	Toljuk a bombakocsit! GYERÜNK!	
+HEAVY-0662	mvm/mght/heavy_mvm_m_cartmovingforwardoffense17.mp3	Előre, nagy bombakocsi!	
+HEAVY-0663	mvm/mght/heavy_mvm_m_cartstaycloseoffense01.mp3	Maradjatok a kocsinál!	
+HEAVY-0664	mvm/mght/heavy_mvm_m_cartstaycloseoffense02.mp3	Maradjatok közel a kocsihoz!	
+HEAVY-0665	mvm/mght/heavy_mvm_m_cartstaycloseoffense03.mp3	Gyertek mind a kocsihoz!	
+HEAVY-0666	mvm/mght/heavy_mvm_m_cartstaycloseoffense04.mp3	Gyertek a bombakocsihoz!	
+HEAVY-0667	mvm/mght/heavy_mvm_m_cartstaycloseoffense05.mp3	GYERTEK A BOMBAKOCSIHOZ!	
+HEAVY-0668	mvm/mght/heavy_mvm_m_cartstaycloseoffense06.mp3	A bomba barát! Gyertek, látogassátok meg!	
+HEAVY-0669	mvm/mght/heavy_mvm_m_cartstopitdefense01.mp3	Álljatok a kocsi mellé!	
+HEAVY-0670	mvm/mght/heavy_mvm_m_cartstopitdefense02.mp3	Álljatok a kocsihoz!	
+HEAVY-0671	mvm/mght/heavy_mvm_m_cartstopitdefense03.mp3	Megállítjuk a kocsit!	
+HEAVY-0672	mvm/mght/heavy_mvm_m_cartstopitdefense04.mp3	Gyertek a bombakocsihoz!	
+HEAVY-0673	mvm/mght/heavy_mvm_m_cartstoppedoffense01.mp3	A kocsi nem tolja magát!	
+HEAVY-0674	mvm/mght/heavy_mvm_m_cartstoppedoffense02.mp3	Tolni kell a pici kocsit!	
+HEAVY-0675	mvm/mght/heavy_mvm_m_cartstoppedoffense03.mp3	Argh! A kocsi nem mozog!	
+HEAVY-0676	mvm/mght/heavy_mvm_m_cartstoppedoffense04.mp3	A bomba megállt!	
+HEAVY-0677	mvm/mght/heavy_mvm_m_cheers01.mp3	Igeeeen!	
+HEAVY-0678	mvm/mght/heavy_mvm_m_cheers02.mp3	Ouuuuugh!	
+HEAVY-0679	mvm/mght/heavy_mvm_m_cheers03.mp3	Mennyi vér! Minden csupa vér!	
+HEAVY-0680	mvm/mght/heavy_mvm_m_cheers04.mp3	Ahahaha!	
+HEAVY-0681	mvm/mght/heavy_mvm_m_cheers05.mp3	Mi gyilkosok vagyunk!	
+HEAVY-0682	mvm/mght/heavy_mvm_m_cheers06.mp3	Óriás vagyok!	
+HEAVY-0683	mvm/mght/heavy_mvm_m_cheers07.mp3	Dah da da-dah da da-da-da-da-da-dahhhh!	
+HEAVY-0684	mvm/mght/heavy_mvm_m_cheers08.mp3	Do do doh do. Do do do do. Gyere énekelj velem! Do do do doh do.	
+HEAVY-0685	mvm/mght/heavy_mvm_m_cloakedspy01.mp3	Egy kém van!	
+HEAVY-0686	mvm/mght/heavy_mvm_m_cloakedspy02.mp3	Látok egy kémet!	
+HEAVY-0687	mvm/mght/heavy_mvm_m_cloakedspy03.mp3	Egy kém!	
+HEAVY-0688	mvm/mght/heavy_mvm_m_cloakedspy04.mp3	Kémkedem a kis szememmel!	
+HEAVY-0689	mvm/mght/heavy_mvm_m_cloakedspyidentify01.mp3	Felderítő kém!	
+HEAVY-0690	mvm/mght/heavy_mvm_m_cloakedspyidentify02.mp3	Katona, kém!	
+HEAVY-0691	mvm/mght/heavy_mvm_m_cloakedspyidentify03.mp3	Gépágyús kém!	
+HEAVY-0692	mvm/mght/heavy_mvm_m_cloakedspyidentify04.mp3	Piró, az ott egy kém!	
+HEAVY-0693	mvm/mght/heavy_mvm_m_cloakedspyidentify05.mp3	Robbantós is kém!	
+HEAVY-0694	mvm/mght/heavy_mvm_m_cloakedspyidentify06.mp3	Kém, de nem a miénk!	
+HEAVY-0695	mvm/mght/heavy_mvm_m_cloakedspyidentify07.mp3	Szanitéc kém!	
+HEAVY-0696	mvm/mght/heavy_mvm_m_cloakedspyidentify08.mp3	Mérnök is kém!	
+HEAVY-0697	mvm/mght/heavy_mvm_m_cloakedspyidentify09.mp3	Mesterlövész kém!	
+HEAVY-0698	mvm/mght/heavy_mvm_m_domination01.mp3	Kicsi, kicsi ember.	
+HEAVY-0699	mvm/mght/heavy_mvm_m_domination02.mp3	Nem vagy ellenfél nekem!	
+HEAVY-0700	mvm/mght/heavy_mvm_m_domination03.mp3	Nyugodtan sírhatsz, bébi.	
+HEAVY-0701	mvm/mght/heavy_mvm_m_domination04.mp3	Nem bújhatsz el, gyáva.	
+HEAVY-0702	mvm/mght/heavy_mvm_m_domination05.mp3	Fuss haza anyukához!	
+HEAVY-0703	mvm/mght/heavy_mvm_m_domination06.mp3	Bújj el, gyáva! Megtalállak.	
+HEAVY-0704	mvm/mght/heavy_mvm_m_domination07.mp3	Szétnyomtalak, mint egy bogarat!	
+HEAVY-0705	mvm/mght/heavy_mvm_m_domination08.mp3	Van egy tervem: még több fájdalom!	
+HEAVY-0706	mvm/mght/heavy_mvm_m_domination10.mp3	Bébi pelenkaszagot érzek?	
+HEAVY-0707	mvm/mght/heavy_mvm_m_domination11.mp3	Uh oh! Valaki bevizelt, azt hiszem!	
+HEAVY-0708	mvm/mght/heavy_mvm_m_domination12.mp3	Megint jövök érted!	
+HEAVY-0709	mvm/mght/heavy_mvm_m_domination13.mp3	Végtelen fájdalmat ígérek neked.	
+HEAVY-0710	mvm/mght/heavy_mvm_m_domination14.mp3	Nem tudsz legyőzni!	
+HEAVY-0711	mvm/mght/heavy_mvm_m_domination15.mp3	Az az égés? Az a szégyen.	
+HEAVY-0712	mvm/mght/heavy_mvm_m_domination16.mp3	Megöllek, és megöllek, és megöllek!	
+HEAVY-0713	mvm/mght/heavy_mvm_m_domination17.mp3	Halott vagy. Nem nagy meglepetés.	
+HEAVY-0714	mvm/mght/heavy_mvm_m_domination18.mp3	Téged megölni most teljes munka.	
+HEAVY-0715	mvm/mght/heavy_mvm_m_fightoncap01.mp3	A pontra!	
+HEAVY-0716	mvm/mght/heavy_mvm_m_fightoncap02.mp3	Harcoljatok a ponton!	
+HEAVY-0717	mvm/mght/heavy_mvm_m_fightoncap03.mp3	Gyertek a pontra!	
+HEAVY-0718	mvm/mght/heavy_mvm_m_fightoncap04.mp3	Menjetek a pontra!	
+HEAVY-0719	mvm/mght/heavy_mvm_m_generic01.mp3	Csókolj meg.	
+HEAVY-0720	mvm/mght/heavy_mvm_m_go01.mp3	Gyerünk! Gyerünk! Gyerünk!	
+HEAVY-0721	mvm/mght/heavy_mvm_m_go02.mp3	Gyerünk!	
+HEAVY-0722	mvm/mght/heavy_mvm_m_go03.mp3	Mozgás!	
+HEAVY-0723	mvm/mght/heavy_mvm_m_goodjob01.mp3	Ez jó.	
+HEAVY-0724	mvm/mght/heavy_mvm_m_goodjob02.mp3	Jóóó!	
+HEAVY-0725	mvm/mght/heavy_mvm_m_goodjob03.mp3	Szép munka!	
+HEAVY-0726	mvm/mght/heavy_mvm_m_goodjob04.mp3	Khorosho!	
+HEAVY-0727	mvm/mght/heavy_mvm_m_headleft01.mp3	Balra!	
+HEAVY-0728	mvm/mght/heavy_mvm_m_headleft02.mp3	Balra!	
+HEAVY-0729	mvm/mght/heavy_mvm_m_headleft03.mp3	Balra!	
+HEAVY-0730	mvm/mght/heavy_mvm_m_headright01.mp3	Jobbra!	
+HEAVY-0731	mvm/mght/heavy_mvm_m_headright02.mp3	Jobbra!	
+HEAVY-0732	mvm/mght/heavy_mvm_m_headright03.mp3	Jobbra!	
+HEAVY-0733	mvm/mght/heavy_mvm_m_helpme01.mp3	Segítség!	
+HEAVY-0734	mvm/mght/heavy_mvm_m_helpme02.mp3	Azonnal segítsetek!	
+HEAVY-0735	mvm/mght/heavy_mvm_m_helpme03.mp3	Segítsetek!	
+HEAVY-0736	mvm/mght/heavy_mvm_m_helpmecapture01.mp3	Foglaljátok el a pontot!	
+HEAVY-0737	mvm/mght/heavy_mvm_m_helpmecapture02.mp3	Segítsetek elfoglalni!	
+HEAVY-0738	mvm/mght/heavy_mvm_m_helpmecapture03.mp3	Segíts foglalni!	
+HEAVY-0739	mvm/mght/heavy_mvm_m_helpmedefend01.mp3	Itt védekezzetek!	
+HEAVY-0740	mvm/mght/heavy_mvm_m_helpmedefend02.mp3	Ki áll velem? Ki elég férfi?	
+HEAVY-0741	mvm/mght/heavy_mvm_m_helpmedefend03.mp3	Segítség, védjetek!	
+HEAVY-0742	mvm/mght/heavy_mvm_m_incoming01.mp3	Jönnek!	
+HEAVY-0743	mvm/mght/heavy_mvm_m_incoming02.mp3	Közelednek!	
+HEAVY-0744	mvm/mght/heavy_mvm_m_incoming03.mp3	KÖZELEDNEK MÁÁÁÁR!	
+HEAVY-0745	mvm/mght/heavy_mvm_m_jeers01.mp3	Búúúúúú!	
+HEAVY-0746	mvm/mght/heavy_mvm_m_jeers02.mp3	Aaaaaaagh!	
+HEAVY-0747	mvm/mght/heavy_mvm_m_jeers03.mp3	Hülye, hülye, hülye, hülye!	
+HEAVY-0748	mvm/mght/heavy_mvm_m_jeers04.mp3	Neeeeem!	
+HEAVY-0749	mvm/mght/heavy_mvm_m_jeers05.mp3	Ohhh, milyen szomorú nap!	
+HEAVY-0750	mvm/mght/heavy_mvm_m_jeers06.mp3	Melyikőtök sír itt?	
+HEAVY-0751	mvm/mght/heavy_mvm_m_jeers07.mp3	Bah! Túl sok kicsi ember ebben a csapatban!	
+HEAVY-0752	mvm/mght/heavy_mvm_m_jeers08.mp3	Mondd, hol rontottuk el ennyire?	
+HEAVY-0753	mvm/mght/heavy_mvm_m_jeers09.mp3	Hogy történhetett?	
+HEAVY-0754	mvm/mght/heavy_mvm_m_laugherbigsnort01.mp3	Ha ha ha ha ha ha ha!	
+HEAVY-0755	mvm/mght/heavy_mvm_m_laughevil04.mp3	Hőhőhő!	
+HEAVY-0756	mvm/mght/heavy_mvm_m_laughlong02.mp3	Ho, hohoho, ez bizony térdre vág!	
+HEAVY-0757	mvm/mght/heavy_mvm_m_laughshort01.mp3	Haha!	
+HEAVY-0758	mvm/mght/heavy_mvm_m_laughshort02.mp3	Hah!	
+HEAVY-0759	mvm/mght/heavy_mvm_m_medic01.mp3	Szanitéc!	
+HEAVY-0760	mvm/mght/heavy_mvm_m_medic02.mp3	SZANITÉC!	
+HEAVY-0761	mvm/mght/heavy_mvm_m_medic03.mp3	Doktor!	
+HEAVY-0762	mvm/mght/heavy_mvm_m_medicfollow01.mp3	Gyere, Doktor.	
+HEAVY-0763	mvm/mght/heavy_mvm_m_medicfollow02.mp3	Együtt megyünk, Doktor.	
+HEAVY-0764	mvm/mght/heavy_mvm_m_medicfollow03.mp3	Doktor, erre!	
+HEAVY-0765	mvm/mght/heavy_mvm_m_medicfollow04.mp3	Csapatidő, Doktor!	
+HEAVY-0766	mvm/mght/heavy_mvm_m_medicfollow05.mp3	Gyere, Doktor.	
+HEAVY-0767	mvm/mght/heavy_mvm_m_medicfollow06.mp3	Gyere!	
+HEAVY-0768	mvm/mght/heavy_mvm_m_medicfollow07.mp3	Gyere már, Doktor.	
+HEAVY-0769	mvm/mght/heavy_mvm_m_meleedare01.mp3	Harcolj, mint egy nagy ember!	
+HEAVY-0770	mvm/mght/heavy_mvm_m_meleedare02.mp3	Ahh, a fegyver bébié!	
+HEAVY-0771	mvm/mght/heavy_mvm_m_meleedare03.mp3	Harcolj velem, gyáva!	
+HEAVY-0772	mvm/mght/heavy_mvm_m_meleedare04.mp3	Üss meg. Merészeld, ha mersz.	
+HEAVY-0773	mvm/mght/heavy_mvm_m_meleedare05.mp3	Puszta kézzel öllek meg!	
+HEAVY-0774	mvm/mght/heavy_mvm_m_meleedare06.mp3	Birkózzunk, kicsi ember!	
+HEAVY-0775	mvm/mght/heavy_mvm_m_meleedare07.mp3	Emeld az öklöd.	
+HEAVY-0776	mvm/mght/heavy_mvm_m_meleedare08.mp3	Shh! Sasha most alszik.	
+HEAVY-0777	mvm/mght/heavy_mvm_m_meleedare09.mp3	Nem fair fegyvert használni egy pici emberen.	
+HEAVY-0778	mvm/mght/heavy_mvm_m_meleedare10.mp3	Miért pazarolj golyót egy picire?	
+HEAVY-0779	mvm/mght/heavy_mvm_m_meleedare11.mp3	Harcolj!	
+HEAVY-0780	mvm/mght/heavy_mvm_m_meleedare12.mp3	Gyere, vívjunk, mint férfiak.	
+HEAVY-0781	mvm/mght/heavy_mvm_m_meleedare13.mp3	Harcoljunk: ember a pici bébi ellen.	
+HEAVY-0782	mvm/mght/heavy_mvm_m_meleeing01.mp3	BUM!	
+HEAVY-0783	mvm/mght/heavy_mvm_m_meleeing02.mp3	AUGHN!	
+HEAVY-0784	mvm/mght/heavy_mvm_m_meleeing03.mp3	Ezt kapd!	
+HEAVY-0785	mvm/mght/heavy_mvm_m_meleeing04.mp3	És ezt!	
+HEAVY-0786	mvm/mght/heavy_mvm_m_meleeing05.mp3	És azt!	
+HEAVY-0787	mvm/mght/heavy_mvm_m_meleeing06.mp3	És ezt!	
+HEAVY-0788	mvm/mght/heavy_mvm_m_meleeing07.mp3	Jobbra!	
+HEAVY-0789	mvm/mght/heavy_mvm_m_meleeing08.mp3	Balra!	
+HEAVY-0790	mvm/mght/heavy_mvm_m_moveup01.mp3	Vidd fel!	
+HEAVY-0791	mvm/mght/heavy_mvm_m_moveup02.mp3	Vidd előre a cuccot!	
+HEAVY-0792	mvm/mght/heavy_mvm_m_moveup03.mp3	Vidd fel a gépet!	
+HEAVY-0793	mvm/mght/heavy_mvm_m_needdispenser01.mp3	Adagolót ide!	
+HEAVY-0794	mvm/mght/heavy_mvm_m_needsentry01.mp3	Őrtornyot ide.	
+HEAVY-0795	mvm/mght/heavy_mvm_m_needteleporter01.mp3	Teleportot ide.	
+HEAVY-0796	mvm/mght/heavy_mvm_m_negativevocalization01.mp3	Bah!	
+HEAVY-0797	mvm/mght/heavy_mvm_m_negativevocalization02.mp3	Ó neeeem!	
+HEAVY-0798	mvm/mght/heavy_mvm_m_negativevocalization03.mp3	Ez nem jó!	
+HEAVY-0799	mvm/mght/heavy_mvm_m_negativevocalization04.mp3	Nagyon rossz!	
+HEAVY-0800	mvm/mght/heavy_mvm_m_negativevocalization05.mp3	Ez rossz!	
+HEAVY-0801	mvm/mght/heavy_mvm_m_negativevocalization06.mp3	Ó, ez nagyon rossz!	
+HEAVY-0802	mvm/mght/heavy_mvm_m_niceshot01.mp3	Jó lövés!	
+HEAVY-0803	mvm/mght/heavy_mvm_m_niceshot02.mp3	Puff! Hahaha!	
+HEAVY-0804	mvm/mght/heavy_mvm_m_niceshot03.mp3	Szép lövés!	
+HEAVY-0805	mvm/mght/heavy_mvm_m_no01.mp3	Net!	
+HEAVY-0806	mvm/mght/heavy_mvm_m_no02.mp3	Nem!	
+HEAVY-0807	mvm/mght/heavy_mvm_m_no03.mp3	Nem lehetséges!	
+HEAVY-0808	mvm/mght/heavy_mvm_m_positivevocalization01.mp3	Nagyon boldog vagyok!	
+HEAVY-0809	mvm/mght/heavy_mvm_m_positivevocalization02.mp3	Milyen jó idők!	
+HEAVY-0810	mvm/mght/heavy_mvm_m_positivevocalization03.mp3	Élek! Érzem, hogy élek!	
+HEAVY-0811	mvm/mght/heavy_mvm_m_positivevocalization04.mp3	Nagyon jó!	
+HEAVY-0812	mvm/mght/heavy_mvm_m_positivevocalization05.mp3	Da, ez működni fog!	
+HEAVY-0813	mvm/mght/heavy_mvm_m_revenge01.mp3	Semmit sem jelentesz nekem.	
+HEAVY-0814	mvm/mght/heavy_mvm_m_revenge02.mp3	Elfogyott a szerencséd.	
+HEAVY-0815	mvm/mght/heavy_mvm_m_revenge03.mp3	Ez legyen neked tanulság.	
+HEAVY-0816	mvm/mght/heavy_mvm_m_revenge04.mp3	Soha, soha ne dühíts fel.	
+HEAVY-0817	mvm/mght/heavy_mvm_m_revenge05.mp3	Nem vagy olyan jó, mint hiszed.	
+HEAVY-0818	mvm/mght/heavy_mvm_m_revenge06.mp3	Szégyelled magad, igaz?	
+HEAVY-0819	mvm/mght/heavy_mvm_m_revenge07.mp3	Ezt már rég meg kellett tennem!	
+HEAVY-0820	mvm/mght/heavy_mvm_m_revenge08.mp3	Azt hitted, legyőzhetsz?	
+HEAVY-0821	mvm/mght/heavy_mvm_m_revenge09.mp3	Azt hitted, elfelejtettelek?!	
+HEAVY-0822	mvm/mght/heavy_mvm_m_revenge10.mp3	Ó nem, téged nem felejtettelek el!	
+HEAVY-0823	mvm/mght/heavy_mvm_m_revenge11.mp3	Szerintem harcolj valaki sokkal, sokkal kisebbel.	
+HEAVY-0824	mvm/mght/heavy_mvm_m_revenge12.mp3	Most már emlékszel rám?!	
+HEAVY-0825	mvm/mght/heavy_mvm_m_revenge13.mp3	Legközelebb a saját méreteddel szállj szembe!	
+HEAVY-0826	mvm/mght/heavy_mvm_m_revenge14.mp3	Még nem végeztem veled!	
+HEAVY-0827	mvm/mght/heavy_mvm_m_revenge15.mp3	Ez csak a kezdete a fájdalomnak, amit okozok neked.	
+HEAVY-0828	mvm/mght/heavy_mvm_m_sandwichtaunt01.mp3	Ahh, milyen laktató! Hahaha!	
+HEAVY-0829	mvm/mght/heavy_mvm_m_sandwichtaunt02.mp3	Szaftos és finom! Heheha!	
+HEAVY-0830	mvm/mght/heavy_mvm_m_sandwichtaunt03.mp3	A szendvics erőt ad!	
+HEAVY-0831	mvm/mght/heavy_mvm_m_sandwichtaunt04.mp3	Tele vagyok szendviccsel, és jövök érted!	
+HEAVY-0832	mvm/mght/heavy_mvm_m_sandwichtaunt05.mp3	A szendvics és én jövünk érted!	
+HEAVY-0833	mvm/mght/heavy_mvm_m_sandwichtaunt06.mp3	Ne fuss! Csak sonka!	
+HEAVY-0834	mvm/mght/heavy_mvm_m_sandwichtaunt07.mp3	A szalámi tökéletes üzemanyag pici gyávák öléséhez!	
+HEAVY-0835	mvm/mght/heavy_mvm_m_sandwichtaunt08.mp3	Szeendvics, szendvics!	
+HEAVY-0836	mvm/mght/heavy_mvm_m_sandwichtaunt09.mp3	Én és a szendvicsem.	
+HEAVY-0837	mvm/mght/heavy_mvm_m_sandwichtaunt10.mp3	Mit mondtál, szendvics? Ölj meg mindenkit? Jó ötlet! Hahaha!	
+HEAVY-0838	mvm/mght/heavy_mvm_m_sandwichtaunt11.mp3	Nézzétek, ahogy a pici emberkék menekülnek a szendvics elől!	
+HEAVY-0839	mvm/mght/heavy_mvm_m_sandwichtaunt12.mp3	Kiszámíthatatlan vagy, szendvics, de jó zsaru!	
+HEAVY-0840	mvm/mght/heavy_mvm_m_sandwichtaunt13.mp3	A szendvics és én elverünk téged!	
+HEAVY-0841	mvm/mght/heavy_mvm_m_sandwichtaunt14.mp3	Öljétek meg mindet! Hahaha!	
+HEAVY-0842	mvm/mght/heavy_mvm_m_sandwichtaunt15.mp3	Meneküljetek a szendvics elől!	
+HEAVY-0843	mvm/mght/heavy_mvm_m_sandwichtaunt16.mp3	Szalámi! Hahahaha!	
+HEAVY-0844	mvm/mght/heavy_mvm_m_sandwichtaunt17.mp3	Ez finom volt!	
+HEAVY-0845	mvm/mght/heavy_mvm_m_sentryahead01.mp3	Őrtorony!	
+HEAVY-0846	mvm/mght/heavy_mvm_m_sentryahead02.mp3	Őrtorony!	
+HEAVY-0847	mvm/mght/heavy_mvm_m_singing03.mp3	Gyerünk, gyerünk, gyerünk!	[singing]
+HEAVY-0848	mvm/mght/heavy_mvm_m_singing04.mp3	Toljuk, toljuk, toljuk!	[singing]
+HEAVY-0849	mvm/mght/heavy_mvm_m_singing05.mp3	Mi a baj veled? Mi bajod van?	
+HEAVY-0850	mvm/mght/heavy_mvm_m_specialcompleted-assistedkill01.mp3	Jó csapat vagyunk!	
+HEAVY-0851	mvm/mght/heavy_mvm_m_specialcompleted01.mp3	Ja-ta-ta-ta-ta-ta-ta-ta ja-ta-ta-ta-ta-ta-ta-ta do-de-da-va-da-da-dada! Bumm-Bumm!	
+HEAVY-0852	mvm/mght/heavy_mvm_m_specialcompleted02.mp3	Szétzúzom a gyávák játékait!	
+HEAVY-0853	mvm/mght/heavy_mvm_m_specialcompleted03.mp3	Több törmelék, kevesebb baj!	
+HEAVY-0854	mvm/mght/heavy_mvm_m_specialcompleted04.mp3	Bújj mögém, doki!	
+HEAVY-0855	mvm/mght/heavy_mvm_m_specialcompleted05.mp3	Itt az idő gyávát ölni!	
+HEAVY-0856	mvm/mght/heavy_mvm_m_specialcompleted06.mp3	GOLYÓÁLLÓ VAGYOK!!!	
+HEAVY-0857	mvm/mght/heavy_mvm_m_specialcompleted07.mp3	Vzzzzzt! Rahrahrahrah! Vrrrrr! Wahahahaaaaaa!	
+HEAVY-0858	mvm/mght/heavy_mvm_m_specialcompleted08.mp3	Óóóó, fuss, fuss, jövök érted!	
+HEAVY-0859	mvm/mght/heavy_mvm_m_specialcompleted09.mp3	Sírj még egy kicsit!	
+HEAVY-0860	mvm/mght/heavy_mvm_m_specialcompleted10.mp3	Weeeeeee! Waaaaaaa!	
+HEAVY-0861	mvm/mght/heavy_mvm_m_specials01.mp3	Most már nincs doktorod!	
+HEAVY-0862	mvm/mght/heavy_mvm_m_specials02.mp3	Az én doktorom él!	
+HEAVY-0863	mvm/mght/heavy_mvm_m_specials03.mp3	A doktorod halott!	
+HEAVY-0864	mvm/mght/heavy_mvm_m_specials04.mp3	Te kezdted! Hahahahaha!	
+HEAVY-0865	mvm/mght/heavy_mvm_m_specials05.mp3	Hol a doktorod, gyáva?	
+HEAVY-0866	mvm/mght/heavy_mvm_m_specialweapon01.mp3	Az ökleim! ACÉLBÓL VANNAK!	
+HEAVY-0867	mvm/mght/heavy_mvm_m_specialweapon02.mp3	Új fegyverem van!	
+HEAVY-0868	mvm/mght/heavy_mvm_m_specialweapon03.mp3	Új fegyverem van!	
+HEAVY-0869	mvm/mght/heavy_mvm_m_specialweapon04.mp3	Féljetek az új fegyveremtől!	
+HEAVY-0870	mvm/mght/heavy_mvm_m_specialweapon05.mp3	Új módom van gyávák ölésére.	
+HEAVY-0871	mvm/mght/heavy_mvm_m_specialweapon06.mp3	Az új fegyver nem fair a piciknek.	
+HEAVY-0872	mvm/mght/heavy_mvm_m_specialweapon07.mp3	Gépágyús vagyok, és ez az új fegyverem.	
+HEAVY-0873	mvm/mght/heavy_mvm_m_specialweapon08.mp3	Az új fegyver jó!	
+HEAVY-0874	mvm/mght/heavy_mvm_m_specialweapon09.mp3	Igen. Tetszik ez az új fegyver.	
+HEAVY-0875	mvm/mght/heavy_mvm_m_standonthepoint01.mp3	Te! Hülye! Gyere, állj a pontra!	
+HEAVY-0876	mvm/mght/heavy_mvm_m_standonthepoint02.mp3	Gyáva! A pontra!	
+HEAVY-0877	mvm/mght/heavy_mvm_m_standonthepoint03.mp3	Te! Bébi! Kússz a pontra!	
+HEAVY-0878	mvm/mght/heavy_mvm_m_standonthepoint04.mp3	A pontra, hülye!	
+HEAVY-0879	mvm/mght/heavy_mvm_m_thanks01.mp3	Köszönöm!	
+HEAVY-0880	mvm/mght/heavy_mvm_m_thanks02.mp3	Nagyon köszönöm!	
+HEAVY-0881	mvm/mght/heavy_mvm_m_thanks03.mp3	Köszönöm!	
+HEAVY-0882	mvm/mght/heavy_mvm_m_thanksfortheheal01.mp3	Köszönöm, doki!	
+HEAVY-0883	mvm/mght/heavy_mvm_m_thanksfortheheal02.mp3	Jó vagy, doki!	
+HEAVY-0884	mvm/mght/heavy_mvm_m_thanksfortheheal03.mp3	Imádom ezt a doktort!	
+HEAVY-0885	mvm/mght/heavy_mvm_m_thanksfortheteleporter01.mp3	Kösz a fuvart!	
+HEAVY-0886	mvm/mght/heavy_mvm_m_thanksfortheteleporter02.mp3	Kellemes út volt!	
+HEAVY-0887	mvm/mght/heavy_mvm_m_thanksfortheteleporter03.mp3	A Mérnök dísze a csapatnak!	
+HEAVY-0888	mvm/mght/heavy_mvm_m_yell1.mp3	Uweeehhhhh!	
+HEAVY-0889	mvm/mght/heavy_mvm_m_yell10.mp3	Ki küldte a bébiket harcolni?	
+HEAVY-0890	mvm/mght/heavy_mvm_m_yell11.mp3	Ti mind bébik vagytok!	
+HEAVY-0891	mvm/mght/heavy_mvm_m_yell12.mp3	Itt az idő futni, gyávák!	
+HEAVY-0892	mvm/mght/heavy_mvm_m_yell13.mp3	Golyóálló vagyok!	
+HEAVY-0893	mvm/mght/heavy_mvm_m_yell14.mp3	Vzzzzzt! Rahrahrahrah! Vrrrrr! Wahahahaaaaaa!	
+HEAVY-0894	mvm/mght/heavy_mvm_m_yell15.mp3	Óóóó, fuss, fuss, jövök érted!	
+HEAVY-0895	mvm/mght/heavy_mvm_m_yell2.mp3	Uwaaaaaaah!	
+HEAVY-0896	mvm/mght/heavy_mvm_m_yell3.mp3	Wahahahahaha!	
+HEAVY-0897	mvm/mght/heavy_mvm_m_yell4.mp3	Sírj még egy kicsit!	
+HEAVY-0898	mvm/mght/heavy_mvm_m_yell5.mp3	Sírj még egy kicsit!	
+HEAVY-0899	mvm/mght/heavy_mvm_m_yell6.mp3	Olyan kicsi vagy! Ez vicces nekem!	
+HEAVY-0900	mvm/mght/heavy_mvm_m_yell7.mp3	Ideje bújni, gyávák!	
+HEAVY-0901	mvm/mght/heavy_mvm_m_yell8.mp3	Jövök már érted!	
+HEAVY-0902	mvm/mght/heavy_mvm_m_yell9.mp3	Csak sírj tovább, bébi!	
+HEAVY-0903	mvm/mght/heavy_mvm_m_yes01.mp3	Da.	
+HEAVY-0904	mvm/mght/heavy_mvm_m_yes02.mp3	Igen.	
+HEAVY-0905	mvm/mght/heavy_mvm_m_yes03.mp3	Nagyon jól.	
+HEAVY-0906	mvm/mght/taunts/heavy_mvm_m_taunts01.mp3	Mind halottak vagytok!	
+HEAVY-0907	mvm/mght/taunts/heavy_mvm_m_taunts02.mp3	Olyan kicsi vagy! Ez vicces nekem!	
+HEAVY-0908	mvm/mght/taunts/heavy_mvm_m_taunts03.mp3	Ideje bújni, gyávák!	
+HEAVY-0909	mvm/mght/taunts/heavy_mvm_m_taunts04.mp3	Jövök érted!	
+HEAVY-0910	mvm/mght/taunts/heavy_mvm_m_taunts05.mp3	Csak sírj tovább, bébi!	
+HEAVY-0911	mvm/mght/taunts/heavy_mvm_m_taunts06.mp3	Ki nyúlt a fegyveremhez?	
+HEAVY-0912	mvm/mght/taunts/heavy_mvm_m_taunts07.mp3	Nézzétek a pici bébi fegyvereiteket! Ha ha ha!	[laughs]
+HEAVY-0913	mvm/mght/taunts/heavy_mvm_m_taunts08.mp3	Te, igen te! Halott vagy!	
+HEAVY-0914	mvm/mght/taunts/heavy_mvm_m_taunts09.mp3	Azt mondták, férfiak ellen harcolunk!	
+HEAVY-0915	mvm/mght/taunts/heavy_mvm_m_taunts10.mp3	Ki küldte a bébiket harcolni?!	
+HEAVY-0916	mvm/mght/taunts/heavy_mvm_m_taunts11.mp3	Ti mindnyájan bébik vagytok!	
+HEAVY-0917	mvm/mght/taunts/heavy_mvm_m_taunts12.mp3	Szórakoztat az egész icipici csapat!	
+HEAVY-0918	mvm/mght/taunts/heavy_mvm_m_taunts13.mp3	Hallom, valaki pelenkázóállomást épít!	
+HEAVY-0919	mvm/mght/taunts/heavy_mvm_m_taunts14.mp3	Az egész csapat bébik!	
+HEAVY-0920	mvm/mght/taunts/heavy_mvm_m_taunts15.mp3	Sokkal nagyobb fegyverek kellenek majd!	
+HEAVY-0921	mvm/mght/taunts/heavy_mvm_m_taunts16.mp3	Itt az idő futni, gyávák!	
+HEAVY-0922	mvm/mght/taunts/heavy_mvm_m_taunts17.mp3	Rajta! Építsd a pici fegyvered! Aztán fuss!	
+HEAVY-0923	mvm/mght/taunts/heavy_mvm_m_taunts18.mp3	Szerintem több ember kell neked!	
+HEAVY-0924	mvm/mght/taunts/heavy_mvm_m_taunts19.mp3	Milyen beteg ember küld bébiket harcolni ellenem?	
+HEAVY-0925	mvm/norm/heavy_mvm_activatecharge01.mp3	Töltsd be, Doktor!	
+HEAVY-0926	mvm/norm/heavy_mvm_activatecharge02.mp3	Indítsd a töltést!	
+HEAVY-0927	mvm/norm/heavy_mvm_activatecharge03.mp3	Tölts be!	
+HEAVY-0928	mvm/norm/heavy_mvm_activatecharge04.mp3	Most, Doktor!	
+HEAVY-0929	mvm/norm/heavy_mvm_autocappedcontrolpoint01.mp3	Gyere, lökj le!	
+HEAVY-0930	mvm/norm/heavy_mvm_autocappedcontrolpoint02.mp3	A miénk!	
+HEAVY-0931	mvm/norm/heavy_mvm_autocappedcontrolpoint03.mp3	Gyere, vedd vissza!	
+HEAVY-0932	mvm/norm/heavy_mvm_autocappedintelligence01.mp3	Hosszú utazás volt!	
+HEAVY-0933	mvm/norm/heavy_mvm_autocappedintelligence02.mp3	Sok gyávát öltem meg ezért.	
+HEAVY-0934	mvm/norm/heavy_mvm_autocappedintelligence03.mp3	Nem szokásos munkám, de hát! Eheheh.	
+HEAVY-0935	mvm/norm/heavy_mvm_autodejectedtie01.mp3	Veszítünk, de ők sem nyernek?	
+HEAVY-0936	mvm/norm/heavy_mvm_autodejectedtie02.mp3	Mindenki veszít! Mindenki! Ha ha!	[laughs]
+HEAVY-0937	mvm/norm/heavy_mvm_autodejectedtie03.mp3	Aaaagh!	
+HEAVY-0938	mvm/norm/heavy_mvm_autoonfire01.mp3	Tűz van! Tűz van! Minden lángol!	[panicked]
+HEAVY-0939	mvm/norm/heavy_mvm_autoonfire02.mp3	Tűz van, égek!	[panicked]
+HEAVY-0940	mvm/norm/heavy_mvm_autoonfire03.mp3	Égek, égek!	[panicked]
+HEAVY-0941	mvm/norm/heavy_mvm_autoonfire04.mp3	A húsom ég, mindenem lángol!	[panicked]
+HEAVY-0942	mvm/norm/heavy_mvm_autoonfire05.mp3	Agh, agh, tűz van mindenhol, égek!	[panicked]
+HEAVY-0943	mvm/norm/heavy_mvm_award01.mp3	Nézzetek rám! Nézzetek rám!	
+HEAVY-0944	mvm/norm/heavy_mvm_award02.mp3	Én vagyok a hős!	
+HEAVY-0945	mvm/norm/heavy_mvm_award03.mp3	Szép nap ez az Óriás Embernek!	
+HEAVY-0946	mvm/norm/heavy_mvm_award04.mp3	Mindenki! Nézzetek rám!	
+HEAVY-0947	mvm/norm/heavy_mvm_award05.mp3	Igen, igen!	
+HEAVY-0948	mvm/norm/heavy_mvm_award06.mp3	Ez nagyon jó!	
+HEAVY-0949	mvm/norm/heavy_mvm_award07.mp3	Nagyon jó, nagyon NAGYON jó!	
+HEAVY-0950	mvm/norm/heavy_mvm_award08.mp3	A legveszélyesebb ember vagyok a VILÁGON!	
+HEAVY-0951	mvm/norm/heavy_mvm_award09.mp3	Ki mer most szembeszállni velem?	
+HEAVY-0952	mvm/norm/heavy_mvm_award10.mp3	Féljetek tőlem, gyávák!	
+HEAVY-0953	mvm/norm/heavy_mvm_award11.mp3	Dísze vagyok a csapatnak.	
+HEAVY-0954	mvm/norm/heavy_mvm_award12.mp3	Az érem! Olyan picike!	
+HEAVY-0955	mvm/norm/heavy_mvm_award13.mp3	Rengeteg érmém van!	
+HEAVY-0956	mvm/norm/heavy_mvm_award14.mp3	Még egy érem! Ez jó!	
+HEAVY-0957	mvm/norm/heavy_mvm_award15.mp3	Nagy háborús hős vagyok!	
+HEAVY-0958	mvm/norm/heavy_mvm_award16.mp3	Most én vagyok a csapat királya!	
+HEAVY-0959	mvm/norm/heavy_mvm_battlecry01.mp3	Itt jövök, felkészülj!	[shouting]
+HEAVY-0960	mvm/norm/heavy_mvm_battlecry02.mp3	Meneküljetek, gyávák!	[shouting]
+HEAVY-0961	mvm/norm/heavy_mvm_battlecry03.mp3	Raaaaaaaaagh!	[shouting]
+HEAVY-0962	mvm/norm/heavy_mvm_battlecry04.mp3	Bújjatok el, gyávák!	[shouting]
+HEAVY-0963	mvm/norm/heavy_mvm_battlecry05.mp3	Yaaaaaaaaaaaagh!	[shouting]
+HEAVY-0964	mvm/norm/heavy_mvm_battlecry06.mp3	Élek, élek!	[shouting]
+HEAVY-0965	mvm/norm/heavy_mvm_cartgoingbackdefense01.mp3	Hajrá, csapat, hajrá, előre, gyerünk!	
+HEAVY-0966	mvm/norm/heavy_mvm_cartgoingbackdefense02.mp3	Visszaküldjük a pici kocsit haza!	
+HEAVY-0967	mvm/norm/heavy_mvm_cartgoingbackdefense03.mp3	Most már a mi kocsink!	
+HEAVY-0968	mvm/norm/heavy_mvm_cartgoingbackdefense04.mp3	Szép munka, mindenki!	
+HEAVY-0969	mvm/norm/heavy_mvm_cartgoingbackdefense05.mp3	Vigyük vissza a kocsit!	
+HEAVY-0970	mvm/norm/heavy_mvm_cartgoingbackdefense06.mp3	Igen! Visszatoljuk a kocsit!	
+HEAVY-0971	mvm/norm/heavy_mvm_cartgoingbackdefense07.mp3	Visszatoljuk a kocsit!	
+HEAVY-0972	mvm/norm/heavy_mvm_cartgoingbackdefense08.mp3	Szép munka volt, mindenki!	
+HEAVY-0973	mvm/norm/heavy_mvm_cartgoingbackoffense01.mp3	A kocsi rossz felé megy!	
+HEAVY-0974	mvm/norm/heavy_mvm_cartgoingbackoffense02.mp3	Neeeem!	
+HEAVY-0975	mvm/norm/heavy_mvm_cartgoingbackoffense03.mp3	Kis emberek ellopják a kocsinkat!	
+HEAVY-0976	mvm/norm/heavy_mvm_cartgoingbackoffense04.mp3	Agh! Elment a kocsi!	
+HEAVY-0977	mvm/norm/heavy_mvm_cartgoingbackoffense05.mp3	Bébi csapaté a kocsi!	
+HEAVY-0978	mvm/norm/heavy_mvm_cartgoingbackoffense06.mp3	Másik csapaté a kocsi!	
+HEAVY-0979	mvm/norm/heavy_mvm_cartgoingbackoffense07.mp3	Nem! A kocsi rossz felé megy!	
+HEAVY-0980	mvm/norm/heavy_mvm_cartmovingforwarddefense01.mp3	A kocsihoz, emberek!	
+HEAVY-0981	mvm/norm/heavy_mvm_cartmovingforwarddefense02.mp3	Állítsuk meg a kocsit!	
+HEAVY-0982	mvm/norm/heavy_mvm_cartmovingforwarddefense03.mp3	Állítsuk meg a kocsit.	
+HEAVY-0983	mvm/norm/heavy_mvm_cartmovingforwarddefense04.mp3	Óóó neeeem! A pici kocsi elkezdett mozogni!	
+HEAVY-0984	mvm/norm/heavy_mvm_cartmovingforwarddefense05.mp3	Argh! Hova megy a kocsi?	
+HEAVY-0985	mvm/norm/heavy_mvm_cartmovingforwarddefense06.mp3	Aiiieeghh! Hova megy a kocsi? Hova megy?	
+HEAVY-0986	mvm/norm/heavy_mvm_cartmovingforwardoffense01.mp3	Toljuk tovább!	
+HEAVY-0987	mvm/norm/heavy_mvm_cartmovingforwardoffense02.mp3	Toljuk tovább a pici kocsit!	
+HEAVY-0988	mvm/norm/heavy_mvm_cartmovingforwardoffense03.mp3	Előre, dicső kocsi!	
+HEAVY-0989	mvm/norm/heavy_mvm_cartmovingforwardoffense04.mp3	Menjünk tovább!	
+HEAVY-0990	mvm/norm/heavy_mvm_cartmovingforwardoffense05.mp3	Mindenki! Toljuk!	
+HEAVY-0991	mvm/norm/heavy_mvm_cartmovingforwardoffense06.mp3	Toljuuuuk!	
+HEAVY-0992	mvm/norm/heavy_mvm_cartmovingforwardoffense07.mp3	Gyerünk!	
+HEAVY-0993	mvm/norm/heavy_mvm_cartmovingforwardoffense08.mp3	Toljuk, toljuk a kocsit!	
+HEAVY-0994	mvm/norm/heavy_mvm_cartmovingforwardoffense09.mp3	Gyerünk, gyerünk, davay!	
+HEAVY-0995	mvm/norm/heavy_mvm_cartmovingforwardoffense10.mp3	Gyerünk, gyerünk, toljuk a kocsit!	
+HEAVY-0996	mvm/norm/heavy_mvm_cartmovingforwardoffense11.mp3	Mindenki, toljuk a kocsit!	
+HEAVY-0997	mvm/norm/heavy_mvm_cartmovingforwardoffense12.mp3	Mindannyian toljuk!	
+HEAVY-0998	mvm/norm/heavy_mvm_cartmovingforwardoffense13.mp3	Toljuk a kocsit!	
+HEAVY-0999	mvm/norm/heavy_mvm_cartmovingforwardoffense14.mp3	Toljuk, toljuk!	
+HEAVY-1000	mvm/norm/heavy_mvm_cartmovingforwardoffense15.mp3	Ne féljetek a bombától! Toljuk!	
+HEAVY-1001	mvm/norm/heavy_mvm_cartmovingforwardoffense16.mp3	Toljuk a bombakocsit! GYERÜNK!	
+HEAVY-1002	mvm/norm/heavy_mvm_cartmovingforwardoffense17.mp3	Előre, nagy bombakocsi!	
+HEAVY-1003	mvm/norm/heavy_mvm_cartstaycloseoffense01.mp3	Maradjatok a kocsinál!	
+HEAVY-1004	mvm/norm/heavy_mvm_cartstaycloseoffense02.mp3	Maradjatok közel a kocsihoz!	
+HEAVY-1005	mvm/norm/heavy_mvm_cartstaycloseoffense03.mp3	Gyertek mind a kocsihoz!	
+HEAVY-1006	mvm/norm/heavy_mvm_cartstaycloseoffense04.mp3	Gyertek a bombakocsihoz!	
+HEAVY-1007	mvm/norm/heavy_mvm_cartstaycloseoffense05.mp3	GYERTEK A BOMBAKOCSIHOZ!	
+HEAVY-1008	mvm/norm/heavy_mvm_cartstaycloseoffense06.mp3	A bomba barát! Gyertek, látogassátok meg!	
+HEAVY-1009	mvm/norm/heavy_mvm_cartstopitdefense01.mp3	Álljatok a kocsi mellé!	
+HEAVY-1010	mvm/norm/heavy_mvm_cartstopitdefense02.mp3	Álljatok a kocsihoz!	
+HEAVY-1011	mvm/norm/heavy_mvm_cartstopitdefense03.mp3	Megállítjuk a kocsit!	
+HEAVY-1012	mvm/norm/heavy_mvm_cartstopitdefense04.mp3	Gyertek a bombakocsihoz!	
+HEAVY-1013	mvm/norm/heavy_mvm_cartstoppedoffense01.mp3	A kocsi nem tolja magát!	
+HEAVY-1014	mvm/norm/heavy_mvm_cartstoppedoffense02.mp3	Tolni kell a pici kocsit!	
+HEAVY-1015	mvm/norm/heavy_mvm_cartstoppedoffense03.mp3	Argh! A kocsi nem mozog!	
+HEAVY-1016	mvm/norm/heavy_mvm_cartstoppedoffense04.mp3	A bomba megállt!	
+HEAVY-1017	mvm/norm/heavy_mvm_cheers01.mp3	Igeeeen!	
+HEAVY-1018	mvm/norm/heavy_mvm_cheers02.mp3	Ouuuuugh!	
+HEAVY-1019	mvm/norm/heavy_mvm_cheers03.mp3	Mennyi vér! Minden csupa vér!	
+HEAVY-1020	mvm/norm/heavy_mvm_cheers04.mp3	Ahahaha!	
+HEAVY-1021	mvm/norm/heavy_mvm_cheers05.mp3	Mi gyilkosok vagyunk!	
+HEAVY-1022	mvm/norm/heavy_mvm_cheers06.mp3	Óriás vagyok!	
+HEAVY-1023	mvm/norm/heavy_mvm_cheers07.mp3	Dah da da-dah da da-da-da-da-da-dahhhh!	
+HEAVY-1024	mvm/norm/heavy_mvm_cheers08.mp3	Do do doh do. Do do do do. Gyere énekelj velem! Do do do doh do.	
+HEAVY-1025	mvm/norm/heavy_mvm_cloakedspy01.mp3	Egy kém van!	
+HEAVY-1026	mvm/norm/heavy_mvm_cloakedspy02.mp3	Látok egy kémet!	
+HEAVY-1027	mvm/norm/heavy_mvm_cloakedspy03.mp3	Egy kém!	
+HEAVY-1028	mvm/norm/heavy_mvm_cloakedspy04.mp3	Kémkedem a kis szememmel!	
+HEAVY-1029	mvm/norm/heavy_mvm_cloakedspyidentify01.mp3	Felderítő kém!	
+HEAVY-1030	mvm/norm/heavy_mvm_cloakedspyidentify02.mp3	Katona, kém!	
+HEAVY-1031	mvm/norm/heavy_mvm_cloakedspyidentify03.mp3	Gépágyús kém!	
+HEAVY-1032	mvm/norm/heavy_mvm_cloakedspyidentify04.mp3	Piró, az ott egy kém!	
+HEAVY-1033	mvm/norm/heavy_mvm_cloakedspyidentify05.mp3	Robbantós is kém!	
+HEAVY-1034	mvm/norm/heavy_mvm_cloakedspyidentify06.mp3	Kém, de nem a miénk!	
+HEAVY-1035	mvm/norm/heavy_mvm_cloakedspyidentify07.mp3	Szanitéc kém!	
+HEAVY-1036	mvm/norm/heavy_mvm_cloakedspyidentify08.mp3	Mérnök is kém!	
+HEAVY-1037	mvm/norm/heavy_mvm_cloakedspyidentify09.mp3	Mesterlövész kém!	
+HEAVY-1038	mvm/norm/heavy_mvm_domination01.mp3	Kicsi, kicsi ember.	
+HEAVY-1039	mvm/norm/heavy_mvm_domination02.mp3	Nem vagy ellenfél nekem!	
+HEAVY-1040	mvm/norm/heavy_mvm_domination03.mp3	Nyugodtan sírhatsz, bébi.	
+HEAVY-1041	mvm/norm/heavy_mvm_domination04.mp3	Nem bújhatsz el, gyáva.	
+HEAVY-1042	mvm/norm/heavy_mvm_domination05.mp3	Fuss haza anyukához!	
+HEAVY-1043	mvm/norm/heavy_mvm_domination06.mp3	Bújj el, gyáva! Megtalállak.	
+HEAVY-1044	mvm/norm/heavy_mvm_domination07.mp3	Szétnyomtalak, mint egy bogarat!	
+HEAVY-1045	mvm/norm/heavy_mvm_domination08.mp3	Van egy tervem: még több fájdalom!	
+HEAVY-1046	mvm/norm/heavy_mvm_domination10.mp3	Bébi pelenkaszagot érzek?	
+HEAVY-1047	mvm/norm/heavy_mvm_domination11.mp3	Uh oh! Valaki bevizelt, azt hiszem!	
+HEAVY-1048	mvm/norm/heavy_mvm_domination12.mp3	Megint jövök érted!	
+HEAVY-1049	mvm/norm/heavy_mvm_domination13.mp3	Végtelen fájdalmat ígérek neked.	
+HEAVY-1050	mvm/norm/heavy_mvm_domination14.mp3	Nem tudsz legyőzni!	
+HEAVY-1051	mvm/norm/heavy_mvm_domination15.mp3	Az az égés? Az a szégyen.	
+HEAVY-1052	mvm/norm/heavy_mvm_domination16.mp3	Megöllek, és megöllek, és megöllek!	
+HEAVY-1053	mvm/norm/heavy_mvm_domination17.mp3	Halott vagy. Nem nagy meglepetés.	
+HEAVY-1054	mvm/norm/heavy_mvm_domination18.mp3	Téged megölni most teljes munka.	
+HEAVY-1055	mvm/norm/heavy_mvm_fightoncap01.mp3	A pontra!	
+HEAVY-1056	mvm/norm/heavy_mvm_fightoncap02.mp3	Harcoljatok a ponton!	
+HEAVY-1057	mvm/norm/heavy_mvm_fightoncap03.mp3	Gyertek a pontra!	
+HEAVY-1058	mvm/norm/heavy_mvm_fightoncap04.mp3	Menjetek a pontra!	
+HEAVY-1059	mvm/norm/heavy_mvm_generic01.mp3	Csókolj meg.	
+HEAVY-1060	mvm/norm/heavy_mvm_go01.mp3	Gyerünk! Gyerünk! Gyerünk!	
+HEAVY-1061	mvm/norm/heavy_mvm_go02.mp3	Gyerünk!	
+HEAVY-1062	mvm/norm/heavy_mvm_go03.mp3	Mozgás!	
+HEAVY-1063	mvm/norm/heavy_mvm_goodjob01.mp3	Ez jó.	
+HEAVY-1064	mvm/norm/heavy_mvm_goodjob02.mp3	Jóóó!	
+HEAVY-1065	mvm/norm/heavy_mvm_goodjob03.mp3	Szép munka!	
+HEAVY-1066	mvm/norm/heavy_mvm_goodjob04.mp3	Khorosho!	
+HEAVY-1067	mvm/norm/heavy_mvm_headleft01.mp3	Balra!	
+HEAVY-1068	mvm/norm/heavy_mvm_headleft02.mp3	Balra!	
+HEAVY-1069	mvm/norm/heavy_mvm_headleft03.mp3	Balra!	
+HEAVY-1070	mvm/norm/heavy_mvm_headright01.mp3	Jobbra!	
+HEAVY-1071	mvm/norm/heavy_mvm_headright02.mp3	Jobbra!	
+HEAVY-1072	mvm/norm/heavy_mvm_headright03.mp3	Jobbra!	
+HEAVY-1073	mvm/norm/heavy_mvm_helpme01.mp3	Segítség!	
+HEAVY-1074	mvm/norm/heavy_mvm_helpme02.mp3	Azonnal segítsetek!	
+HEAVY-1075	mvm/norm/heavy_mvm_helpme03.mp3	Segítsetek!	
+HEAVY-1076	mvm/norm/heavy_mvm_helpmecapture01.mp3	Foglaljátok el a pontot!	
+HEAVY-1077	mvm/norm/heavy_mvm_helpmecapture02.mp3	Segítsetek elfoglalni!	
+HEAVY-1078	mvm/norm/heavy_mvm_helpmecapture03.mp3	Segíts foglalni!	
+HEAVY-1079	mvm/norm/heavy_mvm_helpmedefend01.mp3	Itt védekezzetek!	
+HEAVY-1080	mvm/norm/heavy_mvm_helpmedefend02.mp3	Ki áll velem? Ki elég férfi?	
+HEAVY-1081	mvm/norm/heavy_mvm_helpmedefend03.mp3	Segítség, védjetek!	
+HEAVY-1082	mvm/norm/heavy_mvm_incoming01.mp3	Jönnek!	
+HEAVY-1083	mvm/norm/heavy_mvm_incoming02.mp3	Közelednek!	
+HEAVY-1084	mvm/norm/heavy_mvm_incoming03.mp3	KÖZELEDNEK MÁÁÁÁR!	
+HEAVY-1085	mvm/norm/heavy_mvm_jeers01.mp3	Búúúúúú!	
+HEAVY-1086	mvm/norm/heavy_mvm_jeers02.mp3	Aaaaaaagh!	
+HEAVY-1087	mvm/norm/heavy_mvm_jeers03.mp3	Hülye, hülye, hülye, hülye!	
+HEAVY-1088	mvm/norm/heavy_mvm_jeers04.mp3	Neeeeem!	
+HEAVY-1089	mvm/norm/heavy_mvm_jeers05.mp3	Ohhh, milyen szomorú nap!	
+HEAVY-1090	mvm/norm/heavy_mvm_jeers06.mp3	Melyikőtök sír itt?	
+HEAVY-1091	mvm/norm/heavy_mvm_jeers07.mp3	Bah! Túl sok kicsi ember ebben a csapatban!	
+HEAVY-1092	mvm/norm/heavy_mvm_jeers08.mp3	Mondd, hol rontottuk el ennyire?	
+HEAVY-1093	mvm/norm/heavy_mvm_jeers09.mp3	Hogy történhetett?	
+HEAVY-1094	mvm/norm/heavy_mvm_laugherbigsnort01.mp3	Ha ha ha ha ha ha ha!	
+HEAVY-1095	mvm/norm/heavy_mvm_laughevil04.mp3	Hőhőhő!	
+HEAVY-1096	mvm/norm/heavy_mvm_laughlong02.mp3	Ho, hohoho, ez bizony térdre vág!	
+HEAVY-1097	mvm/norm/heavy_mvm_laughshort01.mp3	Haha!	
+HEAVY-1098	mvm/norm/heavy_mvm_laughshort02.mp3	Hah!	
+HEAVY-1099	mvm/norm/heavy_mvm_medic01.mp3	Szanitéc!	
+HEAVY-1100	mvm/norm/heavy_mvm_medic02.mp3	SZANITÉC!	
+HEAVY-1101	mvm/norm/heavy_mvm_medic03.mp3	Doktor!	
+HEAVY-1102	mvm/norm/heavy_mvm_medicfollow01.mp3	Gyere, Doktor.	
+HEAVY-1103	mvm/norm/heavy_mvm_medicfollow02.mp3	Együtt megyünk, Doktor.	
+HEAVY-1104	mvm/norm/heavy_mvm_medicfollow03.mp3	Doktor, erre!	
+HEAVY-1105	mvm/norm/heavy_mvm_medicfollow04.mp3	Csapatidő, Doktor!	
+HEAVY-1106	mvm/norm/heavy_mvm_medicfollow05.mp3	Gyere, Doktor.	
+HEAVY-1107	mvm/norm/heavy_mvm_medicfollow06.mp3	Gyere!	
+HEAVY-1108	mvm/norm/heavy_mvm_medicfollow07.mp3	Gyere már, Doktor.	
+HEAVY-1109	mvm/norm/heavy_mvm_meleedare01.mp3	Harcolj, mint egy nagy ember!	
+HEAVY-1110	mvm/norm/heavy_mvm_meleedare02.mp3	Ahh, a fegyver bébié!	
+HEAVY-1111	mvm/norm/heavy_mvm_meleedare03.mp3	Harcolj velem, gyáva!	
+HEAVY-1112	mvm/norm/heavy_mvm_meleedare04.mp3	Üss meg. Merészeld, ha mersz.	
+HEAVY-1113	mvm/norm/heavy_mvm_meleedare05.mp3	Puszta kézzel öllek meg!	
+HEAVY-1114	mvm/norm/heavy_mvm_meleedare06.mp3	Birkózzunk, kicsi ember!	
+HEAVY-1115	mvm/norm/heavy_mvm_meleedare07.mp3	Emeld az öklöd.	
+HEAVY-1116	mvm/norm/heavy_mvm_meleedare08.mp3	Shh! Sasha most alszik.	
+HEAVY-1117	mvm/norm/heavy_mvm_meleedare09.mp3	Nem fair fegyvert használni egy pici emberen.	
+HEAVY-1118	mvm/norm/heavy_mvm_meleedare10.mp3	Miért pazarolj golyót egy picire?	
+HEAVY-1119	mvm/norm/heavy_mvm_meleedare11.mp3	Harcolj!	
+HEAVY-1120	mvm/norm/heavy_mvm_meleedare12.mp3	Gyere, vívjunk, mint férfiak.	
+HEAVY-1121	mvm/norm/heavy_mvm_meleedare13.mp3	Harcoljunk: ember a pici bébi ellen.	
+HEAVY-1122	mvm/norm/heavy_mvm_meleeing01.mp3	BUM!	
+HEAVY-1123	mvm/norm/heavy_mvm_meleeing02.mp3	AUGHN!	
+HEAVY-1124	mvm/norm/heavy_mvm_meleeing03.mp3	Ezt kapd!	
+HEAVY-1125	mvm/norm/heavy_mvm_meleeing04.mp3	És ezt!	
+HEAVY-1126	mvm/norm/heavy_mvm_meleeing05.mp3	És azt!	
+HEAVY-1127	mvm/norm/heavy_mvm_meleeing06.mp3	És ezt!	
+HEAVY-1128	mvm/norm/heavy_mvm_meleeing07.mp3	Jobbra!	
+HEAVY-1129	mvm/norm/heavy_mvm_meleeing08.mp3	Balra!	
+HEAVY-1130	mvm/norm/heavy_mvm_moveup01.mp3	Vidd fel!	
+HEAVY-1131	mvm/norm/heavy_mvm_moveup02.mp3	Vidd előre a cuccot!	
+HEAVY-1132	mvm/norm/heavy_mvm_moveup03.mp3	Vidd fel a gépet!	
+HEAVY-1133	mvm/norm/heavy_mvm_needdispenser01.mp3	Adagolót ide!	
+HEAVY-1134	mvm/norm/heavy_mvm_needsentry01.mp3	Őrtornyot ide.	
+HEAVY-1135	mvm/norm/heavy_mvm_needteleporter01.mp3	Teleportot ide.	
+HEAVY-1136	mvm/norm/heavy_mvm_negativevocalization01.mp3	Bah!	
+HEAVY-1137	mvm/norm/heavy_mvm_negativevocalization02.mp3	Ó neeeem!	
+HEAVY-1138	mvm/norm/heavy_mvm_negativevocalization03.mp3	Ez nem jó!	
+HEAVY-1139	mvm/norm/heavy_mvm_negativevocalization04.mp3	Nagyon rossz!	
+HEAVY-1140	mvm/norm/heavy_mvm_negativevocalization05.mp3	Ez rossz!	
+HEAVY-1141	mvm/norm/heavy_mvm_negativevocalization06.mp3	Ó, ez nagyon rossz!	
+HEAVY-1142	mvm/norm/heavy_mvm_niceshot01.mp3	Jó lövés!	
+HEAVY-1143	mvm/norm/heavy_mvm_niceshot02.mp3	Puff! Hahaha!	
+HEAVY-1144	mvm/norm/heavy_mvm_niceshot03.mp3	Szép lövés!	
+HEAVY-1145	mvm/norm/heavy_mvm_no01.mp3	Net!	
+HEAVY-1146	mvm/norm/heavy_mvm_no02.mp3	Nem!	
+HEAVY-1147	mvm/norm/heavy_mvm_no03.mp3	Nem lehetséges!	
+HEAVY-1148	mvm/norm/heavy_mvm_positivevocalization01.mp3	Nagyon boldog vagyok!	
+HEAVY-1149	mvm/norm/heavy_mvm_positivevocalization02.mp3	Milyen jó idők!	
+HEAVY-1150	mvm/norm/heavy_mvm_positivevocalization03.mp3	Élek! Érzem, hogy élek!	
+HEAVY-1151	mvm/norm/heavy_mvm_positivevocalization04.mp3	Nagyon jó!	
+HEAVY-1152	mvm/norm/heavy_mvm_positivevocalization05.mp3	Da, ez működni fog!	
+HEAVY-1153	mvm/norm/heavy_mvm_revenge01.mp3	Semmit sem jelentesz nekem.	
+HEAVY-1154	mvm/norm/heavy_mvm_revenge02.mp3	Elfogyott a szerencséd.	
+HEAVY-1155	mvm/norm/heavy_mvm_revenge03.mp3	Ez legyen neked tanulság.	
+HEAVY-1156	mvm/norm/heavy_mvm_revenge04.mp3	Soha, soha ne dühíts fel.	
+HEAVY-1157	mvm/norm/heavy_mvm_revenge05.mp3	Nem vagy olyan jó, mint hiszed.	
+HEAVY-1158	mvm/norm/heavy_mvm_revenge06.mp3	Szégyelled magad, igaz?	
+HEAVY-1159	mvm/norm/heavy_mvm_revenge07.mp3	Ezt már rég meg kellett tennem!	
+HEAVY-1160	mvm/norm/heavy_mvm_revenge08.mp3	Azt hitted, legyőzhetsz?	
+HEAVY-1161	mvm/norm/heavy_mvm_revenge09.mp3	Azt hitted, elfelejtettelek?!	
+HEAVY-1162	mvm/norm/heavy_mvm_revenge10.mp3	Ó nem, téged nem felejtettelek el!	
+HEAVY-1163	mvm/norm/heavy_mvm_revenge11.mp3	Szerintem harcolj valaki sokkal, sokkal kisebbel.	
+HEAVY-1164	mvm/norm/heavy_mvm_revenge12.mp3	Most már emlékszel rám?!	
+HEAVY-1165	mvm/norm/heavy_mvm_revenge13.mp3	Legközelebb a saját méreteddel szállj szembe!	
+HEAVY-1166	mvm/norm/heavy_mvm_revenge14.mp3	Még nem végeztem veled!	
+HEAVY-1167	mvm/norm/heavy_mvm_revenge15.mp3	Ez csak a kezdete a fájdalomnak, amit okozok neked.	
+HEAVY-1168	mvm/norm/heavy_mvm_sandwichtaunt01.mp3	Ahh, milyen laktató! Hahaha!	
+HEAVY-1169	mvm/norm/heavy_mvm_sandwichtaunt02.mp3	Szaftos és finom! Heheha!	
+HEAVY-1170	mvm/norm/heavy_mvm_sandwichtaunt03.mp3	A szendvics erőt ad!	
+HEAVY-1171	mvm/norm/heavy_mvm_sandwichtaunt04.mp3	Tele vagyok szendviccsel, és jövök érted!	
+HEAVY-1172	mvm/norm/heavy_mvm_sandwichtaunt05.mp3	A szendvics és én jövünk érted!	
+HEAVY-1173	mvm/norm/heavy_mvm_sandwichtaunt06.mp3	Ne fuss! Csak sonka!	
+HEAVY-1174	mvm/norm/heavy_mvm_sandwichtaunt07.mp3	A szalámi tökéletes üzemanyag pici gyávák öléséhez!	
+HEAVY-1175	mvm/norm/heavy_mvm_sandwichtaunt08.mp3	Szeendvics, szendvics!	
+HEAVY-1176	mvm/norm/heavy_mvm_sandwichtaunt09.mp3	Én és a szendvicsem.	
+HEAVY-1177	mvm/norm/heavy_mvm_sandwichtaunt10.mp3	Mit mondtál, szendvics? Ölj meg mindenkit? Jó ötlet! Hahaha!	
+HEAVY-1178	mvm/norm/heavy_mvm_sandwichtaunt11.mp3	Nézzétek, ahogy a pici emberkék menekülnek a szendvics elől!	
+HEAVY-1179	mvm/norm/heavy_mvm_sandwichtaunt12.mp3	Kiszámíthatatlan vagy, szendvics, de jó zsaru!	
+HEAVY-1180	mvm/norm/heavy_mvm_sandwichtaunt13.mp3	A szendvics és én elverünk téged!	
+HEAVY-1181	mvm/norm/heavy_mvm_sandwichtaunt14.mp3	Öljétek meg mindet! Hahaha!	
+HEAVY-1182	mvm/norm/heavy_mvm_sandwichtaunt15.mp3	Meneküljetek a szendvics elől!	
+HEAVY-1183	mvm/norm/heavy_mvm_sandwichtaunt16.mp3	Szalámi! Hahahaha!	
+HEAVY-1184	mvm/norm/heavy_mvm_sandwichtaunt17.mp3	Ez finom volt!	
+HEAVY-1185	mvm/norm/heavy_mvm_sentryahead01.mp3	Őrtorony!	
+HEAVY-1186	mvm/norm/heavy_mvm_sentryahead02.mp3	Őrtorony!	
+HEAVY-1187	mvm/norm/heavy_mvm_singing03.mp3	Gyerünk, gyerünk, gyerünk!	[singing]
+HEAVY-1188	mvm/norm/heavy_mvm_singing04.mp3	Toljuk, toljuk, toljuk!	[singing]
+HEAVY-1189	mvm/norm/heavy_mvm_singing05.mp3	Mi a baj veled? Mi bajod van?	
+HEAVY-1190	mvm/norm/heavy_mvm_specialcompleted-assistedkill01.mp3	Jó csapat vagyunk!	
+HEAVY-1191	mvm/norm/heavy_mvm_specialcompleted01.mp3	Ja-ta-ta-ta-ta-ta-ta-ta ja-ta-ta-ta-ta-ta-ta-ta do-de-da-va-da-da-dada! Bumm-Bumm!	
+HEAVY-1192	mvm/norm/heavy_mvm_specialcompleted02.mp3	Szétzúzom a gyávák játékait!	
+HEAVY-1193	mvm/norm/heavy_mvm_specialcompleted03.mp3	Több törmelék, kevesebb baj!	
+HEAVY-1194	mvm/norm/heavy_mvm_specialcompleted04.mp3	Bújj mögém, doki!	
+HEAVY-1195	mvm/norm/heavy_mvm_specialcompleted05.mp3	Itt az idő gyávát ölni!	
+HEAVY-1196	mvm/norm/heavy_mvm_specialcompleted06.mp3	GOLYÓÁLLÓ VAGYOK!!!	
+HEAVY-1197	mvm/norm/heavy_mvm_specialcompleted07.mp3	Vzzzzzt! Rahrahrahrah! Vrrrrr! Wahahahaaaaaa!	
+HEAVY-1198	mvm/norm/heavy_mvm_specialcompleted08.mp3	Óóóó, fuss, fuss, jövök érted!	
+HEAVY-1199	mvm/norm/heavy_mvm_specialcompleted09.mp3	Sírj még egy kicsit!	
+HEAVY-1200	mvm/norm/heavy_mvm_specialcompleted10.mp3	Weeeeeee! Waaaaaaa!	
+HEAVY-1201	mvm/norm/heavy_mvm_specials01.mp3	Most már nincs doktorod!	
+HEAVY-1202	mvm/norm/heavy_mvm_specials02.mp3	Az én doktorom él!	
+HEAVY-1203	mvm/norm/heavy_mvm_specials03.mp3	A doktorod halott!	
+HEAVY-1204	mvm/norm/heavy_mvm_specials04.mp3	Te kezdted! Hahahahaha!	
+HEAVY-1205	mvm/norm/heavy_mvm_specials05.mp3	Hol a doktorod, gyáva?	
+HEAVY-1206	mvm/norm/heavy_mvm_specialweapon01.mp3	Az ökleim! ACÉLBÓL VANNAK!	
+HEAVY-1207	mvm/norm/heavy_mvm_specialweapon02.mp3	Új fegyverem van!	
+HEAVY-1208	mvm/norm/heavy_mvm_specialweapon03.mp3	Új fegyverem van!	
+HEAVY-1209	mvm/norm/heavy_mvm_specialweapon04.mp3	Féljetek az új fegyveremtől!	
+HEAVY-1210	mvm/norm/heavy_mvm_specialweapon05.mp3	Új módom van gyávák ölésére.	
+HEAVY-1211	mvm/norm/heavy_mvm_specialweapon06.mp3	Az új fegyver nem fair a piciknek.	
+HEAVY-1212	mvm/norm/heavy_mvm_specialweapon07.mp3	Gépágyús vagyok, és ez az új fegyverem.	
+HEAVY-1213	mvm/norm/heavy_mvm_specialweapon08.mp3	Az új fegyver jó!	
+HEAVY-1214	mvm/norm/heavy_mvm_specialweapon09.mp3	Igen. Tetszik ez az új fegyver.	
+HEAVY-1215	mvm/norm/heavy_mvm_standonthepoint01.mp3	Te! Hülye! Gyere, állj a pontra!	
+HEAVY-1216	mvm/norm/heavy_mvm_standonthepoint02.mp3	Gyáva! A pontra!	
+HEAVY-1217	mvm/norm/heavy_mvm_standonthepoint03.mp3	Te! Bébi! Kússz a pontra!	
+HEAVY-1218	mvm/norm/heavy_mvm_standonthepoint04.mp3	A pontra, hülye!	
+HEAVY-1219	mvm/norm/heavy_mvm_thanks01.mp3	Köszönöm!	
+HEAVY-1220	mvm/norm/heavy_mvm_thanks02.mp3	Nagyon köszönöm!	
+HEAVY-1221	mvm/norm/heavy_mvm_thanks03.mp3	Köszönöm!	
+HEAVY-1222	mvm/norm/heavy_mvm_thanksfortheheal01.mp3	Köszönöm, doki!	
+HEAVY-1223	mvm/norm/heavy_mvm_thanksfortheheal02.mp3	Jó vagy, doki!	
+HEAVY-1224	mvm/norm/heavy_mvm_thanksfortheheal03.mp3	Imádom ezt a doktort!	
+HEAVY-1225	mvm/norm/heavy_mvm_thanksfortheteleporter01.mp3	Kösz a fuvart!	
+HEAVY-1226	mvm/norm/heavy_mvm_thanksfortheteleporter02.mp3	Kellemes út volt!	
+HEAVY-1227	mvm/norm/heavy_mvm_thanksfortheteleporter03.mp3	A Mérnök dísze a csapatnak!	
+HEAVY-1228	mvm/norm/heavy_mvm_yell1.mp3	Uweeehhhhh!	
+HEAVY-1229	mvm/norm/heavy_mvm_yell10.mp3	Ki küldte a bébiket harcolni?	
+HEAVY-1230	mvm/norm/heavy_mvm_yell11.mp3	Ti mind bébik vagytok!	
+HEAVY-1231	mvm/norm/heavy_mvm_yell12.mp3	Itt az idő futni, gyávák!	
+HEAVY-1232	mvm/norm/heavy_mvm_yell13.mp3	Golyóálló vagyok!	
+HEAVY-1233	mvm/norm/heavy_mvm_yell14.mp3	Vzzzzzt! Rahrahrahrah! Vrrrrr! Wahahahaaaaaa!	
+HEAVY-1234	mvm/norm/heavy_mvm_yell15.mp3	Óóóó, fuss, fuss, jövök érted!	
+HEAVY-1235	mvm/norm/heavy_mvm_yell2.mp3	Uwaaaaaaah!	
+HEAVY-1236	mvm/norm/heavy_mvm_yell3.mp3	Wahahahahaha!	
+HEAVY-1237	mvm/norm/heavy_mvm_yell4.mp3	Sírj még egy kicsit!	
+HEAVY-1238	mvm/norm/heavy_mvm_yell5.mp3	Sírj még egy kicsit!	
+HEAVY-1239	mvm/norm/heavy_mvm_yell6.mp3	Olyan kicsi vagy! Ez vicces nekem!	
+HEAVY-1240	mvm/norm/heavy_mvm_yell7.mp3	Ideje bújni, gyávák!	
+HEAVY-1241	mvm/norm/heavy_mvm_yell8.mp3	Jövök már érted!	
+HEAVY-1242	mvm/norm/heavy_mvm_yell9.mp3	Csak sírj tovább, bébi!	
+HEAVY-1243	mvm/norm/heavy_mvm_yes01.mp3	Da.	
+HEAVY-1244	mvm/norm/heavy_mvm_yes02.mp3	Igen.	
+HEAVY-1245	mvm/norm/heavy_mvm_yes03.mp3	Nagyon jól.	
+HEAVY-1246	mvm/norm/taunts/heavy_mvm_taunts01.mp3	Mind halottak vagytok!	
+HEAVY-1247	mvm/norm/taunts/heavy_mvm_taunts02.mp3	Olyan kicsi vagy! Ez vicces nekem!	
+HEAVY-1248	mvm/norm/taunts/heavy_mvm_taunts03.mp3	Ideje bújni, gyávák!	
+HEAVY-1249	mvm/norm/taunts/heavy_mvm_taunts04.mp3	Jövök érted!	
+HEAVY-1250	mvm/norm/taunts/heavy_mvm_taunts05.mp3	Csak sírj tovább, bébi!	
+HEAVY-1251	mvm/norm/taunts/heavy_mvm_taunts06.mp3	Ki nyúlt a fegyveremhez?	
+HEAVY-1252	mvm/norm/taunts/heavy_mvm_taunts07.mp3	Nézzétek a pici bébi fegyvereiteket! Ha ha ha!	[laughs]
+HEAVY-1253	mvm/norm/taunts/heavy_mvm_taunts08.mp3	Te, igen te! Halott vagy!	
+HEAVY-1254	mvm/norm/taunts/heavy_mvm_taunts09.mp3	Azt mondták, férfiak ellen harcolunk!	
+HEAVY-1255	mvm/norm/taunts/heavy_mvm_taunts10.mp3	Ki küldte a bébiket harcolni?!	
+HEAVY-1256	mvm/norm/taunts/heavy_mvm_taunts11.mp3	Ti mindnyájan bébik vagytok!	
+HEAVY-1257	mvm/norm/taunts/heavy_mvm_taunts12.mp3	Szórakoztat az egész icipici csapat!	
+HEAVY-1258	mvm/norm/taunts/heavy_mvm_taunts13.mp3	Hallom, valaki pelenkázóállomást épít!	
+HEAVY-1259	mvm/norm/taunts/heavy_mvm_taunts14.mp3	Az egész csapat bébik!	
+HEAVY-1260	mvm/norm/taunts/heavy_mvm_taunts15.mp3	Sokkal nagyobb fegyverek kellenek majd!	
+HEAVY-1261	mvm/norm/taunts/heavy_mvm_taunts16.mp3	Itt az idő futni, gyávák!	
+HEAVY-1262	mvm/norm/taunts/heavy_mvm_taunts17.mp3	Rajta! Építsd a pici fegyvered! Aztán fuss!	
+HEAVY-1263	mvm/norm/taunts/heavy_mvm_taunts18.mp3	Szerintem több ember kell neked!	
+HEAVY-1264	mvm/norm/taunts/heavy_mvm_taunts19.mp3	Milyen beteg ember küld bébiket harcolni ellenem?	
+HEAVY-1265	taunts/heavy/heavy_aerobic_01.mp3	Ha ho, ha ha ha! Hoh, hoh, hoh! Ha ha! Hah haah! Yaa!	
+HEAVY-1266	taunts/heavy/heavy_aerobic_05.mp3	Oh ja! Da, da, da! Ja hah! Ho hah ja! Jah!	
+HEAVY-1267	taunts/heavy/heavy_aerobic_06.mp3	Ohhhh! Ki a nagyszerű? Ha ha ha!	
+HEAVY-1268	taunts/heavy/heavy_aerobic_08.mp3	Jo hoh! Ja toh ho! Ha ha, ha ha ha! Ha ha, ha ha ha! Hoh hoh!	
+HEAVY-1269	taunts/heavy/heavy_aerobic_17.mp3	Ho hoh! Ja hjeh ta! Jah ha ha ha, ha ha!	
+HEAVY-1270	taunts/heavy/heavy_aerobic_22.mp3	Ja ja ja ja! Da da da da!	
+HEAVY-1271	taunts/heavy/heavy_aerobic_37.mp3	Nagyon ez! Ezt is adom! Aztán ezt csinálom! Aztán Gépágyús kész! Hah!	
+HEAVY-1272	taunts/heavy/heavy_aerobic_40.mp3	Gépágyús ezt csinálja, aztán ezt, aztán ezt, és Gépágyús kész!	
+HEAVY-1273	taunts/heavy/heavy_taunt_chest_hit1.mp3	Egy	
+HEAVY-1274	taunts/heavy/heavy_taunt_chest_hit2.mp3	Kettő	
+HEAVY-1275	taunts/heavy/heavy_taunt_chest_hit3.mp3	Három	
+HEAVY-1276	taunts/heavy/heavy_taunt_chest_hit4.mp3	Négy	
+HEAVY-1277	taunts/heavy/heavy_taunt_chest_hit5.mp3	Öt	
+HEAVY-1278	taunts/heavy/heavy_taunt_chest_hit6.mp3	Hat	
+HEAVY-1279	taunts/heavy/heavy_taunt_chest_hit7.mp3	Hét	
+HEAVY-1280	taunts/heavy/heavy_taunt_cong_fun_01.mp3	Konga, konga!	[singing]
+HEAVY-1281	taunts/heavy/heavy_taunt_cong_fun_11.mp3	Gépágyús mutat, ha ha!	
+HEAVY-1282	taunts/heavy/heavy_taunt_cong_fun_12.mp3	Ha ha ha!	
+HEAVY-1283	taunts/heavy/heavy_taunt_cong_fun_19.mp3	Ha!	
+HEAVY-1284	taunts/heavy/heavy_taunt_cong_fun_20.mp3	Ha ha ha!	
+HEAVY-1285	taunts/heavy/heavy_taunt_cong_int_07.mp3	Táncolj, bébi!	
+HEAVY-1286	taunts/heavy/heavy_taunt_cong_int_08.mp3	Gépágyús a konga dísze!	
+HEAVY-1287	taunts/heavy/heavy_taunt_cong_int_09.mp3	Mind táncoló bébik vagytok!	
+HEAVY-1288	taunts/heavy/heavy_taunt_cong_int_11.mp3	Ha ho, kon-ga!	
+HEAVY-1289	taunts/heavy/heavy_taunt_cong_int_12.mp3	Ha ho ho, konga!	
+HEAVY-1290	taunts/heavy/heavy_taunt_cong_int_13.mp3	Konga idő, bébik!	[singing]
+HEAVY-1291	taunts/heavy/heavy_taunt_dosi_end_02.mp3	Ha ha, ez nagyon szép!	
+HEAVY-1292	taunts/heavy/heavy_taunt_dosi_end_03.mp3	Ha ha ha, ez nagyon jó, hé!	
+HEAVY-1293	taunts/heavy/heavy_taunt_dosi_end_04.mp3	Ha ha ha ha! Oké, elég.	
+HEAVY-1294	taunts/heavy/heavy_taunt_dosi_end_05.mp3	Oké, elég.	
+HEAVY-1295	taunts/heavy/heavy_taunt_dosi_end_06.mp3	Ha ha ha! Nincs több.	
+HEAVY-1296	taunts/heavy/heavy_taunt_dosi_end_07.mp3	Nincs több.	
+HEAVY-1297	taunts/heavy/heavy_taunt_dosi_fun_03.mp3	mindenki da da da da da	
+HEAVY-1298	taunts/heavy/heavy_taunt_dosi_fun_07.mp3	Do-si-do!	
+HEAVY-1299	taunts/heavy/heavy_taunt_dosi_fun_08.mp3	Do si do do!	
+HEAVY-1300	taunts/heavy/heavy_taunt_dosi_fun_09.mp3	Do do do, do si do!	[singing]
+HEAVY-1301	taunts/heavy/heavy_taunt_dosi_fun_10.mp3	Ha ha ha!	
+HEAVY-1302	taunts/heavy/heavy_taunt_dosi_int_02.mp3	Táncoljunk!	
+HEAVY-1303	taunts/heavy/heavy_taunt_dosi_int_05.mp3	Itt a tánc ideje!	
+HEAVY-1304	taunts/heavy/heavy_taunt_dosi_int_08.mp3	Do-si-do!	
+HEAVY-1305	taunts/heavy/heavy_taunt_dosi_int_13.mp3	Ez do-si-do!	
+HEAVY-1306	taunts/heavy/heavy_taunt_dosi_int_14.mp3	Most táncolunk mi!	
+HEAVY-1307	taunts/heavy/heavy_taunt_dosi_int_16.mp3	Táncolni fogsz!	
+HEAVY-1308	taunts/heavy/heavy_taunt_dosi_int_18.mp3	Táncolj, vagy meghalsz!	
+HEAVY-1309	taunts/heavy/heavy_taunt_dosi_int_19.mp3	Do-si-do idő van!	
+HEAVY-1310	taunts/heavy/heavy_taunt_end_03.mp3	Végeztünk.	
+HEAVY-1311	taunts/heavy/heavy_taunt_exert_01.mp3	Hup!	
+HEAVY-1312	taunts/heavy/heavy_taunt_exert_04.mp3	Hejah!	
+HEAVY-1313	taunts/heavy/heavy_taunt_exert_06.mp3	Hejup!	
+HEAVY-1314	taunts/heavy/heavy_taunt_exert_09.mp3	Huah!	
+HEAVY-1315	taunts/heavy/heavy_taunt_exert_11.mp3	Jah!	
+HEAVY-1316	taunts/heavy/heavy_taunt_exert_12.mp3	Djah!	
+HEAVY-1317	taunts/heavy/heavy_taunt_exert_13.mp3	Hah!	
+HEAVY-1318	taunts/heavy/heavy_taunt_flip_end_01.mp3	Ha ha! Dááá! Igeeeen! Igeeeen!	
+HEAVY-1319	taunts/heavy/heavy_taunt_flip_end_02.mp3	Ha ha! Állat vagyok!	
+HEAVY-1320	taunts/heavy/heavy_taunt_flip_end_03.mp3	Hah ha ha haaaah!	
+HEAVY-1321	taunts/heavy/heavy_taunt_flip_exert_01.mp3	Hejeah!	
+HEAVY-1322	taunts/heavy/heavy_taunt_flip_exert_09.mp3	Ha ha ha!	
+HEAVY-1323	taunts/heavy/heavy_taunt_flip_fail_01.mp3	Ujah, ugh!	
+HEAVY-1324	taunts/heavy/heavy_taunt_flip_fail_08.mp3	Ha ha! Oauh, ugh!	
+HEAVY-1325	taunts/heavy/heavy_taunt_flip_fail_17.mp3	Njuuuuh.	
+HEAVY-1326	taunts/heavy/heavy_taunt_flip_fail_18.mp3	Njuuuuh. Ez egyáltalán nem vicces.	
+HEAVY-1327	taunts/heavy/heavy_taunt_flip_fail_19.mp3	Nem vicces!	
+HEAVY-1328	taunts/heavy/heavy_taunt_flip_fail_22.mp3	Nem vicces.	
+HEAVY-1329	taunts/heavy/heavy_taunt_flip_fail_24.mp3	Njuh. Heheh, ez nem vicces.	
+HEAVY-1330	taunts/heavy/heavy_taunt_flip_int_01.mp3	Gépágyús dob!	
+HEAVY-1331	taunts/heavy/heavy_taunt_flip_int_02.mp3	Doblak!	
+HEAVY-1332	taunts/heavy/heavy_taunt_flip_int_04.mp3	Dobás idő!	
+HEAVY-1333	taunts/heavy/heavy_taunt_flip_int_05.mp3	Gépágyús dob, bébi!	
+HEAVY-1334	taunts/heavy/heavy_taunt_flip_int_10.mp3	Gyere Gépágyúshoz!	
+HEAVY-1335	taunts/heavy/heavy_taunt_flip_int_11.mp3	Gyere már!	
+HEAVY-1336	taunts/heavy/heavy_taunt_flip_int_12.mp3	Nézd csak! Egy ujj! Huh!	
+HEAVY-1337	taunts/heavy/heavy_taunt_flip_int_13.mp3	Nézd csak! Egy ujj.	
+HEAVY-1338	taunts/heavy/heavy_taunt_flip_int_16.mp3	Ezt nézd!	
+HEAVY-1339	taunts/heavy/heavy_taunt_head_end_01.mp3	Ahhh! Heha!	
+HEAVY-1340	taunts/heavy/heavy_taunt_head_exert_03.mp3	Hej-ah!	
+HEAVY-1341	taunts/heavy/heavy_taunt_head_exert_04.mp3	Hejah uh!	
+HEAVY-1342	taunts/heavy/heavy_taunt_head_int_01.mp3	TE!	
+HEAVY-1343	taunts/heavy/heavy_taunt_head_int_03.mp3	FEJELJÜNK!	
+HEAVY-1344	taunts/heavy/heavy_taunt_head_int_04.mp3	TE, ÖSSZEDUGJUK!	
+HEAVY-1345	taunts/heavy/heavy_taunt_head_int_05.mp3	FEJBE GÉPÁGYÚST!	
+HEAVY-1346	taunts/heavy/heavy_taunt_head_int_07.mp3	FEJELÉS IDŐ!	
+HEAVY-1347	taunts/heavy/heavy_taunt_int_01.mp3	Gyere már!	
+HEAVY-1348	taunts/heavy/heavy_taunt_int_02.mp3	Gyerünk!	
+HEAVY-1349	taunts/heavy/heavy_taunt_int_03.mp3	Gyere.	
+HEAVY-1350	taunts/heavy/heavy_taunt_int_05.mp3	Gépágyús kéri!	
+HEAVY-1351	taunts/heavy/heavy_taunt_int_08.mp3	Gyere hozzám!	
+HEAVY-1352	taunts/heavy/heavy_taunt_int_14.mp3	Megcsináljuk!	
+HEAVY-1353	taunts/heavy/heavy_taunt_int_15.mp3	Csináljuk.	
+HEAVY-1354	taunts/heavy/heavy_taunt_int_17.mp3	Gyertek ide, bébik!	
+HEAVY-1355	taunts/heavy/heavy_taunt_int_18.mp3	Gyere ide, bébi!	
+HEAVY-1356	taunts/heavy/heavy_taunt_int_19.mp3	Gyere, bébi.	
+HEAVY-1357	taunts/heavy/heavy_taunt_int_24.mp3	Meg kell tennünk!	
+HEAVY-1358	taunts/heavy/heavy_taunt_int_25.mp3	Meg kell tennünk.	
+HEAVY-1359	taunts/heavy/heavy_taunt_kill_02.mp3	Ahhh hah!	
+HEAVY-1360	taunts/heavy/heavy_taunt_kill_09.mp3	Hjaaahh hah!	
+HEAVY-1361	taunts/heavy/heavy_taunt_rps_int_01.mp3	Kő. Papír. Olló!	
+HEAVY-1362	taunts/heavy/heavy_taunt_rps_int_02.mp3	Játsszunk már!	
+HEAVY-1363	taunts/heavy/heavy_taunt_rps_int_04.mp3	Ki játszik velem?	
+HEAVY-1364	taunts/heavy/heavy_taunt_rps_lose_11.mp3	Legközelebb szétzúzlak!	
+HEAVY-1365	taunts/heavy/heavy_taunt_rps_lose_13.mp3	Ahhh! Gépágyús utál veszíteni!	
+HEAVY-1366	taunts/heavy/heavy_taunt_rps_lose_18.mp3	Hülye, hülye játék!	
+HEAVY-1367	taunts/heavy/heavy_taunt_rps_win_02.mp3	IGEN!	
+HEAVY-1368	taunts/heavy/heavy_taunt_rps_win_04.mp3	Nagyon jó!	
+HEAVY-1369	taunts/heavy/heavy_taunt_rps_win_33.mp3	Kővel győztelek!	
+HEAVY-1370	taunts/heavy/heavy_taunt_rps_win_34.mp3	Papírral nyertem!	
+HEAVY-1371	taunts/heavy/heavy_taunt_rps_win_38.mp3	Ollóval győztelek!	
+HEAVY-1372	taunts/heavy/heavy_trade_01.mp3	Ah!	
+HEAVY-1373	taunts/heavy/heavy_trade_03.mp3	Ah, ha ha!	
+HEAVY-1374	taunts/heavy/heavy_trade_04.mp3	Ó, igen.	
+HEAVY-1375	taunts/heavy/heavy_trade_06.mp3	Hmmm.	
+HEAVY-1376	taunts/heavy/heavy_trade_09.mp3	Ez szép dolog.	
+HEAVY-1377	taunts/heavy/heavy_trade_12.mp3	Ez Gépágyús kedvence.	
+HEAVY-1378	taunts/heavy/heavy_trade_13.mp3	Gépágyús kedvence ez.	
+HEAVY-1379	taunts/heavy/heavy_trade_14.mp3	Minden, amid van, rossz ehhez képest.	
+HEAVY-1380	taunts/heavy/heavy_trade_15.mp3	Ez a LEGJOBB tárgy.	
+HEAVY-1381	taunts/heavy/tableflip_biglaugh_02.mp3	Ha ha ha ha ha ha!	[laughs]
+HEAVY-1382	taunts/heavy/tableflip_biglaugh_03.mp3	Ha ha ha ha ha ha ha!	[laughs]
+HEAVY-1383	taunts/heavy/tableflip_quicklaugh_07.mp3	Ha ha!	
+HEAVY-1384	taunts/heavy/tableflip_sandvich_eat_01.mp3	Mmm! Mmm.	
+HEAVY-1385	taunts/heavy/tableflip_upyougo.mp3	Feldoblak!	
+HEAVY-1386	taunts/heavy/tableflip_yell_03.mp3	Daaaaagh!	
+HEAVY-1387	taunts/heavy_taunts01.mp3	Mind halottak vagytok!	
+HEAVY-1388	taunts/heavy_taunts02.mp3	Olyan kicsi vagy! Ez vicces nekem!	
+HEAVY-1389	taunts/heavy_taunts03.mp3	Ideje bújni, gyávák!	
+HEAVY-1390	taunts/heavy_taunts04.mp3	Jövök érted!	
+HEAVY-1391	taunts/heavy_taunts05.mp3	Csak sírj tovább, bébi!	
+HEAVY-1392	taunts/heavy_taunts06.mp3	Ki nyúlt a fegyveremhez?	
+HEAVY-1393	taunts/heavy_taunts07.mp3	Nézzétek a pici bébi fegyvereiteket! Ha ha ha!	[laughs]
+HEAVY-1394	taunts/heavy_taunts08.mp3	Te, igen te! Halott vagy!	
+HEAVY-1395	taunts/heavy_taunts09.mp3	Azt mondták, férfiak ellen harcolunk!	
+HEAVY-1396	taunts/heavy_taunts10.mp3	Ki küldte a bébiket harcolni?!	
+HEAVY-1397	taunts/heavy_taunts11.mp3	Ti mindnyájan bébik vagytok!	
+HEAVY-1398	taunts/heavy_taunts12.mp3	Szórakoztat az egész icipici csapat!	
+HEAVY-1399	taunts/heavy_taunts13.mp3	Hallom, valaki pelenkázóállomást épít!	
+HEAVY-1400	taunts/heavy_taunts14.mp3	Az egész csapat bébik!	
+HEAVY-1401	taunts/heavy_taunts15.mp3	Sokkal nagyobb fegyverek kellenek majd!	
+HEAVY-1402	taunts/heavy_taunts16.mp3	Itt az idő futni, gyávák!	
+HEAVY-1403	taunts/heavy_taunts17.mp3	Rajta! Építsd a pici fegyvered! Aztán fuss!	
+HEAVY-1404	taunts/heavy_taunts18.mp3	Szerintem több ember kell neked!	
+HEAVY-1405	taunts/heavy_taunts19.mp3	Milyen beteg ember küld bébiket harcolni ellenem?	
+HEAVY-1406	toughbreak/heavy_quest_complete_easy_01.mp3	Hát, kész!	
+HEAVY-1407	toughbreak/heavy_quest_complete_easy_02.mp3	Ó, Gépágyús csak most kezdte!	
+HEAVY-1408	toughbreak/heavy_quest_complete_easy_06.mp3	Ez jó móka!	
+HEAVY-1409	toughbreak/heavy_quest_complete_hard_01.mp3	Ha ha! Igen, megcsináltuk!	
+HEAVY-1410	toughbreak/heavy_quest_complete_hard_02.mp3	Végre, elintéztük!	
+HEAVY-1411	toughbreak/heavy_quest_complete_hard_07.mp3	Nem volt könnyű feladat, de kész!	
