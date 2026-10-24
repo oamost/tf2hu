@@ -1,7 +1,6 @@
 # Third-party dependencies, models, tool data and caches.
 # Everything here is reproducible/downloadable; never commit it.
 /thirdparty/**
-!/thirdparty/README.md
 
 # Large media stays on disk, never in git history.
 *.wav
@@ -17,7 +16,7 @@
 *.mkv
 
 # Generated preflight evidence (re-run qa/preflight.py instead).
-/qa/preflight_report.md
+/qa/preflight_report.txt
 
 # Tooling noise.
 __pycache__/

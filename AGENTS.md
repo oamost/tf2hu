@@ -58,6 +58,27 @@ input/  →  mapping/  →  pipeline/  →  output/  →  qa/  →  (feedback or
 
 A component that needs TF2 knowledge belongs in `mapping/`, not `pipeline/`.
 
+### Knowledge storage (mandatory)
+
+Standalone README/knowledge Markdown files inside the working directories
+(`input/`, `output/`, `thirdparty/`, `pipeline/`, `mapping/`, `qa/`) are
+**forbidden**. They go stale quickly, duplicate the truth, and clutter the
+repository. This is a hard rule, not a style preference.
+
+Durable repository knowledge belongs in **Agent Memory**, and using it is
+mandatory, not optional:
+
+- read/search Agent Memory before non-trivial work;
+- add a verified note whenever something is learned, decided, measured or proven;
+- correct, supersede or remove notes that become wrong or stale — never leave
+  known-stale knowledge in place;
+- keep notes concise and evidence-backed; no secrets, no guesses.
+
+The only Markdown files we author are `AGENTS.md`, `WORK.md` and `DONE.md` at
+the root. Third-party packages may ship their own docs under `thirdparty/`; do
+not treat or edit those as project knowledge. Serena memories are not a
+knowledge store for this repository; Serena is used for code intelligence only.
+
 ## 5. Filesystem hygiene
 
 - **No hidden files or directories anywhere in the repository**, with exactly two
@@ -113,12 +134,13 @@ preflight passes. Every new session must, before doing anything else:
    such artifacts to a visible repository path.
 4. **Serena** — verify the Serena MCP is available and bound to the `tf2hu`
    project. Use it for efficient symbol/structural retrieval instead of dumping
-   whole files. Read project memories before non-trivial work and write durable
-   repository knowledge back as the project develops.
-5. **Agent Memory** — verify the Agent Memory MCP responds (`memory_status` =
-   `OK`). Search it for relevant project knowledge before work, and save verified
-   decisions, constraints and evidence as the repository develops. Do not store
-   secrets or unverified guesses.
+   whole files. Serena is code intelligence only; repository knowledge goes to
+   Agent Memory, never to Serena memories or Markdown files.
+5. **Agent Memory** — **mandatory, not optional.** Verify the Agent Memory MCP
+   responds (`memory_status` = `OK`). Before work, search it for relevant project
+   knowledge. Whenever something new is learned, decided, measured or proven,
+   add a verified note; correct, supersede or remove entries that became stale or
+   wrong. Do not store secrets or unverified guesses.
 6. **Confirm** in the first response of the session that preflight passed, that
    these rules are understood, and that `WORK.md` priorities will be respected.
 
@@ -135,7 +157,7 @@ If any check fails, stop and report it; do not work around a broken preflight.
 - Prefer targeted reads and symbol retrieval over whole-file dumps.
 - Keep `pipeline/` components small, testable, deterministic where possible, and
   free of game-specific assumptions.
-- Record research and decisions near the code or mapping they affect, as visible
-  Markdown files.
+- Record research, decisions and learned facts in Agent Memory (mandatory), not
+  in Markdown files inside the working directories.
 - Commit coherent milestones only. Never force-push. Do not push unless the owner
   asks.

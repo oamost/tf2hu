@@ -8,7 +8,7 @@ Every new session/agent must run this before doing any work:
 Exit code 0 means every check passed. Any FAIL means the repository or its
 tooling is not ready and work must stop until it is fixed.
 
-The script writes qa/preflight_report.md and never writes outside the
+The script writes qa/preflight_report.txt and never writes outside the
 repository (the Agent Memory check talks to the local service over HTTP).
 """
 
@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = ROOT / "qa" / "preflight_report.md"
+REPORT = ROOT / "qa" / "preflight_report.txt"
 
 REQUIRED_DIRS = ["input", "output", "thirdparty", "pipeline", "mapping", "qa"]
 REQUIRED_FILES = [
@@ -36,12 +36,6 @@ REQUIRED_FILES = [
     "DONE.md",
     ".gitignore",
     "opencode.jsonc",
-    "input/README.md",
-    "output/README.md",
-    "thirdparty/README.md",
-    "pipeline/README.md",
-    "mapping/README.md",
-    "qa/README.md",
 ]
 GAME_DIR = Path("/private/SteamLibrary/steamapps/common/Team Fortress 2")
 SERENA_BIN = Path.home() / ".local" / "bin" / "serena"
@@ -97,6 +91,25 @@ def check_hygiene() -> None:
            "; ".join(offenders[:12]) if offenders else "only .git / .gitignore allowed")
     record("PASS" if not dot_tmp else "FAIL", "no temporary files",
            "; ".join(dot_tmp[:12]) if dot_tmp else "no *.tmp")
+
+
+def check_knowledge_files() -> None:
+    """Knowledge Markdown is forbidden in working dirs; Agent Memory is the store."""
+    offenders: list[str] = []
+    for name in ("input", "output", "pipeline", "mapping", "qa"):
+        base = ROOT / name
+        if base.is_dir():
+            offenders += [str(p.relative_to(ROOT)) for p in base.rglob("*.md")]
+    thirdparty = ROOT / "thirdparty"
+    if thirdparty.is_dir():
+        offenders += [str(p.relative_to(ROOT)) for p in thirdparty.glob("*.md")]
+    record("PASS" if not offenders else "FAIL", "no knowledge Markdown in working dirs",
+           "; ".join(offenders[:12]) if offenders else "knowledge lives in Agent Memory")
+
+
+def ensure_dirs() -> None:
+    for name in REQUIRED_DIRS:
+        (ROOT / name).mkdir(exist_ok=True)
 
 
 # --------------------------------------------------------------------------- #
@@ -313,8 +326,10 @@ def write_report(ok: bool) -> None:
 def main() -> int:
     if "--bootstrap" in sys.argv:
         bootstrap()
+    ensure_dirs()
     check_layout()
     check_hygiene()
+    check_knowledge_files()
     check_trackers()
     check_opencode()
     check_serena()
