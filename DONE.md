@@ -176,6 +176,18 @@ was created. The 101 syllable-budget warnings are recorded for timing/listening
 QA, not silently treated as a quality sign-off. Fresh QA passed 72 tests and
 preflight passed 32 checks; full T6.1 remains open.
 
+**Medic T6.1 import supplement, 2026-10-25:** `translation/medic.tsv` adds
+all 654 frozen package IDs and exact game paths, bringing the verified subtotal
+to thirteen corpora / 8,276 rows. All returned Hungarian text and tags were
+preserved without repairs or ID rebinding, including the valid
+`[panicked, speaking fast]` tag. Independent fresh and repeated isolated imports
+reproduced TSV SHA-256
+`8bab42f1a149d34339341bf194d9924777cdb8a720d8f9666a755917e8825912`.
+The returned source and all twelve prior corpora were unchanged; no TXT archive
+was created. Nine syllable-budget warnings remain for timing/listening QA.
+Fresh QA passed 72 tests and preflight passed 32 checks; this is import integrity,
+not a listening sign-off or full T6.1 completion.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |
