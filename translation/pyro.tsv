@@ -1,0 +1,253 @@
+id	path	hungarian	tags
+PYRO-0001	compmode/cm_pyro_pregamelostlast_01.mp3	Jaj, ne már!	[angry]
+PYRO-0002	compmode/cm_pyro_pregamelostlast_02.mp3	Na, ezt még visszahozzuk!	[excited]
+PYRO-0003	compmode/cm_pyro_pregamelostlast_03.mp3	Gyerünk, fiúk, most megmutatjuk nekik!	[shouting]
+PYRO-0004	compmode/cm_pyro_pregamewonlast_01.mp3	Na, így kell ezt csinálni!	
+PYRO-0005	mvm/mght/pyro_mvm_m_activatecharge01.mp3	Most, doki!	[excited]
+PYRO-0006	mvm/mght/pyro_mvm_m_autocappedcontrolpoint01.mp3	Megvan!	[excited]
+PYRO-0007	mvm/mght/pyro_mvm_m_autocappedintelligence01.mp3	Enyém az információ!	
+PYRO-0008	mvm/mght/pyro_mvm_m_autodejectedtie01.mp3	Na, ez csúfos döntetlen lett.	[tired]
+PYRO-0009	mvm/mght/pyro_mvm_m_autoonfire01.mp3	Jaj, lángolok!	[panicked, speaking fast]
+PYRO-0010	mvm/mght/pyro_mvm_m_autoonfire02.mp3	Ég a ruhám!	[panicked, speaking fast]
+PYRO-0011	mvm/mght/pyro_mvm_m_battlecry01.mp3	Roham, utánam!	[shouting]
+PYRO-0012	mvm/mght/pyro_mvm_m_battlecry02.mp3	Gyerünk, gyerünk!	[shouting]
+PYRO-0013	mvm/mght/pyro_mvm_m_cheers01.mp3	Köszi szépen!	[excited]
+PYRO-0014	mvm/mght/pyro_mvm_m_cloakedspy01.mp3	Kém! Ott van a Kém!	[shouting]
+PYRO-0015	mvm/mght/pyro_mvm_m_cloakedspyidentify01.mp3	Látom a Kémet!	
+PYRO-0016	mvm/mght/pyro_mvm_m_go01.mp3	Gyerünk! Indulás!	
+PYRO-0017	mvm/mght/pyro_mvm_m_goodjob01.mp3	Ez szép volt!	
+PYRO-0018	mvm/mght/pyro_mvm_m_headleft01.mp3	Balra!	
+PYRO-0019	mvm/mght/pyro_mvm_m_headright01.mp3	Jobbra!	
+PYRO-0020	mvm/mght/pyro_mvm_m_helpme01.mp3	Segítség!	[panicked, speaking fast]
+PYRO-0021	mvm/mght/pyro_mvm_m_helpmecapture01.mp3	Foglalj velem!	
+PYRO-0022	mvm/mght/pyro_mvm_m_helpmedefend01.mp3	Védd a pontot!	
+PYRO-0023	mvm/mght/pyro_mvm_m_incoming01.mp3	Jön az ellenfél!	
+PYRO-0024	mvm/mght/pyro_mvm_m_jeers01.mp3	Hát, csak ennyit tudtok?	[mocking]
+PYRO-0025	mvm/mght/pyro_mvm_m_jeers02.mp3	Bénák vagytok!	[mocking]
+PYRO-0026	mvm/mght/pyro_mvm_m_laugh_addl04.mp3	Hahahahahaha!	[laughs]
+PYRO-0027	mvm/mght/pyro_mvm_m_laughhappy01.mp3	Hahaha, ez az!	[laughs]
+PYRO-0028	mvm/mght/pyro_mvm_m_laughshort01.mp3	Haha!	[laughs]
+PYRO-0029	mvm/mght/pyro_mvm_m_medic01.mp3	Szanitéc!	[shouting]
+PYRO-0030	mvm/mght/pyro_mvm_m_moveup01.mp3	Előre! Gyerünk! Most!	[shouting]
+PYRO-0031	mvm/mght/pyro_mvm_m_needdispenser01.mp3	Adagolót ide!	
+PYRO-0032	mvm/mght/pyro_mvm_m_needsentry01.mp3	Őrtornyot ide!	
+PYRO-0033	mvm/mght/pyro_mvm_m_needteleporter01.mp3	Teleportot ide!	
+PYRO-0034	mvm/mght/pyro_mvm_m_negativevocalization01.mp3	Szó sem lehet róla!	
+PYRO-0035	mvm/mght/pyro_mvm_m_niceshot01.mp3	Szép lövés!	
+PYRO-0036	mvm/mght/pyro_mvm_m_no01.mp3	Nem.	
+PYRO-0037	mvm/mght/pyro_mvm_m_painsevere01.mp3	Ááá!	[shouting]
+PYRO-0038	mvm/mght/pyro_mvm_m_painsevere03.mp3	Ááh!	[shouting]
+PYRO-0039	mvm/mght/pyro_mvm_m_painsevere04.mp3	Aúú!	[shouting]
+PYRO-0040	mvm/mght/pyro_mvm_m_painsevere05.mp3	Áá!	[shouting]
+PYRO-0041	mvm/mght/pyro_mvm_m_painsevere06.mp3	Uhh!	[shouting]
+PYRO-0042	mvm/mght/pyro_mvm_m_painsharp01.mp3	Hú!	
+PYRO-0043	mvm/mght/pyro_mvm_m_painsharp02.mp3	Á!	
+PYRO-0044	mvm/mght/pyro_mvm_m_painsharp03.mp3	Au!	
+PYRO-0045	mvm/mght/pyro_mvm_m_painsharp04.mp3	Uh!	
+PYRO-0046	mvm/mght/pyro_mvm_m_painsharp05.mp3	Uff!	
+PYRO-0047	mvm/mght/pyro_mvm_m_painsharp06.mp3	Arrgh!	
+PYRO-0048	mvm/mght/pyro_mvm_m_painsharp07.mp3	Uhh!	
+PYRO-0049	mvm/mght/pyro_mvm_m_positivevocalization01.mp3	Remek!	
+PYRO-0050	mvm/mght/pyro_mvm_m_sentryahead01.mp3	Őrtorony előttünk!	
+PYRO-0051	mvm/mght/pyro_mvm_m_specialcompleted-assistedkill01.mp3	Ez megvolt!	
+PYRO-0052	mvm/mght/pyro_mvm_m_specialcompleted01.mp3	Hah! Szép kis találat volt ez!	[excited]
+PYRO-0053	mvm/mght/pyro_mvm_m_standonthepoint01.mp3	Hé! Állj már rá arra a pontra!	[angry]
+PYRO-0054	mvm/mght/pyro_mvm_m_thanks01.mp3	Köszi!	
+PYRO-0055	mvm/mght/pyro_mvm_m_thanksfortheheal01.mp3	Kösz, doki!	
+PYRO-0056	mvm/mght/pyro_mvm_m_thanksfortheteleporter01.mp3	Kösz a teleportot!	
+PYRO-0057	mvm/mght/pyro_mvm_m_yes01.mp3	Aha!	
+PYRO-0058	mvm/mght/taunts/pyro_mvm_m_highfive01.mp3	Pacsit ide!	[excited]
+PYRO-0059	mvm/mght/taunts/pyro_mvm_m_highfive02.mp3	Hoppá!	
+PYRO-0060	mvm/mght/taunts/pyro_mvm_m_highfive_success01.mp3	Hahaha!	[laughs]
+PYRO-0061	mvm/mght/taunts/pyro_mvm_m_highfive_success02.mp3	Hehehe!	[laughs]
+PYRO-0062	mvm/mght/taunts/pyro_mvm_m_taunts01.mp3	Hát, ezt szépen megcsináltuk!	[mocking]
+PYRO-0063	mvm/mght/taunts/pyro_mvm_m_taunts02.mp3	Na, ez aztán szép mutatvány!	[mocking]
+PYRO-0064	mvm/mght/taunts/pyro_mvm_m_taunts03.mp3	Nézd csak, ezt is tudom! Na, hogy tetszik?	[mocking]
+PYRO-0065	mvm/mght/taunts/pyro_mvm_m_taunts04.mp3	Hopp, csiribumm!	
+PYRO-0066	mvm/norm/pyro_mvm_activatecharge01.mp3	Most, doki!	[excited]
+PYRO-0067	mvm/norm/pyro_mvm_autocappedcontrolpoint01.mp3	Megvan!	[excited]
+PYRO-0068	mvm/norm/pyro_mvm_autocappedintelligence01.mp3	Enyém az információ!	
+PYRO-0069	mvm/norm/pyro_mvm_autodejectedtie01.mp3	Na, ez csúfos döntetlen lett.	[tired]
+PYRO-0070	mvm/norm/pyro_mvm_autoonfire01.mp3	Jaj, lángolok!	[panicked, speaking fast]
+PYRO-0071	mvm/norm/pyro_mvm_autoonfire02.mp3	Ég a ruhám!	[panicked, speaking fast]
+PYRO-0072	mvm/norm/pyro_mvm_battlecry01.mp3	Roham, utánam!	[shouting]
+PYRO-0073	mvm/norm/pyro_mvm_battlecry02.mp3	Gyerünk, gyerünk!	[shouting]
+PYRO-0074	mvm/norm/pyro_mvm_cheers01.mp3	Köszi szépen!	[excited]
+PYRO-0075	mvm/norm/pyro_mvm_cloakedspy01.mp3	Kém! Ott van a Kém!	[shouting]
+PYRO-0076	mvm/norm/pyro_mvm_cloakedspyidentify01.mp3	Látom a Kémet!	
+PYRO-0077	mvm/norm/pyro_mvm_go01.mp3	Gyerünk! Indulás!	
+PYRO-0078	mvm/norm/pyro_mvm_goodjob01.mp3	Ez szép volt!	
+PYRO-0079	mvm/norm/pyro_mvm_headleft01.mp3	Balra!	
+PYRO-0080	mvm/norm/pyro_mvm_headright01.mp3	Jobbra!	
+PYRO-0081	mvm/norm/pyro_mvm_helpme01.mp3	Segítség!	[panicked, speaking fast]
+PYRO-0082	mvm/norm/pyro_mvm_helpmecapture01.mp3	Foglalj velem!	
+PYRO-0083	mvm/norm/pyro_mvm_helpmedefend01.mp3	Védd a pontot!	
+PYRO-0084	mvm/norm/pyro_mvm_incoming01.mp3	Jön az ellenfél!	
+PYRO-0085	mvm/norm/pyro_mvm_jeers01.mp3	Hát, csak ennyit tudtok?	[mocking]
+PYRO-0086	mvm/norm/pyro_mvm_jeers02.mp3	Bénák vagytok!	[mocking]
+PYRO-0087	mvm/norm/pyro_mvm_laugh_addl04.mp3	Hahahahahaha!	[laughs]
+PYRO-0088	mvm/norm/pyro_mvm_laughhappy01.mp3	Hahaha, ez az!	[laughs]
+PYRO-0089	mvm/norm/pyro_mvm_laughshort01.mp3	Haha!	[laughs]
+PYRO-0090	mvm/norm/pyro_mvm_medic01.mp3	Szanitéc!	[shouting]
+PYRO-0091	mvm/norm/pyro_mvm_moveup01.mp3	Előre! Gyerünk! Most!	[shouting]
+PYRO-0092	mvm/norm/pyro_mvm_needdispenser01.mp3	Adagolót ide!	
+PYRO-0093	mvm/norm/pyro_mvm_needsentry01.mp3	Őrtornyot ide!	
+PYRO-0094	mvm/norm/pyro_mvm_needteleporter01.mp3	Teleportot ide!	
+PYRO-0095	mvm/norm/pyro_mvm_negativevocalization01.mp3	Szó sem lehet róla!	
+PYRO-0096	mvm/norm/pyro_mvm_niceshot01.mp3	Szép lövés!	
+PYRO-0097	mvm/norm/pyro_mvm_no01.mp3	Nem.	
+PYRO-0098	mvm/norm/pyro_mvm_painsevere01.mp3	Ááá!	[shouting]
+PYRO-0099	mvm/norm/pyro_mvm_painsevere03.mp3	Ááh!	[shouting]
+PYRO-0100	mvm/norm/pyro_mvm_painsevere04.mp3	Aúú!	[shouting]
+PYRO-0101	mvm/norm/pyro_mvm_painsevere05.mp3	Áá!	[shouting]
+PYRO-0102	mvm/norm/pyro_mvm_painsevere06.mp3	Uhh!	[shouting]
+PYRO-0103	mvm/norm/pyro_mvm_painsharp01.mp3	Hú!	
+PYRO-0104	mvm/norm/pyro_mvm_painsharp02.mp3	Á!	
+PYRO-0105	mvm/norm/pyro_mvm_painsharp03.mp3	Au!	
+PYRO-0106	mvm/norm/pyro_mvm_painsharp04.mp3	Uh!	
+PYRO-0107	mvm/norm/pyro_mvm_painsharp05.mp3	Uff!	
+PYRO-0108	mvm/norm/pyro_mvm_painsharp06.mp3	Arrgh!	
+PYRO-0109	mvm/norm/pyro_mvm_painsharp07.mp3	Uhh!	
+PYRO-0110	mvm/norm/pyro_mvm_positivevocalization01.mp3	Remek!	
+PYRO-0111	mvm/norm/pyro_mvm_sentryahead01.mp3	Őrtorony, ott!	
+PYRO-0112	mvm/norm/pyro_mvm_specialcompleted-assistedkill01.mp3	Ez megvolt!	
+PYRO-0113	mvm/norm/pyro_mvm_specialcompleted01.mp3	Hah! Szép kis találat volt ez!	[excited]
+PYRO-0114	mvm/norm/pyro_mvm_standonthepoint01.mp3	Hé! Állj már rá arra a pontra!	[angry]
+PYRO-0115	mvm/norm/pyro_mvm_thanks01.mp3	Köszi!	
+PYRO-0116	mvm/norm/pyro_mvm_thanksfortheheal01.mp3	Kösz, doki!	
+PYRO-0117	mvm/norm/pyro_mvm_thanksfortheteleporter01.mp3	Kösz a teleportot!	
+PYRO-0118	mvm/norm/pyro_mvm_yes01.mp3	Aha!	
+PYRO-0119	mvm/norm/taunts/pyro_mvm_highfive01.mp3	Pacsit ide!	[excited]
+PYRO-0120	mvm/norm/taunts/pyro_mvm_highfive02.mp3	Hoppá!	
+PYRO-0121	mvm/norm/taunts/pyro_mvm_highfive_success01.mp3	Hahaha!	[laughs]
+PYRO-0122	mvm/norm/taunts/pyro_mvm_highfive_success02.mp3	Hehehe!	[laughs]
+PYRO-0123	mvm/norm/taunts/pyro_mvm_taunts01.mp3	Hát, ezt szépen megcsináltuk!	[mocking]
+PYRO-0124	mvm/norm/taunts/pyro_mvm_taunts02.mp3	Na, ez aztán szép mutatvány!	[mocking]
+PYRO-0125	mvm/norm/taunts/pyro_mvm_taunts03.mp3	Nézd csak, ezt is tudom! Na, hogy tetszik?	[mocking]
+PYRO-0126	mvm/norm/taunts/pyro_mvm_taunts04.mp3	Hopp, csiribumm!	
+PYRO-0127	pyro_activatecharge01.mp3	Most, doki!	[excited]
+PYRO-0128	pyro_autocappedcontrolpoint01.mp3	Megvan!	[excited]
+PYRO-0129	pyro_autocappedintelligence01.mp3	Enyém az információ!	
+PYRO-0130	pyro_autodejectedtie01.mp3	Na, ez csúfos döntetlen lett.	[tired]
+PYRO-0131	pyro_autoonfire01.mp3	Jaj, lángolok!	[panicked, speaking fast]
+PYRO-0132	pyro_autoonfire02.mp3	Ég a ruhám!	[panicked, speaking fast]
+PYRO-0133	pyro_battlecry01.mp3	Roham, utánam!	[shouting]
+PYRO-0134	pyro_battlecry02.mp3	Gyerünk, gyerünk!	[shouting]
+PYRO-0135	pyro_cheers01.mp3	Köszi szépen!	[excited]
+PYRO-0136	pyro_cloakedspy01.mp3	Kém! Ott van a Kém!	[shouting]
+PYRO-0137	pyro_cloakedspyidentify01.mp3	Látom a Kémet!	
+PYRO-0138	pyro_go01.mp3	Gyerünk! Indulás!	
+PYRO-0139	pyro_goodjob01.mp3	Ez szép volt!	
+PYRO-0140	pyro_headleft01.mp3	Balra!	
+PYRO-0141	pyro_headright01.mp3	Jobbra!	
+PYRO-0142	pyro_helpme01.mp3	Segítség!	[panicked, speaking fast]
+PYRO-0143	pyro_helpmecapture01.mp3	Segíts foglalni!	
+PYRO-0144	pyro_helpmedefend01.mp3	Védd a pontot!	
+PYRO-0145	pyro_incoming01.mp3	Jön az ellenfél!	
+PYRO-0146	pyro_jeers01.mp3	Hát, csak ennyit tudtok?	[mocking]
+PYRO-0147	pyro_jeers02.mp3	Bénák vagytok!	[mocking]
+PYRO-0148	pyro_laugh_addl04.mp3	Hahahahahaha!	[laughs]
+PYRO-0149	pyro_laughhappy01.mp3	Hahaha, ez az!	[laughs]
+PYRO-0150	pyro_laughshort01.mp3	Haha!	[laughs]
+PYRO-0151	pyro_medic01.mp3	Szanitéc!	[shouting]
+PYRO-0152	pyro_moveup01.mp3	Előre! Gyerünk! Most!	[shouting]
+PYRO-0153	pyro_needdispenser01.mp3	Adagolót ide!	
+PYRO-0154	pyro_needsentry01.mp3	Őrtornyot ide!	
+PYRO-0155	pyro_needteleporter01.mp3	Teleportot ide!	
+PYRO-0156	pyro_negativevocalization01.mp3	Szó sem lehet róla!	
+PYRO-0157	pyro_niceshot01.mp3	Szép lövés!	
+PYRO-0158	pyro_no01.mp3	Nem.	
+PYRO-0159	pyro_painsevere01.mp3	Ááá!	[shouting]
+PYRO-0160	pyro_painsevere03.mp3	Ááh!	[shouting]
+PYRO-0161	pyro_painsevere04.mp3	Aúú!	[shouting]
+PYRO-0162	pyro_painsevere05.mp3	Áá!	[shouting]
+PYRO-0163	pyro_painsevere06.mp3	Uhh!	[shouting]
+PYRO-0164	pyro_painsharp01.mp3	Hú!	
+PYRO-0165	pyro_painsharp02.mp3	Á!	
+PYRO-0166	pyro_painsharp03.mp3	Au!	
+PYRO-0167	pyro_painsharp04.mp3	Uh!	
+PYRO-0168	pyro_painsharp05.mp3	Uff!	
+PYRO-0169	pyro_painsharp06.mp3	Arrgh!	
+PYRO-0170	pyro_painsharp07.mp3	Uhh!	
+PYRO-0171	pyro_positivevocalization01.mp3	Remek!	
+PYRO-0172	pyro_sentryahead01.mp3	Őrtorony előttünk!	
+PYRO-0173	pyro_sf13_spell_generic01.mp3	Démoni alku! Keljetek életre!	[shouting]
+PYRO-0174	pyro_sf13_spell_generic02.mp3	Villám, csapj le!	[shouting]
+PYRO-0175	pyro_sf13_spell_generic03.mp3	Nagy ugrás!	
+PYRO-0176	pyro_sf13_spell_generic04.mp3	Legyőzhetetlen!	
+PYRO-0177	pyro_sf13_spell_generic05.mp3	Tűnjek el, most azonnal!	
+PYRO-0178	pyro_sf13_spell_generic06.mp3	Földrengés, most!	
+PYRO-0179	pyro_sf13_spell_generic07.mp3	Varázslat, működj már végre!	
+PYRO-0180	pyro_sf13_spell_generic08.mp3	Szélsebesen!	
+PYRO-0181	pyro_sf13_spell_generic09.mp3	MONOCULUS, jöjj!	[shouting]
+PYRO-0182	pyro_specialcompleted-assistedkill01.mp3	Ez megvolt!	
+PYRO-0183	pyro_specialcompleted01.mp3	Hah! Szép kis találat volt ez!	[excited]
+PYRO-0184	pyro_standonthepoint01.mp3	Hé! Állj már rá arra a pontra!	[angry]
+PYRO-0185	pyro_thanks01.mp3	Köszi!	
+PYRO-0186	pyro_thanksfortheheal01.mp3	Kösz, doki!	
+PYRO-0187	pyro_thanksfortheteleporter01.mp3	Kösz a teleportot!	
+PYRO-0188	pyro_yes01.mp3	Aha!	
+PYRO-0189	taunts/pyro/pyro_taunt_cong_fun_14.mp3	Juhú!	[excited]
+PYRO-0190	taunts/pyro/pyro_taunt_dosi_end_05.mp3	Körbe-körbe?	
+PYRO-0191	taunts/pyro/pyro_taunt_dosi_end_09.mp3	Hopp!	
+PYRO-0192	taunts/pyro/pyro_taunt_dosi_int_01.mp3	Körbe-körbe!	
+PYRO-0193	taunts/pyro/pyro_taunt_dosi_int_07.mp3	Na, gyerünk!	
+PYRO-0194	taunts/pyro/pyro_taunt_dosi_int_14.mp3	Fordulj, fordulj!	
+PYRO-0195	taunts/pyro/pyro_taunt_dosi_int_16.mp3	Hopp, ide!	
+PYRO-0196	taunts/pyro/pyro_taunt_exert_12.mp3	Hoppá!	
+PYRO-0197	taunts/pyro/pyro_taunt_flip_admire_01.mp3	Hipp-hipp, hurrá!	[excited]
+PYRO-0198	taunts/pyro/pyro_taunt_flip_admire_02.mp3	Hahaha!	[laughs]
+PYRO-0199	taunts/pyro/pyro_taunt_flip_admire_03.mp3	Hoppá, ez az!	
+PYRO-0200	taunts/pyro/pyro_taunt_flip_admire_05.mp3	Na, itt a nagy mutatvány!	
+PYRO-0201	taunts/pyro/pyro_taunt_flip_admire_06.mp3	Hopp, hopp, most figyelj ide!	
+PYRO-0202	taunts/pyro/pyro_taunt_flip_exert_02.mp3	Hoppá!	
+PYRO-0203	taunts/pyro/pyro_taunt_flip_exert_04.mp3	Hurrá!	
+PYRO-0204	taunts/pyro/pyro_taunt_flip_exert_05.mp3	Hopp!	
+PYRO-0205	taunts/pyro/pyro_taunt_flip_exert_06.mp3	Hopp, így ni!	
+PYRO-0206	taunts/pyro/pyro_taunt_flip_fun_01.mp3	Juhúú!	[excited]
+PYRO-0207	taunts/pyro/pyro_taunt_flip_fun_04.mp3	Na, tessék!	
+PYRO-0208	taunts/pyro/pyro_taunt_flip_fun_05.mp3	Hopp, megvan ez!	
+PYRO-0209	taunts/pyro/pyro_taunt_flip_fun_06.mp3	Juhú, de jó ez!	[excited]
+PYRO-0210	taunts/pyro/pyro_taunt_flip_fun_09.mp3	Juhú, juhú, juhú!	[excited]
+PYRO-0211	taunts/pyro/pyro_taunt_flip_fun_10.mp3	Juhú, juhú, juhú!	[excited]
+PYRO-0212	taunts/pyro/pyro_taunt_flip_fun_11.mp3	Hahaha!	[laughs]
+PYRO-0213	taunts/pyro/pyro_taunt_flip_int_02.mp3	Juhú! Na, figyelj, most jövök!	[excited]
+PYRO-0214	taunts/pyro/pyro_taunt_flip_int_05.mp3	Hoppá! Na, ezt nézd!	
+PYRO-0215	taunts/pyro/pyro_taunt_flip_int_07.mp3	Helló! Gyerünk, pakoljunk!	[excited]
+PYRO-0216	taunts/pyro/pyro_taunt_head_exert_03.mp3	Cupp!	
+PYRO-0217	taunts/pyro/pyro_taunt_head_int_01.mp3	Pont itt vagyok!	
+PYRO-0218	taunts/pyro/pyro_taunt_head_pain_04.mp3	Au!	
+PYRO-0219	taunts/pyro/pyro_taunt_int_05.mp3	Tádám!	[excited]
+PYRO-0220	taunts/pyro/pyro_taunt_int_07.mp3	Csináljuk, gyerünk!	
+PYRO-0221	taunts/pyro/pyro_taunt_int_11.mp3	Hoppá, tessék!	
+PYRO-0222	taunts/pyro/pyro_taunt_int_12.mp3	Na, ez meg mi?	
+PYRO-0223	taunts/pyro/pyro_taunt_int_13.mp3	Na, gyere már!	
+PYRO-0224	taunts/pyro/pyro_taunt_int_15.mp3	Csináljuk, gyerünk!	
+PYRO-0225	taunts/pyro/pyro_taunt_int_21.mp3	Na, tessék!	
+PYRO-0226	taunts/pyro/pyro_taunt_int_22.mp3	Csináljuk!	
+PYRO-0227	taunts/pyro/pyro_taunt_rps_exert_18.mp3	Gyerünk!	
+PYRO-0228	taunts/pyro/pyro_taunt_rps_exert_21.mp3	Egy!	
+PYRO-0229	taunts/pyro/pyro_taunt_rps_exert_22.mp3	Két!	
+PYRO-0230	taunts/pyro/pyro_taunt_rps_exert_23.mp3	Három!	
+PYRO-0231	taunts/pyro/pyro_taunt_rps_int_02.mp3	Kő, papír, olló!	
+PYRO-0232	taunts/pyro/pyro_taunt_rps_int_04.mp3	Ki játszik egy kört velem?	
+PYRO-0233	taunts/pyro/pyro_taunt_rps_int_05.mp3	Ki játszik még?	
+PYRO-0234	taunts/pyro/pyro_taunt_rps_int_07.mp3	Na!	
+PYRO-0235	taunts/pyro/pyro_taunt_rps_int_08.mp3	Gyerünk!	
+PYRO-0236	taunts/pyro/pyro_taunt_thanks_07.mp3	Hopp, hűha!	
+PYRO-0237	taunts/pyro/pyro_taunt_thanks_08.mp3	Hopp, hűha!	
+PYRO-0238	taunts/pyro/pyro_taunt_thanks_09.mp3	Köszönöm szépen!	
+PYRO-0239	taunts/pyro/pyro_trade_01.mp3	Na, tessék! Tessék, itt van!	
+PYRO-0240	taunts/pyro/pyro_trade_03.mp3	Csere-bere!	
+PYRO-0241	taunts/pyro/pyro_trade_04.mp3	Ó, hát ez nem is olyan rossz!	
+PYRO-0242	taunts/pyro/pyro_trade_12.mp3	Csere-bere!	
+PYRO-0243	taunts/pyro/pyro_trade_15.mp3	Csere!	
+PYRO-0244	taunts/pyro/pyro_trade_17.mp3	Csere-bere!	
+PYRO-0245	taunts/pyro_highfive01.mp3	Pacsit ide!	[excited]
+PYRO-0246	taunts/pyro_highfive02.mp3	Hoppá!	
+PYRO-0247	taunts/pyro_highfive_success01.mp3	Hahaha!	[laughs]
+PYRO-0248	taunts/pyro_highfive_success02.mp3	Hehehe!	[laughs]
+PYRO-0249	taunts/pyro_taunts01.mp3	Hát, ezt szépen megcsináltuk!	[mocking]
+PYRO-0250	taunts/pyro_taunts02.mp3	Na, ez aztán szép mutatvány!	[mocking]
+PYRO-0251	taunts/pyro_taunts03.mp3	Nézd csak, ezt is tudom! Na, hogy tetszik?	[mocking]
+PYRO-0252	taunts/pyro_taunts04.mp3	Hopp, csiribumm!	

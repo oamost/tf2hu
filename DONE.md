@@ -212,6 +212,17 @@ was created. The one syllable-budget warning, `PAULI-0197`, remains for later QA
 Fresh QA passed 72 tests and preflight passed 32 checks; this is import integrity,
 not a listening sign-off or full T6.1 completion.
 
+**Pyro T6.1 import supplement, 2026-10-25:** `translation/pyro.tsv` adds
+all 252 canonical package IDs and exact game paths, bringing the verified subtotal
+to sixteen corpora / 9,723 rows. All returned Hungarian text and tags are unchanged,
+with no repairs or syllable-budget warnings. A separate GPT verifier reproduced
+fresh and repeated isolated ingestion, exact frozen/current path coverage, and
+TSV SHA-256 `9c9a7b5c2320267a0cb0289c98bd998e61b3c918e96e03a13229a8a774f9ff9b`.
+The orchestrator separately checked all 252 raw text/tag pairs, paths and prior
+corpus preservation. All fifteen prior corpora remain unchanged; no TXT archive
+was created. Independent QA passed 72 tests and preflight passed 32 checks;
+this is import integrity, not an audio/listening sign-off or full T6.1 completion.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |

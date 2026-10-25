@@ -19,7 +19,7 @@ Rules:
   48 flags were resolved through 21 source-linked, acoustically corroborated
   Administrator captions and 27 exact-path owner listening decisions. The
   original work row and proof have moved unchanged into `DONE.md`.
-- **T6.1 remains open:** fifteen verified TSV corpora contain 9,471 imported Hungarian rows.
+- **T6.1 remains open:** sixteen verified TSV corpora contain 9,723 imported Hungarian rows.
   These imports are not completed listening/quality sign-offs. By owner direction,
   `translation/` keeps TSV only; do not recreate raw TXT archives. Do not
   regenerate packages already handed over. New handovers require zero unresolved
@@ -33,8 +33,8 @@ Rules:
   unchanged, with nine syllable-budget warnings. Merasmus's 852 rows are imported
   with the two owner-approved damaged-record repairs and 68 syllable-budget
   warnings. Pauling's 343 rows are imported unchanged, with one syllable-budget
-  warning. The three remaining speaker returns (Pyro, Soldier, Spy) cover
-  2,535 lines.
+  warning. Pyro's 252 rows are imported unchanged, with no syllable-budget warnings.
+  The two remaining speaker returns (Soldier, Spy) cover 2,283 lines.
 - **T6.7 is complete:** all 18 word-bearing owners have verified packages covering
   12,006 lines. The nine newly cleared packages contain 7,022 lines; the nine
   previously handed-over packages were not rewritten. HHH and MONOCULUS are
