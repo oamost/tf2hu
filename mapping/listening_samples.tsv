@@ -54,7 +54,9 @@ halloween_bombinomicon/sf13_bcon_end01.mp3	bombinomicon	question	3.8480	transcri
 halloween_bombinomicon/sf13_bcon_end02.mp3	bombinomicon	plain_statement	2.0194	transcript plain wording; source=repo
 halloween_bombinomicon/sf13_bcon_end07.mp3	bombinomicon	laugh_nonverbal	7.4006	transcript annotation nonverbal token (delivery unverified)
 halloween_bombinomicon/sf13_bcon_end12.mp3	bombinomicon	longline	18.4243	longest remaining eligible clip by measured duration; source=repo
-bot_worker/tinybot_takedamage_01.mp3	bot_worker	laugh_nonverbal	0.4782	filename nonverbal token (delivery unverified)
+bot_worker/tinybot_crosspaths_03.mp3	bot_worker	plain_statement	1.1574	transcript plain wording; source=wiki_caption
+bot_worker/tinybot_death_02.mp3	bot_worker	laugh_nonverbal	1.2357	transcript annotation nonverbal token (delivery unverified)
+bot_worker/tinybot_incidental_02.mp3	bot_worker	longline	0.8177	longest remaining eligible clip by measured duration; source=wiki_caption
 halloween_boss/knight_attack01.mp3	hhh	yell_battlecry	1.0790	filename battle/action token (delivery unverified)
 halloween_boss/knight_laugh01.mp3	hhh	laugh_nonverbal	2.2022	filename nonverbal token (delivery unverified)
 halloween_mann_brothers/sf13_mannbros_argue03.mp3	mann_brothers	question	9.1769	transcript punctuation (?); source=repo

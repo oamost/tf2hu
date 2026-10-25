@@ -93,7 +93,17 @@ class SpikeSamplesTests(unittest.TestCase):
         }
         rows, _ = spike_samples.select(records, dict.fromkeys(records, 2.0), owners=("scout",))
         self.assertEqual(next(r.id for r in rows if r.role == "laugh_nonverbal"),
-                         "scout_laugh02.mp3")
+                          "scout_laugh02.mp3")
+
+    def test_explicit_robot_gurgle_precedes_worded_pain_clip(self):
+        records = {
+            "bot_worker/tinybot_death_02.mp3": TextRecord("(gurgling noise)", "wiki_caption"),
+            "bot_worker/tinybot_takedamage_01.mp3": TextRecord("Oww.", "wiki_caption"),
+        }
+        rows, _ = spike_samples.select(records, dict.fromkeys(records, 1.0),
+                                       owners=("bot_worker",))
+        self.assertEqual(next(r.id for r in rows if r.role == "laugh_nonverbal"),
+                          "bot_worker/tinybot_death_02.mp3")
 
 
 if __name__ == "__main__":

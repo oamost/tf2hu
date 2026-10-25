@@ -14,7 +14,7 @@ from mapping import context, measure_durations, roster, text_sources
 
 OUT = "mapping/listening_samples.tsv"
 ROLES = ("question", "plain_statement", "yell_battlecry", "laugh_nonverbal", "longline")
-_NONVERBAL = re.compile(r"laugh|chuckle|giggle|roar|growl|mumble|takedamage|pain|beep|wordless|grunt|howl", re.I)
+_NONVERBAL = re.compile(r"laugh|chuckle|giggle|roar|growl|mumble|takedamage|pain|beep|wordless|grunt|howl|gurgl", re.I)
 _YELL = re.compile(r"battlecry|battle_cry|shout|yell|scream|attack|charge", re.I)
 _WORDS = re.compile(r"[A-Za-zÀ-ž]+")
 
