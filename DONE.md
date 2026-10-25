@@ -223,6 +223,17 @@ corpus preservation. All fifteen prior corpora remain unchanged; no TXT archive
 was created. Independent QA passed 72 tests and preflight passed 32 checks;
 this is import integrity, not an audio/listening sign-off or full T6.1 completion.
 
+**Soldier T6.1 import supplement, 2026-10-25:** `translation/soldier.tsv`
+adds all 1,384 canonical package IDs and exact game paths, bringing the verified
+subtotal to seventeen corpora / 11,107 rows. All returned Hungarian text and tags
+are unchanged, with no repairs or syllable-budget warnings. A separate GPT verifier
+reproduced complete frozen/current path coverage and isolated fresh/repeat imports
+with TSV SHA-256 `fa114b0dfc7ceba1978966c986b581a136d0bff1ea6578f2fc1b60ea492c3c66`.
+The orchestrator separately checked all 1,384 raw text/tag pairs, paths and prior
+corpus preservation. All sixteen prior corpora remain unchanged; no TXT archive
+was created. Independent QA passed 72 tests and preflight passed 32 checks;
+this is import integrity, not an audio/listening sign-off or full T6.1 completion.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |

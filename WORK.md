@@ -14,12 +14,12 @@ Rules:
 
 ### Current checkpoint — 2026-10-25
 
-- **T5.11 is complete:** all 12,728 installed clips have resolved verdicts:
+- **T5.11 is complete within the current catalog:** all 12,728 catalogued clips have resolved verdicts:
   12,006 `translate`, 722 `carry`, **zero `check` and zero `asr`**. The final
   48 flags were resolved through 21 source-linked, acoustically corroborated
   Administrator captions and 27 exact-path owner listening decisions. The
   original work row and proof have moved unchanged into `DONE.md`.
-- **T6.1 remains open:** sixteen verified TSV corpora contain 9,723 imported Hungarian rows.
+- **T6.1 remains open:** seventeen verified TSV corpora contain 11,107 imported Hungarian rows.
   These imports are not completed listening/quality sign-offs. By owner direction,
   `translation/` keeps TSV only; do not recreate raw TXT archives. Do not
   regenerate packages already handed over. New handovers require zero unresolved
@@ -34,7 +34,8 @@ Rules:
   with the two owner-approved damaged-record repairs and 68 syllable-budget
   warnings. Pauling's 343 rows are imported unchanged, with one syllable-budget
   warning. Pyro's 252 rows are imported unchanged, with no syllable-budget warnings.
-  The two remaining speaker returns (Soldier, Spy) cover 2,283 lines.
+  Soldier's 1,384 rows are also imported unchanged with no syllable-budget warnings.
+  Spy's 899-row return is now available and awaiting validation.
 - **T6.7 is complete:** all 18 word-bearing owners have verified packages covering
   12,006 lines. The nine newly cleared packages contain 7,022 lines; the nine
   previously handed-over packages were not rewritten. HHH and MONOCULUS are
@@ -48,14 +49,29 @@ Rules:
 - **T6.8 implementation is proven:** all 722 currently selected carry clips have
   byte-identical outputs; unresolved clips are excluded. Evidence supplements are
   recorded in `DONE.md` without replacing the earlier 664-clip proof.
+- **T2.1 remains open:** independent audits reproduced the current 12,728-audio /
+  46-text extraction scope, but found 49 commentary MP3s, five coach WAVs and three
+  map-commentary scripts outside the manifests. These require explicit semantic
+  and scope review; the remaining non-VO audio has not been cleared as non-speech.
+  Current-catalog transcript completion is not proof of whole-game voice coverage.
 - **Owner-agreed voice-production division:** approved Hungarian text and acting
   direction feed Drama 3 to generate the spoken performance; a separately trained,
   character-specific voice-conversion stage then targets the final voice identity;
   QA checks both identity and preservation of Hungarian pronunciation, emotion,
-  rhythm, timing and TF2 vibe. Spy and Heavy must have distinct learned identities.
+  rhythm, timing and TF2 vibe. This applies to every character/voice owner, not
+  only Spy and Heavy; those two are examples, not the scope boundary.
   Conversion is intended to preserve the performance, not assumed to do so perfectly.
   Training means actual learned weights, not reference packs or cached conditioning
   codes. Trained models and provenance belong in `/prod/audiomodels/tf2hu`.
+- **Training-data readiness is not training approval:** the audit covers all 20
+  currently catalogued voice owners, with counts and measured candidate durations
+  independently reproduced. No approved training manifest or holdout split has
+  been established. Bot Worker's eight worded clips total about 5.5 seconds;
+  the Mann Brothers' 28 shared recordings require speaker-level handling, not a
+  fictitious combined voice. HHH/MONOCULUS remain original wordless carries.
+  Sparse voices must remain explicit feasibility cases, never silently omitted;
+  processed variants and repeated utterances require audition and group-aware
+  separation before pooling or splitting training data.
 - **Conversion backend remains undecided:** RVC is a candidate with documented
   headless entrypoints, not a proven quality winner. Compare supported candidates
   on held-out Hungarian performances against the untouched Drama 3 baseline.
@@ -131,6 +147,7 @@ Rules:
 | T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
 | T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
+| T5.14 | Prepare approved, path-keyed training manifests and group-separated holdouts for every relevant character identity, with explicit treatment of sparse voices, processed variants and multi-speaker recordings | Generic training infrastructure cannot select TF2 speakers or certify data quality; wrong-speaker contamination and duplicate leakage would undermine identity and evaluation |
 
 ## Tier 6 — Dubbing production
 
