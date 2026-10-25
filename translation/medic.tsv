@@ -11,8 +11,8 @@ MEDIC-0009	medic_autocappedintelligence03.mp3	Hol vannak a drága papírjaitok, 
 MEDIC-0010	medic_autochargeready01.mp3	Készen áll a töltés!	
 MEDIC-0011	medic_autochargeready02.mp3	Teljesen feltöltve!	
 MEDIC-0012	medic_autochargeready03.mp3	Feltöltve!	
-MEDIC-0013	medic_autodejectedtie01.mp3	Ez egyszerűen elfogadhatatlan!	
-MEDIC-0014	medic_autodejectedtie02.mp3	Mindenki, aki élt, cserbenhagyott!	
+MEDIC-0013	medic_autodejectedtie01.mp3	Ez egyszerűen tűrhetetlen!	
+MEDIC-0014	medic_autodejectedtie02.mp3	Mindenki, aki még él, cserbenhagyott!	
 MEDIC-0015	medic_autodejectedtie03.mp3	Óóó!	
 MEDIC-0016	medic_autodejectedtie04.mp3	Disznó banda!	
 MEDIC-0017	medic_autodejectedtie05.mp3	Óóó, ne!	
@@ -22,7 +22,7 @@ MEDIC-0020	medic_autoonfire01.mp3	Segítség, égek, égek!	[panicked, speaking 
 MEDIC-0021	medic_autoonfire02.mp3	Égek!	[panicked, speaking fast]
 MEDIC-0022	medic_autoonfire03.mp3	Ég a testem!	[panicked, speaking fast]
 MEDIC-0023	medic_autoonfire04.mp3	Mindenki, az istenit, égek!	[panicked, speaking fast]
-MEDIC-0024	medic_autoonfire05.mp3	Megolvadok, szétolvadok!	[panicked]
+MEDIC-0024	medic_autoonfire05.mp3	Megolvadok, szétolvadok!	[panicked, speaking fast]
 MEDIC-0025	medic_battlecry01.mp3	Ki onnan, ki onnan!	[shouting]
 MEDIC-0026	medic_battlecry02.mp3	Előre!	[shouting]
 MEDIC-0027	medic_battlecry03.mp3	Éljen a csapat!	[shouting]
@@ -36,16 +36,16 @@ MEDIC-0034	medic_cartgoingforwarddefense02.mp3	Állítsátok meg!
 MEDIC-0035	medic_cartgoingforwardoffense01.mp3	Toljátok!	
 MEDIC-0036	medic_cartgoingforwardoffense02.mp3	Toljátok, toljátok!	
 MEDIC-0037	medic_cartgoingforwardoffense03.mp3	Mindenki, toljátok előre!	
-MEDIC-0038	medic_cartgoingforwardoffense04.mp3	Toljátok kocsit!	
-MEDIC-0039	medic_cartgoingforwardoffense05.mp3	Mindenki, toljátok a kocsit!	
+MEDIC-0038	medic_cartgoingforwardoffense04.mp3	Toljuk a kocsit!	
+MEDIC-0039	medic_cartgoingforwardoffense05.mp3	Mindenki tolja a kocsit!	
 MEDIC-0040	medic_cartgoingforwardoffense06.mp3	Ki onnan, ki onnan!	
 MEDIC-0041	medic_cartgoingforwardoffense07.mp3	Toljátok! Gyorsan!	
 MEDIC-0042	medic_cartgoingforwardoffense08.mp3	Toljátok, a fene!	
 MEDIC-0043	medic_cartstaycloseoffense01.mp3	Mindenki, maradjatok a kocsinál!	
-MEDIC-0044	medic_cartstaycloseoffense02.mp3	Ne hagyjátok el a kocsit, hülyék!	
+MEDIC-0044	medic_cartstaycloseoffense02.mp3	Maradjatok a kocsin, hülyék!	
 MEDIC-0045	medic_cartstaycloseoffense03.mp3	Maradjatok a kocsinál!	
-MEDIC-0046	medic_cartstopitdefense01.mp3	Mindenki, állítsuk meg a bombát!	
-MEDIC-0047	medic_cartstoppedoffense01.mp3	A kocsi nem mozdul egyáltalán!	
+MEDIC-0046	medic_cartstopitdefense01.mp3	Állítsuk meg a bombát!	
+MEDIC-0047	medic_cartstoppedoffense01.mp3	A kocsi meg sem mozdul!	
 MEDIC-0048	medic_cartstoppedoffense02.mp3	Ki állt meg?! Neveket akarok!	
 MEDIC-0049	medic_cartstoppedoffense03.mp3	Miért nem tolja senki más a kocsit?!	
 MEDIC-0050	medic_cartstoppedoffense04.mp3	Ki hagyta abba a tolást?!	
@@ -103,44 +103,44 @@ MEDIC-0101	medic_item_birdhead_round_start03.mp3	A fejem, a fejem, jaj!	[laughs]
 MEDIC-0102	medic_item_birdhead_round_start04.mp3	A madárfej csupa kín, csupa szenvedés!	[laughs]
 MEDIC-0103	medic_item_birdhead_round_start05.mp3	Ez egy madár! Ez egy fej! Ez egy madárfej, igen!	[laughs]
 MEDIC-0104	medic_item_birdhead_round_start06.mp3	Segíts, segíts, valaki segítsen!	[laughs]
-MEDIC-0105	medic_item_birdhead_round_start07.mp3	A madárfej bizony rossz választás volt!	
-MEDIC-0106	medic_item_birdhead_round_start08.mp3	Én Isten földjén dolgoztam, igen!	
+MEDIC-0105	medic_item_birdhead_round_start07.mp3	A madárfej bizony rossz választás volt!	[shouting]
+MEDIC-0106	medic_item_birdhead_round_start08.mp3	Isten birodalmában dolgoztam, igen!	[shouting]
 MEDIC-0107	medic_item_birdhead_uber01.mp3	Én vagyok a Badlands dühös madáristene! Féljetek tőlem!	
-MEDIC-0108	medic_item_secop_cart_push03.mp3	Gonosz: Tolj jobban! Normál: Ó, hallgass!	
-MEDIC-0109	medic_item_secop_cart_push04.mp3	Gonosz: Tovább tolhatsz. Normál: Miért nem tolsz te?	
-MEDIC-0110	medic_item_secop_cart_stopped01.mp3	Normál: Ki állította meg a kocsit? Gonosz: Ez a te hibád!	
+MEDIC-0108	medic_item_secop_cart_push03.mp3	Tolj jobban! Ó, hallgass!	
+MEDIC-0109	medic_item_secop_cart_push04.mp3	Tovább tolhatsz. Miért nem tolsz te?	
+MEDIC-0110	medic_item_secop_cart_stopped01.mp3	Ki állította meg a kocsit? Ez a te hibád!	
 MEDIC-0111	medic_item_secop_domination01.mp3	Két elmém van erről a dologról. Mindkettő egész jó benne.	
-MEDIC-0112	medic_item_secop_idle01.mp3	Gonosz: Sosem aggódsz, hogy megőrülsz? Normál: Hát, nem aggódom. Éjjel nem virrasztok miatta.	
-MEDIC-0113	medic_item_secop_idle02.mp3	Gonosz: Eszedbe jut, hogy megőrülhetsz? Normál: Ó, állandóan. Szerintem ez nem aggodalomra ok.	
-MEDIC-0114	medic_item_secop_idle03.mp3	Gonosz: Redrum, redrum! Normál: Red- Ó, most esett le. Nagyon ötletes, tényleg nagyon okos.	
-MEDIC-0115	medic_item_secop_kill_assist01.mp3	Normál: Megcsináltuk, barátaim! Gonosz: Én csináltam. Normál: Eh, mindegy is.	
-MEDIC-0116	medic_item_secop_round_start01.mp3	Normál: Kezdjük, barátaim! Gonosz: Ölj meg mindenkit. Normál: Pszt, elég!	
-MEDIC-0117	medic_item_secop_round_start02.mp3	Normál: Kész vagyok, barátaim. Gonosz: Öld meg őket. Normál: Ó, jó ötlet.	
-MEDIC-0118	medic_item_secop_round_start03.mp3	Normál: Készen vagyok! Gonosz: Öld meg mindet. Normál: És téged is meg kell ölnem.	
-MEDIC-0119	medic_item_secop_round_start04.mp3	Normál: Alig várom, barátaim. Gonosz: Én is, hehe.	[laughs]
-MEDIC-0120	medic_item_secop_round_start05.mp3	Gonosz: Öld meg őket, öld meg mindet, mindet. Normál: Hm, ez tényleg jól hangzik, igen.	
-MEDIC-0121	medic_item_secop_round_start06.mp3	Gonosz: Öld meg mindet. Normál: Biztos? Gonosz: Igen. Normál: Hát, meggyőztél.	
-MEDIC-0122	medic_item_secop_round_start07.mp3	Gonosz: Mind azt hiszik, hogy őrült vagy. Normál: Mi? Megmutatom nekik, majd meglátják!	
-MEDIC-0123	medic_item_secop_round_start08.mp3	Normál: Kész? Gonosz: Mindketten készen vagyunk.	
-MEDIC-0124	medic_item_secop_uber01.mp3	Normál: Legyőzhetetlenek vagyunk! Gonosz: Igen, azok vagyunk.	
-MEDIC-0125	medic_item_zombiebird_dominated01.mp3	Archimedes: Brrr, le vagy győzve! Brrr!	
-MEDIC-0126	medic_item_zombiebird_got_briefcase01.mp3	Archimedes: Brrr, megvan a táska! Brrr! Szanitéc: Pszt, pszt!	
-MEDIC-0127	medic_item_zombiebird_jarate01.mp3	Archimedes: Brrr, az bizony Vizelharc! Szanitéc: Igen, az bizony.	[sad]
-MEDIC-0128	medic_item_zombiebird_mvm_go_upgrade01.mp3	Archimedes: Brrr, fejlesztőállomás! Brrr! Szanitéc: Ah, igen.	
-MEDIC-0129	medic_item_zombiebird_mvm_win01.mp3	Szanitéc: Megvan! Haha! Archimedes: Brrr, öld meg őket! Szanitéc: Igen, majdnem elfelejtettem.	[laughs]
-MEDIC-0130	medic_item_zombiebird_on_fire01.mp3	Archimedes: Brrr, égünk! Szanitéc: Igen, tudom!	
-MEDIC-0131	medic_item_zombiebird_round_start01.mp3	Archimedes: Brrr, öld meg mindet! Szanitéc: Pszt.	
-MEDIC-0132	medic_item_zombiebird_round_start02.mp3	Archimedes: Brrr. Szanitéc: Pszt. Archimedes: Brrr. Szanitéc: Pszt! Archimedes: Öld meg őket. Szanitéc: Elég!	
-MEDIC-0133	medic_item_zombiebird_round_start03.mp3	Archimedes: Brrr, hajnalig halott! Szanitéc: Pszt, csend!	
-MEDIC-0134	medic_item_zombiebird_round_start04.mp3	Archimedes: Brrr, Archimedes agyat akar! Szanitéc: Köszönöm, Archimedes.	
-MEDIC-0135	medic_item_zombiebird_round_start05.mp3	Archimedes: Brrr, agyakat! Brrr! Szanitéc: Pszt, Archimedes.	
-MEDIC-0136	medic_item_zombiebird_round_start06.mp3	Archimedes: Brrr, Archimedes agyat akar! Szanitéc: Igen, Archimedes minden agyat akar, ugye?	
-MEDIC-0137	medic_item_zombiebird_sf13_cart_forward01.mp3	Archimedes: Brrr, toljátok a halottat! Szanitéc: Próbálom.	
-MEDIC-0138	medic_item_zombiebird_sf13_cart_forward02.mp3	Archimedes: Brrr, küldjétek a pokolba! Szanitéc: Ah, igen.	
-MEDIC-0139	medic_item_zombiebird_stand_point01.mp3	Archimedes: Brrr, álljatok a pontra!	
+MEDIC-0112	medic_item_secop_idle01.mp3	Aggódsz néha, hogy megőrülsz? Hát, nem aggódom. Éjjel nem virrasztok miatta.	
+MEDIC-0113	medic_item_secop_idle02.mp3	Eszedbe jut, hogy megőrülhetsz? Ó, állandóan. Szerintem ez nem ad okot aggodalomra.	
+MEDIC-0114	medic_item_secop_idle03.mp3	Redrum, redrum! Red- Ó, most esett le. Nagyon ötletes.	
+MEDIC-0115	medic_item_secop_kill_assist01.mp3	Megcsináltuk, barátaim! Én csináltam. Eh, mindegy is.	
+MEDIC-0116	medic_item_secop_round_start01.mp3	Kezdjük, barátaim! Ölj meg mindenkit. Pszt, elég!	
+MEDIC-0117	medic_item_secop_round_start02.mp3	Kész vagyok, barátaim. Öld meg a barátaidat. Ó, jó ötlet.	
+MEDIC-0118	medic_item_secop_round_start03.mp3	Készen vagyok! Öld meg mindet. És titeket is meg kell ölnöm.	
+MEDIC-0119	medic_item_secop_round_start04.mp3	Alig várom, barátaim. Én sem.	[laughs]
+MEDIC-0120	medic_item_secop_round_start05.mp3	Öld meg őket, öld meg mindet, mindet. Hm, ez tényleg jól hangzik.	
+MEDIC-0121	medic_item_secop_round_start06.mp3	Öld meg mindet. Biztos? Igen. Hát, meggyőztél.	
+MEDIC-0122	medic_item_secop_round_start07.mp3	Mind azt hiszik, hogy őrült vagy. Mi? Megmutatom nekik, majd meglátják!	
+MEDIC-0123	medic_item_secop_round_start08.mp3	Kész? Mindketten készen vagyunk.	
+MEDIC-0124	medic_item_secop_uber01.mp3	Legyőzhetetlenek vagyunk! Igen, azok vagyunk.	
+MEDIC-0125	medic_item_zombiebird_dominated01.mp3	Brrr, le vagy győzve! Brrr!	
+MEDIC-0126	medic_item_zombiebird_got_briefcase01.mp3	Brrr, megvan a táska! Brrr! Pszt, pszt!	
+MEDIC-0127	medic_item_zombiebird_jarate01.mp3	Brrr, az bizony Vizelharc! Igen, az bizony.	[sad]
+MEDIC-0128	medic_item_zombiebird_mvm_go_upgrade01.mp3	Brrr, fejlesztőállomás! Brrr! Ah, igen.	
+MEDIC-0129	medic_item_zombiebird_mvm_win01.mp3	Megvan! Brrr, öld meg őket! Igen, majdnem elfelejtettem.	[laughs]
+MEDIC-0130	medic_item_zombiebird_on_fire01.mp3	Brrr, égünk! Igen, tudom!	
+MEDIC-0131	medic_item_zombiebird_round_start01.mp3	Brrr, öld meg mindet! Pszt.	
+MEDIC-0132	medic_item_zombiebird_round_start02.mp3	Brrr. Pszt. Brrr. Pszt! Öld meg őket. Elég!	
+MEDIC-0133	medic_item_zombiebird_round_start03.mp3	Brrr, hajnalra halott! Pszt, csend!	
+MEDIC-0134	medic_item_zombiebird_round_start04.mp3	Brrr, Archimedes agyat akar! Köszönöm, Archimedes.	
+MEDIC-0135	medic_item_zombiebird_round_start05.mp3	Brrr, agyakat! Brrr! Pszt, Archimedes.	
+MEDIC-0136	medic_item_zombiebird_round_start06.mp3	Brrr, Archimedes agyat akar! Igen, Archimedes minden agyat akar, ugye?	
+MEDIC-0137	medic_item_zombiebird_sf13_cart_forward01.mp3	Brrr, toljátok a halottat! Próbálom.	
+MEDIC-0138	medic_item_zombiebird_sf13_cart_forward02.mp3	Brrr, küldjétek a pokolba! Ah, igen.	
+MEDIC-0139	medic_item_zombiebird_stand_point01.mp3	Brrr, álljatok a pontra!	
 MEDIC-0140	medic_jeers01.mp3	Fess már!	[mocking]
-MEDIC-0141	medic_jeers02.mp3	Van értelme az életeteknek?	[mocking]
-MEDIC-0142	medic_jeers03.mp3	A tudásom kárba vész ebben a csapatban!	[mocking]
+MEDIC-0141	medic_jeers02.mp3	Életeteknek van értelme?	[mocking]
+MEDIC-0142	medic_jeers03.mp3	A tudásom kárba vész e csapatban!	[mocking]
 MEDIC-0143	medic_jeers04.mp3	Hülye banda!	[mocking]
 MEDIC-0144	medic_jeers05.mp3	Búúú!	[mocking]
 MEDIC-0145	medic_jeers06.mp3	Túlfeszíted a türelmemet!	[mocking]
@@ -148,7 +148,7 @@ MEDIC-0146	medic_jeers07.mp3	Csapaaaat, csapaaaat!	[mocking]
 MEDIC-0147	medic_jeers08.mp3	Üdvözöllek a 'megint veszítünk' fesztiválon!	[mocking]
 MEDIC-0148	medic_jeers09.mp3	Ach, mi történik itt már?	[mocking]
 MEDIC-0149	medic_jeers10.mp3	Köszönöm szépen, ti hülyék!	[mocking]
-MEDIC-0150	medic_jeers11.mp3	Mostantól kezdve a vesztés szigorúan tilos!	[mocking]
+MEDIC-0150	medic_jeers11.mp3	Mostantól a vesztés szigorúan tilos!	[mocking]
 MEDIC-0151	medic_jeers12.mp3	Disznó banda!	[mocking]
 MEDIC-0152	medic_laughevil01.mp3	Hahaha!	[laughs]
 MEDIC-0153	medic_laughevil04.mp3	Hahahaha, hahahaha, hahaha!	[laughs]
@@ -159,7 +159,7 @@ MEDIC-0157	medic_medic03.mp3	Szanitéééc!	[shouting]
 MEDIC-0158	medic_moveup01.mp3	Toljátok fel a cuccot, gyorsan!	
 MEDIC-0159	medic_moveup02.mp3	Toljátok fel ezt a cuccot!	
 MEDIC-0160	medic_mvm_ask_ready01.mp3	Ki nincs készen?	
-MEDIC-0161	medic_mvm_bomb_destroyed01.mp3	A bomba tiszta.	
+MEDIC-0161	medic_mvm_bomb_destroyed01.mp3	A bomba eltűnt.	
 MEDIC-0162	medic_mvm_bomb_destroyed02.mp3	A bombavivő halott.	
 MEDIC-0163	medic_mvm_bomb_see01.mp3	Bomba!	
 MEDIC-0164	medic_mvm_bomb_see02.mp3	Bombájuk van!	
@@ -194,7 +194,7 @@ MEDIC-0192	medic_mvm_heal_shield01.mp3	Mindenki, mögém!
 MEDIC-0193	medic_mvm_heal_shield02.mp3	Egy lépést sem tovább!	
 MEDIC-0194	medic_mvm_heal_shield03.mp3	Egy robot sem jut át!	
 MEDIC-0195	medic_mvm_heal_shield04.mp3	Bújjatok mögém!	
-MEDIC-0196	medic_mvm_heal_shield05.mp3	Ez a fal robot halál!	[laughs]
+MEDIC-0196	medic_mvm_heal_shield05.mp3	Ez a fal a robotok halála!	[laughs]
 MEDIC-0197	medic_mvm_loot_common01.mp3	Ó, ez pont megfelel.	
 MEDIC-0198	medic_mvm_loot_common02.mp3	Ó, csodás!	
 MEDIC-0199	medic_mvm_loot_common03.mp3	Hm, nem rossz.	
@@ -215,7 +215,7 @@ MEDIC-0213	medic_mvm_robot_sapped02.mp3	A robot mentesítve.
 MEDIC-0214	medic_mvm_say_ready01.mp3	Kész vagyok.	
 MEDIC-0215	medic_mvm_say_ready02.mp3	Alig várom, hah!	
 MEDIC-0216	medic_mvm_sentry_buster01.mp3	Őrtorony-robbantó!	
-MEDIC-0217	medic_mvm_sentry_buster02.mp3	Őrtorony-robbantó megsemmisült!	
+MEDIC-0217	medic_mvm_sentry_buster02.mp3	Őrtorony-robbantó elpusztult!	
 MEDIC-0218	medic_mvm_sniper01.mp3	Mesterlövész!	
 MEDIC-0219	medic_mvm_stand_alone01.mp3	Csak ti és én, robotok!	[laughs]
 MEDIC-0220	medic_mvm_tank_alert01.mp3	Taaank!	
@@ -251,9 +251,9 @@ MEDIC-0249	medic_positivevocalization02.mp3	Wunderbar!
 MEDIC-0250	medic_positivevocalization03.mp3	Ha!	
 MEDIC-0251	medic_positivevocalization05.mp3	Dankeschön, na na, Dankeschön.	
 MEDIC-0252	medic_positivevocalization06.mp3	Dankeschön, dankeschön.	
-MEDIC-0253	medic_sentryahead01.mp3	Őrtorony elöl!	
+MEDIC-0253	medic_sentryahead01.mp3	Őrtorony előttünk!	
 MEDIC-0254	medic_sentryahead02.mp3	Őrtorony van előttünk!	
-MEDIC-0255	medic_sf12_attack01.mp3	Mindenki, támadjátok a varázslót!	
+MEDIC-0255	medic_sf12_attack01.mp3	Mindenki, a varázslóra!	
 MEDIC-0256	medic_sf12_attack02.mp3	Most! Most! Támadjátok a varázslót!	
 MEDIC-0257	medic_sf12_attack03.mp3	Gyógyítalak! Támadjátok a varázslót!	
 MEDIC-0258	medic_sf12_badmagic01.mp3	Ó, nagy fej.	
@@ -286,7 +286,7 @@ MEDIC-0284	medic_sf12_scared03.mp3	Menjetek el a varázslótól!
 MEDIC-0285	medic_sf12_seeking01.mp3	Varázsló! Hol vagy?	[mocking]
 MEDIC-0286	medic_sf12_seeking02.mp3	Varázsló! Minél előbb előjössz, annál előbb megölhetünk!	[mocking]
 MEDIC-0287	medic_sf12_seeking03.mp3	Gyere elő, Merasmus! Sok megbeszélnivalónk van!	[mocking]
-MEDIC-0288	medic_sf12_seeking04.mp3	Gyere elő, Merasmus! Nem lesz bajod, esküszöm! Nem tudom, meg fogunk ölni!	[laughs]
+MEDIC-0288	medic_sf12_seeking04.mp3	Gyere elő, Merasmus! Nem lesz bajod, esküszöm! Nem bírom, meg fogunk ölni!	[laughs]
 MEDIC-0289	medic_sf12_seeking05.mp3	A varázsló valahol elbújt.	
 MEDIC-0290	medic_sf12_seeking06.mp3	Merasmus?	
 MEDIC-0291	medic_sf12_seeking07.mp3	Hol vagy, varázsló?	
@@ -294,7 +294,7 @@ MEDIC-0292	medic_sf12_seeking08.mp3	Varázsló!
 MEDIC-0293	medic_sf12_taunts04.mp3	Ó, mágia! Szellemek! Oho! Ez nagyon jó móka!	
 MEDIC-0294	medic_sf12_taunts05.mp3	Ó hohoho! Imádom a Halloweent!	[laughs]
 MEDIC-0295	medic_sf13_cart_forward01.mp3	Ki, ki! Toljátok a tolószéket!	
-MEDIC-0296	medic_sf13_cart_forward02.mp3	Toljátok a pokolba az öreget!	
+MEDIC-0296	medic_sf13_cart_forward02.mp3	Pokolba az öreggel!	
 MEDIC-0297	medic_sf13_cart_forward03.mp3	Toljátok a halott embert!	
 MEDIC-0298	medic_sf13_influx_big02.mp3	Ma! Én vagyok az Isten!	[laughs]
 MEDIC-0299	medic_sf13_influx_small02.mp3	Ó, bizsereg.	
@@ -316,7 +316,7 @@ MEDIC-0314	medic_sf13_spell_earthquake01.mp3	Seismela tremoro!
 MEDIC-0315	medic_sf13_spell_generic04.mp3	Barpo kabalto!	
 MEDIC-0316	medic_sf13_spell_invisibility01.mp3	Barpo invisium!	
 MEDIC-0317	medic_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	
-MEDIC-0318	medic_sf13_spell_summon_monoculous01.mp3	Invokum Monoculus!	
+MEDIC-0318	medic_sf13_spell_summon_monoculous01.mp3	Invokum MONOCULUS!	
 MEDIC-0319	medic_sf13_spell_super_jump01.mp3	Amplus tripudio!	
 MEDIC-0320	medic_sf13_spell_super_speed01.mp3	Paidum celeris!	
 MEDIC-0321	medic_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	
@@ -326,12 +326,12 @@ MEDIC-0324	medic_specialcompleted-assistedkill01.mp3	Danke, pajtás!
 MEDIC-0325	medic_specialcompleted-assistedkill02.mp3	Megcsináltuk, pajtás!	
 MEDIC-0326	medic_specialcompleted01.mp3	Fájt? <emphasis>Bocsánat!</emphasis>	[mocking]
 MEDIC-0327	medic_specialcompleted02.mp3	A gyógyítás nem olyan jó, mint a sebzés.	
-MEDIC-0328	medic_specialcompleted03.mp3	A gyógyítás kevés időt hagy a sebzésre.	
+MEDIC-0328	medic_specialcompleted03.mp3	A gyógyítás kevés időt hagy sebzésre.	
 MEDIC-0329	medic_specialcompleted04.mp3	Most menj!	
 MEDIC-0330	medic_specialcompleted05.mp3	Kapjátok el őket! Ki, ki!	
 MEDIC-0331	medic_specialcompleted06.mp3	Gyorsan! Kapjátok el őket!	
 MEDIC-0332	medic_specialcompleted07.mp3	Mehetünk!	
-MEDIC-0333	medic_specialcompleted08.mp3	Volt már hasgörcsük a hölgyeknek?	
+MEDIC-0333	medic_specialcompleted08.mp3	Hölgyeim, volt peteérési fájdalmuk?	
 MEDIC-0334	medic_specialcompleted09.mp3	Ez doktor által segített emberölés volt!	
 MEDIC-0335	medic_specialcompleted10.mp3	Hoppá! Ez nem gyógyszer volt!	
 MEDIC-0336	medic_specialcompleted11.mp3	Érzed már a kárörömöt?	
@@ -353,13 +353,13 @@ MEDIC-0351	medic_trade_taunts02.mp3	Ó, látom, hogy nézed!
 MEDIC-0352	medic_trade_taunts03.mp3	Kell ez? Akkor cserélj érte!	
 MEDIC-0353	medic_trade_taunts04.mp3	Cseréljünk! Gyorsan!	
 MEDIC-0354	medic_weapon_taunts01.mp3	Heh ha! A bohóc fegyvered kigúnyolja ezt a háborút!	[laughs]
-MEDIC-0355	medic_weapon_taunts02.mp3	Ho ho! Mit gondoltál, mivel ölsz majd?	
+MEDIC-0355	medic_weapon_taunts02.mp3	Ho ho! Mivel akartál megölni?	
 MEDIC-0356	medic_weapon_taunts03.mp3	Hahahaha! Bocsánat, bocsánat, nem rajtad nevetek, hanem a fegyvereden! Hahaha!	[laughs]
 MEDIC-0357	medic_yes01.mp3	Ja.	
 MEDIC-0358	medic_yes02.mp3	Jawohl.	
 MEDIC-0359	medic_yes03.mp3	Igen.	
 MEDIC-0360	mvm/norm/medic_mvm_activatecharge01.mp3	Tölts fel, Doktor!	[excited]
-MEDIC-0361	mvm/norm/medic_mvm_activatecharge02.mp3	Kész vagyok a töltésre, Doktor.	[excited]
+MEDIC-0361	mvm/norm/medic_mvm_activatecharge02.mp3	Kész vagyok töltésre, Doktor.	[excited]
 MEDIC-0362	mvm/norm/medic_mvm_activatecharge03.mp3	Most van itt az idő, Doktor.	[excited]
 MEDIC-0363	mvm/norm/medic_mvm_autocappedcontrolpoint01.mp3	Újabb sikeres beavatkozás!	
 MEDIC-0364	mvm/norm/medic_mvm_autocappedcontrolpoint02.mp3	Legyengültek!	
@@ -367,11 +367,11 @@ MEDIC-0365	mvm/norm/medic_mvm_autocappedcontrolpoint03.mp3	Kész vagyok bármit 
 MEDIC-0366	mvm/norm/medic_mvm_autocappedintelligence01.mp3	Milyen kínos. Egy tudós megszökött a papírokkal!	
 MEDIC-0367	mvm/norm/medic_mvm_autocappedintelligence02.mp3	Papírt, kérem.	
 MEDIC-0368	mvm/norm/medic_mvm_autocappedintelligence03.mp3	Hol vannak a drága papírjaitok, hülyék?	
-MEDIC-0369	mvm/norm/medic_mvm_autochargeready01.mp3	Készen áll a töltés!	
+MEDIC-0369	mvm/norm/medic_mvm_autochargeready01.mp3	Kész a töltés!	
 MEDIC-0370	mvm/norm/medic_mvm_autochargeready02.mp3	Teljesen feltöltve!	
 MEDIC-0371	mvm/norm/medic_mvm_autochargeready03.mp3	Feltöltve!	
-MEDIC-0372	mvm/norm/medic_mvm_autodejectedtie01.mp3	Ez egyszerűen elfogadhatatlan!	
-MEDIC-0373	mvm/norm/medic_mvm_autodejectedtie02.mp3	Mindenki, aki élt, cserbenhagyott!	
+MEDIC-0372	mvm/norm/medic_mvm_autodejectedtie01.mp3	Ez egyszerűen tűrhetetlen!	
+MEDIC-0373	mvm/norm/medic_mvm_autodejectedtie02.mp3	Mindenki, aki még él, cserbenhagyott!	
 MEDIC-0374	mvm/norm/medic_mvm_autodejectedtie03.mp3	Óóó!	
 MEDIC-0375	mvm/norm/medic_mvm_autodejectedtie04.mp3	Disznó banda!	
 MEDIC-0376	mvm/norm/medic_mvm_autodejectedtie05.mp3	Óóó, ne!	
@@ -381,16 +381,16 @@ MEDIC-0379	mvm/norm/medic_mvm_autoonfire01.mp3	Segítség, égek, égek!	[panick
 MEDIC-0380	mvm/norm/medic_mvm_autoonfire02.mp3	Égek!	[panicked, speaking fast]
 MEDIC-0381	mvm/norm/medic_mvm_autoonfire03.mp3	Ég a testem!	[panicked, speaking fast]
 MEDIC-0382	mvm/norm/medic_mvm_autoonfire04.mp3	Mindenki, az istenit, égek!	[panicked, speaking fast]
-MEDIC-0383	mvm/norm/medic_mvm_autoonfire05.mp3	Megolvadok, szétolvadok!	[panicked]
+MEDIC-0383	mvm/norm/medic_mvm_autoonfire05.mp3	Megolvadok, szétolvadok!	[panicked, speaking fast]
 MEDIC-0384	mvm/norm/medic_mvm_battlecry01.mp3	Ki onnan, ki onnan!	[shouting]
 MEDIC-0385	mvm/norm/medic_mvm_battlecry02.mp3	Előre!	[shouting]
 MEDIC-0386	mvm/norm/medic_mvm_battlecry03.mp3	Éljen a csapat!	[shouting]
 MEDIC-0387	mvm/norm/medic_mvm_battlecry04.mp3	Hajrá!	[shouting]
 MEDIC-0388	mvm/norm/medic_mvm_battlecry05.mp3	Horrido!	[shouting]
-MEDIC-0389	mvm/norm/medic_mvm_battlecry06.mp3	Egészségedre!	[shouting]
+MEDIC-0389	mvm/norm/medic_mvm_battlecry06.mp3	Gesundheit!	[shouting]
 MEDIC-0390	mvm/norm/medic_mvm_cheers01.mp3	Kiváló!	[excited]
 MEDIC-0391	mvm/norm/medic_mvm_cheers02.mp3	Ügyes munka!	[excited]
-MEDIC-0392	mvm/norm/medic_mvm_cheers03.mp3	Csak így tovább!	[excited]
+MEDIC-0392	mvm/norm/medic_mvm_cheers03.mp3	Így tovább!	[excited]
 MEDIC-0393	mvm/norm/medic_mvm_cheers04.mp3	Vihar és roham, előre!	[excited]
 MEDIC-0394	mvm/norm/medic_mvm_cheers05.mp3	Én vagyok az Übermensch!	[excited]
 MEDIC-0395	mvm/norm/medic_mvm_cheers06.mp3	Oktoberfest, hurrá!	[excited]
@@ -420,7 +420,7 @@ MEDIC-0418	mvm/norm/medic_mvm_headright01.mp3	Jobbra!
 MEDIC-0419	mvm/norm/medic_mvm_headright02.mp3	Menj jobbra!	
 MEDIC-0420	mvm/norm/medic_mvm_headright03.mp3	Jobbra, jobbra!	
 MEDIC-0421	mvm/norm/medic_mvm_helpme01.mp3	Segítség!	
-MEDIC-0422	mvm/norm/medic_mvm_helpme02.mp3	Segítségre van szükségem!	
+MEDIC-0422	mvm/norm/medic_mvm_helpme02.mp3	Segítség kell, azonnal!	
 MEDIC-0423	mvm/norm/medic_mvm_helpme03.mp3	Segítség, kérem!	
 MEDIC-0424	mvm/norm/medic_mvm_helpmecapture01.mp3	Segíts ezt a pontot fogni!	
 MEDIC-0425	mvm/norm/medic_mvm_helpmecapture02.mp3	Segítség kell ehhez a ponthoz! Gyorsan!	
@@ -431,8 +431,8 @@ MEDIC-0429	mvm/norm/medic_mvm_incoming01.mp3	Jönnek már!
 MEDIC-0430	mvm/norm/medic_mvm_incoming02.mp3	Jönnek, jönnek!	
 MEDIC-0431	mvm/norm/medic_mvm_incoming03.mp3	Jönnek már!	
 MEDIC-0432	mvm/norm/medic_mvm_jeers01.mp3	Fess már!	[mocking]
-MEDIC-0433	mvm/norm/medic_mvm_jeers02.mp3	Van értelme az életeteknek?	[mocking]
-MEDIC-0434	mvm/norm/medic_mvm_jeers03.mp3	A tudásom kárba vész ebben a csapatban!	[mocking]
+MEDIC-0433	mvm/norm/medic_mvm_jeers02.mp3	Életeteknek van értelme?	[mocking]
+MEDIC-0434	mvm/norm/medic_mvm_jeers03.mp3	A tudásom kárba vész e csapatban!	[mocking]
 MEDIC-0435	mvm/norm/medic_mvm_jeers04.mp3	Hülye banda!	[mocking]
 MEDIC-0436	mvm/norm/medic_mvm_jeers05.mp3	Búúú!	[mocking]
 MEDIC-0437	mvm/norm/medic_mvm_jeers06.mp3	Túlfeszíted a türelmemet!	[mocking]
@@ -440,7 +440,7 @@ MEDIC-0438	mvm/norm/medic_mvm_jeers07.mp3	Csapaaaat, csapaaaat!	[mocking]
 MEDIC-0439	mvm/norm/medic_mvm_jeers08.mp3	Üdvözöllek a 'megint veszítünk' fesztiválon!	[mocking]
 MEDIC-0440	mvm/norm/medic_mvm_jeers09.mp3	Ach, mi történik itt már?	[mocking]
 MEDIC-0441	mvm/norm/medic_mvm_jeers10.mp3	Köszönöm szépen, ti hülyék!	[mocking]
-MEDIC-0442	mvm/norm/medic_mvm_jeers11.mp3	Mostantól kezdve a vesztés szigorúan tilos!	[mocking]
+MEDIC-0442	mvm/norm/medic_mvm_jeers11.mp3	Mostantól a vesztés szigorúan tilos!	[mocking]
 MEDIC-0443	mvm/norm/medic_mvm_jeers12.mp3	Disznó banda!	[mocking]
 MEDIC-0444	mvm/norm/medic_mvm_laughevil01.mp3	Hahaha!	[laughs]
 MEDIC-0445	mvm/norm/medic_mvm_laughevil04.mp3	Hahahaha, hahahaha, hahaha!	[laughs]
@@ -449,7 +449,7 @@ MEDIC-0447	mvm/norm/medic_mvm_medic01.mp3	Doktor!	[shouting]
 MEDIC-0448	mvm/norm/medic_mvm_medic02.mp3	Szanitéc!	[shouting]
 MEDIC-0449	mvm/norm/medic_mvm_medic03.mp3	Szanitéééc!	[shouting]
 MEDIC-0450	mvm/norm/medic_mvm_moveup01.mp3	Toljátok fel a cuccot, gyorsan!	
-MEDIC-0451	mvm/norm/medic_mvm_moveup02.mp3	Toljátok fel ezt a cuccot!	
+MEDIC-0451	mvm/norm/medic_mvm_moveup02.mp3	Toljátok fel a cuccot!	
 MEDIC-0452	mvm/norm/medic_mvm_needdispenser01.mp3	Az adagoló ide jön!	
 MEDIC-0453	mvm/norm/medic_mvm_needsentry01.mp3	Az Őrtorony ide jön!	
 MEDIC-0454	mvm/norm/medic_mvm_needteleporter01.mp3	A teleport ide jön!	
@@ -470,18 +470,18 @@ MEDIC-0468	mvm/norm/medic_mvm_positivevocalization02.mp3	Wunderbar!
 MEDIC-0469	mvm/norm/medic_mvm_positivevocalization03.mp3	Ha!	
 MEDIC-0470	mvm/norm/medic_mvm_positivevocalization05.mp3	Dankeschön, na na, Dankeschön.	
 MEDIC-0471	mvm/norm/medic_mvm_positivevocalization06.mp3	Dankeschön, dankeschön.	
-MEDIC-0472	mvm/norm/medic_mvm_sentryahead01.mp3	Őrtorony elöl!	
+MEDIC-0472	mvm/norm/medic_mvm_sentryahead01.mp3	Őrtorony előttünk!	
 MEDIC-0473	mvm/norm/medic_mvm_sentryahead02.mp3	Őrtorony van előttünk!	
 MEDIC-0474	mvm/norm/medic_mvm_specialcompleted-assistedkill01.mp3	Danke, pajtás!	
 MEDIC-0475	mvm/norm/medic_mvm_specialcompleted-assistedkill02.mp3	Megcsináltuk, pajtás!	
 MEDIC-0476	mvm/norm/medic_mvm_specialcompleted01.mp3	Fájt? <emphasis>Bocsánat!</emphasis>	[mocking]
 MEDIC-0477	mvm/norm/medic_mvm_specialcompleted02.mp3	A gyógyítás nem olyan jó, mint a sebzés.	
-MEDIC-0478	mvm/norm/medic_mvm_specialcompleted03.mp3	A gyógyítás kevés időt hagy a sebzésre.	
+MEDIC-0478	mvm/norm/medic_mvm_specialcompleted03.mp3	A gyógyítás kevés időt hagy sebzésre.	
 MEDIC-0479	mvm/norm/medic_mvm_specialcompleted04.mp3	Most menj!	
 MEDIC-0480	mvm/norm/medic_mvm_specialcompleted05.mp3	Kapjátok el őket! Ki, ki!	
 MEDIC-0481	mvm/norm/medic_mvm_specialcompleted06.mp3	Gyorsan! Kapjátok el őket!	
 MEDIC-0482	mvm/norm/medic_mvm_specialcompleted07.mp3	Mehetünk!	
-MEDIC-0483	mvm/norm/medic_mvm_specialcompleted08.mp3	Volt már hasgörcsük a hölgyeknek?	
+MEDIC-0483	mvm/norm/medic_mvm_specialcompleted08.mp3	Hölgyeim, volt peteérési fájdalmuk?	
 MEDIC-0484	mvm/norm/medic_mvm_specialcompleted09.mp3	Ez doktor által segített emberölés volt!	
 MEDIC-0485	mvm/norm/medic_mvm_specialcompleted10.mp3	Hoppá! Ez nem gyógyszer volt!	
 MEDIC-0486	mvm/norm/medic_mvm_specialcompleted11.mp3	Érzed már a kárörömöt?	
@@ -504,9 +504,9 @@ MEDIC-0502	mvm/norm/medic_mvm_yes03.mp3	Igen.
 MEDIC-0503	mvm/norm/taunts/medic_mvm_taunts01.mp3	Maradj mozdulatlan, disznó, ez csak egy pillanatig csíp.	
 MEDIC-0504	mvm/norm/taunts/medic_mvm_taunts02.mp3	Eins, zwei, drei. Ugh, nem hoztunk elég hullaházsákot.	
 MEDIC-0505	mvm/norm/taunts/medic_mvm_taunts03.mp3	Auf Wiedersehen, hülyék!	
-MEDIC-0506	mvm/norm/taunts/medic_mvm_taunts04.mp3	Fordulj, köhögj!	
+MEDIC-0506	mvm/norm/taunts/medic_mvm_taunts04.mp3	Fordulj, és köhögj!	
 MEDIC-0507	mvm/norm/taunts/medic_mvm_taunts05.mp3	Átfűrészelem a csontjaidat!	
-MEDIC-0508	mvm/norm/taunts/medic_mvm_taunts06.mp3	Én gyógyítottam meg, aki megöl!	
+MEDIC-0508	mvm/norm/taunts/medic_mvm_taunts06.mp3	Meggyógyítottam azt, aki megöl téged.	
 MEDIC-0509	mvm/norm/taunts/medic_mvm_taunts07.mp3	Helló, hölgyeim!	
 MEDIC-0510	mvm/norm/taunts/medic_mvm_taunts08.mp3	Ez aztán hülyefesztivál!	
 MEDIC-0511	mvm/norm/taunts/medic_mvm_taunts09.mp3	Auf Wiedersehen, disznók!	
@@ -515,7 +515,7 @@ MEDIC-0513	mvm/norm/taunts/medic_mvm_taunts11.mp3	Te egyszerűen hülye vagy!
 MEDIC-0514	mvm/norm/taunts/medic_mvm_taunts12.mp3	Gyere ide! Ígérem, meggyógyítalak!	
 MEDIC-0515	mvm/norm/taunts/medic_mvm_taunts13.mp3	Erről a beavatkozásról csak azt mondhatom, hogy gyötrelmes lesz!	
 MEDIC-0516	mvm/norm/taunts/medic_mvm_taunts14.mp3	Kérsz másodvéleményt? Ronda is vagy!	
-MEDIC-0517	mvm/norm/taunts/medic_mvm_taunts15.mp3	Harminc másodperced van élni!	
+MEDIC-0517	mvm/norm/taunts/medic_mvm_taunts15.mp3	Harminc másodperced van hátra!	
 MEDIC-0518	mvm/norm/taunts/medic_mvm_taunts16.mp3	Haha! Oktoberfest!	[laughs]
 MEDIC-0519	taunts/medic/medic_taunt_admire_01.mp3	Haha!	[laughs]
 MEDIC-0520	taunts/medic/medic_taunt_admire_02.mp3	Haha!	[laughs]
@@ -526,21 +526,21 @@ MEDIC-0524	taunts/medic/medic_taunt_admire_13.mp3	Ez jó móka volt! Heh ha ha!	
 MEDIC-0525	taunts/medic/medic_taunt_admire_14.mp3	Ez jó móka volt! Hoh!	[laughs]
 MEDIC-0526	taunts/medic/medic_taunt_admire_20.mp3	Nagyon szép!	
 MEDIC-0527	taunts/medic/medic_taunt_admire_22.mp3	Köszönetem!	
-MEDIC-0528	taunts/medic/medic_taunt_cong_fun_01.mp3	Egy, kettő, három, rúg!	
-MEDIC-0529	taunts/medic/medic_taunt_cong_fun_06.mp3	Szeretem a kongát járni!	[singing]
-MEDIC-0530	taunts/medic/medic_taunt_cong_fun_07.mp3	Kirákom a lábam. Ó, de ügyes vagyok, ja!	[whispering]
+MEDIC-0528	taunts/medic/medic_taunt_cong_fun_01.mp3	Egy, kettő, három, rúgd!	
+MEDIC-0529	taunts/medic/medic_taunt_cong_fun_06.mp3	Szeretem a kongázást!	[singing]
+MEDIC-0530	taunts/medic/medic_taunt_cong_fun_07.mp3	Kirúgom a lábam. De ügyes vagyok, ja!	[whispering]
 MEDIC-0531	taunts/medic/medic_taunt_cong_fun_08.mp3	Vuhú há!	[laughs]
 MEDIC-0532	taunts/medic/medic_taunt_cong_fun_09.mp3	Jeháhá!	[laughs]
 MEDIC-0533	taunts/medic/medic_taunt_cong_fun_12.mp3	Vuhú há!	[laughs]
 MEDIC-0534	taunts/medic/medic_taunt_cong_fun_15.mp3	Hah hú hú ha ha hah!	[laughs]
 MEDIC-0535	taunts/medic/medic_taunt_dosi_fun_01.mp3	Haha! Haha!	[laughs]
 MEDIC-0536	taunts/medic/medic_taunt_dosi_fun_02.mp3	Vuhú hú! Ó, do-si-do a pároddal!	
-MEDIC-0537	taunts/medic/medic_taunt_dosi_fun_03.mp3	Allemande balra! Allemande jobbra! Ha hah!	
+MEDIC-0537	taunts/medic/medic_taunt_dosi_fun_03.mp3	Allemande balra! Allemande jobbra!	[laughs]
 MEDIC-0538	taunts/medic/medic_taunt_dosi_fun_05.mp3	Ügyes!	
 MEDIC-0539	taunts/medic/medic_taunt_dosi_fun_08.mp3	Haha! Vuhú!	[laughs]
 MEDIC-0540	taunts/medic/medic_taunt_dosi_fun_10.mp3	Ügyes!	
 MEDIC-0541	taunts/medic/medic_taunt_dosi_fun_11.mp3	Nagyon szép!	
-MEDIC-0542	taunts/medic/medic_taunt_dosi_fun_12.mp3	Tetszenek a mozdulataid! Haha!	[laughs]
+MEDIC-0542	taunts/medic/medic_taunt_dosi_fun_12.mp3	Tetszenek a mozdulataid!	[laughs]
 MEDIC-0543	taunts/medic/medic_taunt_dosi_fun_13.mp3	Hú! Ez jó móka volt! Haha!	[laughs]
 MEDIC-0544	taunts/medic/medic_taunt_dosi_fun_14.mp3	Hú ha ha! Imádom!	[laughs]
 MEDIC-0545	taunts/medic/medic_taunt_dosi_int_03.mp3	Do-si-do!	
@@ -565,10 +565,10 @@ MEDIC-0563	taunts/medic/medic_taunt_flip_exert_07.mp3	Fel, fel!
 MEDIC-0564	taunts/medic/medic_taunt_flip_exert_08.mp3	Fel, fel!	
 MEDIC-0565	taunts/medic/medic_taunt_flip_exert_09.mp3	Ó hú hú!	
 MEDIC-0566	taunts/medic/medic_taunt_flip_exert_10.mp3	Hú óóó!	
-MEDIC-0567	taunts/medic/medic_taunt_flip_int_05.mp3	Fordulás jön!	
-MEDIC-0568	taunts/medic/medic_taunt_flip_int_08.mp3	Fordulás jön!	
-MEDIC-0569	taunts/medic/medic_taunt_flip_int_10.mp3	Ki akar fordulni?	
-MEDIC-0570	taunts/medic/medic_taunt_flip_int_12.mp3	Kész fordulni?	
+MEDIC-0567	taunts/medic/medic_taunt_flip_int_05.mp3	Itt a fordulás!	
+MEDIC-0568	taunts/medic/medic_taunt_flip_int_08.mp3	Itt a fordulás!	
+MEDIC-0569	taunts/medic/medic_taunt_flip_int_10.mp3	Ki akar egy flippet?	
+MEDIC-0570	taunts/medic/medic_taunt_flip_int_12.mp3	Kész a fordulás?	
 MEDIC-0571	taunts/medic/medic_taunt_flip_int_15.mp3	Pozícióban!	
 MEDIC-0572	taunts/medic/medic_taunt_head_end_03.mp3	Ó ho hah ho hah ó!	[laughs]
 MEDIC-0573	taunts/medic/medic_taunt_head_end_04.mp3	Ó haha! Azt hiszem, agyrázkódásom van, haha!	[laughs]
@@ -591,7 +591,7 @@ MEDIC-0589	taunts/medic/medic_taunt_int_12.mp3	Kezdjük!
 MEDIC-0590	taunts/medic/medic_taunt_int_13.mp3	Ide!	
 MEDIC-0591	taunts/medic/medic_taunt_int_14.mp3	Ide.	
 MEDIC-0592	taunts/medic/medic_taunt_int_15.mp3	Ó, alig várom!	
-MEDIC-0593	taunts/medic/medic_taunt_int_22.mp3	Ho ho hó! Hú hú! Ó, kezdjük!	
+MEDIC-0593	taunts/medic/medic_taunt_int_22.mp3	Ho ho hó! Hú hú! Ó, most aztán kezdődik!	
 MEDIC-0594	taunts/medic/medic_taunt_kill_12.mp3	A szakvéleményem?	
 MEDIC-0595	taunts/medic/medic_taunt_kill_16.mp3	Prognózis?	
 MEDIC-0596	taunts/medic/medic_taunt_kill_17.mp3	Diagnózis?	
@@ -633,9 +633,9 @@ MEDIC-0631	taunts/medic_taunt_kill_24.mp3	Halott vagy!
 MEDIC-0632	taunts/medic_taunts01.mp3	Maradj mozdulatlan, disznó, ez csak egy pillanatig csíp.	
 MEDIC-0633	taunts/medic_taunts02.mp3	Eins, zwei, drei. Ugh, nem hoztunk elég hullaházsákot.	
 MEDIC-0634	taunts/medic_taunts03.mp3	Auf Wiedersehen, hülyék!	
-MEDIC-0635	taunts/medic_taunts04.mp3	Fordulj, köhögj!	
+MEDIC-0635	taunts/medic_taunts04.mp3	Fordulj, és köhögj!	
 MEDIC-0636	taunts/medic_taunts05.mp3	Átfűrészelem a csontjaidat!	
-MEDIC-0637	taunts/medic_taunts06.mp3	Én gyógyítottam meg, aki megöl!	
+MEDIC-0637	taunts/medic_taunts06.mp3	Meggyógyítottam azt, aki megöl téged.	
 MEDIC-0638	taunts/medic_taunts07.mp3	Helló, hölgyeim!	
 MEDIC-0639	taunts/medic_taunts08.mp3	Ez aztán hülyefesztivál!	
 MEDIC-0640	taunts/medic_taunts09.mp3	Auf Wiedersehen, disznók!	
@@ -644,7 +644,7 @@ MEDIC-0642	taunts/medic_taunts11.mp3	Te egyszerűen hülye vagy!
 MEDIC-0643	taunts/medic_taunts12.mp3	Gyere ide! Ígérem, meggyógyítalak!	
 MEDIC-0644	taunts/medic_taunts13.mp3	Erről a beavatkozásról csak azt mondhatom, hogy gyötrelmes lesz!	
 MEDIC-0645	taunts/medic_taunts14.mp3	Kérsz másodvéleményt? Ronda is vagy!	
-MEDIC-0646	taunts/medic_taunts15.mp3	Harminc másodperced van élni!	
+MEDIC-0646	taunts/medic_taunts15.mp3	Harminc másodperced van hátra!	
 MEDIC-0647	taunts/medic_taunts16.mp3	Haha! Oktoberfest!	[laughs]
 MEDIC-0648	toughbreak/medic_quest_complete_easy_01.mp3	Nagyon szép!	
 MEDIC-0649	toughbreak/medic_quest_complete_easy_02.mp3	Ez jó móka volt! Haha!	[laughs]
