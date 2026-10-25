@@ -14,22 +14,27 @@ Rules:
 
 ### Current checkpoint — 2026-10-25
 
-- **Active priority: T5.11.** Of 12,728 installed clips, canonical verdicts are
-  11,977 `translate`, 703 `carry`, 34 `check`, and 14 `asr`. The **48 unresolved**
-  clips are Administrator 26, Engineer 7, Demoman 5, Pyro 4, Merasmus 2,
-  Medic 1, Pauling 1, Soldier 1, and Spy 1. The original T5.11 scope below is
-  retained; its historical counts are not the current backlog.
+- **T5.11 is complete:** all 12,728 installed clips have resolved verdicts:
+  12,006 `translate`, 722 `carry`, **zero `check` and zero `asr`**. The final
+  48 flags were resolved through 21 source-linked, acoustically corroborated
+  Administrator captions and 27 exact-path owner listening decisions. The
+  original work row and proof have moved unchanged into `DONE.md`.
 - **T6.1 remains open:** nine TSV corpora contain 4,984 imported Hungarian rows.
   These imports are not completed listening/quality sign-offs. By owner direction,
   `translation/` keeps TSV only; do not recreate raw TXT archives. Do not
   regenerate packages already handed over. New handovers require zero unresolved
   flags for that speaker and a fresh package-integrity check.
+- **T6.7 is complete:** all 18 word-bearing owners have verified packages covering
+  12,006 lines. The nine newly cleared packages contain 7,022 lines; the nine
+  previously handed-over packages were not rewritten. HHH and MONOCULUS are
+  entirely wordless by owner decision and need no translation package. The next
+  owner handovers progress T6.1, not transcript research.
 - **T3.8 remains open:** the exact selected Drama 3 GGUF is downloaded and
   size/SHA-256 verified. Runtime loading, synthesis, memory, speed, pronunciation,
   and cross-lingual voice identity are still unproven.
 - **T3.9 remains open:** 82 deterministic reference candidates cover all 20 voice
   owners; these original references are not synthesized blind-listening stimuli.
-- **T6.8 implementation is proven:** all 703 currently selected carry clips have
+- **T6.8 implementation is proven:** all 722 currently selected carry clips have
   byte-identical outputs; unresolved clips are excluded. Evidence supplements are
   recorded in `DONE.md` without replacing the earlier 664-clip proof.
 
@@ -94,7 +99,6 @@ Rules:
 | T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
 | T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
-| T5.11 | Transcribe the 296 installed lines that no source resolves (engineer 28, heavy 27, scout 40, demoman 39, soldier 31, pyro 37, administrator 27, spy 25, medic 18, sniper 12, bot_worker 9, merasmus 2, pauling 1) with one ASR pass, then classify each as translate or carry | An untranscribed line cannot be translated and cannot honestly be carried: silence in the transcript is not evidence of silence in the audio |
 
 ## Tier 6 — Dubbing production
 
@@ -106,7 +110,6 @@ Rules:
 | T6.4 | Coverage proof: every extracted input line has a finalized output | No silent English remnants |
 | T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
 | T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
-| T6.7 | Emit one translation package per voice owner: a pasted prompt plus an uploadable Markdown file carrying the character brief, Hungarian register, shared glossary, Drama 3 tag vocabulary, and one row per line with `sec`, `syll`, `english`, `delivery`, `situation`; every Hungarian line is authored with its performance tags from the start | The owner translates in web ChatGPT to save tokens, so the package must be self-sufficient, single-file per speaker, and must never need a post-hoc tagging pass |
 
 ## Tier 7 — Installment and round-trip
 

@@ -90,14 +90,18 @@ refreshed references. These are preparation, not completed blind-listening stimu
 | T5.12 | Resolve the last 46 lines whose situation is still a raw concept token rather than an evidenced description | A line translated without its situation loses the joke; the residual must reach zero before it is called done | Start: `situation evidence: 11847/11889 (99.6%) described`, fallback 46. The 46 were identified against the shipped data by a separate agent, which wrote `bin/staging/residual_situations.tsv` (46 rows, 46 resolved, 0 unresolved) from `scripts/game_sounds_vo*.txt`, `scripts/game_sounds_taunt_workshop.txt` and `scripts/talker/*.txt`. Verified independently by the orchestrator: the tsv's id set equals the fallback id set exactly (46/46, no extras, no gaps), and two claimed evidence paths were re-read from the VPK — `scripts/game_sounds_vo.txt` contains `"Engineer.AutoDestroyedSentry01"` with `channel CHAN_VOICE volume 0.820`, and `scripts/talker/engineer.txt` contains `Rule MvMSniperCalloutEngineer { criteria ConceptMvMSniperCallout 50PercentChance IsMvMDefender IsEngineer`, exactly as the row claims. Rather than 46 path overrides the finding was folded into general rules — `_rps` (18 RPS states), `_class_callout`, `_tableflip`, `_guzzle`, `_dosido`, plus 5 lexicon entries — so the fix generalises. End state: `situation evidence: 11981/11981 (100.0%) described`, `remaining fallback rows: 0`. |
 | T5.13 | Decide and record how the 22 lines that are not English in the original are dubbed: Heavy's 21 Russian word-bearing lines (`Да.`, `Хорошо!`, `Go, go, давай!`, `Да, this will work!`) and Merasmus's one Japanese joke (`...and こんにちは! Yes, Merasmus is learning Japanese`) | Translating them into Hungarian deletes the characterisation the original is making, while leaving them untranslated conflicts with "translate every line"; either way the package needs an explicit rule, because the shipped English column currently shows Cyrillic and would be translated as if it were English | Owner decision: keep the foreign word, transliterate to Latin. Implemented in `mapping/text_sources.py` (`_CYRILLIC`, `_kana`, `_latinize`, `TextRecord.foreign`) so no non-Latin script reaches the voice model, and `mapping/build_lines.py` prefixes every such row with "the original says part of this in Russian; keep that word in Russian, written in Latin letters, and the rest Hungarian". Proof: `text_sources.load()` reports 22 foreign rows and zero rows still containing Cyrillic or kana; the corpus now reads `Da.`, `Khorosho!`, `Net!`, `Go, go, davay!`, `Da, this will work!`, `...and konnichiwa!`; `bin/staging/packages/heavy/lines.md` carries the instruction on 21 rows and `merasmus/lines.md` on 1; `qa/verify_packages.py` → `packages: 19 lines: 11981 ids: 11981 / PASS`. |
 
-**Verified T5.11 progress supplement, 2026-10-25 (task remains open):**
+| # | What | Why | Proof |
+|---|---|---|---|
+| T5.11 | Transcribe the 296 installed lines that no source resolves (engineer 28, heavy 27, scout 40, demoman 39, soldier 31, pyro 37, administrator 27, spy 25, medic 18, sniper 12, bot_worker 9, merasmus 2, pauling 1) with one ASR pass, then classify each as translate or carry | An untranscribed line cannot be translated and cannot honestly be carried: silence in the transcript is not evidence of silence in the audio | Final full-inventory census: 12,728 identities = 12,006 translate + 722 carry, zero check/asr. Commit `4390d67` adds 21 Administrator wording associations with archived caption/media URLs, target/reference hashes and lag-aligned waveform evidence; independently reproduced and separately reviewed, without claiming byte identity or renames. Commit `6f39104` records the owner's final 27 listening decisions (19 carry, 8 exact transcripts); independent comparison proved exactly those 27 records changed and all previous 70 owner reviews remained unchanged. ASR candidates alone were never approval. `mapping.build_lines.build()` and `mapping.text_sources.load()` reproduce the census; `python -m unittest discover -s qa -p 'test_*.py'` passes 72 tests. |
+
+**Earlier T5.11 progress checkpoint, 2026-10-25 (before final closure):**
 commit `3f49e26` resolves exactly 15 installed paths through archived public
 captions, with per-row source/media URLs in `mapping/public_transcripts.tsv`.
 Independent before/after comparison found only those 15 transcript records
 changed; the resulting verdict census is 11,977 translate / 34 check / 14 asr /
 703 carry. Public captions are not owner-listening approvals. The 48 residual
-clips remain in `WORK.md`; neither Whisper agreement nor approximate filename
-similarity clears them. Independent `small.en` calibration matched five spoken
+clips remained unresolved at that checkpoint; neither Whisper agreement nor
+approximate filename similarity cleared them. Independent `small.en` calibration matched five spoken
 owner transcripts but hallucinated text on both owner-confirmed wordless clips.
 
 ## Tier 6 — Dubbing production
@@ -105,6 +109,10 @@ owner transcripts but hallucinated text on both owner-confirmed wordless clips.
 | # | What | Why | Proof |
 |---|---|---|---|
 | T6.8 | Apply the carry-over rule: a line with zero words is copied from the game into `output/` unchanged and counted as the Hungarian rendition, never synthesized; any line containing even one word is translated | Synthesizing a scream or a laugh destroys it, while carrying a line that contains a word would ship undetected English | `mapping/carry_audio.py` (commit `3333f6e`) selects only canonical `carry` verdicts, checks input size/CRC against the extraction manifest, and emits original bytes through staging and atomic replacement. Independent verifier `ses_e90b21592ffeJDS8vU8h1v4FyV` approved the code and reproduced six focused tests, first emit `664 copied`, second emit `0 copied / 664 kept`, and independent input/output byte equality for all 664 clips, including 46 Scout carries and both newly owner-confirmed wordless clips. No unselected outputs changed. Fresh orchestrator `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. thirdparty/venv/bin/python -m mapping.carry_audio --verify` exits 0: `carry_clips=664 copied=0 kept=664 verify_only=True`. Word-bearing and unresolved lines are excluded; their translation/synthesis remains separate outstanding work. |
+
+| # | What | Why | Proof |
+|---|---|---|---|
+| T6.7 | Emit one translation package per voice owner: a pasted prompt plus an uploadable Markdown file carrying the character brief, Hungarian register, shared glossary, Drama 3 tag vocabulary, and one row per line with `sec`, `syll`, `english`, `delivery`, `situation`; every Hungarian line is authored with its performance tags from the start | The owner translates in web ChatGPT to save tokens, so the package must be self-sufficient, single-file per speaker, and must never need a post-hoc tagging pass | After T5.11 reached zero flags, `mapping.make_packages.main()` emitted only the nine newly cleared speakers, with a write guard proving exactly 27 writes to their prompt/data/index files; previously handed-over packages were untouched. `qa.verify_packages.main()` checked the active 18-owner package view against fresh `mapping.build_lines.build()` rows and the installed VPK: 12,006 unique IDs, exact ID order and per-speaker path multisets, PASS. New packages: Administrator 802, Demoman 950, Engineer 886, Medic 654, Merasmus 852, Pauling 343, Pyro 252, Soldier 1,384, Spy 899 (7,022 lines). All 20 voice owners are accounted for: the other two, HHH and MONOCULUS, are entirely wordless by owner decision and need no translation. This proves package integrity, not finished Hungarian translation or synthesis. |
 
 **T6.8 carry-proof supplement, 2026-10-25:** after the owner-confirmed
 HHH/MONOCULUS decisions and exact public nonverbal annotations, the canonical
@@ -114,6 +122,13 @@ newly selected clips (`2 copied / 701 kept`); a second run reported
 Independent comparison checked original/output bytes, manifest sizes and CRC32
 for all 703, and verified that unselected pre-existing outputs were unchanged.
 The earlier 664-clip proof above is retained as historical evidence.
+
+**Final T6.8 carry checkpoint, 2026-10-25:** the last 19 owner-confirmed
+wordless clips brought the selection to 722. A fresh emission reported
+`19 copied / 703 kept`, the second `0 copied / 722 kept`, and `--verify` passed
+all 722. Independent original/output byte equality, manifest size/CRC32 checks,
+and preservation of unselected pre-existing outputs also passed. There are no
+unresolved clips being carried by default.
 
 **Verified T6.1 import subtotal, 2026-10-25 (full task remains open):** nine
 authoritative TSV corpora contain 4,984 rows: Scout 1,722, Sniper 1,279,
