@@ -173,7 +173,7 @@ def emit(log_path, session, speaker, event, stage, start, epoch=0,
     """Append an entire contract line in one O_APPEND write (never truncate)."""
     now = datetime.now(timezone.utc).isoformat(timespec='seconds')
     elapsed = int(time.monotonic() - start)
-    detail = re.sub(r'\s+', ' ', detail).strip()[:100] or '-'
+    detail = re.sub(r"\s+", " ", detail).strip()[:240] or "-"
     line = (f'[{now}] [{session}] [RVC] [{level}] event={event} '
             f'speaker={speaker} stage={stage} epoch={epoch} total_epochs={total} '
             f'loss_g={loss_g} loss_d={loss_d} elapsed_s={elapsed} '
@@ -223,14 +223,17 @@ def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
     selector.register(child.stdout, selectors.EVENT_READ)
     pending = bytearray()
     last = time.monotonic()
+    last_output = ''
     if vram_query:
         sampler = VramSampler(shlex.split(vram_query), vram_interval,
                               lambda: process_tree(child.pid))
         sampler.start()
 
     def consume(raw):
-        nonlocal epoch, total, loss_g, loss_d, eta, stage, last
+        nonlocal epoch, total, loss_g, loss_d, eta, stage, last, last_output
         line = raw.decode('utf-8', errors='replace').strip()
+        if line:
+            last_output = line
         stage_match = STAGE.search(line)
         progress = EPOCH.search(line)
         if stage_match:
@@ -292,6 +295,8 @@ def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
             detail = 'exit_code=0'
     else:
         detail = f'exit_code={code}'
+        if last_output:
+            detail += ' last=' + re.sub(r'\s+', ' ', last_output)[:160]
     stage = 'done' if code == 0 else 'failed'
     update('finish', f'{detail} peak_vram_mib={peak if peak is not None else "-"}',
            'INFO' if code == 0 else 'ERROR')

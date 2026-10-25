@@ -81,5 +81,13 @@ class RvcStepTests(unittest.TestCase):
         self.assertFalse(out.exists())
 
 
+    def test_effective_batch_shrinks_only_for_small_corpora(self):
+        self.assertEqual(rvc_step.effective_batch(8, 32), 4)
+        self.assertEqual(rvc_step.effective_batch(21, 32), 5)
+        self.assertEqual(rvc_step.effective_batch(60, 32), 15)
+        self.assertEqual(rvc_step.effective_batch(119, 32), 29)
+        self.assertEqual(rvc_step.effective_batch(1256, 32), 32)
+        self.assertEqual(rvc_step.effective_batch(3, 32), 4)
+
 if __name__ == "__main__":
     unittest.main()

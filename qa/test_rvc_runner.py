@@ -76,6 +76,14 @@ class RvcRunnerTests(unittest.TestCase):
         self.assertIn('stage=failed', lines[-1])
         self.assertFalse(any('stage=train' in x for x in lines))
 
+    def test_failure_keeps_the_childs_last_line_for_diagnosis(self):
+        code = ('import sys; print("torch.OutOfMemoryError: CUDA out of memory"); '
+                'sys.exit(1)')
+        self.assertEqual(self.run_train(code), 1)
+        line = self.log.read_text().splitlines()[-1]
+        self.assertIn('exit_code=1', line)
+        self.assertIn('last=torch.OutOfMemoryError: CUDA out of memory', line)
+
     def test_refuse_default_and_dry_run_without_model_writes(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(SystemExit, '2'):
             rvc_train.main(['scout', '--dataset-root', str(self.datasets),

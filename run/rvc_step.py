@@ -89,6 +89,11 @@ def prepare_experiment(rvc, exp_dir, rate, version):
                                          sort_keys=True) + '\n', encoding='utf-8')
 
 
+def effective_batch(clips, requested):
+    """Shrink the batch for a small corpus so the sampler stops repeating clips."""
+    return min(requested, max(4, clips // 4))
+
+
 def require_output(directory, what):
     """RVC preprocessing logs its own failures and still exits 0; check the output."""
     if not directory.is_dir() or not any(directory.iterdir()):
@@ -177,6 +182,12 @@ def main(argv=None):
         raise SystemExit(f'no training wavs in {train_dir}')
 
     rate = RATES[args.rate]
+    # A batch larger than the corpus is padded with repeated clips, so a small
+    # speaker would train on the same few lines over and over. Four clips per
+    # slot keeps real sample diversity while still filling VRAM on big corpora.
+    batch = effective_batch(len(clips), args.batch)
+    if batch != args.batch:
+        print(f'[rvc_step] batch {args.batch} -> {batch} for {len(clips)} clips', flush=True)
     exp = args.exp or f'tf2hu_{args.speaker}'
     exp_dir = rvc / 'logs' / exp
     prepare_experiment(rvc, exp_dir, args.rate, args.version)
@@ -231,7 +242,7 @@ def main(argv=None):
                   flush=True)
 
     code = stream([str(args.python), '-m', 'train.train', '-e', exp, '-sr', args.rate,
-                   '-f0', str(args.f0), '-bs', str(args.batch), '-g', args.gpus,
+                   '-f0', str(args.f0), '-bs', str(batch), '-g', args.gpus,
                    '-te', str(total), '-se', str(save_every), '-l', '1',
                    '-c', str(args.cache_gpu), '-sw', '1', '-v', args.version],
                   cwd=rvc, on_line=parse)
