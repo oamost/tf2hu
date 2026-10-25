@@ -10,6 +10,13 @@ Recognized progress: ``epoch: N/M loss_g: X loss_d: Y`` and generic
 printed elsewhere on the same line). Stage changes use ``stage: preprocess``,
 ``stage=feature``, ``stage: train`` or ``stage=index``. Unrecognized output is
 not interpreted as progress. A silent child produces heartbeats, never epochs.
+
+VRAM accounting is per training process tree, not per device: a sampler sums
+``nvidia-smi --query-compute-apps`` rows whose PID belongs to the child, so an
+unrelated desktop or another job on the same card never inflates the number.
+``vram_mib`` on each line is the latest attributed value; the finish line and the
+provenance record carry the peak. ``--min-vram-mib`` turns a peak below the
+requested floor into an explicit WARN line instead of a silent claim.
 """
 
 import argparse
@@ -22,12 +29,16 @@ import re
 import selectors
 import shlex
 import subprocess
+import threading
 import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ROOT = Path('/prod/audiomodels/tf2hu')
 HEARTBEAT_SECONDS = 30
+VRAM_QUERY = ('nvidia-smi --query-compute-apps=pid,used_memory '
+              '--format=csv,noheader,nounits')
+VRAM_INTERVAL = 2.0
 DEFAULT_COMMAND = 'SET_RVC_COMMAND {speaker} {dataset} {output}'
 EPOCH = re.compile(r'\bepoch\s*[:=#]?\s*(\d+)\s*/\s*(\d+)\b', re.I)
 LOSS_G = re.compile(r'\bloss[_\s-]*g\s*[:=]\s*([-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?)', re.I)
@@ -65,8 +76,99 @@ def file_hash(path):
     return digest.hexdigest()
 
 
+def process_tree(root_pid):
+    """Return root_pid plus every live descendant, using /proc parent links."""
+    pids = {root_pid}
+    parents = {}
+    try:
+        entries = [p for p in Path('/proc').iterdir() if p.name.isdigit()]
+    except OSError:
+        return pids
+    for entry in entries:
+        try:
+            stat = (entry / 'stat').read_text()
+        except OSError:
+            continue
+        # Fields after the parenthesised comm: state ppid ...
+        tail = stat[stat.rfind(')') + 2:].split()
+        if len(tail) > 1 and tail[1].isdigit():
+            parents[int(entry.name)] = int(tail[1])
+    grew = True
+    while grew:
+        grew = False
+        for pid, ppid in parents.items():
+            if ppid in pids and pid not in pids:
+                pids.add(pid)
+                grew = True
+    return pids
+
+
+class VramSampler:
+    """Attribute GPU memory (MiB) to the training process tree, in a daemon thread.
+
+    Sampling is best effort: a missing or failing nvidia-smi leaves the value
+    unknown and never fails the training run.
+    """
+
+    def __init__(self, query, interval, pids):
+        self.query = query
+        self.interval = max(0.1, interval)
+        self.pids = pids
+        self.current = None
+        self.peak = None
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._thread = None
+
+    def _sample(self):
+        try:
+            result = subprocess.run(self.query, capture_output=True, text=True,
+                                    timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if result.returncode != 0:
+            return None
+        wanted = self.pids()
+        total = 0
+        seen = False
+        for line in result.stdout.splitlines():
+            fields = [field.strip() for field in line.split(',')]
+            if len(fields) < 2 or not fields[0].isdigit():
+                continue
+            try:
+                used = int(float(fields[1].replace('MiB', '').strip()))
+            except ValueError:
+                continue
+            if int(fields[0]) in wanted:
+                total += used
+                seen = True
+        return total if seen else None
+
+    def _loop(self):
+        while not self._stop.is_set():
+            value = self._sample()
+            if value is not None:
+                with self._lock:
+                    self.current = value
+                    self.peak = value if self.peak is None else max(self.peak, value)
+            self._stop.wait(self.interval)
+
+    def start(self):
+        if not self.query:
+            return
+        self._thread = threading.Thread(target=self._loop, name='vram', daemon=True)
+        self._thread.start()
+
+    def stop(self):
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=10)
+        return self.peak
+
+
 def emit(log_path, session, speaker, event, stage, start, epoch=0,
-         total=0, loss_g='-', loss_d='-', eta='-', detail='', level='INFO'):
+         total=0, loss_g='-', loss_d='-', eta='-', vram='-', detail='',
+         level='INFO'):
     """Append an entire contract line in one O_APPEND write (never truncate)."""
     now = datetime.now(timezone.utc).isoformat(timespec='seconds')
     elapsed = int(time.monotonic() - start)
@@ -74,7 +176,7 @@ def emit(log_path, session, speaker, event, stage, start, epoch=0,
     line = (f'[{now}] [{session}] [RVC] [{level}] event={event} '
             f'speaker={speaker} stage={stage} epoch={epoch} total_epochs={total} '
             f'loss_g={loss_g} loss_d={loss_d} elapsed_s={elapsed} '
-            f'eta_s={eta} detail={detail}\n').encode()
+            f'eta_s={eta} vram_mib={vram} detail={detail}\n').encode()
     fd = os.open(log_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
     try:
         if os.write(fd, line) != len(line):
@@ -93,15 +195,19 @@ def completed(output, weight, dataset_digest):
 
 
 def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
-                log_path, session):
+                log_path, session, vram_query=VRAM_QUERY,
+                vram_interval=VRAM_INTERVAL, min_vram_mib=0):
     start = time.monotonic()
     epoch = total = 0
     loss_g = loss_d = eta = '-'
     stage = 'preprocess'
+    sampler = None
 
     def update(event, detail='', level='INFO'):
         emit(log_path, session, speaker, event, stage, start, epoch, total,
-             loss_g, loss_d, eta, detail, level)
+             loss_g, loss_d, eta,
+             sampler.current if sampler and sampler.current is not None else '-',
+             detail, level)
 
     output.mkdir(parents=True, exist_ok=True)
     update('start', 'launching child')
@@ -116,6 +222,10 @@ def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
     selector.register(child.stdout, selectors.EVENT_READ)
     pending = bytearray()
     last = time.monotonic()
+    if vram_query:
+        sampler = VramSampler(shlex.split(vram_query), vram_interval,
+                              lambda: process_tree(child.pid))
+        sampler.start()
 
     def consume(raw):
         nonlocal epoch, total, loss_g, loss_d, eta, stage, last
@@ -165,6 +275,7 @@ def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
     finally:
         selector.close()
         child.stdout.close()
+        peak = sampler.stop() if sampler else None
     if code == 0:
         if not weight.is_file() or weight.is_symlink():
             code = 1
@@ -173,13 +284,19 @@ def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
             record = {'dataset_hash': dataset_digest, 'command': command,
                       'model_hash': file_hash(weight),
                       'timestamp': datetime.now(timezone.utc).isoformat(timespec='seconds')}
+            if peak is not None:
+                record['peak_vram_mib'] = peak
             # Completed marker is written only after the exported weight was hashed.
             (output / 'provenance.txt').write_text(json.dumps(record, sort_keys=True) + '\n')
             detail = 'exit_code=0'
     else:
         detail = f'exit_code={code}'
     stage = 'done' if code == 0 else 'failed'
-    update('finish', detail, 'INFO' if code == 0 else 'ERROR')
+    update('finish', f'{detail} peak_vram_mib={peak if peak is not None else "-"}',
+           'INFO' if code == 0 else 'ERROR')
+    if min_vram_mib and peak is not None and peak < min_vram_mib:
+        update('vram_shortfall',
+               f'peak_vram_mib={peak} min_vram_mib={min_vram_mib}', 'WARN')
     return code
 
 
@@ -195,6 +312,12 @@ def main(argv=None):
                         help='shlex template: {speaker} {dataset} {output}; default placeholder refuses execution')
     parser.add_argument('--weights', default='model.pth',
                         help='exported weights path relative to speaker output')
+    parser.add_argument('--vram-query', default=VRAM_QUERY,
+                        help='shlex command printing "pid, used_mib" per line; empty disables sampling')
+    parser.add_argument('--vram-interval', type=float, default=VRAM_INTERVAL,
+                        help='seconds between VRAM samples (default 2.0)')
+    parser.add_argument('--min-vram-mib', type=int, default=0,
+                        help='warn when the attributed peak stays below this floor')
     parser.add_argument('--force', action='store_true')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
@@ -240,7 +363,8 @@ def main(argv=None):
             print(f'{speaker}: RUN {shlex.join(command)} dataset_hash={digest}')
             continue
         code = run_speaker(speaker, dataset, output, command, weight, digest,
-                           args.log_path, args.session)
+                           args.log_path, args.session, args.vram_query,
+                           args.vram_interval, args.min_vram_mib)
         if code:
             return code if code > 0 else 1
     return 0

@@ -9,13 +9,15 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 LINE = re.compile(
-    r'^\[(?P<when>[^]]+)\] \[(?P<session>[^]]+)\] \[RVC\] \[(?:INFO|ERROR)\] '
+    r'^\[(?P<when>[^]]+)\] \[(?P<session>[^]]+)\] \[RVC\] \[(?:INFO|WARN|ERROR)\] '
     r'event=\w+ speaker=(?P<speaker>[a-z0-9_-]+) '
     r'stage=(?P<stage>preprocess|feature|train|index|done|failed) '
     r'epoch=(?P<epoch>\d+) total_epochs=(?P<total>\d+) '
     r'loss_g=(?P<g>\S+) loss_d=(?P<d>\S+) '
-    r'elapsed_s=(?P<elapsed>\d+) eta_s=(?P<eta>\S+) detail=.*$'
+    r'elapsed_s=(?P<elapsed>\d+) eta_s=(?P<eta>\S+) '
+    r'(?:vram_mib=(?P<vram>\d+|-) )?detail=(?P<detail>.*)$'
 )
+PEAK = re.compile(r'peak_vram_mib=(\d+)')
 
 
 def snapshot(log_path, now=None):
@@ -43,10 +45,15 @@ def snapshot(log_path, now=None):
     for speaker, (when, data) in sorted(latest.items()):
         age = max(0, int((now - when).total_seconds()))
         stale = ' STALE' if age > 120 and data['stage'] not in ('done', 'failed') else ''
+        vram = data.get('vram') or '-'
+        peak = PEAK.search(data.get('detail') or '')
         rows.append(f'{speaker} [{data["session"]}] stage={data["stage"]}{stale} '
                     f'epoch={data["epoch"]}/{data["total"]} '
                     f'loss_g={data["g"]} loss_d={data["d"]} '
-                    f'elapsed={data["elapsed"]}s ETA={data["eta"]}s age={age}s')
+                    f'elapsed={data["elapsed"]}s ETA={data["eta"]}s '
+                    f'vram={vram}MiB'
+                    + (f' peak={peak.group(1)}MiB' if peak else '')
+                    + f' age={age}s')
     return '\n'.join(rows)
 
 

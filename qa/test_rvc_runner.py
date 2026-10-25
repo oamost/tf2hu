@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -47,7 +48,7 @@ class RvcRunnerTests(unittest.TestCase):
         self.assertTrue(any('stage=train epoch=2 total_epochs=2 loss_g=0.5 loss_d=1' in x for x in lines))
         self.assertTrue(any('stage=done' in x and 'exit_code=0' in x for x in lines))
         for line in lines:
-            self.assertRegex(line, r'^\[\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00\] \[test-session\] \[RVC\] \[(INFO|ERROR)\] event=\w+ speaker=scout stage=(preprocess|feature|train|index|done|failed) epoch=\d+ total_epochs=\d+ loss_g=(-|\d+(?:\.\d+)?) loss_d=(-|\d+(?:\.\d+)?) elapsed_s=\d+ eta_s=(-|\d+) detail=')
+            self.assertRegex(line, r'^\[\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00\] \[test-session\] \[RVC\] \[(INFO|WARN|ERROR)\] event=\w+ speaker=scout stage=(preprocess|feature|train|index|done|failed) epoch=\d+ total_epochs=\d+ loss_g=(-|\d+(?:\.\d+)?) loss_d=(-|\d+(?:\.\d+)?) elapsed_s=\d+ eta_s=(-|\d+) vram_mib=(-|\d+) detail=')
         provenance = json.loads((self.models / 'scout' / 'provenance.txt').read_text())
         self.assertEqual(provenance['model_hash'], hashlib.sha256(b'weights').hexdigest())
         self.assertIn('dataset_hash', provenance)
@@ -110,6 +111,54 @@ class RvcRunnerTests(unittest.TestCase):
                         next(i for i, line in enumerate(lines) if 'speaker=heavy stage=preprocess' in line))
         self.assertEqual((self.models / 'heavy' / 'model.pth').read_bytes(), b'heavy')
 
+    def test_vram_sampler_attributes_only_the_child_tree(self):
+        query = [sys.executable, '-c', "print('1, 20480')"]
+        sampler = rvc_train.VramSampler(query, 0.1, lambda: {1})
+        sampler.start()
+        time.sleep(0.35)
+        self.assertEqual(sampler.stop(), 20480)
+        unrelated = rvc_train.VramSampler(query, 0.1, lambda: {999})
+        unrelated.start()
+        time.sleep(0.35)
+        self.assertIsNone(unrelated.stop())
+        broken = rvc_train.VramSampler(['/nonexistent/nvidia-smi'], 0.1, lambda: {1})
+        broken.start()
+        self.assertIsNone(broken.stop())
+        self.assertIn(os.getpid(), rvc_train.process_tree(os.getpid()))
+
+    def test_vram_peak_reaches_provenance_and_shortfall_warns(self):
+        class StubSampler:
+            def __init__(self, *args, **kwargs):
+                self.current = 1024
+                self.peak = 1024
+
+            def start(self):
+                pass
+
+            def stop(self):
+                return self.peak
+
+        original = rvc_train.VramSampler
+        rvc_train.VramSampler = StubSampler
+        self.addCleanup(setattr, rvc_train, 'VramSampler', original)
+        code = 'import pathlib,sys; pathlib.Path(sys.argv[3],"model.pth").write_bytes(b"weights")'
+        self.assertEqual(self.run_train(code, '--min-vram-mib', '20480'), 0)
+        text = self.log.read_text()
+        self.assertIn('vram_mib=1024', text)
+        self.assertIn('peak_vram_mib=1024', text)
+        self.assertIn('[WARN] event=vram_shortfall', text)
+        self.assertIn('min_vram_mib=20480', text)
+        provenance = json.loads((self.models / 'scout' / 'provenance.txt').read_text())
+        self.assertEqual(provenance['peak_vram_mib'], 1024)
+
+    def test_unavailable_vram_query_never_fails_the_run(self):
+        code = 'import pathlib,sys; pathlib.Path(sys.argv[3],"model.pth").write_bytes(b"weights")'
+        self.assertEqual(self.run_train(code, '--vram-query', 'false'), 0)
+        text = self.log.read_text()
+        self.assertIn('vram_mib=-', text)
+        self.assertIn('peak_vram_mib=-', text)
+        self.assertNotIn('vram_shortfall', text)
+
     def test_status_stale_and_empty_unrelated_log(self):
         self.assertEqual(rvc_status.snapshot(self.log), 'No RVC training updates.')
         self.log.write_text('[unrelated] hello\n')
@@ -119,6 +168,13 @@ class RvcRunnerTests(unittest.TestCase):
         view = rvc_status.snapshot(self.log)
         for text in ('scout', 'STALE', 'train', '3/10', '1.2', '0.3', '50s', '116s'):
             self.assertIn(text, view)
+        now = datetime.now(timezone.utc).isoformat(timespec='seconds')
+        with self.log.open('a') as sink:
+            sink.write(f'[{now}] [session] [RVC] [INFO] event=finish speaker=heavy stage=done epoch=4 total_epochs=4 loss_g=0.1 loss_d=0.2 elapsed_s=90 eta_s=0 vram_mib=20480 detail=exit_code=0 peak_vram_mib=23011\n')
+        view = rvc_status.snapshot(self.log)
+        self.assertIn('vram=20480MiB', view)
+        self.assertIn('peak=23011MiB', view)
+        self.assertIn('scout', view)
         self.assertEqual({p.name for p in self.base.iterdir()}, {'datasets', 'events.txt'})
 
 
