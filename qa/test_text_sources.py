@@ -110,7 +110,7 @@ class TextSourceTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         text_sources._public_transcripts()
 
-    def test_committed_public_captions_match_fifteen_installed_paths(self):
+    def test_committed_public_captions_match_thirty_six_installed_paths(self):
         expected = {
             "bot_worker/tinybot_incidental_01.mp3": "Beep boop.",
             "bot_worker/tinybot_incidental_02.mp3": "Beep boop beep.",
@@ -127,8 +127,49 @@ class TextSourceTests(unittest.TestCase):
             "taunts/demo/demo_aerobic_boom_03.mp3": "And...boom goes the bomb! Ha ha!",
             "taunts/demo/demo_aerobic_boom_04.mp3": "And..boom goes the bomb!",
             "taunts/medic_taunt_kill_08.mp3": "Vell, you'll be dead soon!",
+            "compmode/cm_admin_matchwin_blu_01.mp3": "BLU team...is victorious!",
+            "compmode/cm_admin_matchwin_blu_02.mp3": "BLU team is victorious!",
+            "compmode/cm_admin_matchwin_blu_03.mp3": "BLU team is victorious!",
+            "compmode/cm_admin_matchwin_blu_04.mp3": "Victory! BLU team wins!",
+            "compmode/cm_admin_matchwin_blu_05.mp3": "Victory! For BLU team!",
+            "compmode/cm_admin_roundwin_blu_01.mp3": "BLU wins.",
+            "compmode/cm_admin_roundwin_blu_02.mp3": "Winner: BLU team!",
+            "compmode/cm_admin_roundwin_blu_03.mp3": "Winner: BLU team!",
+            "compmode/cm_admin_roundwin_blu_04.mp3": "Winner: BLU!",
+            "compmode/cm_admin_roundwin_blu_06.mp3": "BLU wins.",
+            "compmode/cm_admin_matchwin_red_01.mp3": "RED team is victorious!",
+            "compmode/cm_admin_matchwin_red_02.mp3": "RED team is victorious!",
+            "compmode/cm_admin_matchwin_red_03.mp3": "RED team...is victorious!",
+            "compmode/cm_admin_matchwin_red_04.mp3": "Victory! RED team wins!",
+            "compmode/cm_admin_matchwin_red_05.mp3": "Victory! For RED team!",
+            "compmode/cm_admin_roundwin_red_01.mp3": "RED wins.",
+            "compmode/cm_admin_roundwin_red_02.mp3": "Winner: RED!",
+            "compmode/cm_admin_roundwin_red_03.mp3": "RED wins!",
+            "compmode/cm_admin_roundwin_red_04.mp3": "Winner: RED!",
+            "compmode/cm_admin_roundwin_red_06.mp3": "Winner: RED team!",
+            "compmode/cm_admin_outlier_question_09.mp3":
+                "Let's see which of you is a statistical outlier.",
         }
         self.assertEqual(text_sources._public_transcripts(), expected)
+
+    def test_admin_public_captions_do_not_spread_to_five_unresolved_paths(self):
+        captions = text_sources._public_transcripts()
+        for path in ("announcer_failed_prepare_sudden_death.mp3",
+                     "announcer_failed_stalemate.mp3", "announcer_victory.mp3",
+                     "compmode/cm_admin_matchwin_blu_06.mp3",
+                     "compmode/cm_admin_matchwin_red_06.mp3"):
+            with self.subTest(path=path):
+                self.assertNotIn(path, captions)
+        red = "compmode/cm_admin_roundwin_red_06.mp3"
+        blu = "compmode/cm_admin_roundwin_blu_06.mp3"
+        self.assertEqual(captions[red], "Winner: RED team!")
+        self.assertEqual(captions[blu], "BLU wins.")
+        records = self.resolve([red, blu, "compmode/cm_admin_matchwin_red_06.mp3"],
+                               public=captions, asr={"compmode/cm_admin_matchwin_red_06.mp3":
+                                                     "Unverified ASR."})
+        self.assertEqual(records[red].source, "wiki_caption")
+        self.assertEqual(records[blu].source, "wiki_caption")
+        self.assertEqual(records["compmode/cm_admin_matchwin_red_06.mp3"].source, "asr")
 
     def test_exact_audio_identity_uses_direct_repo_donor_before_asr(self):
         target = "heavy_yell5.mp3"
