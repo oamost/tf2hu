@@ -1,19 +1,5 @@
 # WORK.md — outstanding work
 
-`WORK.md` is the single ground truth for work that is not yet proven. It is a
-tiered matrix. Columns: **What | Why**.
-
-Rules:
-
-- There is no Proof column: unproven work has no proof to show.
-- A row is completed only when proven; then its What and Why move unchanged into
-  the structurally equivalent tier in `DONE.md`, where the Proof is filled in.
-- Do not invent scope. Work enters here from the mission, the directory
-  contract in `AGENTS.md`, or explicit human direction.
-- The human owner decides what is worked on next.
-
----
-
 ## Tier 0 — Foundation and tooling
 
 | # | What | Why |
