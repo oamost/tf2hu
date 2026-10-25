@@ -1,0 +1,887 @@
+id	path	hungarian	tags
+ENGIN-0001	compmode/cm_engie_gamewon_01.mp3	Őrtornyaim elintézték.	[excited]
+ENGIN-0002	compmode/cm_engie_gamewon_02.mp3	Már végeztünk? Ez aztán kár.	[excited]
+ENGIN-0003	compmode/cm_engie_gamewon_03.mp3	A fene! Csak most kezdtem bele.	[excited]
+ENGIN-0004	compmode/cm_engie_gamewon_04.mp3	Szép munka.	[excited]
+ENGIN-0005	compmode/cm_engie_gamewon_05.mp3	Jó, hogy túl vagyunk rajta!	[excited]
+ENGIN-0006	compmode/cm_engie_gamewon_06.mp3	Keményebb kalapom is van!	[excited]
+ENGIN-0007	compmode/cm_engie_gamewon_07.mp3	Gyorsabb volt, mint bunyó egy fülkében!	[excited]
+ENGIN-0008	compmode/cm_engie_gamewon_08.mp3	Szép munka, fiúk!	[excited]
+ENGIN-0009	compmode/cm_engie_gamewon_09.mp3	Nyertünk! Nem is lep meg.	[excited]
+ENGIN-0010	compmode/cm_engie_gamewon_10.mp3	Egy tonna seggbe rúgtunk, fiúk!	[excited]
+ENGIN-0011	compmode/cm_engie_gamewon_11.mp3	Hah, ez aztán taktikai problémamegoldás!	[excited]
+ENGIN-0012	compmode/cm_engie_gamewon_12.mp3	Öszvérnek hívnak, fiam! Mert csak cipelek!	[excited]
+ENGIN-0013	compmode/cm_engie_gamewon_13.mp3	Doktorim a seggrúgásból!	[excited]
+ENGIN-0014	compmode/cm_engie_gamewon_14.mp3	Megvan! A tudomány segített.	[excited]
+ENGIN-0015	compmode/cm_engie_gamewon_rare_01.mp3	Csak két sebességünk van: gyors és gyorsabb!	[excited]
+ENGIN-0016	compmode/cm_engie_gamewon_rare_02.mp3	Nyerni nem minden! Heh heh, persze jobb, mint veszíteni!	[excited]
+ENGIN-0017	compmode/cm_engie_gamewon_rare_03.mp3	Hajrá Bee Cave IC Tech! Hajrá Harcoló Tehenek!	[excited]
+ENGIN-0018	compmode/cm_engie_gamewon_rare_04.mp3	Aki a főnök ellen megy, veszít, pajtás!	[excited]
+ENGIN-0019	compmode/cm_engie_matchwon_01.mp3	Ha ha!	
+ENGIN-0020	compmode/cm_engie_matchwon_02.mp3	Jíííí-húúú!	
+ENGIN-0021	compmode/cm_engie_matchwon_03.mp3	Kész, és kész!	
+ENGIN-0022	compmode/cm_engie_matchwon_04.mp3	Hát, nem rossz!	
+ENGIN-0023	compmode/cm_engie_matchwon_05.mp3	Jíháá!	
+ENGIN-0024	compmode/cm_engie_matchwon_06.mp3	Így kell ezt csinálni!	[excited]
+ENGIN-0025	compmode/cm_engie_matchwon_08.mp3	Megnyertük, fiúk!	[excited]
+ENGIN-0026	compmode/cm_engie_matchwon_09.mp3	Úgy bizony, nyertünk!	[excited]
+ENGIN-0027	compmode/cm_engie_matchwon_10.mp3	Naná, hogy nyertünk!	[excited]
+ENGIN-0028	compmode/cm_engie_matchwon_11.mp3	Fiam, feltaláltam a győzelmet!	[excited]
+ENGIN-0029	compmode/cm_engie_pregamefirst_01.mp3	Készen vagytok? Mert én igen!	
+ENGIN-0030	compmode/cm_engie_pregamefirst_02.mp3	Ez a kulcs nem lendül magától!	
+ENGIN-0031	compmode/cm_engie_pregamefirst_03.mp3	Csapjunk egy kis zűrt!	
+ENGIN-0032	compmode/cm_engie_pregamefirst_04.mp3	Hahó, hahó! Bulizzunk!	
+ENGIN-0033	compmode/cm_engie_pregamefirst_05.mp3	Csináljunk bajt!	
+ENGIN-0034	compmode/cm_engie_pregamefirst_06.mp3	Kész! És bevetésre vár!	
+ENGIN-0035	compmode/cm_engie_pregamefirst_07.mp3	Azt hiszem, indulnunk kell!	
+ENGIN-0036	compmode/cm_engie_pregamefirst_08.mp3	Lássunk neki!	
+ENGIN-0037	compmode/cm_engie_pregamefirst_09.mp3	Táncolsz velem, pajtás?	
+ENGIN-0038	compmode/cm_engie_pregamefirst_10.mp3	Mindjárt kemény leszek!	
+ENGIN-0039	compmode/cm_engie_pregamefirst_11.mp3	Rajta, emberek!	
+ENGIN-0040	compmode/cm_engie_pregamefirst_12.mp3	Nyeregbe, fiúk!	
+ENGIN-0041	compmode/cm_engie_pregamefirst_13.mp3	Hajrá, fiúk!	
+ENGIN-0042	compmode/cm_engie_pregamefirst_14.mp3	Gyerünk, cowboyok!	
+ENGIN-0043	compmode/cm_engie_pregamefirst_15.mp3	Gyerünk! Ezek a jenkik semmirekellők!	
+ENGIN-0044	compmode/cm_engie_pregamefirst_18.mp3	Észre sem veszik!	
+ENGIN-0045	compmode/cm_engie_pregamefirst_6s_01.mp3	Lehet, hogy új vagyok a hatosban, de ez nem az első rodeóm! Nyerjünk!	
+ENGIN-0046	compmode/cm_engie_pregamefirst_6s_02.mp3	Azt hiszem, elég csizmát hoztam hat segghez!	
+ENGIN-0047	compmode/cm_engie_pregamefirst_6s_03.mp3	Hat jenki egy őrtorony ellen? Az esélyek mellettem állnak!	
+ENGIN-0048	compmode/cm_engie_pregamefirst_comp_01.mp3	Ti? Én nagyon versenyképes vagyok!	
+ENGIN-0049	compmode/cm_engie_pregamefirst_comp_02.mp3	Én baromira versenyképes vagyok!	
+ENGIN-0050	compmode/cm_engie_pregamefirst_comp_03.mp3	Ez nem edzőmeccs, fiúk!	
+ENGIN-0051	compmode/cm_engie_pregamefirst_comp_04.mp3	Rúgjunk seggbe, nyerjünk!	
+ENGIN-0052	compmode/cm_engie_pregamefirst_comp_05.mp3	Jó hír, fiúk! Rajzoltam egy tervet az ellenfél seggeiről, és úgy tűnik, minden csizmánk beleillik!	
+ENGIN-0053	compmode/cm_engie_pregamefirst_comp_06.mp3	Fiúk, láttam őket. Csupa rokkant öszvér!	
+ENGIN-0054	compmode/cm_engie_pregamefirst_comp_07.mp3	Várjunk csak, őrtornyot is lehet hozni erre a meccsre? Akkor hajrá!	[laughs]
+ENGIN-0055	compmode/cm_engie_pregamefirst_rare_02.mp3	A győzelem tudomány: ha steak kell, bizonyíts!	
+ENGIN-0056	compmode/cm_engie_pregamefirst_rare_03.mp3	Ne aggódjatok, fiúk! A Mérnök megérkezett! Igen, ezen még dolgozom.	[laughs]
+ENGIN-0057	compmode/cm_engie_pregamefirst_rare_04.mp3	Ember az őrtorony ellen? Én a 400 kiló precízen megmunkált acélt választom a gyors kis fickó helyett!	
+ENGIN-0058	compmode/cm_engie_pregamefirst_rare_05.mp3	Imádom a motorokat! Fogaskerekek, karimák. De legfőképp: imádok nyerni!	
+ENGIN-0059	compmode/cm_engie_pregamefirst_rare_06.mp3	Húú! Nem tudják, mi találja meg őket! Bár valószínűleg golyók. Statisztikailag.	
+ENGIN-0060	compmode/cm_engie_pregamefirst_rare_07.mp3	Ez a gomb teleportot épít. Ez adagolót. És ez a kis gomb megbánatja velük, hogy megszülettek!	
+ENGIN-0061	compmode/cm_engie_pregamefirst_rare_08.mp3	Összedobtam egy műholdat, feltérképeztem a terepet. És mit tudtok? Bőven van hely a seggrúgásra!	
+ENGIN-0062	compmode/cm_engie_pregamelostlast_01.mp3	Hátul vagyunk, fiúk. Verjük meg őket!	
+ENGIN-0063	compmode/cm_engie_pregamelostlast_02.mp3	Fordítsuk meg, fiúk!	
+ENGIN-0064	compmode/cm_engie_pregamelostlast_03.mp3	Nincs több vereség!	
+ENGIN-0065	compmode/cm_engie_pregamelostlast_04.mp3	Meg fogjuk fordítani!	
+ENGIN-0066	compmode/cm_engie_pregamelostlast_05.mp3	Öszvérnek nézek ki? Nem cipelem az egész csapatot!	
+ENGIN-0067	compmode/cm_engie_pregamelostlast_06.mp3	Ezek kihoztak a sodromból.	
+ENGIN-0068	compmode/cm_engie_pregamelostlast_07.mp3	Vége a vereségeknek, most!	
+ENGIN-0069	compmode/cm_engie_pregamelostlast_08.mp3	Elegem van már! Ki van velem?	
+ENGIN-0070	compmode/cm_engie_pregamelostlast_09.mp3	Megállítjuk őket ott, ahol vannak!	
+ENGIN-0071	compmode/cm_engie_pregametie_01.mp3	Vége a játékoknak, fiúk!	
+ENGIN-0072	compmode/cm_engie_pregametie_02.mp3	Törjük meg a döntetlent!	
+ENGIN-0073	compmode/cm_engie_pregametie_03.mp3	Döntsük el, fiúk!	
+ENGIN-0074	compmode/cm_engie_pregametie_04.mp3	Nem tűröm a döntetlent!	
+ENGIN-0075	compmode/cm_engie_pregametie_05.mp3	Sosem kedveltem a döntetlent. Törjük meg!	
+ENGIN-0076	compmode/cm_engie_pregametie_06.mp3	Ez a döntetlen az idegeimre megy! Most megtörjük!	
+ENGIN-0077	compmode/cm_engie_pregamewonlast_01.mp3	Megijedtek tőlünk, fiúk!	
+ENGIN-0078	compmode/cm_engie_pregamewonlast_02.mp3	Abból még több is jön!	
+ENGIN-0079	compmode/cm_engie_pregamewonlast_03.mp3	Ezek a nyomorultak adtak egy ötletet: golyómágnesek!	
+ENGIN-0080	compmode/cm_engie_pregamewonlast_04.mp3	Kiszámoltam, fiúk! Ez a miénk!	
+ENGIN-0081	compmode/cm_engie_pregamewonlast_comp_01.mp3	Küldjünk tehetséget az ellenfélhez?	
+ENGIN-0082	compmode/cm_engie_pregamewonlast_comp_02.mp3	Kéne nekik egy ügyesség-adagoló!	
+ENGIN-0083	compmode/cm_engie_pregamewonlast_comp_03.mp3	Az előző meccs nem volt valami versenyképes.	
+ENGIN-0084	compmode/cm_engie_pregamewonlast_comp_04.mp3	Pár éve feltaláltam a golyómágnest. Szerintetek ellopták a terveimet?	
+ENGIN-0085	compmode/cm_engie_pregamewonlast_rare_01.mp3	Ezek a fiúk áram nélkül maradnak, ha nem tanúsítanak több ellenállást! Na, ez egy mérnökvicc.	[laughs]
+ENGIN-0086	compmode/cm_engie_rankup_01.mp3	Szintlépés!	
+ENGIN-0087	compmode/cm_engie_rankup_02.mp3	Szintet léptünk, pajtás!	
+ENGIN-0088	compmode/cm_engie_rankup_03.mp3	Van jobb a szintlépésnél? Nincs!	
+ENGIN-0089	compmode/cm_engie_rankup_04.mp3	Imádok szintet lépni!	
+ENGIN-0090	compmode/cm_engie_rankup_05.mp3	Imádom a sört, a barbecue-t és a szintlépést!	
+ENGIN-0091	compmode/cm_engie_rankup_06.mp3	Úgy néz ki, szintet lépünk!	
+ENGIN-0092	compmode/cm_engie_rankup_07.mp3	Szép munka, pajtás!	
+ENGIN-0093	compmode/cm_engie_rankup_08.mp3	Szintlépés.	
+ENGIN-0094	compmode/cm_engie_rankup_09.mp3	Úgy tűnik, előléptettek!	
+ENGIN-0095	compmode/cm_engie_rankup_10.mp3	Úgy tűnik, előléptetést kaptunk!	
+ENGIN-0096	compmode/cm_engie_rankup_11.mp3	Szintet léptünk!	
+ENGIN-0097	compmode/cm_engie_rankup_12.mp3	Úgy tűnik, feljebb jutunk!	
+ENGIN-0098	compmode/cm_engie_rankup_13.mp3	Ez aztán sok munka volt!	
+ENGIN-0099	compmode/cm_engie_rankup_14.mp3	Végre kifizetődik a munkánk!	
+ENGIN-0100	compmode/cm_engie_rankup_highest_01.mp3	Fel akartam találni a halál-adagolót. De úgy tűnik, megelőztetek. Szép munka!	
+ENGIN-0101	compmode/cm_engie_summary_callout_01.mp3	Ez aztán hűs szellő a forró napon!	
+ENGIN-0102	compmode/cm_engie_summary_callout_02.mp3	Nagyon büszke vagyok most!	
+ENGIN-0103	compmode/cm_engie_summary_callout_03.mp3	Veszek neked egy sört!	
+ENGIN-0104	compmode/cm_engie_summary_callout_04.mp3	Fiam, ezt még senkinek nem mondtam, de büszke vagyok rád!	
+ENGIN-0105	compmode/cm_engie_summary_callout_05.mp3	Ez aztán igazán szép!	
+ENGIN-0106	compmode/cm_engie_summary_callout_06.mp3	Ezt aztán jól összehoztad!	
+ENGIN-0107	compmode/cm_engie_summary_callout_07.mp3	Jó csapat vagyunk!	
+ENGIN-0108	compmode/cm_engie_summary_callout_08.mp3	Jó munka!	
+ENGIN-0109	compmode/cm_engie_summary_callout_09.mp3	Úgy tűnik, fent vagyunk!	
+ENGIN-0110	compmode/cm_engie_summary_callout_10.mp3	Jól megy sorunk, barátom!	
+ENGIN-0111	compmode/cm_engie_summary_callout_11.mp3	Magasan szárnyalunk!	
+ENGIN-0112	engineer_activatecharge01.mp3	Nyomd, doki!	[excited]
+ENGIN-0113	engineer_activatecharge02.mp3	Gyerünk, nyomd, doki!	[excited]
+ENGIN-0114	engineer_activatecharge03.mp3	Tölts, doki!	[excited]
+ENGIN-0115	engineer_autoattackedbyspy01.mp3	Kém a teleportomon!	
+ENGIN-0116	engineer_autoattackedbyspy02.mp3	Kém az adagolómon!	
+ENGIN-0117	engineer_autoattackedbyspy03.mp3	Kém az őrtornyomon!	
+ENGIN-0118	engineer_autobuildingdispenser01.mp3	Adagolót építek.	
+ENGIN-0119	engineer_autobuildingdispenser02.mp3	Adagoló jön!	
+ENGIN-0120	engineer_autobuildingsentry01.mp3	Őrtorony jön!	
+ENGIN-0121	engineer_autobuildingsentry02.mp3	Őrtorony épül.	
+ENGIN-0122	engineer_autobuildingteleporter01.mp3	Teleport mindjárt kész!	
+ENGIN-0123	engineer_autobuildingteleporter02.mp3	Teleport épül.	
+ENGIN-0124	engineer_autocappedcontrolpoint01.mp3	Megvan!	
+ENGIN-0125	engineer_autocappedcontrolpoint02.mp3	Ez most a miénk!	
+ENGIN-0126	engineer_autocappedcontrolpoint03.mp3	Ez a pont most a miénk!	
+ENGIN-0127	engineer_autocappedintelligence01.mp3	A fene, ez könnyű volt.	
+ENGIN-0128	engineer_autocappedintelligence02.mp3	Semmiség.	
+ENGIN-0129	engineer_autocappedintelligence03.mp3	Nem volt semmi.	
+ENGIN-0130	engineer_autodejectedtie01.mp3	Ez így nem igaz!	
+ENGIN-0131	engineer_autodejectedtie02.mp3	Most már mindent láttam!	
+ENGIN-0132	engineer_autodejectedtie03.mp3	Neee!	
+ENGIN-0133	engineer_autodestroyeddispenser01.mp3	Adagoló oda!	
+ENGIN-0134	engineer_autodestroyedsentry01.mp3	Őrtorony oda!	
+ENGIN-0135	engineer_autodestroyedteleporter01.mp3	Teleport oda!	
+ENGIN-0136	engineer_autoonfire01.mp3	Tűz, tűz! Jaj, jaj, égek, tűz!	[panicked, speaking fast]
+ENGIN-0137	engineer_autoonfire02.mp3	Tűz!	[panicked, speaking fast]
+ENGIN-0138	engineer_autoonfire03.mp3	Égek!	[panicked, speaking fast]
+ENGIN-0139	engineer_battlecry01.mp3	Ááááá!	[shouting]
+ENGIN-0140	engineer_battlecry03.mp3	Cowboy módra!	[shouting]
+ENGIN-0141	engineer_battlecry04.mp3	Hajtsátok ki!	[shouting]
+ENGIN-0142	engineer_battlecry05.mp3	Hajrá!	[shouting]
+ENGIN-0143	engineer_battlecry06.mp3	Hííííjááá!	[shouting]
+ENGIN-0144	engineer_battlecry07.mp3	Jííí-hááá!	[shouting]
+ENGIN-0145	engineer_cheers01.mp3	Húúúú!	
+ENGIN-0146	engineer_cheers02.mp3	Húúúú-húú!	
+ENGIN-0147	engineer_cheers03.mp3	Jó munka!	
+ENGIN-0148	engineer_cheers04.mp3	Nem is volt közeli!	
+ENGIN-0149	engineer_cheers05.mp3	Ez aztán szép munka volt.	
+ENGIN-0150	engineer_cheers06.mp3	Hab a tortán.	
+ENGIN-0151	engineer_cheers07.mp3	Jippí-kajé, jippí-áj-kí-jó!	
+ENGIN-0152	engineer_cloakedspy01.mp3	Hé, fiúk, egy Kém!	
+ENGIN-0153	engineer_cloakedspy02.mp3	Kém a közelben.	
+ENGIN-0154	engineer_cloakedspy03.mp3	Egy Kém lopakodik erre!	
+ENGIN-0155	engineer_cloakedspyidentify01.mp3	Az a Felderítő Kém!	
+ENGIN-0156	engineer_cloakedspyidentify02.mp3	A Katona Kém!	
+ENGIN-0157	engineer_cloakedspyidentify03.mp3	A Gépágyús Kém!	
+ENGIN-0158	engineer_cloakedspyidentify04.mp3	Az a Piró Kém!	
+ENGIN-0159	engineer_cloakedspyidentify05.mp3	A Robbantós Kém!	
+ENGIN-0160	engineer_cloakedspyidentify06.mp3	Az a Kém az övék!	
+ENGIN-0161	engineer_cloakedspyidentify07.mp3	A Szanitéc Kém!	
+ENGIN-0162	engineer_cloakedspyidentify08.mp3	Az a Mérnök Kém!	
+ENGIN-0163	engineer_cloakedspyidentify09.mp3	A Mesterlövész Kém!	
+ENGIN-0164	engineer_cloakedspyidentify10.mp3	Az a Kém nem a miénk!	
+ENGIN-0165	engineer_dominationdemoman01.mp3	Bárcsak látnátok, mekkorát rúgok a seggbe!	[mocking]
+ENGIN-0166	engineer_dominationdemoman02.mp3	Részegen a csatatéren nem jó dolog, fiam.	[mocking]
+ENGIN-0167	engineer_dominationdemoman03.mp3	Leuralt, félszemű!	[mocking]
+ENGIN-0168	engineer_dominationdemoman04.mp3	Megfogta a szemed, fiam?	[mocking]
+ENGIN-0169	engineer_dominationdemoman05.mp3	A kéz gyorsabb, mint a szem!	[mocking]
+ENGIN-0170	engineer_dominationdemoman06.mp3	Megvagy, lyukas szemű!	[mocking]
+ENGIN-0171	engineer_dominationengineer01.mp3	Csak nem jól csinálod.	[mocking]
+ENGIN-0172	engineer_dominationengineer02.mp3	Leuralt, sisakos!	[mocking]
+ENGIN-0173	engineer_dominationengineer03.mp3	Egy texasi kikerülte volna.	[mocking]
+ENGIN-0174	engineer_dominationengineer04.mp3	A texasit felismered, de nem sokat mondhatsz.	[mocking]
+ENGIN-0175	engineer_dominationengineer05.mp3	Magadra haragítottál, fiam!	[mocking]
+ENGIN-0176	engineer_dominationengineer06.mp3	Rozsomák-dühös vagyok, te szemét.	[mocking]
+ENGIN-0177	engineer_dominationengineer07.mp3	Ha megcsináltad, az nem hencegés!	[mocking]
+ENGIN-0178	engineer_dominationengineer08.mp3	Csak sisak vagy, marha nélkül.	[mocking]
+ENGIN-0179	engineer_dominationengineer09.mp3	Több fegyvert hoznod kellett volna!	[mocking]
+ENGIN-0180	engineer_dominationheavy01.mp3	Feledjük a golyókat. Mennyibe kerülnek a koporsók?	[mocking]
+ENGIN-0181	engineer_dominationheavy02.mp3	Láttam már jobb marhát is, amit elgázolt egy kombájn.	[mocking]
+ENGIN-0182	engineer_dominationheavy03.mp3	Gyertek vissza!	[mocking]
+ENGIN-0183	engineer_dominationheavy04.mp3	Szép próba, nyeszlett.	[mocking]
+ENGIN-0184	engineer_dominationheavy05.mp3	Megvagy, szekér!	[mocking]
+ENGIN-0185	engineer_dominationheavy06.mp3	Megvagy, disznózsír!	[mocking]
+ENGIN-0186	engineer_dominationheavy07.mp3	Leuralt, kukoricapogácsa!	[mocking]
+ENGIN-0187	engineer_dominationheavy08.mp3	Most megkaptátok a bélyeget.	[mocking]
+ENGIN-0188	engineer_dominationheavy09.mp3	És még valami: ronda vagy.	[mocking]
+ENGIN-0189	engineer_dominationheavy10.mp3	Butább vagy a sárnál, mi?	[mocking]
+ENGIN-0190	engineer_dominationheavy11.mp3	Buta vagy, mint egy láda kavics!	[mocking]
+ENGIN-0191	engineer_dominationheavy12.mp3	Gyertek vissza! Van még abból.	[mocking]
+ENGIN-0192	engineer_dominationheavy13.mp3	Leuralt, kövér!	[mocking]
+ENGIN-0193	engineer_dominationheavy14.mp3	Egy egész ménesnyi rondság vagy.	[mocking]
+ENGIN-0194	engineer_dominationheavy15.mp3	Megvagy, kövérke!	[mocking]
+ENGIN-0195	engineer_dominationmedic01.mp3	Doktor! Én vagyok a jobb ember!	[mocking]
+ENGIN-0196	engineer_dominationmedic02.mp3	Nem tanítottak meg bukni az orvosin!	[mocking]
+ENGIN-0197	engineer_dominationmedic03.mp3	Csak gyere rám, doktor, előbb-utóbb lesz egy kis eszed.	[mocking]
+ENGIN-0198	engineer_dominationmedic04.mp3	Legközelebb a saját dolgoddal törődj, doki.	[mocking]
+ENGIN-0199	engineer_dominationmedic05.mp3	Máshol áruld a csodaszereidet!	[mocking]
+ENGIN-0200	engineer_dominationmedic06.mp3	Biztos doktor vagy, mert most láttad a türelmem határát!	[mocking]
+ENGIN-0201	engineer_dominationmedic07.mp3	Emberek gyilkosa vagyok, doki. Ez az istenigazság.	[mocking]
+ENGIN-0202	engineer_dominationmedic08.mp3	Tegyél rá egy borogatást, doki!	[mocking][laughs]
+ENGIN-0203	engineer_dominationpyro01.mp3	Legyél hangosabb, fiú!	[mocking]
+ENGIN-0204	engineer_dominationpyro02.mp3	Bocsánat, hölgyem.	[mocking]
+ENGIN-0205	engineer_dominationpyro03.mp3	Leuralt, füstös!	[mocking]
+ENGIN-0206	engineer_dominationpyro04.mp3	Megvagy, mormogó!	[mocking]
+ENGIN-0207	engineer_dominationpyro05.mp3	Bocs, hogy eloltottam a tüzed.	[mocking]
+ENGIN-0208	engineer_dominationpyro06.mp3	Megkötötték a nyelved, fiam?	[mocking]
+ENGIN-0209	engineer_dominationpyro07.mp3	Nem kellett volna tűzzel játszani!	[mocking]
+ENGIN-0210	engineer_dominationpyro08.mp3	Nem tanított meg az anyád, hogy ne gyufázz?	[mocking]
+ENGIN-0211	engineer_dominationpyro09.mp3	Lehet, hogy lángálló vagy, de golyóálló nem.	[mocking]
+ENGIN-0212	engineer_dominationscout01.mp3	Sokkal gyorsabban kell futnod ennél.	[mocking]
+ENGIN-0213	engineer_dominationscout02.mp3	Nem vagy túl gyors nekem és a gépeimnek, mi? Heh. Mi?	[mocking]
+ENGIN-0214	engineer_dominationscout03.mp3	Fiú, ez itt csak újra meg újra meg fog történni.	[mocking]
+ENGIN-0215	engineer_dominationscout04.mp3	Leuralt, babkaró!	[mocking]
+ENGIN-0216	engineer_dominationscout05.mp3	Most leuraltak, városi fiú.	[mocking]
+ENGIN-0217	engineer_dominationscout06.mp3	Mi a fenét gondoltál, babkaró?	[mocking]
+ENGIN-0218	engineer_dominationscout07.mp3	Fiam, olyan lassú vagy, mint a melasz.	[mocking]
+ENGIN-0219	engineer_dominationscout08.mp3	Leuralt, kisfickó!	[mocking]
+ENGIN-0220	engineer_dominationscout09.mp3	Csak egy döglött kis nyúl.	[mocking]
+ENGIN-0221	engineer_dominationscout10.mp3	Gyors vagy, mint a csuklás, mi? Hm. Nem elég gyors.	[whispering][mocking]
+ENGIN-0222	engineer_dominationscout11.mp3	Nem elég gyors, dehogyis elég.	[mocking]
+ENGIN-0223	engineer_dominationscout12.mp3	Megvagy, nyúlánk!	[mocking]
+ENGIN-0224	engineer_dominationsniper01.mp3	Hátrébb kéne állnod tőlem és a gépeimtől.	[mocking]
+ENGIN-0225	engineer_dominationsniper02.mp3	Úgy tűnik, az nem épp a jó hely volt állni!	[mocking]
+ENGIN-0226	engineer_dominationsniper03.mp3	Leuralt, kemping!	[mocking]
+ENGIN-0227	engineer_dominationsniper04.mp3	Maradnod kellett volna a kis kempingednél.	[mocking]
+ENGIN-0228	engineer_dominationsniper05.mp3	Senki sem kedveli!	[mocking]
+ENGIN-0229	engineer_dominationsniper06.mp3	Kirúgtalak a sínen!	[mocking]
+ENGIN-0230	engineer_dominationsniper07.mp3	Most nem nézel ki boldog kempingezőnek.	[mocking]
+ENGIN-0231	engineer_dominationsniper08.mp3	Down Under? Inkább hat láb mélyen.	[mocking]
+ENGIN-0232	engineer_dominationsoldier01.mp3	Ezt kapd, rakétás fiú!	[mocking]
+ENGIN-0233	engineer_dominationsoldier02.mp3	Ez aztán szánalmas produkció, fiú.	[mocking]
+ENGIN-0234	engineer_dominationsoldier03.mp3	Ne próbáld a türelmem!	[mocking]
+ENGIN-0235	engineer_dominationsoldier04.mp3	Leuralt, te átkozott jenki!	[mocking]
+ENGIN-0236	engineer_dominationsoldier05.mp3	Besoroztak az én háborúmba!	[mocking]
+ENGIN-0237	engineer_dominationsoldier06.mp3	Ilyen, amikor a sasok sírnak, katonafiú.	[mocking]
+ENGIN-0238	engineer_dominationsoldier07.mp3	Nézz fel, és látod jönni!	[mocking]
+ENGIN-0239	engineer_dominationsoldier08.mp3	Ez történik, ha egy férfival harcolsz.	[mocking]
+ENGIN-0240	engineer_dominationspy01.mp3	Most hagyd abba a szerkentyűim piszkálását!	[mocking]
+ENGIN-0241	engineer_dominationspy02.mp3	Nem lesz nehezebb megölni téged.	[mocking]
+ENGIN-0242	engineer_dominationspy03.mp3	Tudod, hol kéne elbújnod legközelebb? Franciaországban.	[mocking]
+ENGIN-0243	engineer_dominationspy04.mp3	Leuralt, te áruló!	[mocking]
+ENGIN-0244	engineer_dominationspy05.mp3	Leuralt, te kígyó!	[mocking]
+ENGIN-0245	engineer_dominationspy06.mp3	Ez a görény kezd büdös lenni.	[mocking]
+ENGIN-0246	engineer_dominationspy07.mp3	Kússz vissza a pokolba, gyáva!	[mocking]
+ENGIN-0247	engineer_dominationspy08.mp3	Ezt tanította az apám a hátbaszúróknak.	[mocking]
+ENGIN-0248	engineer_dominationspy09.mp3	Nagyon messze vagy Franciaországtól, fiú.	[mocking]
+ENGIN-0249	engineer_dominationspy10.mp3	Ne avatkozz az ügyeimbe!	[mocking]
+ENGIN-0250	engineer_dominationspy11.mp3	Gyáva vagy és gazember!	[mocking]
+ENGIN-0251	engineer_dominationspy12.mp3	Több gyilkolós kütyü, kevesebb bujkálás!	[mocking]
+ENGIN-0252	engineer_dominationspy13.mp3	Úgy elvertem a sunyi segged, mint egy öszvér!	[mocking]
+ENGIN-0253	engineer_go01.mp3	Indulás!	
+ENGIN-0254	engineer_go02.mp3	Hajtsátok ki!	
+ENGIN-0255	engineer_go03.mp3	Gyerünk!	
+ENGIN-0256	engineer_goldenwrenchkill01.mp3	Ez aztán aranyozott ölés volt!	
+ENGIN-0257	engineer_goldenwrenchkill02.mp3	Úgy látszik, Midasz keze van.	
+ENGIN-0258	engineer_goldenwrenchkill03.mp3	Legalább már nem vagy értéktelen.	
+ENGIN-0259	engineer_goldenwrenchkill04.mp3	Egy idióta szobrát építem.	
+ENGIN-0260	engineer_goodjob01.mp3	Szép munka, pajtás!	
+ENGIN-0261	engineer_goodjob02.mp3	Jó munka!	
+ENGIN-0262	engineer_goodjob03.mp3	Szép munka!	
+ENGIN-0263	engineer_gunslingerpunch01.mp3	Paff!	
+ENGIN-0264	engineer_gunslingerpunch02.mp3	Bamm!	
+ENGIN-0265	engineer_gunslingerpunch03.mp3	Puff!	
+ENGIN-0266	engineer_gunslingertriplepunchfinal01.mp3	Jíííháá!	
+ENGIN-0267	engineer_gunslingertriplepunchfinal02.mp3	Hááá!	
+ENGIN-0268	engineer_gunslingertriplepunchfinal03.mp3	Ááá!	
+ENGIN-0269	engineer_headleft01.mp3	Balra!	
+ENGIN-0270	engineer_headleft02.mp3	Balra!	
+ENGIN-0271	engineer_headright01.mp3	Jobbra!	
+ENGIN-0272	engineer_headright02.mp3	Jobbra!	
+ENGIN-0273	engineer_headright03.mp3	Jobbra!	
+ENGIN-0274	engineer_helpme01.mp3	Segítség!	
+ENGIN-0275	engineer_helpme02.mp3	Segíts!	
+ENGIN-0276	engineer_helpme03.mp3	Kéne már egy kis segítség!	
+ENGIN-0277	engineer_helpmecapture01.mp3	Segíts a ponton!	
+ENGIN-0278	engineer_helpmecapture02.mp3	Ez a pont magától nem lesz meg! Gyere már!	
+ENGIN-0279	engineer_helpmecapture03.mp3	Segítség kell a ponton!	
+ENGIN-0280	engineer_helpmedefend01.mp3	Tartsuk ezt a pontot!	
+ENGIN-0281	engineer_helpmedefend02.mp3	Segíts védeni a pontot!	
+ENGIN-0282	engineer_helpmedefend03.mp3	Tartsd a pontot!	
+ENGIN-0283	engineer_incoming01.mp3	Jönnek!	
+ENGIN-0284	engineer_incoming02.mp3	Jönnek!	
+ENGIN-0285	engineer_incoming03.mp3	Jönnek!	
+ENGIN-0286	engineer_item_unicorn_dispenser01.mp3	Egyszarvú, adagolót építek!	
+ENGIN-0287	engineer_item_unicorn_domination01.mp3	Leuralt. Egy egyszarvú által. Szánalmas vagy, fiam.	
+ENGIN-0288	engineer_item_unicorn_domination02.mp3	Most leuraltak, rózsaszín póni módra.	
+ENGIN-0289	engineer_item_unicorn_domination03.mp3	Leuralt! Egy rózsaszín parókás ember által! Ez aztán szégyen!	
+ENGIN-0290	engineer_item_unicorn_healed01.mp3	Új egyszarvúnak érzem magam, doki!	
+ENGIN-0291	engineer_item_unicorn_revenge01.mp3	Ez az egyszarvú igazságszolgáltatás, fiam.	
+ENGIN-0292	engineer_item_unicorn_revenge02.mp3	Hölgyeim, hozhattak volna egyszarvúakat!	
+ENGIN-0293	engineer_item_unicorn_round_start01.mp3	Egyszarvú fel, fiúk!	
+ENGIN-0294	engineer_item_unicorn_round_start02.mp3	Jippí-kajé, egyszarvú, fiúk!	
+ENGIN-0295	engineer_item_unicorn_uber01.mp3	Rózsaszín póni isten vagyok!	
+ENGIN-0296	engineer_jeers01.mp3	Búúúú!	[mocking]
+ENGIN-0297	engineer_jeers02.mp3	Grrrrrrr!	[mocking]
+ENGIN-0298	engineer_jeers03.mp3	Gyertek már, fiúk!	[mocking]
+ENGIN-0299	engineer_jeers04.mp3	Hát jó éjt, Irén!	[mocking]
+ENGIN-0300	engineer_laughevil03.mp3	Hahahaha!	[laughs]
+ENGIN-0301	engineer_laughevil04.mp3	Hahahaha!	[laughs]
+ENGIN-0302	engineer_laughshort01.mp3	Haha!	[laughs]
+ENGIN-0303	engineer_laughshort02.mp3	Haha!	[laughs]
+ENGIN-0304	engineer_laughshort03.mp3	Haha!	[laughs]
+ENGIN-0305	engineer_laughshort04.mp3	Haha!	[laughs]
+ENGIN-0306	engineer_littlesentry01.mp3	Néha csak egy kicsit kevesebb fegyver kell.	
+ENGIN-0307	engineer_littlesentry02.mp3	Nem édes kis fegyver?	
+ENGIN-0308	engineer_littlesentry03.mp3	Imádom a kis fegyvert!	
+ENGIN-0309	engineer_medic01.mp3	Doki!	
+ENGIN-0310	engineer_medic02.mp3	Szanitéc!	
+ENGIN-0311	engineer_medic03.mp3	Dokiiii!	
+ENGIN-0312	engineer_medicfollow01.mp3	Kövess, doki!	
+ENGIN-0313	engineer_medicfollow02.mp3	Gyere erre, doki!	
+ENGIN-0314	engineer_medicfollow03.mp3	Rám, doki!	
+ENGIN-0315	engineer_meleedare01.mp3	Csináljuk texasi módra.	[mocking]
+ENGIN-0316	engineer_meleedare02.mp3	Te és én, pajtás.	[mocking]
+ENGIN-0317	engineer_meleedare03.mp3	Te és én, haver.	[mocking]
+ENGIN-0318	engineer_moveup01.mp3	Mozgatni kell a cuccot!	
+ENGIN-0319	engineer_mvm_ask_ready01.mp3	Mindenki kész?	
+ENGIN-0320	engineer_mvm_ask_ready02.mp3	Készen vagytok?	
+ENGIN-0321	engineer_mvm_bomb_destroyed01.mp3	Bombarobot oda!	
+ENGIN-0322	engineer_mvm_bomb_destroyed02.mp3	Bomba elhárítva!	
+ENGIN-0323	engineer_mvm_bomb_see01.mp3	Bomba!	
+ENGIN-0324	engineer_mvm_bomb_see02.mp3	Bombájuk van!	
+ENGIN-0325	engineer_mvm_bomb_see03.mp3	Újabb bomba!	
+ENGIN-0326	engineer_mvm_bomb_upgrade01.mp3	Az a bombarobot egyre durvább.	
+ENGIN-0327	engineer_mvm_bomb_upgrade02.mp3	A bombarobot egyre durvább, fiúk!	
+ENGIN-0328	engineer_mvm_class_is_dead01.mp3	Felderítőnek vége.	
+ENGIN-0329	engineer_mvm_class_is_dead02.mp3	A Kémnek vége.	
+ENGIN-0330	engineer_mvm_class_is_dead03.mp3	Gépágyúsnak vége!	
+ENGIN-0331	engineer_mvm_class_is_dead04.mp3	Katonának vége!	
+ENGIN-0332	engineer_mvm_class_is_dead05.mp3	Szanitécnak vége.	
+ENGIN-0333	engineer_mvm_class_is_dead06.mp3	Robbantósnak vége!	
+ENGIN-0334	engineer_mvm_class_is_dead07.mp3	Pirónak vége.	
+ENGIN-0335	engineer_mvm_class_is_dead08.mp3	Mesterlövésznek vége!	
+ENGIN-0336	engineer_mvm_class_is_dead09.mp3	A Mérnöknek vége!	
+ENGIN-0337	engineer_mvm_close_call01.mp3	Húú, ez aztán közel volt!	
+ENGIN-0338	engineer_mvm_collect_credits01.mp3	Gyerünk, fiúk, szedjétek a pénzt!	
+ENGIN-0339	engineer_mvm_collect_credits02.mp3	Szedjétek a pénzt!	
+ENGIN-0340	engineer_mvm_collect_credits03.mp3	Hú, nézd meg azt a sok pénzt.	
+ENGIN-0341	engineer_mvm_encourage_upgrade01.mp3	Gyerünk, fiúk, a fejlesztőállomásokhoz!	
+ENGIN-0342	engineer_mvm_get_upgrade01.mp3	Hát, azt hiszem, jó lesz.	
+ENGIN-0343	engineer_mvm_get_upgrade02.mp3	Hú! Olyan fitt vagyok, mint a hegedű.	
+ENGIN-0344	engineer_mvm_giant_robot01.mp3	Hatalmas robot!	
+ENGIN-0345	engineer_mvm_giant_robot02.mp3	Kurva nagy robot!	
+ENGIN-0346	engineer_mvm_giant_robot03.mp3	A nagy roboté a bomba, fiúk!	
+ENGIN-0347	engineer_mvm_loot_common01.mp3	Nem rossz. Egyáltalán nem rossz.	
+ENGIN-0348	engineer_mvm_loot_common02.mp3	Ez jó.	
+ENGIN-0349	engineer_mvm_loot_godlike01.mp3	Istenem!	
+ENGIN-0350	engineer_mvm_loot_godlike02.mp3	Tökéletes.	
+ENGIN-0351	engineer_mvm_loot_godlike03.mp3	Gyönyörű.	
+ENGIN-0352	engineer_mvm_loot_rare01.mp3	Francba!	
+ENGIN-0353	engineer_mvm_loot_rare02.mp3	Azt a fene!	
+ENGIN-0354	engineer_mvm_loot_rare03.mp3	Ez aztán dinamit!	
+ENGIN-0355	engineer_mvm_loot_rare04.mp3	Hm, a fene!	
+ENGIN-0356	engineer_mvm_mannhattan_gate_atk01.mp3	Robotok a kapunál!	
+ENGIN-0357	engineer_mvm_mannhattan_gate_atk02.mp3	Robotok támadják a kaput!	
+ENGIN-0358	engineer_mvm_mannhattan_gate_atk03.mp3	Robotok a kapunál, fiúk!	
+ENGIN-0359	engineer_mvm_mannhattan_gate_take01.mp3	A fene! A robotoké a kapu!	
+ENGIN-0360	engineer_mvm_resurrect01.mp3	Köszönöm, doki!	
+ENGIN-0361	engineer_mvm_resurrect02.mp3	Nincs időm meghalni!	
+ENGIN-0362	engineer_mvm_resurrect03.mp3	A halál csak feldühített!	
+ENGIN-0363	engineer_mvm_robot_sapped01.mp3	Mentesítés roboton!	
+ENGIN-0364	engineer_mvm_robot_sapped02.mp3	Egy robot mentesítve.	
+ENGIN-0365	engineer_mvm_say_ready01.mp3	Kész vagyok.	
+ENGIN-0366	engineer_mvm_say_ready02.mp3	Készüljetek, fiúk!	
+ENGIN-0367	engineer_mvm_sentry_buster01.mp3	Őrtorony-robbantó!	
+ENGIN-0368	engineer_mvm_sentry_buster02.mp3	Robbanó oda!	
+ENGIN-0369	engineer_mvm_sniper01.mp3	Mesterlövész!	
+ENGIN-0370	engineer_mvm_stand_alone01.mp3	Akkor most rajtam a sor.	
+ENGIN-0371	engineer_mvm_tank_alert01.mp3	Taaank!	
+ENGIN-0372	engineer_mvm_tank_dead01.mp3	Húúú!	
+ENGIN-0373	engineer_mvm_tank_deploy01.mp3	A tank bombát dob.	
+ENGIN-0374	engineer_mvm_tank_shooting01.mp3	Lőjétek a tankot!	
+ENGIN-0375	engineer_mvm_taunt01.mp3	Mindannyiótokat visszaküldlek a robotpoklokba!	
+ENGIN-0376	engineer_mvm_taunt02.mp3	Ha találkoztok a teremtőtökkel, kérjetek belet!	
+ENGIN-0377	engineer_mvm_wave_end01.mp3	Jé, megcsináltuk, fiúk!	
+ENGIN-0378	engineer_mvm_wave_end02.mp3	Hát, azt hiszem, ennyi.	
+ENGIN-0379	engineer_mvm_wave_end03.mp3	Nincs robot, amit ne lehetne lelőni.	
+ENGIN-0380	engineer_mvm_wave_end04.mp3	Az átkozott robotok felhúztak.	
+ENGIN-0381	engineer_mvm_wave_end05.mp3	A fene egye meg.	
+ENGIN-0382	engineer_mvm_wave_end06.mp3	Fiúk, szedjük össze magunkat, gyorsan!	
+ENGIN-0383	engineer_mvm_wave_end07.mp3	Húúúú!	
+ENGIN-0384	engineer_mvm_wave_start01.mp3	Vasat fel, fiúk, jönnek!	
+ENGIN-0385	engineer_needdispenser01.mp3	Adagoló kellene pont ide.	
+ENGIN-0386	engineer_needsentry01.mp3	Őrtorony pont ide!	
+ENGIN-0387	engineer_needteleporter01.mp3	Teleport kellene pont ide.	
+ENGIN-0388	engineer_needteleporter02.mp3	Valaki dobna ide egy teleportot?	
+ENGIN-0389	engineer_negativevocalization01.mp3	Fene.	
+ENGIN-0390	engineer_negativevocalization02.mp3	A fene.	
+ENGIN-0391	engineer_negativevocalization03.mp3	Francba!	
+ENGIN-0392	engineer_negativevocalization04.mp3	Francba, fiúk!	
+ENGIN-0393	engineer_negativevocalization05.mp3	Francba, francba, francba, francba!	
+ENGIN-0394	engineer_negativevocalization06.mp3	A fene.	
+ENGIN-0395	engineer_negativevocalization07.mp3	Grrrrr!	
+ENGIN-0396	engineer_negativevocalization08.mp3	Áááhh!	
+ENGIN-0397	engineer_negativevocalization10.mp3	A fene, francba!	
+ENGIN-0398	engineer_negativevocalization11.mp3	Francba, a fene!	
+ENGIN-0399	engineer_negativevocalization12.mp3	Dagit nagit, nabit dagit!	
+ENGIN-0400	engineer_niceshot01.mp3	Ez aztán lövés, uram!	
+ENGIN-0401	engineer_niceshot02.mp3	Szép lövés!	
+ENGIN-0402	engineer_niceshot03.mp3	Szép lövés, Tex!	
+ENGIN-0403	engineer_no01.mp3	Nem.	
+ENGIN-0404	engineer_no02.mp3	Nah.	
+ENGIN-0405	engineer_no03.mp3	Dehogy.	
+ENGIN-0406	engineer_positivevocalization01.mp3	Hát ez mindent visz!	
+ENGIN-0407	engineer_revenge01.mp3	Ez visszavesz egy kicsit.	
+ENGIN-0408	engineer_revenge02.mp3	Túl nagyra nőtt a nadrágod!	
+ENGIN-0409	engineer_sentryahead01.mp3	Őrtorony előre!	
+ENGIN-0410	engineer_sentryahead02.mp3	Őrtorony ott fent!	
+ENGIN-0411	engineer_sentrymoving01.mp3	Nehéz rakomány jön!	
+ENGIN-0412	engineer_sentrymoving02.mp3	Félre az útból! Félre!	
+ENGIN-0413	engineer_sentrymoving03.mp3	Kifelé!	
+ENGIN-0414	engineer_sentrypacking01.mp3	Csomagolok!	
+ENGIN-0415	engineer_sentrypacking02.mp3	Indulok!	
+ENGIN-0416	engineer_sentrypacking03.mp3	Ezt viszem!	
+ENGIN-0417	engineer_sentryplanting01.mp3	Ez kezdett nehéz lenni!	
+ENGIN-0418	engineer_sentryplanting02.mp3	Ez nem lett könnyebb.	
+ENGIN-0419	engineer_sentryplanting03.mp3	Hű!	
+ENGIN-0420	engineer_sf13_cart_forward02.mp3	Toljuk a halottat, fiúk!	
+ENGIN-0421	engineer_sf13_cart_forward03.mp3	Toljuk! Toljuk! Toljuk!	
+ENGIN-0422	engineer_sf13_cart_forward04.mp3	Toljuk tovább a halottat!	
+ENGIN-0423	engineer_sf13_influx_big01.mp3	Isten vagyok!	
+ENGIN-0424	engineer_sf13_magic_reac01.mp3	Gyerünk, gyerünk, gyerünk!	
+ENGIN-0425	engineer_sf13_magic_reac02.mp3	Melyik hülye varázsolta ezt?	
+ENGIN-0426	engineer_sf13_midnight01.mp3	Leszakadt a híd! Húzzatok el, amíg lehet!	
+ENGIN-0427	engineer_sf13_midnight02.mp3	Itt a boszorkányóra, fiúk!	
+ENGIN-0428	engineer_sf13_midnight03.mp3	Leszakadt a híd! Gyerünk, gyerünk!	
+ENGIN-0429	engineer_sf13_round_start01.mp3	Mozdítsuk meg a halottat!	
+ENGIN-0430	engineer_sf13_round_start02.mp3	Dugjuk a csalit a gödörbe, fiúk!	
+ENGIN-0431	engineer_sf13_round_start03.mp3	Toljuk az öreget egyenesen a pokolba!	
+ENGIN-0432	engineer_sf13_round_start04.mp3	Vigyük a vénembert a pokolba!	
+ENGIN-0433	engineer_sf13_spell_bombhead01.mp3	Caputus crepitus!	
+ENGIN-0434	engineer_sf13_spell_devil_bargain01.mp3	Pactum diabolus!	
+ENGIN-0435	engineer_sf13_spell_earthquake01.mp3	Seismela tremoro!	
+ENGIN-0436	engineer_sf13_spell_generic04.mp3	Barpo kabalto!	
+ENGIN-0437	engineer_sf13_spell_invisibility01.mp3	Barpo invisium!	
+ENGIN-0438	engineer_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	
+ENGIN-0439	engineer_sf13_spell_summon_monoculous01.mp3	Invokum Monoculus!	
+ENGIN-0440	engineer_sf13_spell_super_jump01.mp3	Amplus tripudio!	
+ENGIN-0441	engineer_sf13_spell_super_speed01.mp3	Paidum celeris!	
+ENGIN-0442	engineer_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	
+ENGIN-0443	engineer_sf13_spell_uber01.mp3	Deus invictus!	
+ENGIN-0444	engineer_sf13_spell_zombie_horde01.mp3	Mortis animataris!	
+ENGIN-0445	engineer_specialcompleted-assistedkill01.mp3	Szép munka, pajtás!	
+ENGIN-0446	engineer_specialcompleted-assistedkill02.mp3	Kösz, uram!	
+ENGIN-0447	engineer_specialcompleted01.mp3	Húúú, ezt aztán nézd meg!	
+ENGIN-0448	engineer_specialcompleted02.mp3	Elégedett vásárló!	
+ENGIN-0449	engineer_specialcompleted03.mp3	Gerinctelen.	
+ENGIN-0450	engineer_specialcompleted04.mp3	Te sárga hasú, gerinctelen gyáva!	
+ENGIN-0451	engineer_specialcompleted05.mp3	Húúúú! Szalonnát csinálunk!	
+ENGIN-0452	engineer_specialcompleted06.mp3	Én építettem.	
+ENGIN-0453	engineer_specialcompleted07.mp3	Viseld férfiként, törpe.	
+ENGIN-0454	engineer_specialcompleted08.mp3	Ezért készült.	
+ENGIN-0455	engineer_specialcompleted09.mp3	Mondtam, hogy ne nyúlj ahhoz a vacakhoz.	
+ENGIN-0456	engineer_specialcompleted10.mp3	Na, hogy sikerült a terv, te hülye?	
+ENGIN-0457	engineer_specialcompleted11.mp3	Ezt kapod!	
+ENGIN-0458	engineer_standonthepoint01.mp3	Állj rá arra a pontra, uram!	
+ENGIN-0459	engineer_standonthepoint02.mp3	Állj rá a pontra, uram!	
+ENGIN-0460	engineer_thanks01.mp3	Köszönöm.	
+ENGIN-0461	engineer_thanksfortheheal01.mp3	Jó vagy, doki.	
+ENGIN-0462	engineer_thanksfortheheal02.mp3	Köszi, doki.	
+ENGIN-0463	engineer_thanksfortheteleporter01.mp3	Köszönöm, pajtás.	
+ENGIN-0464	engineer_thanksfortheteleporter02.mp3	Kösz a fuvart, pajtás!	
+ENGIN-0465	engineer_wranglekills01.mp3	Ez nem robotpilótán megy, fiam!	
+ENGIN-0466	engineer_wranglekills02.mp3	Ez tőlem jött, fiam.	
+ENGIN-0467	engineer_wranglekills03.mp3	Megvagy.	
+ENGIN-0468	engineer_wranglekills04.mp3	Megvagy!	
+ENGIN-0469	engineer_yes01.mp3	Igen!	
+ENGIN-0470	engineer_yes02.mp3	Naná!	
+ENGIN-0471	engineer_yes03.mp3	Rendben, akkor.	
+ENGIN-0472	mvm/norm/engineer_mvm_activatecharge01.mp3	Nyomd, doki!	[excited]
+ENGIN-0473	mvm/norm/engineer_mvm_activatecharge02.mp3	Gyerünk, nyomd, doki!	[excited]
+ENGIN-0474	mvm/norm/engineer_mvm_activatecharge03.mp3	Tölts, doki!	[excited]
+ENGIN-0475	mvm/norm/engineer_mvm_autoattackedbyspy01.mp3	Kém a teleportomon!	
+ENGIN-0476	mvm/norm/engineer_mvm_autoattackedbyspy02.mp3	Kém az adagolómon!	
+ENGIN-0477	mvm/norm/engineer_mvm_autoattackedbyspy03.mp3	Kém az őrtornyomon!	
+ENGIN-0478	mvm/norm/engineer_mvm_autobuildingdispenser01.mp3	Adagolót építek.	
+ENGIN-0479	mvm/norm/engineer_mvm_autobuildingdispenser02.mp3	Adagoló jön!	
+ENGIN-0480	mvm/norm/engineer_mvm_autobuildingsentry01.mp3	Őrtorony jön!	
+ENGIN-0481	mvm/norm/engineer_mvm_autobuildingsentry02.mp3	Őrtorony épül.	
+ENGIN-0482	mvm/norm/engineer_mvm_autobuildingteleporter01.mp3	Teleport mindjárt kész!	
+ENGIN-0483	mvm/norm/engineer_mvm_autobuildingteleporter02.mp3	Teleport épül.	
+ENGIN-0484	mvm/norm/engineer_mvm_autocappedcontrolpoint01.mp3	Megvan!	
+ENGIN-0485	mvm/norm/engineer_mvm_autocappedcontrolpoint02.mp3	Ez most a miénk!	
+ENGIN-0486	mvm/norm/engineer_mvm_autocappedcontrolpoint03.mp3	Ez a pont most a miénk!	
+ENGIN-0487	mvm/norm/engineer_mvm_autocappedintelligence01.mp3	A fene, ez könnyű volt.	
+ENGIN-0488	mvm/norm/engineer_mvm_autocappedintelligence02.mp3	Semmiség.	
+ENGIN-0489	mvm/norm/engineer_mvm_autocappedintelligence03.mp3	Nem volt semmi.	
+ENGIN-0490	mvm/norm/engineer_mvm_autodejectedtie01.mp3	Ez így nem igaz!	
+ENGIN-0491	mvm/norm/engineer_mvm_autodejectedtie02.mp3	Most már mindent láttam!	
+ENGIN-0492	mvm/norm/engineer_mvm_autodejectedtie03.mp3	Neee!	
+ENGIN-0493	mvm/norm/engineer_mvm_autodestroyeddispenser01.mp3	Adagoló oda!	
+ENGIN-0494	mvm/norm/engineer_mvm_autodestroyedsentry01.mp3	Őrtorony oda!	
+ENGIN-0495	mvm/norm/engineer_mvm_autodestroyedteleporter01.mp3	Teleport oda!	
+ENGIN-0496	mvm/norm/engineer_mvm_autoonfire01.mp3	Tűz, tűz! Jaj, jaj, égek, tűz!	[panicked, speaking fast]
+ENGIN-0497	mvm/norm/engineer_mvm_autoonfire02.mp3	Tűz!	[panicked, speaking fast]
+ENGIN-0498	mvm/norm/engineer_mvm_autoonfire03.mp3	Égek!	[panicked, speaking fast]
+ENGIN-0499	mvm/norm/engineer_mvm_battlecry01.mp3	Ááááá!	[shouting]
+ENGIN-0500	mvm/norm/engineer_mvm_battlecry03.mp3	Cowboy módra!	[shouting]
+ENGIN-0501	mvm/norm/engineer_mvm_battlecry04.mp3	Hajtsátok ki!	[shouting]
+ENGIN-0502	mvm/norm/engineer_mvm_battlecry05.mp3	Hajrá!	[shouting]
+ENGIN-0503	mvm/norm/engineer_mvm_battlecry06.mp3	Hííííjááá!	[shouting]
+ENGIN-0504	mvm/norm/engineer_mvm_battlecry07.mp3	Jííí-hááá!	[shouting]
+ENGIN-0505	mvm/norm/engineer_mvm_cheers01.mp3	Húúúú!	
+ENGIN-0506	mvm/norm/engineer_mvm_cheers02.mp3	Húúúú-húú!	
+ENGIN-0507	mvm/norm/engineer_mvm_cheers03.mp3	Jó munka!	
+ENGIN-0508	mvm/norm/engineer_mvm_cheers04.mp3	Nem is volt közeli!	
+ENGIN-0509	mvm/norm/engineer_mvm_cheers05.mp3	Ez aztán szép munka volt.	
+ENGIN-0510	mvm/norm/engineer_mvm_cheers06.mp3	Hab a tortán.	
+ENGIN-0511	mvm/norm/engineer_mvm_cheers07.mp3	Jippí-kajé, jippí-áj-kí-jó!	
+ENGIN-0512	mvm/norm/engineer_mvm_cloakedspy01.mp3	Hé, fiúk, egy Kém!	
+ENGIN-0513	mvm/norm/engineer_mvm_cloakedspy02.mp3	Kém a közelben.	
+ENGIN-0514	mvm/norm/engineer_mvm_cloakedspy03.mp3	Egy Kém lopakodik erre!	
+ENGIN-0515	mvm/norm/engineer_mvm_cloakedspyidentify01.mp3	Az a Felderítő Kém!	
+ENGIN-0516	mvm/norm/engineer_mvm_cloakedspyidentify02.mp3	A Katona Kém!	
+ENGIN-0517	mvm/norm/engineer_mvm_cloakedspyidentify03.mp3	A Gépágyús Kém!	
+ENGIN-0518	mvm/norm/engineer_mvm_cloakedspyidentify04.mp3	Az a Piró Kém!	
+ENGIN-0519	mvm/norm/engineer_mvm_cloakedspyidentify05.mp3	A Robbantós Kém!	
+ENGIN-0520	mvm/norm/engineer_mvm_cloakedspyidentify06.mp3	Az a Kém az övék!	
+ENGIN-0521	mvm/norm/engineer_mvm_cloakedspyidentify07.mp3	A Szanitéc Kém!	
+ENGIN-0522	mvm/norm/engineer_mvm_cloakedspyidentify08.mp3	Az a Mérnök Kém!	
+ENGIN-0523	mvm/norm/engineer_mvm_cloakedspyidentify09.mp3	A Mesterlövész Kém!	
+ENGIN-0524	mvm/norm/engineer_mvm_cloakedspyidentify10.mp3	Az a Kém nem a miénk!	
+ENGIN-0525	mvm/norm/engineer_mvm_dominationdemoman01.mp3	Bárcsak látnátok, mekkorát rúgok a seggbe!	[mocking]
+ENGIN-0526	mvm/norm/engineer_mvm_dominationdemoman02.mp3	Részegen a csatatéren nem jó dolog, fiam.	[mocking]
+ENGIN-0527	mvm/norm/engineer_mvm_dominationdemoman03.mp3	Leuralt, félszemű!	[mocking]
+ENGIN-0528	mvm/norm/engineer_mvm_dominationdemoman04.mp3	Megfogta a szemed, fiam?	[mocking]
+ENGIN-0529	mvm/norm/engineer_mvm_dominationdemoman05.mp3	A kéz gyorsabb, mint a szem!	[mocking]
+ENGIN-0530	mvm/norm/engineer_mvm_dominationdemoman06.mp3	Megvagy, lyukas szemű!	[mocking]
+ENGIN-0531	mvm/norm/engineer_mvm_dominationengineer_mvm01.mp3	Csak nem jól csinálod.	[mocking]
+ENGIN-0532	mvm/norm/engineer_mvm_dominationengineer_mvm02.mp3	Leuralt, sisakos!	[mocking]
+ENGIN-0533	mvm/norm/engineer_mvm_dominationengineer_mvm03.mp3	Egy texasi kikerülte volna.	[mocking]
+ENGIN-0534	mvm/norm/engineer_mvm_dominationengineer_mvm04.mp3	A texasit felismered, de nem sokat mondhatsz.	[mocking]
+ENGIN-0535	mvm/norm/engineer_mvm_dominationengineer_mvm05.mp3	Magadra haragítottál, fiam!	[mocking]
+ENGIN-0536	mvm/norm/engineer_mvm_dominationengineer_mvm06.mp3	Rozsomák-dühös vagyok, te szemét.	[mocking]
+ENGIN-0537	mvm/norm/engineer_mvm_dominationengineer_mvm07.mp3	Ha megcsináltad, az nem hencegés!	[mocking]
+ENGIN-0538	mvm/norm/engineer_mvm_dominationengineer_mvm08.mp3	Csak sisak vagy, marha nélkül.	[mocking]
+ENGIN-0539	mvm/norm/engineer_mvm_dominationengineer_mvm09.mp3	Több fegyvert hoznod kellett volna!	[mocking]
+ENGIN-0540	mvm/norm/engineer_mvm_dominationheavy01.mp3	Feledjük a golyókat. Mennyibe kerülnek a koporsók?	[mocking]
+ENGIN-0541	mvm/norm/engineer_mvm_dominationheavy02.mp3	Láttam már jobb marhát is, amit elgázolt egy kombájn.	[mocking]
+ENGIN-0542	mvm/norm/engineer_mvm_dominationheavy03.mp3	Gyertek vissza!	[mocking]
+ENGIN-0543	mvm/norm/engineer_mvm_dominationheavy04.mp3	Szép próba, nyeszlett.	[mocking]
+ENGIN-0544	mvm/norm/engineer_mvm_dominationheavy05.mp3	Megvagy, szekér!	[mocking]
+ENGIN-0545	mvm/norm/engineer_mvm_dominationheavy06.mp3	Megvagy, disznózsír!	[mocking]
+ENGIN-0546	mvm/norm/engineer_mvm_dominationheavy07.mp3	Leuralt, kukoricapogácsa!	[mocking]
+ENGIN-0547	mvm/norm/engineer_mvm_dominationheavy08.mp3	Most megkaptátok a bélyeget.	[mocking]
+ENGIN-0548	mvm/norm/engineer_mvm_dominationheavy09.mp3	És még valami: ronda vagy.	[mocking]
+ENGIN-0549	mvm/norm/engineer_mvm_dominationheavy10.mp3	Butább vagy a sárnál, mi?	[mocking]
+ENGIN-0550	mvm/norm/engineer_mvm_dominationheavy11.mp3	Buta vagy, mint egy láda kavics!	[mocking]
+ENGIN-0551	mvm/norm/engineer_mvm_dominationheavy12.mp3	Gyertek vissza! Van még abból.	[mocking]
+ENGIN-0552	mvm/norm/engineer_mvm_dominationheavy13.mp3	Leuralt, kövér!	[mocking]
+ENGIN-0553	mvm/norm/engineer_mvm_dominationheavy14.mp3	Egy egész ménesnyi rondság vagy.	[mocking]
+ENGIN-0554	mvm/norm/engineer_mvm_dominationheavy15.mp3	Megvagy, kövérke!	[mocking]
+ENGIN-0555	mvm/norm/engineer_mvm_dominationmedic01.mp3	Doktor! Én vagyok a jobb ember!	[mocking]
+ENGIN-0556	mvm/norm/engineer_mvm_dominationmedic02.mp3	Nem tanítottak meg bukni az orvosin!	[mocking]
+ENGIN-0557	mvm/norm/engineer_mvm_dominationmedic03.mp3	Csak gyere rám, doktor, előbb-utóbb lesz egy kis eszed.	[mocking]
+ENGIN-0558	mvm/norm/engineer_mvm_dominationmedic04.mp3	Legközelebb a saját dolgoddal törődj, doki.	[mocking]
+ENGIN-0559	mvm/norm/engineer_mvm_dominationmedic05.mp3	Máshol áruld a csodaszereidet!	[mocking]
+ENGIN-0560	mvm/norm/engineer_mvm_dominationmedic06.mp3	Biztos doktor vagy, mert most láttad a türelmem határát!	[mocking]
+ENGIN-0561	mvm/norm/engineer_mvm_dominationmedic07.mp3	Emberek gyilkosa vagyok, doki. Ez az istenigazság.	[mocking]
+ENGIN-0562	mvm/norm/engineer_mvm_dominationmedic08.mp3	Tegyél rá egy borogatást, doki!	[mocking][laughs]
+ENGIN-0563	mvm/norm/engineer_mvm_dominationpyro01.mp3	Legyél hangosabb, fiú!	[mocking]
+ENGIN-0564	mvm/norm/engineer_mvm_dominationpyro02.mp3	Bocsánat, hölgyem.	[mocking]
+ENGIN-0565	mvm/norm/engineer_mvm_dominationpyro03.mp3	Leuralt, füstös!	[mocking]
+ENGIN-0566	mvm/norm/engineer_mvm_dominationpyro04.mp3	Megvagy, mormogó!	[mocking]
+ENGIN-0567	mvm/norm/engineer_mvm_dominationpyro05.mp3	Bocs, hogy eloltottam a tüzed.	[mocking]
+ENGIN-0568	mvm/norm/engineer_mvm_dominationpyro06.mp3	Megkötötték a nyelved, fiam?	[mocking]
+ENGIN-0569	mvm/norm/engineer_mvm_dominationpyro07.mp3	Nem kellett volna tűzzel játszani!	[mocking]
+ENGIN-0570	mvm/norm/engineer_mvm_dominationpyro08.mp3	Nem tanított meg az anyád, hogy ne gyufázz?	[mocking]
+ENGIN-0571	mvm/norm/engineer_mvm_dominationpyro09.mp3	Lehet, hogy lángálló vagy, de golyóálló nem.	[mocking]
+ENGIN-0572	mvm/norm/engineer_mvm_dominationscout01.mp3	Sokkal gyorsabban kell futnod ennél.	[mocking]
+ENGIN-0573	mvm/norm/engineer_mvm_dominationscout02.mp3	Nem vagy túl gyors nekem és a gépeimnek, mi? Heh. Mi?	[mocking]
+ENGIN-0574	mvm/norm/engineer_mvm_dominationscout03.mp3	Fiú, ez itt csak újra meg újra meg fog történni.	[mocking]
+ENGIN-0575	mvm/norm/engineer_mvm_dominationscout04.mp3	Leuralt, babkaró!	[mocking]
+ENGIN-0576	mvm/norm/engineer_mvm_dominationscout05.mp3	Most leuraltak, városi fiú.	[mocking]
+ENGIN-0577	mvm/norm/engineer_mvm_dominationscout06.mp3	Mi a fenét gondoltál, babkaró?	[mocking]
+ENGIN-0578	mvm/norm/engineer_mvm_dominationscout07.mp3	Fiam, olyan lassú vagy, mint a melasz.	[mocking]
+ENGIN-0579	mvm/norm/engineer_mvm_dominationscout08.mp3	Leuralt, kisfickó!	[mocking]
+ENGIN-0580	mvm/norm/engineer_mvm_dominationscout09.mp3	Csak egy döglött kis nyúl.	[mocking]
+ENGIN-0581	mvm/norm/engineer_mvm_dominationscout10.mp3	Gyors vagy, mint a csuklás, mi? Hm. Nem elég gyors.	[whispering][mocking]
+ENGIN-0582	mvm/norm/engineer_mvm_dominationscout11.mp3	Nem elég gyors, dehogyis elég.	[mocking]
+ENGIN-0583	mvm/norm/engineer_mvm_dominationscout12.mp3	Megvagy, nyúlánk!	[mocking]
+ENGIN-0584	mvm/norm/engineer_mvm_dominationsniper01.mp3	Hátrébb kéne állnod tőlem és a gépeimtől.	[mocking]
+ENGIN-0585	mvm/norm/engineer_mvm_dominationsniper02.mp3	Úgy tűnik, az nem épp a jó hely volt állni!	[mocking]
+ENGIN-0586	mvm/norm/engineer_mvm_dominationsniper03.mp3	Leuralt, kemping!	[mocking]
+ENGIN-0587	mvm/norm/engineer_mvm_dominationsniper04.mp3	Maradnod kellett volna a kis kempingednél.	[mocking]
+ENGIN-0588	mvm/norm/engineer_mvm_dominationsniper05.mp3	Senki sem kedveli!	[mocking]
+ENGIN-0589	mvm/norm/engineer_mvm_dominationsniper06.mp3	Kirúgtalak a sínen!	[mocking]
+ENGIN-0590	mvm/norm/engineer_mvm_dominationsniper07.mp3	Most nem nézel ki boldog kempingezőnek.	[mocking]
+ENGIN-0591	mvm/norm/engineer_mvm_dominationsniper08.mp3	Down Under? Inkább hat láb mélyen.	[mocking]
+ENGIN-0592	mvm/norm/engineer_mvm_dominationsoldier01.mp3	Ezt kapd, rakétás fiú!	[mocking]
+ENGIN-0593	mvm/norm/engineer_mvm_dominationsoldier02.mp3	Ez aztán szánalmas produkció, fiú.	[mocking]
+ENGIN-0594	mvm/norm/engineer_mvm_dominationsoldier03.mp3	Ne próbáld a türelmem!	[mocking]
+ENGIN-0595	mvm/norm/engineer_mvm_dominationsoldier04.mp3	Leuralt, te átkozott jenki!	[mocking]
+ENGIN-0596	mvm/norm/engineer_mvm_dominationsoldier05.mp3	Besoroztak az én háborúmba!	[mocking]
+ENGIN-0597	mvm/norm/engineer_mvm_dominationsoldier06.mp3	Ilyen, amikor a sasok sírnak, katonafiú.	[mocking]
+ENGIN-0598	mvm/norm/engineer_mvm_dominationsoldier07.mp3	Nézz fel, és látod jönni!	[mocking]
+ENGIN-0599	mvm/norm/engineer_mvm_dominationsoldier08.mp3	Ez történik, ha egy férfival harcolsz.	[mocking]
+ENGIN-0600	mvm/norm/engineer_mvm_dominationspy01.mp3	Most hagyd abba a szerkentyűim piszkálását!	[mocking]
+ENGIN-0601	mvm/norm/engineer_mvm_dominationspy02.mp3	Nem lesz nehezebb megölni téged.	[mocking]
+ENGIN-0602	mvm/norm/engineer_mvm_dominationspy03.mp3	Tudod, hol kéne elbújnod legközelebb? Franciaországban.	[mocking]
+ENGIN-0603	mvm/norm/engineer_mvm_dominationspy04.mp3	Leuralt, te áruló!	[mocking]
+ENGIN-0604	mvm/norm/engineer_mvm_dominationspy05.mp3	Leuralt, te kígyó!	[mocking]
+ENGIN-0605	mvm/norm/engineer_mvm_dominationspy06.mp3	Ez a görény kezd büdös lenni.	[mocking]
+ENGIN-0606	mvm/norm/engineer_mvm_dominationspy07.mp3	Kússz vissza a pokolba, gyáva!	[mocking]
+ENGIN-0607	mvm/norm/engineer_mvm_dominationspy08.mp3	Ezt tanította az apám a hátbaszúróknak.	[mocking]
+ENGIN-0608	mvm/norm/engineer_mvm_dominationspy09.mp3	Nagyon messze vagy Franciaországtól, fiú.	[mocking]
+ENGIN-0609	mvm/norm/engineer_mvm_dominationspy10.mp3	Ne avatkozz az ügyeimbe!	[mocking]
+ENGIN-0610	mvm/norm/engineer_mvm_dominationspy11.mp3	Gyáva vagy és gazember!	[mocking]
+ENGIN-0611	mvm/norm/engineer_mvm_dominationspy12.mp3	Több gyilkolós kütyü, kevesebb bujkálás!	[mocking]
+ENGIN-0612	mvm/norm/engineer_mvm_dominationspy13.mp3	Úgy elvertem a sunyi segged, mint egy öszvér!	[mocking]
+ENGIN-0613	mvm/norm/engineer_mvm_go01.mp3	Indulás!	
+ENGIN-0614	mvm/norm/engineer_mvm_go02.mp3	Hajtsátok ki!	
+ENGIN-0615	mvm/norm/engineer_mvm_go03.mp3	Gyerünk!	
+ENGIN-0616	mvm/norm/engineer_mvm_goldenwrenchkill01.mp3	Ez aztán aranyozott ölés volt!	
+ENGIN-0617	mvm/norm/engineer_mvm_goldenwrenchkill02.mp3	Úgy látszik, Midasz keze van.	
+ENGIN-0618	mvm/norm/engineer_mvm_goldenwrenchkill03.mp3	Legalább már nem vagy értéktelen.	
+ENGIN-0619	mvm/norm/engineer_mvm_goldenwrenchkill04.mp3	Egy idióta szobrát építem.	
+ENGIN-0620	mvm/norm/engineer_mvm_goodjob01.mp3	Szép munka, pajtás!	
+ENGIN-0621	mvm/norm/engineer_mvm_goodjob02.mp3	Jó munka!	
+ENGIN-0622	mvm/norm/engineer_mvm_goodjob03.mp3	Szép munka!	
+ENGIN-0623	mvm/norm/engineer_mvm_gunslingerpunch01.mp3	Paff!	
+ENGIN-0624	mvm/norm/engineer_mvm_gunslingerpunch02.mp3	Bamm!	
+ENGIN-0625	mvm/norm/engineer_mvm_gunslingerpunch03.mp3	Puff!	
+ENGIN-0626	mvm/norm/engineer_mvm_gunslingertriplepunchfinal01.mp3	Jíííháá!	
+ENGIN-0627	mvm/norm/engineer_mvm_gunslingertriplepunchfinal02.mp3	Hááá!	
+ENGIN-0628	mvm/norm/engineer_mvm_gunslingertriplepunchfinal03.mp3	Ááá!	
+ENGIN-0629	mvm/norm/engineer_mvm_headleft01.mp3	Balra!	
+ENGIN-0630	mvm/norm/engineer_mvm_headleft02.mp3	Balra!	
+ENGIN-0631	mvm/norm/engineer_mvm_headright01.mp3	Jobbra!	
+ENGIN-0632	mvm/norm/engineer_mvm_headright02.mp3	Jobbra!	
+ENGIN-0633	mvm/norm/engineer_mvm_headright03.mp3	Jobbra!	
+ENGIN-0634	mvm/norm/engineer_mvm_helpme01.mp3	Segítség!	
+ENGIN-0635	mvm/norm/engineer_mvm_helpme02.mp3	Segíts!	
+ENGIN-0636	mvm/norm/engineer_mvm_helpme03.mp3	Kéne már egy kis segítség!	
+ENGIN-0637	mvm/norm/engineer_mvm_helpmecapture01.mp3	Segíts a ponton!	
+ENGIN-0638	mvm/norm/engineer_mvm_helpmecapture02.mp3	Ez a pont magától nem lesz meg! Gyere már!	
+ENGIN-0639	mvm/norm/engineer_mvm_helpmecapture03.mp3	Segítség kell a ponton!	
+ENGIN-0640	mvm/norm/engineer_mvm_helpmedefend01.mp3	Tartsuk ezt a pontot!	
+ENGIN-0641	mvm/norm/engineer_mvm_helpmedefend02.mp3	Segíts védeni a pontot!	
+ENGIN-0642	mvm/norm/engineer_mvm_helpmedefend03.mp3	Tartsd a pontot!	
+ENGIN-0643	mvm/norm/engineer_mvm_incoming01.mp3	Jönnek!	
+ENGIN-0644	mvm/norm/engineer_mvm_incoming02.mp3	Jönnek!	
+ENGIN-0645	mvm/norm/engineer_mvm_incoming03.mp3	Jönnek!	
+ENGIN-0646	mvm/norm/engineer_mvm_jeers01.mp3	Búúúú!	[mocking]
+ENGIN-0647	mvm/norm/engineer_mvm_jeers02.mp3	Grrrrrrr!	[mocking]
+ENGIN-0648	mvm/norm/engineer_mvm_jeers03.mp3	Gyertek már, fiúk!	[mocking]
+ENGIN-0649	mvm/norm/engineer_mvm_jeers04.mp3	Hát jó éjt, Irén!	[mocking]
+ENGIN-0650	mvm/norm/engineer_mvm_laughevil03.mp3	Hahahaha!	[laughs]
+ENGIN-0651	mvm/norm/engineer_mvm_laughevil04.mp3	Hahahaha!	[laughs]
+ENGIN-0652	mvm/norm/engineer_mvm_laughshort01.mp3	Haha!	[laughs]
+ENGIN-0653	mvm/norm/engineer_mvm_laughshort02.mp3	Haha!	[laughs]
+ENGIN-0654	mvm/norm/engineer_mvm_laughshort03.mp3	Haha!	[laughs]
+ENGIN-0655	mvm/norm/engineer_mvm_laughshort04.mp3	Haha!	[laughs]
+ENGIN-0656	mvm/norm/engineer_mvm_littlesentry01.mp3	Néha csak egy kicsit kevesebb fegyver kell.	
+ENGIN-0657	mvm/norm/engineer_mvm_littlesentry02.mp3	Nem édes kis fegyver?	
+ENGIN-0658	mvm/norm/engineer_mvm_littlesentry03.mp3	Imádom a kis fegyvert!	
+ENGIN-0659	mvm/norm/engineer_mvm_medic01.mp3	Doki!	
+ENGIN-0660	mvm/norm/engineer_mvm_medic02.mp3	Szanitéc!	
+ENGIN-0661	mvm/norm/engineer_mvm_medic03.mp3	Dokiiii!	
+ENGIN-0662	mvm/norm/engineer_mvm_medicfollow01.mp3	Kövess, doki!	
+ENGIN-0663	mvm/norm/engineer_mvm_medicfollow02.mp3	Gyere erre, doki!	
+ENGIN-0664	mvm/norm/engineer_mvm_medicfollow03.mp3	Rám, doki!	
+ENGIN-0665	mvm/norm/engineer_mvm_meleedare01.mp3	Csináljuk texasi módra.	[mocking]
+ENGIN-0666	mvm/norm/engineer_mvm_meleedare02.mp3	Te és én, pajtás.	[mocking]
+ENGIN-0667	mvm/norm/engineer_mvm_meleedare03.mp3	Te és én, haver.	[mocking]
+ENGIN-0668	mvm/norm/engineer_mvm_moveup01.mp3	Mozgatni kell a cuccot!	
+ENGIN-0669	mvm/norm/engineer_mvm_needdispenser01.mp3	Adagoló kellene pont ide.	
+ENGIN-0670	mvm/norm/engineer_mvm_needsentry01.mp3	Őrtorony pont ide!	
+ENGIN-0671	mvm/norm/engineer_mvm_needteleporter01.mp3	Teleport kellene pont ide.	
+ENGIN-0672	mvm/norm/engineer_mvm_needteleporter02.mp3	Valaki dobna ide egy teleportot?	
+ENGIN-0673	mvm/norm/engineer_mvm_negativevocalization01.mp3	Fene.	
+ENGIN-0674	mvm/norm/engineer_mvm_negativevocalization02.mp3	A fene.	
+ENGIN-0675	mvm/norm/engineer_mvm_negativevocalization03.mp3	Francba!	
+ENGIN-0676	mvm/norm/engineer_mvm_negativevocalization04.mp3	Francba, fiúk!	
+ENGIN-0677	mvm/norm/engineer_mvm_negativevocalization05.mp3	Francba, francba, francba, francba!	
+ENGIN-0678	mvm/norm/engineer_mvm_negativevocalization06.mp3	A fene.	
+ENGIN-0679	mvm/norm/engineer_mvm_negativevocalization07.mp3	Grrrrr!	
+ENGIN-0680	mvm/norm/engineer_mvm_negativevocalization08.mp3	Áááhh!	
+ENGIN-0681	mvm/norm/engineer_mvm_negativevocalization10.mp3	A fene, francba!	
+ENGIN-0682	mvm/norm/engineer_mvm_negativevocalization11.mp3	Francba, a fene!	
+ENGIN-0683	mvm/norm/engineer_mvm_negativevocalization12.mp3	Dagit nagit, nabit dagit!	
+ENGIN-0684	mvm/norm/engineer_mvm_niceshot01.mp3	Ez aztán lövés, uram!	
+ENGIN-0685	mvm/norm/engineer_mvm_niceshot02.mp3	Szép lövés!	
+ENGIN-0686	mvm/norm/engineer_mvm_niceshot03.mp3	Szép lövés, Tex!	
+ENGIN-0687	mvm/norm/engineer_mvm_no01.mp3	Nem.	
+ENGIN-0688	mvm/norm/engineer_mvm_no02.mp3	Nah.	
+ENGIN-0689	mvm/norm/engineer_mvm_no03.mp3	Dehogy.	
+ENGIN-0690	mvm/norm/engineer_mvm_positivevocalization01.mp3	Hát ez mindent visz!	
+ENGIN-0691	mvm/norm/engineer_mvm_revenge01.mp3	Ez visszavesz egy kicsit.	
+ENGIN-0692	mvm/norm/engineer_mvm_revenge02.mp3	Túl nagyra nőtt a nadrágod!	
+ENGIN-0693	mvm/norm/engineer_mvm_sentryahead01.mp3	Őrtorony előre!	
+ENGIN-0694	mvm/norm/engineer_mvm_sentryahead02.mp3	Őrtorony ott fent!	
+ENGIN-0695	mvm/norm/engineer_mvm_sentrymoving01.mp3	Nehéz rakomány jön!	
+ENGIN-0696	mvm/norm/engineer_mvm_sentrymoving02.mp3	Félre az útból! Félre!	
+ENGIN-0697	mvm/norm/engineer_mvm_sentrymoving03.mp3	Kifelé!	
+ENGIN-0698	mvm/norm/engineer_mvm_sentrypacking01.mp3	Csomagolok!	
+ENGIN-0699	mvm/norm/engineer_mvm_sentrypacking02.mp3	Indulok!	
+ENGIN-0700	mvm/norm/engineer_mvm_sentrypacking03.mp3	Ezt viszem!	
+ENGIN-0701	mvm/norm/engineer_mvm_sentryplanting01.mp3	Ez kezdett nehéz lenni!	
+ENGIN-0702	mvm/norm/engineer_mvm_sentryplanting02.mp3	Ez nem lett könnyebb.	
+ENGIN-0703	mvm/norm/engineer_mvm_sentryplanting03.mp3	Hű!	
+ENGIN-0704	mvm/norm/engineer_mvm_specialcompleted-assistedkill01.mp3	Szép munka, pajtás!	
+ENGIN-0705	mvm/norm/engineer_mvm_specialcompleted-assistedkill02.mp3	Kösz, uram!	
+ENGIN-0706	mvm/norm/engineer_mvm_specialcompleted01.mp3	Húúú, ezt aztán nézd meg!	
+ENGIN-0707	mvm/norm/engineer_mvm_specialcompleted02.mp3	Elégedett vásárló!	
+ENGIN-0708	mvm/norm/engineer_mvm_specialcompleted03.mp3	Gerinctelen.	
+ENGIN-0709	mvm/norm/engineer_mvm_specialcompleted04.mp3	Te sárga hasú, gerinctelen gyáva!	
+ENGIN-0710	mvm/norm/engineer_mvm_specialcompleted05.mp3	Húúúú! Szalonnát csinálunk!	
+ENGIN-0711	mvm/norm/engineer_mvm_specialcompleted06.mp3	Én építettem.	
+ENGIN-0712	mvm/norm/engineer_mvm_specialcompleted07.mp3	Viseld férfiként, törpe.	
+ENGIN-0713	mvm/norm/engineer_mvm_specialcompleted08.mp3	Ezért készült.	
+ENGIN-0714	mvm/norm/engineer_mvm_specialcompleted09.mp3	Mondtam, hogy ne nyúlj ahhoz a vacakhoz.	
+ENGIN-0715	mvm/norm/engineer_mvm_specialcompleted10.mp3	Na, hogy sikerült a terv, te hülye?	
+ENGIN-0716	mvm/norm/engineer_mvm_specialcompleted11.mp3	Ezt kapod!	
+ENGIN-0717	mvm/norm/engineer_mvm_standonthepoint01.mp3	Állj rá arra a pontra, uram!	
+ENGIN-0718	mvm/norm/engineer_mvm_standonthepoint02.mp3	Állj rá a pontra, uram!	
+ENGIN-0719	mvm/norm/engineer_mvm_thanks01.mp3	Köszönöm.	
+ENGIN-0720	mvm/norm/engineer_mvm_thanksfortheheal01.mp3	Jó vagy, doki.	
+ENGIN-0721	mvm/norm/engineer_mvm_thanksfortheheal02.mp3	Köszi, doki.	
+ENGIN-0722	mvm/norm/engineer_mvm_thanksfortheteleporter01.mp3	Köszönöm, pajtás.	
+ENGIN-0723	mvm/norm/engineer_mvm_thanksfortheteleporter02.mp3	Kösz a fuvart, pajtás!	
+ENGIN-0724	mvm/norm/engineer_mvm_wranglekills01.mp3	Ez nem robotpilótán megy, fiam!	
+ENGIN-0725	mvm/norm/engineer_mvm_wranglekills02.mp3	Ez tőlem jött, fiam.	
+ENGIN-0726	mvm/norm/engineer_mvm_wranglekills03.mp3	Megvagy.	
+ENGIN-0727	mvm/norm/engineer_mvm_wranglekills04.mp3	Megvagy!	
+ENGIN-0728	mvm/norm/engineer_mvm_yes01.mp3	Igen!	
+ENGIN-0729	mvm/norm/engineer_mvm_yes02.mp3	Naná!	
+ENGIN-0730	mvm/norm/engineer_mvm_yes03.mp3	Rendben, akkor.	
+ENGIN-0731	taunts/engineer_taunts01.mp3	Úgy elverlek, mint egy bérelt öszvért, fiú.	
+ENGIN-0732	taunts/engineer_taunts02.mp3	Hölgyeim, hozhattak volna férfiakat!	
+ENGIN-0733	taunts/engineer_taunts03.mp3	Szétszedlek, kölyök!	
+ENGIN-0734	taunts/engineer_taunts04.mp3	Vége a játékoknak, fiú.	
+ENGIN-0735	taunts/engineer_taunts05.mp3	Mindannyiótoknak nagyon rossz napja lesz!	
+ENGIN-0736	taunts/engineer_taunts06.mp3	Gyere, nyápic!	
+ENGIN-0737	taunts/engineer_taunts08.mp3	Imádkozz, fiú!	
+ENGIN-0738	taunts/engineer_taunts09.mp3	Hajtsd el őket, kis marhák!	
+ENGIN-0739	taunts/engineer_taunts10.mp3	Kiterítelek!	
+ENGIN-0740	taunts/engineer_taunts11.mp3	Béküljetek meg, mielőtt baj lesz!	
+ENGIN-0741	taunts/engineer_taunts12.mp3	Fiam! Leszakítom a hülye pofádat a fejedről!	
+ENGIN-0742	taunts/engy/eng_aerobic_02.mp3	Hmm hmm hmm! Hmm hmm hmm!	
+ENGIN-0743	taunts/engy/eng_aerobic_03.mp3	Hú! Hú! Hú! Hú! Igen! Hújá! Gyerünk! Hmm!	
+ENGIN-0744	taunts/engy/eng_aerobic_103.mp3	Nézzük, követ-e ezt őrtorony!	
+ENGIN-0745	taunts/engy/eng_aerobic_111.mp3	Rendben, irány a 3. szint!	
+ENGIN-0746	taunts/engy/eng_aerobic_123.mp3	Testem, ideje teleportálni a testedzés világába! Hű!	
+ENGIN-0747	taunts/engy/eng_aerobic_129.mp3	Haha! Ehhez még a jó kezem sem kell!	
+ENGIN-0748	taunts/engy/eng_aerobic_32.mp3	Hmm hahaha! Hmm haha! Könnyű, mint a toll!	
+ENGIN-0749	taunts/engy/eng_aerobic_43.mp3	Heh heh! Érezd az izzást!	
+ENGIN-0750	taunts/engy/eng_aerobic_45.mp3	Haha! Erre nem vagytok készen!	
+ENGIN-0751	taunts/engy/eng_aerobic_71.mp3	Hah, ezt mind magamtól tanultam!	
+ENGIN-0752	taunts/engy/eng_aerobic_92.mp3	Igen, uram! Fel vagyok tüzelve!	
+ENGIN-0753	taunts/engy/eng_aerobic_98.mp3	Forróbb vagyok a pokol pincéjénél!	
+ENGIN-0754	taunts/engy/eng_bronco_01.mp3	Jíííháá!	
+ENGIN-0755	taunts/engy/eng_bronco_02.mp3	Húhú! Húhú! Igen! Jíhá!	
+ENGIN-0756	taunts/engy/eng_bronco_03.mp3	Jíííí-háá!	
+ENGIN-0757	taunts/engy/eng_bronco_04.mp3	Jíííí-háá!	
+ENGIN-0758	taunts/engy/eng_bronco_05.mp3	Jíííí-háá!	
+ENGIN-0759	taunts/engy/eng_bronco_07.mp3	Aha!	
+ENGIN-0760	taunts/engy/eng_bronco_09.mp3	Hű! Húhú!	
+ENGIN-0761	taunts/engy/eng_bronco_12.mp3	Hm! Hahaha! Ez nem tesz jót a gerincemnek!	
+ENGIN-0762	taunts/engy/eng_bronco_16.mp3	Haha! Gyerünk, gerincoszlop, ne hagyj cserben!	
+ENGIN-0763	taunts/engy/eng_guzzle_02.mp3	Ááá!	
+ENGIN-0764	taunts/engy/eng_guzzle_04_burp.mp3	Mmm, bváá, ez jó.	
+ENGIN-0765	taunts/engy/eng_guzzle_05.mp3	Áááá!	
+ENGIN-0766	taunts/engy/eng_guzzle_06.mp3	Ááá, ez aztán a jó élet! Mmm.	
+ENGIN-0767	taunts/engy/eng_taunt_cong_fun_02.mp3	Ja da dú dú!	
+ENGIN-0768	taunts/engy/eng_taunt_cong_fun_04.mp3	Hú! Igen, jíhá!	
+ENGIN-0769	taunts/engy/eng_taunt_cong_fun_08.mp3	Hó hó, dí diga dí!	
+ENGIN-0770	taunts/engy/eng_taunt_cong_fun_09.mp3	Hó hó, jíhá!	
+ENGIN-0771	taunts/engy/eng_taunt_cong_fun_10.mp3	Hó hó, húúí!	
+ENGIN-0772	taunts/engy/eng_taunt_cong_fun_13.mp3	Jíhá, jíhá, jíhá!	
+ENGIN-0773	taunts/engy/eng_taunt_cong_fun_14.mp3	Jeee!	
+ENGIN-0774	taunts/engy/eng_taunt_cong_fun_16.mp3	Hó hó!	
+ENGIN-0775	taunts/engy/eng_taunt_cong_fun_20.mp3	Um ba, um ba, um ba, um ba! Je, je-je!	
+ENGIN-0776	taunts/engy/eng_taunt_cong_fun_26.mp3	Je, gidíjap, gidíjap, gidíjap!	
+ENGIN-0777	taunts/engy/eng_taunt_cong_fun_30.mp3	Je, ez az élet!	
+ENGIN-0778	taunts/engy/eng_taunt_cong_fun_33.mp3	Mmm, hajrá, ló, hajrá!	
+ENGIN-0779	taunts/engy/eng_taunt_cong_fun_34.mp3	Je, je!	
+ENGIN-0780	taunts/engy/eng_taunt_cong_fun_35.mp3	Hí hí hí hí hí!	
+ENGIN-0781	taunts/engy/eng_taunt_cong_fun_36.mp3	Dú dúkalún dúklún dú dú!	
+ENGIN-0782	taunts/engy/eng_taunt_cong_fun_42.mp3	Mmmmm!	
+ENGIN-0783	taunts/engy/eng_taunt_dosi_end_01.mp3	Táncoló bolond vagyok!	
+ENGIN-0784	taunts/engy/eng_taunt_dosi_end_02.mp3	Jíííháá!	
+ENGIN-0785	taunts/engy/eng_taunt_dosi_int_02.mp3	Do-szi-dó idő!	
+ENGIN-0786	taunts/engy/eng_taunt_exert_05.mp3	Híjá!	
+ENGIN-0787	taunts/engy/eng_taunt_exert_07.mp3	Cah!	
+ENGIN-0788	taunts/engy/eng_taunt_exert_08.mp3	Áh!	
+ENGIN-0789	taunts/engy/eng_taunt_exert_10.mp3	Hú, doszidó!	
+ENGIN-0790	taunts/engy/eng_taunt_exert_12.mp3	Húhú!	
+ENGIN-0791	taunts/engy/eng_taunt_exert_15.mp3	Jíhá!	
+ENGIN-0792	taunts/engy/eng_taunt_exert_19.mp3	Húhú!	
+ENGIN-0793	taunts/engy/eng_taunt_exert_24.mp3	Jíííháá!	
+ENGIN-0794	taunts/engy/eng_taunt_exert_29.mp3	Hú hú!	
+ENGIN-0795	taunts/engy/eng_taunt_exert_30.mp3	Áh!	
+ENGIN-0796	taunts/engy/eng_taunt_exert_44.mp3	Áh!	
+ENGIN-0797	taunts/engy/eng_taunt_exert_46.mp3	Áh rá!	
+ENGIN-0798	taunts/engy/eng_taunt_exert_47.mp3	Árá!	
+ENGIN-0799	taunts/engy/eng_taunt_flip_admire_01.mp3	Já já!	
+ENGIN-0800	taunts/engy/eng_taunt_flip_admire_02.mp3	Jí há!	
+ENGIN-0801	taunts/engy/eng_taunt_flip_admire_03.mp3	Já, já, já!	
+ENGIN-0802	taunts/engy/eng_taunt_flip_admire_04.mp3	Já, gidíjap!	
+ENGIN-0803	taunts/engy/eng_taunt_flip_admire_06.mp3	Hopp, já, hajrá!	
+ENGIN-0804	taunts/engy/eng_taunt_flip_admire_07.mp3	Je!	
+ENGIN-0805	taunts/engy/eng_taunt_flip_admire_09.mp3	Hopp! Tökéletes landolás!	
+ENGIN-0806	taunts/engy/eng_taunt_flip_admire_10.mp3	Hm, hah! Szép munka!	
+ENGIN-0807	taunts/engy/eng_taunt_flip_admire_11.mp3	Szép munka!	
+ENGIN-0808	taunts/engy/eng_taunt_flip_admire_12.mp3	Hah!	
+ENGIN-0809	taunts/engy/eng_taunt_flip_admire_14.mp3	Rendben!	
+ENGIN-0810	taunts/engy/eng_taunt_flip_admire_15.mp3	Ha! Rendben!	
+ENGIN-0811	taunts/engy/eng_taunt_flip_end_01.mp3	Gidíjap!	
+ENGIN-0812	taunts/engy/eng_taunt_flip_end_04.mp3	Gidíjap!	
+ENGIN-0813	taunts/engy/eng_taunt_flip_end_08.mp3	Haha!	
+ENGIN-0814	taunts/engy/eng_taunt_flip_exert_14.mp3	Hopp, fel veled!	
+ENGIN-0815	taunts/engy/eng_taunt_flip_exert_23.mp3	Fel-fel veled!	
+ENGIN-0816	taunts/engy/eng_taunt_flip_exert_24.mp3	Fel, fel!	
+ENGIN-0817	taunts/engy/eng_taunt_flip_exert_26.mp3	Fel, fel!	
+ENGIN-0818	taunts/engy/eng_taunt_flip_fun_01.mp3	Húúú!	
+ENGIN-0819	taunts/engy/eng_taunt_flip_fun_06.mp3	Húú!	
+ENGIN-0820	taunts/engy/eng_taunt_flip_fun_07.mp3	Hú hú!	
+ENGIN-0821	taunts/engy/eng_taunt_flip_fun_25.mp3	Megyek fel!	
+ENGIN-0822	taunts/engy/eng_taunt_flip_int_01.mp3	Itt a forgás!	
+ENGIN-0823	taunts/engy/eng_taunt_flip_int_04.mp3	Ugorjunk egyet!	
+ENGIN-0824	taunts/engy/eng_taunt_flip_int_08.mp3	Ki forog?	
+ENGIN-0825	taunts/engy/eng_taunt_flip_int_11.mp3	Ki forog?	
+ENGIN-0826	taunts/engy/eng_taunt_flip_int_13.mp3	Lábat ide!	
+ENGIN-0827	taunts/engy/eng_taunt_flip_int_14.mp3	Lábat ide!	
+ENGIN-0828	taunts/engy/eng_taunt_head_end_07.mp3	Hú!	
+ENGIN-0829	taunts/engy/eng_taunt_head_end_08.mp3	Je!	
+ENGIN-0830	taunts/engy/eng_taunt_head_end_13.mp3	Rendben!	
+ENGIN-0831	taunts/engy/eng_taunt_int_02.mp3	Csináljuk!	
+ENGIN-0832	taunts/engy/eng_taunt_int_03.mp3	Csináljuk meg!	
+ENGIN-0833	taunts/engy/eng_taunt_int_05.mp3	Csináljuk.	
+ENGIN-0834	taunts/engy/eng_taunt_int_09.mp3	Rendben!	
+ENGIN-0835	taunts/engy/eng_taunt_int_10.mp3	Rendben!	
+ENGIN-0836	taunts/engy/eng_taunt_int_11.mp3	Rendben.	
+ENGIN-0837	taunts/engy/eng_taunt_int_12.mp3	Rendben.	
+ENGIN-0838	taunts/engy/eng_taunt_int_13.mp3	Rendben.	
+ENGIN-0839	taunts/engy/eng_taunt_int_19.mp3	Gyerünk!	
+ENGIN-0840	taunts/engy/eng_taunt_int_21.mp3	Gyerünk!	
+ENGIN-0841	taunts/engy/eng_taunt_int_22.mp3	Gyerünk.	
+ENGIN-0842	taunts/engy/eng_taunt_int_23.mp3	Gyerünk.	
+ENGIN-0843	taunts/engy/eng_taunt_int_24.mp3	Gyerünk.	
+ENGIN-0844	taunts/engy/eng_taunt_int_25.mp3	Gyerünk!	
+ENGIN-0845	taunts/engy/eng_taunt_int_31.mp3	Csináljuk!	
+ENGIN-0846	taunts/engy/eng_taunt_int_36.mp3	Gyerünk már!	
+ENGIN-0847	taunts/engy/eng_taunt_int_37.mp3	Gyerünk már!	
+ENGIN-0848	taunts/engy/eng_taunt_int_38.mp3	Gyerünk már!	
+ENGIN-0849	taunts/engy/eng_taunt_int_39.mp3	Gyerünk.	
+ENGIN-0850	taunts/engy/eng_taunt_int_41.mp3	Gyerünk már!	
+ENGIN-0851	taunts/engy/eng_taunt_int_44.mp3	Ki van velem?	
+ENGIN-0852	taunts/engy/eng_taunt_int_46.mp3	Velem?	
+ENGIN-0853	taunts/engy/eng_taunt_rps_exert_01.mp3	Egy!	
+ENGIN-0854	taunts/engy/eng_taunt_rps_exert_02.mp3	Kettő!	
+ENGIN-0855	taunts/engy/eng_taunt_rps_exert_03.mp3	Három!	
+ENGIN-0856	taunts/engy/eng_taunt_rps_exert_07.mp3	Háromra!	
+ENGIN-0857	taunts/engy/eng_taunt_rps_int_01.mp3	Kő, papír, olló!	
+ENGIN-0858	taunts/engy/eng_taunt_rps_int_03.mp3	Kő, papír, olló, fiúk!	
+ENGIN-0859	taunts/engy/eng_taunt_rps_int_07.mp3	Ki dob egyet?	
+ENGIN-0860	taunts/engy/eng_taunt_rps_lose_22.mp3	A fene ezt a játékot!	
+ENGIN-0861	taunts/engy/eng_taunt_rps_lose_25.mp3	Te aljas gazember.	
+ENGIN-0862	taunts/engy/eng_taunt_rps_lose_29.mp3	Hát, ez elrontotta a kedvem.	
+ENGIN-0863	taunts/engy/eng_taunt_rps_lose_31.mp3	Szép munka.	
+ENGIN-0864	taunts/engy/eng_taunt_rps_win_06.mp3	Olló vágja a papírt, haver!	
+ENGIN-0865	taunts/engy/eng_taunt_rps_win_07.mp3	Papír fedi a követ!	
+ENGIN-0866	taunts/engy/eng_taunt_rps_win_10.mp3	Kő veri az ollót, fiam!	
+ENGIN-0867	taunts/engy/eng_taunt_rps_win_26.mp3	Hé, kifáradtál, fiú!	
+ENGIN-0868	taunts/engy/engineer_cheers02.mp3	Húúúú-húú!	
+ENGIN-0869	toughbreak/eng_quest_complete_easy_01.mp3	Szép munka!	
+ENGIN-0870	toughbreak/eng_quest_complete_easy_02.mp3	Kész, és kész.	
+ENGIN-0871	toughbreak/eng_quest_complete_easy_04.mp3	Jó munka, pajtás!	
+ENGIN-0872	toughbreak/eng_quest_complete_easy_07.mp3	A szerződés semmi volt!	
+ENGIN-0873	toughbreak/eng_quest_complete_easy_08.mp3	A szerződés csak kalap volt, marha nélkül!	
+ENGIN-0874	toughbreak/eng_quest_complete_easy_09.mp3	Őrtornyaim elintézték volna!	
+ENGIN-0875	toughbreak/eng_quest_complete_easy_11.mp3	Gyorsabb volt, mint bunyó egy fülkében!	
+ENGIN-0876	toughbreak/eng_quest_complete_easy_13.mp3	A fene, csak most kezdtem bele!	
+ENGIN-0877	toughbreak/eng_quest_complete_easy_14.mp3	Már végeztünk? Ez aztán kár!	
+ENGIN-0878	toughbreak/eng_quest_complete_easy_15.mp3	Keményebb kalapom is van!	
+ENGIN-0879	toughbreak/eng_quest_complete_easy_16.mp3	Hát, nem rossz!	
+ENGIN-0880	toughbreak/eng_quest_complete_hard_02.mp3	Szép munka, pajtás!	
+ENGIN-0881	toughbreak/eng_quest_complete_hard_03.mp3	Magasan szárnyalunk!	
+ENGIN-0882	toughbreak/eng_quest_complete_hard_04.mp3	Jó, hogy túl vagyunk rajta!	
+ENGIN-0883	toughbreak/eng_quest_complete_hard_05.mp3	Ez aztán sok munka volt!	
+ENGIN-0884	toughbreak/eng_quest_complete_hard_06.mp3	Így kell ezt csinálni!	
+ENGIN-0885	toughbreak/eng_quest_complete_hard_07.mp3	Jíhá!	
+ENGIN-0886	toughbreak/eng_quest_complete_hard_10.mp3	Csak két sebességünk van: gyors és gyorsabb!	

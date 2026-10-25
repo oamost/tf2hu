@@ -19,7 +19,7 @@ Rules:
   48 flags were resolved through 21 source-linked, acoustically corroborated
   Administrator captions and 27 exact-path owner listening decisions. The
   original work row and proof have moved unchanged into `DONE.md`.
-- **T6.1 remains open:** eleven verified TSV corpora contain 6,736 imported Hungarian rows.
+- **T6.1 remains open:** twelve verified TSV corpora contain 7,622 imported Hungarian rows.
   These imports are not completed listening/quality sign-offs. By owner direction,
   `translation/` keeps TSV only; do not recreate raw TXT archives. Do not
   regenerate packages already handed over. New handovers require zero unresolved
@@ -28,6 +28,9 @@ Rules:
   current 950-ID package; only three owner-confirmed wordless entries were
   excluded. Its 26 syllable-budget warnings remain for timing/listening QA.
   Administrator's 802-row return is also imported, with no syllable-budget warnings.
+  Engineer's 886-row return is imported unchanged; its 101 syllable-budget
+  warnings remain for timing/listening QA. The six remaining speaker returns
+  (Medic, Merasmus, Pauling, Pyro, Soldier, Spy) cover 4,384 lines.
 - **T6.7 is complete:** all 18 word-bearing owners have verified packages covering
   12,006 lines. The nine newly cleared packages contain 7,022 lines; the nine
   previously handed-over packages were not rewritten. HHH and MONOCULUS are

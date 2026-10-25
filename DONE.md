@@ -165,6 +165,17 @@ There were zero syllable-budget warnings; the returned source and all ten prior
 corpora were unchanged, and no TXT archive was created. This is import-integrity
 proof, not a listening sign-off or full T6.1 completion.
 
+**Engineer T6.1 import supplement, 2026-10-25:** `translation/engineer.tsv`
+adds all 886 frozen package IDs and exact game paths, bringing the verified
+subtotal to twelve corpora / 7,622 rows. All returned Hungarian text and tags
+were preserved without repairs. Independent fresh and repeated isolated imports
+reproduced TSV SHA-256
+`8585a53eba815b5040149e986c6f637bc8fe2bd496736dffdf5605776aa44ce5`.
+All eleven prior corpora and the returned source were unchanged; no TXT archive
+was created. The 101 syllable-budget warnings are recorded for timing/listening
+QA, not silently treated as a quality sign-off. Fresh QA passed 72 tests and
+preflight passed 32 checks; full T6.1 remains open.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |
