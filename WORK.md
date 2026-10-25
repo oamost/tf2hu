@@ -72,17 +72,19 @@ Rules:
   Sparse voices must remain explicit feasibility cases, never silently omitted;
   processed variants and repeated utterances require audition and group-aware
   separation before pooling or splitting training data.
-- **Conversion backend remains undecided:** RVC is a candidate with documented
-  headless entrypoints, not a proven quality winner. Compare supported candidates
-  on held-out Hungarian performances against the untouched Drama 3 baseline.
-  An identity gain must not conceal worse acting, pronunciation or artifacts;
-  failed converted takes are not published automatically. The training command,
-  exported-weight compatibility, resource fit and filesystem/logging compliance
-  still need reproducible proof before a production backend is selected.
+- **Owner-selected conversion backend: RVC.** The owner selected its trained
+  character-identity stage after reviewing the alternatives and their risks.
+  Seed-VC is excluded from the implementation plan; do not install, download or
+  train it without new owner direction. Backend selection is not local capability
+  or quality proof: validate the real training command, exported-weight loading,
+  resource fit and filesystem/logging compliance before production training.
+  Compare RVC output against the unchanged Drama 3 performance for identity,
+  Hungarian pronunciation, emotion, timing and artifacts. An identity gain must
+  not conceal worse acting or content; failed converted takes are not published.
 - **Other owner-directed parallel work:** prepare the pinned Drama 3 adapter and
   outstanding Tier 0/Tier 2 foundation work. Shared contracts and exclusive file
   scopes must be agreed before concurrent implementation; the architecture
-  agreement is not approval of an unverified trainer or a training run.
+  agreement is not proof of a working trainer or approval of a training run.
 
 ---
 
@@ -135,8 +137,8 @@ Rules:
 | T4.7 | Package/install-emitter component (target layout supplied by mapping) | Keeps game layout knowledge out of the pipeline |
 | T4.8 | Orchestrator with resume, caching and deterministic reruns | 12k+ lines require restartable, efficient processing |
 | T4.9 | Unit and integration tests on synthetic fixtures | Prove components without depending on the game |
-| T4.10 | Prepare pipeline infrastructure for actual per-speaker audio-model training, producing learned weights and persistent provenance | Owner requests distinct learned character identities, not merely reference packs; trained models and provenance must outlive runs outside the repository |
-| T4.11 | Prepare a game-agnostic speaker-conversion component that applies the selected character's learned model to Drama 3 Hungarian audio, with explicit identity and performance-preservation QA | The owner agreed that Drama 3 supplies the Hungarian performance and a trained speaker stage supplies the final identity; the converter must not sacrifice pronunciation, emotion or TF2 vibe |
+| T4.10 | Prepare pipeline infrastructure for actual per-speaker RVC training, producing learned weights and persistent provenance | Owner requests distinct learned character identities, not merely reference packs; trained models and provenance must outlive runs outside the repository |
+| T4.11 | Prepare a game-agnostic RVC conversion component that applies the selected character's learned model to Drama 3 Hungarian audio, with explicit identity and performance-preservation QA | The owner agreed that Drama 3 supplies the Hungarian performance and trained RVC supplies the final identity; conversion must not sacrifice pronunciation, emotion or TF2 vibe |
 
 ## Tier 5 — TF2 mapping bridge
 
