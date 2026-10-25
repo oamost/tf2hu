@@ -37,10 +37,14 @@ class RvcStepTests(unittest.TestCase):
         data = json.loads((exp / "config.json").read_text())
         self.assertEqual(data["data"]["sampling_rate"], 48000)
         self.assertNotIn("speaker_info", data)
-        (exp / "config.json").write_text('{"sentinel": true}')
+        self.assertEqual(data["train"]["log_interval"], 1)
+        (exp / "config.json").write_text('{"sentinel": true, "train": {"log_interval": 200}}')
         rvc_step.prepare_experiment(self.rvc, exp, "48k", "v2")
-        self.assertEqual(json.loads((exp / "config.json").read_text()),
-                         {"sentinel": True})
+        data = json.loads((exp / "config.json").read_text())
+        self.assertTrue(data["sentinel"])
+        self.assertEqual(data["train"]["log_interval"], 1)
+        rvc_step.prepare_experiment(self.rvc, exp, "48k", "v2")
+        self.assertEqual(json.loads((exp / "config.json").read_text()), data)
 
     def test_prepare_experiment_rejects_missing_template(self):
         with self.assertRaises(SystemExit):

@@ -33,11 +33,12 @@ EPOCH_MARK = re.compile(r'(?:轮次|Train Epoch|Epoch)\s*[：:]\s*(\d+)')
 LOSSES = re.compile(r'loss_disc=([-+0-9.eE]+).*?loss_gen=([-+0-9.eE]+)')
 
 
-def child_env():
+def child_env(rvc):
     env = os.environ.copy()
     env.update(
         TMPDIR=str(ROOT / 'thirdparty' / 'tmp'),
         HF_HOME=str(ROOT / 'thirdparty' / 'hf-cache'),
+        PYTHONPATH=str(rvc) + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else ''),
         PYTHONDONTWRITEBYTECODE='1',
         PYTHONUNBUFFERED='1',
     )
@@ -48,7 +49,7 @@ def child_env():
 def stream(command, cwd, on_line=None):
     """Run a child with merged stderr, echo it, and offer each line to a parser."""
     print(f'[rvc_step] $ {subprocess.list2cmdline(command)}', flush=True)
-    child = subprocess.Popen(command, cwd=str(cwd), env=child_env(),
+    child = subprocess.Popen(command, cwd=str(cwd), env=child_env(cwd),
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              bufsize=1, text=True, errors='replace')
     try:
@@ -67,18 +68,56 @@ def stream(command, cwd, on_line=None):
 
 
 def prepare_experiment(rvc, exp_dir, rate, version):
-    """Create the experiment directory and its config.json, as the WebUI does."""
+    """Create the experiment config, as the WebUI does, and log every step.
+
+    RVC's default ``log_interval`` of 200 means a small corpus never prints a
+    loss line at all; one line per step is what makes loss visible per epoch.
+    """
     exp_dir.mkdir(parents=True, exist_ok=True)
     config_path = exp_dir / 'config.json'
-    if config_path.exists():
-        return
     template = rvc / 'configs' / version / f'{rate}.json'
     if not template.is_file():
         raise SystemExit(f'no RVC config template for {version}/{rate}: {template}')
-    data = json.loads(template.read_text(encoding='utf-8'))
+    if config_path.exists():
+        data = json.loads(config_path.read_text(encoding='utf-8'))
+    else:
+        data = json.loads(template.read_text(encoding='utf-8'))
     data.pop('speaker_info', None)
-    config_path.write_text(json.dumps(data, ensure_ascii=False, indent=4,
-                                     sort_keys=True) + '\n', encoding='utf-8')
+    if data.setdefault('train', {}).get('log_interval') != 1:
+        data['train']['log_interval'] = 1
+        config_path.write_text(json.dumps(data, ensure_ascii=False, indent=4,
+                                         sort_keys=True) + '\n', encoding='utf-8')
+
+
+def require_output(directory, what):
+    """RVC preprocessing logs its own failures and still exits 0; check the output."""
+    if not directory.is_dir() or not any(directory.iterdir()):
+        raise SystemExit(f'{what} produced nothing in {directory}')
+
+
+def write_filelist(exp_dir, version, f0=True):
+    """Write RVC's training filelist, as the WebUI does (without mute padding)."""
+    gt = exp_dir / '0_gt_wavs'
+    feat = exp_dir / ('3_feature768' if version == 'v2' else '3_feature256')
+    f0_dir = exp_dir / '2a_f0'
+    f0nsf_dir = exp_dir / '2b-f0nsf'
+    lines = []
+    for wav in sorted(gt.glob('*.wav')):
+        name = wav.stem
+        npy = feat / f'{name}.npy'
+        if not npy.is_file():
+            continue
+        if f0:
+            a, b = f0_dir / f'{name}.wav.npy', f0nsf_dir / f'{name}.wav.npy'
+            if not (a.is_file() and b.is_file()):
+                continue
+            lines.append(f'{wav}|{npy}|{a}|{b}|0')
+        else:
+            lines.append(f'{wav}|{npy}|0')
+    if not lines:
+        raise SystemExit(f'no usable feature rows in {exp_dir}')
+    (exp_dir / 'filelist.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    return len(lines)
 
 
 def parse_line(line, state):
@@ -120,6 +159,10 @@ def main(argv=None):
     parser.add_argument('--index-cpu', type=int, default=4)
     parser.add_argument('--reuse-features', action='store_true',
                         help='skip preprocessing when features already exist')
+    parser.add_argument('--fresh', action='store_true',
+                        help='drop previous checkpoints and exported weights first')
+    parser.add_argument('--exp', default='',
+                        help='experiment name (default tf2hu_<speaker>)')
     args = parser.parse_args(argv)
 
     rvc = args.rvc.resolve()
@@ -128,29 +171,54 @@ def main(argv=None):
     if not args.python.is_file():
         raise SystemExit(f'missing RVC python: {args.python}')
 
-    train_dir = args.dataset / 'train'
+    train_dir = (args.dataset / 'train').resolve()
     clips = sorted(p for p in train_dir.glob('*.wav')) if train_dir.is_dir() else []
     if not clips:
         raise SystemExit(f'no training wavs in {train_dir}')
 
     rate = RATES[args.rate]
-    exp = f'tf2hu_{args.speaker}'
+    exp = args.exp or f'tf2hu_{args.speaker}'
     exp_dir = rvc / 'logs' / exp
     prepare_experiment(rvc, exp_dir, args.rate, args.version)
+    if args.fresh:
+        for stale in list(exp_dir.glob('G_*.pth')) + list(exp_dir.glob('D_*.pth')):
+            stale.unlink()
+        (rvc / 'assets' / 'weights' / f'{exp}.pth').unlink(missing_ok=True)
 
     feature_dir = exp_dir / ('3_feature768' if args.version == 'v2' else '3_feature256')
-    have_features = feature_dir.is_dir() and any(feature_dir.iterdir())
+    feature_dirs = [feature_dir, exp_dir / '2a_f0', exp_dir / '2b-f0nsf'] if args.f0 else [feature_dir]
+    have_features = all(d.is_dir() and any(d.iterdir()) for d in feature_dirs)
     if args.reuse_features and have_features:
-        print(f'[rvc_step] reusing {feature_dir.name} with {len(list(feature_dir.iterdir()))} files',
-              flush=True)
+        print(f'[rvc_step] reusing {feature_dir.name} with '
+              f'{len(list(feature_dir.iterdir()))} files', flush=True)
     else:
         print('stage: preprocess', flush=True)
-        code = stream([str(args.python), 'train/preprocess.py', str(train_dir),
+        code = stream([str(args.python), '-m', 'train.preprocess', str(train_dir),
                        str(rate), str(args.nproc), str(exp_dir), 'False',
                        f'{args.per:.1f}'], rvc)
         if code:
             raise SystemExit(f'preprocess failed with {code}')
+        require_output(exp_dir / '0_gt_wavs', 'preprocess')
+        if args.f0:
+            print('stage: feature', flush=True)
+            code = stream([str(args.python), '-m', 'train.dataset.extract_f0', 'cuda',
+                           '1', '0', args.gpus.split('-')[0], str(exp_dir), 'True'], rvc)
+            if code:
+                raise SystemExit(f'f0 extraction failed with {code}')
+            require_output(exp_dir / '2a_f0', 'f0 extraction')
+            require_output(exp_dir / '2b-f0nsf', 'f0 extraction')
+        print('stage: feature', flush=True)
+        code = stream([str(args.python), '-m', 'train.dataset.extract_hubert_feature',
+                       'cuda', '1', '0', args.gpus.split('-')[0], str(exp_dir),
+                       args.version, 'True'], rvc)
+        if code:
+            raise SystemExit(f'HuBERT extraction failed with {code}')
+        require_output(feature_dir, 'HuBERT extraction')
 
+    rows = write_filelist(exp_dir, args.version, f0=bool(args.f0))
+    print(f'[rvc_step] filelist rows={rows}', flush=True)
+
+    (rvc / 'assets' / 'weights').mkdir(parents=True, exist_ok=True)
     total = args.epochs
     save_every = args.save_every or args.epochs
     print('stage: train', flush=True)
@@ -162,7 +230,7 @@ def main(argv=None):
             print(f'epoch: {epoch}/{total} loss_g={state["g"]} loss_d={state["d"]}',
                   flush=True)
 
-    code = stream([str(args.python), 'train/train.py', '-e', exp, '-sr', args.rate,
+    code = stream([str(args.python), '-m', 'train.train', '-e', exp, '-sr', args.rate,
                    '-f0', str(args.f0), '-bs', str(args.batch), '-g', args.gpus,
                    '-te', str(total), '-se', str(save_every), '-l', '1',
                    '-c', str(args.cache_gpu), '-sw', '1', '-v', args.version],
@@ -171,7 +239,7 @@ def main(argv=None):
         raise SystemExit(f'training failed with {code}')
 
     print('stage: index', flush=True)
-    code = stream([str(args.python), 'train/train_index.py', exp, args.version,
+    code = stream([str(args.python), '-m', 'train.train_index', exp, args.version,
                    str(args.output), str(args.index_cpu), 'single'], rvc)
     if code:
         print(f'[rvc_step] index build failed with {code}; continuing without an index',
