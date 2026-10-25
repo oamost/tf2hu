@@ -48,13 +48,25 @@ Rules:
 - **T6.8 implementation is proven:** all 722 currently selected carry clips have
   byte-identical outputs; unresolved clips are excluded. Evidence supplements are
   recorded in `DONE.md` without replacing the earlier 664-clip proof.
-- **New owner-directed parallel work:** scope speaker-training infrastructure,
-  the pinned Drama 3 synthesis adapter, and outstanding Tier 0/Tier 2 foundation
-  work. Shared contracts and non-overlapping file scopes must be agreed before
-  concurrent implementation; infrastructure preparation is not a training run.
-  The owner clarified that training means actual learned speaker-model weights,
-  not reference packs or cached conditioning codes. A compatible training backend
-  and deployment route remain under research; no backend is selected yet.
+- **Owner-agreed voice-production division:** approved Hungarian text and acting
+  direction feed Drama 3 to generate the spoken performance; a separately trained,
+  character-specific voice-conversion stage then targets the final voice identity;
+  QA checks both identity and preservation of Hungarian pronunciation, emotion,
+  rhythm, timing and TF2 vibe. Spy and Heavy must have distinct learned identities.
+  Conversion is intended to preserve the performance, not assumed to do so perfectly.
+  Training means actual learned weights, not reference packs or cached conditioning
+  codes. Trained models and provenance belong in `/prod/audiomodels/tf2hu`.
+- **Conversion backend remains undecided:** RVC is a candidate with documented
+  headless entrypoints, not a proven quality winner. Compare supported candidates
+  on held-out Hungarian performances against the untouched Drama 3 baseline.
+  An identity gain must not conceal worse acting, pronunciation or artifacts;
+  failed converted takes are not published automatically. The training command,
+  exported-weight compatibility, resource fit and filesystem/logging compliance
+  still need reproducible proof before a production backend is selected.
+- **Other owner-directed parallel work:** prepare the pinned Drama 3 adapter and
+  outstanding Tier 0/Tier 2 foundation work. Shared contracts and exclusive file
+  scopes must be agreed before concurrent implementation; the architecture
+  agreement is not approval of an unverified trainer or a training run.
 
 ---
 
@@ -108,6 +120,7 @@ Rules:
 | T4.8 | Orchestrator with resume, caching and deterministic reruns | 12k+ lines require restartable, efficient processing |
 | T4.9 | Unit and integration tests on synthetic fixtures | Prove components without depending on the game |
 | T4.10 | Prepare pipeline infrastructure for actual per-speaker audio-model training, producing learned weights and persistent provenance | Owner requests distinct learned character identities, not merely reference packs; trained models and provenance must outlive runs outside the repository |
+| T4.11 | Prepare a game-agnostic speaker-conversion component that applies the selected character's learned model to Drama 3 Hungarian audio, with explicit identity and performance-preservation QA | The owner agreed that Drama 3 supplies the Hungarian performance and a trained speaker stage supplies the final identity; the converter must not sacrifice pronunciation, emotion or TF2 vibe |
 
 ## Tier 5 — TF2 mapping bridge
 
