@@ -140,6 +140,20 @@ removed the nine raw TXT archives while leaving every TSV byte unchanged;
 future imports retain TSV only. Import integrity is not a subjective quality
 sign-off. Fresh QA discovery passes 70 tests; repository preflight passes 32 checks.
 
+**Demoman T6.1 import supplement, 2026-10-25:** `translation/demoman.tsv`
+adds 950 verified rows, bringing the verified subtotal to ten corpora / 5,934
+rows. The returned file contained the earlier 953-ID package; reconstructing
+that index from the pre-review records at `4390d67` and joining by exact game
+path excluded only owner-confirmed wordless old IDs 0886, 0924, and 0925.
+All 950 Hungarian texts were preserved, including the valid last three returned
+translations; 65 retained IDs were rebound and 15 unlisted
+`[whispering, mocking]` tags were split into `[whispering] [mocking]`.
+Independent fresh/repeated isolated ingestion reproduced TSV SHA-256
+`8d7e83009ff82fd5638fbabd39491fba4ed8bfe7b8a7aac8f09a47235f2226fd`.
+The returned source was unchanged, prior corpora were unchanged, and no TXT
+archive was created. The 26 correctly aligned syllable-budget warnings remain
+for timing/listening QA; this is not a subjective sign-off or full T6.1 completion.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |
