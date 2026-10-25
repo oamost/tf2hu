@@ -234,6 +234,22 @@ corpus preservation. All sixteen prior corpora remain unchanged; no TXT archive
 was created. Independent QA passed 72 tests and preflight passed 32 checks;
 this is import integrity, not an audio/listening sign-off or full T6.1 completion.
 
+**Spy T6.1 import supplement, 2026-10-25:** `translation/spy.tsv` adds all 899
+canonical package IDs and exact game paths, bringing the corpus to eighteen
+corpora / 12,006 rows, which is every translatable line in the catalogue. The
+returned block (`bin/staging/packages/spy/spy_translated.md`, 33,054 B, SHA-256
+`aa95d8bdbd4ff8367d82824e252c03775762cc8091f48856ed444ff71b9911d5`) yields 899
+unique rows with zero extra, missing or duplicate IDs, and the stored TSV
+(61,282 B, SHA-256
+`0ee473a53a90ae520883edb03bd6b9389976edcb24cca6a292e76b7949ac9b25`) reproduces
+byte-identically under fresh and repeated isolated ingestion. All 899 raw
+text/tag pairs survive unchanged, with zero tag-vocabulary, scoped-tag, bracket,
+ellipsis, empty-text or syllable-budget problems. The frozen `ids.tsv` and a
+fresh `make_packages.build_package("spy", build_lines.build())` agree on all 899
+IDs, their order and their paths. All seventeen prior corpora were unchanged,
+no TXT archive was created, and independent QA passed 72 tests. This is import
+integrity, not a listening sign-off or full T6.1 completion.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |
