@@ -81,7 +81,7 @@
 | T6.4 | Coverage proof: every extracted input line has a finalized output | No silent English remnants |
 | T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
 | T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
-| T6.9 | Resolve the 205 syllable-budget warnings raised by the imported corpora (Demoman 26, Engineer 101, Medic 9, Merasmus 68, Pauling 1) through timing QA and owner listening, shortening or retaking the rows that overrun their slot | A line that cannot fit its slot is clipped or rushed in game, and the warning is a measurement rather than a taste |
+| T6.9 | Resolve the 856 syllable-budget warnings across the eighteen corpora (Sniper 432, Scout 177, Engineer 101, Merasmus 68, Heavy 36, Demoman 26, Medic 9, Blutarch 3, Bot Worker 2, Pauling 1, Redmond 1) through timing QA and owner listening, shortening or retaking the rows that overrun their slot | A line that cannot fit its slot is clipped or rushed in game, and the warning is a measurement rather than a taste |
 
 ## Tier 7 — Installment and round-trip
 
