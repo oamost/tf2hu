@@ -82,7 +82,6 @@
 | T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
 | T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
 | T6.9 | Resolve the 856 syllable-budget warnings across the eighteen corpora (Sniper 432, Scout 177, Engineer 101, Merasmus 68, Heavy 36, Demoman 26, Medic 9, Blutarch 3, Bot Worker 2, Pauling 1, Redmond 1) through timing QA and owner listening, shortening or retaking the rows that overrun their slot | A line that cannot fit its slot is clipped or rushed in game, and the warning is a measurement rather than a taste |
-| T6.10 | Review every line of all eighteen corpora for Drama 3 tag utilization and record it as `qa/translation_drama3_review.tsv` beside `qa/translation_review.tsv`: whether a documented tag is missing, wrongly present, the wrong direction, malformed, or a bad combination, judged against the line's English delivery, situation and the Drama 3 vocabulary and rules | Drama 3 performance is carried by its tags; an untagged laugh or a stray `[angry]` on a joke is a defect no text-only review can see, and the tag vocabulary is too easy to get subtly wrong |
 | T6.11 | Apply the text review and the Drama 3 tag review to `translation/*.tsv`, speaker by speaker, to produce the final owner-approved translation materials | Two independent verdict sets only become a better corpus when they are applied deliberately and re-verified, never merged blindly |
 
 ## Tier 7 — Installment and round-trip
