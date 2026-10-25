@@ -188,6 +188,19 @@ was created. Nine syllable-budget warnings remain for timing/listening QA.
 Fresh QA passed 72 tests and preflight passed 32 checks; this is import integrity,
 not a listening sign-off or full T6.1 completion.
 
+**Merasmus T6.1 import supplement, 2026-10-25:** `translation/merasmus.tsv`
+adds all 852 frozen package IDs and paths, bringing the verified subtotal to
+fourteen corpora / 9,128 rows. A corrupted return joined IDs 0068/0069; the owner
+approved 0068 as `Lekésted a Gargoyle-t!` and lossless recovery of 0069 as
+`Túl lassú, halandó! A Gargoyle elment!`, both with empty tags. The other 850
+text/tag pairs are unchanged. Independent fresh/repeated isolated imports
+reproduced TSV SHA-256
+`555f415411eb3288d43b3e3b71a24be6f37ddeb897c0366fcacbda1b99cd20f4`.
+ID 0779 preserves Japanese `konnichiwa` in Latin script. The returned source and
+all thirteen prior corpora were unchanged; no TXT archive was created. The 68
+syllable-budget warnings remain for timing/listening QA. Fresh QA passed 72 tests
+and preflight passed 32 checks; full T6.1 remains open.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |

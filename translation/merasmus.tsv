@@ -1,0 +1,853 @@
+id	path	hungarian	tags
+MERAS-0001	halloween_boo1.mp3	Bú!	
+MERAS-0002	halloween_boo2.mp3	Bojuh!	
+MERAS-0003	halloween_boo3.mp3	Bojmuh!	
+MERAS-0004	halloween_boo4.mp3	Bú!	
+MERAS-0005	halloween_boo5.mp3	Bojmuh!	
+MERAS-0006	halloween_boo6.mp3	BÚ!	[shouting]
+MERAS-0007	halloween_boo7.mp3	Bú!	
+MERAS-0008	halloween_merasmus/hall2015_bonus_01.mp3	Hűha, ez aztán tényleg, de tényleg nagyon-nagyon jó volt!	
+MERAS-0009	halloween_merasmus/hall2015_bonus_02.mp3	Hű, Merasmus el van ragadtatva!	
+MERAS-0010	halloween_merasmus/hall2015_bonus_03.mp3	Ön, ön bizony lenyűgözte Merasmust ezzel!	
+MERAS-0011	halloween_merasmus/hall2015_bonus_04.mp3	Merasmust nem könnyű lenyűgözni. De önnek sikerült, halandó! Lenyűgözte a nagy főnököt.	
+MERAS-0012	halloween_merasmus/hall2015_bonus_05.mp3	Merasmust nem könnyű lenyűgözni. De önnek sikerült! Halandó, ön, ön lenyűgözte a nagy főnököt.	
+MERAS-0013	halloween_merasmus/hall2015_bonus_06.mp3	Egyetlen emberi élet után, halandó, ön igazán egészen jó ebben!	
+MERAS-0014	halloween_merasmus/hall2015_bonus_07.mp3	Ön, hm, hűha! Úgy értem, egyszerűen hűha! Nincs önnek valami rendes nappali munkája? Komolyan, ez, ez hűha!	
+MERAS-0015	halloween_merasmus/hall2015_bonus_08.mp3	Nézzék csak! Merasmus megivott néhány koktélt! De ön a legeslegjobb, haver! Komolyan, én, én egyszerűen imádom önt, haver, imádom!	
+MERAS-0016	halloween_merasmus/hall2015_bonus_09.mp3	Merasmus nem fog hazudni önnek: ez tényleg nagyon jó volt!	
+MERAS-0017	halloween_merasmus/hall2015_bonus_10.mp3	Bolond! Én, ah, szép munka. Azt sem tudom, miért nevezem önt bolondnak az esetek felében. Egyszerűen, tudja, Merasmus az orosz maffiának tartozik, nagyon-nagyon sok pénzzel. Azt mondják, le fogják vágni Merasmus ujjait. Az ujjait! Heh heh. Heh. Talán Merasmus az igazi bolond.	[laughs]
+MERAS-0018	halloween_merasmus/hall2015_contractwin_01.mp3	Bolond! De egy sikeres bolond!	
+MERAS-0019	halloween_merasmus/hall2015_contractwin_02.mp3	Remekül sikerült!	
+MERAS-0020	halloween_merasmus/hall2015_contractwin_03.mp3	Ez kiváló!	
+MERAS-0021	halloween_merasmus/hall2015_contractwin_04.mp3	Ó, ez fenséges!	
+MERAS-0022	halloween_merasmus/hall2015_contractwin_05.mp3	Tűnj el, szerződés! Egy halandó bizony legyőzött téged!	
+MERAS-0023	halloween_merasmus/hall2015_contractwin_06.mp3	Rendkívüli, halandó!	
+MERAS-0024	halloween_merasmus/hall2015_contractwin_08.mp3	Igen! Igen! Igen!	
+MERAS-0025	halloween_merasmus/hall2015_contractwin_10.mp3	Visszaküldöm ezt a szerződést oda, ahonnan jött, a bűzverembe!	
+MERAS-0026	halloween_merasmus/hall2015_contractwin_11.mp3	Ön legyőzte a kihívásomat, halandó!	
+MERAS-0027	halloween_merasmus/hall2015_contractwin_12.mp3	Ön meghódította az átkozott szerződésemet!	
+MERAS-0028	halloween_merasmus/hall2015_contractwin_13.mp3	Ön győzött a rettenetes rémfeladatom felett!	
+MERAS-0029	halloween_merasmus/hall2015_contractwin_14.mp3	Bolond! Ööö, nos, azért szép munka.	
+MERAS-0030	halloween_merasmus/hall2015_contractwin_15.mp3	A pokolian meraszküldetés, teljesítve!	
+MERAS-0031	halloween_merasmus/hall2015_contractwin_16.mp3	Kegyetlen meraszküldetés, elsajátítva!	
+MERAS-0032	halloween_merasmus/hall2015_contractwin_17.mp3	Gonosz meraszküldetés, elsajátítva!	
+MERAS-0033	halloween_merasmus/hall2015_fightmeras_01.mp3	Íme egy szerződés, amit én csak így hívok: a biztos végzete!	[shouting]
+MERAS-0034	halloween_merasmus/hall2015_fightmeras_02.mp3	Remélem, a lelke jó állapotban van, halandó! Mert amikor ebben elbukik, én bizony elveszem öntől a lelkét!	[shouting]
+MERAS-0035	halloween_merasmus/hall2015_fightmeras_03.mp3	Ön soha nem fog legyőzni engem! És én elveszem a lelkét!	[shouting]
+MERAS-0036	halloween_merasmus/hall2015_fightmeras_04.mp3	Ön merészel velem harcolni? Ó, halandó, ez bizony nagyon kínos lesz!	[shouting]
+MERAS-0037	halloween_merasmus/hall2015_fightmeras_05.mp3	Szóval azt hiszi, van benne annyi, hogy legyőzze Merasmust? A temetése, halandó! A ritkán látogatott koldustemetése!	[shouting]
+MERAS-0038	halloween_merasmus/hall2015_fightmeras_06.mp3	A kihívása az, hogy legyőzzön engem! De nem fog! És amikor elbukik, elveszem a lelkét!	[shouting]
+MERAS-0039	halloween_merasmus/hall2015_fightmeras_07.mp3	Ez minden, amit erről a következő szerződésről mondani akarok! Ó, várjunk csak, még egy dolog! Ahuuu!	[shouting]
+MERAS-0040	halloween_merasmus/hall2015_fightmeras_08.mp3	Az ön következő célpontja én vagyok! Merasmus!	[shouting]
+MERAS-0041	halloween_merasmus/hall2015_fightmeras_10.mp3	Az ön következő célpontja én vagyok! Ahuuu!	[laughs]
+MERAS-0042	halloween_merasmus/hall2015_fightmeras_11.mp3	Reszkessen, halandó, Merasmus szörnyű mágiájának hátborzongató, borzalmas, rettenetes rémsége előtt!	[shouting]
+MERAS-0043	halloween_merasmus/hall2015_fightmeras_12.mp3	A következő pokoli szerződése, várjon csak, várjon egy kicsit, lássuk csak, megölni engem. Hm. Őszintén meglep, hogy ezt egyáltalán beleírtam.	
+MERAS-0044	halloween_merasmus/hall2015_fightmeras_rare_01.mp3	Vagy megöli a múltbeli énem, és én megkapom a lelkem, vagy a múltbeli énem megöli önt, és én megkapom az önét! Nem érdekel! Ma éjjel minden a lelkekről szól!	[laughs]
+MERAS-0045	halloween_merasmus/hall2015_fightmeras_rare_02.mp3	Ha elbukik, halandó, akkor megszegi a szerződést. És én bizony kártérítést fogok kérni, a lelke formájában! És anyagi kártérítést is. Merasmus ugyanis a menhelyen lakik.	[laughs]
+MERAS-0046	halloween_merasmus/hall2015_fightmeras_rare_03.mp3	Szép lélek ez, amilyenje csak van! Kár lenne, ha egy varázsló elvenné, amikor elbukik ezt a küldetést!	
+MERAS-0047	halloween_merasmus/hall2015_fightmeras_rare_04.mp3	Fogadni mernék, hogy megnyeri ezt a szerződést? Nos? A lelkét is feltenné rá? Kérem, jegyezze meg, hogy nem fenyegetem meg kifejezetten, és nem is írja alá ezt a szerződést kényszer hatása alatt. Az, az bizony nem lenne jó Merasmusnak.	[laughs]
+MERAS-0048	halloween_merasmus/hall2015_fightmeras_rare_05.mp3	Külső: temető. Ráközelítünk egy holttestre, amely vérfoltos szerződést tart a kezében. A holttest az öné! Így van! Merasmus éppen egy remek forgatókönyvön dolgozik!	
+MERAS-0049	halloween_merasmus/hall2015_fightmeras_rare_06.mp3	Ha ha ha ha, halandó! Meg tudja ölni magát Merasmust? És ha nem túl nagy kérés, meg tudná tenni, mielőtt az orosz maffia megteszi? Mert ők egészen egyértelművé tették, hogy nem fogják gyorsan megölni Merasmust.	[laughs]
+MERAS-0050	halloween_merasmus/hall2015_fightmeras_rare_07.mp3	Ez a szerződés száz százalékig, szó szerint Charles Dickens Halloween-klasszikusa: a Karácsonyi ének. Készüljön fel, hogy találkozik a múltbéli Merasmus szellemével! Lejárt a szerzői jog! Ahuuu!	
+MERAS-0051	halloween_merasmus/hall2015_fightmeras_rare_08.mp3	Ha a következő szerződésben eléri a végzetét, mondjon köszönetet Merasmusnak! És ha el tudja olvasni ezt a pokoli szerződést, mondjon köszönetet egy tanárnak! Fontos munka. Alul vannak fizetve. Boldog Halloween-t mindenkinek!	
+MERAS-0052	halloween_merasmus/hall2015_fightmeras_win_01.mp3	A pokolba önnel és a lelkével!	
+MERAS-0053	halloween_merasmus/hall2015_fightmeras_win_02.mp3	Bolond! Valahogy mégis sikeres bolond!	
+MERAS-0054	halloween_merasmus/hall2015_fightmeras_win_03.mp3	Mi az! A fene, ez így nem helyes!	
+MERAS-0055	halloween_merasmus/hall2015_fightmeras_win_04.mp3	Neeee!	
+MERAS-0056	halloween_merasmus/hall2015_fightmeras_win_05.mp3	Ön? Legyőzte Merasmust? Tudja mit, tartsa meg a lelkét! Biztos szemét és kosz van benne!	
+MERAS-0057	halloween_merasmus/hall2015_fightmeras_win_06.mp3	Mi az? Hogy csinálta ezt?	
+MERAS-0058	halloween_merasmus/hall2015_fightmeras_win_07.mp3	Mi az? Legyőzött engem? Merasmus újraszámlálást követel!	
+MERAS-0059	halloween_merasmus/hall2015_fightmeras_win_08.mp3	Legyőzött engem? Neeee! Majdnem megvolt a lelke!	
+MERAS-0060	halloween_merasmus/hall2015_fightmeras_win_09.mp3	Nem is kellett a büdös lelke!	
+MERAS-0061	halloween_merasmus/hall2015_fightmeras_win_12.mp3	Ön nyert? Hogyan nyert?	
+MERAS-0062	halloween_merasmus/hall2015_fightmeras_win_13.mp3	Ezt biztosan viccnek szánja Merasmus számára.	
+MERAS-0063	halloween_merasmus/hall2015_fightmeras_win_14.mp3	Az orosz maffia felé fennálló tartozásom átszáll önre!	[laughs]
+MERAS-0064	halloween_merasmus/hall2015_fightmeras_win_15.mp3	Lehet, hogy megölt. De ön még mindig egy bolond, várjon. Mi az, Gandalf? Igen. Gandalf azt üzeni, hogy itt van velem a varázslómennyországban. Mert meghal a könyvben. Reméljük, hogy ez elrontotta a kedvét. Igen. És Harry Potter is itt van.	
+MERAS-0065	halloween_merasmus/hall2015_fightmeras_win_16.mp3	Várjon, várjon, várjon. Merasmus laggolt. Újra.	
+MERAS-0066	halloween_merasmus/hall2015_garg_gone_01.mp3	A Gargoyle elment!	
+MERAS-0067	halloween_merasmus/hall2015_garg_gone_03.mp3	A Gargoyle, elment!	
+MERAS-0068	halloween_merasmus/hall2015_garg_gone_06.mp3	Lekésted a Gargoyle-t!	
+MERAS-0069	halloween_merasmus/hall2015_garg_gone_07.mp3	Túl lassú, halandó! A Gargoyle elment!	
+MERAS-0070	halloween_merasmus/hall2015_garg_gone_08.mp3	A Gargoyle eltűnt egy másik birodalomba!	
+MERAS-0071	halloween_merasmus/hall2015_garg_gone_09.mp3	Nem volt elég gyors! A Gargoyle elment!	
+MERAS-0072	halloween_merasmus/hall2015_garg_got_01.mp3	Megszerezte a Gargoyle-t!	
+MERAS-0073	halloween_merasmus/hall2015_garg_got_02.mp3	Szép munka, halandó!	
+MERAS-0074	halloween_merasmus/hall2015_garg_got_03.mp3	Ön összegyűjtötte a Gargoyle-t!	
+MERAS-0075	halloween_merasmus/hall2015_garg_got_05.mp3	Igen! A Gargoyle az öné!	
+MERAS-0076	halloween_merasmus/hall2015_garg_moved_03.mp3	A Gargoyle, elmozdult!	
+MERAS-0077	halloween_merasmus/hall2015_garg_moved_05.mp3	Túl sokáig tartott! A Gargoyle elmozdult!	
+MERAS-0078	halloween_merasmus/hall2015_garg_spawn_01.mp3	Megjelent egy Gargoyle!	
+MERAS-0079	halloween_merasmus/hall2015_garg_spawn_02.mp3	Megérkezett egy Gargoyle!	
+MERAS-0080	halloween_merasmus/hall2015_garg_spawn_03.mp3	Egy Gargoyle valahol a pályán van!	
+MERAS-0081	halloween_merasmus/hall2015_garg_spawn_04.mp3	Bolond! Keresse meg a Gargoyle-t!	
+MERAS-0082	halloween_merasmus/hall2015_garg_spawn_05.mp3	Itt van egy Gargoyle!	
+MERAS-0083	halloween_merasmus/hall2015_garg_spawn_06.mp3	Megérkezett egy Gargoyle!	
+MERAS-0084	halloween_merasmus/hall2015_getcontract_04.mp3	MERAS-küldetés!	
+MERAS-0085	halloween_merasmus/hall2015_getcontract_06.mp3	Meraszküldetés!	
+MERAS-0086	halloween_merasmus/hall2015_getcontract_08.mp3	Meraszküldetés!	
+MERAS-0087	halloween_merasmus/hall2015_getcontract_12.mp3	Meraszküldetés, meri vállalni?	
+MERAS-0088	halloween_merasmus/hall2015_getcontract_13.mp3	Egy hátborzongatóan kemény meraszküldetés!	
+MERAS-0089	halloween_merasmus/hall2015_getcontract_15.mp3	Egy átkozott megállapodás, MEGKÖTTETETT!	
+MERAS-0090	halloween_merasmus/hall2015_getcontract_17.mp3	Egy sötét szerződés emelkedik fel jogi álmából!	
+MERAS-0091	halloween_merasmus/hall2015_getcontract_18.mp3	Meraszküldetés a züllött adósságok nyirkos mélyéről!	
+MERAS-0092	halloween_merasmus/hall2015_getcontract_20.mp3	Meraszküldetés, amely az őrület nyáladzó, ostoba szájából bugyogott elő!	
+MERAS-0093	halloween_merasmus/hall2015_getcontract_21.mp3	Gonosz szerződésküldés! Feladó: A FEKETE MÉLYTENGER!	
+MERAS-0094	halloween_merasmus/hall2015_getcontract_22.mp3	Egy félve megpillantott meraszküldetés integet az árnyakból!	
+MERAS-0095	halloween_merasmus/hall2015_getcontract_26.mp3	Milyen undorító borzalmak leselkednek e szerződés vízjelezett lapjain?	
+MERAS-0096	halloween_merasmus/hall2015_getcontract_27.mp3	Meraszküldetés!	
+MERAS-0097	halloween_merasmus/hall2015_getcontractrare_01.mp3	Ha hangosan kimondanám e szerződés részleteit, a kicsiny világ, amit ismer, kettészakadna! Üdvözöljük a rémálmában, halandó! OLVASÁS!	
+MERAS-0098	halloween_merasmus/hall2015_getcontractrare_03.mp3	Ne nézze túl közelről ezt a meraszküldetést! Tele van pokolférgekkel, amit az ön tudósai ezüstös pikkelykéknek hívnak! Igen, halandó, jelentős vízkár érte Merasmus tárolóját!	
+MERAS-0099	halloween_merasmus/hall2015_getcontractrare_04.mp3	Mi ez a hang? Körmök kaparása a koporsófedélen, mert élve temették el? Lehet, hogy csak, ó várjon, halandó, hol vannak az ujjai! Nézzen le! Így van! Ön volt a koporsóba temetve! Végig!	
+MERAS-0100	halloween_merasmus/hall2015_getcontractrare_05.mp3	Gyakorolja magát a gonoszságot! Bár jogilag nem kikényszeríthető. Merasmus nem járt jogi egyetemre. Az utcán szerezte a diplomáját, a POKOL utcáin!	
+MERAS-0101	halloween_merasmus/hall2015_getcontractrare_06.mp3	Egy dagadó hold lóg nehézkesen az éjszakai égen! Azt hiszi, nem tudja befejezni ezt a szerződést! Meri hülyének nézetni a holdat?	
+MERAS-0102	halloween_merasmus/hall2015_getcontractrare_07.mp3	Ma éjjel leomlanak a korlátok! Az ismert és az ismeretlen között! A valós és a valótlan között! A kifizetett adósságok és az orosz maffia felé fennálló kifizetetlen adósságok között! Bőröndbe tették Merasmust, halandó.	[laughs]
+MERAS-0103	halloween_merasmus/hall2015_getcontractrare_09.mp3	Kedves halandó: minden, amit szeret, halott lesz hajnalra. Aláírás: Merasmus! Ui.: én még életben leszek. Mert még csak nem is kedvelem önt!	
+MERAS-0104	halloween_merasmus/hall2015_getcontractrare_10.mp3	Várjon egy pillanatot, Gandalf! Adnom kell egy szerződést valami lúzernek! Bocsánat, éppen Gandalf-fal telefonáltam! Tudja, a Szürke. Nagyon jó barát. Ez, öö, látom, hogy le van nyűgözve.	
+MERAS-0105	halloween_merasmus/hall2015_getcontractrare_11.mp3	Mi az, Harry Potter? Én vagyok a legjobb varázsló, és ön csak egy nagy, hülye szemétdomb? Nagy dolog ezt beismerni, Harry Potter. Várjon, adnom kell egy szerződést valami pojácának.	[laughs]
+MERAS-0106	halloween_merasmus/hall2015_getcontractrare_15.mp3	Reszkessen, halandó, ettől a szentségtelen szerződés öbleiben lüktető mérhetetlen gonosztól! KÉT SORKÖZ VAN BENNE!	[laughs]
+MERAS-0107	halloween_merasmus/hall2015_getcontractrare_16.mp3	Érzi, ahogy szorul a nyaka körül? Ez a szerződés KÖTELEZŐ ÉRVÉNYŰ, halandó!	
+MERAS-0108	halloween_merasmus/hall2015_getcontractrare_17.mp3	Egy szentségtelen szerződés, vérrel írva! Három példányban aláírva! A síron túlról hitelesítve!	
+MERAS-0109	halloween_merasmus/hall2015_getcontractrare_18.mp3	Ez a szerződés nem csak gonosz. Jogilag kötelező érvényű! Minden államban, kivéve Hawaii-t! Aloha, halandó!	[laughs]
+MERAS-0110	halloween_merasmus/hall2015_getcontractrare_19.mp3	Melegnek érzi a fenekét, halandó? Annak kell lennie, mert ez a szerződés most tette be önt a forró székbe!	
+MERAS-0111	halloween_merasmus/hall2015_getcontractrare_20.mp3	Ó, helló, Sauron! Mi az? Igen, Merasmus, igen, edzésben van. Hízelgő, hogy észrevette. Én, várjon, szerződést kell adnom valami zsoldosnak.	
+MERAS-0112	halloween_merasmus/hall2015_getcontractrare_21.mp3	Ma éjjel meglátogatja az elmúlt Halloweenek birodalmait. Emlékszik, amikor rábeszéltem Robbantós szemgolyóját, hogy támadjon meg mindenkit? Az elég gonosz volt! Vagy amikor a kapcsolataimat kihasználva előhoztam a Fejetlen Ló Nélküli Lovast! Hű, az gonosz!	[laughs]
+MERAS-0113	halloween_merasmus/hall2015_getcontractrare_22.mp3	Ma éjjel meglátogatja az elmúlt Halloweenek birodalmait. Mint amikor Katona mosómedve-menedékké alakította a gonosz kastélyomat! Ah ha. Mindenki emlékszik? Az, az rossz nap volt Merasmus számára. Sokáig tartott, mire kihevertem.	
+MERAS-0114	halloween_merasmus/hall2015_pumpbomb_02.mp3	Igen, csak menj tovább, haver.	
+MERAS-0115	halloween_merasmus/hall2015_pumpbomb_03.mp3	Ne érj hozzám, haver. Mindjárt felrobbanok az arcodba.	
+MERAS-0116	halloween_merasmus/hall2015_pumpbomb_04.mp3	Ki akarsz velem kezdeni?	
+MERAS-0117	halloween_merasmus/hall2015_pumpbomb_05.mp3	Felrobbantalak, haver. Meglátod, ha nem!	
+MERAS-0118	halloween_merasmus/hall2015_pumpbomb_06.mp3	Mit bámulsz?	
+MERAS-0119	halloween_merasmus/hall2015_pumpbomb_08.mp3	Te valami vicces fickó vagy?	
+MERAS-0120	halloween_merasmus/hall2015_pumpbomb_09.mp3	Nézzétek ezt a fickót.	
+MERAS-0121	halloween_merasmus/hall2015_pumpbomb_10.mp3	Igen, jobb, ha futsz.	
+MERAS-0122	halloween_merasmus/hall2015_pumpbomb_11.mp3	Szétrobbanok, rajtad, haver.	
+MERAS-0123	halloween_merasmus/hall2015_pumpbomb_12.mp3	Ne kényszeríts, hogy kijöjjek ebből a tökből!	
+MERAS-0124	halloween_merasmus/hall2015_pumpbomb_14.mp3	Csak menj tovább, haver. Én, én baj vagyok.	
+MERAS-0125	halloween_merasmus/hall2015_pumpbomb_15.mp3	Igen, jobb, ha futsz!	
+MERAS-0126	halloween_merasmus/hall2015_pumpbombboom_01.mp3	Bumm.	
+MERAS-0127	halloween_merasmus/hall2015_pumpbombboom_02.mp3	Báng.	
+MERAS-0128	halloween_merasmus/hall2015_pumpbombboom_03.mp3	Badda bumm.	
+MERAS-0129	halloween_merasmus/hall2015_pumpbombboom_04.mp3	Ka-bumm.	
+MERAS-0130	halloween_merasmus/hall2015_pumpbombboom_05.mp3	Puff.	
+MERAS-0131	halloween_merasmus/hall2015_pumpbombboom_06.mp3	Bamm.	
+MERAS-0132	halloween_merasmus/hall2015_pumpbombboom_07.mp3	Bááng.	
+MERAS-0133	halloween_merasmus/hall2015_reward_01.mp3	A fizetése!	
+MERAS-0134	halloween_merasmus/hall2015_reward_02.mp3	A fizetése!	
+MERAS-0135	halloween_merasmus/hall2015_reward_03.mp3	És most, a jutalom!	
+MERAS-0136	halloween_merasmus/hall2015_reward_04.mp3	És most, a jutalom!	
+MERAS-0137	halloween_merasmus/hall2015_reward_06.mp3	Vegye át a jutalmát!	
+MERAS-0138	halloween_merasmus/hall2015_reward_07.mp3	Egy szerződés, teljesítve!	
+MERAS-0139	halloween_merasmus/hall2015_reward_08.mp3	Ön kivételesen jó az ölésben, halandó. Újra igénybe vehetném a szolgálatait, az oroszoknál!	
+MERAS-0140	halloween_merasmus/hall2015_reward_09.mp3	Jól tette a dolgát, halandó!	
+MERAS-0141	halloween_merasmus/hall2015_reward_11.mp3	Gratulálok, halandó!	
+MERAS-0142	halloween_merasmus/hall2015_reward_12.mp3	Valóban szép munka, halandó! Kár, hogy nem olvasta el az apró betűs részt. Most ugyanis Merasmusé a parkolóhelye, az örökkévalóságig!	
+MERAS-0143	halloween_merasmus/hall2015_reward_13.mp3	Szép munka, halandó. Valóban szép! Vagy inkább azt mondjam, élőhalott? Kölcsönadna ötvenezer forintot?	[laughs]
+MERAS-0144	halloween_merasmus/hall2015_reward_14.mp3	Köszönöm, hogy teljesítette a gonosz parancsaimat. Aláírás: Merasmus.	
+MERAS-0145	halloween_merasmus/hall2015_reward_15.mp3	Elkövette a gonoszságot, itt a jutalom!	
+MERAS-0146	halloween_merasmus/hall2015_reward_16.mp3	Elkövette a bűnöket, itt a kifizetés!	
+MERAS-0147	halloween_merasmus/hall2015_reward_18.mp3	Merasmus fizeti az adósságait, különösen a társadalom felé! Merasmus letöltött néhány, nehéz évet, halandó.	
+MERAS-0148	halloween_merasmus/hall2015_reward_20.mp3	Lassítson, bajnok! Kifosztja Merasmust!	
+MERAS-0149	halloween_merasmus/hall2015_reward_21.mp3	Vegye el a díját, bolond!	
+MERAS-0150	halloween_merasmus/hall2015_reward_22.mp3	Vegye el a díját, bolond!	
+MERAS-0151	halloween_merasmus/hall2015_reward_25.mp3	Bolond! Kiérdemelte a díjat!	
+MERAS-0152	halloween_merasmus/hall2015_reward_26.mp3	Üdvözöljük a díjkiosztás ősi sumér rítusának borzongató szertartásán! Ketten mennek be, egy jön ki, egy ajándékkal!	
+MERAS-0153	halloween_merasmus/hall2015_reward_27.mp3	Nézze meg a szerződését, bolond! Észrevesz valami borzasztót? Nincs hitelesítve! Merasmus ideiglenesen adja önnek ezt a díjat! És találkozunk a bíróságon! Ahuuu!	
+MERAS-0154	halloween_merasmus/hall2015_reward_28.mp3	Bolond! Az ördöggel kötött alkut! És most learatja a jutalmat! Ami ez a jutalom. Az ördög talán véletlenül elszúrta ezt az egyet.	
+MERAS-0155	halloween_merasmus/hall2015_reward_29.mp3	Gratulálok! Az ajándék, amit adok, a halál! Ezt mondaná Merasmus, ha az ügyvédei nem figyelmeztették volna, hogy a halál nem elfogadható fizetési forma Új-Mexikóban.	
+MERAS-0156	halloween_merasmus/hall2015_reward_30.mp3	Vegye el a jutalmát! Az örök jutalmát! Hogy tisztán lássunk, Merasmus nem garantálja, hogy ez örökké tart. Ha harminc napon belül elromlik, rendben, hozza vissza. Utána magára van utalva! Ahuuu!	
+MERAS-0157	halloween_merasmus/sf12_appears01.mp3	Itt vagyok!	
+MERAS-0158	halloween_merasmus/sf12_appears02.mp3	Megérkeztem!	
+MERAS-0159	halloween_merasmus/sf12_appears03.mp3	Merasmus feltámadt!	
+MERAS-0160	halloween_merasmus/sf12_appears04.mp3	Reszkessenek, bolondok! Itt van Merasmus!	
+MERAS-0161	halloween_merasmus/sf12_appears07.mp3	Fussanak, bolondok! Fussanak Merasmus elől!	
+MERAS-0162	halloween_merasmus/sf12_appears08.mp3	Merasmus, a varázsló eljött a lelkükért!	
+MERAS-0163	halloween_merasmus/sf12_appears13.mp3	Katona! Soha ne dühítse fel a varázslót!	
+MERAS-0164	halloween_merasmus/sf12_appears14.mp3	Üdvözöljük. A végzetében!	
+MERAS-0165	halloween_merasmus/sf12_appears15.mp3	VÉGZET! Mindannyian veszve vannak!	
+MERAS-0166	halloween_merasmus/sf12_appears16.mp3	Élvezzék a Halloweent, halandók, mert ez lesz az utolsó!	
+MERAS-0167	halloween_merasmus/sf12_appears17.mp3	Merasmus véráradaton érkezik! Ó, helló, Katona.	[whispering]
+MERAS-0168	halloween_merasmus/sf12_attacks01.mp3	Ááá!	[shouting]
+MERAS-0169	halloween_merasmus/sf12_attacks03.mp3	Rááá!	[shouting]
+MERAS-0170	halloween_merasmus/sf12_attacks04.mp3	Rhhá!	[shouting]
+MERAS-0171	halloween_merasmus/sf12_attacks05.mp3	Hah!	[shouting]
+MERAS-0172	halloween_merasmus/sf12_attacks06.mp3	Plah!	[shouting]
+MERAS-0173	halloween_merasmus/sf12_attacks07.mp3	Ühüm hah!	[shouting]
+MERAS-0174	halloween_merasmus/sf12_attacks08.mp3	Rahhh!	[shouting]
+MERAS-0175	halloween_merasmus/sf12_attacks09.mp3	Mortisz Attagsta!	[shouting]
+MERAS-0176	halloween_merasmus/sf12_attacks10.mp3	Sztáffusz Attackum!	[shouting]
+MERAS-0177	halloween_merasmus/sf12_attacks11.mp3	Hehrrr!	[shouting]
+MERAS-0178	halloween_merasmus/sf12_bcon_headbomb01.mp3	Hé, haver! Kapsz egy bombafejet. Rohanj neki annak a varázslónak.	
+MERAS-0179	halloween_merasmus/sf12_bcon_headbomb02.mp3	Hé, haver! Kapsz egy bombafejet. Rohanj neki annak a varázslónak.	
+MERAS-0180	halloween_merasmus/sf12_bcon_headbomb03.mp3	Kapsz egy bombafejet. Rohanj neki annak a varázslónak. Hű, csináljuk!	
+MERAS-0181	halloween_merasmus/sf12_bcon_headbomb08.mp3	Hé, menj, robbantsd fel azt a varázslót helyettem, jó?	
+MERAS-0182	halloween_merasmus/sf12_bcon_headbomb09.mp3	Nincs sok időnk, rohanj neki annak a varázslónak, rendben?	
+MERAS-0183	halloween_merasmus/sf12_bcon_headbomb10.mp3	Hé, te! Fogd ezt! Rohanj neki annak a varázslónak, rendben? Rendben.	
+MERAS-0184	halloween_merasmus/sf12_bcon_headbomb13.mp3	Hé, én egy bombakönyv vagyok! Egész jó.	
+MERAS-0185	halloween_merasmus/sf12_bcon_headbomb14.mp3	Te és én, haver! Felrobbantjuk azt a varázslót.	
+MERAS-0186	halloween_merasmus/sf12_bcon_headbomb17.mp3	Hé, te vagy az! Igen, fogd ezt. Jó. Imádni fogod ezt a bombafejet.	
+MERAS-0187	halloween_merasmus/sf12_bcon_headbomb19.mp3	Hé, én vagyok a Bombanomicon! Ó, ember, ez remek!	
+MERAS-0188	halloween_merasmus/sf12_bcon_headbomb23.mp3	Hé, haver, nincs idő magyarázatra! Rohanj neki annak a varázslónak!	
+MERAS-0189	halloween_merasmus/sf12_bcon_headbomb24.mp3	Puff! Zúp! Rohanj neki annak a varázslónak!	
+MERAS-0190	halloween_merasmus/sf12_bcon_headbomb25.mp3	Hé, én vagyok a bombakönyv! Rohanj neki annak a varázslónak! Igen, csináljuk!	
+MERAS-0191	halloween_merasmus/sf12_bcon_headbomb26.mp3	Bombanomicon! Bombafejet adok neked. Hű, csináljuk!	
+MERAS-0192	halloween_merasmus/sf12_bcon_headbomb28.mp3	Hé, én vagyok a Bombanomicon! Egész jó! A fejed most bomba! Oké, sok szerencsét.	
+MERAS-0193	halloween_merasmus/sf12_bcon_headbomb29.mp3	A fejed most bomba! Oké, sok szerencsét.	
+MERAS-0194	halloween_merasmus/sf12_bcon_headbomb30.mp3	A fejed most bomba! Ó, ez tényleg jó! Oké, sok szerencsét.	
+MERAS-0195	halloween_merasmus/sf12_bcon_headbomb31.mp3	Szép fej. Most már bomba! Én vagyok a legjobb!	
+MERAS-0196	halloween_merasmus/sf12_bcon_headbomb32.mp3	Szép fej, haver. Bombafej! Jó cucc.	
+MERAS-0197	halloween_merasmus/sf12_bcon_headbomb33.mp3	Hé, van egy fejed! Remek! Most már bombafej.	
+MERAS-0198	halloween_merasmus/sf12_bcon_headbomb34.mp3	Hé, te ott! Puff! Bombafej! Ó, ez tényleg jó. Én megyek.	
+MERAS-0199	halloween_merasmus/sf12_bcon_headbomb35.mp3	Puff! Bombafej! Én megyek.	
+MERAS-0200	halloween_merasmus/sf12_bcon_headbomb36.mp3	Hé, haver! Úgy nézel ki, mintha bomba kellene a fejedre. Puff! Zúp! Én megyek.	
+MERAS-0201	halloween_merasmus/sf12_bcon_headbomb37.mp3	Hé, haver! Úgy nézel ki, mintha bomba kellene a fejedre. Puff! Zúp! Ó, ez tényleg jó.	
+MERAS-0202	halloween_merasmus/sf12_bcon_headbomb38.mp3	Bombanomicon! Bombafejet adok neked. Ez a dolgom.	
+MERAS-0203	halloween_merasmus/sf12_bcon_headbomb39.mp3	Bombanomicon! Bombafejet adok neked. Hé, ez egész szép.	
+MERAS-0204	halloween_merasmus/sf12_bcon_headbomb40.mp3	Puff! Zúp! Bombafej neked. A fejed egész szép. Szia!	
+MERAS-0205	halloween_merasmus/sf12_bcon_headbomb41.mp3	Puff! Zúp! Imádni fogod ezt a bombafejet!	
+MERAS-0206	halloween_merasmus/sf12_bcon_headbomb42.mp3	Puff! Zúp! Bombafej neked.	
+MERAS-0207	halloween_merasmus/sf12_bcon_headbomb44.mp3	Po-po-BAMM! Bombafej neked! Ó, ez jó.	[laughs]
+MERAS-0208	halloween_merasmus/sf12_bcon_headbomb45.mp3	Ó, utálom azt a varázslót. Hé! Menj, robbantsd fel.	
+MERAS-0209	halloween_merasmus/sf12_bcon_headbomb46.mp3	Ó, UTÁLOM azt a varázslót! Menj, robbantsd fel.	
+MERAS-0210	halloween_merasmus/sf12_bcon_headbomb47.mp3	A varázsló! Menj, robbantsd fel! Szia!	
+MERAS-0211	halloween_merasmus/sf12_bcon_headbomb48.mp3	Hé, fickó! Mi van? A fejed most bomba. Oké, rendben vagyunk.	
+MERAS-0212	halloween_merasmus/sf12_bcon_headbomb49.mp3	Hé, fickó! Mi van? A fejed most bomba. Oké, rendben vagyunk.	
+MERAS-0213	halloween_merasmus/sf12_bcon_headbomb50.mp3	A fejed most bomba! Oké, jó cucc. Jó cucc.	
+MERAS-0214	halloween_merasmus/sf12_bcon_headbomb51.mp3	A fejed most bomba! Ez lesz a LEGJOBB!	
+MERAS-0215	halloween_merasmus/sf12_bcon_headbomb52.mp3	Bombafejet adok neked! Ez a dolgom.	
+MERAS-0216	halloween_merasmus/sf12_bcon_headbomb53.mp3	Ember, szép fejed van. Most már bombafej.	
+MERAS-0217	halloween_merasmus/sf12_bcon_headbomb54.mp3	Po-po-BAMM! A fejed, egész szép.	
+MERAS-0218	halloween_merasmus/sf12_bcon_held_up01.mp3	Igen, csináljuk!	
+MERAS-0219	halloween_merasmus/sf12_bcon_held_up04.mp3	Igen, csináljuk!	
+MERAS-0220	halloween_merasmus/sf12_bcon_held_up05.mp3	Hé, srácok!	
+MERAS-0221	halloween_merasmus/sf12_bcon_held_up06.mp3	Igen, persze!	
+MERAS-0222	halloween_merasmus/sf12_bcon_held_up07.mp3	Persze, miért ne?	
+MERAS-0223	halloween_merasmus/sf12_bcon_held_up08.mp3	Oké, csináljuk!	
+MERAS-0224	halloween_merasmus/sf12_bcon_held_up10.mp3	IGEN! Ez a legjobb!	
+MERAS-0225	halloween_merasmus/sf12_bcon_held_up11.mp3	Ohó, ez jó lesz!	
+MERAS-0226	halloween_merasmus/sf12_bcon_held_up12.mp3	Hé, mindenki! Én vagyok a Bombanomicon!	
+MERAS-0227	halloween_merasmus/sf12_bcon_held_up13.mp3	Hű, csináljuk!	
+MERAS-0228	halloween_merasmus/sf12_bcon_held_up14.mp3	Hű, csináljuk!	
+MERAS-0229	halloween_merasmus/sf12_bcon_held_up15.mp3	Igen, csináljuk!	
+MERAS-0230	halloween_merasmus/sf12_bcon_held_up17.mp3	Igen, igen!	
+MERAS-0231	halloween_merasmus/sf12_bcon_held_up18.mp3	Igen, igen!	
+MERAS-0232	halloween_merasmus/sf12_bcon_held_up19.mp3	Ó, ez lesz a legjobb!	
+MERAS-0233	halloween_merasmus/sf12_bcon_held_up20.mp3	Megvan!	
+MERAS-0234	halloween_merasmus/sf12_bcon_held_up21.mp3	Rendben, állj hátrébb!	
+MERAS-0235	halloween_merasmus/sf12_bcon_held_up24.mp3	Jó cucc!	
+MERAS-0236	halloween_merasmus/sf12_bcon_held_up25.mp3	Ó igen! Bombákat dobálhatok!	
+MERAS-0237	halloween_merasmus/sf12_bcon_held_up27.mp3	Ez lesz a legjobb!	
+MERAS-0238	halloween_merasmus/sf12_bcon_held_up28.mp3	Ez lesz a legjobb!	
+MERAS-0239	halloween_merasmus/sf12_bcon_held_up29.mp3	Hé, mindenki!	
+MERAS-0240	halloween_merasmus/sf12_bcon_held_up30.mp3	Kaptok bombákat, srácok!	
+MERAS-0241	halloween_merasmus/sf12_bcon_held_up31.mp3	Igen! Ha-ha!	
+MERAS-0242	halloween_merasmus/sf12_bcon_held_up32.mp3	Igen! Ha-ha!	
+MERAS-0243	halloween_merasmus/sf12_bcon_held_up33.mp3	Itt van egy csomó bombás cucc!	
+MERAS-0244	halloween_merasmus/sf12_bcon_island02.mp3	Hé, srácok! Győzzétek le azt a varázslót, jó? Jó cucc, jó cucc, haver.	
+MERAS-0245	halloween_merasmus/sf12_bcon_island03.mp3	Hogy tetszik ez a sziget? Egész szép, mi? Tengerparti ingatlan. Igen, az enyém. Hát, az időosztásos. De jó a hölgyek elcsábítására, nem? Van ez a kis szakácskönyv, akit látok mostanában, és, hé, ez egész szép.	
+MERAS-0246	halloween_merasmus/sf12_bcon_island04.mp3	Hát, nyugodtan nézelődj, azt hiszem. Tudod, úgy tűnik, úgyis ezt csinálod, igaz? Nyugodtan lopj el mindent, ami nincs odaszögezve. Hé, én egy könyv vagyok! Mi kell nekem?	[laughs]
+MERAS-0247	halloween_merasmus/sf12_bcon_skullhat01.mp3	Ah, Merasmus koponyakalapja. Egész szépen fog állni a fejeden.	
+MERAS-0248	halloween_merasmus/sf12_bcon_skullhat02.mp3	Ah, Merasmus koponyakalapja! Hé, ez egész szép.	
+MERAS-0249	halloween_merasmus/sf12_bcon_skullhat03.mp3	Ah, Merasmus koponyakalapja! Jó választás, haver. Nagyon szép választás.	
+MERAS-0250	halloween_merasmus/sf12_bombinomicon01.mp3	Bombanomicon! Pusztítsd el őket!	
+MERAS-0251	halloween_merasmus/sf12_bombinomicon03.mp3	A Bombanomicon erejével!	
+MERAS-0252	halloween_merasmus/sf12_bombinomicon05.mp3	Bombanomicon!	
+MERAS-0253	halloween_merasmus/sf12_bombinomicon09.mp3	Tiltott könyv! Kioldozom láncaidat!	
+MERAS-0254	halloween_merasmus/sf12_bombinomicon10.mp3	Reszkessenek a Bombanomicon előtt!	
+MERAS-0255	halloween_merasmus/sf12_bombinomicon11.mp3	Bíbusz Barraszbusz Bombanomicon!	
+MERAS-0256	halloween_merasmus/sf12_bombinomicon13.mp3	Bombanomicon! Hallgasd meg hívásomat!	
+MERAS-0257	halloween_merasmus/sf12_bombinomicon14.mp3	Érezze az olvasás rémületét!	
+MERAS-0258	halloween_merasmus/sf12_bombinomicon15.mp3	Érezze a könyvek rémületét!	
+MERAS-0259	halloween_merasmus/sf12_defeated01.mp3	Ah, ne!	
+MERAS-0260	halloween_merasmus/sf12_defeated02.mp3	Ön nyert. Nem, várjunk, döntetlen! Ah, a fene.	
+MERAS-0261	halloween_merasmus/sf12_defeated03.mp3	Ááá!	
+MERAS-0262	halloween_merasmus/sf12_defeated04.mp3	Ááá!	
+MERAS-0263	halloween_merasmus/sf12_defeated05.mp3	Óóó!	
+MERAS-0264	halloween_merasmus/sf12_defeated06.mp3	Nyaaah! Annyira utálom önt, Katona!	
+MERAS-0265	halloween_merasmus/sf12_defeated07.mp3	Merasmus, a varázsló még nem mondta ki az utolsó szót!	
+MERAS-0266	halloween_merasmus/sf12_defeated08.mp3	Meghalok, meghalooook, szia Katona.	
+MERAS-0267	halloween_merasmus/sf12_defeated09.mp3	Meghalok! Katona, ön volt a legrosszabb lakótárs!	
+MERAS-0268	halloween_merasmus/sf12_defeated10.mp3	Meghalok! Száz évre megátkozom ezt a földet! Nem! Ezerre! Ezer évre, ó, meghalok!	
+MERAS-0269	halloween_merasmus/sf12_defeated11.mp3	Neeee!	
+MERAS-0270	halloween_merasmus/sf12_defeated12.mp3	Neeee!	
+MERAS-0271	halloween_merasmus/sf12_found01.mp3	Húzzá!	
+MERAS-0272	halloween_merasmus/sf12_found02.mp3	Meglepetés!	
+MERAS-0273	halloween_merasmus/sf12_found03.mp3	Varázsló-meglepetés!	
+MERAS-0274	halloween_merasmus/sf12_found04.mp3	Mágia!	
+MERAS-0275	halloween_merasmus/sf12_found05.mp3	Emergisz Exmortisz!	
+MERAS-0276	halloween_merasmus/sf12_found07.mp3	Bú!	
+MERAS-0277	halloween_merasmus/sf12_found08.mp3	Bú!	
+MERAS-0278	halloween_merasmus/sf12_found09.mp3	Bulazbo!	
+MERAS-0279	halloween_merasmus/sf12_grenades03.mp3	Vigyázz!	[shouting]
+MERAS-0280	halloween_merasmus/sf12_grenades04.mp3	Tűz a lyukba!	[shouting]
+MERAS-0281	halloween_merasmus/sf12_grenades05.mp3	Gránát!	[shouting]
+MERAS-0282	halloween_merasmus/sf12_headbomb_hit01.mp3	Neee!	
+MERAS-0283	halloween_merasmus/sf12_headbomb_hit02.mp3	Neee!	
+MERAS-0284	halloween_merasmus/sf12_headbomb_hit03.mp3	Jááá!	
+MERAS-0285	halloween_merasmus/sf12_headbomb_hit04.mp3	Áááá!	
+MERAS-0286	halloween_merasmus/sf12_headbomb_hit05.mp3	Ó, az irónia!	
+MERAS-0287	halloween_merasmus/sf12_headbomb_hit06.mp3	Ááá! Ön még mindig bolond!	
+MERAS-0288	halloween_merasmus/sf12_headbomb_hit07.mp3	Áh!	
+MERAS-0289	halloween_merasmus/sf12_headbomb_hit08.mp3	Aú! És te is, bombafejek?	
+MERAS-0290	halloween_merasmus/sf12_headbomb_hit09.mp3	Áááá!	
+MERAS-0291	halloween_merasmus/sf12_headbomb_hit10.mp3	Áááááá!	
+MERAS-0292	halloween_merasmus/sf12_headbomb_hit12.mp3	Áh! Hátra! Maradjanak hátra, bolondok!	
+MERAS-0293	halloween_merasmus/sf12_headbomb_hit13.mp3	Áh! A mágia, tehetetlen a bombákkal szemben!	
+MERAS-0294	halloween_merasmus/sf12_headbomb_hit14.mp3	Óóó! Ezt nem gondoltam át rendesen.	
+MERAS-0295	halloween_merasmus/sf12_headbomb_hit15.mp3	Áh! Szép volt! Bolond.	
+MERAS-0296	halloween_merasmus/sf12_headbomb_hit16.mp3	Nya! Ne, ne üssön meg vele!	
+MERAS-0297	halloween_merasmus/sf12_headbomb_hit17.mp3	Hááá!	
+MERAS-0298	halloween_merasmus/sf12_headbomb_hit18.mp3	Ne, ez tényleg fájt!	
+MERAS-0299	halloween_merasmus/sf12_headbomb_hit19.mp3	Áh! Szellemfájdalom! Ez rosszabb, mint a rendes fájdalom!	
+MERAS-0300	halloween_merasmus/sf12_headbomb_hit20.mp3	Bombanomicon! Áruló!	
+MERAS-0301	halloween_merasmus/sf12_headbomb_hit21.mp3	Neee! Ó, Júdás könyv!	
+MERAS-0302	halloween_merasmus/sf12_headbomb_hit23.mp3	Áh! Ki mondta, hogy ezt csinálja?	
+MERAS-0303	halloween_merasmus/sf12_headbomb_hit24.mp3	Neee!	
+MERAS-0304	halloween_merasmus/sf12_headbomb_hit25.mp3	Áh! Milyen gyenge!	
+MERAS-0305	halloween_merasmus/sf12_headbomb_hit26.mp3	Bolond! A bombái csak még gyengébbé tesznek! Milyen gyenge!	[laughs]
+MERAS-0306	halloween_merasmus/sf12_hide_heal01.mp3	El kell rejtőznöm és gyógyulnom.	
+MERAS-0307	halloween_merasmus/sf12_hide_heal02.mp3	El kell rejtőznöm és gyógyulnom.	
+MERAS-0308	halloween_merasmus/sf12_hide_heal03.mp3	El kell rejtőznöm. Erősebbé kell válnom.	
+MERAS-0309	halloween_merasmus/sf12_hide_heal04.mp3	El kell rejtőznöm. Gyógyulnom kell.	
+MERAS-0310	halloween_merasmus/sf12_hide_heal05.mp3	El kell rejtőznöm. Gyógyulnom kell.	
+MERAS-0311	halloween_merasmus/sf12_hide_heal06.mp3	Merasmusnak el kell rejtőznie.	
+MERAS-0312	halloween_merasmus/sf12_hide_heal07.mp3	Merasmusnak el kell rejtőznie.	
+MERAS-0313	halloween_merasmus/sf12_hide_heal08.mp3	Nincs erőm. El kell rejtőznöm.	
+MERAS-0314	halloween_merasmus/sf12_hide_heal09.mp3	Nem! Ez nem lehet a vég! El kell rejtőznöm.	
+MERAS-0315	halloween_merasmus/sf12_hide_heal11.mp3	Bolondok! Erősebben térek vissza!	
+MERAS-0316	halloween_merasmus/sf12_hide_heal12.mp3	Bolondok! Nem tudják, hogy a rejtőzködés mesterével van dolguk?	
+MERAS-0317	halloween_merasmus/sf12_hide_heal13.mp3	Bolondok! Érezzék a rejtőzködésem rémületét!	
+MERAS-0318	halloween_merasmus/sf12_hide_heal14.mp3	Nem tudnak megölni, bolondok! Mert kiválóan rejtőzködöm!	
+MERAS-0319	halloween_merasmus/sf12_hide_heal15.mp3	A rejtőzés! Itt van! Oké, találnom kell egy rejtekhelyet.	
+MERAS-0320	halloween_merasmus/sf12_hide_heal16.mp3	Ideje bújócskázni, a végzetükkel!	
+MERAS-0321	halloween_merasmus/sf12_hide_heal17.mp3	El kell rejtőznöm. Erősebbé kell válnom.	
+MERAS-0322	halloween_merasmus/sf12_hide_heal19.mp3	Ön legyőzte a mágiámat! De ki tudja állni a REJTŐZKÖDÉS sötét erejét?	
+MERAS-0323	halloween_merasmus/sf12_hide_idles01.mp3	Minél tovább rejtőzködöm, annál erősebb leszek.	[laughs]
+MERAS-0324	halloween_merasmus/sf12_hide_idles04.mp3	Gyógyulok!	[laughs]
+MERAS-0325	halloween_merasmus/sf12_hide_idles05.mp3	Muhahaha. Gyógyítom magam. Gyógyító mágiával.	
+MERAS-0326	halloween_merasmus/sf12_hide_idles06.mp3	Muhahaha. Gyógyítom magam. Gyógyító mágiával. És aszpirinnel.	
+MERAS-0327	halloween_merasmus/sf12_hide_idles07.mp3	Minél tovább rejtőzködöm, annál erősebb leszek.	[laughs]
+MERAS-0328	halloween_merasmus/sf12_hide_idles08.mp3	A bolondok! Fogalmuk sincs, milyen erős leszek. Vagy hogy milyen hangosan beszélek.	[laughs]
+MERAS-0329	halloween_merasmus/sf12_hide_idles09.mp3	He he he! Egyre erősebb vagyok!	
+MERAS-0330	halloween_merasmus/sf12_hide_idles10.mp3	He he he he! Egyre erősebb vagyok!	
+MERAS-0331	halloween_merasmus/sf12_hide_idles11.mp3	Ó, élet áramlik vissza szellemi varázslóereimbe!	
+MERAS-0332	halloween_merasmus/sf12_hide_idles12.mp3	Ó, a rejtőzködés gyógyítja megvert szellemtestem! Ez Halloween csodája!	
+MERAS-0333	halloween_merasmus/sf12_hide_idles14.mp3	Ha nem találnak meg hamarosan, olyan erős leszek, hogy belehalok az erőbe. Ez létező dolog!	[laughs]
+MERAS-0334	halloween_merasmus/sf12_hide_idles15.mp3	Bolondok! A varázsló az orruk előtt gyógyítja magát!	
+MERAS-0335	halloween_merasmus/sf12_hide_idles16.mp3	Találjanak meg hamarosan. Szuper erős és teljesen meggyógyult leszek! A rejtőzködés a legjobb!	[laughs]
+MERAS-0336	halloween_merasmus/sf12_hide_idles18.mp3	Ó, annyit gyógyulok, miközben ebben a tökben rejtőzködöm. Ó, ne! Elárultam magam! Vagy mégsem? Sok a rejtély.	
+MERAS-0337	halloween_merasmus/sf12_hide_idles20.mp3	Áh, rejtőzködés, gyógyulás, talán soha nem jövök elő.	
+MERAS-0338	halloween_merasmus/sf12_hide_idles21.mp3	Rejtőzködöm, de mi vagyok? Egy tök? Egy tégla! Talán egy ártalmatlan olajos hordó? Vagy egy tégla?	
+MERAS-0339	halloween_merasmus/sf12_hide_idles22.mp3	Jöjjenek, találjanak meg! Ha mernek!	
+MERAS-0340	halloween_merasmus/sf12_hide_idles23.mp3	Rejtőzködöm. De hol? Csupa rejtély!	
+MERAS-0341	halloween_merasmus/sf12_hide_idles24.mp3	A rémisztő rejtőzködési rejtély folytatódik!	
+MERAS-0342	halloween_merasmus/sf12_hide_idles25.mp3	Soha nem találja ki az álcámat. Túl ravasz!	
+MERAS-0343	halloween_merasmus/sf12_hide_idles26.mp3	Találjon meg! Nem! Egyre hidegebb!	
+MERAS-0344	halloween_merasmus/sf12_hide_idles27.mp3	Találjon meg! Nem, egyre hidegebb, hidegebb, hidegebb, hidegebb!	
+MERAS-0345	halloween_merasmus/sf12_hide_idles28.mp3	Bolondok! Soha nem találnak meg!	
+MERAS-0346	halloween_merasmus/sf12_hide_idles29.mp3	Bolondok! Soha nem találnak meg!	
+MERAS-0347	halloween_merasmus/sf12_hide_idles30.mp3	Valahol ebben a szörnyű birodalomban rejtőzködöm. De hol? Hol?	
+MERAS-0348	halloween_merasmus/sf12_hide_idles31.mp3	Hol lehetnék?	
+MERAS-0349	halloween_merasmus/sf12_hide_idles33.mp3	Hmmm. Hol rejtőzhetne a legjobb varázsló?	
+MERAS-0350	halloween_merasmus/sf12_hide_idles41.mp3	Ó, én nem ott vagyok.	
+MERAS-0351	halloween_merasmus/sf12_hide_idles42.mp3	A fejükben vagyok!	
+MERAS-0352	halloween_merasmus/sf12_hide_idles44.mp3	Közel. Egyre melegebb!	
+MERAS-0353	halloween_merasmus/sf12_hide_idles46.mp3	Közel jár! Ó, olyan közel! Vagy mégsem?	
+MERAS-0354	halloween_merasmus/sf12_hide_idles47.mp3	Közel jár! Ó, olyan közel jár!	
+MERAS-0355	halloween_merasmus/sf12_hide_idles48.mp3	Hmm. Hol lehetnék?	
+MERAS-0356	halloween_merasmus/sf12_hide_idles49.mp3	Hol lehet Merasmus?	
+MERAS-0357	halloween_merasmus/sf12_hide_idles_demo01.mp3	Robbantós! Vissza akarja kapni a szemét? Jöjjön, találjon meg!	
+MERAS-0358	halloween_merasmus/sf12_leaving01.mp3	Viszlát, örökre!	
+MERAS-0359	halloween_merasmus/sf12_leaving02.mp3	Rendben, most elmegyek.	
+MERAS-0360	halloween_merasmus/sf12_leaving03.mp3	Rendben, most elmegyek.	
+MERAS-0361	halloween_merasmus/sf12_leaving04.mp3	Viszlát, mindenki!	
+MERAS-0362	halloween_merasmus/sf12_leaving05.mp3	Hát, ez jó volt. Én megyek!	
+MERAS-0363	halloween_merasmus/sf12_leaving06.mp3	Rendben, viszlát mindenki!	
+MERAS-0364	halloween_merasmus/sf12_leaving07.mp3	Elég! Elmegyek.	
+MERAS-0365	halloween_merasmus/sf12_leaving08.mp3	Aha! Túl lassú! Elmegyek!	
+MERAS-0366	halloween_merasmus/sf12_leaving09.mp3	Viszlát, örökre!	[laughs]
+MERAS-0367	halloween_merasmus/sf12_leaving10.mp3	Viszlát, örökre! Otthon találkozunk, Katona.	[laughs]
+MERAS-0368	halloween_merasmus/sf12_leaving11.mp3	Ön szórakoztatta Merasmust, de most más szörnyű ügyekkel kell foglalkoznom. Isten önnel!	
+MERAS-0369	halloween_merasmus/sf12_leaving12.mp3	Isten önnel!	[laughs]
+MERAS-0370	halloween_merasmus/sf12_leaving13.mp3	Isten önnel! Boldog Halloweent, mindenki!	
+MERAS-0371	halloween_merasmus/sf12_leaving16.mp3	Önökre hagyom, a végzetüket!	
+MERAS-0372	halloween_merasmus/sf12_magic_backfire06.mp3	Az istenit!	
+MERAS-0373	halloween_merasmus/sf12_magic_backfire07.mp3	Hm!	
+MERAS-0374	halloween_merasmus/sf12_magic_backfire23.mp3	Gah!	
+MERAS-0375	halloween_merasmus/sf12_magic_backfire29.mp3	Gudah!	
+MERAS-0376	halloween_merasmus/sf12_magicwords01.mp3	Baszbusz Brontu!	
+MERAS-0377	halloween_merasmus/sf12_magicwords02.mp3	Bontu Barsoma!	
+MERAS-0378	halloween_merasmus/sf12_magicwords03.mp3	Babmo Bibrundó!	
+MERAS-0379	halloween_merasmus/sf12_magicwords04.mp3	Brávusz Abimbusz!	
+MERAS-0380	halloween_merasmus/sf12_magicwords05.mp3	Barbo Kabartó!	
+MERAS-0381	halloween_merasmus/sf12_magicwords06.mp3	Abo Alabaszbász!	
+MERAS-0382	halloween_merasmus/sf12_magicwords07.mp3	Leszbó Barrabusz!	
+MERAS-0383	halloween_merasmus/sf12_magicwords08.mp3	Barraparraf Brubusz!	
+MERAS-0384	halloween_merasmus/sf12_magicwords09.mp3	Bintó Bartum!	
+MERAS-0385	halloween_merasmus/sf12_magicwords10.mp3	Bemilusz Bronté!	
+MERAS-0386	halloween_merasmus/sf12_magicwords11.mp3	Miktor Áté!	
+MERAS-0387	halloween_merasmus/sf12_pain01.mp3	Üüü!	
+MERAS-0388	halloween_merasmus/sf12_pain02.mp3	Áááá!	
+MERAS-0389	halloween_merasmus/sf12_pain03.mp3	Óóóó!	
+MERAS-0390	halloween_merasmus/sf12_pain04.mp3	Dááá!	
+MERAS-0391	halloween_merasmus/sf12_pain05.mp3	Aúúú!	
+MERAS-0392	halloween_merasmus/sf12_ranged_attack04.mp3	Nem futhat el!	[shouting]
+MERAS-0393	halloween_merasmus/sf12_ranged_attack05.mp3	Fussanak, bolondok!	[shouting]
+MERAS-0394	halloween_merasmus/sf12_ranged_attack06.mp3	Mind bolondok!	[shouting]
+MERAS-0395	halloween_merasmus/sf12_ranged_attack07.mp3	Hurlusz bombinusz!	[shouting]
+MERAS-0396	halloween_merasmus/sf12_ranged_attack08.mp3	Mortisz Longdisztimusz!	[shouting]
+MERAS-0397	halloween_merasmus/sf12_staff_magic02.mp3	Vizelharc!	
+MERAS-0398	halloween_merasmus/sf12_staff_magic03.mp3	ÉGJ!	
+MERAS-0399	halloween_merasmus/sf12_staff_magic04.mp3	Égjenek, bolondok!	
+MERAS-0400	halloween_merasmus/sf12_staff_magic05.mp3	Pokolttűz!	
+MERAS-0401	halloween_merasmus/sf12_staff_magic06.mp3	Vizelharc! Semmilyen mágia nem alantas Merasmus számára!	
+MERAS-0402	halloween_merasmus/sf12_staff_magic08.mp3	Vizelharc! Az az, aminek gondolja!	
+MERAS-0403	halloween_merasmus/sf12_staff_magic09.mp3	Hulladékeső!	
+MERAS-0404	halloween_merasmus/sf12_staff_magic10.mp3	Vizelharc! Merasmus, elnézést kér ezért.	
+MERAS-0405	halloween_merasmus/sf12_staff_magic11.mp3	Vizelharc! Merasmus, nem büszke erre.	
+MERAS-0406	halloween_merasmus/sf12_staff_magic12.mp3	Bombák! Annyi bombák!	
+MERAS-0407	halloween_merasmus/sf12_staff_magic13.mp3	Mágia mindenkinek! Mágia!	
+MERAS-0408	halloween_merasmus/sf12_wheel_bighead01.mp3	Nagy fejek!	
+MERAS-0409	halloween_merasmus/sf12_wheel_bighead02.mp3	Nagy fej végzet! Nagy fej végzet!	[laughs]
+MERAS-0410	halloween_merasmus/sf12_wheel_bighead03.mp3	Megátkozom a fejüket, nagysággal!	
+MERAS-0411	halloween_merasmus/sf12_wheel_bighead04.mp3	Nem menekülhetnek el saját óriás fejük rémülete elől!	
+MERAS-0412	halloween_merasmus/sf12_wheel_bighead05.mp3	Szuper nagy fejek!	
+MERAS-0413	halloween_merasmus/sf12_wheel_bighead06.mp3	Fejnagyobbító dögvész!	
+MERAS-0414	halloween_merasmus/sf12_wheel_bighead07.mp3	Nagy fejek! A borzalom! A borzalom!	
+MERAS-0415	halloween_merasmus/sf12_wheel_bloody01.mp3	A véresedés!	
+MERAS-0416	halloween_merasmus/sf12_wheel_bloody02.mp3	Véreresztés!	
+MERAS-0417	halloween_merasmus/sf12_wheel_bloody03.mp3	Folyjon a vér!	
+MERAS-0418	halloween_merasmus/sf12_wheel_bloody04.mp3	Vérvégzet!	
+MERAS-0419	halloween_merasmus/sf12_wheel_bloody05.mp3	Vérdögvész!	
+MERAS-0420	halloween_merasmus/sf12_wheel_crits02.mp3	Ez a kritikuserősítés!	
+MERAS-0421	halloween_merasmus/sf12_wheel_dance02.mp3	Táncoljanak, bolondok!	
+MERAS-0422	halloween_merasmus/sf12_wheel_dance03.mp3	Sötétség borul a vidékre! A tánc órája közel van!	
+MERAS-0423	halloween_merasmus/sf12_wheel_dance04.mp3	És bár harcolnak, hogy életben maradjanak, testük táncspazmusba kezd. Mert nem állhat ellen halandó Merasmus mágiájának!	
+MERAS-0424	halloween_merasmus/sf12_wheel_dance05.mp3	Tánc. Tánc! TÁNC!	
+MERAS-0425	halloween_merasmus/sf12_wheel_dance06.mp3	Táncdögvész!	
+MERAS-0426	halloween_merasmus/sf12_wheel_fire01.mp3	Tűzvihar!	
+MERAS-0427	halloween_merasmus/sf12_wheel_fire02.mp3	Tűz!	
+MERAS-0428	halloween_merasmus/sf12_wheel_fire03.mp3	Tűz, igen! Most mindenki ég!	
+MERAS-0429	halloween_merasmus/sf12_wheel_fire04.mp3	Tűz! Ó, ez egy jó!	
+MERAS-0430	halloween_merasmus/sf12_wheel_fire05.mp3	Égjenek, bolondok, égjenek!	
+MERAS-0431	halloween_merasmus/sf12_wheel_ghosts01.mp3	Kísértetek!	
+MERAS-0432	halloween_merasmus/sf12_wheel_ghosts02.mp3	Kezdődjék a kísértés!	
+MERAS-0433	halloween_merasmus/sf12_wheel_ghosts03.mp3	Keljenek fel, keljenek fel a sírjukból!	
+MERAS-0434	halloween_merasmus/sf12_wheel_ghosts05.mp3	Kísértetdögvész!	
+MERAS-0435	halloween_merasmus/sf12_wheel_gravity01.mp3	Alacsony gravitáció!	
+MERAS-0436	halloween_merasmus/sf12_wheel_gravity02.mp3	A gravitáció nem tetszik, ezért eltávolítottam!	
+MERAS-0437	halloween_merasmus/sf12_wheel_gravity03.mp3	A gravitáció nem tetszik, ezért eltávolítottam! Nagy részét!	
+MERAS-0438	halloween_merasmus/sf12_wheel_gravity04.mp3	Gravitáció! Száműzlek!	
+MERAS-0439	halloween_merasmus/sf12_wheel_gravity05.mp3	Mondjanak búcsút a drága gravitációjuknak!	
+MERAS-0440	halloween_merasmus/sf12_wheel_happy04.mp3	Minden Merasmus felé halad!	[laughs]
+MERAS-0441	halloween_merasmus/sf12_wheel_invincible03.mp3	Halhatatlanok! HALHATATLANOK, várjunk, mi az?	
+MERAS-0442	halloween_merasmus/sf12_wheel_invincible04.mp3	Mindenki halhatatlan! Muhahaha! Bolondok! Ahaha, ehe, várjunk csak.	
+MERAS-0443	halloween_merasmus/sf12_wheel_invincible05.mp3	Önök ISTENEK! Nahaha! Élvezzék a hamis önbizalmukat. Ez lesz a végzetük!	
+MERAS-0444	halloween_merasmus/sf12_wheel_invincible06.mp3	Önök ISTENEK! Aha, ez jól hangzik, de rossz lesz. Idővel.	
+MERAS-0445	halloween_merasmus/sf12_wheel_invincible07.mp3	Önök ISTENEK! Nem tudom, miért tettem ezt fel a kerékre.	[whispering]
+MERAS-0446	halloween_merasmus/sf12_wheel_invincible08.mp3	Önök ISTENEK! Várjunk, nem, nem, nem, nem, nem!	
+MERAS-0447	halloween_merasmus/sf12_wheel_invincible10.mp3	Önök ISTENEK! Én, ezt akartam. Ez rosszul fog elsülni önöknek. Majd meglátják.	
+MERAS-0448	halloween_merasmus/sf12_wheel_invincible11.mp3	Önök ISTENEK! Mágia! Ez nem egzakt tudomány.	
+MERAS-0449	halloween_merasmus/sf12_wheel_jarate01.mp3	Vizelharc-eső!	
+MERAS-0450	halloween_merasmus/sf12_wheel_jarate02.mp3	Vizelharc-eső! Ezért elnézést kérek.	[whispering]
+MERAS-0451	halloween_merasmus/sf12_wheel_jarate03.mp3	Vizelharc!	
+MERAS-0452	halloween_merasmus/sf12_wheel_jarate04.mp3	Vizelharc! Vizelharc mindenkinek!	
+MERAS-0453	halloween_merasmus/sf12_wheel_jarate05.mp3	Vizelharc mindenkinek! Annyira, annyira sajnálom!	
+MERAS-0454	halloween_merasmus/sf12_wheel_jump01.mp3	Szuperugrás!	
+MERAS-0455	halloween_merasmus/sf12_wheel_jump02.mp3	Magasugrás!	
+MERAS-0456	halloween_merasmus/sf12_wheel_nonspecific04.mp3	Igen! Igen! Tökéletes!	
+MERAS-0457	halloween_merasmus/sf12_wheel_scared01.mp3	Igen! Meneküljenek! Meneküljenek, gyávák!	
+MERAS-0458	halloween_merasmus/sf12_wheel_scared02.mp3	Fussanak, gyávák! Fussanak!	[laughs]
+MERAS-0459	halloween_merasmus/sf12_wheel_scared03.mp3	Így van. Fussanak, gyávák!	
+MERAS-0460	halloween_merasmus/sf12_wheel_scared04.mp3	Fussanak, gyávák! Fussanak!	[laughs]
+MERAS-0461	halloween_merasmus/sf12_wheel_scared06.mp3	Hogy fognak harcolni velem, ha mindannyian így félnek?	
+MERAS-0462	halloween_merasmus/sf12_wheel_scared07.mp3	A félelem önökben van!	
+MERAS-0463	halloween_merasmus/sf12_wheel_scared08.mp3	Féljenek tőlem! Féljenek, és csináljanak a tökbugyijukba!	
+MERAS-0464	halloween_merasmus/sf12_wheel_speed01.mp3	Szupergyorsaság!	
+MERAS-0465	halloween_merasmus/sf12_wheel_spin01.mp3	Forog a kerék!	
+MERAS-0466	halloween_merasmus/sf12_wheel_spin02.mp3	Forog a kerék!	
+MERAS-0467	halloween_merasmus/sf12_wheel_spin04.mp3	Pörgetem a Sors kerekét!	
+MERAS-0468	halloween_merasmus/sf12_wheel_spin05.mp3	Forog a Sors kereke!	
+MERAS-0469	halloween_merasmus/sf12_wheel_spin06.mp3	Nem menekülhet a Sors kereke elől!	
+MERAS-0470	halloween_merasmus/sf12_wheel_spin07.mp3	Pörögj, kerék! Pörögj!	
+MERAS-0471	halloween_merasmus/sf12_wheel_spin08.mp3	Pörgesse a kereket, és pecsételje meg sorsát!	
+MERAS-0472	halloween_merasmus/sf12_wheel_spin09.mp3	Igen, pörgessék a kereket, bolondok. Lássák, milyen borzalmak várnak önökre.	
+MERAS-0473	halloween_merasmus/sf12_wheel_spin10.mp3	Készüljenek fel, hogy érezzék a Sors kerekének haragját!	
+MERAS-0474	halloween_merasmus/sf12_wheel_spin11.mp3	Igen, pörgessék a Sors kerekét!	
+MERAS-0475	halloween_merasmus/sf12_wheel_spin12.mp3	A sorsuk, itt van!	
+MERAS-0476	halloween_merasmus/sf12_wheel_spin13.mp3	A Sors kereke szeszélyes úrnő.	
+MERAS-0477	halloween_merasmus/sf12_wheel_spin15.mp3	Forog a kerék!	
+MERAS-0478	halloween_merasmus/sf12_wheel_spin18.mp3	A sorsuk itt van.	[laughs]
+MERAS-0479	halloween_merasmus/sf12_wheel_spin19.mp3	A kerék lesz a vesztük.	
+MERAS-0480	halloween_merasmus/sf12_wheel_spin21.mp3	Igen, igen! A kerék!	
+MERAS-0481	halloween_merasmus/sf12_wheel_spin22.mp3	Igen, igen! A sors!	
+MERAS-0482	halloween_merasmus/sf12_wheel_spin23.mp3	A kerék! Gyerünk, kerék, Merasmusnak erre szüksége van.	
+MERAS-0483	halloween_merasmus/sf12_wheel_spin24.mp3	A kerék! Gyerünk, kerék, tartozol nekem.	
+MERAS-0484	halloween_merasmus/sf12_wheel_spin25.mp3	A kerék! Gyerünk, gyújtsd fel mindet.	
+MERAS-0485	halloween_merasmus/sf12_wheel_spin26.mp3	A kerék! Gyerünk, nagy fej. Gyerünk, nagy fej.	
+MERAS-0486	halloween_merasmus/sf12_wheel_tinyhead01.mp3	Zsugorfejek!	
+MERAS-0487	halloween_merasmus/sf12_wheel_tinyhead02.mp3	Apró fejek!	
+MERAS-0488	halloween_merasmus/sf12_wheel_tinyhead03.mp3	Pici, apró fejek! Ahogy a prófécia megjövendölte.	
+MERAS-0489	halloween_merasmus/sf12_wheel_tinyhead04.mp3	Érezzék egy icipici, picike fej apró szörnyű rémületét!	
+MERAS-0490	halloween_merasmus/sf12_wheel_tinyhead05.mp3	Tetszenek az apró fejeik? KÖSZÖNJÉK A MÁGIÁNAK!	
+MERAS-0491	halloween_merasmus/sf12_wheel_tinyhead06.mp3	Pici, apró fejek!	
+MERAS-0492	halloween_merasmus/sf12_wheel_ubercharge01.mp3	ÜBERTÖLTÉS!	
+MERAS-0493	halloween_merasmus/sf13_merasmus_eternaween01.mp3	Merasmus vagyok! És ez, az Örökkéloween!	
+MERAS-0494	halloween_merasmus/sf13_merasmus_eternaween02.mp3	Boldog Halloween mód!	
+MERAS-0495	halloween_merasmus/sf13_merasmus_eternaween03.mp3	Ez az Örökkéloween! Az örök Halloween!	
+MERAS-0496	halloween_merasmus/sf13_merasmus_eternaween04.mp3	Nem a naptárjuk romlott el, hanem az elméjük! Halloween mód!	
+MERAS-0497	halloween_merasmus/sf13_merasmus_eternaween05.mp3	Én vagyok az, Merasmus! Mondják, szereti valaki ezen a szerveren a Halloweent? Halloween mód!	
+MERAS-0498	halloween_merasmus/sf13_merasmus_eternaween06.mp3	Ez az Örökkéloween! Az örök Halloween! Ahogy a Diszkont Jelmezek Raktára megjövendölte! Ahuuu!	
+MERAS-0499	halloween_merasmus/sf13_merasmus_eternaween07.mp3	Helló, én vagyok az, Merasmus! Boldog Halloweent, mindenkinek! ÖRÖKRE!	
+MERAS-0500	halloween_merasmus/sf13_merasmus_eternaween08.mp3	Üdvözöljük a T-G-I-Halloweenben, ahol mindig Halloween van! Merasmus vagyok, a szerverük! Ma este két kedves ajánlatunk van: AZ EGYIK A SAJÁT HALÁLUK! A másik pedig egy töltött toszkán laposkenyér.	
+MERAS-0501	halloween_merasmus/sf13_merasmus_eternaween09.mp3	Én vagyok az, Merasmus! Üdvözöljük, a Halloween módban!	
+MERAS-0502	halloween_merasmus/sf13_merasmus_eternaween10.mp3	Merasmus vagyok! És ez, az Örökkéloween! Az örök Halloween!	
+MERAS-0503	halloween_merasmus/sf13_merasmus_eternaween11.mp3	Ez az Örökkéloween! Az örök Halloween! A naptáruk, megőrült!	
+MERAS-0504	halloween_merasmus/sf13_merasmus_eternaween12.mp3	Halloween mód! Ez az ördög munkája!	
+MERAS-0505	halloween_merasmus/sf13_merasmus_eternaween13.mp3	Ez a Halloween! ÖRÖKRE!	
+MERAS-0506	halloween_merasmus/sf14_merasmus_begins_01sec.mp3	Egy!	
+MERAS-0507	halloween_merasmus/sf14_merasmus_begins_02sec.mp3	Kettő!	
+MERAS-0508	halloween_merasmus/sf14_merasmus_begins_03sec.mp3	Három!	
+MERAS-0509	halloween_merasmus/sf14_merasmus_begins_04sec.mp3	Négy!	
+MERAS-0510	halloween_merasmus/sf14_merasmus_begins_05sec.mp3	Öt.	
+MERAS-0511	halloween_merasmus/sf14_merasmus_drop_site_01.mp3	Megint kaphatók a jegyek!	
+MERAS-0512	halloween_merasmus/sf14_merasmus_drop_site_02.mp3	A jegyek újra átvehetők!	
+MERAS-0513	halloween_merasmus/sf14_merasmus_drop_site_03.mp3	Visszatértek a jegyek!	
+MERAS-0514	halloween_merasmus/sf14_merasmus_drop_site_04.mp3	A jegyek, visszatértek!	
+MERAS-0515	halloween_merasmus/sf14_merasmus_drop_site_05.mp3	Visszatértek a jegyek! Menjenek, vegyék el!	
+MERAS-0516	halloween_merasmus/sf14_merasmus_drop_site_06.mp3	Visszatértek a jegyek! Mire várnak?	
+MERAS-0517	halloween_merasmus/sf14_merasmus_effect_bighead_01.mp3	Nagy fejek!	
+MERAS-0518	halloween_merasmus/sf14_merasmus_effect_bighead_02.mp3	Nagy fejek!	[laughs]
+MERAS-0519	halloween_merasmus/sf14_merasmus_effect_bighead_03.mp3	Nagy lufifejek! Haha! Nevetséges!	
+MERAS-0520	halloween_merasmus/sf14_merasmus_effect_bighead_05.mp3	Nagy lufifejek! Ááá! Ha, ha, ha, ha! Merasmus, megint megcsináltad!	
+MERAS-0521	halloween_merasmus/sf14_merasmus_effect_bighead_06.mp3	Krániusz Gigantó!	
+MERAS-0522	halloween_merasmus/sf14_merasmus_effect_bighead_07.mp3	Nagy fejek mindenkinek!	
+MERAS-0523	halloween_merasmus/sf14_merasmus_effect_bighead_rare_01.mp3	Lufifej varázslat! És ez csak ízelítő a varázslatokból, amiket főzök! Merasmust egyre többen emlegetik egészen nagy mágikus egyetemeken. Nem akarok neveket mondani, de Roxfort nagyon érdeklődik!	
+MERAS-0524	halloween_merasmus/sf14_merasmus_effect_bighead_rare_02.mp3	Lufifejek! Csak egy kis varázslat, amit tegnap este főztem ki. Ó, mi az, Gandalf? Nem tudod az emberek fejét lufivá változtatni? Ahaha! Akkor talán sírjál forró könnyeket a hülye szakálladba, mert Merasmus a legjobb!	
+MERAS-0525	halloween_merasmus/sf14_merasmus_effect_bighead_rare_04.mp3	Teljes nyilatkozat: most nyolc gallon savanyú uborka-lével töltöttem meg a fejüket! Várjanak, várjanak, mielőtt a torkomnak ugranak, tudniuk kell, nekem ez egy fillérembe se került!	
+MERAS-0526	halloween_merasmus/sf14_merasmus_effect_bighead_rare_06.mp3	Ez egy olyan eset, amikor a pohár félig üres! Hátrány: igen, most felfújtam mindannyiuk fejét! Előny: mert nem akarom, hogy aggódjanak, az én fejem rendben van.	
+MERAS-0527	halloween_merasmus/sf14_merasmus_effect_bighead_rare_07.mp3	Amit most tettem, az az, hogy felfújtam a fejüket, majd a belső teret rohadt szeméttelettel töltöttem ki. Azt hiszem, mindenki nevében beszélek, amikor azt mondom: az istenit, Merasmus! Megint megcsináltad! Hazafutás!	[laughs]
+MERAS-0528	halloween_merasmus/sf14_merasmus_effect_incoming_01.mp3	Közeledő varázslat!	
+MERAS-0529	halloween_merasmus/sf14_merasmus_effect_incoming_02.mp3	Varázslat közeledik feléjük!	
+MERAS-0530	halloween_merasmus/sf14_merasmus_effect_incoming_03.mp3	Közeledő varázslat, halandók!	
+MERAS-0531	halloween_merasmus/sf14_merasmus_effect_incoming_04.mp3	Közeledő varázslat!	
+MERAS-0532	halloween_merasmus/sf14_merasmus_effect_incoming_05.mp3	Közeledő varázslat!	
+MERAS-0533	halloween_merasmus/sf14_merasmus_effect_noguns_01.mp3	Nincs fegyver!	
+MERAS-0534	halloween_merasmus/sf14_merasmus_effect_noguns_03.mp3	Nincs fegyver!	[laughs]
+MERAS-0535	halloween_merasmus/sf14_merasmus_effect_noguns_04.mp3	Nincs fegyver!	[laughs]
+MERAS-0536	halloween_merasmus/sf14_merasmus_effect_noguns_05.mp3	Nonusz artillerizó!	
+MERAS-0537	halloween_merasmus/sf14_merasmus_effect_noguns_06.mp3	Nincs fegyver!	
+MERAS-0538	halloween_merasmus/sf14_merasmus_effect_noguns_rare_01.mp3	Merasmus úgy beszél a fegyverekről, mintha nem is lenne önöknél, halandók! Azért, mert mindet eladtam!	[laughs]
+MERAS-0539	halloween_merasmus/sf14_merasmus_effect_noguns_rare_02.mp3	A drága második alkotmánykiegészítésük most nem segít, Katona. Nincs fegyver! Senkinek!	
+MERAS-0540	halloween_merasmus/sf14_merasmus_effect_noguns_rare_03.mp3	Merasmus száműzi a fegyvereiket! Ez egyébként nem a második alkotmánykiegészítésről szól, hanem politikailag nem motivált gonoszságról!	[laughs]
+MERAS-0541	halloween_merasmus/sf14_merasmus_effect_noguns_rare_04.mp3	Merasmus a túlvilági birodalmakba száműzi a fegyvereiket! Örökre! Vagy talán csak pillanatnyilag! Merasmus az internetről nyomtatta ki ezt a varázslatot!	
+MERAS-0542	halloween_merasmus/sf14_merasmus_effect_swimming_01.mp3	Víz alatt!	
+MERAS-0543	halloween_merasmus/sf14_merasmus_effect_swimming_02.mp3	Víz alatt!	
+MERAS-0544	halloween_merasmus/sf14_merasmus_effect_swimming_03.mp3	Víz alatt!	[laughs]
+MERAS-0545	halloween_merasmus/sf14_merasmus_effect_swimming_04.mp3	Víz alatt!	[laughs]
+MERAS-0546	halloween_merasmus/sf14_merasmus_effect_swimming_05.mp3	Sumarinusz Jaratitosz!	
+MERAS-0547	halloween_merasmus/sf14_merasmus_effect_swimming_06.mp3	Víz, alatt!	
+MERAS-0548	halloween_merasmus/sf14_merasmus_effect_swimming_rare_01.mp3	Ússzanak, halandók! Ússzanak víz alatt, amíg én, ó. Ó, ne! Ez, ez nem víz, igaz? Ó. Merasmus annyira, annyira sajnálja.	
+MERAS-0549	halloween_merasmus/sf14_merasmus_effect_swimming_rare_03.mp3	Ússzanak Merasmus szórakoztatására, halandók! Ó. Ó, ne! Ez, ez nem víz. Öö, Merasmus, hát Merasmus csak annyit tud tenni, hogy elnézést kér.	[laughs]
+MERAS-0550	halloween_merasmus/sf14_merasmus_effect_swimming_rare_04.mp3	Vízóceán zúdul önökre. Fulladjanak meg, halandók! Fulladjanak meg a, a, hm. Oké, mindent a közös asztalra: ennek víznek kellett volna lennie. Annyira sajnálom.	
+MERAS-0551	halloween_merasmus/sf14_merasmus_general_purpose_01.mp3	Igen!	
+MERAS-0552	halloween_merasmus/sf14_merasmus_general_purpose_02.mp3	IGEN!	
+MERAS-0553	halloween_merasmus/sf14_merasmus_general_purpose_03.mp3	Nem!	
+MERAS-0554	halloween_merasmus/sf14_merasmus_general_purpose_04.mp3	NEM!	
+MERAS-0555	halloween_merasmus/sf14_merasmus_general_purpose_05.mp3	Igen! Igen, igen, igen!	
+MERAS-0556	halloween_merasmus/sf14_merasmus_general_purpose_06.mp3	Nem, nem, nem, nem, nem!	
+MERAS-0557	halloween_merasmus/sf14_merasmus_general_purpose_07.mp3	Az istenit!	
+MERAS-0558	halloween_merasmus/sf14_merasmus_general_purpose_08.mp3	Nem, várjunk!	
+MERAS-0559	halloween_merasmus/sf14_merasmus_general_purpose_09.mp3	Ne tegye!	
+MERAS-0560	halloween_merasmus/sf14_merasmus_general_purpose_10.mp3	Ne tegye!	
+MERAS-0561	halloween_merasmus/sf14_merasmus_general_purpose_11.mp3	Öljék meg őket!	
+MERAS-0562	halloween_merasmus/sf14_merasmus_general_purpose_12.mp3	Állítsák meg őket!	
+MERAS-0563	halloween_merasmus/sf14_merasmus_general_purpose_13.mp3	Állítsák meg őket!	
+MERAS-0564	halloween_merasmus/sf14_merasmus_general_purpose_14.mp3	Ah! A fene!	
+MERAS-0565	halloween_merasmus/sf14_merasmus_general_purpose_15.mp3	Miért? Miért tenné ezt?	
+MERAS-0566	halloween_merasmus/sf14_merasmus_general_purpose_16.mp3	Tökéletes!	
+MERAS-0567	halloween_merasmus/sf14_merasmus_general_purpose_17.mp3	Kiváló!	
+MERAS-0568	halloween_merasmus/sf14_merasmus_general_purpose_18.mp3	KIVÁLÓ!	
+MERAS-0569	halloween_merasmus/sf14_merasmus_general_purpose_19.mp3	Kapják el őket!	
+MERAS-0570	halloween_merasmus/sf14_merasmus_general_purpose_20.mp3	KAPJÁK EL ŐKET!	
+MERAS-0571	halloween_merasmus/sf14_merasmus_general_purpose_21.mp3	Támadás!	
+MERAS-0572	halloween_merasmus/sf14_merasmus_general_purpose_22.mp3	Támadás!	
+MERAS-0573	halloween_merasmus/sf14_merasmus_general_purpose_23.mp3	Támadják meg őket!	
+MERAS-0574	halloween_merasmus/sf14_merasmus_general_purpose_24.mp3	TÁMADJÁK MEG ŐKET!	
+MERAS-0575	halloween_merasmus/sf14_merasmus_general_purpose_25.mp3	Pusztítsák el őket!	
+MERAS-0576	halloween_merasmus/sf14_merasmus_general_purpose_26.mp3	Gyorsan, szabaduljanak meg tőle!	
+MERAS-0577	halloween_merasmus/sf14_merasmus_general_purpose_27.mp3	Siessenek, szabaduljanak meg tőle!	
+MERAS-0578	halloween_merasmus/sf14_merasmus_minigame_all_bluwin_01.mp3	BLU győz!	
+MERAS-0579	halloween_merasmus/sf14_merasmus_minigame_all_bluwin_02.mp3	BLU győz!	
+MERAS-0580	halloween_merasmus/sf14_merasmus_minigame_all_bluwin_03.mp3	BLU GYŐZ!	
+MERAS-0581	halloween_merasmus/sf14_merasmus_minigame_all_bluwin_04.mp3	BLU győz! Ahuu!	
+MERAS-0582	halloween_merasmus/sf14_merasmus_minigame_all_lose_01.mp3	Ön veszít!	
+MERAS-0583	halloween_merasmus/sf14_merasmus_minigame_all_lose_02.mp3	Ön veszít!	
+MERAS-0584	halloween_merasmus/sf14_merasmus_minigame_all_lose_03.mp3	Ön veszít!	
+MERAS-0585	halloween_merasmus/sf14_merasmus_minigame_all_lose_04.mp3	Ön, veszít!	[laughs]
+MERAS-0586	halloween_merasmus/sf14_merasmus_minigame_all_lose_05.mp3	Ön veszít!	
+MERAS-0587	halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_01.mp3	Ön győz! Mindenki más halott!	
+MERAS-0588	halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_03.mp3	Ön megölte a másik csapat minden tagját! Jó cucc, srácok! Merasmus, kicsit elérzékenyül.	
+MERAS-0589	halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_04.mp3	Szóval ahelyett, hogy tisztességesen megnyerték volna a játékot, egyszerűen megölték a másik csapat minden tagját! Ez, Merasmus annyira büszke önökre!	
+MERAS-0590	halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_05.mp3	Ön győz! Mindenki halott!	
+MERAS-0591	halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_06.mp3	Ön győz! Gyilkossággal!	
+MERAS-0592	halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_07.mp3	Ön győz! Gyilkossággal!	
+MERAS-0593	halloween_merasmus/sf14_merasmus_minigame_all_redwin_01.mp3	RED győz!	
+MERAS-0594	halloween_merasmus/sf14_merasmus_minigame_all_redwin_02.mp3	RED győz!	
+MERAS-0595	halloween_merasmus/sf14_merasmus_minigame_all_redwin_03.mp3	RED győz!	
+MERAS-0596	halloween_merasmus/sf14_merasmus_minigame_all_redwin_04.mp3	RED győz! Ha ha ha!	
+MERAS-0597	halloween_merasmus/sf14_merasmus_minigame_all_start_02.mp3	Igen! Lökést! Lökjék a párnázott kocsijukat egy párnázott sírba!	
+MERAS-0598	halloween_merasmus/sf14_merasmus_minigame_all_start_03.mp3	A lökdösődő kocsijuk drága párnázása most nem mentheti meg önöket! Hacsak nincs párnázás a lelkükön is!	
+MERAS-0599	halloween_merasmus/sf14_merasmus_minigame_all_start_06.mp3	Lökjenek, halandók! Lökjenek Bonzo szórakoztatására! Őt könnyű szórakoztatni! Ha ha ha ha!	
+MERAS-0600	halloween_merasmus/sf14_merasmus_minigame_all_start_07.mp3	Ezeknek a bumpers kocsiknak nincs fékjük! A) Mert viszonylag lassan mennek, de B) Mert nincsenek szabályok!	
+MERAS-0601	halloween_merasmus/sf14_merasmus_minigame_all_start_08.mp3	Ne felejtsenek bekapcsolni, halandók! Ó, várjanak, nincsenek biztonsági övek! Élvezzék a nyolc kilométer per órás halálmenetüket!	[laughs]
+MERAS-0602	halloween_merasmus/sf14_merasmus_minigame_all_start_09.mp3	Lökdösődjenek ezekben a bumper kocsikban, bolondok! Lökjék magukat őrületbe!	
+MERAS-0603	halloween_merasmus/sf14_merasmus_minigame_all_start_10.mp3	Ezek nem közönséges bumper kocsik! A józan ész határáig fognak lökni!	
+MERAS-0604	halloween_merasmus/sf14_merasmus_minigame_all_start_11.mp3	Menjenek egy körre, halandók, a fekete mágia csattanó kocsijaiban! Az én sikolygépeimben! Az én bumper kocsijaimban!	[laughs]
+MERAS-0605	halloween_merasmus/sf14_merasmus_minigame_all_start_12.mp3	Kapaszkodjanak be, halandók, a járműves gaztettek gonosz edényeibe! Az én kárhozat-szekereimbe! Az én bumper hegeimbe!	[laughs]
+MERAS-0606	halloween_merasmus/sf14_merasmus_minigame_all_start_13.mp3	Foglaljanak helyet, halandók, a gonosz zűrzavar gyilkos gépeiben! A koporsóimban, átkokkal! A bumper hegeimben!	
+MERAS-0607	halloween_merasmus/sf14_merasmus_minigame_all_start_14.mp3	Remélem, senki nem terhes, és nincs meglévő szívbetegsége! Mert most úgy fognak rázkódni, ahogy még soha!	
+MERAS-0608	halloween_merasmus/sf14_merasmus_minigame_all_start_15.mp3	Üdvözöljük, halandók, az én álló kocsijaimban! Ó, nem, várjanak, ezek bumper kocsik! Mvahaha! Készüljenek életük lökésére!	
+MERAS-0609	halloween_merasmus/sf14_merasmus_minigame_all_start_16.mp3	Próbálják ki a féket! Nem fog működni! Egy szökött bumper kocsiba vannak bezárva! Kapaszkodjanak be egy nyolc kilométer per órás pokoljárásra!	
+MERAS-0610	halloween_merasmus/sf14_merasmus_minigame_all_start_17.mp3	Ne essenek le a pályáról, halandók! Bonzo ma éhes! Különösen önre, Kém! Bonzo imádja a francia konyhát!	
+MERAS-0611	halloween_merasmus/sf14_merasmus_minigame_all_start_18.mp3	Szívesen lejönnék önökhöz, halandók, de szívbeteg vagyok, és a szabályok jól láthatóan ki vannak írva. Egyetértek, ez nevetséges. Írjanak a képviselőjüknek!	
+MERAS-0612	halloween_merasmus/sf14_merasmus_minigame_all_start_19.mp3	Nem akarom megijeszteni önöket, de a bumper kocsiknak nem ilyen gyorsan kellene menniük! Így van, nem felelnek meg a munkavédelmi előírásoknak! Ahuuu!	[laughs]
+MERAS-0613	halloween_merasmus/sf14_merasmus_minigame_all_start_20.mp3	Kapaszkodjanak be, halandók, a dübörgő kocsijaimba! Nem olyan gyorsak, mint a rendes autók, de gyorsabbak, mint amire egy bumper kocsi valaha is hivatott! Szóval, ez, még mindig elég ijesztő!	
+MERAS-0614	halloween_merasmus/sf14_merasmus_minigame_duckhunt_bluwin_01.mp3	BLU szedte a legtöbb kacsát! BLU győz!	
+MERAS-0615	halloween_merasmus/sf14_merasmus_minigame_duckhunt_bonusducks_01.mp3	Bónusz kacsák!	
+MERAS-0616	halloween_merasmus/sf14_merasmus_minigame_duckhunt_bonusducks_02.mp3	Bónusz kacsák!	
+MERAS-0617	halloween_merasmus/sf14_merasmus_minigame_duckhunt_bonusducks_03.mp3	Bónusz kacsák!	
+MERAS-0618	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_01.mp3	Áthelyeztem a kacsákat!	
+MERAS-0619	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_02.mp3	Áthelyeztem a kacsákat!	
+MERAS-0620	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_03.mp3	A kacsák elmozdultak, halandók!	
+MERAS-0621	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_04.mp3	A kacsák, elmozdultak, halandók!	
+MERAS-0622	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_05.mp3	Most a kacsák itt vannak!	
+MERAS-0623	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_06.mp3	A kacsák, ELMOZDULTAK!	
+MERAS-0624	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_07.mp3	A kacsák máshová mozdultak!	
+MERAS-0625	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_08.mp3	Most a kacsák, ott vannak!	
+MERAS-0626	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_09.mp3	Most a kacsák ott vannak!	
+MERAS-0627	halloween_merasmus/sf14_merasmus_minigame_duckhunt_redwin_01.mp3	RED szedte a legtöbb kacsát! RED győz!	
+MERAS-0628	halloween_merasmus/sf14_merasmus_minigame_duckhunt_redwin_02.mp3	Önök szedték a legtöbb kacsát, RED! Önök győznek!	
+MERAS-0629	halloween_merasmus/sf14_merasmus_minigame_duckhunt_start_01.mp3	Üdvözöljük a Zsákmányoló Galériában!	
+MERAS-0630	halloween_merasmus/sf14_merasmus_minigame_duckhunt_start_02.mp3	Üdvözöljük a Zsákmányoló Galériában!	[laughs]
+MERAS-0631	halloween_merasmus/sf14_merasmus_minigame_duckhunt_start_03.mp3	Üdvözöljük, halandók, a Zsákmányoló Galériában!	
+MERAS-0632	halloween_merasmus/sf14_merasmus_minigame_duckhunt_start_04.mp3	Üdvözöljük a Zsákmányoló Galériában! Gyűjtsenek kacsákat a győzelemhez! Öljék meg a másik csapatot a győzelemhez! Tegyenek bármit a győzelemért! Mert higgyék el, nem akarnak veszíteni!	
+MERAS-0633	halloween_merasmus/sf14_merasmus_minigame_duckhunt_start_05.mp3	Üdvözöljük a Zsákmányoló Galériában, halandók! Aki a legtöbb kacsát szedi, győz! Aki a legkevesebbet, nem győz! Feltételezem, hogy mind kicsit lassú felfogásúak, ezért Merasmus a lehető legegyszerűbben magyarázza el.	
+MERAS-0634	halloween_merasmus/sf14_merasmus_minigame_duckhunt_start_06.mp3	Üdvözöljük a Zsákmányoló Galériában! Az a csapat győz, amelyik a legtöbb díjat szerzi! Az a csapat is győz, amelyik a másikat sikoltozva a halálba löki a pályáról! De sokkal, sokkal gyorsabban!	
+MERAS-0635	halloween_merasmus/sf14_merasmus_minigame_fp_hhh_01.mp3	Mindannyian győztek! A kudarcban! Ideje meghalni, halandók!	
+MERAS-0636	halloween_merasmus/sf14_merasmus_minigame_fp_hhh_02.mp3	A Fejetlen Ló Nélküli Lovas!	
+MERAS-0637	halloween_merasmus/sf14_merasmus_minigame_fp_hhh_03.mp3	A Fejetlen Ló Nélküli Lovas, mindenki!	
+MERAS-0638	halloween_merasmus/sf14_merasmus_minigame_fp_hhh_04.mp3	Ölj meg mindenkit, Lovas!	
+MERAS-0639	halloween_merasmus/sf14_merasmus_minigame_fp_hhh_05.mp3	Elég! Megidézem a Fejetlen! Ló Nélküli! Lovast!	
+MERAS-0640	halloween_merasmus/sf14_merasmus_minigame_fp_hhh_07.mp3	Ölj meg mindenkit, Lovas!	
+MERAS-0641	halloween_merasmus/sf14_merasmus_minigame_fp_reveal01.mp3	Gyerünk, gyerünk, gyerünk, gyerünk! Az az egy!	
+MERAS-0642	halloween_merasmus/sf14_merasmus_minigame_fp_reveal02.mp3	Ott, az az egy! Gyerünk, gyerünk, gyerünk, gyerünk!	
+MERAS-0643	halloween_merasmus/sf14_merasmus_minigame_fp_reveal03.mp3	Ott! Ott, ott, ott, ott, ott, ott!	
+MERAS-0644	halloween_merasmus/sf14_merasmus_minigame_fp_reveal04.mp3	Ó, ott! Az az egy! Az az egy! AZ AZ EGY!	
+MERAS-0645	halloween_merasmus/sf14_merasmus_minigame_fp_reveal05.mp3	Ó, az az egy! Gyerünk, gyerünk, gyerünk, gyerünk, gyerünk!	
+MERAS-0646	halloween_merasmus/sf14_merasmus_minigame_fp_reveal06.mp3	ÁH! Az az egy! Gyerünk! Gyerünk, gyerünk, gyerünk!	
+MERAS-0647	halloween_merasmus/sf14_merasmus_minigame_fp_reveal07.mp3	Ott van! Siessenek, bolondok! Siessenek!	
+MERAS-0648	halloween_merasmus/sf14_merasmus_minigame_fp_reveal08.mp3	Ott van! Siessenek, bolondok, siessenek!	
+MERAS-0649	halloween_merasmus/sf14_merasmus_minigame_fp_reveal09.mp3	Ó! Ott! Az az egy! Az az egy!	
+MERAS-0650	halloween_merasmus/sf14_merasmus_minigame_fp_start_01.mp3	Omló platformok!	
+MERAS-0651	halloween_merasmus/sf14_merasmus_minigame_fp_start_02.mp3	Üdvözöljük, az Omló platformokban!	[laughs]
+MERAS-0652	halloween_merasmus/sf14_merasmus_minigame_fp_start_03.mp3	Üdvözöljük egy játékban, amit így hívok: Omló platformok!	[laughs]
+MERAS-0653	halloween_merasmus/sf14_merasmus_minigame_fp_start_04.mp3	Ezek közül a platformok közül csak egy nem taszítja a végzete mélyére!	[laughs]
+MERAS-0654	halloween_merasmus/sf14_merasmus_minigame_fp_start_05.mp3	Ezek közül a platformok közül az egyik lesz a megváltásuk! A többi a végzetük mélyére taszítja önöket!	
+MERAS-0655	halloween_merasmus/sf14_merasmus_minigame_fp_start_06.mp3	Ezek közül a platformok közül csak egy nem taszítja halálba! Meg tudja találni időben? Ha én lennék ön, megpróbálnám!	
+MERAS-0656	halloween_merasmus/sf14_merasmus_minigame_fp_start_07.mp3	Ezek közül a platformok közül mindegyik az alattuk tátongó mélységbe zuhan, kivéve egyet! De melyiket? Ha a zuhanás nem öli meg, a feszültség fogja!	[laughs]
+MERAS-0657	halloween_merasmus/sf14_merasmus_minigame_fp_start_08.mp3	Üdvözöljük egy játékban, amit Omló platformoknak hívok, egy rejtélybe burkolt okból. Ami hamarosan nagyon, nagyon nyilvánvaló lesz!	
+MERAS-0658	halloween_merasmus/sf14_merasmus_minigame_fp_start_09.mp3	A játék célja egyszerű: ezek közül a platformok közül az egyik nem zuhan a végzetükbe! A többi, a végzetükbe zuhan!	
+MERAS-0659	halloween_merasmus/sf14_merasmus_minigame_fp_start_10.mp3	Ezek nem közönséges platformok, halandók! Mindegyik, gonosz! Egy kivételével! Ami kedves! A gonoszok a végzetükbe taszítják önöket! A kedves, mozdulatlan marad!	
+MERAS-0660	halloween_merasmus/sf14_merasmus_minigame_fp_start_12.mp3	Ezek közül egyik platform sem zuhan hirtelen a halálba! Teljesen biztonságban vannak! Menjenek lassan, halandók, és beszélgessenek egymással!	
+MERAS-0661	halloween_merasmus/sf14_merasmus_minigame_overtime_01.mp3	Ez túl sokáig tart!	
+MERAS-0662	halloween_merasmus/sf14_merasmus_minigame_overtime_02.mp3	Untatják Merasmust! Ideje érdekesebbé tenni!	
+MERAS-0663	halloween_merasmus/sf14_merasmus_minigame_overtime_03.mp3	Rendben, fejezzük be! Merasmus, kicsit unja nézni önöket!	
+MERAS-0664	halloween_merasmus/sf14_merasmus_minigame_overtime_04.mp3	Rendben, ez kezd kínos lenni! Merasmus elfoglalt varázsló!	
+MERAS-0665	halloween_merasmus/sf14_merasmus_minigame_overtime_05.mp3	A kristálygömbömben látom, hogy soha nem fogják megnyerni ezt a játékot!	
+MERAS-0666	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_01.mp3	BLU gólt szerez!	
+MERAS-0667	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_02.mp3	BLU szerez!	
+MERAS-0668	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_03.mp3	RED gólt szerez!	
+MERAS-0669	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_04.mp3	RED szerez!	
+MERAS-0670	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_05.mp3	Gól a RED-nek!	
+MERAS-0671	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_06.mp3	GÓL a RED-nek!	
+MERAS-0672	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_07.mp3	GÓL a BLU-nak!	
+MERAS-0673	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_08.mp3	Ha ha ha ha! Gól a RED-nek!	
+MERAS-0674	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_09.mp3	Ha ha ha ha ha! Gól a BLU-nak!	
+MERAS-0675	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_10.mp3	Na ha ha! Gól a BLU-nak!	
+MERAS-0676	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_throwup_01.mp3	Gól a RED-nek, undorító gól!	
+MERAS-0677	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_throwup_02.mp3	Gól a BLU-nak, undorító gól!	
+MERAS-0678	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_01.mp3	Ölj meg mindenkit, Lovas!	[laughs]
+MERAS-0679	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_02.mp3	Lovas! Fejezd be ezt!	
+MERAS-0680	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_05.mp3	Halál mindannyiukra! Halál, a Lovas által!	
+MERAS-0681	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_06.mp3	Készüljenek meghalni, halandók! A Lovas keze által!	
+MERAS-0682	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_07.mp3	Megidézem a Fejetlen Ló Nélküli Lovast, hogy szórakoztatásomra megölje mindannyiukat! És engem nem könnyű szórakoztatni, szóval tényleg mészárolni fogja önöket! Ó, ez sötét lesz, mindenki!	
+MERAS-0683	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_08.mp3	Tovább tart, míg megölitek egymást, mint Merasmus remélte. Szóval tettem néhány telefonhívást! Ölj meg mindenkit, Lovas!	
+MERAS-0684	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_09.mp3	Nem, ez túl sokáig tart! Köszönjenek egy régi barátomnak: a Fejetlen Ló Nélküli Lovas, mindenki!	
+MERAS-0685	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_10.mp3	Ő a Fejetlen Ló Nélküli Lovas, mindenki! A Scream Fortress 2 sztárja! Autogramot és vakut nem, kérem. Csak azért van itt, hogy megölje önöket!	
+MERAS-0686	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_11.mp3	A Fejetlen Ló Nélküli Lovas, mindenki! Tapsolják meg! Tapsolják meg!	[laughs]
+MERAS-0687	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_12.mp3	Mit hallok? Kísérteties paták kopogását? Nem! A Ló Nélküli Fejetlen Lovas rémisztő, teljesen lábbal keltett dobogását!	
+MERAS-0688	halloween_merasmus/sf14_merasmus_minigame_soccer_start_01.mp3	Bumper kocsi foci!	
+MERAS-0689	halloween_merasmus/sf14_merasmus_minigame_soccer_start_02.mp3	Bumper kocsi foci, mindenki!	
+MERAS-0690	halloween_merasmus/sf14_merasmus_minigame_soccer_start_03.mp3	Bumper kocsi foci! Ahuu!	
+MERAS-0691	halloween_merasmus/sf14_merasmus_minigame_soccer_start_04.mp3	Bumper kocsi foci!	[laughs]
+MERAS-0692	halloween_merasmus/sf14_merasmus_minigame_soccer_start_05.mp3	Ősi sumér bumper kocsi foci!	
+MERAS-0693	halloween_merasmus/sf14_merasmus_minigame_soccer_start_06.mp3	Eljött az idő! Az ősi sumér bumper kocsi halálfocira!	
+MERAS-0694	halloween_merasmus/sf14_merasmus_minigame_soccer_start_07.mp3	Üdvözöljük a fociban, halandók! Vagy ahogy az idő előtti sötét birodalmakban hívjuk: sumér szabályok szerinti lökdösős kocsi labdarúgás!	
+MERAS-0695	halloween_merasmus/sf14_merasmus_minigame_soccer_start_08.mp3	Bumper kocsi foci! A történelem legördögibb játéka. Az ősi sumér cirkuszi szövetség találta fel, hogy pontot lehessen tartani, a gonoszságban!	
+MERAS-0696	halloween_merasmus/sf14_merasmus_misc_nags_01.mp3	Menjenek, hozzák a jegyeket!	
+MERAS-0697	halloween_merasmus/sf14_merasmus_misc_nags_02.mp3	A jegyek várnak, halandók!	
+MERAS-0698	halloween_merasmus/sf14_merasmus_misc_nags_03.mp3	Miért nem vette át még senki a jegyeit?	
+MERAS-0699	halloween_merasmus/sf14_merasmus_misc_nags_04.mp3	Menjenek, hozzák el a jegyeket!	
+MERAS-0700	halloween_merasmus/sf14_merasmus_misc_nags_05.mp3	A jegyek várnak, halandók!	
+MERAS-0701	halloween_merasmus/sf14_merasmus_necromasher_01.mp3	Nekro-paszta!	
+MERAS-0702	halloween_merasmus/sf14_merasmus_necromasher_03.mp3	Megvagy!	
+MERAS-0703	halloween_merasmus/sf14_merasmus_necromasher_04.mp3	Ha!	
+MERAS-0704	halloween_merasmus/sf14_merasmus_necromasher_05.mp3	Hah!	
+MERAS-0705	halloween_merasmus/sf14_merasmus_necromasher_07.mp3	Merasmus!	
+MERAS-0706	halloween_merasmus/sf14_merasmus_necromasher_08.mp3	Nem ilyen gyorsan!	
+MERAS-0707	halloween_merasmus/sf14_merasmus_necromasher_09.mp3	Maguk bolondok!	
+MERAS-0708	halloween_merasmus/sf14_merasmus_necromasher_11.mp3	Gondolkozzanak gyorsan!	
+MERAS-0709	halloween_merasmus/sf14_merasmus_necromasher_12.mp3	Bonzóért!	
+MERAS-0710	halloween_merasmus/sf14_merasmus_necromasher_13.mp3	GONOSZ!	
+MERAS-0711	halloween_merasmus/sf14_merasmus_necromasher_miss_02.mp3	Az istenit!	
+MERAS-0712	halloween_merasmus/sf14_merasmus_necromasher_miss_03.mp3	Jöjjenek vissza!	
+MERAS-0713	halloween_merasmus/sf14_merasmus_necromasher_miss_04.mp3	Legközelebb!	
+MERAS-0714	halloween_merasmus/sf14_merasmus_necromasher_miss_06.mp3	Majdnem megvolt!	
+MERAS-0715	halloween_merasmus/sf14_merasmus_necromasher_miss_07.mp3	Nem!	
+MERAS-0716	halloween_merasmus/sf14_merasmus_necromasher_miss_08.mp3	Ezt most megadom!	
+MERAS-0717	halloween_merasmus/sf14_merasmus_necromasher_miss_09.mp3	Várjanak! Jöjjenek vissza!	
+MERAS-0718	halloween_merasmus/sf14_merasmus_necromasher_miss_10.mp3	Várjanak, hadd próbáljam újra.	
+MERAS-0719	halloween_merasmus/sf14_merasmus_necromasher_miss_11.mp3	ILYEN KÖZEL!	
+MERAS-0720	halloween_merasmus/sf14_merasmus_necromasher_miss_12.mp3	Ó, majdnem eltaláltam.	
+MERAS-0721	halloween_merasmus/sf14_merasmus_necromasher_miss_13.mp3	Ohohó, maguk jók!	
+MERAS-0722	halloween_merasmus/sf14_merasmus_necromasher_miss_14.mp3	MEGKÍMÉLTEM! Szándékosan!	
+MERAS-0723	halloween_merasmus/sf14_merasmus_possession_01.mp3	Megvannak a jegyek! Vigyék a Strongmannhoz!	
+MERAS-0724	halloween_merasmus/sf14_merasmus_possession_02.mp3	Megvannak a jegyek! Vigyék a Strongmann tetejére!	
+MERAS-0725	halloween_merasmus/sf14_merasmus_possession_03.mp3	Bolondok! Az ellenségnél vannak a jegyek!	
+MERAS-0726	halloween_merasmus/sf14_merasmus_possession_04.mp3	Bolondok! Az ellenség elvitte a jegyeket!	
+MERAS-0727	halloween_merasmus/sf14_merasmus_possession_05.mp3	Siessenek! El ejtették a jegyeket!	
+MERAS-0728	halloween_merasmus/sf14_merasmus_possession_06.mp3	Náluk vannak a jegyek!	
+MERAS-0729	halloween_merasmus/sf14_merasmus_possession_07.mp3	Megvannak a jegyek! Vigyék a liftet!	
+MERAS-0730	halloween_merasmus/sf14_merasmus_possession_08.mp3	Bolondok! Az ellenség elejtette a jegyeket!	
+MERAS-0731	halloween_merasmus/sf14_merasmus_possession_09.mp3	Önöknél vannak a jegyek! Most menjenek a menetre!	
+MERAS-0732	halloween_merasmus/sf14_merasmus_possession_10.mp3	A jegyek az önöké! Most menjenek a menet tetejére!	
+MERAS-0733	halloween_merasmus/sf14_merasmus_possession_11.mp3	A csapatuk elejtette a jegyeiket!	
+MERAS-0734	halloween_merasmus/sf14_merasmus_possession_12.mp3	A csapatuk elejtette a jegyeket!	
+MERAS-0735	halloween_merasmus/sf14_merasmus_possession_13.mp3	A csapatuk most ejtette el a jegyeket!	
+MERAS-0736	halloween_merasmus/sf14_merasmus_possession_14.mp3	Az ellenség elejtette a jegyeket!	
+MERAS-0737	halloween_merasmus/sf14_merasmus_possession_15.mp3	Náluk vannak a jegyek! Öljék meg őket!	
+MERAS-0738	halloween_merasmus/sf14_merasmus_possession_16.mp3	Siessenek! Elejtették a jegyeket!	
+MERAS-0739	halloween_merasmus/sf14_merasmus_possession_17.mp3	Megvannak a jegyek! Vigyék a lift tetejére!	
+MERAS-0740	halloween_merasmus/sf14_merasmus_possession_18.mp3	A jegyek az önöké! Most menjenek a menetre!	
+MERAS-0741	halloween_merasmus/sf14_merasmus_possession_19.mp3	A csapatuk elejtette a jegyeiket!	
+MERAS-0742	halloween_merasmus/sf14_merasmus_possession_20.mp3	Náluk vannak a jegyek! Öljék meg őket!	
+MERAS-0743	halloween_merasmus/sf14_merasmus_round_return_01.mp3	Ó, jó, visszatértek! Legutóbb egy bumper kocsi őrület rémálomvilágába szállítottam önöket! Most ígérem, nem teszem. Menjenek, hozzanak jegyet a Strongmann játékhoz!	
+MERAS-0744	halloween_merasmus/sf14_merasmus_round_return_02.mp3	Hah! Becsaptam önöket! Azt hitték, Merasmus egy ártatlan cirkuszi menetet ad! És helyette pokoli bumper kocsi mészárlás volt! Oké! Menjenek, hozzanak még egy jegyet a Strongmann játékhoz! Ezúttal nem csapom be önöket.	
+MERAS-0745	halloween_merasmus/sf14_merasmus_round_return_03.mp3	Remélem, hozták magukkal a lelküket! Miért? Ó, semmi okból! Ó, el fogom venni a lelküket. Annyira jó lesz! Egy pont Merasmusnak!	[laughs]
+MERAS-0746	halloween_merasmus/sf14_merasmus_round_return_04.mp3	Menjenek. Tegyenek úgy, mintha Merasmus nem is lenne itt. Öljenek meg mindenkit, ahogy szoktak.	
+MERAS-0747	halloween_merasmus/sf14_merasmus_round_return_05.mp3	Azt hiszem, egyikük sem elég erős, hogy legyőzze a Strongmann játékomat! Aláírás: Merasmus. Így van, éppen most hitelesíttetem ezt a beszédet! Hivatalos: önök túl gyengék!	
+MERAS-0748	halloween_merasmus/sf14_merasmus_round_return_06.mp3	Nincs jegy, nincs menet! Azt hiszik, egy gonosz cirkusz lélekkel működik? Mert működik! De nem teljesen. Leginkább árammal működik, és az pénzbe kerül.	
+MERAS-0749	halloween_merasmus/sf14_merasmus_round_return_07.mp3	Tudják, mi működik lélekkel? A dimenzióközi átjárók a sötét birodalmakba, az emberi tudáson túl! Tudják, mi nem működik lélekkel? Az izzók. Azok még mindig árammal működnek, és az pénzbe kerül. Nincs jegy, nincs menet.	
+MERAS-0750	halloween_merasmus/sf14_merasmus_round_return_08.mp3	Igen, igen! Öljék meg egymást tovább! Nézzék, hogy gyűlnek a holttestek! Ez lesz minden idők legnagyobb cirkuszi temetője! Kapd be, ősi Suméria!	
+MERAS-0751	halloween_merasmus/sf14_merasmus_round_return_09.mp3	Egyáltalán megbízhatnak a saját érzékeikben? Képzeljék el, hogy hátralépnek egy csontváztól, akit éppen leszúrtak. Csak hát az a legjobb barátjuk! Ez az a fajta pszichológiai izgalom, amit minden este élvezhetnek Merasmus sötét cirkuszában!	
+MERAS-0752	halloween_merasmus/sf14_merasmus_round_return_10.mp3	Bonzo, az ősi sumér cirkuszi isten, nem szórakozik? Mi az? Nem? Nem szórakozik? Maga ott! Kém! Szúrjon meg valakit!	
+MERAS-0753	halloween_merasmus/sf14_merasmus_round_return_11.mp3	Megidézlek, Bonzo, ősi sumér cirkuszi isten! Nézd meg műveimet, és támadj fel! Nem? Akkor később, Bonzo. Maga ott! Katona! Öljön meg valakit!	
+MERAS-0754	halloween_merasmus/sf14_merasmus_round_return_12.mp3	Ah, nincs időm megvárni, hogy természetes halállal haljanak meg! Maga ott! Robbantós! Robbantson fel valakit!	
+MERAS-0755	halloween_merasmus/sf14_merasmus_round_return_13.mp3	A legtöbb gonosztevő nem hiszi magát gonosznak. Azt hiszik, hősök. Én nem! Én visszakövetkelem! Gonosz varázsló! A csontomig romlott vagyok, és nem érdekel, ki tudja!	
+MERAS-0756	halloween_merasmus/sf14_merasmus_round_return_14.mp3	Nézzék, milyen jók az ölésben, halandók! Biztosan nagyon sikeresek és gazdagok! Tudnának segíteni Merasmusnak felkelni anyagi sírja zavaros mélyéről! De figyelmeztetem, tizenkétezer dollár mély! Mvahaha, ó, ne.	
+MERAS-0757	halloween_merasmus/sf14_merasmus_round_return_15.mp3	Igen, igen! Ősi sumér temető, a mágikus fenekem! Éjfélre a cirkusz amerikai temető lesz! Nem csak egy ország tud testeket gödörbe tenni, ősi Suméria! Vásároljanak amerikait, mindenki!	
+MERAS-0758	halloween_merasmus/sf14_merasmus_round_return_16.mp3	Tudják, mi ijesztőbb egy holdfényes éjszakán megpillantott kísérteties ghoulnál? A japán maffia! Ők nem kísértetiesek! Nagyon is valóságosak! És jönnek eltörni Merasmus lábát, hacsak nem adok nekik tizenkétezer dollárt! Ahuuu! Au au ahuu! Segítsenek!	
+MERAS-0759	halloween_merasmus/sf14_merasmus_round_return_18.mp3	Bonzo, jelenj meg! Jelenj meg előttünk! Csak lehetőleg ne a japán maffia és a tizenkétezer dollár között jelenj meg, amivel tartozom nekik! El fogják törni mind a tizenhét karjukat!	
+MERAS-0760	halloween_merasmus/sf14_merasmus_round_return_20.mp3	Íme egy hátborzongató Halloween-mese: Egyszer volt, hol nem volt, egy ártatlan gonosz varázsló, Merasmus, aki tizenkétezer dollárért vett egy cirkuszt, remélve, hogy továbbadja és vagyont keres! Sajnos nem volt tizenkétezer dollárja, de tudják, kinek volt? A japán maffiának! De egy nyelvi akadály miatt Merasmus nem értette tisztán az őszintén szólva büntető kamatlábakat! Üdvözöljük anyagi rémálmomban, halandók! Ahuu ha ha ha, mit fogok csinálni?	[sad]
+MERAS-0761	halloween_merasmus/sf14_merasmus_round_return_21.mp3	Figyelem, bolond halandók! Ha japán embereket látnak a környéken, szóljanak Merasmusnak! Mert az a japán maffia! Legjobb esetben azért vannak itt, hogy eltörjék a lábát! És ez a legjobb eset! Onnan sokkal, sokkal sötétebb lesz, sokkal sötétebb.	
+MERAS-0762	halloween_merasmus/sf14_merasmus_round_return_22.mp3	Nézzék meg magukat! Igazi gyilkosok gyülekezete! Hamarosan meglesz a temetőm! Először a temető! Aztán a vásárlók! Aztán a tizenkétezer dollár, hogy visszafizessem a japán maffiát! Felgyújtották Merasmus lakását! Állatok, halandók!	
+MERAS-0763	halloween_merasmus/sf14_merasmus_round_return_23.mp3	Nézzék csak meg azokat a lelkeket! Csalódnak abban a nagy, hülye testben! Ó, mit tudnék én velük tenni! Az egyetlen dolog, amit nem tudok, hogy kifizessem velük a japán maffiát. Ha ha! Ezt nagyon egyértelművé tették, csak amerikai valuta.	
+MERAS-0764	halloween_merasmus/sf14_merasmus_round_return_24.mp3	A cirkuszom nem túl biztonságos, igaz? Kár, hogy nem tudnak panaszt tenni a Fogyasztóvédelemnél! Mert, várjunk, hát semmi sem akadályozza meg őket, igaz? Hát, úgy tűnik, Merasmus ezt nem gondolta át.	
+MERAS-0765	halloween_merasmus/sf14_merasmus_round_return_25.mp3	Féljenek, halandók! Bonzo, az ősi sumér cirkuszi isten jön! Tudják, kit nem fél Bonzo? A japán maffiát! Úgy tűnik, semmitől sem félnek. Csak attól, ha nem kapják meg a pénzüket. És úgy tűnik, már az is csak dühíti őket.	[shaky breath]
+MERAS-0766	halloween_merasmus/sf14_merasmus_round_return_26.mp3	Remélem, aláírták a felelősségkizáró nyilatkozatukat, bolondok, amely mentesíti Merasmust a haláluk esetére! Mert különben nagy bajban vagyok, Merasmusnak két csapás van, börtönbe megyek, ÖRÖKRE!	[laughs]
+MERAS-0767	halloween_merasmus/sf14_merasmus_round_second_return_01.mp3	Azt hitték, hogy az erejüket fogják tesztelni! De helyette becsaptam önöket, megint! Rendben, szórakoztam eleget. Ezúttal a Strongmann játék tényleg csak az erejüket teszteli. Nem teleportálom többé önöket szörnyű bumper kocsi birodalmakba.	[laughs]
+MERAS-0768	halloween_merasmus/sf14_merasmus_round_second_return_02.mp3	Megint beleestek! És a hiszékenységük jutalmaként ezúttal ígérem, semmi természetfeletti nem fog történni, amikor a Strongmann játékot használják. Ah ha.	[laughs]
+MERAS-0769	halloween_merasmus/sf14_merasmus_round_second_return_03.mp3	Ah ha ha ha! Már tudniuk kellene, hogy a Strongman titkos átjáró a szörnyű bumper kocsi birodalmakba! És még mindig csinálják! Kezdem azt hinni, hogy önök egyszerűen csak szeretnek egymást ölni! Ah ha!	[laughs]
+MERAS-0770	halloween_merasmus/sf14_merasmus_round_second_return_04.mp3	Oké. Oké! Már elvesztettem a számot, hányszor csaptam be önöket, hogy aktiválják a gonosz bumper kocsi átjárót! De ezúttal, tudják mit, ez még mindig átverés! Ah ha ha!	[laughs]
+MERAS-0771	halloween_merasmus/sf14_merasmus_round_start_01.mp3	Üdvözlöm, halandók! Én vagyok az, Merasmus! Azt hiszik, van bennük annyi, hogy kipróbálják a világ legnagyobb erőpróbáját? Mert nincs! Túl nagy! Egyetlen halandó sem elég erős! Ez egy meggondolatlan befektetés volt!	[laughs]
+MERAS-0772	halloween_merasmus/sf14_merasmus_round_start_02.mp3	Üdvözöljük, bolondok, a végzetükben! Én vagyok az, Merasmus! Íme! Egy ősi sumér erőpróba! Öreg! Gonosz! És nem ingyenes! Készítsék elő a jegyeiket.	
+MERAS-0773	halloween_merasmus/sf14_merasmus_round_start_03.mp3	Helló, bolondok! Én vagyok az, Merasmus! Lépjenek előre, ha mernek, és mérjék fel együttes erejüket a világ legnagyobb erőpróbájával szemben! Elég erősek ahhoz, hogy felfedezzék, milyen gyengék? Ha nem vesznek jegyet, soha nem tudják meg!	
+MERAS-0774	halloween_merasmus/sf14_merasmus_round_start_04.mp3	Üdvözlöm, halandók! Én vagyok az, Merasmus! Látom, hozták a fegyvereiket! De elég nagyok ahhoz, hogy legyőzzék ősi sumér erőpróbámat? Csak egy mód van megtudni: vegyék meg a jegyeiket!	
+MERAS-0775	halloween_merasmus/sf14_merasmus_round_start_05.mp3	Én vagyok az, halandók, Merasmus, a varázsló! Üdvözöljük a hátborzongató sötét karneválomon! Belépő egy fő, az ŐRÜLETBE! Lépjenek előre, és mérjék fel hitvány erejüket az Elátkozottak Strongmann játékán!	[laughs]
+MERAS-0776	halloween_merasmus/sf14_merasmus_round_start_06.mp3	Jó estét, halandók! Üdvözöljük Merasmus cirkuszában, a cirkuszberkuszban! Az én szörnyetegek nagysátorában! A mészárlás karneválján! Mérjék fel nyomorult erejüket pokoli Strongmann gépemen!	[laughs]
+MERAS-0777	halloween_merasmus/sf14_merasmus_round_start_rare_01.mp3	Üdvözöljük, halandók, a Mágikus Királyságomban, amely semmilyen más létező vagy nem létező Mágikus Királysággal nincs kapcsolatban. Lépjenek előre, és vegyék meg tőlem a jegyeket! Mert én vagyok a Jegymester, ami szintén nem hivatalos Merasmus-terminus.	
+MERAS-0778	halloween_merasmus/sf14_merasmus_round_start_rare_02.mp3	Itt a Halloween! Az év azon szakasza, amikor a kapuk kinyílnak a mi világunk és a túlvilág között! Ez, és az Elnökök napja. Ez még mindig csak két alkalom! Szóval meg kell választani a csatáit az embernek, ha Merasmus!	
+MERAS-0779	halloween_merasmus/sf14_merasmus_round_start_rare_03.mp3	Üdvözlöm, halandók, és konnichiwa! Igen, Merasmus japánul tanul, arra a valószínű esetre, hogy kegyelemért kell könyörögnie! Miért? Hát, abban van egy borzalomtörténet! Röviden: Merasmus tizenkétezer dollárral tartozik a japán maffiának!	
+MERAS-0780	halloween_merasmus/sf14_merasmus_round_start_rare_04.mp3	Egy aratási hold lóg nehézkesen az égen, halandók! Így van, a hold zöld utat ad az aratásnak! Mindentől függetlenül remélem, mindannyian hozták a lelküket! És a pénzt. Mert Merasmus sokat fektetett ebbe a cirkuszba.	[laughs]
+MERAS-0781	halloween_merasmus/sf14_merasmus_round_start_short_01.mp3	Készüljenek fel, hogy próbára tegyék az erejüket!	
+MERAS-0782	halloween_merasmus/sf14_merasmus_round_start_short_02.mp3	A Strongmann játék jegyei hamarosan kaphatók!	
+MERAS-0783	halloween_merasmus/sf14_merasmus_round_start_short_03.mp3	Merasmus sötét és szörnyű, hátborzongató cirkusza nyitva van! Visszatérítés nincs!	
+MERAS-0784	halloween_merasmus/sf14_merasmus_round_start_short_04.mp3	Menjenek, menjenek! Tegyék próbára az erejüket!	
+MERAS-0785	halloween_merasmus/sf14_merasmus_round_start_short_05.mp3	Igen, igen! Öljenek meg mindenkit! Öljenek meg bárkit! Öljenek meg mindent, ami nem halott!	
+MERAS-0786	halloween_merasmus/sf14_merasmus_round_start_short_06.mp3	Menjenek, hozzák a jegyeiket! Öljenek meg mindenkit az útjukban!	
+MERAS-0787	halloween_merasmus/sf14_merasmus_round_start_short_07.mp3	A Strongmann! A Balsors-jóslás! A Nekropaszta! A cirkuszomban minden van!	
+MERAS-0788	halloween_merasmus/sf14_merasmus_round_start_short_08.mp3	Merasmus sötét karneválja, nyitva van!	[laughs]
+MERAS-0789	halloween_merasmus/sf14_merasmus_round_start_short_09.mp3	Üdvözöljük, bárányok, A VÁGÓHÍDON, bárányoknak!	[laughs]
+MERAS-0790	halloween_merasmus/sf14_merasmus_round_start_short_10.mp3	Merasmus sötét karneválja, NYITVA VAN!	[laughs]
+MERAS-0791	halloween_merasmus/sf14_merasmus_round_start_short_11.mp3	Menjenek, a kapu nyitva! Fussanak, bolondok! Hozzák a jegyeiket!	
+MERAS-0792	halloween_merasmus/sf14_merasmus_round_start_short_12.mp3	Mire várnak? Menjenek, hozzák a jegyeiket!	
+MERAS-0793	halloween_merasmus/sf14_merasmus_round_start_short_13.mp3	Menjenek, hozzák a jegyeiket! Az ár: GYILKOSSÁG!	[laughs]
+MERAS-0794	halloween_merasmus/sf14_merasmus_round_start_stalemate_01.mp3	Bolondok! Holtversenyre ölték magukat!	
+MERAS-0795	halloween_merasmus/sf14_merasmus_stalemate_01.mp3	Várjanak, mind meghaltak? Ezt biztosan viccnek szánják Merasmus számára!	
+MERAS-0796	halloween_merasmus/sf14_merasmus_strongman_end_02.mp3	Bolondok! Ez az ártatlan Strongmann játék valójában egy nekromantikus átjáró volt az öldöklő őrület birodalmába! Most Merasmusolták magukat!	
+MERAS-0797	halloween_merasmus/sf14_merasmus_strongman_end_03.mp3	Bolondok! Az egyetlen erő, amit teszteltek, a hiszékenységük ereje! Készüljenek a bumper kocsi őrületre!	
+MERAS-0798	halloween_merasmus/sf14_merasmus_strongman_end_04.mp3	RED győz, egy első osztályú jegyet nyertek a bumper kocsik és gyilkosság öldöklő birodalmába! Így van, most Merasmusolták magukat!	
+MERAS-0799	halloween_merasmus/sf14_merasmus_strongman_end_05.mp3	BLU győz! Élvezzék a győzelmi körüket, a sírig! A kárhozott bumper kocsijaim jóvoltából!	
+MERAS-0800	halloween_merasmus/sf14_merasmus_strongman_end_06.mp3	BLU győz! És most egy vérrel és belsőségekkel csúszós versenypályára szállítom önöket! A sajátjukkal! Üdvözöljük, bolondok, a bumper kocsi őrületben!	
+MERAS-0801	halloween_merasmus/sf14_merasmus_strongman_end_07.mp3	BLU győz! És ez azt jelenti, hogy kis előnnyel indulnak a bumper kocsi játékomban. Aztán meghalnak! Összefoglalva: kis előny a BLU-nak. Aztán megölöm önöket!	
+MERAS-0802	halloween_merasmus/sf14_merasmus_strongman_end_08.mp3	Szép munka, BLU csapat! Elnyerték az előnyt egy bumper kocsi játékban! Egy játékban, ahol MINDANNYIUKAT MEG AKAROM ÖLNI! És a lelküket egy gonosz cirkuszi istennek etetni!	
+MERAS-0803	halloween_merasmus/sf14_merasmus_strongman_end_09.mp3	Sikerült, RED csapat! És mivel győztek, önöké a megtiszteltetés, hogy az élről induljanak egy bumper kocsi vágóhídon, ahol mindannyiukat megölöm! Ha ha ha ha ha!	
+MERAS-0804	halloween_merasmus/sf14_merasmus_strongman_end_10.mp3	Szép hajtás, RED csapat! A jutalmuk egy kis előny egy játékban, amit kifejezetten azért találtam ki, hogy mindannyiukat megöljem! Még egyszer, gratulálok. RENDBEN, CSINÁLJUK!	
+MERAS-0805	halloween_merasmus/sf14_merasmus_strongman_end_11.mp3	BLU győz! Nagy képben viszont mind veszítenek, mert most bumper-harcot vívnak Merasmus szórakoztatására! Kapaszkodjanak a koponyakalapjukba, mindenki!	
+MERAS-0806	halloween_merasmus/sf14_merasmus_strongman_end_13.mp3	Sikerült, BLU csapat! És mivel győztek, önöké a megtiszteltetés, hogy az élről induljanak egy játékban, amit azért találtam ki, hogy mindannyiukat megöljem!	
+MERAS-0807	halloween_merasmus/sf14_merasmus_strongman_end_14.mp3	Gratulálok, BLU csapat! Egy egészen kicsi előnyt nyertek egy játékban, ahová most mindannyiukat átszállítom. Lábjegyzet: a játék valószínűleg mindannyiukat meg fogja ölni!	
+MERAS-0808	halloween_merasmus/sf14_merasmus_strongman_end_15.mp3	RED győz! Nagy képben viszont mind veszítenek, mert most bumper-harcot vívnak Merasmus szórakoztatására! Kapaszkodjanak a koponyakalapjukba, mindenki!	
+MERAS-0809	halloween_merasmus/sf14_merasmus_strongman_end_17.mp3	Gratulálok, BLU csapat! Egy bumper kocsi vágóhídra küldöm önöket! És az elején kis előnnyel indulnak! Nem, nem, nem. Ne köszönjék meg. Végül is meg fogom ölni önöket.	[laughs]
+MERAS-0810	halloween_merasmus/sf14_merasmus_strongman_end_19.mp3	RED győz! És most a bumper kocsi őrület birodalmába küldöm önöket! Lökés nélkül nincs kegyelem! NINCSENEK SZABÁLYOK! De kérjük, tartsák a kezüket végig a járművön belül.	
+MERAS-0811	halloween_merasmus/sf14_merasmus_strongman_end_20.mp3	Igen, RED csapat! Elnyerték az előnyt egy bumper kocsi játékban, amit azért terveztek, hogy mindannyiukat megölje! Szóval élvezzék azt a korai előnyt!	
+MERAS-0812	halloween_merasmus/sf14_merasmus_strongman_end_21.mp3	Micsoda hajrágyőzelem! A RED csapat ma este Hamupipőke-történet, halandók! R! E! D! Mit betűz ki? Kit érdekel! Oké, ideje megölni önöket!	
+MERAS-0813	halloween_merasmus/sf14_merasmus_strongman_end_22.mp3	Húú! Ki látta ezt jönni! A RED elkapja a győzelmet! Azt hittem, a BLU már zsebében van! Micsoda fordulat! Huhú, hát, ideje meghalni! Még mindig, ez szoros volt, srácok.	
+MERAS-0814	halloween_merasmus/sf14_merasmus_tickets_available_01.mp3	Hozzák a jegyeiket! Ha mernek!	
+MERAS-0815	halloween_merasmus/sf14_merasmus_tickets_available_02.mp3	A jegyek most kaphatók, halandók!	
+MERAS-0816	halloween_merasmus/sf14_merasmus_tickets_available_03.mp3	Lépjenek előre, és vegyék meg a jegyeiket! Mvahaha!	
+MERAS-0817	halloween_merasmus/sf14_merasmus_tickets_available_04.mp3	Hozzák a jegyeiket! Ahuu! Hu hu!	[laughs]
+MERAS-0818	halloween_merasmus/sf14_merasmus_tickets_available_05.mp3	A jegyek átvehetők!	
+MERAS-0819	halloween_merasmus/sf14_merasmus_tickets_available_06.mp3	Hozzák a jegyeiket, bolondok!	
+MERAS-0820	halloween_merasmus/sf14_merasmus_tickets_available_07.mp3	Siessenek! Hozzák a jegyeiket!	[laughs]
+MERAS-0821	halloween_merasmus/sf14_merasmus_tickets_available_08.mp3	Hozzák a jegyeiket, ha mernek!	
+MERAS-0822	halloween_merasmus/sf14_merasmus_tickets_available_09.mp3	A jegyek most kaphatók!	
+MERAS-0823	halloween_merasmus/sf14_merasmus_tickets_available_10.mp3	Lépjenek előre, és vegyék meg a jegyeiket!	[laughs]
+MERAS-0824	halloween_merasmus/sf14_merasmus_warnings_01.mp3	Az ellenség elérte a liftet!	
+MERAS-0825	halloween_merasmus/sf14_merasmus_warnings_02.mp3	Az ellenség feljuttatta a jegyeit a lifthez!	
+MERAS-0826	halloween_merasmus/sf14_merasmus_warnings_03.mp3	Az ellenség a liften van!	
+MERAS-0827	halloween_merasmus/sf14_merasmus_warnings_04.mp3	Az ellenség a liften van!	
+MERAS-0828	halloween_merasmus/sf14_merasmus_warnings_05.mp3	Bolondok! Az ellenség a liften van!	
+MERAS-0829	halloween_merasmus/sf14_merasmus_warnings_07.mp3	Az ellenséges csapat a liften van, bolondok!	
+MERAS-0830	halloween_merasmus/sf14_merasmus_warnings_08.mp3	Az ellenség elérte a liftet! Állítsák meg őket!	
+MERAS-0831	halloween_merasmus/sf14_merasmus_warnings_09.mp3	Az ellenség elindította a liftet!	
+MERAS-0832	halloween_merasmus/sf14_merasmus_warnings_14.mp3	Siessenek! Az ellenség mindjárt elindítja a Strongmannt!	
+MERAS-0833	halloween_merasmus/sf14_merasmus_warnings_18.mp3	Az ellenség megpróbálja elindítani a menetet!	
+MERAS-0834	halloween_merasmus/sf14_merasmus_warnings_20.mp3	Az ellenséges csapat indítja a Strongmannt!	
+MERAS-0835	halloween_merasmus/sf14_merasmus_warnings_21.mp3	Az ellenség indítja a Strongmannt! Gyorsan, öljék meg mindet!	
+MERAS-0836	halloween_merasmus/sf14_merasmus_warnings_22.mp3	Az ellenség majdnem elindította a Strongmannt! Siessenek! Mészárolják le őket!	
+MERAS-0837	halloween_merasmus/sf14_merasmus_warnings_23.mp3	Az ellenség közel van a Strongmann aktiválásához! Állítsák meg őket! És öljék meg őket! És állítsák meg őket!	
+MERAS-0838	halloween_merasmus/sf14_merasmus_warnings_24.mp3	Az ellenség majdnem aktiválta a Strongmannt! Nem tudják megtenni, ha halottak!	[laughs]
+MERAS-0839	halloween_merasmus/sf14_merasmus_warnings_25.mp3	A csapatuk elérte a liftet!	
+MERAS-0840	halloween_merasmus/sf14_merasmus_warnings_26.mp3	A csapatuk feljuttatta a jegyeket a lifthez!	
+MERAS-0841	halloween_merasmus/sf14_merasmus_warnings_27.mp3	A csapatuk a liften van!	
+MERAS-0842	halloween_merasmus/sf14_merasmus_warnings_28.mp3	Igen! A csapatuk a liften van!	
+MERAS-0843	halloween_merasmus/sf14_merasmus_warnings_29.mp3	A csapatuk elindította a liftet! Készüljenek fel az erőpróbára!	
+MERAS-0844	halloween_merasmus/sf14_merasmus_warnings_31.mp3	A csapatuk a liften van! Semmi sem állíthatja meg önöket! Kivéve a másik csapatot és a fegyvereiket!	
+MERAS-0845	halloween_merasmus/sf14_merasmus_warnings_32.mp3	A csapatuk elindította a liftet!	
+MERAS-0846	halloween_merasmus/sf14_merasmus_warnings_35.mp3	A csapatuk indítja a menetet!	[laughs]
+MERAS-0847	halloween_merasmus/sf14_merasmus_warnings_36.mp3	A csapatuk aktiválja a Strongmannt!	
+MERAS-0848	halloween_merasmus/sf14_merasmus_warnings_40.mp3	Önök indítják a Strongmannt! Bolondok, úgy értem jó! Jó cucc!	[laughs]
+MERAS-0849	halloween_merasmus/sf14_merasmus_warnings_41.mp3	Az ellenség nyitja a menetet!	
+MERAS-0850	halloween_merasmus/sf14_merasmus_warnings_42.mp3	Az ellenség nyitja a Strongmannt!	
+MERAS-0851	halloween_merasmus/sf14_merasmus_warnings_44.mp3	A csapatuk nyitja a menetet!	
+MERAS-0852	halloween_merasmus/sf14_merasmus_warnings_45.mp3	A csapatuk nyitja a Strongmannt!	

@@ -19,7 +19,7 @@ Rules:
   48 flags were resolved through 21 source-linked, acoustically corroborated
   Administrator captions and 27 exact-path owner listening decisions. The
   original work row and proof have moved unchanged into `DONE.md`.
-- **T6.1 remains open:** thirteen verified TSV corpora contain 8,276 imported Hungarian rows.
+- **T6.1 remains open:** fourteen verified TSV corpora contain 9,128 imported Hungarian rows.
   These imports are not completed listening/quality sign-offs. By owner direction,
   `translation/` keeps TSV only; do not recreate raw TXT archives. Do not
   regenerate packages already handed over. New handovers require zero unresolved
@@ -30,8 +30,10 @@ Rules:
   Administrator's 802-row return is also imported, with no syllable-budget warnings.
   Engineer's 886-row return is imported unchanged; its 101 syllable-budget
   warnings remain for timing/listening QA. Medic's 654-row return is imported
-  unchanged, with nine syllable-budget warnings. The five remaining speaker
-  returns (Merasmus, Pauling, Pyro, Soldier, Spy) cover 3,730 lines.
+  unchanged, with nine syllable-budget warnings. Merasmus's 852 rows are imported
+  with the two owner-approved damaged-record repairs and 68 syllable-budget
+  warnings. The four remaining speaker returns (Pauling, Pyro, Soldier, Spy)
+  cover 2,878 lines.
 - **T6.7 is complete:** all 18 word-bearing owners have verified packages covering
   12,006 lines. The nine newly cleared packages contain 7,022 lines; the nine
   previously handed-over packages were not rewritten. HHH and MONOCULUS are
@@ -45,6 +47,10 @@ Rules:
 - **T6.8 implementation is proven:** all 722 currently selected carry clips have
   byte-identical outputs; unresolved clips are excluded. Evidence supplements are
   recorded in `DONE.md` without replacing the earlier 664-clip proof.
+- **New owner-directed parallel work:** scope speaker-training infrastructure,
+  the pinned Drama 3 synthesis adapter, and outstanding Tier 0/Tier 2 foundation
+  work. Shared contracts and non-overlapping file scopes must be agreed before
+  concurrent implementation; infrastructure preparation is not a training run.
 
 ---
 
@@ -97,6 +103,7 @@ Rules:
 | T4.7 | Package/install-emitter component (target layout supplied by mapping) | Keeps game layout knowledge out of the pipeline |
 | T4.8 | Orchestrator with resume, caching and deterministic reruns | 12k+ lines require restartable, efficient processing |
 | T4.9 | Unit and integration tests on synthetic fixtures | Prove components without depending on the game |
+| T4.10 | Prepare pipeline infrastructure for training speakers | Owner requests reproducible speaker-training support; trained models and provenance must outlive runs outside the repository |
 
 ## Tier 5 — TF2 mapping bridge
 
