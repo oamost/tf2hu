@@ -315,10 +315,64 @@ class TextSourceTests(unittest.TestCase):
         self.assertTrue(expected)
         scout = {path for path in reviews if path.startswith(("compmode/cm_scout_", "taunts/scout/"))}
         self.assertEqual(len(scout), 7)
-        self.assertEqual(set(reviews), scout | expected)
+        self.assertEqual(set(reviews), scout | expected | set(self.confirmed_owner_reviews()))
         self.assertTrue(expected <= reviews.keys(), f"missing reviews: {sorted(expected - reviews.keys())}")
         for path in expected:
             self.assertEqual(reviews[path], ("carry", ""), path)
+
+    @staticmethod
+    def confirmed_owner_reviews():
+        carry = (
+            "mvm/norm/engineer_mvm_laughlong02_work.mp3",
+            *(f"mvm/norm/engineer_mvm_paincriticaldeath{i:02d}.mp3" for i in range(1, 7)),
+            "demoman_snore1.mp3", "demoman_snore2.mp3",
+            "taunts/demo/taunt_demo_flip_neg_01.mp3",
+            "taunts/demo_taunt_wild_25.mp3", "taunts/demo_taunt_wild_27.mp3",
+            "taunts/pyro/pyro_trade_02.mp3", "taunts/pyro/pyro_trade_06.mp3",
+            "taunts/pyro/pyro_trade_09.mp3", "taunts/pyro_lollichop.mp3",
+            "taunts/medic_taunt_kill_06.mp3",
+            "taunts/soldier/soldier_taunt_head_pain_02.mp3",
+            "taunts/spy/spy_taunt_bos_kick_02.mp3",
+        )
+        translate = {
+            "halloween_merasmus/sf12_hide_idles_demo01.mp3":
+                "Demoman! Would you have your eye back? Come find me!",
+            "halloween_merasmus/sf12_wheel_happy04.mp3":
+                "(laughs) Everything's coming up Merasmus!",
+            "pauling/plng_give_contract_engie_14.mp3":
+                "Engie. Administrator asked for you on this one. Specifically.",
+            "announcer_failed_prepare_sudden_death.mp3":
+                "You've failed. Prepare for sudden death!",
+            "announcer_failed_stalemate.mp3": "You've failed. Stalemate!",
+            "announcer_victory.mp3": "Victory!",
+            "compmode/cm_admin_matchwin_blu_06.mp3": "Winner: BLU team!",
+            "compmode/cm_admin_matchwin_red_06.mp3": "Winner: RED team!",
+        }
+        return {**{path: ("carry", "") for path in carry},
+                **{path: ("translate", words) for path, words in translate.items()}}
+
+    def test_exact_2026_10_25_owner_reviews_and_precedence(self):
+        approved = self.confirmed_owner_reviews()
+        self.assertEqual(len(approved), 27)
+        reviews = text_sources._voice_reviews()
+        self.assertEqual({path: reviews[path] for path in approved}, approved)
+        other = "taunts/pyro/pyro_trade_03.mp3"
+        records = self.resolve(
+            [*approved, other], reviews={path: reviews[path] for path in approved},
+            repo={path: {"transcript": "Wrong repo words."} for path in approved},
+            phoneme={path: "Wrong phoneme words." for path in approved},
+            asr={path: "Wrong ASR words." for path in [*approved, other]})
+        from mapping.roster import classify
+        for path, (verdict, transcript) in approved.items():
+            with self.subTest(path=path):
+                record = records[path]
+                self.assertEqual((record.text, record.source),
+                                 (transcript if verdict == "translate" else "(wordless)",
+                                  "owner_review"))
+                spoken, _ = split_annotation(record.text)
+                self.assertEqual(classify_verdict(classify(path), record, spoken), verdict)
+        self.assertEqual((records[other].text, records[other].source),
+                         ("Wrong ASR words.", "asr"))
 
     def test_owner_translates_exact_clips_over_provisional_sources(self):
         approved = {
