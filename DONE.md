@@ -201,6 +201,17 @@ all thirteen prior corpora were unchanged; no TXT archive was created. The 68
 syllable-budget warnings remain for timing/listening QA. Fresh QA passed 72 tests
 and preflight passed 32 checks; full T6.1 remains open.
 
+**Pauling T6.1 import supplement, 2026-10-25:** `translation/pauling.tsv`
+adds all 343 frozen package IDs and exact game paths, bringing the verified
+subtotal to fifteen corpora / 9,471 rows. All returned Hungarian text and tags
+were preserved without repairs. Independent fresh and repeated isolated imports
+reproduced TSV SHA-256
+`58aa30dd633d87d950b73f55ec0999699d0f3ac6ed712c153a4ddc59c9028631`.
+The returned source and all fourteen prior corpora were unchanged; no TXT archive
+was created. The one syllable-budget warning, `PAULI-0197`, remains for later QA.
+Fresh QA passed 72 tests and preflight passed 32 checks; this is import integrity,
+not a listening sign-off or full T6.1 completion.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |
