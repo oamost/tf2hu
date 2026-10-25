@@ -1,0 +1,8 @@
+BW-0001|Nincs pálya.|
+BW-0002|Hiba.|
+BW-0003|Hiba.|
+BW-0004|Jaj ne.|
+BW-0005|Bíp búp.|
+BW-0006|Bíp bíp.|
+BW-0007|Au.|
+BW-0008|Au.|
