@@ -154,6 +154,17 @@ The returned source was unchanged, prior corpora were unchanged, and no TXT
 archive was created. The 26 correctly aligned syllable-budget warnings remain
 for timing/listening QA; this is not a subjective sign-off or full T6.1 completion.
 
+**Administrator T6.1 import supplement, 2026-10-25:**
+`translation/administrator.tsv` adds all 802 frozen package IDs with exact game
+paths, bringing the verified subtotal to eleven corpora / 6,736 rows. All returned
+Hungarian text was preserved. The only tag repair was `ADMIN-0419`:
+`[mocking, laughs]` became `[mocking] [laughs]`. Independent fresh and repeated
+isolated imports reproduced TSV SHA-256
+`8b2ac5a5ef1c14a2f79658f5c8945522ff2251c624493e8afb487e361cfb4015`.
+There were zero syllable-budget warnings; the returned source and all ten prior
+corpora were unchanged, and no TXT archive was created. This is import-integrity
+proof, not a listening sign-off or full T6.1 completion.
+
 ## Tier 7 — Installment and round-trip
 
 | # | What | Why | Proof |

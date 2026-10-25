@@ -1,0 +1,803 @@
+id	path	hungarian	tags
+ADMIN-0001	announcer_alert.mp3	Riadó!	
+ADMIN-0002	announcer_alert_center_control_being_captured.mp3	Riadó! A középső ellenőrzőpontot foglalják el!	
+ADMIN-0003	announcer_alert_center_control_being_contested.mp3	Riadó! A középső ellenőrzőpontért harc folyik!	
+ADMIN-0004	announcer_am_capenabled01.mp3	Az ellenőrzőpont mostantól aktív.	
+ADMIN-0005	announcer_am_capenabled02.mp3	Az ellenőrzőpont mostantól elfoglalható.	
+ADMIN-0006	announcer_am_capenabled03.mp3	Az ellenőrzőpont aktív. Rajta, mozgás!	
+ADMIN-0007	announcer_am_capenabled04.mp3	Az ellenőrzőpont aktív. Mozgás!	
+ADMIN-0008	announcer_am_capincite01.mp3	Az ellenőrzőponthoz, azonnal.	
+ADMIN-0009	announcer_am_capincite02.mp3	Menjenek az ellenőrzőpontokhoz.	
+ADMIN-0010	announcer_am_capincite03.mp3	Foglalják el az ellenőrzőpontot.	
+ADMIN-0011	announcer_am_capincite04.mp3	Foglalják el az ellenőrzőpontokat.	
+ADMIN-0012	announcer_am_capincite05.mp3	Védjék az ellenőrzőpontunkat!	
+ADMIN-0013	announcer_am_capincite06.mp3	Védjék az ellenőrzőpontjainkat!	
+ADMIN-0014	announcer_am_firstblood01.mp3	Megvan az első vér.	
+ADMIN-0015	announcer_am_firstblood02.mp3	Első vér!	
+ADMIN-0016	announcer_am_firstblood03.mp3	Végre, első vér!	
+ADMIN-0017	announcer_am_firstblood04.mp3	Első vér!	
+ADMIN-0018	announcer_am_firstblood05.mp3	Első vér.	
+ADMIN-0019	announcer_am_firstblood06.mp3	Első vér! Ez gyors volt!	
+ADMIN-0020	announcer_am_flawlessdefeat01.mp3	Hibátlan vereség!	[mocking]
+ADMIN-0021	announcer_am_flawlessdefeat02.mp3	Megalázó vereség!	[mocking]
+ADMIN-0022	announcer_am_flawlessdefeat03.mp3	Egyet sem öltek meg közülük!	[angry]
+ADMIN-0023	announcer_am_flawlessdefeat04.mp3	Legközelebb próbáljanak megölni egyet.	[mocking]
+ADMIN-0024	announcer_am_flawlessvictory01.mp3	Hibátlan győzelem!	
+ADMIN-0025	announcer_am_flawlessvictory02.mp3	Hibátlan győzelem, jól csinálták! Végre.	
+ADMIN-0026	announcer_am_flawlessvictory03.mp3	Hibátlan győzelem, most csinálják meg újra!	
+ADMIN-0027	announcer_am_gamestarting01.mp3	Menjenek a kocsihoz!	
+ADMIN-0028	announcer_am_gamestarting02.mp3	Irány a kocsi!	
+ADMIN-0029	announcer_am_gamestarting03.mp3	Védjék a kocsinkat!	
+ADMIN-0030	announcer_am_gamestarting04.mp3	Kezdődjenek a játékok!	
+ADMIN-0031	announcer_am_gamestarting05.mp3	Ideje harcolni!	
+ADMIN-0032	announcer_am_killstreak01.mp3	Igen, igen, igen!	[excited]
+ADMIN-0033	announcer_am_killstreak02.mp3	Szép munka!	
+ADMIN-0034	announcer_am_killstreak03.mp3	Elképesztő!	[excited]
+ADMIN-0035	announcer_am_killstreak04.mp3	Maga egy mániákus!	[excited]
+ADMIN-0036	announcer_am_killstreak05.mp3	Maga egy eszelős gyilkos!	[excited]
+ADMIN-0037	announcer_am_killstreak06.mp3	Jó munka. Lássunk még többet.	
+ADMIN-0038	announcer_am_killstreak07.mp3	Igeeeen!	[excited]
+ADMIN-0039	announcer_am_killstreak08.mp3	Igen!	[excited]
+ADMIN-0040	announcer_am_killstreak09.mp3	Ó, ezt imádom.	[excited]
+ADMIN-0041	announcer_am_killstreak10.mp3	Eszelős gyilkos!	[excited]
+ADMIN-0042	announcer_am_killstreak11.mp3	Mániákus!	[excited]
+ADMIN-0043	announcer_am_lastmanalive01.mp3	A társai mind meghaltak. Sok szerencsét.	[mocking]
+ADMIN-0044	announcer_am_lastmanalive02.mp3	Maga az utolsó, aki életben van.	
+ADMIN-0045	announcer_am_lastmanalive03.mp3	Most már minden magától függ.	
+ADMIN-0046	announcer_am_lastmanalive04.mp3	A csapata meghalt. Sok szerencsét.	[mocking]
+ADMIN-0047	announcer_am_lastmanforfeit01.mp3	Gyáva!	[angry]
+ADMIN-0048	announcer_am_lastmanforfeit02.mp3	Maga mindig csalódás volt.	
+ADMIN-0049	announcer_am_lastmanforfeit03.mp3	Maga egy szégyen.	
+ADMIN-0050	announcer_am_lastmanforfeit04.mp3	Undorodom magától.	
+ADMIN-0051	announcer_am_roundstart01.mp3	Harcoljanak!	
+ADMIN-0052	announcer_am_roundstart02.mp3	Kezdjenek harcolni, most!	
+ADMIN-0053	announcer_am_roundstart03.mp3	Kezdődjön!	
+ADMIN-0054	announcer_am_roundstart04.mp3	Harcoljanak halálig!	
+ADMIN-0055	announcer_am_teamscramble01.mp3	Egyenlítsük ki az erőviszonyokat. Csapatkeverés!	
+ADMIN-0056	announcer_am_teamscramble02.mp3	A csapatkeverés most megkezdődik.	
+ADMIN-0057	announcer_am_teamscramble03.mp3	A csapatok összekeverése folyamatban.	
+ADMIN-0058	announcer_attack_controlpoints.mp3	Készüljenek az ellenőrzőpontok elleni támadásra!	
+ADMIN-0059	announcer_attention.mp3	Figyelem.	
+ADMIN-0060	announcer_begins_10sec.mp3	A küldetés tíz másodperc múlva kezdődik.	
+ADMIN-0061	announcer_begins_1sec.mp3	Egy.	
+ADMIN-0062	announcer_begins_20sec.mp3	A küldetés húsz másodperc múlva kezdődik.	
+ADMIN-0063	announcer_begins_2sec.mp3	Kettő.	
+ADMIN-0064	announcer_begins_30sec.mp3	A küldetés harminc másodperc múlva kezdődik.	
+ADMIN-0065	announcer_begins_3sec.mp3	Három.	
+ADMIN-0066	announcer_begins_4sec.mp3	Négy.	
+ADMIN-0067	announcer_begins_5sec.mp3	Öt.	
+ADMIN-0068	announcer_begins_60sec.mp3	A küldetés hatvan másodperc múlva kezdődik.	
+ADMIN-0069	announcer_capture_controlpoints.mp3	Készüljenek elfoglalni minden ellenőrzőpontot.	
+ADMIN-0070	announcer_capture_intel.mp3	Szerezzék meg az ellenség információját.	
+ADMIN-0071	announcer_captureflag_enemycaptured_01.mp3	Az ellenség megszerezte a reaktormagunkat!	
+ADMIN-0072	announcer_captureflag_enemydropped_01.mp3	Az ellenség elejtette a reaktormagunkat!	
+ADMIN-0073	announcer_captureflag_enemydropped_02.mp3	Az ellenség elejtette a magot!	
+ADMIN-0074	announcer_captureflag_enemyreturned_01.mp3	A reaktormagunk visszakerült a páncélterembe!	
+ADMIN-0075	announcer_captureflag_enemyreturned_02.mp3	A mag visszakerült a páncélterembe!	
+ADMIN-0076	announcer_captureflag_enemyreturned_03.mp3	A reaktormag újra a páncélteremben van!	
+ADMIN-0077	announcer_captureflag_enemyreturned_04.mp3	A reaktormag visszakerült a páncélterembe!	
+ADMIN-0078	announcer_captureflag_enemystolen_01.mp3	Riadó! Az ellenség ellopta a magot!	
+ADMIN-0079	announcer_captureflag_enemystolen_02.mp3	Riadó! A magot elvitték!	
+ADMIN-0080	announcer_captureflag_miscspace_01.mp3	Védjék a robotjaikat!	
+ADMIN-0081	announcer_captureflag_miscspace_02.mp3	Védjék a reaktorukat!	
+ADMIN-0082	announcer_captureflag_miscspace_03.mp3	Pusztítsák el az ellenség robotjait!	
+ADMIN-0083	announcer_captureflag_miscspace_04.mp3	Semmisítsék meg az ellenség robotjait!	
+ADMIN-0084	announcer_captureflag_miscspace_05.mp3	Gyorsan! Lopják el az ellenség reaktorát!	
+ADMIN-0085	announcer_captureflag_miscspace_06.mp3	Siessenek! Lopják el az ellenség reaktorát!	
+ADMIN-0086	announcer_captureflag_miscspace_07.mp3	Most! Lopják el a reaktormagjukat!	
+ADMIN-0087	announcer_captureflag_miscspace_08.mp3	Az indítás küszöbön áll!	
+ADMIN-0088	announcer_captureflag_miscspace_09.mp3	Fel kell lőnünk azt a siklót!	
+ADMIN-0089	announcer_captureflag_miscspace_10.mp3	Fel kell lőnünk azt a rakétát!	
+ADMIN-0090	announcer_captureflag_miscspace_11.mp3	Fel kell lőnünk azt a szállítóhajót!	
+ADMIN-0091	announcer_captureflag_miscspace_12.mp3	Meg kell állítanunk azt az indítást!	
+ADMIN-0092	announcer_captureflag_miscspace_13.mp3	Meg kell akadályozni, hogy a hajójuk felszálljon!	
+ADMIN-0093	announcer_captureflag_miscspace_14.mp3	Meg kell akadályozni, hogy a rakétájuk felszálljon!	
+ADMIN-0094	announcer_captureflag_miscspace_15.mp3	A győzelemhez meg kell védeniük a reaktort!	
+ADMIN-0095	announcer_captureflag_miscspace_16.mp3	A reaktorunk töltődik! Védjék meg!	
+ADMIN-0096	announcer_captureflag_miscspace_17.mp3	Az ellenség reaktora töltődik! Vegyék el!	
+ADMIN-0097	announcer_captureflag_miscspace_18.mp3	Az ellenség reaktora töltődik! Vegyék el, mielőtt túl késő lesz!	
+ADMIN-0098	announcer_captureflag_miscspace_19.mp3	Fogy az időnk!	
+ADMIN-0099	announcer_captureflag_teamcaptured_01.mp3	Kiváló! Megszereztük az ellenség reaktormagját!	
+ADMIN-0100	announcer_captureflag_teamcaptured_02.mp3	Jó! Nálunk a mag!	
+ADMIN-0101	announcer_captureflag_teamdropped_01.mp3	Neee! Elvesztettük a reaktormagot!	[angry]
+ADMIN-0102	announcer_captureflag_teamdropped_04.mp3	Maguk hülyék! Elejtették az ellenség reaktormagját!	[angry]
+ADMIN-0103	announcer_captureflag_teamdropped_07.mp3	Riadó! Elvesztettük a reaktormagot!	
+ADMIN-0104	announcer_captureflag_teamdropped_08.mp3	Riadó! Elejtettük az ellenség reaktormagját!	
+ADMIN-0105	announcer_captureflag_teamreturned_01.mp3	Az ellenség reaktormagja visszakerült a páncélterembe!	
+ADMIN-0106	announcer_captureflag_teamreturned_02.mp3	Az ellenség magja újra a páncélteremben van!	
+ADMIN-0107	announcer_captureflag_teamstolen_01.mp3	Megszereztük az ellenség reaktormagját!	
+ADMIN-0108	announcer_captureflag_teamstolen_02.mp3	Nálunk van az ellenség magja!	
+ADMIN-0109	announcer_captureflag_teamstolen_03.mp3	Igen! Megszereztük az ellenség reaktormagját!	
+ADMIN-0110	announcer_cart_attacker_finalwarning1.mp3	A bomba majdnem elérte a végállomást!	
+ADMIN-0111	announcer_cart_attacker_finalwarning2.mp3	A bomba majdnem elérte a végállomást!	
+ADMIN-0112	announcer_cart_attacker_finalwarning3.mp3	A bomba majdnem elérte a végállomást!	
+ADMIN-0113	announcer_cart_attacker_finalwarning4.mp3	A bomba majdnem elérte a végállomást!	
+ADMIN-0114	announcer_cart_attacker_finalwarning5.mp3	A bomba majdnem elérte a végállomást!	[laughs]
+ADMIN-0115	announcer_cart_attacker_warning1.mp3	A bomba egy ellenőrzőponthoz közeledik.	
+ADMIN-0116	announcer_cart_attacker_warning2.mp3	A bomba egy ellenőrzőponthoz közeledik!	
+ADMIN-0117	announcer_cart_attacker_warning3.mp3	A bomba egy ellenőrzőponthoz közeledik.	
+ADMIN-0118	announcer_cart_attacker_warning4.mp3	A bomba egy ellenőrzőponthoz közeledik!	
+ADMIN-0119	announcer_cart_defender_finalwarning1.mp3	A bomba majdnem elérte a végállomást!	
+ADMIN-0120	announcer_cart_defender_finalwarning2.mp3	A kocsi majdnem elérte a végállomást!	
+ADMIN-0121	announcer_cart_defender_finalwarning3.mp3	A kocsi majdnem elérte a végállomást!	
+ADMIN-0122	announcer_cart_defender_finalwarning4.mp3	A bomba majdnem elérte a végállomást!	
+ADMIN-0123	announcer_cart_defender_finalwarning5.mp3	A kocsi majdnem elérte a végállomást!	
+ADMIN-0124	announcer_cart_defender_warning1.mp3	A bomba egy ellenőrzőponthoz közeledik.	
+ADMIN-0125	announcer_cart_defender_warning2.mp3	A bomba egy ellenőrzőponthoz közeledik!	
+ADMIN-0126	announcer_cart_defender_warning3.mp3	A kocsi egy ellenőrzőponthoz közeledik.	
+ADMIN-0127	announcer_cart_defender_warning4.mp3	A kocsi egy ellenőrzőponthoz közeledik!	
+ADMIN-0128	announcer_cart_defender_warning5.mp3	A bomba egy ellenőrzőponthoz közeledik.	
+ADMIN-0129	announcer_cart_defender_warning6.mp3	A bomba egy ellenőrzőponthoz közeledik!	
+ADMIN-0130	announcer_control_point_warning.mp3	Riadó! Az ellenőrzőpontunkat elfoglalják.	
+ADMIN-0131	announcer_control_point_warning2.mp3	Riadó! Az ellenőrzőpontért harc folyik.	
+ADMIN-0132	announcer_control_point_warning3.mp3	Riadó! Az ellenőrzőpontot elfoglalják.	
+ADMIN-0133	announcer_dec_failure01.mp3	Cserben hagytak engem a barátságaikkal.	
+ADMIN-0134	announcer_dec_failure02.mp3	Elárulták a bizalmamat! Mindenkit elárultak!	[angry]
+ADMIN-0135	announcer_dec_kill01.mp3	Igen, jó.	[excited]
+ADMIN-0136	announcer_dec_kill02.mp3	Igen, jó!	[excited]
+ADMIN-0137	announcer_dec_kill03.mp3	Igen, igen! Még!	[excited]
+ADMIN-0138	announcer_dec_kill04.mp3	Igen, igen, ez jó!	[excited]
+ADMIN-0139	announcer_dec_kill05.mp3	Igen! Csinálja! Jó!	[excited]
+ADMIN-0140	announcer_dec_kill06.mp3	Igen, pontosan!	[excited]
+ADMIN-0141	announcer_dec_kill07.mp3	Ölje meg, mészárolja le, mint egy kutyát!	[excited]
+ADMIN-0142	announcer_dec_kill08.mp3	Uralkodjon fölötte! Törje porrá a csontjait!	[excited]
+ADMIN-0143	announcer_dec_kill09.mp3	Ölje meg újra, és újra, és újra!	[shouting]
+ADMIN-0144	announcer_dec_kill10.mp3	Jó, nagyon jó! Ne feledje, nekem dolgozik.	[excited]
+ADMIN-0145	announcer_dec_kill11.mp3	Ő az ellensége. Ezt soha többé ne feledje!	[excited]
+ADMIN-0146	announcer_dec_kill12.mp3	Maga nem a barátja. Maga gyilkos!	[excited]
+ADMIN-0147	announcer_dec_kill13.mp3	Igen! Jó!	[excited]
+ADMIN-0148	announcer_dec_kill14.mp3	Igen, még!	[excited]
+ADMIN-0149	announcer_dec_kill15.mp3	Igen! Jó!	[excited]
+ADMIN-0150	announcer_dec_missionbegins10s01.mp3	A barátságnak tíz másodperc múlva vége.	
+ADMIN-0151	announcer_dec_missionbegins30s01.mp3	A barátságnak harminc másodperc múlva vége.	
+ADMIN-0152	announcer_dec_missionbegins30s02.mp3	Az árulást nem tűrjük.	
+ADMIN-0153	announcer_dec_missionbegins30s03.mp3	Előlem semmit sem rejthetnek el, zsoldosok. Most megfizetnek érte.	
+ADMIN-0154	announcer_dec_missionbegins30s04.mp3	Maguk csak csalódást okoznak, és elárulnak engem. Csalás. Lopás. Barátkozás!	
+ADMIN-0155	announcer_dec_missionbegins30s05.mp3	Még nem késő. Öljék meg a barátjukat, és vége. Hallgassanak a lelkiismeretükre!	
+ADMIN-0156	announcer_dec_missionbegins30s06.mp3	Vagy én, vagy ő, és én fizetem magukat. Válasszanak!	
+ADMIN-0157	announcer_dec_missionbegins60s01.mp3	Riadó! Barátságot észleltünk, és meg fogjuk szüntetni.	
+ADMIN-0158	announcer_dec_missionbegins60s02.mp3	Előlem semmit sem rejthetnek el, zsoldosok. Most megfizetnek érte.	
+ADMIN-0159	announcer_dec_missionbegins60s03.mp3	Figyelem! Barátságot észleltünk!	
+ADMIN-0160	announcer_dec_missionbegins60s04.mp3	Hogy árulhattak el engem?!	[angry]
+ADMIN-0161	announcer_dec_missionbegins60s05.mp3	A barátság közvetlenül ellentétes a szerződéseikben meghatározott zsoldosmagatartással; és személyes megjegyzésként: nagyon, nagyon csalódtam magukban.	
+ADMIN-0162	announcer_dec_missionbegins60s06.mp3	Nem emelek ki senkit közülük. Csak annyit mondok: néhányan elárulták a munkáltatójuk bizalmát, és ezért meg kell halniuk. A többiek megfelelőek.	
+ADMIN-0163	announcer_dec_success01.mp3	Siker! A barátságaik ellenére.	
+ADMIN-0164	announcer_dec_success02.mp3	Siker! Nem a maguk közti legjobb barátok érdeme.	
+ADMIN-0165	announcer_defend_controlpoints.mp3	Védjék az ellenőrzőpontjainkat.	
+ADMIN-0166	announcer_defend_intel.mp3	Az információnkat meg kell védeniük.	
+ADMIN-0167	announcer_do_not_fail_again.mp3	Ne hagyjanak cserben megint.	
+ADMIN-0168	announcer_do_not_fail_this_time.mp3	Most ne hagyjanak cserben.	
+ADMIN-0169	announcer_ends_10sec.mp3	A küldetés tíz másodperc múlva véget ér.	
+ADMIN-0170	announcer_ends_1sec.mp3	Egy!	
+ADMIN-0171	announcer_ends_20sec.mp3	A küldetés húsz másodperc múlva véget ér!	
+ADMIN-0172	announcer_ends_2min.mp3	Figyelem! A küldetésből két perc van hátra, két perc van hátra.	
+ADMIN-0173	announcer_ends_2sec.mp3	Kettő!	
+ADMIN-0174	announcer_ends_30sec.mp3	A küldetés harminc másodperc múlva véget ér.	
+ADMIN-0175	announcer_ends_3sec.mp3	Három!	
+ADMIN-0176	announcer_ends_4sec.mp3	Négy!	
+ADMIN-0177	announcer_ends_5min.mp3	Figyelem! A küldetésből öt perc van hátra, öt perc van hátra.	
+ADMIN-0178	announcer_ends_5sec.mp3	Öt!	
+ADMIN-0179	announcer_ends_60sec.mp3	A küldetés hatvan másodperc múlva véget ér.	
+ADMIN-0180	announcer_ends_6sec.mp3	Hat!	
+ADMIN-0181	announcer_ends_7sec.mp3	Hét!	
+ADMIN-0182	announcer_ends_8sec.mp3	Nyolc!	
+ADMIN-0183	announcer_ends_9sec.mp3	Kilenc!	
+ADMIN-0184	announcer_failed_prepare_sudden_death.mp3	Elbuktak. Jöhet a hirtelen halál.	
+ADMIN-0185	announcer_failed_stalemate.mp3	Patt. Elbuktak!	
+ADMIN-0186	announcer_failure.mp3	Kudarc.	
+ADMIN-0187	announcer_last_flag.mp3	Az utolsó ellenőrzőpontunkat támadják!	
+ADMIN-0188	announcer_last_flag2.mp3	Riadó! Harc az utolsó ellenőrzőpontért!	
+ADMIN-0189	announcer_map.enemyclosetowinning_01.mp3	Az ellenség reaktora hamarosan üzemel!	
+ADMIN-0190	announcer_map.enemyclosetowinning_02.mp3	Ne! Az ellenség reaktora már majdnem üzemel!	
+ADMIN-0191	announcer_map.enemyclosetowinning_03.mp3	Az ellenség reaktora majdnem üzemel!	
+ADMIN-0192	announcer_map.enemyclosetowinning_05.mp3	Siessenek! Az ellenség reaktora majdnem üzemel!	
+ADMIN-0193	announcer_map.teamclosetowinning_01.mp3	A reaktorunk hamarosan üzemel!	
+ADMIN-0194	announcer_map.teamclosetowinning_02.mp3	Igen! A reaktorunk majdnem üzemel!	
+ADMIN-0195	announcer_map.teamclosetowinning_03.mp3	A reaktorunk majdnem üzemel!	
+ADMIN-0196	announcer_map_intro_02.mp3	A győzelemhez semmisítsék meg az ellenség robotjait, és vegyék el a magjaikat. Az elvitt magokat az ellenség páncéltermében szerezzék vissza.	
+ADMIN-0197	announcer_mvm_eng_tele_activated01.mp3	Robot teleport aktiválva!	
+ADMIN-0198	announcer_mvm_eng_tele_activated02.mp3	A robotok teleportot telepítettek!	
+ADMIN-0199	announcer_mvm_eng_tele_activated03.mp3	Ellenséges teleport aktiválva! Semmisítsék meg!	
+ADMIN-0200	announcer_mvm_eng_tele_activated04.mp3	Robot teleport aktiválva! Semmisítsék meg!	
+ADMIN-0201	announcer_mvm_eng_tele_activated05.mp3	Robot teleport aktiválva!	
+ADMIN-0202	announcer_mvm_engbot_another01.mp3	Újabb Mérnök-bot jelent meg!	
+ADMIN-0203	announcer_mvm_engbot_another02.mp3	Újabb Mérnök-bot teleportált be!	
+ADMIN-0204	announcer_mvm_engbot_arrive01.mp3	Mérnök-bot jelent meg!	
+ADMIN-0205	announcer_mvm_engbot_arrive02.mp3	Mérnök-bot teleportált be!	
+ADMIN-0206	announcer_mvm_engbot_arrive03.mp3	Mérnök-bot jelent meg! Semmisítsék meg, mielőtt teleportot épít!	
+ADMIN-0207	announcer_mvm_engbot_dead_notele01.mp3	A Mérnök-bot halott. Kiváló munka.	
+ADMIN-0208	announcer_mvm_engbot_dead_notele02.mp3	Mérnök-bot megsemmisítve.	
+ADMIN-0209	announcer_mvm_engbot_dead_notele03.mp3	Mérnök-bot megsemmisítve. Jó munka.	
+ADMIN-0210	announcer_mvm_engbot_dead_tele01.mp3	A Mérnök-bot halott, de még működik egy teleport.	
+ADMIN-0211	announcer_mvm_engbot_dead_tele02.mp3	Mérnök-bot megsemmisítve, most a teleportját kell elpusztítani!	
+ADMIN-0212	announcer_mvm_engbots_arrive01.mp3	Több Mérnök-bot teleportált be!	
+ADMIN-0213	announcer_mvm_engbots_arrive02.mp3	Több Mérnök-bot jelent meg! Semmisítsék meg őket, mielőtt teleportot építenek!	
+ADMIN-0214	announcer_mvm_engbots_dead_notele01.mp3	Mérnök-botok megsemmisítve! Jó!	
+ADMIN-0215	announcer_mvm_engbots_dead_notele02.mp3	Mérnök-botok megsemmisítve! Jó munka!	
+ADMIN-0216	announcer_mvm_engbots_dead_tele01.mp3	A Mérnök-botok halottak, de még működik egy teleport!	
+ADMIN-0217	announcer_mvm_engbots_dead_tele02.mp3	Mérnök-botok megsemmisítve, most a teleportjaikat kell elpusztítani!	
+ADMIN-0218	announcer_overtime.mp3	Hosszabbítás.	
+ADMIN-0219	announcer_overtime2.mp3	Hosszabbítás!	
+ADMIN-0220	announcer_overtime3.mp3	Hosszabbítás.	
+ADMIN-0221	announcer_overtime4.mp3	Hosszabbítás.	
+ADMIN-0222	announcer_plr_finalstageoutcome01.mp3	Győztünk!	[excited]
+ADMIN-0223	announcer_plr_finalstageoutcome02.mp3	Maguk vesztettek!	[angry]
+ADMIN-0224	announcer_plr_finalstagestart01.mp3	Elkezdődött a döntő futam! Két perc előnyünk van!	
+ADMIN-0225	announcer_plr_finalstagestart02.mp3	Elkezdődött a döntő futam! Harminc másodperc előnyünk van!	
+ADMIN-0226	announcer_plr_finalstagestart03.mp3	Elkezdődött a döntő futam! Hatvan másodperc előnyünk van!	
+ADMIN-0227	announcer_plr_finalstagestart04.mp3	A döntő futam elkezdődött, de a kocsink két percig nem lesz elérhető!	
+ADMIN-0228	announcer_plr_finalstagestart05.mp3	A döntő futam elkezdődött, de a kocsink harminc másodpercig nem lesz elérhető!	
+ADMIN-0229	announcer_plr_finalstagestart06.mp3	A döntő futam elkezdődött, de a kocsink hatvan másodpercig nem lesz elérhető!	
+ADMIN-0230	announcer_plr_finalstagestart07.mp3	Elkezdődött a döntő futam!	
+ADMIN-0231	announcer_plr_finalstagestart08.mp3	Az ellenség kocsija most elérhető!	
+ADMIN-0232	announcer_plr_finalstagestart09.mp3	A kocsink most elérhető!	
+ADMIN-0233	announcer_plr_firststageoutcome01.mp3	Siker!	[excited]
+ADMIN-0234	announcer_plr_firststageoutcome02.mp3	Elbuktak!	[angry]
+ADMIN-0235	announcer_plr_racegeneral01.mp3	Felzárkóznak!	
+ADMIN-0236	announcer_plr_racegeneral02.mp3	Lemaradtak!	
+ADMIN-0237	announcer_plr_racegeneral03.mp3	Közel járnak!	
+ADMIN-0238	announcer_plr_racegeneral04.mp3	Felzárkóznak!	
+ADMIN-0239	announcer_plr_racegeneral05.mp3	Fej fej mellett haladnak!	
+ADMIN-0240	announcer_plr_racegeneral06.mp3	Szoros lesz!	
+ADMIN-0241	announcer_plr_racegeneral07.mp3	Nyomás. Nyomás!	[shouting]
+ADMIN-0242	announcer_plr_racegeneral08.mp3	Ez nem verseny, ez háború!	
+ADMIN-0243	announcer_plr_racegeneral09.mp3	Még erősebben nyomják!	
+ADMIN-0244	announcer_plr_racegeneral10.mp3	Nyomás. Tegyék bele az erejüket!	
+ADMIN-0245	announcer_plr_racegeneral11.mp3	Az utolsó szakaszhoz érnek!	
+ADMIN-0246	announcer_plr_racegeneral12.mp3	Maguk érkeznek az utolsó szakaszba!	
+ADMIN-0247	announcer_plr_racegeneral13.mp3	Így sosem érik utol őket!	
+ADMIN-0248	announcer_plr_racegeneral14.mp3	Behozhatatlan az előnyük!	
+ADMIN-0249	announcer_plr_racegeneral15.mp3	Veszítenek az előnyükből!	
+ADMIN-0250	announcer_plr_secondstageoutcome01.mp3	Siker! Előnyünk lesz a döntő futamban!	[excited]
+ADMIN-0251	announcer_plr_secondstageoutcome02.mp3	Siker! Most döntetlen az állás!	
+ADMIN-0252	announcer_plr_secondstageoutcome03.mp3	Kudarc! Most döntetlen az állás!	
+ADMIN-0253	announcer_plr_secondstageoutcome04.mp3	Elbuktak! Az ellenségnek lesz előnye a döntő futamban!	[angry]
+ADMIN-0254	announcer_sd_drop_site01.mp3	Az Australium visszakerült a lerakóhelyre.	
+ADMIN-0255	announcer_sd_drop_site02.mp3	A bőrönd visszakerült a lerakóhelyre.	
+ADMIN-0256	announcer_sd_drop_site03.mp3	A szerkezet visszakerült a lerakóhelyre.	
+ADMIN-0257	announcer_sd_drop_site04.mp3	Az Australium felvehető. Indulás!	
+ADMIN-0258	announcer_sd_drop_site05.mp3	A bőrönd felvehető. Indulás!	
+ADMIN-0259	announcer_sd_drop_site06.mp3	A szerkezet felvehető. Indulás!	
+ADMIN-0260	announcer_sd_generic_success_fail01.mp3	Siker. Leszállítottuk az Australiumot.	
+ADMIN-0261	announcer_sd_generic_success_fail02.mp3	Siker. Leszállítottuk a szerkezetet.	
+ADMIN-0262	announcer_sd_generic_success_fail03.mp3	Siker. Leszállítottuk a szerkezetet.	
+ADMIN-0263	announcer_sd_generic_success_fail04.mp3	Ne! Az ellenség leszállította az Australiumot.	[angry]
+ADMIN-0264	announcer_sd_generic_success_fail05.mp3	Ne! Az ellenség leszállította a szerkezetet.	[angry]
+ADMIN-0265	announcer_sd_misc_nags01.mp3	Vigyék az Australiumot a rakétához!	
+ADMIN-0266	announcer_sd_misc_nags02.mp3	Vigyék a bőröndöt a rakétához!	
+ADMIN-0267	announcer_sd_misc_nags03.mp3	Vigyék a szerkezetet a rakétához!	
+ADMIN-0268	announcer_sd_misc_nags04.mp3	Maguknál van az Australium! A rakétához!	
+ADMIN-0269	announcer_sd_misc_nags05.mp3	Maguknál van az Australium! A lifthez!	
+ADMIN-0270	announcer_sd_monkeynaut_end01.mp3	Kiváló! Fellőttük a rakétát! Megcsináltuk!	[excited]
+ADMIN-0271	announcer_sd_monkeynaut_end02.mp3	Hajrá, Poopy Joe! Szárnyaljon az egekig, szárnyaljon!	[excited]
+ADMIN-0272	announcer_sd_monkeynaut_end03.mp3	Hajrá, Poopy Joe, szárnyaljon! Ölje meg Vladimir Bananast!	[excited]
+ADMIN-0273	announcer_sd_monkeynaut_end04.mp3	Igen, fújja csak a kis trombitáját, Poopy Joe. Magáért!	
+ADMIN-0274	announcer_sd_monkeynaut_end05.mp3	Majomnauta Egy indulhat! Megcsináltuk, megcsináltuk!	[excited]
+ADMIN-0275	announcer_sd_monkeynaut_end06.mp3	Jaj, szegény majom.	[sad]
+ADMIN-0276	announcer_sd_monkeynaut_end07.mp3	Egy kis lépés egy kis majomnak. Egy óriási ugrás a majmoknak.	
+ADMIN-0277	announcer_sd_monkeynaut_end_crash01.mp3	Jaj, ne.	
+ADMIN-0278	announcer_sd_monkeynaut_end_crash02.mp3	Jaj, ne. Uraim, ez meg sem történt.	
+ADMIN-0279	announcer_sd_monkeynaut_end_crash03.mp3	Hoppá.	
+ADMIN-0280	announcer_sd_monkeynaut_end_crash04.mp3	Jaj, ne. Poopy Joe, túl korán távozott.	[sad]
+ADMIN-0281	announcer_sd_monkeynaut_start01.mp3	Uraim, ma űrbe lövünk egy majmot.	
+ADMIN-0282	announcer_sd_monkeynaut_start02.mp3	Uraim, lőjük fel azt a majmot.	
+ADMIN-0283	announcer_sd_monkeynaut_start03.mp3	A Majomnauta-hadművelet indul!	
+ADMIN-0284	announcer_sd_monkeynaut_start04.mp3	Uraim, találják meg az Australiumot, és ma történelmet írunk!	
+ADMIN-0285	announcer_sd_monkeynaut_start05.mp3	Uraim, a segítségünkkel Poopy Joe ezzel a rakétával jut el a csillagokig!	
+ADMIN-0286	announcer_sd_monkeynaut_start06.mp3	Amerika adta a majmot, a Mann Co. adta az üzemanyagot. Tegyük össze a kettőt, és írjunk történelmet!	
+ADMIN-0287	announcer_sd_possession01.mp3	Nálunk van az Australium.	
+ADMIN-0288	announcer_sd_possession02.mp3	Nálunk van a bőrönd.	
+ADMIN-0289	announcer_sd_possession03.mp3	Náluk van az Australium!	
+ADMIN-0290	announcer_sd_possession04.mp3	Náluk van a bőrönd!	
+ADMIN-0291	announcer_sd_possession05.mp3	Náluk van a szerkezet!	
+ADMIN-0292	announcer_sd_possession06.mp3	Siessenek! Viszik az Australiumot a rakétához!	
+ADMIN-0293	announcer_sd_possession07.mp3	Riadó! Az ellenség felvette az Australiumot!	
+ADMIN-0294	announcer_sd_possession08.mp3	Riadó! Az ellenség felvette a bőröndöt.	
+ADMIN-0295	announcer_sd_possession09.mp3	Riadó! Az ellenség felvette a szerkezetet.	
+ADMIN-0296	announcer_sd_possession10.mp3	Riadó! Az ellenség elejtette az Australiumot!	
+ADMIN-0297	announcer_sd_possession11.mp3	Riadó! Az ellenség elejtette a bőröndöt!	
+ADMIN-0298	announcer_sd_possession12.mp3	Riadó! Az ellenség elejtette a szerkezetet!	
+ADMIN-0299	announcer_sd_possession13.mp3	Náluk van az Australium!	
+ADMIN-0300	announcer_sd_possession14.mp3	Náluk van a bőrönd!	
+ADMIN-0301	announcer_sd_possession15.mp3	Náluk van a szerkezet!	
+ADMIN-0302	announcer_sd_possession16.mp3	Nálunk van az Australium.	
+ADMIN-0303	announcer_sd_possession17.mp3	Nálunk van a szerkezet.	
+ADMIN-0304	announcer_sd_possession18.mp3	Nálunk van a bőrönd.	
+ADMIN-0305	announcer_sd_possession19.mp3	Riadó! Az ellenség elejtette az Australiumot.	
+ADMIN-0306	announcer_sd_possession20.mp3	Riadó! Az ellenség elejtette a szerkezetet.	
+ADMIN-0307	announcer_sd_possession21.mp3	Felvettük az Australiumot.	
+ADMIN-0308	announcer_sd_possession22.mp3	Felvettük a bőröndöt.	
+ADMIN-0309	announcer_sd_possession23.mp3	Felvettük a szerkezetet!	
+ADMIN-0310	announcer_sd_possession24.mp3	Felvettük az Australiumot.	
+ADMIN-0311	announcer_sd_possession25.mp3	Elejtettük az Australiumot!	
+ADMIN-0312	announcer_sd_possession26.mp3	Elejtettük a bőröndöt.	
+ADMIN-0313	announcer_sd_possession27.mp3	Elejtettük a szerkezetet!	
+ADMIN-0314	announcer_sd_possession28.mp3	Elejtettük az Australiumot!	
+ADMIN-0315	announcer_sd_rocket_launch01.mp3	Sikerült! Fellőttük a rakétát!	[excited]
+ADMIN-0316	announcer_sd_rocket_launch02.mp3	Elbuktak! Az ellenség fellőtte a rakétát!	[angry]
+ADMIN-0317	announcer_sd_rocket_launch03.mp3	Siker! Elpusztítottuk az ellenség bázisát!	[excited]
+ADMIN-0318	announcer_sd_rocket_launch04.mp3	Elbuktak! Az ellenség elpusztította a bázisunkat!	[angry]
+ADMIN-0319	announcer_sd_rocket_launch05.mp3	A rakéta indul: három, kettő, egy.	
+ADMIN-0320	announcer_sd_rocket_launch06.mp3	Igen! Igen! Fellőttük a rakétát!	[excited]
+ADMIN-0321	announcer_sd_rocket_launch07.mp3	Ne! Fellőtték a rakétát!	[angry]
+ADMIN-0322	announcer_sd_rocket_warnings01.mp3	Az ellenség mindjárt fellövi a rakétát!	
+ADMIN-0323	announcer_sd_rocket_warnings02.mp3	Mindjárt fellőjük a rakétát!	
+ADMIN-0324	announcer_sd_rocket_warnings03.mp3	Siessenek! Az ellenség a liften van!	
+ADMIN-0325	announcer_sd_rocket_warnings04.mp3	Siessenek! Az ellenség nyitja a rakétát!	
+ADMIN-0326	announcer_sd_rocket_warnings05.mp3	A liften vagyunk!	
+ADMIN-0327	announcer_sd_rocket_warnings06.mp3	Nyitjuk a rakétát!	
+ADMIN-0328	announcer_sd_rocket_warnings07.mp3	Mindjárt fellőjük a rakétát!	
+ADMIN-0329	announcer_sd_rocket_warnings08.mp3	Siessenek! Az ellenség mindjárt fellövi a rakétát!	
+ADMIN-0330	announcer_sd_rocket_warnings09.mp3	Az ellenség mindjárt aktiválja a szerkezetet!	
+ADMIN-0331	announcer_sd_rocket_warnings10.mp3	Az ellenség mindjárt fellövi a rakétát!	
+ADMIN-0332	announcer_sd_rocket_warnings11.mp3	Mindjárt aktiváljuk a szerkezetet!	
+ADMIN-0333	announcer_sd_round_start01.mp3	Készüljenek az Australium megszerzésére.	
+ADMIN-0334	announcer_sd_round_start02.mp3	Készüljenek a bőrönd megszerzésére!	
+ADMIN-0335	announcer_sd_round_start03.mp3	Készüljenek a szerkezet megszerzésére.	
+ADMIN-0336	announcer_sd_round_start04.mp3	Az Australium negyvenöt másodperc múlva felvehető.	
+ADMIN-0337	announcer_sd_round_start05.mp3	Az Australium felvehető lesz: három, kettő, egy.	
+ADMIN-0338	announcer_sd_self_destruct01.mp3	Az Australium mindjárt megsemmisíti önmagát!	
+ADMIN-0339	announcer_sd_self_destruct02.mp3	A bőrönd mindjárt megsemmisíti önmagát!	
+ADMIN-0340	announcer_sd_self_destruct03.mp3	A szerkezet mindjárt megsemmisíti önmagát.	
+ADMIN-0341	announcer_secure.mp3	Biztosítva!	
+ADMIN-0342	announcer_security_alert.mp3	Biztonsági riadó!	
+ADMIN-0343	announcer_security_warning.mp3	Biztonsági figyelmeztetés!	
+ADMIN-0344	announcer_stalemate.mp3	Patthelyzet.	
+ADMIN-0345	announcer_stop_courier.mp3	Állítsák meg a futárt.	
+ADMIN-0346	announcer_success.mp3	Siker!	
+ADMIN-0347	announcer_success_captured_final_control.mp3	Siker! Elfoglaltuk az ellenség utolsó ellenőrzőpontját.	
+ADMIN-0348	announcer_success_captured_last_control.mp3	Siker! Elfoglaltuk az ellenség utolsó ellenőrzőpontját.	
+ADMIN-0349	announcer_success_secured_final_control.mp3	Siker! Biztosítottuk az ellenség utolsó ellenőrzőpontját.	
+ADMIN-0350	announcer_success_secured_last_control.mp3	Siker! Biztosítottuk az ellenség utolsó ellenőrzőpontját.	
+ADMIN-0351	announcer_time_added.mp3	Az idő meghosszabbodott.	
+ADMIN-0352	announcer_time_added_enemy.mp3	Az ellenség többletidőt kapott.	
+ADMIN-0353	announcer_time_awarded.mp3	Többletidőt ítéltek meg.	
+ADMIN-0354	announcer_time_awarded_congrats.mp3	Gratulálok. Többletidőt kaptunk.	
+ADMIN-0355	announcer_time_awarded_success.mp3	Siker. Többletidőt kaptunk.	
+ADMIN-0356	announcer_tournament_started1.mp3	A küldetés megkezdődött.	
+ADMIN-0357	announcer_tournament_started2.mp3	A forduló elkezdődött.	
+ADMIN-0358	announcer_tournament_started3.mp3	A forduló megkezdődött.	
+ADMIN-0359	announcer_tournament_started4.mp3	A küldetés elkezdődött.	
+ADMIN-0360	announcer_victory.mp3	Győzelem!	
+ADMIN-0361	announcer_warning.mp3	Figyelmeztetés!	
+ADMIN-0362	announcer_we_captured_center_control.mp3	Középső ellenőrzőpont a miénk!	
+ADMIN-0363	announcer_we_captured_control.mp3	Az ellenőrzőpont a miénk!	
+ADMIN-0364	announcer_we_lost_center_control.mp3	Elvesztettük a középső ellenőrzőpontot!	
+ADMIN-0365	announcer_we_lost_control.mp3	Az ellenőrzőpont elveszett!	
+ADMIN-0366	announcer_we_secured_control.mp3	Biztosítottuk az ellenőrzőpontot!	
+ADMIN-0367	announcer_we_succeeded.mp3	Sikerrel jártunk.	
+ADMIN-0368	announcer_you_failed.mp3	Elbuktak.	
+ADMIN-0369	announcer_you_must_defend_intel.mp3	Az információnkat meg kell védeniük.	
+ADMIN-0370	announcer_you_must_not_fail_again.mp3	Többé nem hagyhatnak cserben.	
+ADMIN-0371	announcer_you_must_not_fail_this_time.mp3	Most nem hagyhatnak cserben.	
+ADMIN-0372	compmode/cm_admin_callout_no_01.mp3	Senki! Micsoda meglepetés.	[mocking]
+ADMIN-0373	compmode/cm_admin_callout_no_03.mp3	Senki! Annyira megdöbbentem, hogy le kell feküdnöm.	[mocking]
+ADMIN-0374	compmode/cm_admin_callout_no_04.mp3	Senki! Próbálják elképzelni, mennyire nem lepődtem meg.	[mocking]
+ADMIN-0375	compmode/cm_admin_callout_no_05.mp3	Próbálkoztak, és elbuktak! De mindig emlékezzenek: elbuktak!	[mocking]
+ADMIN-0376	compmode/cm_admin_callout_no_06.mp3	A legkevésbé fontos, hogy legalább megpróbálták.	[mocking]
+ADMIN-0377	compmode/cm_admin_callout_no_07.mp3	Ne szálljon a fejükbe ez a sikertelenség.	[mocking]
+ADMIN-0378	compmode/cm_admin_callout_no_08.mp3	Egyikük sem kiemelkedő. Értesítem a sajtót.	[mocking]
+ADMIN-0379	compmode/cm_admin_callout_no_10.mp3	A legjobbnak lenni nehéz. Nyilvánvalóan.	[mocking]
+ADMIN-0380	compmode/cm_admin_callout_no_11.mp3	Senki sem maguk közül. Megdöbbentő.	[mocking]
+ADMIN-0381	compmode/cm_admin_callout_no_12.mp3	Egy istenverte lélek sem maguk közül.	
+ADMIN-0382	compmode/cm_admin_callout_no_13.mp3	Senki! Szédülök az érdektelenségtől.	[mocking]
+ADMIN-0383	compmode/cm_admin_callout_no_14.mp3	Elképeszt a középszerűségük.	[mocking]
+ADMIN-0384	compmode/cm_admin_callout_no_15.mp3	Maguk a legjobbak! Ezt mondtam az előbb egy másik csoportnak, mert ők tényleg azok voltak. Maguk nem, hogy világos legyen.	[mocking]
+ADMIN-0385	compmode/cm_admin_callout_no_16.mp3	Nem! Teljesen középszerűek! Van egy ötletem: nem szólok magukhoz többet.	[mocking]
+ADMIN-0386	compmode/cm_admin_callout_no_18.mp3	Nocsak! Milyen jelentéktelenek.	[mocking]
+ADMIN-0387	compmode/cm_admin_callout_no_20.mp3	Hajrá! Tapsolják meg magukat! Olyan jelentéktelenek.	[mocking]
+ADMIN-0388	compmode/cm_admin_callout_no_21.mp3	Biztosan nagyon büszkék magukra! Nem kellene.	[mocking]
+ADMIN-0389	compmode/cm_admin_callout_no_22.mp3	Hogy ne legyen félreértés: egyikük sem kiemelkedő.	[mocking]
+ADMIN-0390	compmode/cm_admin_callout_no_23.mp3	Jelentéktelenek minden elképzelhető módon! Ez figyelemre méltó.	[mocking]
+ADMIN-0391	compmode/cm_admin_callout_no_rare_01.mp3	Senki! Szóhoz sem jutok. Á, várjanak, itt egy: Nyolcvanhét évvel ezelőtt rettenetesek voltak. Egészen mostanáig, amikor semmi sem változott. Isten áldja a Badlandst. Köszönöm, jó éjszakát.	[mocking]
+ADMIN-0392	compmode/cm_admin_callout_no_rare_02.mp3	Hosszú adminisztrátori pályám alatt még soha nem láttam ilyen kiválóan jelentéktelen társaságot; minden elképzelhető módon jelentéktelenek. Ez figyelemre méltó.	[mocking]
+ADMIN-0393	compmode/cm_admin_callout_no_rare_03.mp3	Figyelemre méltó! Maguk olyanok, mint Ikarosz, ha sosem repült volna túl közel a naphoz. Vagy egyáltalán repült volna. És senki sem emlékezne rá. Vagy törődne vele. Ez maguk. Nem is értik, miről beszélek, ugye?	[mocking]
+ADMIN-0394	compmode/cm_admin_callout_no_rare_04.mp3	Igen, így van! Nyújtózkodjanak a fődíj után! Tessék, lejjebb engedem. Á, lejjebb már nem megy. Sebaj.	[mocking]
+ADMIN-0395	compmode/cm_admin_callout_no_rare_05.mp3	Gratulálok! A középszerűség elképesztő bemutatója volt! Abbahagyhatja a tapsolást, Miss Pauling, a lényeget elmondtam.	[mocking]
+ADMIN-0396	compmode/cm_admin_callout_question_01.mp3	Ki a maguk közül kiemelkedő?	
+ADMIN-0397	compmode/cm_admin_callout_question_02.mp3	Mind győztesek! Lássuk, ki az igazi győztes.	[mocking]
+ADMIN-0398	compmode/cm_admin_callout_question_03.mp3	Lássuk, ki okoz itt a legkisebb csalódást.	
+ADMIN-0399	compmode/cm_admin_callout_question_04.mp3	Lássuk, ki a kivétel!	
+ADMIN-0400	compmode/cm_admin_callout_question_05.mp3	Kiemelkedett itt valaki?	
+ADMIN-0401	compmode/cm_admin_callout_question_07.mp3	Ki tűnt ki itt?	
+ADMIN-0402	compmode/cm_admin_callout_question_08.mp3	Ki ment itt a kötelességén túl?	
+ADMIN-0403	compmode/cm_admin_callout_question_10.mp3	Ment itt valaki a kötelességén túl?	
+ADMIN-0404	compmode/cm_admin_callout_question_11.mp3	Ki a maguk közül a dicsőséges kivétel?	
+ADMIN-0405	compmode/cm_admin_callout_question_12.mp3	Ki itt a deviáns a sikeresség terén?	
+ADMIN-0406	compmode/cm_admin_callout_question_13.mp3	Ki itt az átlag felett?	
+ADMIN-0407	compmode/cm_admin_callout_question_14.mp3	Hát, mind a legátlagosabbak. Van itt valaki az átlag felett?	[mocking]
+ADMIN-0408	compmode/cm_admin_callout_question_15.mp3	Ki a maguk közül kiemelkedő!	
+ADMIN-0409	compmode/cm_admin_callout_question_16.mp3	Ki itt a legkevésbé csalódást keltő?	
+ADMIN-0410	compmode/cm_admin_callout_yes_01.mp3	Igen, kiváló munka!	
+ADMIN-0411	compmode/cm_admin_callout_yes_03.mp3	Hihetetlen!	
+ADMIN-0412	compmode/cm_admin_callout_yes_04.mp3	Figyelemre méltó!	
+ADMIN-0413	compmode/cm_admin_callout_yes_06.mp3	Dicséretes!	
+ADMIN-0414	compmode/cm_admin_callout_yes_08.mp3	Észrevették magát!	
+ADMIN-0415	compmode/cm_admin_callout_yes_09.mp3	Nem hiszem el! Egyikük tényleg jó ebben!	[excited]
+ADMIN-0416	compmode/cm_admin_callout_yes_10.mp3	A számok nem hazudnak!	
+ADMIN-0417	compmode/cm_admin_callout_yes_11.mp3	Csodálatra méltó teljesítmény!	
+ADMIN-0418	compmode/cm_admin_callout_yes_12.mp3	Rossz színben tünteti fel a csapattársait. Jó.	
+ADMIN-0419	compmode/cm_admin_callout_yes_13.mp3	Rossz színben tünteti fel a csapattársait. Utálni fogják érte! Ó, rágyújtanék!	[mocking] [laughs]
+ADMIN-0420	compmode/cm_admin_callout_yes_14.mp3	Hmm, maga kivételes. Ezt elnézem.	
+ADMIN-0421	compmode/cm_admin_callout_yes_15.mp3	Maga a legjobb. Folytassa.	
+ADMIN-0422	compmode/cm_admin_callout_yes_17.mp3	Cserben hagy— elnézést, megszokás. Valójában jól teljesített.	
+ADMIN-0423	compmode/cm_admin_compbegins01.mp3	Egy.	
+ADMIN-0424	compmode/cm_admin_compbegins02.mp3	Kettő.	
+ADMIN-0425	compmode/cm_admin_compbegins03.mp3	Három.	
+ADMIN-0426	compmode/cm_admin_compbegins04.mp3	Négy.	
+ADMIN-0427	compmode/cm_admin_compbegins05.mp3	Öt.	
+ADMIN-0428	compmode/cm_admin_compbegins10_01.mp3	A verseny tíz másodperc múlva kezdődik.	
+ADMIN-0429	compmode/cm_admin_compbegins10_02.mp3	Tíz másodperc múlva versenyeznek, készüljenek.	
+ADMIN-0430	compmode/cm_admin_compbegins10_rare_01.mp3	Felkészülni.	
+ADMIN-0431	compmode/cm_admin_compbegins10_rare_02.mp3	Felkészülni!	
+ADMIN-0432	compmode/cm_admin_compbegins10_rare_03.mp3	Készen állnak?	
+ADMIN-0433	compmode/cm_admin_compbegins30_01.mp3	A verseny harminc másodperc múlva kezdődik.	
+ADMIN-0434	compmode/cm_admin_compbegins30_02.mp3	Harminc másodperc múlva versenyeznek, készüljenek.	
+ADMIN-0435	compmode/cm_admin_compbegins60_01.mp3	A verseny hatvan másodperc múlva kezdődik.	
+ADMIN-0436	compmode/cm_admin_compbegins60_02.mp3	Hatvan másodperc múlva versenyeznek, készüljenek.	
+ADMIN-0437	compmode/cm_admin_compbeginsstart_01.mp3	Rajt!	
+ADMIN-0438	compmode/cm_admin_compbeginsstart_02.mp3	Harc!	
+ADMIN-0439	compmode/cm_admin_compbeginsstart_03.mp3	Harc!	
+ADMIN-0440	compmode/cm_admin_compbeginsstart_04.mp3	Harc!	
+ADMIN-0441	compmode/cm_admin_compbeginsstart_05.mp3	Harc!	[shouting]
+ADMIN-0442	compmode/cm_admin_compbeginsstart_06.mp3	Harcoljanak!	
+ADMIN-0443	compmode/cm_admin_compbeginsstart_07.mp3	Harcoljanak már!	[angry]
+ADMIN-0444	compmode/cm_admin_compfinalstart_01.mp3	Döntő játszma!	
+ADMIN-0445	compmode/cm_admin_compfinalstart_02.mp3	Győzzön a jobbik csapat!	
+ADMIN-0446	compmode/cm_admin_compfinalstart_03.mp3	Utolsó forduló!	
+ADMIN-0447	compmode/cm_admin_compfinalstart_04.mp3	Utolsó forduló!	
+ADMIN-0448	compmode/cm_admin_compfinalstart_05.mp3	Ez a játszma mindent eldönt!	
+ADMIN-0449	compmode/cm_admin_compfinalstart_06.mp3	Az utolsó esély, hogy mindent megnyerjenek!	
+ADMIN-0450	compmode/cm_admin_killstreak_01.mp3	RED öldöklő sorozatban van!	
+ADMIN-0451	compmode/cm_admin_killstreak_02.mp3	RED pusztító sorozatban van!	
+ADMIN-0452	compmode/cm_admin_killstreak_03.mp3	RED tombol!	
+ADMIN-0453	compmode/cm_admin_killstreak_04.mp3	RED megállíthatatlan!	[shouting]
+ADMIN-0454	compmode/cm_admin_killstreak_05.mp3	RED feltartóztathatatlan!	[shouting]
+ADMIN-0455	compmode/cm_admin_killstreak_06.mp3	RED istenszerű!	[shouting]
+ADMIN-0456	compmode/cm_admin_killstreak_07.mp3	RED pusztító sorozatban van!	
+ADMIN-0457	compmode/cm_admin_killstreak_08.mp3	BLU öldöklő sorozatban van!	
+ADMIN-0458	compmode/cm_admin_killstreak_09.mp3	BLU tombol!	
+ADMIN-0459	compmode/cm_admin_killstreak_10.mp3	BLU megállíthatatlan!	[shouting]
+ADMIN-0460	compmode/cm_admin_killstreak_11.mp3	BLU feltartóztathatatlan!	[shouting]
+ADMIN-0461	compmode/cm_admin_killstreak_12.mp3	BLU istenszerű!	[shouting]
+ADMIN-0462	compmode/cm_admin_matchwin_blu_01.mp3	A BLU csapat győzött!	
+ADMIN-0463	compmode/cm_admin_matchwin_blu_02.mp3	A BLU csapat győzött!	
+ADMIN-0464	compmode/cm_admin_matchwin_blu_03.mp3	A BLU csapat győzött!	
+ADMIN-0465	compmode/cm_admin_matchwin_blu_04.mp3	Győzelem! A BLU csapat nyert!	
+ADMIN-0466	compmode/cm_admin_matchwin_blu_05.mp3	A BLU csapat győzelme!	
+ADMIN-0467	compmode/cm_admin_matchwin_blu_06.mp3	Győz a BLU csapat!	
+ADMIN-0468	compmode/cm_admin_matchwin_rare_01.mp3	Jó játék.	
+ADMIN-0469	compmode/cm_admin_matchwin_rare_02.mp3	Kiváló játék!	
+ADMIN-0470	compmode/cm_admin_matchwin_rare_03.mp3	Szépen játszottak!	
+ADMIN-0471	compmode/cm_admin_matchwin_rare_04.mp3	Ó igen, izé, GG.	
+ADMIN-0472	compmode/cm_admin_matchwin_red_01.mp3	A RED csapat győzött!	
+ADMIN-0473	compmode/cm_admin_matchwin_red_02.mp3	A RED csapat győzött!	
+ADMIN-0474	compmode/cm_admin_matchwin_red_03.mp3	A RED csapat győzött!	
+ADMIN-0475	compmode/cm_admin_matchwin_red_04.mp3	Győzelem! A RED csapat nyert!	
+ADMIN-0476	compmode/cm_admin_matchwin_red_05.mp3	A RED csapat győzelme!	
+ADMIN-0477	compmode/cm_admin_matchwin_red_06.mp3	Győz a RED csapat!	
+ADMIN-0478	compmode/cm_admin_misc_01.mp3	Jaj, istenem.	
+ADMIN-0479	compmode/cm_admin_misc_02.mp3	Sajnálatos.	
+ADMIN-0480	compmode/cm_admin_misc_05.mp3	A győzelemért!	
+ADMIN-0481	compmode/cm_admin_misc_06.mp3	Öljék már meg őket!	[angry]
+ADMIN-0482	compmode/cm_admin_misc_07.mp3	Mit csinálnak?!	[angry]
+ADMIN-0483	compmode/cm_admin_misc_08.mp3	Nem mondhatnám, hogy meglep.	
+ADMIN-0484	compmode/cm_admin_misc_09.mp3	Jaj, istenem.	
+ADMIN-0485	compmode/cm_admin_outlier_no_01.mp3	Ha! Senki!	[mocking]
+ADMIN-0486	compmode/cm_admin_outlier_no_02.mp3	Egyikük sem! Milyen kár!	[mocking]
+ADMIN-0487	compmode/cm_admin_outlier_no_03.mp3	Hm, itt senki.	
+ADMIN-0488	compmode/cm_admin_outlier_no_04.mp3	Legalább nem okoztak több csalódást a szokásosnál!	[mocking]
+ADMIN-0489	compmode/cm_admin_outlier_no_05.mp3	Ha! Egyikük sem!	[mocking]
+ADMIN-0490	compmode/cm_admin_outlier_question_01.mp3	Lássuk, kiérdemelt-e valaki elismerést.	
+ADMIN-0491	compmode/cm_admin_outlier_question_02.mp3	Lássuk, melyikük érdemel elismerést.	
+ADMIN-0492	compmode/cm_admin_outlier_question_06.mp3	Ki itt a többiek fölött?	
+ADMIN-0493	compmode/cm_admin_outlier_question_07.mp3	Ki érdemel itt elismerést?	
+ADMIN-0494	compmode/cm_admin_outlier_question_08.mp3	Ki tűnik ki itt?	
+ADMIN-0495	compmode/cm_admin_outlier_question_09.mp3	Lássuk, melyikük a statisztikai kiugró érték.	
+ADMIN-0496	compmode/cm_admin_outlier_yes_01.mp3	Szép munka!	
+ADMIN-0497	compmode/cm_admin_outlier_yes_02.mp3	Elismerem, lenyűgöző.	
+ADMIN-0498	compmode/cm_admin_outlier_yes_03.mp3	Lenyűgöző.	
+ADMIN-0499	compmode/cm_admin_outlier_yes_04.mp3	Lenyűgöző.	
+ADMIN-0500	compmode/cm_admin_outlier_yes_05.mp3	Szép munka.	
+ADMIN-0501	compmode/cm_admin_outlier_yes_06.mp3	Rendkívüli.	
+ADMIN-0502	compmode/cm_admin_outlier_yes_07.mp3	Rendkívüli!	
+ADMIN-0503	compmode/cm_admin_outlier_yes_08.mp3	Á! Rendkívüli!	
+ADMIN-0504	compmode/cm_admin_outlier_yes_09.mp3	Á! Messze túlszárnyalta a többieket!	
+ADMIN-0505	compmode/cm_admin_outlier_yes_10.mp3	Maga a legjobbak legjobbja!	
+ADMIN-0506	compmode/cm_admin_outlier_yes_11.mp3	Á, kiváló!	
+ADMIN-0507	compmode/cm_admin_outlier_yes_12.mp3	Szép munka. Statisztikailag felsőbbrendű.	
+ADMIN-0508	compmode/cm_admin_outlier_yes_13.mp3	Szép munka.	
+ADMIN-0509	compmode/cm_admin_outlier_yes_14.mp3	Példás!	
+ADMIN-0510	compmode/cm_admin_outlier_yes_rare_01.mp3	Nem vagyok büszke magára, de nem is vagyok nem büszke.	[mocking]
+ADMIN-0511	compmode/cm_admin_outlier_yes_rare_02.mp3	Egy kicsit kevésbé csalódtam magában, mint másokban.	[mocking]
+ADMIN-0512	compmode/cm_admin_outlier_yes_rare_03.mp3	Így maga a legkevésbé rossz játékos itt.	[mocking]
+ADMIN-0513	compmode/cm_admin_outlier_yes_rare_04.mp3	Így kell hatosban játszani!	
+ADMIN-0514	compmode/cm_admin_outlier_yes_rare_05.mp3	Szép munka. Kicsit kevésbé vagyok nem büszke magára.	[mocking]
+ADMIN-0515	compmode/cm_admin_round_start_01.mp3	Rajt!	
+ADMIN-0516	compmode/cm_admin_round_start_02.mp3	Rajta, rajta, rajta!	
+ADMIN-0517	compmode/cm_admin_round_start_03.mp3	Öljenek!	
+ADMIN-0518	compmode/cm_admin_round_start_04.mp3	Kezdjék!	
+ADMIN-0519	compmode/cm_admin_round_start_05.mp3	Mozgás!	
+ADMIN-0520	compmode/cm_admin_round_start_06.mp3	Sok szerencsét!	
+ADMIN-0521	compmode/cm_admin_round_start_07.mp3	Irány kifelé!	
+ADMIN-0522	compmode/cm_admin_round_start_08.mp3	Induljanak!	
+ADMIN-0523	compmode/cm_admin_round_start_09.mp3	Mozogjanak!	
+ADMIN-0524	compmode/cm_admin_round_start_10.mp3	Kezdjenek harcolni!	
+ADMIN-0525	compmode/cm_admin_round_start_11.mp3	Mozogjanak!	
+ADMIN-0526	compmode/cm_admin_roundwin_blu_01.mp3	A BLU nyert!	
+ADMIN-0527	compmode/cm_admin_roundwin_blu_02.mp3	Győztes: a BLU csapat!	
+ADMIN-0528	compmode/cm_admin_roundwin_blu_03.mp3	Győztes a BLU csapat!	
+ADMIN-0529	compmode/cm_admin_roundwin_blu_04.mp3	Győztes: BLU!	
+ADMIN-0530	compmode/cm_admin_roundwin_blu_06.mp3	BLU győz!	
+ADMIN-0531	compmode/cm_admin_roundwin_blu_07.mp3	A BLU nyerte a kört!	
+ADMIN-0532	compmode/cm_admin_roundwin_blu_08.mp3	A BLU viszi a kört.	
+ADMIN-0533	compmode/cm_admin_roundwin_blu_09.mp3	A kör a BLU csapaté!	
+ADMIN-0534	compmode/cm_admin_roundwin_red_01.mp3	RED győz!	
+ADMIN-0535	compmode/cm_admin_roundwin_red_02.mp3	Győztes: RED!	
+ADMIN-0536	compmode/cm_admin_roundwin_red_03.mp3	A RED nyert!	
+ADMIN-0537	compmode/cm_admin_roundwin_red_04.mp3	A RED győzött!	
+ADMIN-0538	compmode/cm_admin_roundwin_red_06.mp3	Győztes a RED csapat!	
+ADMIN-0539	compmode/cm_admin_roundwin_red_07.mp3	A RED viszi a kört!	
+ADMIN-0540	compmode/cm_admin_roundwin_red_08.mp3	A RED nyerte a kört!	
+ADMIN-0541	compmode/cm_admin_roundwin_red_10.mp3	A kör a RED csapaté!	
+ADMIN-0542	compmode/cm_admin_stalemate.mp3	Patthelyzet.	
+ADMIN-0543	compmode/cm_admin_summary_screen_cheers_01.mp3	A győztesek!	
+ADMIN-0544	compmode/cm_admin_summary_screen_cheers_02.mp3	Íme a győztesek!	
+ADMIN-0545	compmode/cm_admin_summary_screen_cheers_03.mp3	Ismerjék meg a jobbaikat!	[mocking]
+ADMIN-0546	compmode/cm_admin_summary_screen_cheers_04.mp3	Itt vannak a győztesek!	
+ADMIN-0547	compmode/cm_admin_summary_screen_cheers_05.mp3	A győztesek bemutatása!	
+ADMIN-0548	compmode/cm_admin_summary_screen_cheers_06.mp3	Ismerjék meg a bajnokaikat!	
+ADMIN-0549	compmode/cm_admin_summary_screen_cheers_07.mp3	Ismerjék meg a bajnokaikat!	
+ADMIN-0550	compmode/cm_admin_summary_screen_cheers_09.mp3	Nézzék meg őket, mind jobbak maguknál!	[mocking]
+ADMIN-0551	compmode/cm_admin_summary_screen_cheers_10.mp3	Jegyezzék meg a felsőbbrendűségüket!	[mocking]
+ADMIN-0552	compmode/cm_admin_summarycheer_01.mp3	Ismerjék meg a győzteseket!	
+ADMIN-0553	compmode/cm_admin_summarycheer_02.mp3	A verseny véget ért! Itt vannak a győztesek!	
+ADMIN-0554	compmode/cm_admin_summarycheer_04.mp3	Jó játék!	
+ADMIN-0555	compmode/cm_admin_summarycheer_07.mp3	Á, a legjobb csapat nyert!	
+ADMIN-0556	compmode/cm_admin_summarycheer_rare_01.mp3	Ahogy maguk, hülyék mondják: GG.	[mocking]
+ADMIN-0557	compmode/cm_admin_teamwipe_01.mp3	Teljes kiirtás!	[excited]
+ADMIN-0558	compmode/cm_admin_teamwipe_02.mp3	Teljes kiirtás!	[excited]
+ADMIN-0559	compmode/cm_admin_teamwipe_03.mp3	Teljes kiirtás!	[excited]
+ADMIN-0560	compmode/cm_admin_teamwipe_04.mp3	Teljes kiirtás!	[excited]
+ADMIN-0561	compmode/cm_admin_teamwipe_05.mp3	Mindet megölték!	[excited]
+ADMIN-0562	compmode/cm_admin_teamwipe_06.mp3	A RED csapat kiirtva!	[excited]
+ADMIN-0563	compmode/cm_admin_teamwipe_07.mp3	A BLU csapat kiirtva!	[excited]
+ADMIN-0564	compmode/cm_admin_teamwipe_08.mp3	A RED halott!	[excited]
+ADMIN-0565	compmode/cm_admin_teamwipe_10.mp3	A BLU végzett!	[excited]
+ADMIN-0566	compmode/cm_admin_teamwipe_12.mp3	Igen! Mindet megölték!	[excited]
+ADMIN-0567	compmode/cm_admin_teamwipe_13.mp3	Mindet megölték!	[excited]
+ADMIN-0568	compmode/cm_admin_teamwipe_14.mp3	Teljes kiirtás! Mindet megölték!	[excited]
+ADMIN-0569	compmode/cm_admin_tiegame_01.mp3	A játszma döntetlen!	
+ADMIN-0570	compmode/cm_admin_tiegame_02.mp3	Döntetlen!	
+ADMIN-0571	compmode/cm_admin_tiegame_03.mp3	A játszma döntetlen!	
+ADMIN-0572	intel_enemycaptured.mp3	Elbuktak. Az ellenség elfoglalta az információnkat.	
+ADMIN-0573	intel_enemycaptured2.mp3	Elbuktak. Az ellenség biztosította az információnkat.	
+ADMIN-0574	intel_enemydropped.mp3	Az ellenség eldobta az információnkat.	
+ADMIN-0575	intel_enemydropped2.mp3	Az ellenség eldobta az információnkat.	
+ADMIN-0576	intel_enemyreturned.mp3	Az információnk visszakerült a bázisunkra.	
+ADMIN-0577	intel_enemyreturned2.mp3	Az információnk visszakerült a bázisunkra.	
+ADMIN-0578	intel_enemyreturned3.mp3	Az információnk visszakerült a bázisunkra.	
+ADMIN-0579	intel_enemystolen.mp3	Riadó! Az ellenség elvitte az információnkat!	
+ADMIN-0580	intel_enemystolen2.mp3	Riadó! Elvitték az információnkat!	
+ADMIN-0581	intel_enemystolen3.mp3	Riadó! Az ellenség elvitte az információnkat!	
+ADMIN-0582	intel_enemystolen4.mp3	Riadó! Az ellenség elvitte az információnkat.	
+ADMIN-0583	intel_teamcaptured.mp3	Siker! Biztosítottuk az ellenség információját.	
+ADMIN-0584	intel_teamcaptured2.mp3	Siker! Megszereztük az ellenség információját.	
+ADMIN-0585	intel_teamcaptured_excited.mp3	Siker! Megszereztük az ellenség információját.	[excited]
+ADMIN-0586	intel_teamcaptured_excited2.mp3	Siker! Biztosítottuk az ellenség információját.	[excited]
+ADMIN-0587	intel_teamdropped.mp3	Eldobtuk az ellenség cuccát!	
+ADMIN-0588	intel_teamdropped2.mp3	Eldobtuk az ellenség cuccát.	
+ADMIN-0589	intel_teamreturned.mp3	Az ellenség információja visszakerült a bázisra.	
+ADMIN-0590	intel_teamstolen.mp3	Megszereztük az ellenség információját.	
+ADMIN-0591	killstreak/announcer_ks_03.mp3	Maga gyilkos!	[excited]
+ADMIN-0592	killstreak/announcer_ks_04.mp3	Fürödjön a vérükben.	[laughs]
+ADMIN-0593	killstreak/announcer_ks_05.mp3	Maga gyilkos!	[excited]
+ADMIN-0594	killstreak/announcer_ks_06.mp3	Maga gyilkos!	[excited]
+ADMIN-0595	killstreak/announcer_ks_07.mp3	Maga hentes!	[excited]
+ADMIN-0596	killstreak/announcer_ks_08.mp3	Maga hentes!	[laughs]
+ADMIN-0597	killstreak/announcer_ks_09.mp3	Maga hentes!	[laughs]
+ADMIN-0598	killstreak/announcer_ks_11.mp3	Igen! Öljön meg mindet!	[excited]
+ADMIN-0599	killstreak/announcer_ks_12.mp3	Öljön meg mindet!	[laughs]
+ADMIN-0600	killstreak/announcer_ks_13.mp3	Öljön meg mindet!	[laughs]
+ADMIN-0601	killstreak/announcer_ks_14.mp3	Igen! Ölje meg őket! Mindet!	[excited]
+ADMIN-0602	killstreak/announcer_ks_15.mp3	Ma maga egy isten!	[excited]
+ADMIN-0603	killstreak/announcer_ks_16.mp3	Maga megállíthatatlan!	[excited]
+ADMIN-0604	killstreak/announcer_ks_17.mp3	Még! Még!	[excited]
+ADMIN-0605	killstreak/announcer_ks_18.mp3	Igen! Ez az!	[laughs]
+ADMIN-0606	killstreak/announcer_ks_19.mp3	Ölje meg őket! Mészárolja le, mint a kutyákat!	[excited]
+ADMIN-0607	killstreak/announcer_ks_21.mp3	Igen! Ez az!	[excited]
+ADMIN-0608	killstreak/announcer_ks_22.mp3	Senkit se kíméljen!	[excited]
+ADMIN-0609	killstreak/announcer_ks_23.mp3	Hasítsa fel a hízott disznóikat!	[excited]
+ADMIN-0610	killstreak/announcer_ks_24.mp3	Senkit se kíméljen! Hasítsa fel őket, mint a hízott disznókat!	[excited]
+ADMIN-0611	killstreak/announcer_ks_25.mp3	Senkit se kíméljen! Hasítsa fel őket, mint a hízott disznókat!	[excited]
+ADMIN-0612	killstreak/announcer_ks_26.mp3	Uralkodjon rajtuk! Törje őket! Pusztítsa el mindet!	[excited]
+ADMIN-0613	mvm_all_dead01.mp3	Maguk mind halottak!	[angry]
+ADMIN-0614	mvm_all_dead02.mp3	Hogy halhattak meg mind egyszerre?	[angry]
+ADMIN-0615	mvm_all_dead03.mp3	Ne haljanak meg mind egyszerre!	[angry]
+ADMIN-0616	mvm_another_bomb01.mp3	A robotok felvették a bombát.	
+ADMIN-0617	mvm_another_bomb02.mp3	A robotok újra előrébb viszik a bombát!	
+ADMIN-0618	mvm_another_bomb03.mp3	A robotok visszaszerezték a bombát.	
+ADMIN-0619	mvm_another_bomb04.mp3	A robotok újabb bombát hoznak.	
+ADMIN-0620	mvm_another_bomb05.mp3	Újabb bomba érkezik.	
+ADMIN-0621	mvm_another_bomb06.mp3	Vigyázzanak! Újabb bomba érkezett!	
+ADMIN-0622	mvm_another_bomb07.mp3	Újabb bombát hoznak!	
+ADMIN-0623	mvm_another_bomb08.mp3	Újabb bomba van a létesítményben.	
+ADMIN-0624	mvm_bomb_alerts01.mp3	Riadó! Egy bomba belépett a körzetbe.	
+ADMIN-0625	mvm_bomb_alerts02.mp3	Riadó! Egy bomba belépett a körzetbe.	
+ADMIN-0626	mvm_bomb_alerts03.mp3	Riadó! A bomba mindjárt az aknánál van!	
+ADMIN-0627	mvm_bomb_alerts04.mp3	Riadó! Ne engedjék a bombát az aknához!	
+ADMIN-0628	mvm_bomb_alerts05.mp3	Riadó! A bombát mindjárt lerakják.	
+ADMIN-0629	mvm_bomb_alerts06.mp3	Riadó! A tank lerakja a bombáját.	
+ADMIN-0630	mvm_bomb_alerts07.mp3	Riadó! A tank lerakja a bombáját!	
+ADMIN-0631	mvm_bomb_alerts08.mp3	Riadó! Lerakják a bombát!	
+ADMIN-0632	mvm_bomb_alerts09.mp3	Riadó! Lerakják a bombát.	
+ADMIN-0633	mvm_bomb_alerts10.mp3	Riadó! Lerakják a bombát. Állítsák meg őket!	
+ADMIN-0634	mvm_bomb_alerts11.mp3	Ne engedjék, hogy lerakják a bombát. Állítsák meg őket!	
+ADMIN-0635	mvm_bomb_alerts12.mp3	Riadó! Ne engedjék, hogy lerakják a bombát!	
+ADMIN-0636	mvm_bomb_alerts13.mp3	Riadó! Ha lerakják a bombát, mindennek vége!	
+ADMIN-0637	mvm_bomb_alerts14.mp3	Riadó! Ha lerakják a bombát, mindennek vége!	
+ADMIN-0638	mvm_bomb_back01.mp3	Igen! Visszaszorították a bombavivőt!	
+ADMIN-0639	mvm_bomb_back02.mp3	Igen! A bomba visszakerült a kiindulóhelyre!	
+ADMIN-0640	mvm_bomb_reset01.mp3	Visszaszorították a bombavivőt.	
+ADMIN-0641	mvm_bomb_reset02.mp3	Visszaszorították a bombát.	
+ADMIN-0642	mvm_bomb_reset03.mp3	Visszaszorították a bombavivőt.	
+ADMIN-0643	mvm_bonus01.mp3	Jutalmat adok maguknak.	
+ADMIN-0644	mvm_bonus02.mp3	Jó. Jutalmat adok maguknak.	
+ADMIN-0645	mvm_bonus03.mp3	A kapzsiság jó. Tessék a jutalom.	
+ADMIN-0646	mvm_final_wave_end01.mp3	Ennyi! Ez volt az utolsó! Megcsinálták, uraim!	[excited]
+ADMIN-0647	mvm_final_wave_end02.mp3	Ennyi! Győztünk! Megcsinálták, uraim.	[excited]
+ADMIN-0648	mvm_final_wave_end03.mp3	Győztünk! Mindent megnyertünk!	[excited]
+ADMIN-0649	mvm_final_wave_end04.mp3	Hibátlan győzelem, uraim!	[excited]
+ADMIN-0650	mvm_final_wave_end05.mp3	Megcsinálták! Legyőzték őket!	[excited]
+ADMIN-0651	mvm_final_wave_end06.mp3	Megcsinálták! Hihetetlen, hogy tényleg legyőzték őket.	[excited]
+ADMIN-0652	mvm_final_wave_start01.mp3	Itt az utolsó robotzászlóalj. Harcra!	
+ADMIN-0653	mvm_final_wave_start02.mp3	Készüljenek! Itt vannak az utolsó robotok.	
+ADMIN-0654	mvm_final_wave_start03.mp3	Ez az, az utolsó hullám. Mindenáron védjék meg a létesítményt!	
+ADMIN-0655	mvm_final_wave_start04.mp3	Itt az utolsó hullám!	
+ADMIN-0656	mvm_final_wave_start05.mp3	Ez az! Az utolsó hullám!	
+ADMIN-0657	mvm_final_wave_start06.mp3	Ez az utolsó hullám! Harcra!	
+ADMIN-0658	mvm_final_wave_start07.mp3	Ez az utolsó hullám!	
+ADMIN-0659	mvm_final_wave_start08.mp3	Ez az, az utolsó hullám! Most ne bukjanak el!	
+ADMIN-0660	mvm_final_wave_start09.mp3	Ez az, az utolsó hullám! Mindenáron a Mann Co. védelmére!	
+ADMIN-0661	mvm_final_wave_start10.mp3	Ez az utolsó hullám! Ne hagyjanak cserben!	
+ADMIN-0662	mvm_final_wave_start11.mp3	Még egy hullám, és győzünk!	
+ADMIN-0663	mvm_final_wave_start12.mp3	Ez az utolsó hullám! Harcra!	
+ADMIN-0664	mvm_firstwave_start01.mp3	Itt az első robothullám.	
+ADMIN-0665	mvm_firstwave_start02.mp3	Itt az első robotzászlóalj.	
+ADMIN-0666	mvm_firstwave_start03.mp3	Itt vannak! Ha a bombát az aknához juttatják, végünk!	
+ADMIN-0667	mvm_firstwave_start04.mp3	Ez az. Ne hagyjanak cserben!	
+ADMIN-0668	mvm_firstwave_start05.mp3	Itt az első robothullám.	
+ADMIN-0669	mvm_firstwave_start06.mp3	Itt az első robothullám.	
+ADMIN-0670	mvm_game_over_loss01.mp3	Vesztettek! Mindent elvesztettek! Mindannyian elpusztulunk!	[angry]
+ADMIN-0671	mvm_game_over_loss02.mp3	Vesztettek!	[angry]
+ADMIN-0672	mvm_game_over_loss03.mp3	Mindannyiunk végét okozták.	[angry]
+ADMIN-0673	mvm_game_over_loss04.mp3	Hogy tehették? Hogy tehették?!	[angry]
+ADMIN-0674	mvm_game_over_loss05.mp3	Vesztettek. Miért bíztam magukban?	[angry]
+ADMIN-0675	mvm_game_over_loss06.mp3	Vesztettek. Mindent elvesztettek!	[angry]
+ADMIN-0676	mvm_game_over_loss07.mp3	Hagyták, hogy legyőzzenek minket!	[angry]
+ADMIN-0677	mvm_game_over_loss08.mp3	Cserben hagytak engem. Saxton Hale-t is! Mindannyiunkat cserben hagytak.	[angry]
+ADMIN-0678	mvm_game_over_loss09.mp3	Vége a játéknak!	[angry]
+ADMIN-0679	mvm_game_over_loss10.mp3	Vége a játéknak. Maguk gyengék!	[angry]
+ADMIN-0680	mvm_game_over_loss11.mp3	Vége a játéknak, maguk hülyék!	[angry]
+ADMIN-0681	mvm_general_destruction01.mp3	Igen!	[excited]
+ADMIN-0682	mvm_general_destruction02.mp3	Kiváló!	[excited]
+ADMIN-0683	mvm_general_destruction03.mp3	Megcsinálták! Megcsinálták!	[laughs]
+ADMIN-0684	mvm_general_destruction05.mp3	Pusztítsák el őket!	[excited]
+ADMIN-0685	mvm_general_destruction06.mp3	Zúzzák őket hulladékká!	[excited]
+ADMIN-0686	mvm_general_destruction07.mp3	Igen! Pusztítsák el őket, mindet!	[excited]
+ADMIN-0687	mvm_general_destruction08.mp3	Igen, öljék meg mindet!	[excited]
+ADMIN-0688	mvm_general_destruction09.mp3	Pusztítsák el őket!	[excited]
+ADMIN-0689	mvm_general_destruction10.mp3	Pusztítsák el őket!	[excited]
+ADMIN-0690	mvm_general_destruction11.mp3	Pusztítsák el őket! Zúzzák hulladékká!	[excited]
+ADMIN-0691	mvm_general_destruction12.mp3	Igen, igen, öljék meg mindet!	[excited]
+ADMIN-0692	mvm_general_destruction13.mp3	Igen, törjék össze őket! Törjék szét a fémcsontjaikat!	[excited]
+ADMIN-0693	mvm_general_wav_start01.mp3	Újabb robothullám támad: három, kettő, egy.	
+ADMIN-0694	mvm_general_wav_start02.mp3	Robotzászlóalj érkezik: három, kettő, egy.	
+ADMIN-0695	mvm_general_wav_start03.mp3	Robottámadás küszöbön. Készüljenek a harcra: három, kettő, egy.	
+ADMIN-0696	mvm_general_wav_start04.mp3	A robotok megérkeznek: három, kettő, egy.	
+ADMIN-0697	mvm_general_wav_start05.mp3	Mindjárt itt lesznek: három, kettő, egy.	
+ADMIN-0698	mvm_general_wav_start06.mp3	A hullám kezdődik: három, kettő, egy.	
+ADMIN-0699	mvm_general_wav_start07.mp3	Kezdjék a védekezést: három, kettő, egy.	
+ADMIN-0700	mvm_general_wav_start08.mp3	A robotok megérkeznek: három, kettő, egy.	
+ADMIN-0701	mvm_get_to_upgrade01.mp3	Menjenek egy fejlesztőállomáshoz, mielőtt visszatérnek.	
+ADMIN-0702	mvm_get_to_upgrade02.mp3	Menjenek egy fejlesztőállomáshoz.	
+ADMIN-0703	mvm_get_to_upgrade03.mp3	Fejlesztőállomáshoz, és készüljenek a következő hullámra.	
+ADMIN-0704	mvm_get_to_upgrade04.mp3	Menjenek egy fejlesztőállomáshoz.	
+ADMIN-0705	mvm_get_to_upgrade05.mp3	Most keressenek egy fejlesztőállomást.	
+ADMIN-0706	mvm_get_to_upgrade06.mp3	Most menjenek egy fejlesztőállomáshoz.	
+ADMIN-0707	mvm_get_to_upgrade07.mp3	Most irány egy fejlesztőállomás.	
+ADMIN-0708	mvm_get_to_upgrade08.mp3	Gyorsan, keressenek egy fejlesztőállomást!	
+ADMIN-0709	mvm_get_to_upgrade09.mp3	Gyorsan, menjenek egy fejlesztőállomáshoz.	
+ADMIN-0710	mvm_get_to_upgrade10.mp3	Menjenek egy fejlesztőállomáshoz. Gyorsan!	
+ADMIN-0711	mvm_get_to_upgrade11.mp3	Siessenek, menjenek egy fejlesztőállomáshoz!	
+ADMIN-0712	mvm_mann_up_mode01.mp3	Isten hozta a bárányokat a vágóhídon!	[mocking]
+ADMIN-0713	mvm_mann_up_mode02.mp3	Mann Up mód aktiválva! Nem akarok hazudni maguknak: meg fognak halni!	
+ADMIN-0714	mvm_mann_up_mode03.mp3	Mann Up mód aktiválva. Mit gondoltak?!	
+ADMIN-0715	mvm_mann_up_mode04.mp3	Ha van szeretteik, búcsúzzanak el tőlük most.	
+ADMIN-0716	mvm_mann_up_mode05.mp3	Remélem, rendben vannak az ügyeik.	
+ADMIN-0717	mvm_mann_up_mode06.mp3	Készüljenek a Mann Up módra!	
+ADMIN-0718	mvm_mann_up_mode07.mp3	Gratulálok, Mann Up módba léptek. Készüljenek a halálra.	
+ADMIN-0719	mvm_mann_up_mode08.mp3	Mann Up mód aktiválva!	
+ADMIN-0720	mvm_mann_up_mode09.mp3	Aktiválták a Mann Up módot. Maguk szegény bolondok.	
+ADMIN-0721	mvm_mann_up_mode10.mp3	A Mann Up mód aktiválva!	
+ADMIN-0722	mvm_mann_up_mode11.mp3	Isten hozta magukat Mann Up módban.	
+ADMIN-0723	mvm_mann_up_mode12.mp3	Éppen most léptek Mann Up módba.	
+ADMIN-0724	mvm_mann_up_mode13.mp3	Készüljenek fel a Mann Up módra.	
+ADMIN-0725	mvm_mann_up_mode14.mp3	Mann Up mód aktiválva.	
+ADMIN-0726	mvm_mann_up_mode15.mp3	Mann Up mód aktiválva!	[laughs]
+ADMIN-0727	mvm_manned_up01.mp3	Gratulálok. Ebben a körben aztán tényleg Mann Up módba léptek.	
+ADMIN-0728	mvm_manned_up02.mp3	Szép munka. Mindannyian büszkévé tették Saxton Hale-t.	
+ADMIN-0729	mvm_manned_up03.mp3	Szép munka. Mindannyian Mann Up módba léptek.	
+ADMIN-0730	mvm_mannup_wave_end01.mp3	Ez rendkívüli győzelem volt!	
+ADMIN-0731	mvm_mannup_wave_end02.mp3	Győztek! Ez tényleg több volt, mint a kötelesség!	
+ADMIN-0732	mvm_robots_planted01.mp3	A robotok lerakták a bombájukat!	
+ADMIN-0733	mvm_sentry_buster_alerts01.mp3	Riadó! Őrtorony-robbantó lépett a körzetbe!	
+ADMIN-0734	mvm_sentry_buster_alerts02.mp3	Riadó! Újabb Őrtorony-robbantó lépett a körzetbe!	
+ADMIN-0735	mvm_sentry_buster_alerts03.mp3	Riadó! Újabb Őrtorony-robbantó lépett a körzetbe!	
+ADMIN-0736	mvm_sentry_buster_alerts04.mp3	Vigyázat, Mérnökök! Őrtorony-robbantó lépett a körzetbe!	
+ADMIN-0737	mvm_sentry_buster_alerts05.mp3	Figyelem, Mérnökök! Őrtorony-robbantó érkezett!	
+ADMIN-0738	mvm_sentry_buster_alerts06.mp3	Mérnökök, vigyázzanak azzal az Őrtorony-robbantóval!	
+ADMIN-0739	mvm_sentry_buster_alerts07.mp3	Mérnökök, vigyázzanak azzal az Őrtorony-robbantóval!	
+ADMIN-0740	mvm_spy_spawn01.mp3	Jönnek a Kémek!	
+ADMIN-0741	mvm_spy_spawn02.mp3	Kémek érkeznek.	
+ADMIN-0742	mvm_spy_spawn03.mp3	Riadó! Kémek jönnek.	
+ADMIN-0743	mvm_spy_spawn04.mp3	A Kémek itt vannak!	
+ADMIN-0744	mvm_spybot_death01.mp3	Megölt egy Kémet!	
+ADMIN-0745	mvm_spybot_death02.mp3	Megölt egy Kém-botot!	
+ADMIN-0746	mvm_spybot_death03.mp3	Kém-bot megsemmisítve!	
+ADMIN-0747	mvm_spybot_death04.mp3	Minden Kém-bot megsemmisítve!	
+ADMIN-0748	mvm_spybot_death05.mp3	Megölte az összes Kémet.	
+ADMIN-0749	mvm_spybot_death06.mp3	Megsemmisítette az összes Kém-botot!	
+ADMIN-0750	mvm_spybot_death07.mp3	Megsemmisítette az összes Kém-botot!	
+ADMIN-0751	mvm_spybot_death08.mp3	Hat Kém-bot maradt.	
+ADMIN-0752	mvm_spybot_death09.mp3	Öt Kém-bot maradt.	
+ADMIN-0753	mvm_spybot_death10.mp3	Négy Kém-bot maradt.	
+ADMIN-0754	mvm_spybot_death11.mp3	Három Kém-bot maradt.	
+ADMIN-0755	mvm_spybot_death12.mp3	Két Kém-bot maradt.	
+ADMIN-0756	mvm_spybot_death13.mp3	Már csak egy Kém-bot maradt!	
+ADMIN-0757	mvm_tank_alerts01.mp3	Tank! Pusztítsák el!	
+ADMIN-0758	mvm_tank_alerts02.mp3	Riadó! Tank lépett a körzetbe!	
+ADMIN-0759	mvm_tank_alerts03.mp3	Riadó! Újabb tank lépett a körzetbe!	
+ADMIN-0760	mvm_tank_alerts04.mp3	Riadó! Újabb tank lépett a körzetbe!	
+ADMIN-0761	mvm_tank_alerts05.mp3	Riadó! A tank félúton jár!	
+ADMIN-0762	mvm_tank_alerts06.mp3	Riadó! A tank mindjárt az aknánál van!	
+ADMIN-0763	mvm_tank_alerts07.mp3	A tank mindjárt az aknánál van! Állítsák meg!	
+ADMIN-0764	mvm_tank_alerts08.mp3	Állítsák meg azt a tankot!	
+ADMIN-0765	mvm_tank_alerts09.mp3	Több tank! Állítsák meg őket!	
+ADMIN-0766	mvm_tank_alerts10.mp3	Riadó! Több tank van!	
+ADMIN-0767	mvm_tank_alerts11.mp3	Riadó! Több tank van!	
+ADMIN-0768	mvm_tank_alerts12.mp3	Állítsák meg azokat a tankokat!	
+ADMIN-0769	mvm_tank_planted01.mp3	A tank lerakta a bombáját!	
+ADMIN-0770	mvm_tank_planted02.mp3	A tank lerakta a bombáját!	
+ADMIN-0771	mvm_wave_end01.mp3	Újabb hullám vége. De jön még több.	
+ADMIN-0772	mvm_wave_end02.mp3	Egy hullámnak vége. De vissza fognak jönni.	
+ADMIN-0773	mvm_wave_end03.mp3	Hullám teljesítve.	
+ADMIN-0774	mvm_wave_end04.mp3	Hullám legyőzve. Szép munka.	
+ADMIN-0775	mvm_wave_end05.mp3	Hullám teljesítve. Szép munka.	
+ADMIN-0776	mvm_wave_end06.mp3	Legyőzték a hullámot. Jó.	
+ADMIN-0777	mvm_wave_end07.mp3	Hullám teljesítve. De még nem végeztünk.	
+ADMIN-0778	mvm_wave_end08.mp3	Visszaverték őket. Egyelőre.	
+ADMIN-0779	mvm_wave_lose01.mp3	Hullám elveszett!	[angry]
+ADMIN-0780	mvm_wave_lose02.mp3	Hogy hagyhatták, hogy legyőzzenek minket?!	[angry]
+ADMIN-0781	mvm_wave_lose03.mp3	Hullám elveszett, hogy tehették?!	[angry]
+ADMIN-0782	mvm_wave_lose04.mp3	Legyőznek minket! Keményebben harcoljanak!	[angry]
+ADMIN-0783	mvm_wave_lose05.mp3	Hullám elveszett. Térjenek vissza, és most győzzenek!	[angry]
+ADMIN-0784	mvm_wave_lose06.mp3	Térjenek vissza, és harcoljanak keményebben!	[angry]
+ADMIN-0785	mvm_wave_lose07.mp3	Hullám elveszett. Fogy a türelmem!	[angry]
+ADMIN-0786	mvm_wave_lose08.mp3	Elvesztették a hullámot. Talán inkább őket kellene felfogadnom!	[angry]
+ADMIN-0787	mvm_wave_lose09.mp3	Hullám elveszett.	[angry]
+ADMIN-0788	mvm_wave_lose10.mp3	Hullám elveszett!	[angry]
+ADMIN-0789	mvm_wave_lose11.mp3	Legyőznek minket!	[angry]
+ADMIN-0790	mvm_wave_lose12.mp3	Hullám elveszett! Maguk hülyék.	[angry]
+ADMIN-0791	mvm_wave_start01.mp3	Támadnak ránk!	
+ADMIN-0792	mvm_wave_start02.mp3	Támadás alatt állunk. Védjék a létesítményt!	
+ADMIN-0793	mvm_wave_start03.mp3	Támadás alatt állunk. Védjék meg a létesítményt!	
+ADMIN-0794	mvm_wave_start04.mp3	Támadás alatt áll a Mann Co.	
+ADMIN-0795	mvm_wave_start05.mp3	Támadás alatt áll a Mann Co.!	
+ADMIN-0796	mvm_wave_start06.mp3	Támadás alatt áll a Mann Co. Védeniük kell!	
+ADMIN-0797	mvm_wave_start07.mp3	Védjék a becsületünket! Öljék meg ezeket a robotokat!	
+ADMIN-0798	mvm_wave_start08.mp3	Itt vannak a robotok! A Mann Co. védelmére!	
+ADMIN-0799	mvm_wave_start09.mp3	A támadás megkezdődött!	
+ADMIN-0800	mvm_wave_start10.mp3	Jönnek!	
+ADMIN-0801	mvm_wave_start11.mp3	Jönnek!	
+ADMIN-0802	mvm_wave_start12.mp3	Itt vannak a robotok! A Mann Co. védelmére! Tartozik nekem, Hale.	
