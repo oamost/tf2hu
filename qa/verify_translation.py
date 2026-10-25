@@ -1,0 +1,209 @@
+"""Structural and performance-tag verification for the Hungarian corpora.
+
+Every edit to `translation/<speaker>.tsv` has to be provable, not merely
+plausible: the file must still describe exactly the package it belongs to, and
+every tag must still be something the voice model actually documents.  This
+module is that proof command, and it is deliberately split in two severities.
+
+Errors stop the edit from being accepted:
+
+* the header must be exactly `id, path, hungarian, tags`;
+* the ids must be the package's ids, once each and in the package's order,
+  because the corpus is keyed to the package and a reorder silently remaps
+  every line;
+* every `path` must match the package's `ids.tsv`;
+* the Hungarian must be non-empty and must not carry square brackets or an
+  ellipsis, both of which the synthesiser would read out loud or swallow;
+* word-scoped tags must be balanced and must live in the Hungarian, not in the
+  tag column;
+* every tag must be a documented token.  A comma is part of a token
+  (`[panicked, speaking fast]`), so `[panicked]` alone is an error even though
+  both of its words exist elsewhere in the vocabulary.
+
+Warnings are measurements, never rejections: a line over the syllable budget is
+reported so the owner can listen to it, because the budget is an estimate and
+the owner's ear outranks it.
+
+Usage:
+
+    qa/verify_translation.py                 # every corpus, one line each
+    qa/verify_translation.py medic sniper    # just these, verbose
+    qa/verify_translation.py --json          # machine-readable report
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+from mapping.ingest_translation import HEADER, budget_table, syllables
+from pipeline.drama3_tags import EVENTS, VOCABULARY
+from qa.timing_budget import is_warning
+
+ROOT = Path(__file__).resolve().parent.parent
+CORPUS = ROOT / "translation"
+PACKAGES = ROOT / "bin/staging/packages"
+
+#: Every tag the model documents, compared as a whole token.
+DOCUMENTED = frozenset(
+    {tag.lower() for tag, _, _ in VOCABULARY}
+    | {tag.lower() for tag, _ in EVENTS}
+)
+
+_BRACKET = re.compile(r"\[[^\]]*\]")
+_SCOPED_NAMES = ("emphasis", "whisper", "slow", "fast")
+_OPEN_SCOPED = re.compile(r"<(emphasis|whisper|slow|fast)>")
+_FULL_SCOPED = re.compile(r"<(emphasis|whisper|slow|fast)>(.*?)</\1>", re.S)
+
+
+def tag_groups(tags: str) -> list[str]:
+    """Split a tag cell into normalised whole tokens.
+
+    Whitespace between two adjacent tags is optional in the corpus, so the cell
+    is parsed as bracket groups rather than as a split on spaces.
+    """
+    return ["[" + re.sub(r"\s+", " ", body).strip().lower() + "]"
+            for body in re.findall(r"\[([^\]]*)\]", tags)]
+
+
+def read_ids(ids_path: Path) -> list[tuple[str, str]]:
+    rows: list[tuple[str, str]] = []
+    with ids_path.open(encoding="utf-8", newline="") as handle:
+        for line in handle:
+            line = line.rstrip("\n")
+            if not line or line.startswith("id\t"):
+                continue
+            line_id, path = line.split("\t")
+            rows.append((line_id, path))
+    return rows
+
+
+def verify_corpus(corpus: Path, ids_path: Path,
+                  budgets: dict[str, tuple[str, int, float]] | None = None
+                  ) -> dict:
+    """Check one corpus against its package.  Returns a report, never raises."""
+    speaker = corpus.stem
+    report: dict = {"speaker": speaker, "rows": 0, "errors": [], "warnings": []}
+
+    if not ids_path.is_file():
+        report["errors"].append(f"missing package index: {ids_path}")
+        return report
+    expected = read_ids(ids_path)
+
+    with corpus.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        if tuple(reader.fieldnames or ()) != HEADER:
+            report["errors"].append(
+                f"header is {reader.fieldnames!r}, expected {list(HEADER)!r}")
+            return report
+        rows = list(reader)
+
+    report["rows"] = len(rows)
+    seen: set[str] = set()
+    for index, row in enumerate(rows):
+        line_id = row["id"]
+        where = f"{line_id or f'row {index + 2}'}"
+        if line_id in seen:
+            report["errors"].append(f"{where}: duplicate id")
+        seen.add(line_id)
+        if index < len(expected):
+            want_id, want_path = expected[index]
+            if line_id != want_id:
+                report["errors"].append(
+                    f"{where}: id out of package order, expected {want_id}")
+            if row["path"] != want_path:
+                report["errors"].append(
+                    f"{where}: path {row['path']!r}, expected {want_path!r}")
+
+        hungarian = row["hungarian"]
+        if not hungarian.strip():
+            report["errors"].append(f"{where}: empty Hungarian")
+        if _BRACKET.search(hungarian):
+            report["errors"].append(f"{where}: square bracket inside the Hungarian")
+        if "\u2026" in hungarian or "..." in hungarian:
+            report["errors"].append(f"{where}: ellipsis in the Hungarian")
+        if len(_OPEN_SCOPED.findall(hungarian)) != len(_FULL_SCOPED.findall(hungarian)):
+            report["errors"].append(f"{where}: unclosed word-scoped tag")
+
+        tags = row["tags"]
+        if _OPEN_SCOPED.search(tags):
+            report["errors"].append(f"{where}: word-scoped tag in the tag column")
+        for group in tag_groups(tags):
+            if group not in DOCUMENTED:
+                report["errors"].append(
+                    f"{where}: undocumented tag {group}")
+
+    if len(rows) != len(expected):
+        report["errors"].append(
+            f"{len(rows)} rows but the package has {len(expected)} ids")
+    else:
+        missing = [line_id for line_id, _ in expected if line_id not in seen]
+        if missing:
+            report["errors"].append(
+                f"{len(missing)} package ids missing, first {missing[0]}")
+
+    if budgets is not None:
+        for row in rows:
+            entry = budgets.get(row["id"])
+            if not entry:
+                continue
+            budget = entry[1]
+            used = syllables(row["hungarian"])
+            if is_warning(used, budget):
+                report["warnings"].append(
+                    {"id": row["id"], "used": used, "budget": budget,
+                     "ratio": round(used / budget, 2) if budget else None})
+    return report
+
+
+def build_report(speakers: list[str] | None = None) -> list[dict]:
+    budgets = budget_table()
+    reports: list[dict] = []
+    for corpus in sorted(CORPUS.glob("*.tsv"), key=lambda path: path.stem):
+        if speakers and corpus.stem not in speakers:
+            continue
+        reports.append(verify_corpus(
+            corpus, PACKAGES / corpus.stem / "ids.tsv", budgets))
+    return reports
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("speakers", nargs="*")
+    parser.add_argument("--json", action="store_true", dest="as_json")
+    parser.add_argument("--verbose", "-v", action="store_true")
+    options = parser.parse_args(argv)
+
+    unknown = set(options.speakers) - {path.stem for path in CORPUS.glob("*.tsv")}
+    if unknown:
+        parser.exit(1, f"unknown speaker(s): {', '.join(sorted(unknown))}\n")
+
+    reports = build_report(options.speakers or None)
+    if options.as_json:
+        print(json.dumps(reports, ensure_ascii=False, sort_keys=True, indent=2))
+    else:
+        for report in reports:
+            print(f"{report['speaker']:<16} rows={report['rows']:>5} "
+                  f"errors={len(report['errors']):>3} "
+                  f"warnings={len(report['warnings']):>3}")
+            if options.verbose or report["errors"]:
+                for problem in report["errors"]:
+                    print(f"  FAIL {problem}")
+            if options.verbose:
+                for warning in report["warnings"]:
+                    print(f"  warn {warning['id']} {warning['used']}"
+                          f"/{warning['budget']} syllables")
+        total_errors = sum(len(report["errors"]) for report in reports)
+        total_warnings = sum(len(report["warnings"]) for report in reports)
+        print(f"total: {len(reports)} corpora, {total_errors} errors, "
+              f"{total_warnings} syllable warnings")
+
+    return 0 if all(not report["errors"] for report in reports) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
