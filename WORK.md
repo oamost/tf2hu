@@ -82,7 +82,7 @@
 | T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
 | T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
 | T6.9 | Resolve the 856 syllable-budget warnings across the eighteen corpora (Sniper 432, Scout 177, Engineer 101, Merasmus 68, Heavy 36, Demoman 26, Medic 9, Blutarch 3, Bot Worker 2, Pauling 1, Redmond 1) through timing QA and owner listening, shortening or retaking the rows that overrun their slot | A line that cannot fit its slot is clipped or rushed in game, and the warning is a measurement rather than a taste |
-| T6.11 | Apply the text review and the Drama 3 tag review to `translation/*.tsv`, speaker by speaker, to produce the final owner-approved translation materials | Two independent verdict sets only become a better corpus when they are applied deliberately and re-verified, never merged blindly |
+| T6.11 | Apply the two verified review artifacts to `translation/*.tsv`, speaker by speaker, blockers first, then majors, then minors, and re-verify each speaker: `qa/translation_review.tsv` (9,529 ok / 2,477 flag: 282 blocker, 840 major, 1,355 minor) for wording, register, meaning and syllable budget, and `qa/translation_drama3_review.tsv` (11,789 ok / 217 flagged: 66 blocker, 117 major, 34 minor) for Drama 3 tag utilization | Two independent verdict sets only become a better corpus when they are applied deliberately and re-verified, never merged blindly |
 
 ## Tier 7 — Installment and round-trip
 
