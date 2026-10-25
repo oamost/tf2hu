@@ -159,6 +159,35 @@ class RvcRunnerTests(unittest.TestCase):
         self.assertIn('peak_vram_mib=-', text)
         self.assertNotIn('vram_shortfall', text)
 
+    def test_parallel_workers_overlap_and_report_both(self):
+        for name, payload in (('heavy', b'heavy'), ('medic', b'medic')):
+            (self.datasets / name).mkdir()
+            (self.datasets / name / 'clip.wav').write_bytes(payload)
+        code = ('import pathlib,sys,time; time.sleep(0.3); '
+                'pathlib.Path(sys.argv[3],"model.pth").write_bytes(sys.argv[1].encode())')
+        command = f'{sys.executable} -u -c {json.dumps(code)} {{speaker}} {{dataset}} {{output}}'
+        started = time.monotonic()
+        self.assertEqual(rvc_train.main(['heavy', 'medic', '--dataset-root', str(self.datasets),
+                                         '--model-root', str(self.models), '--log-path', str(self.log),
+                                         '--command', command, '--workers', '2']), 0)
+        elapsed = time.monotonic() - started
+        self.assertLess(elapsed, 0.55)
+        text = self.log.read_text()
+        for speaker in ('heavy', 'medic'):
+            self.assertIn(f'speaker={speaker} stage=done', text)
+            self.assertTrue((self.models / speaker / 'provenance.txt').is_file())
+
+    def test_parallel_workers_surface_a_failure(self):
+        for name in ('heavy', 'medic'):
+            (self.datasets / name).mkdir()
+            (self.datasets / name / 'clip.wav').write_bytes(name.encode())
+        code = ('import pathlib,sys; '
+                'pathlib.Path(sys.argv[3],"model.pth").write_bytes(b"w") if sys.argv[1]=="heavy" else sys.exit(5)')
+        command = f'{sys.executable} -u -c {json.dumps(code)} {{speaker}} {{dataset}} {{output}}'
+        self.assertEqual(rvc_train.main(['heavy', 'medic', '--dataset-root', str(self.datasets),
+                                         '--model-root', str(self.models), '--log-path', str(self.log),
+                                         '--command', command, '--workers', '2']), 5)
+
     def test_status_stale_and_empty_unrelated_log(self):
         self.assertEqual(rvc_status.snapshot(self.log), 'No RVC training updates.')
         self.log.write_text('[unrelated] hello\n')

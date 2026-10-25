@@ -20,6 +20,7 @@ requested floor into an explicit WARN line instead of a silent claim.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -302,7 +303,7 @@ def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('speakers', nargs='+', help='speaker slugs, trained sequentially')
+    parser.add_argument('speakers', nargs='+', help='speaker slugs to train')
     parser.add_argument('--dataset-root', type=Path, required=True,
                         help='each speaker has a subdirectory with training data')
     parser.add_argument('--model-root', type=Path, default=MODEL_ROOT)
@@ -318,11 +319,15 @@ def main(argv=None):
                         help='seconds between VRAM samples (default 2.0)')
     parser.add_argument('--min-vram-mib', type=int, default=0,
                         help='warn when the attributed peak stays below this floor')
+    parser.add_argument('--workers', type=int, default=1,
+                        help='train up to N speakers at once (default 1, sequential)')
     parser.add_argument('--force', action='store_true')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
     if 'SET_RVC_COMMAND' in args.command:
         parser.error('replace SET_RVC_COMMAND with the verified RVC command before training')
+    if not 1 <= args.workers <= 8:
+        parser.error('--workers must be between 1 and 8')
     if not SESSION.fullmatch(args.session):
         parser.error('session must contain only letters, digits, underscores and hyphens')
     if any(not SLUG.fullmatch(s) for s in args.speakers):
@@ -337,6 +342,7 @@ def main(argv=None):
         parser.error('model root must be /prod/audiomodels/tf2hu (or isolated thirdparty/tmp tests)')
     if any('{' + field + '}' not in args.command for field in ('speaker', 'dataset', 'output')):
         parser.error('command must use {speaker}, {dataset}, and {output}')
+    jobs = []
     for speaker in args.speakers:
         dataset = args.dataset_root / speaker
         try:
@@ -362,9 +368,21 @@ def main(argv=None):
         if args.dry_run:
             print(f'{speaker}: RUN {shlex.join(command)} dataset_hash={digest}')
             continue
-        code = run_speaker(speaker, dataset, output, command, weight, digest,
-                           args.log_path, args.session, args.vram_query,
+        jobs.append((speaker, dataset, output, command, weight, digest))
+
+    def train(job):
+        return run_speaker(*job, args.log_path, args.session, args.vram_query,
                            args.vram_interval, args.min_vram_mib)
+
+    if args.workers > 1 and len(jobs) > 1:
+        # Each speaker is an independent process tree with its own output directory
+        # and its own VRAM attribution; the log stays safe because every line is a
+        # single O_APPEND write.
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            codes = list(pool.map(train, jobs))
+    else:
+        codes = [train(job) for job in jobs]
+    for code in codes:
         if code:
             return code if code > 0 else 1
     return 0
