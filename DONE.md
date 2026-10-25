@@ -62,6 +62,17 @@ Rules:
 | # | What | Why | Proof |
 |---|---|---|---|
 
+**Verified prerequisite checkpoint, 2026-10-25 (not completion of T3.8/T3.9):**
+the selected `drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf`
+at revision `17a5b40c5dc2c2be986f5371a7e650108b828e29` completed downloading.
+An independent `hashlib.file_digest` check reproduced 25,634,020,064 bytes and
+SHA-256 `ea8b2e595026e6ec8570606d8633415ed3b016659f8415ba24de315e8ce60aeb`.
+Runtime feasibility and Hungarian listening results remain outstanding.
+`python -m mapping.spike_samples` (project venv, bytecode suppressed) produces
+82 reference candidates over all 20 voice owners; two consecutive emissions were
+byte-identical. Commit `7228da1` includes the gurgling-selection regression and
+refreshed references. These are preparation, not completed blind-listening stimuli.
+
 ## Tier 4 — Pipeline components (game-agnostic)
 
 | # | What | Why | Proof |
@@ -79,11 +90,40 @@ Rules:
 | T5.12 | Resolve the last 46 lines whose situation is still a raw concept token rather than an evidenced description | A line translated without its situation loses the joke; the residual must reach zero before it is called done | Start: `situation evidence: 11847/11889 (99.6%) described`, fallback 46. The 46 were identified against the shipped data by a separate agent, which wrote `bin/staging/residual_situations.tsv` (46 rows, 46 resolved, 0 unresolved) from `scripts/game_sounds_vo*.txt`, `scripts/game_sounds_taunt_workshop.txt` and `scripts/talker/*.txt`. Verified independently by the orchestrator: the tsv's id set equals the fallback id set exactly (46/46, no extras, no gaps), and two claimed evidence paths were re-read from the VPK — `scripts/game_sounds_vo.txt` contains `"Engineer.AutoDestroyedSentry01"` with `channel CHAN_VOICE volume 0.820`, and `scripts/talker/engineer.txt` contains `Rule MvMSniperCalloutEngineer { criteria ConceptMvMSniperCallout 50PercentChance IsMvMDefender IsEngineer`, exactly as the row claims. Rather than 46 path overrides the finding was folded into general rules — `_rps` (18 RPS states), `_class_callout`, `_tableflip`, `_guzzle`, `_dosido`, plus 5 lexicon entries — so the fix generalises. End state: `situation evidence: 11981/11981 (100.0%) described`, `remaining fallback rows: 0`. |
 | T5.13 | Decide and record how the 22 lines that are not English in the original are dubbed: Heavy's 21 Russian word-bearing lines (`Да.`, `Хорошо!`, `Go, go, давай!`, `Да, this will work!`) and Merasmus's one Japanese joke (`...and こんにちは! Yes, Merasmus is learning Japanese`) | Translating them into Hungarian deletes the characterisation the original is making, while leaving them untranslated conflicts with "translate every line"; either way the package needs an explicit rule, because the shipped English column currently shows Cyrillic and would be translated as if it were English | Owner decision: keep the foreign word, transliterate to Latin. Implemented in `mapping/text_sources.py` (`_CYRILLIC`, `_kana`, `_latinize`, `TextRecord.foreign`) so no non-Latin script reaches the voice model, and `mapping/build_lines.py` prefixes every such row with "the original says part of this in Russian; keep that word in Russian, written in Latin letters, and the rest Hungarian". Proof: `text_sources.load()` reports 22 foreign rows and zero rows still containing Cyrillic or kana; the corpus now reads `Da.`, `Khorosho!`, `Net!`, `Go, go, davay!`, `Da, this will work!`, `...and konnichiwa!`; `bin/staging/packages/heavy/lines.md` carries the instruction on 21 rows and `merasmus/lines.md` on 1; `qa/verify_packages.py` → `packages: 19 lines: 11981 ids: 11981 / PASS`. |
 
+**Verified T5.11 progress supplement, 2026-10-25 (task remains open):**
+commit `3f49e26` resolves exactly 15 installed paths through archived public
+captions, with per-row source/media URLs in `mapping/public_transcripts.tsv`.
+Independent before/after comparison found only those 15 transcript records
+changed; the resulting verdict census is 11,977 translate / 34 check / 14 asr /
+703 carry. Public captions are not owner-listening approvals. The 48 residual
+clips remain in `WORK.md`; neither Whisper agreement nor approximate filename
+similarity clears them. Independent `small.en` calibration matched five spoken
+owner transcripts but hallucinated text on both owner-confirmed wordless clips.
+
 ## Tier 6 — Dubbing production
 
 | # | What | Why | Proof |
 |---|---|---|---|
 | T6.8 | Apply the carry-over rule: a line with zero words is copied from the game into `output/` unchanged and counted as the Hungarian rendition, never synthesized; any line containing even one word is translated | Synthesizing a scream or a laugh destroys it, while carrying a line that contains a word would ship undetected English | `mapping/carry_audio.py` (commit `3333f6e`) selects only canonical `carry` verdicts, checks input size/CRC against the extraction manifest, and emits original bytes through staging and atomic replacement. Independent verifier `ses_e90b21592ffeJDS8vU8h1v4FyV` approved the code and reproduced six focused tests, first emit `664 copied`, second emit `0 copied / 664 kept`, and independent input/output byte equality for all 664 clips, including 46 Scout carries and both newly owner-confirmed wordless clips. No unselected outputs changed. Fresh orchestrator `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. thirdparty/venv/bin/python -m mapping.carry_audio --verify` exits 0: `carry_clips=664 copied=0 kept=664 verify_only=True`. Word-bearing and unresolved lines are excluded; their translation/synthesis remains separate outstanding work. |
+
+**T6.8 carry-proof supplement, 2026-10-25:** after the owner-confirmed
+HHH/MONOCULUS decisions and exact public nonverbal annotations, the canonical
+selection is 703 clips. Fresh `python -m mapping.carry_audio` emitted the two
+newly selected clips (`2 copied / 701 kept`); a second run reported
+`0 copied / 703 kept`, and `python -m mapping.carry_audio --verify` passed.
+Independent comparison checked original/output bytes, manifest sizes and CRC32
+for all 703, and verified that unselected pre-existing outputs were unchanged.
+The earlier 664-clip proof above is retained as historical evidence.
+
+**Verified T6.1 import subtotal, 2026-10-25 (full task remains open):** nine
+authoritative TSV corpora contain 4,984 rows: Scout 1,722, Sniper 1,279,
+Heavy 1,411, Wheatley 231, Blutarch 132, Redmond 111, Bombinomicon 62,
+Mann Brothers 28, and Bot Worker 8. Heavy was imported in `df16a48`, Mann Brothers
+in `ba90402`, and Bot Worker in `084ee09`; Bot Worker's fresh import and repeated
+import independently reproduced its TSV bytes. Owner-directed commit `7cd1af3`
+removed the nine raw TXT archives while leaving every TSV byte unchanged;
+future imports retain TSV only. Import integrity is not a subjective quality
+sign-off. Fresh QA discovery passes 70 tests; repository preflight passes 32 checks.
 
 ## Tier 7 — Installment and round-trip
 

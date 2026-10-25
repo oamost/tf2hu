@@ -12,6 +12,27 @@ Rules:
   contract in `AGENTS.md`, or explicit human direction.
 - The human owner decides what is worked on next.
 
+### Current checkpoint — 2026-10-25
+
+- **Active priority: T5.11.** Of 12,728 installed clips, canonical verdicts are
+  11,977 `translate`, 703 `carry`, 34 `check`, and 14 `asr`. The **48 unresolved**
+  clips are Administrator 26, Engineer 7, Demoman 5, Pyro 4, Merasmus 2,
+  Medic 1, Pauling 1, Soldier 1, and Spy 1. The original T5.11 scope below is
+  retained; its historical counts are not the current backlog.
+- **T6.1 remains open:** nine TSV corpora contain 4,984 imported Hungarian rows.
+  These imports are not completed listening/quality sign-offs. By owner direction,
+  `translation/` keeps TSV only; do not recreate raw TXT archives. Do not
+  regenerate packages already handed over. New handovers require zero unresolved
+  flags for that speaker and a fresh package-integrity check.
+- **T3.8 remains open:** the exact selected Drama 3 GGUF is downloaded and
+  size/SHA-256 verified. Runtime loading, synthesis, memory, speed, pronunciation,
+  and cross-lingual voice identity are still unproven.
+- **T3.9 remains open:** 82 deterministic reference candidates cover all 20 voice
+  owners; these original references are not synthesized blind-listening stimuli.
+- **T6.8 implementation is proven:** all 703 currently selected carry clips have
+  byte-identical outputs; unresolved clips are excluded. Evidence supplements are
+  recorded in `DONE.md` without replacing the earlier 664-clip proof.
+
 ---
 
 ## Tier 0 — Foundation and tooling
