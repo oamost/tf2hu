@@ -36,8 +36,6 @@
 | T3.5 | Research engine playback requirements and post-processing (sample rate, channels, loudness, ducking, compression, clipping) | Output must sit correctly in the game mix |
 | T3.6 | Define objective quality metrics and a subjective listening protocol | "Done" needs measurable, repeatable acceptance criteria |
 | T3.7 | Write decision records with measurements and rejected alternatives | Evidence-based selection, no inherited assumptions |
-| T3.8 | Drama 3 self-host feasibility spike: load the highest-precision GGUF that fits 24 GB VRAM plus CPU expert layers, then measure peak memory, real-time factor, Hungarian pronunciation, cross-lingual identity against the original character clips, take-to-take variance, build-format and duration behaviour, reference-count sensitivity (1 vs 3 vs 5), and the per-speaker accent style prefix as the paired A/B that `qa/accent_directions.py --manifest` emits (blind, by ear, judged after RVC conversion) | The engine choice is made, but no evidence exists that Drama 3 speaks Hungarian well or keeps an English character's identity in Hungarian, and the only runtime that fits is an untested community build; the whole 12,668-line commitment rests on this, and an accent prefix is legal by construction but has never been evaluated, so it must be measured before it is trusted |
-| T3.9 | Build the spike's blind listening set: up to five stimuli per voice owner, chosen for the edge cases the text and filename reveal (question, plain statement, yell or battle cry, laugh or other non-verbal, and one long line), including non-word voices such as Pyro | The spike must exercise every speaker, not a sample of classes; identity drift in the rare voices otherwise surfaces only after the whole batch is generated |
 
 ## Tier 4 — Pipeline components (game-agnostic)
 
@@ -56,13 +54,11 @@
 | T4.11 | Prepare a game-agnostic RVC conversion component that applies the selected character's learned model to Drama 3 Hungarian audio, with explicit identity and performance-preservation QA | The owner agreed that Drama 3 supplies the Hungarian performance and trained RVC supplies the final identity; conversion must not sacrifice pronunciation, emotion or TF2 vibe |
 | T4.12 | Prove RVC training capability on this host before any production training: an isolated locked environment, the real training command, exported-weight loading, resource fit, and outputs and logs confined to the repository and `/prod/audiomodels/tf2hu` | Selecting a backend is not evidence that it trains here; a half-working trainer would burn GPU days and yield unusable weights |
 | T4.13 | Define and run the blind A/B protocol that compares an RVC-converted take against the unchanged Drama 3 take for the same line, scoring identity, Hungarian pronunciation, emotion, timing and artifacts per voice owner | Conversion may change identity but must never cost acting quality; without a fixed comparison a regression reads as a win |
-| T4.14 | Implement the pinned Drama 3 adapter: an offline-safe, game-agnostic synthesis backend bound to the selected GGUF identity and hash, with its runtime pinned under `thirdparty/` | The synthesis component needs a real backend whose model identity cannot drift between runs |
 
 ## Tier 5 — TF2 mapping bridge
 
 | # | What | Why |
 |---|---|---|
-| T5.4 | Per-character voice profiles and reference clips | Consistent character identity across thousands of lines |
 | T5.5 | Path/naming map from `input/` to `output/` to install target | Guarantees structural equivalence and installability |
 | T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
