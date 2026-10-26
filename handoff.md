@@ -163,13 +163,77 @@ It should **reuse** `pipeline/synthesis_request.py` and
 `pipeline/drama3_binding.py` rather than reinvent the request contract, and set
 `LD_LIBRARY_PATH` through `drama3_binding.env()`.
 
+## 4b. gpu-unlock: the installer's ERROR was a false negative — but there is a second, real bug
+
+Two independent bugs, both verified on the machine.
+
+1. **The installer's verification lies.** Under `set -euo pipefail` it does
+   `printf '%s\n' "$initramfs_listing" | grep -q 'gpu_unlock\.ko' || fail ...`.
+   `grep -q` exits at the first match (line 409 of 1209), `printf` takes
+   SIGPIPE, pipefail propagates **141** — measured, versus `0` for
+   `[[ "$l" == *gpu_unlock.ko* ]]`. **All 7 checked artifacts are in the
+   image**: the module at `usr/lib/modules/7.2.11-arch1-1/updates/dkms/`, the 5
+   blobs under `usr/lib/firmware/gpu-unlock/610.43.03/`, and
+   `etc/modprobe.d/gpu-unlock.conf` = `options gpu_unlock targets=0000:05:00.0`.
+   The install itself **succeeded**.
+
+2. **The module would never load.** The image's
+   `/etc/modules-load.d/MODULES.conf` contains exactly `gpu_unlock?`. mkinitcpio
+   copies `MODULES` verbatim; the `?` is only its build-time "optional" marker.
+   systemd 262's `modules-load.c` hands each line verbatim to
+   `module_load_and_warn()` (`module-util.c`), which calls
+   `kmod_module_new_from_lookup()` — **no `?` stripping anywhere**, and
+   `do_direct_probe()` swallows the resulting `-ENOENT`. Empirically
+   `modprobe -n -v 'gpu_unlock?'` → `Module gpu_unlock? not found`. Since the
+   module only helps if it loads *inside the initramfs*, before nvidia binds the
+   card, a cold boot with the package as installed **unlocks nothing**.
+
+**Fix (owner-run, ~10 s).** A drop-in that rewrites that one entry to the real
+name. It must sort **after** `zz-gpu-unlock.conf`, which filters out any plain
+`gpu_unlock` entry before appending `gpu_unlock?` — and mkinitcpio sorts with
+`sort -zVu`, which puts `zzz-…`, `zzzz-…`, `zz~…` and `zz0-…` *before* it, so
+those names are silently filtered out. Only this name sorts after:
+
+```bash
+sudo tee /etc/mkinitcpio.conf.d/zz-gpu-unlock-load.conf >/dev/null <<'EOF'
+# mkinitcpio copies MODULES verbatim into /etc/modules-load.d/MODULES.conf and
+# systemd does not strip the "?" optional marker, so the package drop-in's
+# "gpu_unlock?" never resolves. Rewrite that one entry to the real name.
+[[ ${MODULES@a} == *a* ]] || read -ra MODULES <<<"$MODULES"
+_gu_modules=()
+for _gu_module in "${MODULES[@]}"; do
+    [[ ${_gu_module} == 'gpu_unlock?' ]] && _gu_module='gpu_unlock'
+    _gu_modules+=("$_gu_module")
+done
+MODULES=("${_gu_modules[@]}")
+unset _gu_modules _gu_module
+EOF
+sudo mkinitcpio -P
+```
+
+Simulated against the real `/etc/mkinitcpio.conf` + package drop-in: `MODULES`
+becomes `(gpu_unlock)` and resolves to
+`insmod …/updates/dkms/gpu_unlock.ko.zst targets=0000:05:00.0`.
+
+Verify the rebuilt image (no root needed):
+
+```bash
+cd /private/tf2hu && mkdir -p bin/staging/ic && cd bin/staging/ic \
+  && lsinitcpio -x /boot/initramfs-linux.img >/dev/null \
+  && cat etc/modules-load.d/MODULES.conf; cd /private/tf2hu && rm -rf bin/staging/ic
+```
+
+Expect exactly `gpu_unlock`, with no `?`. Revert:
+`sudo rm /etc/mkinitcpio.conf.d/zz-gpu-unlock-load.conf && sudo mkinitcpio -P`.
+
 ## 5. Post-reboot sequence
 
 1. `python3 qa/preflight.py --new-session` → expect `PASS (32 passed, 0 failed, 0 warnings)`.
 2. Read `AGENTS.md`, `WORK.md`, this file. Delete this file when done with it.
 3. **Verify the gpu-unlock cold boot.** The owner was instructed to run
-   `--apply` immediately *before* this power-off, so this first boot may already
-   have the unlock active — check rather than assume either way:
+   `--apply` and the `zz-gpu-unlock-load.conf` fix immediately *before* this
+   power-off, so this first boot may already have the unlock active — check
+   rather than assume either way:
    ```bash
    journalctl -k -b | grep -E 'SS0=88888888 SS1=00000008|0000:05:00.0: gpu_unlock: unlocked'
    journalctl -k -b | grep -E 'NVRM|Xid'     # expect no Xid, no NVRM init failure
