@@ -81,6 +81,56 @@ class RvcStepTests(unittest.TestCase):
         self.assertFalse(out.exists())
 
 
+    def test_training_command_passes_pretrained_generator_and_discriminator(self):
+        assets = self.rvc / "assets" / "pretrained_v2"
+        assets.mkdir(parents=True)
+        generator = assets / "f0G48k.pth"
+        discriminator = assets / "f0D48k.pth"
+        generator.write_bytes(b"g")
+        discriminator.write_bytes(b"d")
+        command, warnings = rvc_step.training_command(
+            python=Path(sys.executable), exp="tf2hu_scout", rate="48k", f0=1,
+            batch=32, gpus="0", epochs=40, save_every=10, cache_gpu=1,
+            version="v2", rvc=self.rvc)
+        self.assertEqual(command[:4], [sys.executable, "-m", "train.train", "-e"])
+        self.assertEqual(command[command.index("-pg") + 1], str(generator))
+        self.assertEqual(command[command.index("-pd") + 1], str(discriminator))
+        self.assertEqual(command[command.index("-te") + 1], "40")
+        self.assertEqual(command[command.index("-se") + 1], "10")
+        self.assertEqual(warnings, [])
+
+    def test_training_command_refuses_random_initialisation_by_default(self):
+        with self.assertRaises(SystemExit) as caught:
+            rvc_step.training_command(
+                python=Path(sys.executable), exp="tf2hu_scout", rate="48k", f0=1,
+                batch=32, gpus="0", epochs=40, save_every=10, cache_gpu=1,
+                version="v2", rvc=self.rvc)
+        self.assertIn("pretrained", str(caught.exception))
+
+    def test_training_command_allows_scratch_only_when_asked_and_warns(self):
+        command, warnings = rvc_step.training_command(
+            python=Path(sys.executable), exp="tf2hu_scout", rate="48k", f0=1,
+            batch=32, gpus="0", epochs=40, save_every=10, cache_gpu=1,
+            version="v2", rvc=self.rvc, allow_scratch=True)
+        self.assertNotIn("-pg", command)
+        self.assertNotIn("-pd", command)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("pretrained", warnings[0])
+
+    def test_training_command_accepts_explicit_pretrained_paths(self):
+        generator = self.base / "customG.pth"
+        discriminator = self.base / "customD.pth"
+        generator.write_bytes(b"g")
+        discriminator.write_bytes(b"d")
+        command, warnings = rvc_step.training_command(
+            python=Path(sys.executable), exp="tf2hu_scout", rate="48k", f0=1,
+            batch=32, gpus="0", epochs=40, save_every=10, cache_gpu=1,
+            version="v2", rvc=self.rvc,
+            pretrain_g=generator, pretrain_d=discriminator)
+        self.assertEqual(command[command.index("-pg") + 1], str(generator))
+        self.assertEqual(command[command.index("-pd") + 1], str(discriminator))
+        self.assertEqual(warnings, [])
+
     def test_effective_batch_shrinks_only_for_small_corpora(self):
         self.assertEqual(rvc_step.effective_batch(8, 32), 4)
         self.assertEqual(rvc_step.effective_batch(21, 32), 5)

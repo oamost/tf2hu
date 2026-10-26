@@ -33,6 +33,58 @@ EPOCH_MARK = re.compile(r'(?:轮次|Train Epoch|Epoch)\s*[：:]\s*(\d+)')
 LOSSES = re.compile(r'loss_disc=([-+0-9.eE]+).*?loss_gen=([-+0-9.eE]+)')
 
 
+def resolve_pretrained(rvc, rate, f0, version, *, pretrain_g=None, pretrain_d=None):
+    """Locate the RVC v2 pretrained generator/discriminator for this rate.
+
+    Training from random initialisation is not a supported quality path: it was
+    measured to learn timbre and envelope but not phoneme content (the models
+    reproduced neither held-out nor their own training clips). Fine-tuning the
+    published v2 weights is what makes RVC usable, so a missing pair is an
+    explicit refusal rather than a silent downgrade.
+    """
+    if pretrain_g is not None or pretrain_d is not None:
+        pair = [Path(pretrain_g) if pretrain_g is not None else None,
+                Path(pretrain_d) if pretrain_d is not None else None]
+        if any(item is None or not item.is_file() for item in pair):
+            raise SystemExit(
+                'explicit pretrained paths must both exist: '
+                + ', '.join(str(item) for item in pair))
+        return pair[0], pair[1], []
+    if version != 'v2' or f0 != 1:
+        return None, None, [
+            f'no pretrained pair for version={version} f0={f0}; '
+            'training from random initialisation is not a quality path']
+    folder = Path(rvc) / 'assets' / 'pretrained_v2'
+    generator, discriminator = folder / f'f0G{rate}.pth', folder / f'f0D{rate}.pth'
+    if generator.is_file() and discriminator.is_file():
+        return generator.resolve(), discriminator.resolve(), []
+    return None, None, [
+        f'pretrained RVC v2 weights missing ({folder}/f0G{rate}.pth, '
+        f'f0D{rate}.pth); training from random initialisation produces plausible '
+        'babble and was the root cause of the unusable models']
+
+
+def training_command(*, python, exp, rate, f0, batch, gpus, epochs, save_every,
+                     cache_gpu, version, rvc=RVC, pretrain_g=None, pretrain_d=None,
+                     allow_scratch=False):
+    """Build the RVC trainer argv, including pretrained weights when available."""
+    generator, discriminator, warnings = resolve_pretrained(
+        rvc, rate, f0, version, pretrain_g=pretrain_g, pretrain_d=pretrain_d)
+    if (generator is None or discriminator is None) and not allow_scratch:
+        raise SystemExit(
+            'refusing to train from random initialisation: ' + warnings[0]
+            + '. Install the pretrained pair or pass --allow-scratch.')
+    command = [str(python), '-m', 'train.train', '-e', exp, '-sr', rate,
+               '-f0', str(f0), '-bs', str(batch), '-g', gpus,
+               '-te', str(epochs), '-se', str(save_every), '-l', '1',
+               '-c', str(cache_gpu), '-sw', '1', '-v', version]
+    if generator is not None:
+        command += ['-pg', str(generator)]
+    if discriminator is not None:
+        command += ['-pd', str(discriminator)]
+    return command, warnings
+
+
 def child_env(rvc):
     env = os.environ.copy()
     env.update(
@@ -166,6 +218,12 @@ def main(argv=None):
                         help='skip preprocessing when features already exist')
     parser.add_argument('--fresh', action='store_true',
                         help='drop previous checkpoints and exported weights first')
+    parser.add_argument('--pretrain-g', type=Path, default=None,
+                        help='override the pretrained generator checkpoint')
+    parser.add_argument('--pretrain-d', type=Path, default=None,
+                        help='override the pretrained discriminator checkpoint')
+    parser.add_argument('--allow-scratch', action='store_true',
+                        help='permit training without pretrained weights (not a quality path)')
     parser.add_argument('--exp', default='',
                         help='experiment name (default tf2hu_<speaker>)')
     args = parser.parse_args(argv)
@@ -241,11 +299,15 @@ def main(argv=None):
             print(f'epoch: {epoch}/{total} loss_g={state["g"]} loss_d={state["d"]}',
                   flush=True)
 
-    code = stream([str(args.python), '-m', 'train.train', '-e', exp, '-sr', args.rate,
-                   '-f0', str(args.f0), '-bs', str(batch), '-g', args.gpus,
-                   '-te', str(total), '-se', str(save_every), '-l', '1',
-                   '-c', str(args.cache_gpu), '-sw', '1', '-v', args.version],
-                  cwd=rvc, on_line=parse)
+    command, warnings = training_command(
+        python=args.python, exp=exp, rate=args.rate, f0=args.f0, batch=batch,
+        gpus=args.gpus, epochs=total, save_every=save_every,
+        cache_gpu=args.cache_gpu, version=args.version, rvc=rvc,
+        pretrain_g=args.pretrain_g, pretrain_d=args.pretrain_d,
+        allow_scratch=args.allow_scratch)
+    for warning in warnings:
+        print(f'[rvc_step] warning: {warning}', flush=True)
+    code = stream(command, cwd=rvc, on_line=parse)
     if code:
         raise SystemExit(f'training failed with {code}')
 
