@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from functools import lru_cache
 import hashlib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -32,14 +33,22 @@ def _line_hash(line_id: str, rel_path: str, text: str, tags: str, style: str) ->
 
 
 @lru_cache(maxsize=1)
-def _seconds_by_path() -> dict[str, float]:
+def _source_by_path() -> dict[str, dict]:
     from mapping.build_lines import build
-    return {row["id"]: float(row["seconds"]) for row in build()}
+    return {row["id"]: row for row in build()}
 
 
-def load_speaker_lines(speaker: str, *, apply_accents: bool = True) -> list[dict]:
+def _seconds_by_path() -> dict[str, float]:
+    return {path: float(row["seconds"]) for path, row in _source_by_path().items()}
+
+
+def load_speaker_lines(speaker: str, *, apply_accents: bool = True,
+                       delivery_match_refs: bool = False, ref_count: int = 3,
+                       input_root: str | Path = ROOT / "input") -> list[dict]:
     path = ROOT / "translation" / f"{speaker}.tsv"
-    seconds = _seconds_by_path()
+    sources = _source_by_path()
+    from mapping.reference_set import references_for_line, voice_owner_for_path
+    from mapping.variant_profiles import resolve_line_dsp_variant
     accents = None
     if apply_accents:
         from qa.accent_directions import prefix_for
@@ -49,12 +58,23 @@ def load_speaker_lines(speaker: str, *, apply_accents: bool = True) -> list[dict
         for row in csv.DictReader(stream, delimiter="\t"):
             line_id, rel_path = row["id"], row["path"]
             style = (accents(speaker, line_id) or "") if accents else ""
-            result.append({"line_id": line_id, "rel_path": rel_path,
+            source = sources.get(rel_path, {})
+            owner = voice_owner_for_path(rel_path, speaker)
+            variant = resolve_line_dsp_variant(rel_path, speaker=speaker)
+            line = {"line_id": line_id, "rel_path": rel_path,
                            "hungarian": row["hungarian"], "tags": row["tags"],
-                           "style": style, "seconds": seconds.get(rel_path, -1.0),
+                           "style": style, "seconds": float(source.get("seconds", -1.0)),
+                           "english": source.get("english", ""),
+                           "delivery": source.get("delivery", ""),
+                           "voice_speaker": owner, "variant": variant,
                            "target_output_path": str(Path("sound/vo") / rel_path),
                            "line_hash": _line_hash(line_id, rel_path, row["hungarian"],
-                                                   row["tags"], style)})
+                                                   row["tags"], style + "\0" + owner + "\0" + variant)}
+            if delivery_match_refs:
+                line["references"] = references_for_line(
+                    owner, delivery=line["delivery"], tags=line["tags"], path=rel_path,
+                    count=ref_count, input_root=input_root)
+            result.append(line)
     return sorted(result, key=lambda row: (row["line_id"], row["rel_path"]))
 
 
@@ -67,7 +87,9 @@ def _refs_hash(references) -> str:
 def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
                  ledger: dict | None = None, ref_count: int = 3,
-                 apply_accents: bool = True, require_rvc: bool = False) -> dict:
+                 apply_accents: bool = True, require_rvc: bool = False,
+                 delivery_match_refs: bool = False,
+                 input_root: str | Path = ROOT / "input") -> dict:
     """Plan one speaker's work.
 
     The voice path is part of a line's identity: a take produced through RVC is
@@ -75,27 +97,59 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     match the path requested now. Without this, switching the production path
     would leave previously converted lines looking complete.
     """
-    from mapping.reference_set import references_for
+    from mapping.reference_set import references_for, references_for_line, voice_owner_for_path
+    from mapping.variant_profiles import resolve_line_dsp_variant
     model_dir = Path(model_store) / speaker
     model, provenance = model_dir / "model.pth", model_dir / "provenance.txt"
     rvc_ready = model.is_file() and provenance.is_file()
     model_hash = _hash_file(model) if rvc_ready and require_rvc else None
-    references = references_for(speaker, count=ref_count)
+    references = references_for(speaker, count=ref_count, input_root=input_root)
     refs_hash = _refs_hash(references)
     ledger = ledger or {}
-    lines = load_speaker_lines(speaker, apply_accents=apply_accents)
+    lines = load_speaker_lines(speaker, apply_accents=apply_accents,
+                               delivery_match_refs=delivery_match_refs,
+                               ref_count=ref_count, input_root=input_root)
     pending, completed = [], 0
+    owner_refs = {speaker: references}
+    model_hashes = {speaker: model_hash}
+    missing_models = []
     for row in lines:
+        row = dict(row)
+        owner = row.get("voice_speaker") or voice_owner_for_path(row["rel_path"], speaker)
+        row["voice_speaker"] = owner
+        row["variant"] = row.get("variant") or resolve_line_dsp_variant(row["rel_path"], speaker=speaker)
+        if delivery_match_refs:
+            row_refs = row.get("references") or references_for_line(
+                owner, delivery=row.get("delivery", ""), tags=row.get("tags", ""),
+                path=row["rel_path"], count=ref_count, input_root=input_root)
+        else:
+            if owner not in owner_refs:
+                owner_refs[owner] = references_for(owner, count=ref_count, input_root=input_root)
+            row_refs = owner_refs[owner]
+        row["references"] = row_refs
+        row["refs_hash"] = _refs_hash(row_refs)
+        if owner not in model_hashes:
+            owner_model_dir = Path(model_store) / owner
+            owner_model = owner_model_dir / "model.pth"
+            if require_rvc and owner_model.is_file() and (owner_model_dir / "provenance.txt").is_file():
+                model_hashes[owner] = _hash_file(owner_model)
+            else:
+                model_hashes[owner] = None
+                if require_rvc:
+                    missing_models.append(owner)
+        row["rvc_model_hash"] = model_hashes[owner]
         target = Path(output_root) / "sound/vo" / row["rel_path"]
         old = ledger.get(speaker, {}).get(row["line_id"], {})
         if (not old.get("rejected")
-                and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == refs_hash
-                and old.get("rvc_model_hash") == model_hash and target.is_file()
+                and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == row["refs_hash"]
+                and old.get("rvc_model_hash") == row["rvc_model_hash"] and target.is_file()
                 and target.stat().st_size > 0):
             completed += 1
         else:
             pending.append(row)
-    blocked = None if rvc_ready or not require_rvc else f"missing trained RVC model for {speaker}"
+    blocked = ("missing trained RVC model for " + ", ".join(sorted(set(missing_models +
+               ([speaker] if not rvc_ready else [])))) if require_rvc and
+               (missing_models or not rvc_ready) else None)
     return {"speaker": speaker, "total_lines": len(lines), "completed_lines": completed,
             "pending_lines": pending, "rvc_ready": rvc_ready,
             "rvc_model_hash": model_hash, "refs_hash": refs_hash,
@@ -179,6 +233,36 @@ def _default_intelligibility_gate(items, *, language: str, min_similarity: float
     return gate_batch(items, language=language, min_similarity=min_similarity)
 
 
+def _verifier_identity_gate(*, mode: str, input_root: str | Path, ref_count: int):
+    from mapping.reference_set import PRODUCTION_SPEAKERS, references_for
+    from qa.verifier import SPEAKER_IDENTITY_FLOORS, verify_take
+
+    calibration = {}
+
+    def reference_paths(speaker):
+        if speaker not in calibration:
+            calibration[speaker] = tuple(ref.audio_path for ref in references_for(
+                speaker, count=max(2, ref_count), input_root=input_root))
+        return calibration[speaker]
+
+    def gate(row, take_wav_path):
+        owner = row["voice_speaker"]
+        if owner not in SPEAKER_IDENTITY_FLOORS:
+            raise ValueError(f"missing calibrated identity floor for {owner}")
+        english = Path(input_root) / "sound/vo" / row["rel_path"]
+        if not english.is_file():
+            raise ValueError(f"missing English source for identity verification: {english}")
+        negatives = {other: reference_paths(other) for other in PRODUCTION_SPEAKERS
+                     if other != owner and other in SPEAKER_IDENTITY_FLOORS}
+        return verify_take(english, take_wav_path, row.get("english", ""),
+                           row["hungarian"], owner, speaker_references=reference_paths(owner),
+                           negative_references=negatives,
+                           is_mvm=row["variant"] in ("mvm_normal", "mvm_giant"),
+                           kind=row.get("delivery", "") + " " + row.get("tags", ""), mode=mode)
+
+    return gate
+
+
 def _content_token_count(text: str) -> int:
     from qa.audio_qa import normalize_hu_for_asr
     return len(normalize_hu_for_asr(text).split())
@@ -201,22 +285,33 @@ def _take_duration_seconds(path: str | Path) -> float | None:
 def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT / "output",
             staging_root: str | Path = ROOT / "bin/staging/dub",
             ledger_path: str | Path = ROOT / "state/dub_ledger.json",
+            input_root: str | Path = ROOT / "input",
             model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
             cpu_expert_layers: int = 14, ref_count: int = 3, seed: int = 42,
             batch_size: int = 100, limit_per_speaker: int | None = None,
             apply_accents: bool = True, use_rvc: bool = False,
-            gate=None, intelligibility_gate=None, min_similarity: float = 0.65,
+            delivery_match_refs: bool = False,
+            gate=None, intelligibility_gate=None, identity_gate=None,
+            verifier_mode: str = "off", min_similarity: float = 0.65,
             short_line_tokens: int = 3,
             dry_run: bool = False, skip_gpu_check: bool = False,
             allow_shared_gpu: bool = False, gpu_min_free_mib: int = 20000,
             adapter_runner=subprocess.run, rvc_runner=subprocess.run,
             ffmpeg_runner=subprocess.run) -> dict:
-    from mapping.reference_set import PRODUCTION_SPEAKERS, references_for
+    from mapping.reference_set import PRODUCTION_SPEAKERS
+    from mapping.variant_profiles import apply_variant_dsp
     from pipeline.synthesis_request import Sampling
     from pipeline.voice_synth import SpeakerVoiceProfile, SynthLineSpec, synthesize_speaker_batch
 
     if gate is not None and intelligibility_gate is not None:
         raise ValueError("provide only one of gate or intelligibility_gate")
+    if verifier_mode not in ("off", "balanced", "high_precision"):
+        raise ValueError(f"unknown verifier mode: {verifier_mode}")
+    if identity_gate is not None and verifier_mode != "off":
+        raise ValueError("provide only one of identity_gate or verifier_mode")
+    if verifier_mode != "off":
+        identity_gate = _verifier_identity_gate(mode=verifier_mode, input_root=input_root,
+                                                ref_count=ref_count)
     active_gate = (gate if gate is not None else
                    intelligibility_gate if intelligibility_gate is not None else
                    _default_intelligibility_gate)
@@ -230,7 +325,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     ledger = json.loads(ledger_file.read_text(encoding="utf-8")) if ledger_file.is_file() else {}
     plans = [plan_speaker(speaker, output_root=output_root, model_store=model_store,
                           ledger=ledger, ref_count=ref_count, apply_accents=apply_accents,
-                          require_rvc=use_rvc) for speaker in selected]
+                          require_rvc=use_rvc, delivery_match_refs=delivery_match_refs,
+                          input_root=input_root) for speaker in selected]
     if limit_per_speaker is not None:
         for plan in plans:
             plan["pending_lines"] = plan["pending_lines"][:limit_per_speaker]
@@ -269,6 +365,24 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     _gate_scores = []
     _short_gate_scores = []
 
+    def render_variant(row, item):
+        raw = Path(item["final_wav_path"])
+        variant = row["variant"]
+        if variant not in ("mvm_normal", "mvm_giant", "pyro_mask"):
+            return raw, {}
+        dsp = Path(staging_root) / current["speaker"] / "dsp" / f"{row['line_id']}.wav"
+        english = Path(input_root) / "sound/vo" / row["rel_path"]
+        kwargs = {}
+        if english.is_file():
+            func = getattr(apply_variant_dsp, "side_effect", None) or apply_variant_dsp
+            signature = inspect.signature(func)
+            if "english_reference_path" in signature.parameters or any(
+                    param.kind == inspect.Parameter.VAR_KEYWORD
+                    for param in signature.parameters.values()):
+                kwargs = {"english_reference_path": english, "speaker": current["speaker"]}
+        result = apply_variant_dsp(raw, dsp, variant, **kwargs)
+        return (Path(result["output_path"]), result) if isinstance(result, dict) else (Path(result), {})
+
     def process(chunk, offset):
         """Synthesize and emit one chunk, halving it on failure to isolate a bad line."""
         def spec(row):
@@ -302,6 +416,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                 raise IntelligibilityGateError("intelligibility gate returned no complete per-line verdicts")
             accepted = []
             duration_ratios = {}
+            rendered = {}
+            verifier_results = {}
             try:
                 for row, gate_report in zip(chunk, gate_reports):
                     problems = list(gate_report.get("problems", []))
@@ -325,6 +441,15 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     if duration_problem:
                         problems.append(duration_problem)
                     short_line = _content_token_count(row["hungarian"]) < short_line_tokens
+                    if identity_gate is not None and duration_problem not in (
+                            "duration_runaway", "duration_truncated") and (
+                            short_line or gate_report.get("passed")):
+                        take, dsp_metadata = render_variant(row, items[row["line_id"]])
+                        rendered[row["line_id"]] = (take, dsp_metadata)
+                        verdict = identity_gate(row, take)
+                        verifier_results[row["line_id"]] = verdict
+                        if not verdict["passed"]:
+                            problems.extend(verdict.get("reasons", []))
                     gate_summary = report["gate"]
                     gate_summary["gated_lines"] += 1
                     _gate_scores.append(similarity)
@@ -335,7 +460,9 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                             {"line_id": row["line_id"], "similarity": similarity,
                              "verdict": "short_line"})
                     if duration_problem in ("duration_runaway", "duration_truncated") or (
-                            not short_line and not gate_report.get("passed")):
+                            not short_line and not gate_report.get("passed")) or (
+                            row["line_id"] in verifier_results and
+                            not verifier_results[row["line_id"]]["passed"]):
                         gate_summary["failed_lines"] += 1
                         report["failed_lines"] += 1
                         previous = ledger.setdefault(current["speaker"], {}).get(row["line_id"], {})
@@ -344,6 +471,12 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                                      "last_problems": problems}
                         failure = {"line_id": row["line_id"], "similarity": similarity,
                                    "problems": problems}
+                        if row["line_id"] in verifier_results:
+                            badness = verifier_results[row["line_id"]].get("composite_badness")
+                            rejection["composite_badness"] = badness
+                            failure["composite_badness"] = badness
+                            failure["reasons"] = verifier_results[row["line_id"]].get("reasons", [])
+                            failure["last_problems"] = problems
                         if duration_ratio is not None:
                             rejection["last_duration_ratio"] = duration_ratio
                             failure["duration_ratio"] = duration_ratio
@@ -371,21 +504,28 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     f"intelligibility gate returned an invalid verdict: {exc}") from exc
             for row in accepted:
                 item = items[row["line_id"]]
-                source = item["final_wav_path"]
+                source, dsp_metadata = rendered.get(row["line_id"], (None, None))
+                if source is None:
+                    source, dsp_metadata = render_variant(row, item)
                 target = Path(output_root) / "sound/vo" / row["rel_path"]
-                reference_audio_path = ROOT / "input/sound/vo" / row["rel_path"]
+                reference_audio_path = Path(input_root) / "sound/vo" / row["rel_path"]
                 encoded = encode_to_output(source, target,
                                            reference_audio_path=reference_audio_path,
-                                           rel_path=row["rel_path"],
+                                           rel_path=None if row["variant"] in ("mvm_normal", "mvm_giant", "pyro_mask") else row["rel_path"],
                                            speaker=current["speaker"],
                                            runner=ffmpeg_runner)
                 ledger.setdefault(current["speaker"], {})[row["line_id"]] = {
-                    "line_hash": row["line_hash"], "refs_hash": current["plan"]["refs_hash"],
-                    "rvc_model_hash": (current["plan"]["rvc_model_hash"]
+                    "line_hash": row["line_hash"], "refs_hash": row["refs_hash"],
+                    "voice_speaker": row["voice_speaker"],
+                    "rvc_model_hash": (row["rvc_model_hash"]
                                        if current["use_rvc"] else None),
                     "output_sha256": encoded["sha256"],
                     "profile_hash": result["profile_hash"],
                     "attempts": ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0)}
+                if isinstance(dsp_metadata, dict):
+                    for key in ("pitch_ratio", "english_f0_hz"):
+                        if key in dsp_metadata:
+                            ledger[current["speaker"]][row["line_id"]][key] = dsp_metadata[key]
                 duration_ratio = duration_ratios.get(row["line_id"])
                 if duration_ratio is not None:
                     entry = ledger[current["speaker"]][row["line_id"]]
@@ -410,16 +550,27 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
 
     for plan in plans:
         speaker = plan["speaker"]
-        refs = references_for(speaker, count=ref_count)
-        model_dir = Path(model_store) / speaker
-        with_rvc = bool(use_rvc) and plan["rvc_ready"]
-        profile = SpeakerVoiceProfile(speaker_id=speaker, references=refs,
-                                      sampling=Sampling(seed=seed, max_tokens=512),
-                                      rvc_model_dir=model_dir if with_rvc else None)
-        current = {"speaker": speaker, "plan": plan, "profile": profile, "use_rvc": with_rvc}
         pending = plan["pending_lines"]
         for offset in range(0, len(pending), batch_size):
-            process(pending[offset:offset + batch_size], offset)
+            batch = pending[offset:offset + batch_size]
+            while batch:
+                first = batch[0]
+                owner = first["voice_speaker"]
+                refs = first["references"]
+                matching = 1
+                while matching < len(batch) and (batch[matching]["voice_speaker"] == owner
+                                                 and batch[matching]["refs_hash"] == first["refs_hash"]):
+                    matching += 1
+                model_dir = Path(model_store) / owner
+                with_rvc = bool(use_rvc) and first["rvc_model_hash"] is not None
+                profile = SpeakerVoiceProfile(speaker_id=owner, references=refs,
+                                              sampling=Sampling(seed=seed, max_tokens=512),
+                                              rvc_model_dir=model_dir if with_rvc else None)
+                current = {"speaker": speaker, "plan": plan, "profile": profile,
+                           "use_rvc": with_rvc}
+                process(batch[:matching], offset)
+                offset += matching
+                batch = batch[matching:]
     report["gate"]["mean_similarity"] = (round(sum(_gate_scores) / len(_gate_scores), 4)
                                                  if _gate_scores else None)
     report["gate"]["min_similarity"] = round(min(_gate_scores), 4) if _gate_scores else None
@@ -439,6 +590,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--min-similarity", type=float, default=0.65)
     parser.add_argument("--short-line-tokens", type=int, default=3)
+    parser.add_argument("--delivery-refs", action="store_true",
+                        help="condition each line on delivery-matched voice references")
+    parser.add_argument("--identity-gate", action="store_true",
+                        help="enforce calibrated speaker identity via the balanced verifier")
+    parser.add_argument("--verifier-mode", choices=("off", "balanced", "high_precision"),
+                        default="off", help="multi-signal verifier acceptance mode")
     parser.add_argument("--apply-accents", action="store_true", default=True,
                         help="apply the per-speaker accent direction (default: on; the "
                              "owner ruled the accent is part of the character)")
@@ -459,10 +616,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     try:
+        verifier_mode = (args.verifier_mode if args.verifier_mode != "off" else
+                         "balanced" if args.identity_gate else "off")
         report = run_dub(speakers=args.speakers, limit_per_speaker=args.limit,
                          batch_size=args.batch_size, cpu_expert_layers=args.cpu_expert_layers,
                          ref_count=args.ref_count, seed=args.seed,
                          apply_accents=args.apply_accents, use_rvc=args.use_rvc,
+                         delivery_match_refs=args.delivery_refs, verifier_mode=verifier_mode,
                          min_similarity=args.min_similarity,
                          short_line_tokens=args.short_line_tokens,
                          dry_run=args.dry_run, allow_shared_gpu=args.allow_shared_gpu,

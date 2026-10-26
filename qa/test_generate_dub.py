@@ -82,6 +82,199 @@ class VoiceSynthesisTests(unittest.TestCase):
 
 
 class DubRunnerTests(unittest.TestCase):
+    def test_pyro_uses_mask_dsp_without_english_source_and_three_arg_mock(self):
+        lines = self._gate_lines([("PYRO-TEST", "Ez itt rendben van")])
+        calls = []
+        def dsp(source, target, variant):
+            calls.append(variant)
+            return source
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory, mock.patch(
+                "mapping.variant_profiles.apply_variant_dsp", side_effect=dsp):
+            root = Path(directory)
+            report = self._run_gate_case(root, lines, self.fake_gate({}), speaker="pyro")
+            self.assertEqual(report["completed_lines"], 1)
+            self.assertEqual(calls, ["pyro_mask"])
+
+    def test_mvm_dsp_uses_english_source_and_persists_pitch_ratio(self):
+        import json
+        lines = self._gate_lines([("SOLDI-TEST", "Ez itt rendben van")])
+        lines[0]["rel_path"] = "mvm/norm/vo/soldier_test.mp3"
+        lines[0]["variant"] = "mvm_normal"
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            english = root / "input/sound/vo" / lines[0]["rel_path"]
+            english.parent.mkdir(parents=True)
+            english.write_bytes(b"English source")
+            seen = []
+            def dsp(source, target, variant, *, english_reference_path, speaker):
+                seen.append((variant, english_reference_path, speaker))
+                return {"output_path": source, "pitch_ratio": .52, "english_f0_hz": 151.0}
+            with mock.patch("mapping.variant_profiles.apply_variant_dsp", side_effect=dsp):
+                self._run_gate_case(root, lines, self.fake_gate({}), speaker="soldier",
+                                    input_root=root / "input")
+            self.assertEqual(seen, [("mvm_normal", english, "soldier")])
+            entry = json.loads((root / "ledger.json").read_text())["soldier"]["SOLDI-TEST"]
+            self.assertEqual((entry["pitch_ratio"], entry["english_f0_hz"]), (.52, 151.0))
+
+    def test_mvm_english_source_retains_three_argument_mock_compatibility(self):
+        lines = self._gate_lines([("SOLDI-TEST", "Ez itt rendben van")])
+        lines[0]["rel_path"] = "mvm/norm/vo/soldier_test.mp3"
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            english = root / "input/sound/vo" / lines[0]["rel_path"]
+            english.parent.mkdir(parents=True)
+            english.write_bytes(b"source")
+            with mock.patch("mapping.variant_profiles.apply_variant_dsp",
+                            side_effect=lambda source, target, variant: source) as dsp:
+                report = self._run_gate_case(root, lines, self.fake_gate({}),
+                                             speaker="soldier", input_root=root / "input")
+            self.assertEqual(report["completed_lines"], 1)
+            self.assertEqual(dsp.call_args.kwargs, {})
+
+    def test_bombinomicon_voice_owner_and_delivery_matched_references(self):
+        from run.generate_dub import load_speaker_lines, plan_speaker
+        row = next(row for row in load_speaker_lines("merasmus", apply_accents=False)
+                   if row["line_id"] == "MERAS-0207")
+        self.assertEqual(row["rel_path"], "halloween_merasmus/sf12_bcon_headbomb44.mp3")
+        self.assertEqual(row["voice_speaker"], "bombinomicon")
+        refs = (Reference("bomb.wav", "Bombinomicon"),)
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory, mock.patch(
+                "run.generate_dub.load_speaker_lines", return_value=[row]), mock.patch(
+                "mapping.reference_set.references_for_line", return_value=refs) as line_refs, mock.patch(
+                "mapping.reference_set.references_for", return_value=refs):
+            plan = plan_speaker("merasmus", model_store=Path(directory) / "models",
+                                delivery_match_refs=True, input_root=Path(directory) / "input")
+            self.assertEqual(plan["pending_lines"][0]["references"], refs)
+            self.assertEqual(plan["pending_lines"][0]["voice_speaker"], "bombinomicon")
+            self.assertEqual(line_refs.call_args.args, ("bombinomicon",))
+            self.assertEqual(line_refs.call_args.kwargs["path"], row["rel_path"])
+
+    def test_load_lines_can_attach_delivery_references(self):
+        from run.generate_dub import load_speaker_lines
+        refs = (Reference("bomb.wav", "Bombinomicon"),)
+        with mock.patch("mapping.reference_set.references_for_line", return_value=refs) as selector:
+            rows = load_speaker_lines("merasmus", apply_accents=False, delivery_match_refs=True)
+        line = next(row for row in rows if row["line_id"] == "MERAS-0207")
+        self.assertEqual(line["references"], refs)
+        self.assertEqual(line["voice_speaker"], "bombinomicon")
+        self.assertIn("delivery", selector.call_args.kwargs)
+
+    def test_delivery_references_and_bombinomicon_model_reach_synthesis(self):
+        from run.generate_dub import run_dub
+        lines = self._gate_lines([("MERAS-0207", "Ez itt rendben van"),
+                                  ("MERAS-0208", "És ez is rendben van")])
+        lines[0].update(rel_path="halloween_merasmus/sf12_bcon_headbomb44.mp3",
+                        delivery="excited")
+        lines[1].update(rel_path="halloween_merasmus/sf12_bcon_other.mp3",
+                        delivery="quiet")
+        refs = {"excited": (Reference("loud.wav", "loud"),),
+                "quiet": (Reference("soft.wav", "soft"),)}
+        seen = []
+        def batch(profile, specs, **kwargs):
+            seen.append((profile.speaker_id, profile.references, profile.rvc_model_dir,
+                         [spec.line_id for spec in specs]))
+            items = []
+            for spec in specs:
+                path = Path(kwargs["staging_dir"]) / "drama3" / f"{spec.line_id}.wav"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"wav")
+                items.append({"line_id": spec.line_id, "final_wav_path": str(path)})
+            return {"profile_hash": "profile", "items": items}
+        def encode(source, target, **kwargs):
+            target = Path(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"audio")
+            return {"sha256": hashlib.sha256(b"audio").hexdigest()}
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            for speaker in ("merasmus", "bombinomicon"):
+                model = root / "models" / speaker
+                model.mkdir(parents=True)
+                (model / "model.pth").write_bytes(speaker.encode())
+                (model / "provenance.txt").write_text("trained")
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=refs["quiet"]), mock.patch(
+                    "mapping.reference_set.references_for_line",
+                    side_effect=lambda speaker, **kwargs: refs[kwargs["delivery"]]), mock.patch(
+                    "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                    "run.generate_dub.encode_to_output", side_effect=encode), mock.patch(
+                    "mapping.variant_profiles.apply_variant_dsp", side_effect=lambda source, target, variant: source):
+                report = run_dub(speakers=["merasmus"], output_root=root / "out",
+                                 staging_root=root / "staging", ledger_path=root / "ledger.json",
+                                 input_root=root / "input", model_store=root / "models",
+                                 gate=self.fake_gate({}), skip_gpu_check=True,
+                                 delivery_match_refs=True, use_rvc=True)
+            self.assertEqual(report["completed_lines"], 2)
+            self.assertEqual([entry[0:2] for entry in seen],
+                             [("bombinomicon", refs["excited"]),
+                              ("bombinomicon", refs["quiet"])])
+            self.assertTrue(all(entry[2] == root / "models/bombinomicon" for entry in seen))
+
+    def test_cli_verifier_and_delivery_flags(self):
+        from run.generate_dub import _build_parser
+        args = _build_parser().parse_args(["--identity-gate", "--delivery-refs"])
+        self.assertEqual((args.identity_gate, args.delivery_refs), (True, True))
+        self.assertEqual(_build_parser().parse_args(["--verifier-mode", "high_precision"])
+                         .verifier_mode, "high_precision")
+
+    def test_identity_rejection_persists_badness_and_advances_retry_seed(self):
+        import json
+        from run.generate_dub import run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            reason = "identity ratio 0.41 below 0.65 speaker floor"
+            def reject(row, take):
+                return {"passed": False, "reasons": [reason], "composite_badness": .81}
+            first = self._run_gate_case(root, lines, self.fake_gate({}), identity_gate=reject)
+            self.assertFalse((root / "out/sound/vo/L1.wav").exists())
+            entry = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertEqual((entry["rejected"], entry["attempts"]), (True, 1))
+            self.assertIn(reason, entry["last_problems"])
+            self.assertEqual(entry["composite_badness"], .81)
+            self.assertEqual(first["gate"]["failures"][0]["composite_badness"], .81)
+            received = []
+            second = self._run_gate_case(root, lines, self.fake_gate({}),
+                                         received_seeds=received,
+                                         identity_gate=lambda row, take: {"passed": True, "reasons": [],
+                                                                          "composite_badness": -.2})
+            self.assertEqual(received, [43])
+            self.assertEqual(second["completed_lines"], 1)
+
+    def test_verifier_mode_calls_verify_take_with_source_and_voice_owner(self):
+        from run.generate_dub import run_dub
+        lines = self._gate_lines([("MERAS-0207", "Ez itt rendben van")])
+        lines[0]["rel_path"] = "halloween_merasmus/sf12_bcon_headbomb44.mp3"
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            english = root / "input/sound/vo" / lines[0]["rel_path"]
+            english.parent.mkdir(parents=True)
+            english.write_bytes(b"source")
+            model = root / "models/merasmus"
+            model.mkdir(parents=True)
+            def batch(profile, specs, **kwargs):
+                path = root / "take.wav"
+                path.write_bytes(b"wav")
+                return {"profile_hash": "profile", "items": [{"line_id": specs[0].line_id,
+                                                                "final_wav_path": str(path)}]}
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=(Reference("a.wav", "a"),
+                                                                           Reference("b.wav", "b"))), mock.patch(
+                    "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                    "qa.verifier.verify_take", return_value={"passed": False,
+                                                              "reasons": ["wrong speaker"],
+                                                              "composite_badness": .75}) as verify:
+                report = run_dub(speakers=["merasmus"], input_root=root / "input",
+                                 output_root=root / "out", staging_root=root / "staging",
+                                 ledger_path=root / "ledger.json", model_store=root / "models",
+                                 gate=self.fake_gate({}), skip_gpu_check=True,
+                                 verifier_mode="high_precision")
+            self.assertEqual(verify.call_args.args[0], english)
+            self.assertEqual(verify.call_args.args[4], "bombinomicon")
+            self.assertEqual(verify.call_args.kwargs["mode"], "high_precision")
+            self.assertEqual(report["failed_lines"], 1)
+            self.assertFalse((root / "out/sound/vo" / lines[0]["rel_path"]).exists())
+
     @staticmethod
     def fake_gate(verdicts):
         def gate(items, *, language, min_similarity, short_line_tokens):
@@ -99,9 +292,10 @@ class DubRunnerTests(unittest.TestCase):
         return gate
 
     def _run_gate_case(self, root, lines, gate, *, batch_size=10,
-                       take_seconds=None, received_seeds=None):
+                       take_seconds=None, received_seeds=None, speaker="unit",
+                       input_root=None, identity_gate=None):
         from run.generate_dub import run_dub
-        model = root / "models" / "unit"
+        model = root / "models" / speaker
         model.mkdir(parents=True, exist_ok=True)
         (model / "model.pth").touch()
         (model / "provenance.txt").write_text("trained", encoding="utf-8")
@@ -135,10 +329,11 @@ class DubRunnerTests(unittest.TestCase):
                 "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
                 "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
                 "run.generate_dub.encode_to_output", side_effect=encode):
-            return run_dub(speakers=["unit"], output_root=root / "out",
+            return run_dub(speakers=[speaker], output_root=root / "out",
                            staging_root=root / "staging", ledger_path=root / "ledger.json",
                            model_store=root / "models", skip_gpu_check=True,
-                           batch_size=batch_size, gate=gate)
+                           batch_size=batch_size, gate=gate, identity_gate=identity_gate,
+                           input_root=input_root or root / "input")
 
     def test_duration_runaway_rejected_and_retry_advances_seed(self):
         import json
