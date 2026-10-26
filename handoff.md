@@ -73,6 +73,36 @@ Model is real and available: **`google/gemini-4-argon#high`** (provider
 three must be resolved by that subagent, and chose to dispatch **after the cold
 boot**, once, so nothing is lost to the power-off.
 
+### Order of work: Drama 3 first, RVC second — and why that is safe
+
+**Phase A — Drama 3 (Argon, GPU-exclusive).** Build the spike runner, the
+adapter and the frozen reference set, then run T3.8/T3.9 and emit the accent
+A/B material. Nothing else may touch the GPU during this phase.
+
+**Gate.** The spike report exists *and* has been reproduced by the orchestrator.
+
+**Phase B — RVC (orchestrator, GPU).** Re-run the 7 missing speakers, then
+generate the corpus against the measured parameters.
+
+This ordering is not a preference; it is safe because **the spike has no
+dependency on the 7 missing RVC models**, verified in both directions:
+
+- T3.9's stimuli are **original clips** from `input/` (`mapping/spike_samples.py`
+  is explicitly "metadata-only original-audio references"), so every one of the
+  18 speakers can be exercised without a trained model.
+- The accent A/B is judged after RVC conversion, and its four speakers —
+  **medic, heavy, spy, demoman — are all trained already**. The seven missing
+  speakers are none of them.
+
+So Phase A is unblocked today and Phase B changes nothing about it. The reverse
+order would waste the spike's exclusivity window on hours of training.
+
+**Hard rule for the dispatch:** Argon may build, test and run the spike; it must
+**never start RVC training**. The orchestrator must never start training before
+the gate. Both jobs want the whole card, and the spike's output *is* peak VRAM
+and RTF (see §4 item 2), so an overlap does not merely risk an OOM — it returns
+confident, wrong numbers.
+
 1. **T3.8 / T3.9 never run.** No spike runner exists in `run/`; no spike
    artifact exists anywhere. Must measure: peak memory, RTF, Hungarian
    pronunciation, cross-lingual identity vs the original clips, take-to-take
@@ -143,12 +173,15 @@ It should **reuse** `pipeline/synthesis_request.py` and
    journalctl -k -b | grep -E 'SS0=88888888 SS1=00000008|0000:05:00.0: gpu_unlock: unlocked'
    journalctl -k -b | grep -E 'NVRM|Xid'     # expect no Xid, no NVRM init failure
    ```
-4. Dispatch the Argon subagent (§4) once, background, with the scope above.
-   It may build, test and run the spike; it must **not** start RVC training.
+4. **Phase A.** Dispatch the Argon subagent (§4) once, background, with the
+   scope above and the Drama 3 work first. It may build, test and run the spike;
+   it must **not** start RVC training.
 5. While it works: nothing else may touch the GPU. `pauling` etc. wait until
-   the spike report exists.
-6. After the spike: start the RVC re-run for the 7 missing speakers.
-7. Rebuild T6.2 against measured numbers. Do **not** guess chunk size, reference
+   the spike report exists. Do not "make progress" by starting training.
+6. **Gate.** Reproduce the spike's proof (its tests green, report present, card
+   recorded clean at start). Only then does Phase A count as done.
+7. **Phase B.** Start the RVC re-run for the 7 missing speakers (§3).
+8. Rebuild T6.2 against measured numbers. Do **not** guess chunk size, reference
    count, precision or offload split — those are T3.8's outputs.
 
 **Before any GPU job, check the card is empty.** The spike and the trainer must
