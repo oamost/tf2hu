@@ -1,0 +1,183 @@
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import wave
+from unittest import mock
+
+from mapping import reference_set
+from run import spike_drama3
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ReferenceSetTests(unittest.TestCase):
+    def test_frozen_reference_packs_and_prefix_invariance(self):
+        self.assertEqual(len(reference_set.PRODUCTION_SPEAKERS), 18)
+        for speaker in reference_set.PRODUCTION_SPEAKERS:
+            clips = reference_set.select_reference_clips(speaker)
+            self.assertEqual(len(clips), 5, speaker)
+            self.assertEqual(reference_set.references_for(speaker, 1),
+                             reference_set.references_for(speaker, 5)[:1])
+            self.assertEqual(reference_set.references_for(speaker, 3),
+                             reference_set.references_for(speaker, 5)[:3])
+            for clip in clips:
+                self.assertTrue(Path(clip.audio_path).is_file(), clip.audio_path)
+                self.assertTrue(clip.text.strip())
+                self.assertNotIn('[', clip.text)
+                self.assertNotIn(']', clip.text)
+        self.assertEqual(reference_set.select_reference_clips('hhh'), ())
+        self.assertEqual(reference_set.select_reference_clips('monoculus'), ())
+
+    def test_references_do_not_overlap_evaluation_manifest(self):
+        with (ROOT / 'mapping/listening_samples.tsv').open(encoding='utf-8', newline='') as f:
+            evaluation = {row['id'] for row in csv.DictReader(f, delimiter='\t')}
+        for clips in reference_set.all_reference_packs().values():
+            self.assertFalse(evaluation.intersection(c.clip_id for c in clips))
+
+    def test_stimuli_cover_all_owners_with_expected_modes(self):
+        stimuli = reference_set.spike_stimuli()
+        self.assertEqual(len(stimuli), 83)
+        self.assertEqual(sum(s.mode == 'synthesize' for s in stimuli), 61)
+        self.assertEqual(sum(s.mode == 'carry' for s in stimuli), 22)
+        self.assertEqual({s.speaker for s in stimuli},
+                         set(reference_set.PRODUCTION_SPEAKERS) | {'hhh', 'monoculus'})
+        self.assertTrue(all(any(s.speaker == speaker and s.mode == 'synthesize'
+                                for s in stimuli)
+                            for speaker in reference_set.PRODUCTION_SPEAKERS))
+
+    def test_builder_emits_valid_requests_for_every_arm(self):
+        requests, metadata = reference_set.build_spike_requests(out_dir='out')
+        self.assertEqual(len(requests), len(metadata))
+        self.assertTrue(requests)
+        for request in requests:
+            self.assertEqual(request.problems(), [], request.line_id)
+        arms = {row['arm'] for row in metadata}
+        self.assertEqual(arms, {'t39_listening', 'ref_sensitivity', 'take_variance',
+                                'accent_ab_baseline', 'accent_ab_treatment'})
+
+    def test_invalid_speaker_and_count_are_rejected(self):
+        with self.assertRaisesRegex(KeyError, 'unknown speaker'):
+            reference_set.select_reference_clips('unknown')
+        with self.assertRaises(ValueError):
+            reference_set.select_reference_clips('scout', count=0)
+
+
+class GpuGateTests(unittest.TestCase):
+    def fake_runner(self, query_output='', info_output='NVIDIA, 24576, 1000, 23576',
+                    query_code=0, info_code=0):
+        def run(command, **kwargs):
+            if '--query-compute-apps=' in ' '.join(command):
+                return subprocess.CompletedProcess(command, query_code, query_output, '')
+            return subprocess.CompletedProcess(command, info_code, info_output, '')
+        return run
+
+    def with_log(self):
+        temp = tempfile.TemporaryDirectory(dir=ROOT / 'bin/staging')
+        self.addCleanup(temp.cleanup)
+        return Path(temp.name) / 'spike.log'
+
+    def test_compute_contender_refused_logged_with_identity_and_vram(self):
+        log = self.with_log()
+        with self.assertRaises(RuntimeError) as caught:
+            spike_drama3.check_gpu_exclusive(
+                runner=self.fake_runner('12345, 18230, python3\n'), self_pid=5,
+                log_path=log, session='test')
+        message = str(caught.exception)
+        for token in ('12345', 'python3', '18230'):
+            self.assertIn(token, message)
+        self.assertIn('[SPIKE] [FAIL]', log.read_text())
+
+    def test_display_over_limit_and_command_failure_are_refused(self):
+        log = self.with_log()
+        with self.assertRaises(RuntimeError):
+            spike_drama3.check_gpu_exclusive(
+                runner=self.fake_runner('939, 1024, /usr/bin/kwin_wayland\n'),
+                self_pid=5, log_path=log, session='test')
+        with self.assertRaises(RuntimeError):
+            spike_drama3.check_gpu_exclusive(
+                runner=self.fake_runner(query_code=1), self_pid=5,
+                log_path=log, session='test')
+
+    def test_allowlisted_display_or_empty_process_list_passes(self):
+        for output in ('939, 218, /usr/bin/kwin_wayland\n', ''):
+            result = spike_drama3.check_gpu_exclusive(
+                runner=self.fake_runner(output), self_pid=5,
+                log_path=self.with_log(), session='test')
+            self.assertTrue(result['clean'])
+            self.assertEqual(result['device_name'], 'NVIDIA')
+
+
+class SpikeReportTests(unittest.TestCase):
+    @staticmethod
+    def fake_runner(command, **kwargs):
+        if '-i' in command and command[-1] == '-':
+            return subprocess.CompletedProcess(command, 0, array_sine(), b'')
+        if '-i' in command and command[-1] != '-':
+            output = Path(command[-1])
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with wave.open(str(output), 'wb') as wav:
+                wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(16000)
+                wav.writeframes(array_sine())
+            return subprocess.CompletedProcess(command, 0, '', '')
+        if '--request-sequence' not in command:
+            return subprocess.CompletedProcess(command, 0, '1000\n', '')
+        sequence = json.loads(Path(command[command.index('--request-sequence') + 1]).read_text())
+        for request in sequence:
+            output = Path(command[command.index('--out-dir') + 1]) / f"{request['id']}.wav"
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with wave.open(str(output), 'wb') as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(2)
+                wav.setframerate(16000)
+                frames = array_sine()
+                wav.writeframes(frames)
+        return subprocess.CompletedProcess(command, 0, '', '')
+
+    def test_mocked_run_produces_full_report_and_blind_manifest(self):
+        temp = tempfile.TemporaryDirectory(dir=ROOT / 'bin/staging')
+        self.addCleanup(temp.cleanup)
+        base = Path(temp.name)
+        # The spike uses only a single T3.9 line in this test; other arms stay enabled.
+        result = spike_drama3.run_spike(
+            out_dir=base / 'audio', report_out=base / 'report.json',
+            accent_manifest_out=base / 'accent.tsv', limit_t39=1,
+            skip_gpu_check=False, gpu_check={"clean": True, "device_name": "fake",
+                                             "total_mib": 24000, "baseline_used_mib": 500,
+                                             "free_mib": 23500, "display_processes": []},
+            runner=self.fake_runner)
+        for section in ('gpu_clean_at_start', 'vram', 'rtf', 't39_speakers',
+                        'ref_sensitivity', 'take_variance', 'accent_ab'):
+            self.assertIn(section, result)
+        self.assertEqual(len(result['t39_speakers']), 20)
+        self.assertEqual(sum(row.get('carried_count', 0)
+                             for row in result['t39_speakers'].values()), 22)
+        self.assertEqual(result['accent_ab']['paired_trials'], 40)
+        self.assertTrue((base / 'report.json').is_file())
+        with (base / 'accent.tsv').open(encoding='utf-8') as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len(rows), 40)
+        self.assertTrue(all(row['A'] and row['B'] for row in rows))
+        key = result['accent_ab']['key']
+        for row in rows:
+            expected = 'baseline_first' if int(hashlib.sha256(
+                row['line_id'].encode()).hexdigest(), 16) % 2 == 0 else 'treatment_first'
+            self.assertEqual(key[row['line_id']], expected)
+
+
+def array_sine():
+    import array
+    return array.array('h', (int(8000 * math.sin(2 * math.pi * 440 * i / 16000))
+                             for i in range(3200))).tobytes()
+
+
+if __name__ == '__main__':
+    unittest.main()
