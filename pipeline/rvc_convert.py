@@ -99,17 +99,24 @@ def build_rvc_command(model_path: str | Path, input_path: str | Path,
                       params: RvcParams = RvcParams(),
                       rvc_python: str | Path = DEFAULT_RVC_PYTHON,
                       rvc_root: str | Path = DEFAULT_RVC_ROOT,
-                      overwrite: bool = True, recursive: bool = False) -> list[str]:
+                      overwrite: bool = True, recursive: bool = False,
+                      seed: int | None = None) -> list[str]:
+    if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**32 - 1):
+        raise ValueError("seed must be an integer between 0 and 4294967295")
     problems = params.problems()
     if problems:
         raise ValueError("invalid RVC parameters: " + "; ".join(problems))
-    command = [str(rvc_python), str(Path(rvc_root) / "infer/cli.py"),
+    cli_path = (Path(rvc_root) / "infer/cli.py").resolve() if seed is not None else Path(rvc_root) / "infer/cli.py"
+    command = [str(rvc_python), str(ROOT / "pipeline/rvc_seed.py") if seed is not None else str(cli_path)]
+    if seed is not None:
+        command.extend((str(cli_path), "--seed", str(seed)))
+    command.extend([
                "--model", str(model_path), "--input", str(input_path),
                "--output", str(output_path), "--pitch", str(params.pitch),
                "--f0-method", params.f0_method, "--index-rate",
                str(params.index_rate if index_path else 0.0), "--resample-sr",
                str(params.resample_sr), "--rms-mix-rate", str(params.rms_mix_rate),
-               "--protect", str(params.protect), "--format", params.output_format]
+                "--protect", str(params.protect), "--format", params.output_format])
     if index_path is not None:
         command.extend(("--index", str(index_path)))
     if recursive:

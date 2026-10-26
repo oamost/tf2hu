@@ -73,6 +73,17 @@ class ModelAndCommandTests(unittest.TestCase):
             rvc_root="rvc")
         self.assertNotIn("--index", no_index)
         self.assertIn("0.0", no_index)
+        self.assertEqual(no_index[1], str(Path("rvc") / "infer/cli.py"))
+        seeded = rvc_convert.build_rvc_command(
+            "model.pth", "in.wav", "out.wav", rvc_python="python",
+            rvc_root="rvc", seed=42)
+        self.assertEqual(seeded[1], str((rvc_convert.ROOT / "pipeline/rvc_seed.py").resolve()))
+        self.assertEqual(seeded[2:4], [str((Path("rvc") / "infer/cli.py").resolve()), "--seed"])
+        self.assertEqual(seeded[4], "42")
+        self.assertEqual(seeded[5:], no_index[2:])
+        for seed in (-1, 2**32, True, 1.5):
+            with self.assertRaises(ValueError):
+                rvc_convert.build_rvc_command("m", "i", "o", seed=seed)
         env = rvc_convert.build_rvc_env(
             rvc_root="rvc", tmp_dir="scratch", hf_home="hf",
             base_env={"PATH": "bin", "PYTHONPATH": "existing"})
