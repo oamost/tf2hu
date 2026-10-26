@@ -95,11 +95,13 @@ class InstallDubTests(unittest.TestCase):
         self.assertTrue(second["stock_vpks_intact"])
 
     def test_dry_run_reports_real_carried_output_without_game_writes(self) -> None:
+        from mapping.path_map import build_path_map
+        carried = sum(1 for entry in build_path_map() if entry.verdict == "carry")
         target = self.game / "tf/custom/tf2hu_dub"
         with patch.object(install_dub, "DEFAULT_GAME_ROOT", self.game):
             result = install_dub.install_overlay(dry_run=True)
-        self.assertEqual(result["coverage"]["available"], 722)
-        self.assertEqual(result["coverage"]["carry_available"], 722)
+        self.assertEqual(result["coverage"]["carry_available"], carried)
+        self.assertGreaterEqual(result["coverage"]["available"], carried)
         self.assertTrue(result["dry_run"])
         self.assertFalse(target.exists())
 

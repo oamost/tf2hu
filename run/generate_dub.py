@@ -66,12 +66,19 @@ def _refs_hash(references) -> str:
 def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
                  ledger: dict | None = None, ref_count: int = 3,
-                 apply_accents: bool = False, require_rvc: bool = True) -> dict:
+                 apply_accents: bool = False, require_rvc: bool = False) -> dict:
+    """Plan one speaker's work.
+
+    The voice path is part of a line's identity: a take produced through RVC is
+    not interchangeable with one that is not, so the recorded model hash must
+    match the path requested now. Without this, switching the production path
+    would leave previously converted lines looking complete.
+    """
     from mapping.reference_set import references_for
     model_dir = Path(model_store) / speaker
     model, provenance = model_dir / "model.pth", model_dir / "provenance.txt"
     rvc_ready = model.is_file() and provenance.is_file()
-    model_hash = _hash_file(model) if rvc_ready else None
+    model_hash = _hash_file(model) if rvc_ready and require_rvc else None
     references = references_for(speaker, count=ref_count)
     refs_hash = _refs_hash(references)
     ledger = ledger or {}
@@ -166,7 +173,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
             cpu_expert_layers: int = 14, ref_count: int = 3, seed: int = 42,
             batch_size: int = 100, limit_per_speaker: int | None = None,
-            apply_accents: bool = False, drama3_only: bool = False,
+            apply_accents: bool = False, use_rvc: bool = False,
             dry_run: bool = False, skip_gpu_check: bool = False,
             allow_shared_gpu: bool = False, gpu_min_free_mib: int = 20000,
             adapter_runner=subprocess.run, rvc_runner=subprocess.run,
@@ -180,17 +187,19 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     ledger = json.loads(ledger_file.read_text(encoding="utf-8")) if ledger_file.is_file() else {}
     plans = [plan_speaker(speaker, output_root=output_root, model_store=model_store,
                           ledger=ledger, ref_count=ref_count, apply_accents=apply_accents,
-                          require_rvc=not drama3_only) for speaker in selected]
+                          require_rvc=use_rvc) for speaker in selected]
     if limit_per_speaker is not None:
         for plan in plans:
             plan["pending_lines"] = plan["pending_lines"][:limit_per_speaker]
     pending_count = sum(len(plan["pending_lines"]) for plan in plans)
     blocked = [plan["speaker"] for plan in plans if plan["blocked_reason"]]
     report = {"plans": plans, "total_lines": sum(plan["total_lines"] for plan in plans),
-              "pending_lines": pending_count, "blocked_speakers": blocked}
+              "pending_lines": pending_count, "blocked_speakers": blocked,
+              "completed_lines": 0, "failed_batches": [], "failed_lines": 0,
+              "voice_path": "drama3+rvc" if use_rvc else "drama3"}
     if dry_run:
         return report
-    if blocked and not drama3_only:
+    if blocked and use_rvc:
         raise RuntimeError("blocked speakers: " + ", ".join(blocked))
     if not skip_gpu_check:
         from run.spike_drama3 import check_gpu_capacity, check_gpu_exclusive
@@ -198,7 +207,6 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             check_gpu_capacity(min_free_mib=gpu_min_free_mib)
         else:
             check_gpu_exclusive()
-    report.update({"completed_lines": 0, "failed_batches": [], "failed_lines": 0})
 
     def fail(chunk, offset, exc):
         stderr = getattr(exc, "stderr", None) or ""
@@ -255,11 +263,11 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
         speaker = plan["speaker"]
         refs = references_for(speaker, count=ref_count)
         model_dir = Path(model_store) / speaker
-        use_rvc = plan["rvc_ready"] and not drama3_only
+        with_rvc = bool(use_rvc) and plan["rvc_ready"]
         profile = SpeakerVoiceProfile(speaker_id=speaker, references=refs,
                                       sampling=Sampling(seed=seed, max_tokens=512),
-                                      rvc_model_dir=model_dir if use_rvc else None)
-        current = {"speaker": speaker, "plan": plan, "profile": profile, "use_rvc": use_rvc}
+                                      rvc_model_dir=model_dir if with_rvc else None)
+        current = {"speaker": speaker, "plan": plan, "profile": profile, "use_rvc": with_rvc}
         pending = plan["pending_lines"]
         for offset in range(0, len(pending), batch_size):
             process(pending[offset:offset + batch_size], offset)
@@ -276,7 +284,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ref-count", type=int, default=3)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--apply-accents", action="store_true")
-    parser.add_argument("--drama3-only", action="store_true")
+    parser.add_argument("--use-rvc", action="store_true",
+                        help="add the RVC voice-conversion stage (off by default: it "
+                             "destroys intelligibility, see WORK.md)")
+    parser.add_argument("--drama3-only", action="store_true",
+                        help="deprecated no-op: RVC-free synthesis is now the default")
     parser.add_argument("--allow-shared-gpu", action="store_true",
                         help="require enough free VRAM instead of an otherwise idle GPU")
     parser.add_argument("--gpu-min-free-mib", type=int, default=20000)
@@ -285,7 +297,7 @@ def main(argv: list[str] | None = None) -> int:
         report = run_dub(speakers=args.speakers, limit_per_speaker=args.limit,
                          batch_size=args.batch_size, cpu_expert_layers=args.cpu_expert_layers,
                          ref_count=args.ref_count, seed=args.seed,
-                         apply_accents=args.apply_accents, drama3_only=args.drama3_only,
+                         apply_accents=args.apply_accents, use_rvc=args.use_rvc,
                          dry_run=args.dry_run, allow_shared_gpu=args.allow_shared_gpu,
                          gpu_min_free_mib=args.gpu_min_free_mib)
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
@@ -295,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
                       "pending_lines": report["pending_lines"],
                       "completed_lines": report["completed_lines"],
                       "failed_lines": report["failed_lines"],
+                      "failed_batches": report["failed_batches"],
+                      "voice_path": report["voice_path"],
                       "blocked_speakers": report["blocked_speakers"]}, ensure_ascii=False))
     if report["failed_batches"]:
         for failure in report["failed_batches"]:

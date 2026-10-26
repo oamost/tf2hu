@@ -134,13 +134,13 @@ class DubRunnerTests(unittest.TestCase):
                 (model / "provenance.txt").write_text("trained", encoding="utf-8")
                 with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
                         "mapping.reference_set.references_for", return_value=()):
-                    plan = plan_speaker(speaker, model_store=model_store)
+                    plan = plan_speaker(speaker, model_store=model_store, require_rvc=True)
                 self.assertTrue(plan["rvc_ready"])
                 self.assertIsNone(plan["blocked_reason"])
             (model_store / "missing").mkdir(parents=True)
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
                     "mapping.reference_set.references_for", return_value=()):
-                plan = plan_speaker("missing", model_store=model_store)
+                plan = plan_speaker("missing", model_store=model_store, require_rvc=True)
             self.assertFalse(plan["rvc_ready"])
             self.assertIn("missing trained RVC model", plan["blocked_reason"])
 
@@ -228,6 +228,113 @@ class DubRunnerTests(unittest.TestCase):
             self.assertEqual(report["failed_batches"][0]["speaker"], "unit")
             self.assertIn("cuda out of memory", report["failed_batches"][0]["stderr_tail"])
             self.assertTrue((root / "out" / "sound/vo/a2.wav").is_file())
+
+    def test_rvc_take_is_pending_for_rvc_free_plan(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "out" / "sound/vo/a.wav"
+            output.parent.mkdir(parents=True)
+            output.write_bytes(b"old RVC take")
+            lines = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "same"}]
+            ledger = {"unit": {"L1": {"line_hash": "same", "refs_hash": "refs",
+                                      "rvc_model_hash": "old-rvc-hash"}}}
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()), mock.patch(
+                    "run.generate_dub._refs_hash", return_value="refs"):
+                plan = plan_speaker("unit", output_root=root / "out", model_store=root / "models",
+                                    ledger=ledger, require_rvc=False)
+            self.assertEqual(plan["completed_lines"], 0)
+            self.assertEqual([row["line_id"] for row in plan["pending_lines"]], ["L1"])
+
+    def test_rvc_free_take_is_complete_for_rvc_free_plan(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "out" / "sound/vo/a.wav"
+            output.parent.mkdir(parents=True)
+            output.write_bytes(b"existing drama3 take")
+            lines = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "same"}]
+            ledger = {"unit": {"L1": {"line_hash": "same", "refs_hash": "refs",
+                                      "rvc_model_hash": None}}}
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()), mock.patch(
+                    "run.generate_dub._refs_hash", return_value="refs"):
+                plan = plan_speaker("unit", output_root=root / "out", model_store=root / "models",
+                                    ledger=ledger, require_rvc=False)
+            self.assertEqual(plan["completed_lines"], 1)
+            self.assertEqual(plan["pending_lines"], [])
+
+    def test_rvc_plan_rebuilds_entry_without_rvc_model_hash(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "out" / "sound/vo/a.wav"
+            output.parent.mkdir(parents=True)
+            output.write_bytes(b"existing drama3 take")
+            model = root / "models" / "unit"
+            model.mkdir(parents=True)
+            (model / "model.pth").write_bytes(b"model")
+            (model / "provenance.txt").write_text("trained", encoding="utf-8")
+            lines = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "same"}]
+            ledger = {"unit": {"L1": {"line_hash": "same", "refs_hash": "refs",
+                                      "rvc_model_hash": None}}}
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()), mock.patch(
+                    "run.generate_dub._refs_hash", return_value="refs"):
+                plan = plan_speaker("unit", output_root=root / "out", model_store=root / "models",
+                                    ledger=ledger, require_rvc=True)
+            self.assertEqual(plan["completed_lines"], 0)
+            self.assertEqual([row["line_id"] for row in plan["pending_lines"]], ["L1"])
+
+    def test_dry_run_report_has_voice_path_and_summary_fields(self):
+        from run.generate_dub import run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                drama3 = run_dub(speakers=["unit"], model_store=root / "empty-models",
+                                 output_root=root / "out", ledger_path=root / "ledger.json",
+                                 dry_run=True)
+                rvc = run_dub(speakers=["unit"], model_store=root / "empty-models",
+                              output_root=root / "out", ledger_path=root / "ledger.json",
+                              dry_run=True, use_rvc=True)
+            keys = {"voice_path", "completed_lines", "failed_lines", "failed_batches",
+                    "total_lines", "pending_lines", "blocked_speakers"}
+            self.assertTrue(keys.issubset(drama3))
+            self.assertTrue(keys.issubset(rvc))
+            self.assertEqual(drama3["voice_path"], "drama3")
+            self.assertEqual(rvc["voice_path"], "drama3+rvc")
+
+    def test_dry_run_does_not_require_rvc_model_unless_opted_in(self):
+        from run.generate_dub import run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                drama3 = run_dub(speakers=["unit"], model_store=root / "empty-models",
+                                 output_root=root / "out", ledger_path=root / "ledger.json",
+                                 dry_run=True)
+                rvc = run_dub(speakers=["unit"], model_store=root / "empty-models",
+                              output_root=root / "out", ledger_path=root / "ledger.json",
+                              dry_run=True, use_rvc=True)
+            self.assertEqual(drama3["blocked_speakers"], [])
+            self.assertEqual(rvc["blocked_speakers"], ["unit"])
+
+    def test_main_dry_run_prints_complete_json_summary(self):
+        from run.generate_dub import main
+        import contextlib
+        import io
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = main(["--dry-run", "--speakers", "scout", "--limit", "0"])
+        import json
+        report = json.loads(output.getvalue())
+        expected = {"voice_path", "completed_lines", "failed_lines", "failed_batches",
+                    "total_lines", "pending_lines", "blocked_speakers"}
+        self.assertEqual(result, 0)
+        self.assertTrue(expected.issubset(report))
+        self.assertEqual(report["voice_path"], "drama3")
 
 
 if __name__ == "__main__":

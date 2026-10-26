@@ -221,8 +221,17 @@ def run_sandbox_roundtrip(*, source_root: str | Path = ROOT / "input",
 
 def verify_carried_output_roundtrip(*, output_root: str | Path = ROOT / "output",
                                     staging_dir: str | Path | None = None) -> dict:
+    """Verify only the carried entries, which must stay byte-identical.
+
+    Synthesized lines live in the same output tree and are expected to differ
+    from their sources, so counting every file present would make this proof
+    fail as soon as production writes a single translated line.
+    """
+    from mapping.path_map import build_path_map
     output = Path(output_root) / "sound/vo"
-    paths = sorted(path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file())
+    carried = {entry.rel_path for entry in build_path_map() if entry.verdict == "carry"}
+    paths = sorted(path.relative_to(output).as_posix() for path in output.rglob("*")
+                   if path.is_file() and path.relative_to(output).as_posix() in carried)
     return _roundtrip(output, paths, staging_dir)
 
 

@@ -34,10 +34,12 @@ class RoundtripProofTests(unittest.TestCase):
             self.assertTrue(any(category in path for path in paths), category)
 
     def test_all_carried_output_roundtrips(self):
+        from mapping.path_map import build_path_map
+        carried = sum(1 for entry in build_path_map() if entry.verdict == "carry")
         result = verify_carried_output_roundtrip()
         self.assertTrue(result["ok"], result["problems"][:10])
-        self.assertEqual(result["tested_files"], 722)
-        self.assertEqual(result["byte_identical"], 722)
+        self.assertEqual(result["tested_files"], carried)
+        self.assertEqual(result["byte_identical"], carried)
 
     def test_detects_corrupted_reextracted_byte(self):
         source = ROOT / "input/sound/vo"
