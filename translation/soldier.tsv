@@ -36,7 +36,7 @@ SOLDI-0034	compmode/cm_soldier_pregamefirst_10.mp3	A háború pokol! Az én pokl
 SOLDI-0035	compmode/cm_soldier_pregamefirst_11.mp3	Jelen, készen!	
 SOLDI-0036	compmode/cm_soldier_pregamefirst_12.mp3	Csőre töltve!	
 SOLDI-0037	compmode/cm_soldier_pregamefirst_13.mp3	Gyertek csak, férgek!	
-SOLDI-0038	compmode/cm_soldier_pregamefirst_comp_02.mp3	Partedli le! Belezni, férgek!	
+SOLDI-0038	compmode/cm_soldier_pregamefirst_comp_02.mp3	Le a partedlival! Húscafatok, férgek!	
 SOLDI-0039	compmode/cm_soldier_pregamefirst_comp_03.mp3	Melyikünk a Pocket?	
 SOLDI-0040	compmode/cm_soldier_pregamefirst_comp_04.mp3	Melyikünk a Roamer?	
 SOLDI-0041	compmode/cm_soldier_pregamefirst_comp_05.mp3	Ki a Pocket?	
@@ -59,7 +59,7 @@ SOLDI-0057	compmode/cm_soldier_pregamelostlast_09.mp3	Széles a vállam, fiúk, 
 SOLDI-0058	compmode/cm_soldier_pregamelostlast_rare_01.mp3	Ne feledjétek: a csapatban nincs én! De én nyerni fogok, veletek vagy nélkületek!	
 SOLDI-0059	compmode/cm_soldier_pregamelostlast_rare_02.mp3	Mindenki álljon fel! Ó, mondd, látod-e, hogy az első meccset elvesztettük? Ugye látod?	[singing]
 SOLDI-0060	compmode/cm_soldier_pregamelostlast_rare_03.mp3	Ne feledjétek, fiúk, a zászló még állt! Ha egy rongydarab képes rá, ti virágszálak is! Kitartás!	
-SOLDI-0061	compmode/cm_soldier_pregamelostlast_rare_04.mp3	Mindenki térdre! Édes Istenem, bocsásd meg, hogy feldühítettünk! Kérünk, ne segítsd többé az ellenfelet! Vége, vétel!	
+SOLDI-0061	compmode/cm_soldier_pregamelostlast_rare_04.mp3	Mindenki térdre! Édes Istenem, bocsásd meg, hogy feldühítettünk! Kérünk, ne segítsd többé az ellenfelet! Vétel, vége!	
 SOLDI-0062	compmode/cm_soldier_pregamelostlast_rare_05.mp3	A győztes tudja, mikor harcoljon, és mikor ne! A válasz: soha! Ne! Hagyd! Abba!	
 SOLDI-0063	compmode/cm_soldier_pregametie_01.mp3	Törjük meg a döntetlent!	
 SOLDI-0064	compmode/cm_soldier_pregametie_02.mp3	Térdemen töröm ketté a döntetlent!	
@@ -72,7 +72,7 @@ SOLDI-0070	compmode/cm_soldier_pregamewonlast_02.mp3	Nem akarom elkiabálni, de 
 SOLDI-0071	compmode/cm_soldier_pregamewonlast_03.mp3	Ne legyetek túl büszkék!	
 SOLDI-0072	compmode/cm_soldier_pregamewonlast_06.mp3	Ne bízzátok el magatokat, fiúk, bár minden okunk megvan rá! Mi vagyunk a legjobbak!	
 SOLDI-0073	compmode/cm_soldier_pregamewonlast_07.mp3	Elbizakodhattok, fiúk! Mi sosem veszítünk!	
-SOLDI-0074	compmode/cm_soldier_pregamewonlast_rare_01.mp3	Attól, hogy nyertél, nem vagy győztes! A győztes újra nyer! Addig nem hagyom abba a győzelmet, míg nem győztem!	
+SOLDI-0074	compmode/cm_soldier_pregamewonlast_rare_01.mp3	Attól, hogy nyertél, nem vagy győztes! A győztes újra nyer! Addig nem hagyom abba, amíg nem győzök!	
 SOLDI-0075	compmode/cm_soldier_pregamewonlast_rare_02.mp3	George Washington sose vesztett! Jézus se vesztett! Patton se vesztett! Ha ezeknek a háborús hősöknek jó volt a győzelem, nekünk is az lesz, az istenit!	
 SOLDI-0076	compmode/cm_soldier_pregamewonlast_rare_03.mp3	Szeretek nyerni, a hajnal első sugaránál!	[singing]
 SOLDI-0077	compmode/cm_soldier_pregamewonlast_rare_04.mp3	Szeretek nyerni, hát azt hiszem, nyernünk kéne!	[singing]
@@ -82,7 +82,7 @@ SOLDI-0080	compmode/cm_soldier_rankup_03.mp3	Feljebb léptünk!
 SOLDI-0081	compmode/cm_soldier_rankup_04.mp3	Jelents, mintha rangod volna!	
 SOLDI-0082	compmode/cm_soldier_rankup_05.mp3	Megvan a csíkod, fiam! Nem látod, de épp szalutálok neked!	
 SOLDI-0083	compmode/cm_soldier_rankup_06.mp3	Előléptettek, fiam! Nem láthatod, de lenyomok húsz fekvőt a tiszteletedre! Egy, kettő, három, négy, öt, hat, hét, nyolc, kilenc!	[whispering]
-SOLDI-0084	compmode/cm_soldier_rankup_07.mp3	Imádom reggel a ranglépés szagát!	
+SOLDI-0084	compmode/cm_soldier_rankup_07.mp3	Imádom reggel az előléptetés szagát!	
 SOLDI-0085	compmode/cm_soldier_rankup_08.mp3	Ez az én rangom. Sok ilyen van, de ez az enyém!	
 SOLDI-0086	compmode/cm_soldier_rankup_09.mp3	Szép munka, uram!	
 SOLDI-0087	compmode/cm_soldier_rankup_10.mp3	Ezt megdolgoztuk!	
@@ -100,9 +100,9 @@ SOLDI-0098	compmode/cm_soldier_summary_callout_09.mp3	Szép volt, féreg!
 SOLDI-0099	compmode/cm_soldier_summary_callout_10.mp3	Megvan, fiam!	
 SOLDI-0100	compmode/cm_soldier_summary_callout_rare_01.mp3	Egyszer megöltem egy embert Németországban! A háború után! Útbaigazítást kért! Erre most büszkébb vagyok!	
 SOLDI-0101	compmode/cm_soldier_summary_callout_rare_02.mp3	Kitüntettek Bíborszívvel, Narancscsillaggal, Zöld Lóherével, Kék Gyémánttal és a Bátorság Nagy Arany Katonagolyójával! De erre vagyok a legbüszkébb!	
-SOLDI-0102	mvm/mght/soldier_mvm_m_activatecharge01.mp3	Nyomjad, doki!	
-SOLDI-0103	mvm/mght/soldier_mvm_m_activatecharge02.mp3	Gyerünk, doki!	
-SOLDI-0104	mvm/mght/soldier_mvm_m_activatecharge03.mp3	Jöhet a töltés, doki!	
+SOLDI-0102	mvm/mght/soldier_mvm_m_activatecharge01.mp3	Nyomjad, Doktor!	
+SOLDI-0103	mvm/mght/soldier_mvm_m_activatecharge02.mp3	Gyerünk, Doktor!	
+SOLDI-0104	mvm/mght/soldier_mvm_m_activatecharge03.mp3	Jöhet a töltés, Doktor!	
 SOLDI-0105	mvm/mght/soldier_mvm_m_autocappedcontrolpoint01.mp3	Na, ezt szeretem látni!	
 SOLDI-0106	mvm/mght/soldier_mvm_m_autocappedcontrolpoint02.mp3	Ez a pont az enyém! Világos?!	
 SOLDI-0107	mvm/mght/soldier_mvm_m_autocappedcontrolpoint03.mp3	Elfoglaltuk az én pontomat!	
@@ -154,17 +154,17 @@ SOLDI-0152	mvm/mght/soldier_mvm_m_dominationdemonmanupdate03.mp3	Lealázva! Olya
 SOLDI-0153	mvm/mght/soldier_mvm_m_dominationdemonmanupdate04.mp3	Lealázva! De barátok maradunk!	[mocking]
 SOLDI-0154	mvm/mght/soldier_mvm_m_dominationdemonmanupdate05.mp3	Lealázva! A pokolban találkozunk! Pá! Látlak még!	[mocking]
 SOLDI-0155	mvm/mght/soldier_mvm_m_dominationengineer01.mp3	Lealázva, melós!	[mocking]
-SOLDI-0156	mvm/mght/soldier_mvm_m_dominationengineer02.mp3	Lealáztalak, játékmester!	[mocking]
+SOLDI-0156	mvm/mght/soldier_mvm_m_dominationengineer02.mp3	Lealáztalak, játékgyáros!	[mocking]
 SOLDI-0157	mvm/mght/soldier_mvm_m_dominationengineer03.mp3	Ne bújj a játékaid mögé, harcolj férfiként!	[mocking]
 SOLDI-0158	mvm/mght/soldier_mvm_m_dominationengineer04.mp3	Megeszem a bordáidat! Mind megeszem!	[mocking]
 SOLDI-0159	mvm/mght/soldier_mvm_m_dominationengineer05.mp3	Mire jó a könyv, professzor?!	[mocking]
 SOLDI-0160	mvm/mght/soldier_mvm_m_dominationengineer06.mp3	Menj Calgaryba, kanadai marhapásztor!	[mocking]
 SOLDI-0161	mvm/mght/soldier_mvm_m_dominationheavy01.mp3	Lealáztalak, Szputnyik!	[mocking]
-SOLDI-0162	mvm/mght/soldier_mvm_m_dominationheavy02.mp3	A csillagos-sávos veri a sarlót! Nézz utána!	[mocking]
+SOLDI-0162	mvm/mght/soldier_mvm_m_dominationheavy02.mp3	A csillagos-sávos veri a sarló-kalapácsot!	[mocking]
 SOLDI-0163	mvm/mght/soldier_mvm_m_dominationheavy03.mp3	Lealáztalak, elvtárs!	[mocking]
 SOLDI-0164	mvm/mght/soldier_mvm_m_dominationheavy04.mp3	Lealázva, te vörös rém!	[mocking]
 SOLDI-0165	mvm/mght/soldier_mvm_m_dominationheavy05.mp3	Sakkozz a pokolban az ördöggel, te komcsi!	[mocking]
-SOLDI-0166	mvm/mght/soldier_mvm_m_dominationheavy06.mp3	Amerikai csizmám Moszkváig rúgott!	[mocking]
+SOLDI-0166	mvm/mght/soldier_mvm_m_dominationheavy06.mp3	Amerikai csizmám Moszkváig rúgta a segged!	[mocking]
 SOLDI-0167	mvm/mght/soldier_mvm_m_dominationheavy07.mp3	Sakk-matt, Sztálingrád!	[mocking]
 SOLDI-0168	mvm/mght/soldier_mvm_m_dominationmedic01.mp3	Lealáztalak, Oktoberfest!	[mocking]
 SOLDI-0169	mvm/mght/soldier_mvm_m_dominationmedic02.mp3	Lealáztalak, Fritz!	[mocking]
@@ -232,7 +232,7 @@ SOLDI-0230	mvm/mght/soldier_mvm_m_hatoverhearttaunt02.mp3	Sose kedveltelek.
 SOLDI-0231	mvm/mght/soldier_mvm_m_hatoverhearttaunt03.mp3	Hangos voltál, ronda voltál, most meg halott vagy! Ámen.	
 SOLDI-0232	mvm/mght/soldier_mvm_m_hatoverhearttaunt04.mp3	Halott vagy, ez jó, ámen.	
 SOLDI-0233	mvm/mght/soldier_mvm_m_hatoverhearttaunt05.mp3	Isten veled, nagy gazember!	
-SOLDI-0234	mvm/mght/soldier_mvm_m_hatoverhearttaunt06.mp3	Jó fiú voltál. Nagyon jó. Talán a legjobb.	
+SOLDI-0234	mvm/mght/soldier_mvm_m_hatoverhearttaunt06.mp3	Jó voltál, fiam. Nagyon jó. Talán a legjobb.	
 SOLDI-0235	mvm/mght/soldier_mvm_m_headleft01.mp3	Balra kerülni!	
 SOLDI-0236	mvm/mght/soldier_mvm_m_headleft02.mp3	Balra át!	
 SOLDI-0237	mvm/mght/soldier_mvm_m_headleft03.mp3	Baaalra, indulj!	
@@ -252,7 +252,7 @@ SOLDI-0250	mvm/mght/soldier_mvm_m_helpmedefend04.mp3	Ez az én pontom! Segítesz
 SOLDI-0251	mvm/mght/soldier_mvm_m_incoming01.mp3	Jönnek!	
 SOLDI-0252	mvm/mght/soldier_mvm_m_jeers01.mp3	Búúú!	[mocking]
 SOLDI-0253	mvm/mght/soldier_mvm_m_jeers02.mp3	Egytől egyig kudarcot vallottatok!	[mocking]
-SOLDI-0254	mvm/mght/soldier_mvm_m_jeers03.mp3	Őrültnek tettettek magatokat?	[mocking]
+SOLDI-0254	mvm/mght/soldier_mvm_m_jeers03.mp3	Mind őrültnek tettetitek magatokat?	[mocking]
 SOLDI-0255	mvm/mght/soldier_mvm_m_jeers04.mp3	Melyik tökfej hagyott minket cserben?	[mocking]
 SOLDI-0256	mvm/mght/soldier_mvm_m_jeers05.mp3	Az egységre szégyent hoztatok!	[mocking]
 SOLDI-0257	mvm/mght/soldier_mvm_m_jeers06.mp3	Ti vagytok a leghitványabb katonák, akiket valaha láttam!	[mocking]
@@ -261,10 +261,10 @@ SOLDI-0259	mvm/mght/soldier_mvm_m_jeers08.mp3	Hasra, húsz fekvőt!
 SOLDI-0260	mvm/mght/soldier_mvm_m_jeers09.mp3	Ébresztő, fiúk!	
 SOLDI-0261	mvm/mght/soldier_mvm_m_jeers10.mp3	Ha be kell vernem néhány koponyát, megteszem!	
 SOLDI-0262	mvm/mght/soldier_mvm_m_jeers11.mp3	Bámulatos öldöklést láttunk! Sajnos az ellenfél részéről!	[mocking]
-SOLDI-0263	mvm/mght/soldier_mvm_m_jeers12.mp3	Szégyennel szerellek le mind!	[mocking]
-SOLDI-0264	mvm/mght/soldier_mvm_m_kaboomalts01.mp3	Bumm!	
-SOLDI-0265	mvm/mght/soldier_mvm_m_kaboomalts02.mp3	Bumm!	
-SOLDI-0266	mvm/mght/soldier_mvm_m_kaboomalts03.mp3	Pa-pamm!	
+SOLDI-0263	mvm/mght/soldier_mvm_m_jeers12.mp3	Mindannyiótokat szégyennel szereltelek le!	[mocking]
+SOLDI-0264	mvm/mght/soldier_mvm_m_kaboomalts01.mp3	Bumm!	[shouting]
+SOLDI-0265	mvm/mght/soldier_mvm_m_kaboomalts02.mp3	Bumm!	[shouting]
+SOLDI-0266	mvm/mght/soldier_mvm_m_kaboomalts03.mp3	Pa-pamm!	[shouting]
 SOLDI-0267	mvm/mght/soldier_mvm_m_laughshort03.mp3	Ha!	[laughs]
 SOLDI-0268	mvm/mght/soldier_mvm_m_medic01.mp3	Szanitéc!	
 SOLDI-0269	mvm/mght/soldier_mvm_m_medic02.mp3	Szanitéc!	
@@ -339,13 +339,13 @@ SOLDI-0337	mvm/mght/soldier_mvm_m_robot28.mp3	Nem érzek soha szánalmat, bűntu
 SOLDI-0338	mvm/mght/soldier_mvm_m_robot29.mp3	Telihold van! Megint robottá változtam! Aúúú!	
 SOLDI-0339	mvm/mght/soldier_mvm_m_robot_see_ghost01.mp3	Bíp-bíp! Félek!	[panicked, speaking fast]
 SOLDI-0340	mvm/mght/soldier_mvm_m_robot_see_ghost02.mp3	Bíp-búp! Halálra rémültem!	[panicked, speaking fast]
-SOLDI-0341	mvm/mght/soldier_mvm_m_robot_see_ghost03.mp3	Jaj, ne! Az a robot szellem!	[panicked, speaking fast]
+SOLDI-0341	mvm/mght/soldier_mvm_m_robot_see_ghost03.mp3	Jaj, ne! Az a robot egy szellem!	[panicked, speaking fast]
 SOLDI-0342	mvm/mght/soldier_mvm_m_sentryahead01.mp3	Őrtorony elöl!	
 SOLDI-0343	mvm/mght/soldier_mvm_m_sentryahead02.mp3	Riadó! Őrtorony elöl!	
 SOLDI-0344	mvm/mght/soldier_mvm_m_sentryahead03.mp3	Őrtorony!	
 SOLDI-0345	mvm/mght/soldier_mvm_m_specialcompleted-assistedkill01.mp3	Kösz, katona!	
 SOLDI-0346	mvm/mght/soldier_mvm_m_specialcompleted01.mp3	Krrit!	
-SOLDI-0347	mvm/mght/soldier_mvm_m_specialcompleted02.mp3	Kritikus!	
+SOLDI-0347	mvm/mght/soldier_mvm_m_specialcompleted02.mp3	Krokett!	
 SOLDI-0348	mvm/mght/soldier_mvm_m_specialcompleted03.mp3	Ka-bumm!	
 SOLDI-0349	mvm/mght/soldier_mvm_m_specialcompleted04.mp3	Sikoltó sasok!	
 SOLDI-0350	mvm/mght/soldier_mvm_m_specialcompleted05.mp3	Jaaaah!	
@@ -354,9 +354,9 @@ SOLDI-0352	mvm/mght/soldier_mvm_m_standonthepoint02.mp3	Állj! Rá! A! Pontra! T
 SOLDI-0353	mvm/mght/soldier_mvm_m_standonthepoint03.mp3	Álljatok! A! Pontra! Férgek!	
 SOLDI-0354	mvm/mght/soldier_mvm_m_thanks01.mp3	Kösz!	
 SOLDI-0355	mvm/mght/soldier_mvm_m_thanks02.mp3	Kösz!	
-SOLDI-0356	mvm/mght/soldier_mvm_m_thanksfortheheal01.mp3	Érmet érdemelsz, doki!	
+SOLDI-0356	mvm/mght/soldier_mvm_m_thanksfortheheal01.mp3	Érmet érdemelsz, Doktor!	
 SOLDI-0357	mvm/mght/soldier_mvm_m_thanksfortheheal02.mp3	Kösz a gyógyítást!	
-SOLDI-0358	mvm/mght/soldier_mvm_m_thanksfortheheal03.mp3	Kösz, doki!	
+SOLDI-0358	mvm/mght/soldier_mvm_m_thanksfortheheal03.mp3	Kösz, Doktor!	
 SOLDI-0359	mvm/mght/soldier_mvm_m_thanksfortheteleporter01.mp3	Kösz!	
 SOLDI-0360	mvm/mght/soldier_mvm_m_thanksfortheteleporter02.mp3	Kösz a teleportot!	
 SOLDI-0361	mvm/mght/soldier_mvm_m_thanksfortheteleporter03.mp3	Kösz, Mérnök!	
@@ -365,7 +365,7 @@ SOLDI-0363	mvm/mght/soldier_mvm_m_yes02.mp3	Igen!
 SOLDI-0364	mvm/mght/soldier_mvm_m_yes03.mp3	Értettem!	
 SOLDI-0365	mvm/mght/soldier_mvm_m_yes04.mp3	Igenis, uram!	
 SOLDI-0366	mvm/mght/taunts/soldier_mvm_m_taunts01.mp3	Férgek!	
-SOLDI-0367	mvm/mght/taunts/soldier_mvm_m_taunts02.mp3	Értesítsd a családodat!	
+SOLDI-0367	mvm/mght/taunts/soldier_mvm_m_taunts02.mp3	Értesítsd a hozzátartozóidat!	
 SOLDI-0368	mvm/mght/taunts/soldier_mvm_m_taunts03.mp3	Ha jót akarsz magadnak, elfutsz!	
 SOLDI-0369	mvm/mght/taunts/soldier_mvm_m_taunts04.mp3	Söpredékek vagytok! Mind gyáva férgek!	
 SOLDI-0370	mvm/mght/taunts/soldier_mvm_m_taunts05.mp3	Élvezettel fogom megölni minden egyes hitvány gazembert közületek!	
@@ -385,9 +385,9 @@ SOLDI-0383	mvm/mght/taunts/soldier_mvm_m_taunts18.mp3	Gerinctelen féreg vagy! A
 SOLDI-0384	mvm/mght/taunts/soldier_mvm_m_taunts19.mp3	Egy mutáns féreg petéjéből kikelt féreg vagy!	
 SOLDI-0385	mvm/mght/taunts/soldier_mvm_m_taunts20.mp3	A saját fodros melltartóddal foglak megfojtani!	
 SOLDI-0386	mvm/mght/taunts/soldier_mvm_m_taunts21.mp3	Mind férgek vagytok, ti aljas, söpredék mocskok!	
-SOLDI-0387	mvm/norm/soldier_mvm_activatecharge01.mp3	Nyomjad, doki!	
-SOLDI-0388	mvm/norm/soldier_mvm_activatecharge02.mp3	Gyerünk, doki!	
-SOLDI-0389	mvm/norm/soldier_mvm_activatecharge03.mp3	Jöhet a töltés, doki!	
+SOLDI-0387	mvm/norm/soldier_mvm_activatecharge01.mp3	Nyomjad, Doktor!	
+SOLDI-0388	mvm/norm/soldier_mvm_activatecharge02.mp3	Gyerünk, Doktor!	
+SOLDI-0389	mvm/norm/soldier_mvm_activatecharge03.mp3	Jöhet a töltés, Doktor!	
 SOLDI-0390	mvm/norm/soldier_mvm_autocappedcontrolpoint01.mp3	Na, ezt szeretem látni!	
 SOLDI-0391	mvm/norm/soldier_mvm_autocappedcontrolpoint02.mp3	Ez a pont az enyém! Világos?!	
 SOLDI-0392	mvm/norm/soldier_mvm_autocappedcontrolpoint03.mp3	Elfoglaltuk az én pontomat!	
@@ -547,9 +547,9 @@ SOLDI-0545	mvm/norm/soldier_mvm_jeers09.mp3	Ébresztő, fiúk!
 SOLDI-0546	mvm/norm/soldier_mvm_jeers10.mp3	Ha be kell vernem néhány koponyát, megteszem!	
 SOLDI-0547	mvm/norm/soldier_mvm_jeers11.mp3	Bámulatos öldöklést láttunk! Sajnos az ellenfél részéről!	[mocking]
 SOLDI-0548	mvm/norm/soldier_mvm_jeers12.mp3	Szégyennel szerellek le mind!	[mocking]
-SOLDI-0549	mvm/norm/soldier_mvm_kaboomalts01.mp3	Bumm!	
-SOLDI-0550	mvm/norm/soldier_mvm_kaboomalts02.mp3	Bumm!	
-SOLDI-0551	mvm/norm/soldier_mvm_kaboomalts03.mp3	Pa-pamm!	
+SOLDI-0549	mvm/norm/soldier_mvm_kaboomalts01.mp3	Bumm!	[shouting]
+SOLDI-0550	mvm/norm/soldier_mvm_kaboomalts02.mp3	Bumm!	[shouting]
+SOLDI-0551	mvm/norm/soldier_mvm_kaboomalts03.mp3	Pa-pamm!	[shouting]
 SOLDI-0552	mvm/norm/soldier_mvm_laughshort03.mp3	Ha!	[laughs]
 SOLDI-0553	mvm/norm/soldier_mvm_medic01.mp3	Szanitéc!	
 SOLDI-0554	mvm/norm/soldier_mvm_medic02.mp3	Szanitéc!	
@@ -639,9 +639,9 @@ SOLDI-0637	mvm/norm/soldier_mvm_standonthepoint02.mp3	Állj! Rá! A! Pontra! Te 
 SOLDI-0638	mvm/norm/soldier_mvm_standonthepoint03.mp3	Álljatok! A! Pontra! Férgek!	
 SOLDI-0639	mvm/norm/soldier_mvm_thanks01.mp3	Kösz!	
 SOLDI-0640	mvm/norm/soldier_mvm_thanks02.mp3	Kösz!	
-SOLDI-0641	mvm/norm/soldier_mvm_thanksfortheheal01.mp3	Érmet érdemelsz, doki!	
+SOLDI-0641	mvm/norm/soldier_mvm_thanksfortheheal01.mp3	Érmet érdemelsz, Doktor!	
 SOLDI-0642	mvm/norm/soldier_mvm_thanksfortheheal02.mp3	Kösz a gyógyítást!	
-SOLDI-0643	mvm/norm/soldier_mvm_thanksfortheheal03.mp3	Kösz, doki!	
+SOLDI-0643	mvm/norm/soldier_mvm_thanksfortheheal03.mp3	Kösz, Doktor!	
 SOLDI-0644	mvm/norm/soldier_mvm_thanksfortheteleporter01.mp3	Kösz!	
 SOLDI-0645	mvm/norm/soldier_mvm_thanksfortheteleporter02.mp3	Kösz a teleportot!	
 SOLDI-0646	mvm/norm/soldier_mvm_thanksfortheteleporter03.mp3	Kösz, Mérnök!	
@@ -670,9 +670,9 @@ SOLDI-0668	mvm/norm/taunts/soldier_mvm_taunts18.mp3	Gerinctelen féreg vagy! A t
 SOLDI-0669	mvm/norm/taunts/soldier_mvm_taunts19.mp3	Egy mutáns féreg petéjéből kikelt féreg vagy!	
 SOLDI-0670	mvm/norm/taunts/soldier_mvm_taunts20.mp3	A saját fodros melltartóddal foglak megfojtani!	
 SOLDI-0671	mvm/norm/taunts/soldier_mvm_taunts21.mp3	Mind férgek vagytok, ti aljas, söpredék mocskok!	
-SOLDI-0672	soldier_activatecharge01.mp3	Nyomjad, doki!	
-SOLDI-0673	soldier_activatecharge02.mp3	Gyerünk, doki!	
-SOLDI-0674	soldier_activatecharge03.mp3	Jöhet a töltés, doki!	
+SOLDI-0672	soldier_activatecharge01.mp3	Nyomjad, Doktor!	
+SOLDI-0673	soldier_activatecharge02.mp3	Gyerünk, Doktor!	
+SOLDI-0674	soldier_activatecharge03.mp3	Jöhet a töltés, Doktor!	
 SOLDI-0675	soldier_autocappedcontrolpoint01.mp3	Na, ezt szeretem látni!	
 SOLDI-0676	soldier_autocappedcontrolpoint02.mp3	Ez a pont az enyém! Világos?!	
 SOLDI-0677	soldier_autocappedcontrolpoint03.mp3	Elfoglaltuk az én pontomat!	
@@ -707,7 +707,7 @@ SOLDI-0705	soldier_cartgoingforwardoffense07.mp3	Toljatok, habcsókok!
 SOLDI-0706	soldier_cartgoingforwardoffense08.mp3	Toljatok, virágszálak!	
 SOLDI-0707	soldier_cartgoingforwardoffense09.mp3	Toljatok, vajas sütemények!	
 SOLDI-0708	soldier_cartgoingforwardoffense10.mp3	Hölgyeim, induljon a kocsi!	
-SOLDI-0709	soldier_cartgoingforwardoffense11.mp3	Vagy tolod a kocsit, vagy a sírba tollak!	
+SOLDI-0709	soldier_cartgoingforwardoffense11.mp3	Vagy tolod a kocsit, vagy a sírba tolak!	
 SOLDI-0710	soldier_cartgoingforwardoffense12.mp3	Addig tolunk, amíg lesz mit tolni!	
 SOLDI-0711	soldier_cartgoingforwardoffense13.mp3	Toljad!	
 SOLDI-0712	soldier_cartgoingforwardoffense14.mp3	Toljátok tovább!	
@@ -861,16 +861,16 @@ SOLDI-0859	soldier_helpmedefend03.mp3	Segíts védeni a pontom!
 SOLDI-0860	soldier_helpmedefend04.mp3	Ez az én pontom! Segítesz megvédeni!	
 SOLDI-0861	soldier_incoming01.mp3	Jönnek!	
 SOLDI-0862	soldier_item_birdhead_domination01.mp3	Lealázva, cukornadrág! Egyébként Katona beszél. Most éppen sasfejem van!	
-SOLDI-0863	soldier_item_birdhead_domination02.mp3	Lealázott Montana állam, Libby hivatalos madara! Sas-tény, féreg!	
+SOLDI-0863	soldier_item_birdhead_domination02.mp3	Lealáztalak! Libby, Montana hivatalos madara nevében! Sas-tény, féreg!	
 SOLDI-0864	soldier_item_birdhead_domination03.mp3	Lealázott az Egyesült Államok Nagy Állami Fejpecsétje!	
 SOLDI-0865	soldier_item_birdhead_on_fire01.mp3	Milyen finom illata van a fejemnek!	[panicked, speaking fast]
-SOLDI-0866	soldier_item_birdhead_on_fire02.mp3	Aú, aú! Kár! Tűz!	[panicked, speaking fast]
-SOLDI-0867	soldier_item_birdhead_round_start01.mp3	Sikoltó saaaas!	
+SOLDI-0866	soldier_item_birdhead_on_fire02.mp3	Aú, aú! Brák! Tűz!	[panicked, speaking fast]
+SOLDI-0867	soldier_item_birdhead_round_start01.mp3	Sikoltó saaaas!	[shouting]
 SOLDI-0868	soldier_item_birdhead_round_start02.mp3	Leszállt a sas! Pont a fejemre!	
 SOLDI-0869	soldier_item_birdhead_round_start03.mp3	Én vagyok a tökéletes madár-harci gépezet!	
 SOLDI-0870	soldier_item_birdhead_round_start04.mp3	Sasfejjel rohamra!	
 SOLDI-0871	soldier_item_birdhead_round_start05.mp3	Merasmus, gyűlöllek!	
-SOLDI-0872	soldier_item_birdhead_uber01.mp3	Kár! Kár, kár, kár, káááár!	
+SOLDI-0872	soldier_item_birdhead_uber01.mp3	Brák! Brák, brák, brák, bráááááák!	
 SOLDI-0873	soldier_item_birdhead_uber02.mp3	Visszatért a Nagy Sasveszedelem, hippik!	
 SOLDI-0874	soldier_item_maggot_domination01.mp3	Ha Isten azt akarná, hogy éljetek, nem tett volna e féreg bábjává!	
 SOLDI-0875	soldier_item_maggot_domination02.mp3	Férgeket ölni álltam be! Nem téged, agyféreg!	
@@ -897,7 +897,7 @@ SOLDI-0895	soldier_item_maggot_uber01.mp3	Mind férgek vagytok, aljas söpredék
 SOLDI-0896	soldier_item_maggot_uber02.mp3	Nyápic férgek! Halálra vagytok ítélve! Bocs, agyféreg!	
 SOLDI-0897	soldier_item_unicorn_domination01.mp3	A barátság varázslat, habcsókom!	
 SOLDI-0898	soldier_item_unicorn_domination02.mp3	Ez a szép póni rózsaszín patájával seggbe rúgott!	
-SOLDI-0899	soldier_item_unicorn_domination03.mp3	Szarvamnak tisztelegj, fiam!	
+SOLDI-0899	soldier_item_unicorn_domination03.mp3	Szarvamnak tisztelegj, ne nekem, fiam!	
 SOLDI-0900	soldier_item_unicorn_round_start01.mp3	Az egyszarvú-hadseregemben csattogtasd a patádat, ha egy felettesed szól hozzád!	
 SOLDI-0901	soldier_item_unicorn_round_start02.mp3	Szép egyszarvú vagyok! Beügetek az erdőbe, és mindegyikőtöknek, férgek, csokrot szedek! Gyönyörűek lesznek! Érthetően beszélek?!	
 SOLDI-0902	soldier_item_unicorn_round_start03.mp3	Fiúk, a tények a következők: egy! Én vagyok a legszebb egyszarvú! Kettő! A sörényem fényes és illatos, a szél is jól belekap! Oszolj!	
@@ -922,9 +922,9 @@ SOLDI-0920	soldier_jeers09.mp3	Ébresztő, fiúk!
 SOLDI-0921	soldier_jeers10.mp3	Ha be kell vernem néhány koponyát, megteszem!	
 SOLDI-0922	soldier_jeers11.mp3	Bámulatos öldöklést láttunk! Sajnos az ellenfél részéről!	[mocking]
 SOLDI-0923	soldier_jeers12.mp3	Szégyennel szerellek le mind!	[mocking]
-SOLDI-0924	soldier_kaboomalts01.mp3	Bumm!	
-SOLDI-0925	soldier_kaboomalts02.mp3	Bumm!	
-SOLDI-0926	soldier_kaboomalts03.mp3	Pa-pamm!	
+SOLDI-0924	soldier_kaboomalts01.mp3	Bumm!	[shouting]
+SOLDI-0925	soldier_kaboomalts02.mp3	Bumm!	[shouting]
+SOLDI-0926	soldier_kaboomalts03.mp3	Pa-pamm!	[shouting]
 SOLDI-0927	soldier_laughshort03.mp3	Ha!	[laughs]
 SOLDI-0928	soldier_medic01.mp3	Szanitéc!	
 SOLDI-0929	soldier_medic02.mp3	Szanitéc!	
@@ -960,7 +960,7 @@ SOLDI-0958	soldier_mvm_get_upgrade01.mp3	Ááá! Így már sokkal jobb!
 SOLDI-0959	soldier_mvm_get_upgrade02.mp3	Nos, vissza a frontra!	
 SOLDI-0960	soldier_mvm_get_upgrade03.mp3	Bwahaha!	[laughs]
 SOLDI-0961	soldier_mvm_giant_robot01.mp3	Óriásrobot!	
-SOLDI-0962	soldier_mvm_giant_robot02.mp3	Adjunk a konzervdoboznak!	
+SOLDI-0962	soldier_mvm_giant_robot02.mp3	Adjunk a konzervdoboznak poklot!	
 SOLDI-0963	soldier_mvm_giant_robot03.mp3	Az óriásnál a bomba!	
 SOLDI-0964	soldier_mvm_giant_robot04.mp3	Az óriásnál a bomba, fiúk!	
 SOLDI-0965	soldier_mvm_loot_common01.mp3	Enyém!	
@@ -977,7 +977,7 @@ SOLDI-0975	soldier_mvm_mannhattan_gate_atk01.mp3	Robotok a kapunál!
 SOLDI-0976	soldier_mvm_mannhattan_gate_take01.mp3	Robotkézen a kapu!	
 SOLDI-0977	soldier_mvm_resurrect01.mp3	Vigyázzállás!	
 SOLDI-0978	soldier_mvm_resurrect02.mp3	Vigyááázz!	
-SOLDI-0979	soldier_mvm_resurrect03.mp3	Vissza a sírból!	
+SOLDI-0979	soldier_mvm_resurrect03.mp3	Vissza a pokolból!	
 SOLDI-0980	soldier_mvm_resurrect04.mp3	Újra helló!	
 SOLDI-0981	soldier_mvm_resurrect05.mp3	Feltámadtam, és szolgálatra jelentkezem!	
 SOLDI-0982	soldier_mvm_resurrect06.mp3	Nem volt engedélyem meghalni!	
@@ -1008,7 +1008,7 @@ SOLDI-1006	soldier_mvm_wave_end01.mp3	U! S! A!
 SOLDI-1007	soldier_mvm_wave_end02.mp3	Bátorság nélkül nincs dicsőség, robotok!	
 SOLDI-1008	soldier_mvm_wave_end03.mp3	Felnyitom a burkotokat, latrina lesztek!	
 SOLDI-1009	soldier_mvm_wave_end04.mp3	Az emberi erő mindig veri a robotmágiát!	
-SOLDI-1010	soldier_mvm_wave_end05.mp3	Feltöltöttem egy csizmát a fémségetekbe!	
+SOLDI-1010	soldier_mvm_wave_end05.mp3	Feltöltöttem egy csizmát a fémseggétekbe!	
 SOLDI-1011	soldier_mvm_wave_end06.mp3	Sose feledd: mindig emlékezz! Pepper fi!	
 SOLDI-1012	soldier_mvm_wave_end07.mp3	Mindenki adott valamit! Volt, aki többeknél többet!	
 SOLDI-1013	soldier_mvm_wave_end08.mp3	Ezt hívod vereségnek? Ennél nagyobbat is pottyantottam!	
@@ -1158,7 +1158,7 @@ SOLDI-1156	soldier_sf13_cart_forward02.mp3	Ez a hulla magát nem tolja, hölgyei
 SOLDI-1157	soldier_sf13_influx_big01.mp3	Szolgálatra kész!	
 SOLDI-1158	soldier_sf13_influx_big02.mp3	Szívrohamot kapok!	
 SOLDI-1159	soldier_sf13_influx_big03.mp3	Isten áldja Amerikát!	
-SOLDI-1160	soldier_sf13_magic_reac01.mp3	A varázslat világában vagyunk!	
+SOLDI-1160	soldier_sf13_magic_reac01.mp3	A varázslat világában vagyunk!	[panicked, speaking fast]
 SOLDI-1161	soldier_sf13_magic_reac03.mp3	Az anyját a káromkodásnak!	
 SOLDI-1162	soldier_sf13_midnight01.mp3	Itt a boszorkányóra!	
 SOLDI-1163	soldier_sf13_midnight02.mp3	Irány a sziget!	
@@ -1189,9 +1189,9 @@ SOLDI-1187	soldier_standonthepoint02.mp3	Állj! Rá! A! Pontra! Te féreg!
 SOLDI-1188	soldier_standonthepoint03.mp3	Álljatok! A! Pontra! Férgek!	
 SOLDI-1189	soldier_thanks01.mp3	Kösz!	
 SOLDI-1190	soldier_thanks02.mp3	Kösz!	
-SOLDI-1191	soldier_thanksfortheheal01.mp3	Érmet érdemelsz, doki!	
+SOLDI-1191	soldier_thanksfortheheal01.mp3	Érmet érdemelsz, Doktor!	
 SOLDI-1192	soldier_thanksfortheheal02.mp3	Kösz a gyógyítást!	
-SOLDI-1193	soldier_thanksfortheheal03.mp3	Kösz, doki!	
+SOLDI-1193	soldier_thanksfortheheal03.mp3	Kösz, Doktor!	
 SOLDI-1194	soldier_thanksfortheteleporter01.mp3	Kösz!	
 SOLDI-1195	soldier_thanksfortheteleporter02.mp3	Kösz a teleportot!	
 SOLDI-1196	soldier_thanksfortheteleporter03.mp3	Kösz, Mérnök!	
@@ -1217,7 +1217,7 @@ SOLDI-1215	taunts/soldier/soldier_aerobic_14.mp3	Nincs amerikaibb dolog a testmo
 SOLDI-1216	taunts/soldier/soldier_tank_01.wav	Muahahaha!	[laughs]
 SOLDI-1217	taunts/soldier/soldier_tank_02.wav	Huhuhahaha!	[laughs]
 SOLDI-1218	taunts/soldier/soldier_tank_03.wav	Gyertek, férgek!	
-SOLDI-1219	taunts/soldier/soldier_tank_04.wav	Pokol a háború! A szabadság drága! Tankban ülök!	
+SOLDI-1219	taunts/soldier/soldier_tank_04.wav	A háború pokol! A szabadság drága! Tankban ülök!	
 SOLDI-1220	taunts/soldier/soldier_tank_06.wav	Tankban ülök!	
 SOLDI-1221	taunts/soldier/soldier_tank_08.wav	A seggedbe hajtok a tankkal, féreg!	
 SOLDI-1222	taunts/soldier/soldier_tank_09.wav	Tankláncnyomot tetoválok a seggedre!	
@@ -1229,15 +1229,15 @@ SOLDI-1227	taunts/soldier/soldier_tank_14.wav	Ez a tank vérrel, belekkel és di
 SOLDI-1228	taunts/soldier/soldier_tank_16.wav	Ez a tank és a hős, aki vezeti, mindketten Amerikában készültünk!	
 SOLDI-1229	taunts/soldier/soldier_tank_warcry_01.wav	Hahahahahaha!	[laughs]
 SOLDI-1230	taunts/soldier/soldier_tank_warcry_02.wav	Hahahaha!	[laughs]
-SOLDI-1231	taunts/soldier/soldier_tank_warcry_03.wav	Bah!	
-SOLDI-1232	taunts/soldier/soldier_tank_warcry_04.wav	Áh!	
+SOLDI-1231	taunts/soldier/soldier_tank_warcry_03.wav	Bah!	[shouting]
+SOLDI-1232	taunts/soldier/soldier_tank_warcry_04.wav	Áh!	[shouting]
 SOLDI-1233	taunts/soldier/soldier_tank_warcry_05.wav	Amerikáééért!	[shouting]
 SOLDI-1234	taunts/soldier/soldier_tank_warcry_06.wav	Szabadsááág!	[shouting]
 SOLDI-1235	taunts/soldier/soldier_tank_warcry_08.wav	Jelents, ha szereted a szabadságot!	[shouting]
 SOLDI-1236	taunts/soldier/soldier_tank_warcry_08_work.wav	Jelents, ha szereted a szabadságot!	[shouting]
 SOLDI-1237	taunts/soldier/soldier_tank_warcry_09.wav	Tankban ülüüök!	[shouting]
 SOLDI-1238	taunts/soldier/soldier_tank_warcry_12.wav	Taaaank!	[shouting]
-SOLDI-1239	taunts/soldier/soldier_tank_warcry_13.wav	Ááááh!	
+SOLDI-1239	taunts/soldier/soldier_tank_warcry_13.wav	Ááááh!	[shouting]
 SOLDI-1240	taunts/soldier/soldier_taunt_admire_01.mp3	Szép munka!	
 SOLDI-1241	taunts/soldier/soldier_taunt_admire_04.mp3	Remek!	
 SOLDI-1242	taunts/soldier/soldier_taunt_admire_09.mp3	Hurrá!	
@@ -1282,8 +1282,8 @@ SOLDI-1280	taunts/soldier/soldier_taunt_flip_end_01.mp3	Szép landolás!
 SOLDI-1281	taunts/soldier/soldier_taunt_flip_end_02.mp3	Szép landolás!	
 SOLDI-1282	taunts/soldier/soldier_taunt_flip_end_03.mp3	Szép landolás!	
 SOLDI-1283	taunts/soldier/soldier_taunt_flip_end_05.mp3	Leszállt a sas!	
-SOLDI-1284	taunts/soldier/soldier_taunt_flip_end_15.mp3	Eskü. Becsület. Szaltó.	
-SOLDI-1285	taunts/soldier/soldier_taunt_flip_end_16.mp3	Szolgálj híven!	
+SOLDI-1284	taunts/soldier/soldier_taunt_flip_end_15.mp3	Kötelesség. Becsület. Szaltó.	
+SOLDI-1285	taunts/soldier/soldier_taunt_flip_end_16.mp3	Hűség, becsület!	
 SOLDI-1286	taunts/soldier/soldier_taunt_flip_end_17.mp3	Szolgálj híven!	
 SOLDI-1287	taunts/soldier/soldier_taunt_flip_exert_02.mp3	Fel veled!	
 SOLDI-1288	taunts/soldier/soldier_taunt_flip_exert_06.mp3	Fel veled!	
@@ -1303,7 +1303,7 @@ SOLDI-1301	taunts/soldier/soldier_taunt_flip_int_20.mp3	Mondj imát, aztán rep�
 SOLDI-1302	taunts/soldier/soldier_taunt_flip_int_24.mp3	Hadművelet: Szárnyaló Sas!	
 SOLDI-1303	taunts/soldier/soldier_taunt_head_end_01.mp3	Ááá, uh, á!	
 SOLDI-1304	taunts/soldier/soldier_taunt_head_end_13.mp3	U! S! A!	
-SOLDI-1305	taunts/soldier/soldier_taunt_head_end_24.mp3	Isten, bél, fegyver!	
+SOLDI-1305	taunts/soldier/soldier_taunt_head_end_24.mp3	Isten, belek, fegyver!	
 SOLDI-1306	taunts/soldier/soldier_taunt_head_end_29.mp3	Istennn! Belek! Fegyverek!	
 SOLDI-1307	taunts/soldier/soldier_taunt_head_exert_02.mp3	Áááá!	
 SOLDI-1308	taunts/soldier/soldier_taunt_head_int_02.mp3	Fejelééés!	
@@ -1376,7 +1376,7 @@ SOLDI-1374	toughbreak/soldier_quest_complete_easy_01.mp3	Hasra! Győzelmet!
 SOLDI-1375	toughbreak/soldier_quest_complete_easy_02.mp3	Küldetés kész!	
 SOLDI-1376	toughbreak/soldier_quest_complete_easy_03.mp3	Keményebbet is kipottyantok!	
 SOLDI-1377	toughbreak/soldier_quest_complete_easy_04.mp3	Három szavam van: U! S! A!	
-SOLDI-1378	toughbreak/soldier_quest_complete_easy_05.mp3	A küldetés észre sem vett!	
+SOLDI-1378	toughbreak/soldier_quest_complete_easy_05.mp3	A küldetés nem is látta, hogy jövünk!	
 SOLDI-1379	toughbreak/soldier_quest_complete_easy_07.mp3	Túl könnyű!	
 SOLDI-1380	toughbreak/soldier_quest_complete_hard_02.mp3	Ha! Megcsináltuk!	
 SOLDI-1381	toughbreak/soldier_quest_complete_hard_04.mp3	Ezt megdolgoztuk!	
