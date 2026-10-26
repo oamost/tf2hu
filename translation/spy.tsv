@@ -147,7 +147,7 @@ SPY-0145	mvm/norm/spy_mvm_dominationdemoman03.mp3	Önnek is bumm, uram.	[mocking
 SPY-0146	mvm/norm/spy_mvm_dominationdemoman04.mp3	Ne bánkódjon! Szépen dobálta azokat a kis golyóit!	[mocking]
 SPY-0147	mvm/norm/spy_mvm_dominationdemoman05.mp3	A fekete skót küklopsz immár kihalt!	[mocking]
 SPY-0148	mvm/norm/spy_mvm_dominationdemoman06.mp3	Csak befejeztem, amit a mája elkezdett!	[mocking]
-SPY-0149	mvm/norm/spy_mvm_dominationdemoman07.mp3	Tudja, mim van, ami önnek nincs? Működő májam, térlátásom és pulzusom!	[mocking]
+SPY-0149	mvm/norm/spy_mvm_dominationdemoman07.mp3	Tudja, mi van nekem, ami önnek nincs? Működő májam, térlátásom és pulzusom!	[mocking]
 SPY-0150	mvm/norm/spy_mvm_dominationengineer01.mp3	Jippijájé, halott, írástudatlan barátom!	[mocking]
 SPY-0151	mvm/norm/spy_mvm_dominationengineer02.mp3	Hogy s mint, pajtás?	[mocking]
 SPY-0152	mvm/norm/spy_mvm_dominationengineer03.mp3	Jó utat, melós!	[mocking]
@@ -222,9 +222,9 @@ SPY-0220	mvm/norm/spy_mvm_helpmedefend03.mp3	Jól jönne egy kéz a védelemhez!
 SPY-0221	mvm/norm/spy_mvm_incoming01.mp3	Jönnek!	
 SPY-0222	mvm/norm/spy_mvm_incoming02.mp3	Jönnek.	
 SPY-0223	mvm/norm/spy_mvm_incoming03.mp3	Közelednek!	
-SPY-0224	mvm/norm/spy_mvm_jaratehit01.mp3	Ez itt? Te jó ég!	[excited]
-SPY-0225	mvm/norm/spy_mvm_jaratehit02.mp3	Vizelharc? Neeeem!	[panicked, speaking fast]
-SPY-0226	mvm/norm/spy_mvm_jaratehit03.mp3	Gyűlölöm magát!	[angry]
+SPY-0224	mvm/norm/spy_mvm_jaratehit01.mp3	Ez meg mi? Mon Dieu!	[excited]
+SPY-0225	mvm/norm/spy_mvm_jaratehit02.mp3	Vizelharc? Neeeem!	[mocking]
+SPY-0226	mvm/norm/spy_mvm_jaratehit03.mp3	Gyűlölöm magát!	[mocking]
 SPY-0227	mvm/norm/spy_mvm_jaratehit04.mp3	Megmutatták, ki az úr a háznál!	
 SPY-0228	mvm/norm/spy_mvm_jaratehit05.mp3	Vizelharc?!	[shaky breath]
 SPY-0229	mvm/norm/spy_mvm_jaratehit06.mp3	Fúj, micsoda undor!	
@@ -294,7 +294,7 @@ SPY-0292	mvm/norm/spy_mvm_standonthepoint01.mp3	Álljon a pontra!
 SPY-0293	mvm/norm/spy_mvm_standonthepoint02.mp3	Álljon a pontra, maga hülye!	[angry]
 SPY-0294	mvm/norm/spy_mvm_standonthepoint03.mp3	Hülye! Álljon végre a pontra!	[angry]
 SPY-0295	mvm/norm/spy_mvm_standonthepoint04.mp3	Álljon a pontra, maga félkegyelmű!	[angry]
-SPY-0296	mvm/norm/spy_mvm_thanks01.mp3	Köszönöm, kérem.	
+SPY-0296	mvm/norm/spy_mvm_thanks01.mp3	Tessék, parancsoljon.	
 SPY-0297	mvm/norm/spy_mvm_thanks02.mp3	Ezer köszönet.	
 SPY-0298	mvm/norm/spy_mvm_thanks03.mp3	Köszönöm.	
 SPY-0299	mvm/norm/spy_mvm_thanksfortheheal01.mp3	Köszönöm, Doktor.	
@@ -306,7 +306,7 @@ SPY-0304	mvm/norm/spy_mvm_thanksfortheteleporter03.mp3	Köszönöm, Mérnök!
 SPY-0305	mvm/norm/spy_mvm_yes01.mp3	Igen.	
 SPY-0306	mvm/norm/spy_mvm_yes02.mp3	Természetesen.	
 SPY-0307	mvm/norm/spy_mvm_yes03.mp3	Hogyne!	
-SPY-0308	mvm/norm/taunts/spy_mvm_feelgood01.mp3	Remek a kedvem!	
+SPY-0308	mvm/norm/taunts/spy_mvm_feelgood01.mp3	Très bon a kedvem!	
 SPY-0309	mvm/norm/taunts/spy_mvm_highfive01.mp3	Csapjon bele!	
 SPY-0310	mvm/norm/taunts/spy_mvm_highfive02.mp3	Csapjon ide!	
 SPY-0311	mvm/norm/taunts/spy_mvm_highfive03.mp3	Ki csatlakozik?	
@@ -326,7 +326,7 @@ SPY-0324	mvm/norm/taunts/spy_mvm_highfive_success02.mp3	Úgy van.
 SPY-0325	mvm/norm/taunts/spy_mvm_highfive_success03.mp3	Küldetés kész!	
 SPY-0326	mvm/norm/taunts/spy_mvm_highfive_success04.mp3	Nos, elmúlt a pillanat. Munkára!	
 SPY-0327	mvm/norm/taunts/spy_mvm_highfive_success05.mp3	Elmúlt a pillanat. Munkára!	
-SPY-0328	mvm/norm/taunts/spy_mvm_taunts01.mp3	Ne vérezzen a zakómra! Gyors halált kap.	
+SPY-0328	mvm/norm/taunts/spy_mvm_taunts01.mp3	Ne vérezzen a zakómra, és gyorsan végzek.	
 SPY-0329	mvm/norm/taunts/spy_mvm_taunts02.mp3	Úgy kibelezem, akár egy pecsenyecsirkét.	
 SPY-0330	mvm/norm/taunts/spy_mvm_taunts03.mp3	Mind gyáva kontárok!	
 SPY-0331	mvm/norm/taunts/spy_mvm_taunts04.mp3	Még találkozunk!	
@@ -340,7 +340,7 @@ SPY-0338	mvm/norm/taunts/spy_mvm_taunts12.mp3	Mind túlbecsülték magukat!
 SPY-0339	mvm/norm/taunts/spy_mvm_taunts13.mp3	Tudja, a bujkálás nem menti meg.	
 SPY-0340	mvm/norm/taunts/spy_mvm_taunts14.mp3	Maguknak a Dr. Neeeem név illene!	[mocking]
 SPY-0341	mvm/norm/taunts/spy_mvm_taunts15.mp3	Kontárok!	[mocking]
-SPY-0342	mvm/norm/taunts/spy_mvm_taunts16.mp3	Utoljára lát most engem.	
+SPY-0342	mvm/norm/taunts/spy_mvm_taunts16.mp3	Most lát engem utoljára.	
 SPY-0343	spy_activatecharge01.mp3	Übert, Doktor, most!	[excited]
 SPY-0344	spy_activatecharge02.mp3	Ha tetszik, Doktor.	[excited]
 SPY-0345	spy_activatecharge03.mp3	Doktor, kérem!	[excited]
@@ -363,7 +363,7 @@ SPY-0361	spy_battlecry04.mp3	Khm!	[shouting]
 SPY-0362	spy_cartgoingbackdefense01.mp3	Remek! A kocsi hátrál!	
 SPY-0363	spy_cartgoingbackdefense02.mp3	Igen! Hátrál a kocsi!	
 SPY-0364	spy_cartgoingbackoffense01.mp3	A kocsinak előre kell mennie!	
-SPY-0365	spy_cartgoingbackoffense02.mp3	Az istenit! Teret vesztünk!	[angry]
+SPY-0365	spy_cartgoingbackoffense02.mp3	Az istenit! Teret vesztünk!	
 SPY-0366	spy_cartgoingforwarddefense01.mp3	Valaki fogja a kocsit!	
 SPY-0367	spy_cartgoingforwarddefense02.mp3	Megálljt a kocsinak!	
 SPY-0368	spy_cartgoingforwarddefense03.mp3	Állítsák meg a kocsit, hülyék!	[angry]
@@ -482,9 +482,9 @@ SPY-0480	spy_helpme01.mp3	Mentsen!
 SPY-0481	spy_helpme02.mp3	Segítsen, kérem!	
 SPY-0482	spy_helpme03.mp3	Segítség kell nekem!	
 SPY-0483	spy_helpmecapture01.mp3	Segítsen foglalni!	
-SPY-0484	spy_helpmecapture02.mp3	Foglaljon velem!	
+SPY-0484	spy_helpmecapture02.mp3	Segítsen elfoglalni!	
 SPY-0485	spy_helpmecapture03.mp3	Segítene ezt elfoglalni?	
-SPY-0486	spy_helpmedefend01.mp3	Védjen velem!	
+SPY-0486	spy_helpmedefend01.mp3	Védjünk együtt!	
 SPY-0487	spy_helpmedefend02.mp3	Erősítés kell ide!	
 SPY-0488	spy_helpmedefend03.mp3	Segítsen megvédeni ezt!	
 SPY-0489	spy_incoming01.mp3	Jönnek!	
@@ -492,7 +492,7 @@ SPY-0490	spy_incoming02.mp3	Jönnek.
 SPY-0491	spy_incoming03.mp3	Jönnek!	
 SPY-0492	spy_item_unicorn_backstab01.mp3	Én vagyok a legszebb egyszarvú!	
 SPY-0493	spy_item_unicorn_backstab02.mp3	Bocsánat, hogy beökleltem.	
-SPY-0494	spy_item_unicorn_capped01.mp3	A pontot az egyszarvúaknak követelem!	
+SPY-0494	spy_item_unicorn_capped01.mp3	Ez a pont az egyszarvúaké!	
 SPY-0495	spy_item_unicorn_capped02.mp3	Franciaország és az egyszarvúak nevében foglalom ezt a pontot!	
 SPY-0496	spy_item_unicorn_capped03.mp3	E pont most Egyszarvútündérország vaspatája alatt áll!	
 SPY-0497	spy_item_unicorn_case_cap01.mp3	Egyszarvú munkát ne bízzon Felderítőre!	
@@ -503,9 +503,9 @@ SPY-0501	spy_item_unicorn_round_start03.mp3	Ha akad nálam szebb egyszarvú, fel
 SPY-0502	spy_item_unicorn_round_start04.mp3	Az egyszarvúbarátság varázsa árad szét ereimben!	
 SPY-0503	spy_item_unicorn_round_start05.mp3	Ma én vagyok a pónik istene!	
 SPY-0504	spy_item_unicorn_round_start06.mp3	Én vagyok a legszebb egyszarvú!	
-SPY-0505	spy_jaratehit01.mp3	Ez itt? Te jó ég!	[excited]
-SPY-0506	spy_jaratehit02.mp3	Vizelharc? Neeem!	[panicked, speaking fast]
-SPY-0507	spy_jaratehit03.mp3	Gyűlölöm magát!	[angry]
+SPY-0505	spy_jaratehit01.mp3	Ez meg mi? Mon Dieu!	[excited]
+SPY-0506	spy_jaratehit02.mp3	Vizelharc? Neeem!	[mocking]
+SPY-0507	spy_jaratehit03.mp3	Gyűlölöm magát!	[mocking]
 SPY-0508	spy_jaratehit04.mp3	Megmutatták, ki itt az úr!	
 SPY-0509	spy_jaratehit05.mp3	Vizelharc?!	[shaky breath]
 SPY-0510	spy_jaratehit06.mp3	Fúj, undorító!	
@@ -549,8 +549,8 @@ SPY-0547	spy_mvm_resurrect05.mp3	Voilà!
 SPY-0548	spy_mvm_resurrect06.mp3	Újra itt vagyok!	
 SPY-0549	spy_mvm_resurrect07.mp3	Koporsó sem tarthat fogva!	
 SPY-0550	spy_mvm_resurrect08.mp3	Mi történt?	
-SPY-0551	spy_mvm_resurrect09.mp3	Hehehe.	
-SPY-0552	spy_needdispenser01.mp3	Adagolót! Itt!	
+SPY-0551	spy_mvm_resurrect09.mp3	Hehehe.	[laughs]
+SPY-0552	spy_needdispenser01.mp3	Adagolót ide!	
 SPY-0553	spy_needsentry01.mp3	Őrtornyot ide!	
 SPY-0554	spy_needteleporter01.mp3	Teleportot ide!	
 SPY-0555	spy_negativevocalization01.mp3	Ugyan már!	
@@ -611,11 +611,11 @@ SPY-0609	spy_sentryahead02.mp3	Őrtorony!
 SPY-0610	spy_sf12_badmagic01.mp3	Ó, ne.	
 SPY-0611	spy_sf12_badmagic02.mp3	A teringettét!	
 SPY-0612	spy_sf12_badmagic03.mp3	Mi a pokol?	
-SPY-0613	spy_sf12_badmagic04.mp3	Ó, hát csodálatos.	[mocking]
+SPY-0613	spy_sf12_badmagic04.mp3	Ó, hát fantastique.	[mocking]
 SPY-0614	spy_sf12_badmagic05.mp3	Neeem!	
 SPY-0615	spy_sf12_badmagic06.mp3	Ne már!	
 SPY-0616	spy_sf12_badmagic07.mp3	Erről egy szót se!	[whispering]
-SPY-0617	spy_sf12_badmagic08.mp3	Ó, te jó istenem!	
+SPY-0617	spy_sf12_badmagic08.mp3	Ó, Mon Dieu!	
 SPY-0618	spy_sf12_dancing01.mp3	Irigy?	
 SPY-0619	spy_sf12_falling02.mp3	Na, jöjjön már! Nincs egész napom!	[panicked, speaking fast]
 SPY-0620	spy_sf12_goodmagic01.mp3	Hm. Nem rossz.	
@@ -636,7 +636,7 @@ SPY-0634	spy_sf13_magic_reac02.mp3	Ó, a francba!
 SPY-0635	spy_sf13_magic_reac03.mp3	Mi a pokol ez?!	
 SPY-0636	spy_sf13_magic_reac04.mp3	Mit művelt?!	
 SPY-0637	spy_sf13_magic_reac05.mp3	Isten óvjon!	
-SPY-0638	spy_sf13_magic_reac06.mp3	Maga hülye! Mindannyiunkat elpusztított!	[angry]
+SPY-0638	spy_sf13_magic_reac06.mp3	Maga hülye! Végünk van!	[angry]
 SPY-0639	spy_sf13_midnight01.mp3	A híd leereszkedett!	
 SPY-0640	spy_sf13_midnight02.mp3	Lent a híd!	
 SPY-0641	spy_sf13_midnight03.mp3	Lent a híd, uraim!	
@@ -656,7 +656,7 @@ SPY-0654	spy_sf13_spell_earthquake01.mp3	Seismela tremoro!
 SPY-0655	spy_sf13_spell_generic04.mp3	Barpo kabalto!	
 SPY-0656	spy_sf13_spell_invisibility01.mp3	Barpo invisium!	
 SPY-0657	spy_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	
-SPY-0658	spy_sf13_spell_summon_monoculous01.mp3	Invokum MONOCULUS!	[excited]
+SPY-0658	spy_sf13_spell_summon_monoculous01.mp3	Invokum Monoculus!	[excited]
 SPY-0659	spy_sf13_spell_super_jump01.mp3	Amplus tripudio!	
 SPY-0660	spy_sf13_spell_super_speed01.mp3	Paidum celeris!	
 SPY-0661	spy_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	
@@ -670,7 +670,7 @@ SPY-0668	spy_specialcompleted03.mp3	Jaj, micsoda felfordulás!
 SPY-0669	spy_specialcompleted04.mp3	Bocsánat, hogy betoppantam.	
 SPY-0670	spy_specialcompleted05.mp3	A játékait is öltem.	
 SPY-0671	spy_specialcompleted06.mp3	Pardon.	
-SPY-0672	spy_specialcompleted07.mp3	Nem voltam önnel.	
+SPY-0672	spy_specialcompleted07.mp3	Soha nem is voltam önnel.	
 SPY-0673	spy_specialcompleted08.mp3	Köszönöm, hogy a barátom volt.	
 SPY-0674	spy_specialcompleted09.mp3	Gyáva!	
 SPY-0675	spy_specialcompleted10.mp3	Undorító!	
@@ -679,13 +679,13 @@ SPY-0677	spy_specialcompleted12.mp3	Meglepetés!
 SPY-0678	spy_stabtaunt01.mp3	Jön a végső döfés!	
 SPY-0679	spy_stabtaunt02.mp3	Tegyük egy kicsit szebbé azt a csúf arcát!	
 SPY-0680	spy_stabtaunt03.mp3	Ó, a szúrt sebek! A kedvenc sebeim!	
-SPY-0681	spy_stabtaunt04.mp3	Sokk, vérveszteség, fertőzés! Ó, hogy imádok szurkálni!	[laughs]
+SPY-0681	spy_stabtaunt04.mp3	Sokk, vérveszteség, fertőzés! Ó, hogy imádok szurkálni!	[mocking]
 SPY-0682	spy_stabtaunt05.mp3	Van, aki nagyra születik. Más a szegycsontjába kapja a nagyságot!	
 SPY-0683	spy_stabtaunt06.mp3	Térjünk egyenesen a tárgyra!	
 SPY-0684	spy_stabtaunt07.mp3	Nem fogom leszúrni! Nem fogom leszúrni! Há! Leszúrtam!	[mocking]
 SPY-0685	spy_stabtaunt08.mp3	Úgy kifilézem, mint egy lazacot.	
-SPY-0686	spy_stabtaunt09.mp3	Úgy kiszúrom, mint egy gyümölcsleves dobozt.	
-SPY-0687	spy_stabtaunt10.mp3	Úgy feldarabolom, mint egy foglyot.	
+SPY-0686	spy_stabtaunt09.mp3	Úgy kiszúrom, mint egy gyümölcslédobozt.	
+SPY-0687	spy_stabtaunt10.mp3	Úgy feldarabolom, mint egy fácánt.	
 SPY-0688	spy_stabtaunt11.mp3	Úgy kifaragom, mint egy tököt.	
 SPY-0689	spy_stabtaunt12.mp3	Úgy levágom, mint egy disznót.	
 SPY-0690	spy_stabtaunt13.mp3	Úgy felaprítom, mint a tűzifát.	
@@ -696,20 +696,20 @@ SPY-0694	spy_standonthepoint01.mp3	Álljon a pontra!
 SPY-0695	spy_standonthepoint02.mp3	A pontra, maga hülye!	[angry]
 SPY-0696	spy_standonthepoint03.mp3	Hülye! Álljon a pontra!	[angry]
 SPY-0697	spy_standonthepoint04.mp3	A pontra, maga félkegyelmű!	[angry]
-SPY-0698	spy_thanks01.mp3	Köszönöm.	
+SPY-0698	spy_thanks01.mp3	Szívesen.	
 SPY-0699	spy_thanks02.mp3	Köszönet!	
 SPY-0700	spy_thanks03.mp3	Köszönöm.	
-SPY-0701	spy_thanksfortheheal01.mp3	Kösz, Doktor.	
+SPY-0701	spy_thanksfortheheal01.mp3	Köszönöm!	
 SPY-0702	spy_thanksfortheheal02.mp3	Hálám, Doktor.	
 SPY-0703	spy_thanksfortheheal03.mp3	Nagyon köszönöm, Doktor.	
-SPY-0704	spy_thanksfortheteleporter01.mp3	Kösz, melós!	
+SPY-0704	spy_thanksfortheteleporter01.mp3	Hálám, melós!	
 SPY-0705	spy_thanksfortheteleporter02.mp3	Kösz, barátom.	
 SPY-0706	spy_thanksfortheteleporter03.mp3	Köszönöm, Mérnök!	
 SPY-0707	spy_tietaunt01.mp3	Lássuk csak. Igen, remek! Még mindig pompásan festek.	
 SPY-0708	spy_tietaunt02.mp3	Jó. Még mindig pompásan festek.	
-SPY-0709	spy_tietaunt03.mp3	Hoho! Bűnnek kéne lennie ilyen jól kinézni.	
+SPY-0709	spy_tietaunt03.mp3	Hoho! Bűnnek kéne lennie ilyen jól kinézni.	[laughs]
 SPY-0710	spy_tietaunt04.mp3	Bűn lehet ilyen jól kinézni.	
-SPY-0711	spy_tietaunt05.mp3	Hehehe! Akár egy farkas a bárányok között.	
+SPY-0711	spy_tietaunt05.mp3	Hehehe! Akár egy farkas a bárányok között.	[laughs]
 SPY-0712	spy_tietaunt06.mp3	Mint farkas a bárányok között.	
 SPY-0713	spy_tietaunt07.mp3	Maga jóképű ördög! Ne merjen meghalni!	
 SPY-0714	spy_tietaunt08.mp3	Megtiszteltetés, ha ilyen szép férfi öl meg.	
@@ -736,7 +736,7 @@ SPY-0734	taunts/spy/spy_kill_taunt_03.mp3	Tessék. Vegyen magának tehetséget.	
 SPY-0735	taunts/spy/spy_kill_taunt_13.mp3	Tessék. Vegyen szebb kalapot.	[mocking]
 SPY-0736	taunts/spy/spy_kill_taunt_16.mp3	Tessék. Ennyit ér ön!	[mocking]
 SPY-0737	taunts/spy/spy_kill_taunt_17.mp3	Tessék. A többi az öné.	[mocking]
-SPY-0738	taunts/spy/spy_taunt_bos_int_05.mp3	Ön jön!	
+SPY-0738	taunts/spy/spy_taunt_bos_int_05.mp3	Önön a sor!	
 SPY-0739	taunts/spy/spy_taunt_cong_fun_01.mp3	Húhúhúhú!	[laughs]
 SPY-0740	taunts/spy/spy_taunt_cong_fun_02.mp3	Á! Hohohohaha!	[laughs]
 SPY-0741	taunts/spy/spy_taunt_cong_fun_03.mp3	Úgy van!	
@@ -770,7 +770,7 @@ SPY-0768	taunts/spy/spy_taunt_dosi_int_09.mp3	Jaj, a doszidó!
 SPY-0769	taunts/spy/spy_taunt_dosi_int_10.mp3	A doszidó!	
 SPY-0770	taunts/spy/spy_taunt_dosi_int_12.mp3	Ó, ugyan már!	
 SPY-0771	taunts/spy/spy_taunt_dosi_int_14.mp3	Jaj, ugyan már!	
-SPY-0772	taunts/spy/spy_taunt_dosi_int_16.mp3	Ezt nem mosom le soha!	
+SPY-0772	taunts/spy/spy_taunt_dosi_int_16.mp3	Ezt soha nem heverem ki!	
 SPY-0773	taunts/spy/spy_taunt_dosi_int_31.mp3	Igen, forgunk! Szép emlékek!	
 SPY-0774	taunts/spy/spy_taunt_dosi_int_32.mp3	Hülyének érzem magam!	
 SPY-0775	taunts/spy/spy_taunt_exert_11.mp3	Nngh!	
@@ -785,12 +785,12 @@ SPY-0783	taunts/spy/spy_taunt_flip_admire_18.mp3	Lassan, kérem.
 SPY-0784	taunts/spy/spy_taunt_flip_admire_20.mp3	Ne lelkesedjen annyira!	
 SPY-0785	taunts/spy/spy_taunt_flip_end_07.mp3	És most ezt!	
 SPY-0786	taunts/spy/spy_taunt_flip_end_12.mp3	Nagy finálé!	
-SPY-0787	taunts/spy/spy_taunt_flip_end_14.mp3	Könnyűnek mutatom!	
+SPY-0787	taunts/spy/spy_taunt_flip_end_14.mp3	Könnyűnek látszik!	
 SPY-0788	taunts/spy/spy_taunt_flip_end_16.mp3	Piruett!	
 SPY-0789	taunts/spy/spy_taunt_flip_exert_01.mp3	Hmmgh!	
 SPY-0790	taunts/spy/spy_taunt_flip_exert_02.mp3	Uhh!	
-SPY-0791	taunts/spy/spy_taunt_flip_exert_07.mp3	Fel önnel!	
-SPY-0792	taunts/spy/spy_taunt_flip_exert_08.mp3	Fel önnel!	
+SPY-0791	taunts/spy/spy_taunt_flip_exert_07.mp3	Föl vele!	
+SPY-0792	taunts/spy/spy_taunt_flip_exert_08.mp3	Föl vele!	
 SPY-0793	taunts/spy/spy_taunt_flip_exert_09.mp3	És fordul!	
 SPY-0794	taunts/spy/spy_taunt_flip_exert_10.mp3	Így ni!	
 SPY-0795	taunts/spy/spy_taunt_flip_fun_01.mp3	Haha!	[laughs]
@@ -815,7 +815,7 @@ SPY-0813	taunts/spy/spy_taunt_head_exert_15.mp3	Aú!
 SPY-0814	taunts/spy/spy_taunt_head_int_02.mp3	Fejeljünk össze!	
 SPY-0815	taunts/spy/spy_taunt_head_int_05.mp3	Pont ide!	
 SPY-0816	taunts/spy/spy_taunt_head_int_12.mp3	Fejeljen!	
-SPY-0817	taunts/spy/spy_taunt_head_int_21.mp3	Fejet előre!	
+SPY-0817	taunts/spy/spy_taunt_head_int_21.mp3	Fejjel előre!	
 SPY-0818	taunts/spy/spy_taunt_head_int_26.mp3	Fejjel előre, kérem!	
 SPY-0819	taunts/spy/spy_taunt_head_pain_01.mp3	Aj, aj, aj!	
 SPY-0820	taunts/spy/spy_taunt_head_pain_11.mp3	Ó, remek! Agyrázkódás!	
@@ -855,7 +855,7 @@ SPY-0853	taunts/spy/spy_trade_17.mp3	Gyűjteményem gyöngye.
 SPY-0854	taunts/spy/spy_trade_18.mp3	Gyűjteményem koronája.	
 SPY-0855	taunts/spy/spy_trade_20.mp3	Drága az ízlésem.	
 SPY-0856	taunts/spy/spy_trade_22.mp3	A luxusra nem sajnálom a pénzt.	
-SPY-0857	taunts/spy_feelgood01.mp3	Remek a kedvem!	
+SPY-0857	taunts/spy_feelgood01.mp3	Très bon a kedvem!	
 SPY-0858	taunts/spy_highfive01.mp3	Csapjon bele!	
 SPY-0859	taunts/spy_highfive02.mp3	Csapjon ide!	
 SPY-0860	taunts/spy_highfive03.mp3	Ki csatlakozik?	
@@ -889,12 +889,12 @@ SPY-0887	taunts/spy_taunts12.mp3	Mind túlbecsülték magukat!
 SPY-0888	taunts/spy_taunts13.mp3	Tudja, a bujkálás nem menti meg.	
 SPY-0889	taunts/spy_taunts14.mp3	Maguknak a Dr. Neeeem név illene!	[mocking]
 SPY-0890	taunts/spy_taunts15.mp3	Kontárok!	[mocking]
-SPY-0891	taunts/spy_taunts16.mp3	Utoljára lát most engem.	
+SPY-0891	taunts/spy_taunts16.mp3	Most lát engem utoljára.	
 SPY-0892	toughbreak/spy_quest_complete_easy_01.mp3	Siker!	
 SPY-0893	toughbreak/spy_quest_complete_easy_02.mp3	Gyerekjáték!	
 SPY-0894	toughbreak/spy_quest_complete_easy_03.mp3	Másnak ez még kihívás is volna!	[mocking]
 SPY-0895	toughbreak/spy_quest_complete_easy_04.mp3	És ezzel kész is!	
-SPY-0896	toughbreak/spy_quest_complete_easy_05.mp3	Újabb sikerünk van!	
+SPY-0896	toughbreak/spy_quest_complete_easy_05.mp3	Újabb küldetés kész!	
 SPY-0897	toughbreak/spy_quest_complete_easy_07.mp3	Új nap, új hát, újabb késszúrás!	[excited]
 SPY-0898	toughbreak/spy_quest_complete_hard_01.mp3	Igen, barátom! Megcsináltuk!	[excited]
 SPY-0899	toughbreak/spy_quest_complete_hard_02.mp3	Sikerült! Vagyis persze, hogy sikerült.	
