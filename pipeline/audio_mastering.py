@@ -255,6 +255,20 @@ def _safe_overlay_path(relative: str) -> Path:
     return Path(*pure.parts)
 
 
+def validate_overlay_targets(items: list[EmitItem], root: str | Path) -> list[tuple[EmitItem, Path]]:
+    root = Path(root)
+    resolved_root = root.resolve()
+    targets = []
+    for item in items:
+        relative = _safe_overlay_path(item.overlay_rel_path)
+        target = root / relative
+        resolved_target = target.resolve()
+        if resolved_target == resolved_root or not resolved_target.is_relative_to(resolved_root):
+            raise ValueError(f"overlay target escapes output root: {item.overlay_rel_path!r}")
+        targets.append((item, target))
+    return targets
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -267,9 +281,9 @@ def emit_overlay(items: list[EmitItem], overlay_root: str | Path) -> dict:
     root = Path(overlay_root)
     wrote = kept = 0
     manifest = hashlib.sha256()
-    for item in items:
-        relative = _safe_overlay_path(item.overlay_rel_path)
-        source, target = Path(item.source_path), root / relative
+    targets = validate_overlay_targets(items, root)
+    for item, target in targets:
+        source = Path(item.source_path)
         source_digest, size = _sha256(source), source.stat().st_size
         manifest.update(f"{item.overlay_rel_path}\0{size}\0{source_digest}\n".encode())
         if target.is_file() and target.stat().st_size == size and _sha256(target) == source_digest:

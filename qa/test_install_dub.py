@@ -90,6 +90,41 @@ class InstallDubTests(unittest.TestCase):
         with self.mapped(), self.assertRaisesRegex(FileNotFoundError, "1 of 11933"):
             install_dub.collect_install_items(output_root=self.output, require_complete=True)
 
+    def test_require_complete_rejects_symlinked_output(self) -> None:
+        link = self.entries[-1].output_path
+        target = self.sandbox / "outside.mp3"
+        target.write_bytes(b"external")
+        link.unlink()
+        link.symlink_to(target)
+        with self.mapped(), self.assertRaisesRegex(FileNotFoundError, "1 of 11933"):
+            install_dub.collect_install_items(output_root=self.output, require_complete=True)
+
+    def test_rejects_unsafe_mapped_overlay_path(self) -> None:
+        self.entries[1].sound_rel_path = "../../outside.mp3"
+        with self.mapped(), self.assertRaisesRegex(ValueError, "unsafe overlay path"):
+            install_dub.collect_install_items(output_root=self.output)
+
+    def test_install_rejects_symlinked_overlay_parent_before_any_write(self) -> None:
+        outside = self.sandbox / "external"
+        outside.mkdir()
+        victim = outside / "target.mp3"
+        overlay = self.game / "tf/custom/tf2hu_dub"
+        (overlay / "sound/vo").mkdir(parents=True)
+        (overlay / "sound/vo/test1.mp3").write_bytes(b"original")
+        (overlay / "sound/vo/test2.mp3").unlink(missing_ok=True)
+        (overlay / "sound/vo/test2.mp3").symlink_to(outside, target_is_directory=True)
+        self.entries[2].sound_rel_path = "sound/vo/test2.mp3/target.mp3"
+        self.entries[2].output_path.write_bytes(b"new payload")
+        with self.mapped(), self.assertRaises((ValueError, OSError)):
+            install_dub.install_overlay(output_root=self.output, game_root=self.game)
+        self.assertFalse(victim.exists())
+        self.assertEqual((overlay / "sound/vo/test1.mp3").read_bytes(), b"original")
+
+    def test_rejects_unknown_mapping_verdict(self) -> None:
+        self.entries[1].verdict = "pending"
+        with self.mapped(), self.assertRaisesRegex(ValueError, "unknown mapping verdict"):
+            install_dub.collect_install_items(output_root=self.output)
+
     def test_uninstall_is_idempotent_and_preserves_stock_vpk(self) -> None:
         with self.mapped():
             install_dub.install_overlay(output_root=self.output, game_root=self.game)

@@ -129,6 +129,27 @@ class MasteringIOTests(unittest.TestCase):
             (root / "overlay/nested/audio.bin").write_bytes(b"corrupt")
             self.assertTrue(audio_mastering.verify_overlay([item], root / "overlay"))
 
+    def test_emit_prevalidates_all_targets_before_replacing_any(self):
+        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+            root = Path(tmp)
+            first_source = root / "first.bin"
+            second_source = root / "second.bin"
+            first_source.write_bytes(b"replacement")
+            second_source.write_bytes(b"external")
+            overlay = root / "overlay"
+            (overlay / "voice").mkdir(parents=True)
+            first_target = overlay / "voice/first.bin"
+            first_target.write_bytes(b"original")
+            external = root / "external"
+            external.mkdir()
+            (overlay / "voice/escape").symlink_to(external, target_is_directory=True)
+            items = [audio_mastering.EmitItem(first_source, "voice/first.bin"),
+                     audio_mastering.EmitItem(second_source, "voice/escape/second.bin")]
+            with self.assertRaises((ValueError, OSError)):
+                audio_mastering.emit_overlay(items, overlay)
+            self.assertEqual(first_target.read_bytes(), b"original")
+            self.assertFalse((external / "second.bin").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

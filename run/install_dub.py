@@ -8,10 +8,13 @@ import hashlib
 import os
 from pathlib import Path, PurePosixPath
 import shutil
+import stat
 import sys
 
 from mapping import path_map
-from pipeline.audio_mastering import EmitItem, emit_overlay, verify_overlay
+from pipeline.audio_mastering import (
+    EmitItem, emit_overlay, validate_overlay_targets, verify_overlay,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,11 +52,22 @@ def collect_install_items(*, output_root: str | Path = ROOT / "output",
     for entry in entries:
         if entry.verdict == "drop":
             continue
-        if entry.output_path.is_file() and entry.output_path.stat().st_size > 0:
+        if entry.verdict != "translate":
+            raise ValueError(f"unknown mapping verdict for install: {entry.verdict}")
+        relative = PurePosixPath(entry.sound_rel_path)
+        if ("\\" in entry.sound_rel_path or relative.is_absolute()
+                or relative.parts[:2] != ("sound", "vo")
+                or any(part in ("", ".", "..") for part in relative.parts)):
+            raise ValueError(f"unsafe overlay path: {entry.sound_rel_path}")
+        try:
+            output_stat = entry.output_path.lstat()
+        except OSError:
+            output_stat = None
+        if (output_stat is not None and stat.S_ISREG(output_stat.st_mode)
+                and output_stat.st_size > 0):
             items.append(EmitItem(source_path=entry.output_path,
                                   overlay_rel_path=entry.sound_rel_path))
-            if entry.verdict == "translate":
-                translate_available += 1
+            translate_available += 1
         else:
             missing.append(entry.output_path)
     if require_complete and missing:
@@ -149,6 +163,7 @@ def install_overlay(*, output_root: str | Path = ROOT / "output",
     items, coverage = collect_install_items(output_root=output_root,
                                             require_complete=require_complete)
     target_overlay = overlay_root(game)
+    validate_overlay_targets(items, target_overlay)
     orphans = _orphans(items, target_overlay)
     if dry_run:
         expected = {PurePosixPath(item.overlay_rel_path).as_posix(): item
