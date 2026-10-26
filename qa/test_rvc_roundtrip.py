@@ -22,6 +22,14 @@ class GateTests(unittest.TestCase):
         result = evaluate_gate(self.rows()[:3], "model-hash")
         self.assertEqual(result["status"], "BLOCKED")
 
+    def test_unknown_role_cannot_be_ignored_beside_a_passing_probe_set(self):
+        for role in (None, "unknown"):
+            with self.subTest(role=role):
+                rows = self.rows() + [{**self.rows()[0], "role": role, "name": "extra.wav"}]
+                result = evaluate_gate(rows, "model-hash")
+                self.assertEqual(result["status"], "BLOCKED")
+                self.assertTrue(any("role" in reason for reason in result["reasons"]))
+
     def test_nan_cannot_pass(self):
         clips = self.rows()
         clips[0]["idx0"] = math.nan

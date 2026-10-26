@@ -80,13 +80,16 @@ def evaluate_gate(clips: list[dict], model_hash: str, *, seed: int | None = None
     if clips and any(not isinstance(c.get("envelope"), (int, float)) or
                      not math.isfinite(c["envelope"]) or c["envelope"] < .50 for c in clips):
         status = "FAIL"; reasons.append("envelope correlation below 0.50 or invalid")
+    if any(c.get("role") not in ("train", "holdout") for c in clips):
+        status = "BLOCKED"
+        reasons.append("unknown or missing clip role")
     train_mean = sum(c["idx0"] for c in train) / len(train) if train and all(
         isinstance(c.get("idx0"), (int, float)) and math.isfinite(c["idx0"]) for c in train) else None
     hold_mean = sum(c["idx0"] for c in holdout) / len(holdout) if holdout and all(
         isinstance(c.get("idx0"), (int, float)) and math.isfinite(c["idx0"]) for c in holdout) else None
-    identity = {"model_hash": model_hash, "seed": seed, "clips": sorted(
+    identity = {"model_hash": model_hash, "seed": seed, "clips": sorted((
         (c.get("role"), c.get("name"), c.get("clip_sha256"), c.get("converted_sha256"),
-         c.get("converted050_sha256")) for c in clips)}
+         c.get("converted050_sha256")) for c in clips), key=lambda row: json.dumps(row))}
     return {"status": status, "reasons": reasons, "train_idx0_mean": train_mean,
             "holdout_idx0_mean": hold_mean,
             "evidence_sha256": hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()}
