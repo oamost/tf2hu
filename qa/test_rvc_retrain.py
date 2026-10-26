@@ -188,6 +188,16 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(self.trains, 1)
         self.assertEqual(len(checks), 1)
 
+    def test_validation_identity_binds_asr_weights_and_runtime_versions(self):
+        model = self.root / "model.bin"
+        model.write_bytes(b"first-asr")
+        first = rvc_retrain.validation_identity([model], {"faster-whisper": "1"})
+        other_runtime = rvc_retrain.validation_identity([model], {"faster-whisper": "2"})
+        model.write_bytes(b"different-asr")
+        other_asr = rvc_retrain.validation_identity([model], {"faster-whisper": "1"})
+        self.assertNotEqual(first, other_runtime)
+        self.assertNotEqual(first, other_asr)
+
 
 if __name__ == "__main__":
     unittest.main()

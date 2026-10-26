@@ -55,6 +55,24 @@ def training_identity(dataset_digest: str, parameters: dict,
     return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
 
 
+def validation_identity(dependencies: list[Path], runtime: dict) -> str:
+    return training_identity("", {"gate": "idx0-.80-.75-envelope-.50", "runtime": runtime},
+                             dependencies)
+
+
+def current_validation_identity() -> str:
+    from qa.rvc_roundtrip import local_asr_snapshot
+    dependencies = [ROOT / "qa/rvc_roundtrip.py", ROOT / "qa/audio_qa.py",
+                    ROOT / "pipeline/rvc_convert.py"]
+    dependencies += sorted(path for path in local_asr_snapshot().rglob("*") if path.is_file())
+    script = ("import importlib.metadata as m,json,sys; "
+              "print(json.dumps({'python':sys.version, **{n:m.version(n) for n in "
+              "('faster-whisper','ctranslate2','av','numpy')}}))")
+    runtime = subprocess.run([str(ROOT / "thirdparty/venv/bin/python"), "-c", script],
+                             cwd=ROOT, capture_output=True, text=True, check=True)
+    return validation_identity(dependencies, json.loads(runtime.stdout))
+
+
 def validation_command(model: Path, dataset: Path, out: Path,
                        clips: Path | None = None) -> list[str]:
     command = [str(ROOT / "thirdparty/venv/bin/python"), "-m", "qa.rvc_roundtrip",
@@ -244,10 +262,7 @@ def main(argv=None) -> int:
             raise ValueError(f"pretrained checksum mismatch: {name}")
     dependencies = [ROOT / "run/rvc_train.py", ROOT / "run/rvc_step.py",
                     PRETRAINED / "f0G48k.pth", PRETRAINED / "f0D48k.pth"]
-    evaluation_dependencies = [ROOT / "qa/rvc_roundtrip.py", ROOT / "qa/audio_qa.py",
-                               ROOT / "pipeline/rvc_convert.py"]
-    evaluation_identity = training_identity("", {"gate": "idx0-.80-.75-envelope-.50"},
-                                             evaluation_dependencies)
+    evaluation_identity = current_validation_identity()
     root = args.model_root.resolve()
     env = os.environ.copy()
     env.update(PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(ROOT / "thirdparty/tmp"),
@@ -323,7 +338,8 @@ def main(argv=None) -> int:
                                         validation_identity=evaluation_identity)
             results[speaker] = verdict.get("passed") is True
             log("PASS" if results[speaker] else "BLOCKED", "speaker-result", speaker=speaker,
-                elapsed_s=round(time.monotonic() - started, 1), verdict=verdict)
+                elapsed_s=round(time.monotonic() - started, 1),
+                model_hash=verdict.get("model_hash"), gate=verdict.get("gate"))
         except Exception as error:
             results[speaker] = False
             log("FAIL", "speaker-error", speaker=speaker, error=repr(error))
