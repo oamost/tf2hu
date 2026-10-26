@@ -1,12 +1,15 @@
 """Candidate isolation and interruption recovery for pretrained RVC retraining."""
 
 import hashlib
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
 from run import rvc_retrain
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,6 +100,93 @@ class CandidateTests(unittest.TestCase):
         self.active.rename(backup)
         self.run_candidate(lambda path: {"passed": False})
         self.assertEqual((self.active / "model.pth").read_bytes(), b"old")
+
+    def test_validation_command_uses_project_not_training_interpreter(self):
+        command = rvc_retrain.validation_command(self.active, self.root, self.root / "audio")
+        self.assertEqual(Path(command[0]), ROOT / "thirdparty/venv/bin/python")
+        self.assertEqual(command[1:3], ["-m", "qa.rvc_roundtrip"])
+
+    def test_adoption_refuses_different_dataset_or_scratch_training(self):
+        self.train(self.active)
+        with self.assertRaisesRegex(ValueError, "dataset"):
+            rvc_retrain.check_adoption(self.active, "changed")
+        with self.assertRaisesRegex(ValueError, "fine-tune"):
+            rvc_retrain.check_adoption(self.active, "dataset")
+
+    def test_training_identity_changes_on_parameter_or_dependency_bytes(self):
+        dependency = self.root / "code.py"
+        dependency.write_text("first")
+        first = rvc_retrain.training_identity("dataset", {"epochs": 40}, [dependency])
+        changed_params = rvc_retrain.training_identity("dataset", {"epochs": 41}, [dependency])
+        dependency.write_text("second")
+        changed_code = rvc_retrain.training_identity("dataset", {"epochs": 40}, [dependency])
+        self.assertNotEqual(first, changed_params)
+        self.assertNotEqual(first, changed_code)
+
+    def test_promotion_failure_restores_previous_model(self):
+        original = Path.rename
+
+        def interrupted(path, target):
+            if "_candidates" in path.parts:
+                raise OSError("interrupted promotion")
+            return original(path, target)
+        with patch.object(Path, "rename", interrupted):
+            with self.assertRaisesRegex(OSError, "interrupted promotion"):
+                self.run_candidate(self.pass_gate)
+        self.assertEqual((self.active / "model.pth").read_bytes(), b"old")
+
+    def test_recovery_proves_completed_export_and_last_run_pretrained_pair(self):
+        rvc = self.root / "rvc"
+        experiment = rvc / "logs/proof"
+        experiment.mkdir(parents=True)
+        weights = rvc / "assets/weights"
+        weights.mkdir(parents=True)
+        (weights / "proof.pth").write_bytes(b"candidate")
+        (experiment / "filelist.txt").write_text("clip|feature|pitch|0\n")
+        pretrained = rvc / "assets/pretrained_v2"
+        pretrained.mkdir()
+        for name in ("f0G48k.pth", "f0D48k.pth"):
+            (pretrained / name).write_bytes(name.encode())
+        settings = {"pretrainG": "assets/pretrained_v2/f0G48k.pth",
+                    "pretrainD": "assets/pretrained_v2/f0D48k.pth",
+                    "total_epoch": 40, "version": "v2", "sample_rate": "48k"}
+        log = experiment / "train.log"
+        log.write_text("stamp\tproof\tINFO\t" + repr(settings) + "\n"
+                       "<All keys matched successfully>\n" * 2 +
+                       "====> Epoch: 40\nTraining completed; saving the final model\n")
+        evidence = rvc_retrain.recover_training_evidence(rvc, "proof", weights / "proof.pth")
+        self.assertIn("pretrained", evidence)
+        settings["pretrainG"] = ""
+        with log.open("a") as handle:
+            handle.write("stamp\tproof\tINFO\t" + repr(settings) + "\n")
+        with self.assertRaisesRegex(ValueError, "pretrained|completed"):
+            rvc_retrain.recover_training_evidence(rvc, "proof", weights / "proof.pth")
+
+    def test_cli_dry_run_does_not_train_or_mutate_models(self):
+        dataset = self.root / "datasets/speaker/train"
+        dataset.mkdir(parents=True)
+        (dataset / "clip.wav").write_bytes(b"audio")
+        before = (self.active / "model.pth").read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            code = rvc_retrain.main(["speaker", "--dataset-root", str(dataset.parent.parent),
+                                     "--model-root", str(self.root), "--dry-run"])
+        self.assertEqual(code, 0)
+        self.assertIn("speaker", output.getvalue())
+        self.assertEqual((self.active / "model.pth").read_bytes(), before)
+        self.assertFalse((self.root / "_candidates").exists())
+
+    def test_changed_validator_rechecks_without_retraining(self):
+        rvc_retrain.process_candidate("speaker", self.root, "identity", self.train,
+                                      self.pass_gate, validation_identity="first")
+        checks = []
+
+        def changed(candidate):
+            checks.append(candidate)
+            return self.pass_gate(candidate)
+        rvc_retrain.process_candidate("speaker", self.root, "identity", self.train,
+                                      changed, validation_identity="second")
+        self.assertEqual(self.trains, 1)
+        self.assertEqual(len(checks), 1)
 
 
 if __name__ == "__main__":

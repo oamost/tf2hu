@@ -7,12 +7,29 @@ gate are bound to the candidate's content hash and training identity.
 
 from __future__ import annotations
 
+import argparse
+import ast
+from datetime import datetime, timezone
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
+import time
 
-from run.rvc_train import file_hash
+from run.rvc_train import dataset_hash, file_hash
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PRETRAINED = ROOT / "thirdparty/rvc/assets/pretrained_v2"
+PINNED = {
+    "f0G48k.pth": "b5d51f589cc3632d4eae36a315b4179397695042edc01d15312e1bddc2b764a4",
+    "f0D48k.pth": "2269b73c7a4cf34da09aea99274dabf99b2ddb8a42cbfb065fb3c0aa9a2fc748",
+}
+PARAMETERS = {"epochs": 40, "batch": 32, "save_every": 10,
+              "cache_gpu": 1, "rate": "48k", "version": "v2", "f0": 1}
 
 
 def write_record(path: Path, record: dict) -> None:
@@ -29,6 +46,77 @@ def checked_record(directory: Path) -> dict:
     if not record.get("dataset_hash"):
         raise ValueError(f"dataset hash missing: {directory}")
     return record
+
+
+def training_identity(dataset_digest: str, parameters: dict,
+                      dependencies: list[Path]) -> str:
+    record = {"dataset": dataset_digest, "parameters": parameters,
+              "dependencies": {str(path): file_hash(path) for path in dependencies}}
+    return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
+
+
+def validation_command(model: Path, dataset: Path, out: Path,
+                       clips: Path | None = None) -> list[str]:
+    command = [str(ROOT / "thirdparty/venv/bin/python"), "-m", "qa.rvc_roundtrip",
+               "--model", str(model.resolve()), "--dataset", str(dataset.resolve()),
+               "--out", str(out.resolve())]
+    if clips is not None:
+        command += ["--clips", str(clips.resolve())]
+    return command
+
+
+def check_adoption(directory: Path, dataset_digest: str) -> dict:
+    record = checked_record(directory)
+    if record["dataset_hash"] != dataset_digest:
+        raise ValueError("adopted dataset differs from staged dataset")
+    command = record.get("command", [])
+    required = {"--epochs": "40", "--batch": "32", "--cache-gpu": "1"}
+    try:
+        if ("--fresh" not in command or "--allow-scratch" in command
+                or not all(command[command.index(key) + 1] == value
+                           for key, value in required.items())
+                or not command[command.index("--exp") + 1].endswith("_ft")):
+            raise ValueError("not a completed pretrained fine-tune")
+    except (ValueError, IndexError):
+        raise ValueError("not a completed pretrained fine-tune") from None
+    return record
+
+
+def recover_training_evidence(rvc: Path, experiment: str, weight: Path) -> dict:
+    """Recover original training lineage, not a claim that validation passed."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", experiment):
+        raise ValueError("invalid experiment name")
+    directory = rvc / "logs" / experiment
+    lines = (directory / "train.log").read_text().splitlines()
+    starts = [(index, line.split("\t")[-1]) for index, line in enumerate(lines)
+              if "'pretrainG':" in line and line.split("\t")[-1].startswith("{")]
+    if not starts:
+        raise ValueError("no pretrained training record")
+    index, raw = starts[-1]
+    settings = ast.literal_eval(raw)
+    final_run = "\n".join(lines[index + 1:])
+    if (settings.get("total_epoch") != 40 or settings.get("version") != "v2"
+            or settings.get("sample_rate") != "48k"
+            or final_run.count("<All keys matched successfully>") < 2
+            or "====> Epoch: 40" not in final_run
+            or "Training completed; saving the final model" not in final_run):
+        raise ValueError("last pretrained run is not completed at epoch 40")
+    pretrained = {}
+    for key, name in (("pretrainG", "f0G48k.pth"), ("pretrainD", "f0D48k.pth")):
+        declared = settings.get(key)
+        if not declared:
+            raise ValueError("pretrained pair not loaded")
+        path = (rvc / declared).resolve()
+        expected = (rvc / "assets/pretrained_v2" / name).resolve()
+        if path != expected:
+            raise ValueError("different pretrained pair was loaded")
+        pretrained[name] = file_hash(path)
+    export = rvc / "assets/weights" / f"{experiment}.pth"
+    if file_hash(export) != file_hash(weight):
+        raise ValueError("completed export differs from recovered model hash")
+    return {"experiment": experiment, "settings": settings,
+            "pretrained": pretrained, "training_log_hash": file_hash(directory / "train.log"),
+            "filelist_hash": file_hash(directory / "filelist.txt")}
 
 
 def recover_promotion(root: Path, speaker: str) -> None:
@@ -69,7 +157,8 @@ def promote(root: Path, speaker: str, candidate: Path) -> None:
 
 
 def process_candidate(speaker: str, root: Path, identity: str, train, validate,
-                      *, adopt: Path | None = None) -> dict:
+                      *, adopt: Path | None = None,
+                      validation_identity: str = "") -> dict:
     """Train once, revalidate safely, then replace the complete model bundle.
 
     ``train(candidate_dir)`` must emit a hashed model and provenance;
@@ -89,8 +178,11 @@ def process_candidate(speaker: str, root: Path, identity: str, train, validate,
         verdict = current.get("validation", {})
         if (current.get("training_identity") == identity
                 and verdict.get("passed") is True
+                and verdict.get("validation_identity", "") == validation_identity
                 and verdict.get("model_hash") == current["model_hash"]):
             return verdict
+        if current.get("training_identity") == identity and adopt is None:
+            adopt = active
     candidate = root / "_candidates" / speaker / identity
     ready = False
     if (candidate / "provenance.txt").is_file():
@@ -110,6 +202,7 @@ def process_candidate(speaker: str, root: Path, identity: str, train, validate,
         write_record(candidate / "provenance.txt", record)
     before = checked_record(candidate)
     verdict = validate(candidate)
+    verdict["validation_identity"] = validation_identity
     after = checked_record(candidate)
     if after["model_hash"] != before["model_hash"]:
         raise ValueError("model hash changed during validation")
@@ -120,3 +213,125 @@ def process_candidate(speaker: str, root: Path, identity: str, train, validate,
         write_record(candidate / "provenance.txt", after)
         promote(root, speaker, candidate)
     return verdict
+
+
+def log(level: str, event: str, **fields) -> None:
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    body = " ".join(f"{key}={str(value).replace(chr(10), ' ')!r}"
+                    for key, value in fields.items())
+    line = f"[{stamp}] [rvc-recovery] [RETRAIN] [{level}] {event} {body}\n"
+    with (ROOT / "log.txt").open("a", encoding="utf-8") as stream:
+        stream.write(line)
+    print(line, end="", flush=True)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("speakers", nargs="+")
+    parser.add_argument("--dataset-root", type=Path, required=True)
+    parser.add_argument("--model-root", type=Path, default=Path("/prod/audiomodels/tf2hu"))
+    parser.add_argument("--adopt", action="append", default=[], metavar="SPEAKER=MODEL_DIR")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    adopted = {}
+    for value in args.adopt:
+        name, separator, path = value.partition("=")
+        if not separator or name not in args.speakers:
+            parser.error("--adopt must be a requested SPEAKER=MODEL_DIR")
+        adopted[name] = Path(path).resolve()
+    for name, expected in PINNED.items():
+        if file_hash(PRETRAINED / name) != expected:
+            raise ValueError(f"pretrained checksum mismatch: {name}")
+    dependencies = [ROOT / "run/rvc_train.py", ROOT / "run/rvc_step.py",
+                    PRETRAINED / "f0G48k.pth", PRETRAINED / "f0D48k.pth"]
+    evaluation_dependencies = [ROOT / "qa/rvc_roundtrip.py", ROOT / "qa/audio_qa.py",
+                               ROOT / "pipeline/rvc_convert.py"]
+    evaluation_identity = training_identity("", {"gate": "idx0-.80-.75-envelope-.50"},
+                                             evaluation_dependencies)
+    root = args.model_root.resolve()
+    env = os.environ.copy()
+    env.update(PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(ROOT / "thirdparty/tmp"),
+               PYTHONPATH=str(ROOT))
+    results = {}
+    for speaker in dict.fromkeys(args.speakers):
+        if not re.fullmatch(r"[a-z][a-z0-9_-]*", speaker):
+            parser.error(f"invalid speaker slug: {speaker}")
+        dataset = (args.dataset_root / speaker).resolve()
+        digest = dataset_hash(dataset)
+        identity = training_identity(digest, PARAMETERS, dependencies)
+        if args.dry_run:
+            print(f"{speaker}: {'ADOPT + VALIDATE' if speaker in adopted else 'TRAIN + VALIDATE'} "
+                  f"candidate={root / '_candidates' / speaker / identity} "
+                  f"training_identity={identity}")
+            continue
+        started = time.monotonic()
+        try:
+            recovery = None
+            if speaker in adopted:
+                source = adopted[speaker]
+                original = check_adoption(source, digest)
+                command = original["command"]
+                experiment = command[command.index("--exp") + 1]
+                recovery = recover_training_evidence(ROOT / "thirdparty/rvc", experiment,
+                                                      source / "model.pth")
+
+            def train(candidate):
+                experiment = f"tf2hu_{speaker}_ft_{identity[:16]}"
+                command = [str(ROOT / "thirdparty/rvc_env/bin/python"),
+                           str(ROOT / "run/rvc_step.py"), "--speaker", "{speaker}",
+                           "--dataset", "{dataset}", "--output", "{output}",
+                           "--exp", experiment, "--fresh", "--epochs", "40",
+                           "--save-every", "10", "--batch", "32", "--cache-gpu", "1",
+                           "--pretrain-g", str(PRETRAINED / "f0G48k.pth"),
+                           "--pretrain-d", str(PRETRAINED / "f0D48k.pth")]
+                from run.rvc_train import run_speaker
+                expanded = [part.format(speaker=speaker, dataset=str(dataset), output=str(candidate))
+                            for part in command]
+                code = run_speaker(speaker, dataset, candidate, expanded, candidate / "model.pth",
+                                   digest, ROOT / "log.txt", "rvc-recovery")
+                if code:
+                    raise RuntimeError(f"training exited {code}")
+                record = checked_record(candidate)
+                record["training_parameters"] = PARAMETERS
+                record["pretrained"] = {name: file_hash(PRETRAINED / name) for name in PINNED}
+                record["training_code"] = {str(path.relative_to(ROOT)): file_hash(path)
+                                           for path in dependencies[:2]}
+                write_record(candidate / "provenance.txt", record)
+
+            def validate(candidate):
+                if recovery is not None:
+                    record = checked_record(candidate)
+                    record["recovered_training"] = recovery
+                    write_record(candidate / "provenance.txt", record)
+                out = ROOT / "bin/staging/rvc_gate" / speaker / identity
+                log("START", "validate", speaker=speaker)
+                proc = subprocess.run(validation_command(candidate, dataset, out), cwd=ROOT,
+                                      env=env, capture_output=True, text=True)
+                if proc.stderr:
+                    log("INFO", "validator-stderr", speaker=speaker, text=proc.stderr)
+                try:
+                    report = json.loads(proc.stdout.strip().splitlines()[-1])
+                except (ValueError, IndexError) as error:
+                    raise RuntimeError("validator did not return JSON") from error
+                if proc.returncode not in (0, 1) or "gate" not in report:
+                    raise RuntimeError(f"validator execution failed: {report}")
+                return {**report, "passed": report["gate"]["status"] == "PASS"}
+
+            log("START", "speaker", speaker=speaker, identity=identity)
+            verdict = process_candidate(speaker, root, identity, train, validate,
+                                        adopt=adopted.get(speaker),
+                                        validation_identity=evaluation_identity)
+            results[speaker] = verdict.get("passed") is True
+            log("PASS" if results[speaker] else "BLOCKED", "speaker-result", speaker=speaker,
+                elapsed_s=round(time.monotonic() - started, 1), verdict=verdict)
+        except Exception as error:
+            results[speaker] = False
+            log("FAIL", "speaker-error", speaker=speaker, error=repr(error))
+            # One failed speaker must not silently cancel the owner's request
+            # to retrain all the others. Its candidate and canonical survive.
+            continue
+    return 0 if all(results.values()) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
