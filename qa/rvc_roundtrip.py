@@ -72,6 +72,11 @@ def evaluate_gate(clips: list[dict], model_hash: str, *, seed: int | None = None
             status = "FAIL"; reasons.append(f"{role}: empty or nonfinite idx0 score")
         elif sum(values) / len(values) < threshold:
             status = "FAIL"; reasons.append(f"{role}: idx0 mean below {threshold:.2f}")
+    train_hashes = {c.get("clip_sha256") for c in train if c.get("clip_sha256")}
+    holdout_hashes = {c.get("clip_sha256") for c in holdout if c.get("clip_sha256")}
+    if train_hashes & holdout_hashes:
+        status = "BLOCKED"
+        reasons.append("train/holdout: source content hashes must be disjoint")
     if clips and any(not isinstance(c.get("envelope"), (int, float)) or
                      not math.isfinite(c["envelope"]) or c["envelope"] < .50 for c in clips):
         status = "FAIL"; reasons.append("envelope correlation below 0.50 or invalid")
@@ -129,6 +134,18 @@ def run(model_dir: Path, dataset: Path, out: Path, clips=None, *, seed: int | No
                 "gate": evaluate_gate([], model["model_hash"], seed=seed)}
     if any(not p.is_file() for _, _, p in identities):
         raise FileNotFoundError("one or more selected clip files are missing")
+    source_hashes = {role: set() for role in ("train", "holdout")}
+    for role, _, path in identities:
+        source_hashes[role].add(hashlib.sha256(path.read_bytes()).hexdigest())
+    if source_hashes["train"] & source_hashes["holdout"]:
+        return {"model_hash": model["model_hash"], "clips": [], "protocol": protocol,
+                "gate": {"status": "BLOCKED", "reasons": [
+                    "train/holdout: source content hashes must be disjoint"],
+                    "train_idx0_mean": None, "holdout_idx0_mean": None,
+                    "evidence_sha256": hashlib.sha256(json.dumps(
+                        {"model_hash": model["model_hash"], "overlap": sorted(
+                            source_hashes["train"] & source_hashes["holdout"]),
+                         "seed": seed}, sort_keys=True).encode()).hexdigest()}}
     asr = load_asr()
     out.mkdir(parents=True, exist_ok=True)
     results = []

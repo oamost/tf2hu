@@ -50,6 +50,18 @@ class GateTests(unittest.TestCase):
         rows[1]["clip_sha256"] = rows[0]["clip_sha256"]
         self.assertNotEqual(evaluate_gate(rows, "h")["status"], "PASS")
 
+    def test_same_source_content_cannot_be_train_and_holdout(self):
+        rows = self.rows()
+        rows[3]["clip_sha256"] = rows[0]["clip_sha256"]
+        result = evaluate_gate(rows, "h")
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(any("train/holdout" in reason for reason in result["reasons"]))
+
+    def test_same_basename_with_different_role_content_is_allowed(self):
+        rows = self.rows()
+        rows[3]["name"] = rows[0]["name"]
+        self.assertEqual(evaluate_gate(rows, "h")["status"], "PASS")
+
     def test_similarity_is_exact_project_token_similarity(self):
         self.assertEqual(similarity("Jaj!", "Aha."), token_similarity("Jaj!", "Aha."))
         self.assertEqual(similarity("one two three", "one two"), .7)
@@ -75,6 +87,26 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result["gate"]["status"], "BLOCKED")
                 load.assert_not_called()
 
+    def test_overlapping_source_bytes_block_before_asr_or_conversion(self):
+        from qa.rvc_roundtrip import run
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
+            root = Path(temp)
+            selected = []
+            for role, count in (("train", 3), ("holdout", 2)):
+                for i in range(count):
+                    path = root / role / f"{i}.wav"
+                    path.parent.mkdir(exist_ok=True)
+                    path.write_bytes(b"train0" if role == "holdout" and i == 0 else f"{role}{i}".encode())
+                    selected.append((role, path))
+            with patch("qa.rvc_roundtrip.verify_rvc_model", return_value={"model_hash": "h"}), \
+                 patch("qa.rvc_roundtrip.resolve_clips", return_value=selected), \
+                 patch("qa.rvc_roundtrip.load_asr") as load, \
+                 patch("qa.rvc_roundtrip.convert_clip") as convert:
+                result = run(root, root, root / "out")
+            self.assertEqual(result["gate"]["status"], "BLOCKED")
+            load.assert_not_called()
+            convert.assert_not_called()
+
     def test_empty_original_is_execution_error_before_conversion(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
             root = Path(temp)
@@ -82,7 +114,7 @@ class GateTests(unittest.TestCase):
             for role, count in (("train", 3), ("holdout", 2)):
                 for i in range(count):
                     path = root / role / f"{i}.wav"
-                    path.parent.mkdir(exist_ok=True); path.write_bytes(b"wav")
+                    path.parent.mkdir(exist_ok=True); path.write_bytes(f"{role}{i}".encode())
                     selected.append((role, path))
             with patch("qa.rvc_roundtrip.verify_rvc_model", return_value={"model_hash": "h"}), \
                  patch("qa.rvc_roundtrip.resolve_clips", return_value=selected), \
