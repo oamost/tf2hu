@@ -1,0 +1,304 @@
+"""Build one static HTML page for A/B listening of paired reference and dub audio.
+
+The page is self-contained: no server, no network, no build step. It takes a JSON
+manifest of items and writes a single file that plays the original and the dub of
+each line side by side, with a play-sequence control and lightweight per-line
+flagging kept in the browser's local storage.
+
+Manifest shape (a JSON list):
+
+    [{"id": "...", "speaker": "...", "kind": "...",
+      "english_audio": "/abs/path.mp3", "hungarian_audio": "/abs/path.wav",
+      "english_text": "...", "hungarian_text": "..."}]
+
+Audio paths may be absolute; they are rewritten relative to the output page so the
+page keeps working when the tree is moved.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+from pathlib import Path
+import sys
+
+
+REQUIRED_FIELDS = ("id", "english_audio", "hungarian_audio")
+
+
+def _relative(target: str | Path, base_dir: str | Path) -> str:
+    """Return a page-relative POSIX path, leaving absolute URLs untouched."""
+    value = str(target)
+    if "://" in value:
+        return value
+    path = Path(value)
+    if not path.is_absolute():
+        return path.as_posix()
+    # A page usually lives in a staging directory far from the game tree, so the
+    # relative path may climb out of it with "..": that is expected and correct.
+    return Path(os.path.relpath(path.resolve(), Path(base_dir).resolve())).as_posix()
+
+
+def _escaped(value: object) -> str:
+    return html.escape("" if value is None else str(value), quote=True)
+
+
+def _row(item: dict, base_dir: Path) -> str:
+    english_audio = _escaped(_relative(item["english_audio"], base_dir))
+    hungarian_audio = _escaped(_relative(item["hungarian_audio"], base_dir))
+    line_id = _escaped(item["id"])
+    speaker = _escaped(item.get("speaker", ""))
+    kind = _escaped(item.get("kind", ""))
+    english_text = _escaped(item.get("english_text", ""))
+    hungarian_text = _escaped(item.get("hungarian_text", ""))
+    return f"""    <section class="line" data-id="{line_id}" data-speaker="{speaker}"
+             data-kind="{kind}">
+      <header>
+        <span class="who">{speaker}</span>
+        <span class="id">{line_id}</span>
+        <span class="kind">{kind}</span>
+        <span class="flags">
+          <button type="button" class="ok" title="sounds right">&#10003;</button>
+          <button type="button" class="bad" title="flag a problem">&#10007;</button>
+        </span>
+      </header>
+      <div class="pair">
+        <div class="side">
+          <label>EN</label>
+          <audio controls preload="none" src="{english_audio}"></audio>
+        </div>
+        <div class="side">
+          <label>HU</label>
+          <audio controls preload="none" src="{hungarian_audio}"></audio>
+        </div>
+      </div>
+      <p class="text"><span class="en">{english_text}</span>
+         <span class="hu">{hungarian_text}</span></p>
+      <input class="note" type="text" placeholder="what is wrong? (optional)">
+    </section>"""
+
+
+def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
+    """Return the complete page for the given manifest items."""
+    if not items:
+        raise ValueError("at least one item is required")
+    missing = [str(index) for index, item in enumerate(items)
+               if any(field not in item for field in REQUIRED_FIELDS)]
+    if missing:
+        raise ValueError(f"items missing required fields: {', '.join(missing)}")
+    base = Path(base_dir)
+    speakers = sorted({str(item.get("speaker", "")) for item in items})
+    options = "\n".join(f'          <option value="{_escaped(name)}">{_escaped(name)}</option>'
+                        for name in speakers)
+    rows = "\n".join(_row(item, base) for item in items)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_escaped(title)}</title>
+<style>
+  :root {{ color-scheme: light dark; --edge: #8884; }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0 auto; max-width: 1100px; padding: 1rem 1.25rem 4rem;
+         font: 15px/1.45 system-ui, sans-serif; }}
+  h1 {{ font-size: 1.25rem; margin: 0 0 .25rem; }}
+  .toolbar {{ position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap;
+             gap: .6rem; align-items: center; padding: .6rem 0;
+             background: Canvas; border-bottom: 1px solid var(--edge); }}
+  .toolbar select, .toolbar input, .toolbar button {{ font: inherit; padding: .25rem .5rem; }}
+  .toolbar button {{ cursor: pointer; }}
+  #status {{ opacity: .7; margin-left: auto; font-variant-numeric: tabular-nums; }}
+  .line {{ border: 1px solid var(--edge); border-radius: 8px; padding: .6rem .75rem;
+          margin: .75rem 0; }}
+  .line.ok {{ border-color: #2a7; box-shadow: 0 0 0 1px #2a7 inset; }}
+  .line.bad {{ border-color: #c33; box-shadow: 0 0 0 1px #c33 inset; }}
+  .line.playing {{ background: color-mix(in srgb, Canvas 85%, Highlight); }}
+  .line header {{ display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }}
+  .who {{ font-weight: 600; }}
+  .id, .kind {{ font-family: ui-monospace, monospace; font-size: .85em; opacity: .8; }}
+  .flags {{ margin-left: auto; display: flex; gap: .3rem; }}
+  .flags button {{ width: 2rem; height: 1.8rem; cursor: pointer; font-size: 1rem; }}
+  .flags button.ok.on {{ background: #2a7; color: #fff; border-color: #2a7; }}
+  .flags button.bad.on {{ background: #c33; color: #fff; border-color: #c33; }}
+  .pair {{ display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; margin: .5rem 0; }}
+  .side {{ display: flex; align-items: center; gap: .5rem; min-width: 0; }}
+  .side label {{ font-weight: 600; width: 2rem; }}
+  .side audio {{ width: 100%; height: 34px; }}
+  .text {{ margin: .25rem 0; display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; }}
+  .text .en {{ opacity: .65; }}
+  .text .hu {{ font-weight: 600; }}
+  .note {{ width: 100%; font: inherit; padding: .25rem .4rem; margin-top: .35rem; }}
+  @media (max-width: 760px) {{ .pair {{ grid-template-columns: 1fr; }} }}
+</style>
+</head>
+<body>
+<h1>{_escaped(title)}</h1>
+<div class="toolbar">
+  <button type="button" id="sequence">Play sequence EN &#8594; HU</button>
+  <button type="button" id="stop">Stop</button>
+  <label>speaker <select id="speaker"><option value="">all</option>
+{options}
+  </select></label>
+  <label><input type="checkbox" id="flagged"> flagged only</label>
+  <button type="button" id="export">Copy findings</button>
+  <span id="status"></span>
+</div>
+<main>
+{rows}
+</main>
+<script>
+const KEY = "tf2hu-listening-flags";
+const rows = [...document.querySelectorAll(".line")];
+const status = document.getElementById("status");
+const store = () => {{
+  try {{ return JSON.parse(localStorage.getItem(KEY) || "{{}}"); }} catch {{ return {{}}; }}
+}};
+const save = (data) => localStorage.setItem(KEY, JSON.stringify(data));
+
+function paint() {{
+  const data = store();
+  rows.forEach((row) => {{
+    const entry = data[row.dataset.id] || {{}};
+    row.classList.toggle("ok", entry.verdict === "ok");
+    row.classList.toggle("bad", entry.verdict === "bad");
+    row.querySelector(".ok").classList.toggle("on", entry.verdict === "ok");
+    row.querySelector(".bad").classList.toggle("on", entry.verdict === "bad");
+    const note = row.querySelector(".note");
+    if (document.activeElement !== note) {{ note.value = entry.note || ""; }}
+  }});
+  const flagged = Object.values(store()).filter((e) => e.verdict || e.note).length;
+  const visible = rows.filter((r) => !r.hidden).length;
+  status.textContent = `${{visible}} shown \\u00b7 ${{flagged}} flagged`;
+}}
+
+function setFlag(row, verdict) {{
+  const data = store();
+  const entry = data[row.dataset.id] || {{}};
+  entry.verdict = entry.verdict === verdict ? "" : verdict;
+  data[row.dataset.id] = entry;
+  save(data);
+  paint();
+}}
+
+rows.forEach((row) => {{
+  row.querySelector(".ok").onclick = () => setFlag(row, "ok");
+  row.querySelector(".bad").onclick = () => setFlag(row, "bad");
+  row.querySelector(".note").oninput = (event) => {{
+    const data = store();
+    data[row.dataset.id] = {{...data[row.dataset.id], note: event.target.value}};
+    save(data);
+    status.textContent = "note saved";
+  }};
+}});
+
+const speakerFilter = document.getElementById("speaker");
+const flaggedOnly = document.getElementById("flagged");
+function applyFilter() {{
+  const who = speakerFilter.value;
+  const data = store();
+  rows.forEach((row) => {{
+    const entry = data[row.dataset.id] || {{}};
+    const keep = (!who || row.dataset.speaker === who)
+      && (!flaggedOnly.checked || entry.verdict || entry.note);
+    row.hidden = !keep;
+  }});
+  paint();
+}}
+speakerFilter.onchange = applyFilter;
+flaggedOnly.onchange = applyFilter;
+
+let sequenceStop = false;
+const wait = (audio) => new Promise((resolve) => {{
+  const done = () => {{ audio.removeEventListener("ended", done);
+                        audio.removeEventListener("error", done); resolve(); }};
+  audio.addEventListener("ended", done);
+  audio.addEventListener("error", done);
+}});
+document.getElementById("sequence").onclick = async () => {{
+  sequenceStop = false;
+  for (const row of rows.filter((r) => !r.hidden)) {{
+    if (sequenceStop) break;
+    const [en, hu] = row.querySelectorAll("audio");
+    document.querySelectorAll(".playing").forEach((r) => r.classList.remove("playing"));
+    row.classList.add("playing");
+    row.scrollIntoView({{ block: "center", behavior: "smooth" }});
+    en.currentTime = 0; hu.currentTime = 0;
+    en.play().catch(() => {{}});
+    await wait(en);
+    if (sequenceStop) break;
+    hu.play().catch(() => {{}});
+    await wait(hu);
+  }}
+  document.querySelectorAll(".playing").forEach((r) => r.classList.remove("playing"));
+}};
+document.getElementById("stop").onclick = () => {{
+  sequenceStop = true;
+  document.querySelectorAll("audio").forEach((a) => a.pause());
+}};
+
+document.getElementById("export").onclick = async () => {{
+  const data = store();
+  const lines = rows.filter((r) => data[r.dataset.id]?.verdict || data[r.dataset.id]?.note)
+    .map((r) => {{
+      const e = data[r.dataset.id];
+      return `${{r.dataset.id}}\\t${{r.dataset.speaker}}\\t${{r.dataset.kind}}\\t`
+        + `${{e.verdict || ""}}\\t${{(e.note || "").replace(/\\t/g, " ")}}`;
+    }});
+  const body = ["id\\tspeaker\\tkind\\tverdict\\tnote", ...lines].join("\\n");
+  try {{
+    await navigator.clipboard.writeText(body);
+    status.textContent = `${{lines.length}} finding(s) copied`;
+  }} catch {{
+    const area = document.createElement("textarea");
+    area.value = body; document.body.appendChild(area); area.select();
+    document.execCommand("copy"); area.remove();
+    status.textContent = "findings copied";
+  }}
+}};
+
+paint();
+</script>
+</body>
+</html>
+"""
+
+
+def write_page(items: list[dict], output: str | Path, *, title: str) -> Path:
+    """Write the page next to audio it can reach and return its path."""
+    target = Path(output)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(build_html(items, title=title, base_dir=target.parent), encoding="utf-8")
+    return target
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build a static A/B listening page")
+    parser.add_argument("--items", required=True, help="JSON manifest of listening items")
+    parser.add_argument("--output", required=True, help="HTML file to write")
+    parser.add_argument("--title", default="Listening")
+    parser.add_argument("--check-files", action="store_true",
+                        help="fail if any referenced audio file is missing")
+    args = parser.parse_args(argv)
+    try:
+        items = json.loads(Path(args.items).read_text(encoding="utf-8"))
+        if not isinstance(items, list):
+            raise ValueError("manifest must be a JSON list")
+        if args.check_files:
+            missing = [str(item.get(field, "")) for item in items
+                       for field in ("english_audio", "hungarian_audio")
+                       if not Path(str(item.get(field, ""))).is_file()]
+            if missing:
+                raise ValueError("missing audio files: " + ", ".join(missing[:5]))
+        target = write_page(items, args.output, title=args.title)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"listening page failed: {error}", file=sys.stderr)
+        return 1
+    print(target)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
