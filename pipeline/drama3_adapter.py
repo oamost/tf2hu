@@ -25,7 +25,7 @@ EXPECTED_SPEC_SHA256 = "3f902b50fb5a84fa8bb58522d510ad7de3a4030d4f92cfd7dd516a06
 DEFAULT_RUNTIME_DIR = ROOT / "thirdparty/audio.cpp-bin/runtime"
 DEFAULT_TMP_DIR = ROOT / "thirdparty/tmp"
 REQUIRED_RUNTIME_LIBS = ("libcudart.so.12", "libcublas.so.12", "libcublasLt.so.12", "libcufft.so.11")
-CPU_EXPERT_LAYERS_BF16_24GB = 12
+CPU_EXPERT_LAYERS_BF16_24GB = 14
 DEFAULT_MAX_TOKENS = 512
 
 
