@@ -116,6 +116,36 @@ class ComposeTests(unittest.TestCase):
                         self.assertEqual(line.count(row["hungarian"]), 1)
                         self.assertTrue(line.endswith(accents.LANGUAGE_HINT))
 
+    def test_the_request_builder_reproduces_this_composition_exactly(self):
+        # The accent A/B must measure the string that actually ships.  The
+        # builder is the thing that hands a line to the engine, so if its
+        # prompt ever drifts from `compose`, the experiment measures a
+        # different line than production speaks.
+        from pipeline.synthesis_request import Request
+        for path in sorted(CORPUS.glob("*.tsv")):
+            speaker = path.stem
+            with path.open(encoding="utf-8", newline="") as handle:
+                for row in csv.DictReader(handle, delimiter="\t"):
+                    prefix = accents.prefix_for(speaker, row["id"])
+                    request = Request(
+                        line_id=row["id"],
+                        text=row["hungarian"],
+                        output_path=f"output/{speaker}/{row['id']}.wav",
+                        style=prefix or "",
+                        tags=row["tags"],
+                        language="hu")
+                    with self.subTest(speaker=speaker, id=row["id"]):
+                        self.assertEqual(
+                            request.prompt,
+                            accents.compose(speaker, row["hungarian"],
+                                            row["tags"], row["id"]))
+                        if (speaker, row["id"]) in accents.EXCEPTIONS:
+                            self.assertEqual(
+                                request.prompt,
+                                accents.compose_baseline(
+                                    speaker, row["hungarian"], row["tags"],
+                                    row["id"]))
+
     def test_language_hint_appears_exactly_once(self):
         for speaker in accents.ACCENTS:
             line = accents.compose(speaker, "Szia.", "")

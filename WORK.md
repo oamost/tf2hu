@@ -83,6 +83,7 @@
 | T6.5 | Character continuity pass across the whole corpus | Avoid drifting voice/personality between batches |
 | T6.6 | Final listening/spot-check protocol | Human-perceived quality is the real target |
 | T6.9 | Resolve the 856 syllable-budget warnings across the eighteen corpora (Sniper 432, Scout 177, Engineer 101, Merasmus 68, Heavy 36, Demoman 26, Medic 9, Blutarch 3, Bot Worker 2, Pauling 1, Redmond 1) through timing QA and owner listening, shortening or retaking the rows that overrun their slot | A line that cannot fit its slot is clipped or rushed in game, and the warning is a measurement rather than a taste |
+| T6.14 | Decide and, only if it earns it, implement the per-speaker accent direction in production: run the blind paired A/B that `qa/accent_directions.py --manifest` emits (40 trials, judged by ear after RVC conversion) and integrate only if the accented take wins on being audibly accented, not caricature, and stable take to take, then move the per-speaker table to `mapping/` and the composer to `pipeline/` so synthesis actually applies it | The direction channel is the only place a national colour can go, but an accent is legal by construction and unmeasured, so it is a post-first-output decision rather than a default: once the first full corpus is generated and tested in game it may turn out that RVC identity plus the Hungarian performance already carries the character, and then the accent is never needed at all |
 
 ## Tier 7 — Installment and round-trip
 
