@@ -34,8 +34,8 @@ variable under test; `EXPERIMENT` describes the paired A/B that decides it.
 Two failure modes the taxonomy is built to avoid:
 
 * **Caricature.**  A heavy accent direction can slide into mockery, and must
-  stay stable across takes or the character drifts line to line.  Hence the
-  deliberate "subtle" and the listen-after-RVC protocol.
+  stay stable across takes or the character drifts line to line. Strength and
+  stability remain open pending owner listening to raw Drama 3 output.
 * **Making a native a foreigner.**  An Australian accent on the Sniper would
   not make him Australian in Hungarian, it would make him a foreigner.  Only
   characters who *are* foreigners in the fiction get an accent prefix; the
@@ -226,6 +226,17 @@ def prefix_for(speaker: str, line_id: str | None = None) -> str | None:
     return accent.prefix
 
 
+def experiment_prefix_for(speaker: str, strength: str,
+                          line_id: str | None = None) -> str | None:
+    """Return an experiment accent arm without changing production defaults."""
+    if strength not in ("subtle", "strong"):
+        raise ValueError("experiment strength must be 'subtle' or 'strong'")
+    prefix = prefix_for(speaker, line_id)
+    if prefix is None or strength == "subtle":
+        return prefix
+    return prefix.replace(" subtle ", " strong ", 1)
+
+
 def compose(speaker: str, hungarian: str, tags: str = "",
             line_id: str | None = None) -> str:
     """The exact string to hand the synthesiser for one line.
@@ -372,7 +383,7 @@ def audit(speakers: list[str] | None = None) -> list[str]:
 
 @dataclass(frozen=True)
 class Trial:
-    """One paired A/B: the same line, with and without the accent prefix."""
+    """One paired A/B: the same line, with subtle versus strong accent."""
 
     speaker: str
     line_id: str
@@ -402,8 +413,7 @@ def experiment_manifest(per_speaker: int = 10) -> list[Trial]:
     interaction of a style prefix with a point tag is exactly what is
     unverified.  Within each half the lines are spread across the syllable
     budget so short and long lines are both represented.  Judgement is by ear,
-    blind, after RVC conversion — before conversion the accent is still the
-    only thing being tested, but after conversion it is the thing that ships.
+    blind, on raw Drama 3 output. Baseline is subtle; treatment is strong.
     """
     budgets = budget_table()
     trials: list[Trial] = []
@@ -430,10 +440,14 @@ def experiment_manifest(per_speaker: int = 10) -> list[Trial]:
                 seconds=seconds,
                 budget=budget,
                 tags=row["tags"],
-                baseline=compose_baseline(speaker, row["hungarian"], row["tags"],
-                                          row["id"]),
-                treatment=compose(speaker, row["hungarian"], row["tags"],
-                                  row["id"]),
+                baseline=" ".join(part for part in (
+                    experiment_prefix_for(speaker, "subtle", row["id"]),
+                    row["tags"].strip(), row["hungarian"].strip(), LANGUAGE_HINT)
+                    if part),
+                treatment=" ".join(part for part in (
+                    experiment_prefix_for(speaker, "strong", row["id"]),
+                    row["tags"].strip(), row["hungarian"].strip(), LANGUAGE_HINT)
+                    if part),
             ))
     return trials
 

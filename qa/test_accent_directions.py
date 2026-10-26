@@ -294,9 +294,29 @@ class ManifestTests(unittest.TestCase):
 
     def test_manifest_arms_differ_only_by_the_prefix(self):
         for trial in accents.experiment_manifest():
-            prefix = accents.prefix_for(trial.speaker)
+            subtle = accents.experiment_prefix_for(
+                trial.speaker, "subtle", trial.line_id)
+            strong = accents.experiment_prefix_for(
+                trial.speaker, "strong", trial.line_id)
             with self.subTest(id=trial.line_id):
-                self.assertEqual(trial.treatment, f"{prefix} {trial.baseline}")
+                self.assertEqual(trial.baseline.partition("]")[0] + "]", subtle)
+                self.assertEqual(trial.treatment.partition("]")[0] + "]", strong)
+                self.assertEqual(trial.baseline.replace(subtle, "", 1),
+                                 trial.treatment.replace(strong, "", 1))
+                self.assertTrue(trial.baseline.endswith(accents.LANGUAGE_HINT))
+                self.assertTrue(trial.treatment.endswith(accents.LANGUAGE_HINT))
+
+    def test_experiment_prefix_is_explicit_and_production_stays_subtle(self):
+        self.assertEqual(accents.experiment_prefix_for("heavy", "subtle"),
+                         accents.prefix_for("heavy"))
+        self.assertEqual(accents.experiment_prefix_for("heavy", "strong"),
+                         "[Hungarian with a strong Russian accent]")
+        for strength in ("neutral", "STRONG"):
+            with self.assertRaises(ValueError):
+                accents.experiment_prefix_for("heavy", strength)
+        self.assertIsNone(accents.experiment_prefix_for("spy", "strong", "SPY-0180"))
+        self.assertEqual(accents.prefix_for("heavy"),
+                         "[Hungarian with a subtle Russian accent]")
 
     def test_manifest_lines_exist_in_the_corpus(self):
         ids = set()

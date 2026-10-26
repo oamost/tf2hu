@@ -326,7 +326,7 @@ def build_spike_requests(*, out_dir: str | Path,
                          include_variance: bool = True,
                          include_accent_ab: bool = True
                          ) -> tuple[list[Request], list[dict]]:
-    from qa.accent_directions import experiment_manifest, prefix_for
+    from qa.accent_directions import experiment_manifest
 
     requests: list[Request] = []
     meta_rows: list[dict] = []
@@ -405,9 +405,10 @@ def build_spike_requests(*, out_dir: str | Path,
             root = base / "accent_ab" / trial.speaker
             emit("accent_ab_baseline", stimulus,
                  root / f"{trial.line_id}_baseline.wav", refs=refs,
-                 sampling=sampling, tags=trial.tags)
+                  sampling=sampling, style=trial.baseline.split("]", 1)[0] + "]",
+                  tags=trial.tags)
             emit("accent_ab_treatment", stimulus,
                  root / f"{trial.line_id}_treatment.wav", refs=refs,
-                 sampling=sampling, style=prefix_for(trial.speaker, trial.line_id) or "",
+                  sampling=sampling, style=trial.treatment.split("]", 1)[0] + "]",
                  tags=trial.tags)
     return requests, meta_rows

@@ -20,6 +20,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReferenceSetTests(unittest.TestCase):
+    def test_accent_requests_use_subtle_and_strong_on_identical_paired_inputs(self):
+        from qa.accent_directions import experiment_manifest
+        requests, metadata = reference_set.build_spike_requests(
+            out_dir="out", include_sensitivity=False, include_variance=False)
+        paired = {}
+        for request, row in zip(requests, metadata):
+            if row["arm"].startswith("accent_ab_"):
+                paired.setdefault(row["line_id"], {})[row["arm"]] = (request, row)
+        self.assertEqual(set(paired), {trial.line_id for trial in experiment_manifest()})
+        for trial in experiment_manifest():
+            baseline, bmeta = paired[trial.line_id]["accent_ab_baseline"]
+            treatment, tmeta = paired[trial.line_id]["accent_ab_treatment"]
+            with self.subTest(line_id=trial.line_id):
+                self.assertEqual(baseline.text, treatment.text)
+                self.assertEqual(baseline.tags, treatment.tags)
+                self.assertEqual(baseline.references, treatment.references)
+                self.assertEqual(baseline.sampling, treatment.sampling)
+                self.assertIn("subtle", baseline.prompt)
+                self.assertIn("strong", treatment.prompt)
+                self.assertEqual(bmeta["seed"], tmeta["seed"])
+
     def test_frozen_reference_packs_and_prefix_invariance(self):
         self.assertEqual(len(reference_set.PRODUCTION_SPEAKERS), 18)
         for speaker in reference_set.PRODUCTION_SPEAKERS:
