@@ -1,0 +1,237 @@
+"""Game-independent PCM timing, mastering, and package emission utilities."""
+
+from __future__ import annotations
+
+from array import array
+from dataclasses import dataclass
+import hashlib
+import math
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import struct
+import subprocess
+import tempfile
+import wave
+
+
+@dataclass(frozen=True)
+class TimingPolicy:
+    silence_threshold_db: float = -45.0
+    pad_silence_s: float = 0.03
+    max_overrun_ratio: float = 1.10
+    max_atempo: float = 1.25
+    min_atempo: float = 0.90
+
+
+@dataclass(frozen=True)
+class MasteringPolicy:
+    sample_rate: int = 44100
+    channels: int = 1
+    target_peak_dbfs: float = -1.0
+    target_rms_dbfs: float = -18.0
+    max_gain_db: float = 18.0
+    mp3_quality: int = 2
+
+
+@dataclass(frozen=True)
+class EmitItem:
+    source_path: Path
+    overlay_rel_path: str
+
+
+def trim_silence_pcm16(samples: list[int] | array, sample_rate: int, *,
+                       threshold_db: float = -45.0, pad_s: float = 0.03) -> array:
+    data = array("h", samples)
+    if not data:
+        return data
+    threshold = 10 ** (threshold_db / 20.0) * 32767
+    active = [i for i, value in enumerate(data) if abs(value) > threshold]
+    if not active:
+        return data[:1]
+    pad = max(0, int(pad_s * sample_rate))
+    return data[max(0, active[0] - pad):min(len(data), active[-1] + pad + 1)]
+
+
+def compute_tempo_adjustment(current_seconds: float, target_seconds: float,
+                             policy: TimingPolicy = TimingPolicy()) -> dict:
+    if target_seconds <= 0 or current_seconds <= target_seconds * policy.max_overrun_ratio:
+        return {"atempo": 1.0, "fitted_seconds": current_seconds,
+                "overrun": False, "clamped": False}
+    needed = current_seconds / target_seconds
+    if needed <= policy.max_atempo:
+        return {"atempo": round(needed, 4), "fitted_seconds": current_seconds / needed,
+                "overrun": False, "clamped": False}
+    return {"atempo": policy.max_atempo,
+            "fitted_seconds": current_seconds / policy.max_atempo,
+            "overrun": True, "clamped": True}
+
+
+def _dbfs(amplitude: float) -> float:
+    return 20.0 * math.log10(amplitude / 32767) if amplitude > 0 else float("-inf")
+
+
+def normalize_pcm16(samples: array,
+                    policy: MasteringPolicy = MasteringPolicy()) -> tuple[array, dict]:
+    data = array("h", samples)
+    if not data:
+        return data, {"gain_db": 0.0, "input_rms_dbfs": float("-inf"),
+                      "output_rms_dbfs": float("-inf"), "output_peak_dbfs": float("-inf")}
+    mean = sum(data) / len(data)
+    centered = [value - mean for value in data]
+    peak = max(abs(value) for value in centered)
+    rms = math.sqrt(sum(value * value for value in centered) / len(centered))
+    input_db = _dbfs(rms)
+    peak_ceiling = 10 ** (policy.target_peak_dbfs / 20.0) * 32767
+    wanted_gain = (10 ** (policy.target_rms_dbfs / 20.0) * 32767 / rms) if rms else 1.0
+    gain = min(wanted_gain, 10 ** (policy.max_gain_db / 20.0),
+               peak_ceiling / peak if peak else float("inf"))
+    normalized = array("h", (max(-32768, min(32767, round(value * gain)))
+                              for value in centered))
+    out_rms = math.sqrt(sum(value * value for value in normalized) / len(normalized))
+    out_peak = max(abs(value) for value in normalized)
+    return normalized, {"gain_db": 20 * math.log10(gain) if gain > 0 else float("-inf"),
+                        "input_rms_dbfs": input_db, "output_rms_dbfs": _dbfs(out_rms),
+                        "output_peak_dbfs": _dbfs(out_peak)}
+
+
+def _read_wav(path: Path) -> tuple[array, int]:
+    with wave.open(str(path), "rb") as handle:
+        if handle.getsampwidth() != 2 or handle.getnchannels() != 1 or handle.getcomptype() != "NONE":
+            raise wave.Error("requires decoding")
+        raw = handle.readframes(handle.getnframes())
+        data = array("h")
+        data.frombytes(raw)
+        if struct.pack("=H", 1) != struct.pack("<H", 1):
+            data.byteswap()
+        return data, handle.getframerate()
+
+
+def _write_wav(path: Path, samples: array, sample_rate: int, channels: int = 1) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(channels)
+        handle.setsampwidth(2)
+        handle.setframerate(sample_rate)
+        handle.writeframes(samples.tobytes())
+
+
+def master_audio(source_wav: str | Path, target_path: str | Path, *,
+                 target_seconds: float | None = None,
+                 timing: TimingPolicy = TimingPolicy(),
+                 mastering: MasteringPolicy = MasteringPolicy(),
+                 tmp_dir: str | Path | None = None, ffmpeg: str = "ffmpeg",
+                 runner=subprocess.run) -> dict:
+    source, target = Path(source_wav), Path(target_path)
+    try:
+        samples, sample_rate = _read_wav(source)
+    except (wave.Error, EOFError):
+        decode_dir = Path(tmp_dir) if tmp_dir else Path("bin/staging/audio_mastering")
+        decode_dir.mkdir(parents=True, exist_ok=True)
+        decoded = decode_dir / f"{next(tempfile._get_candidate_names())}.decoded.wav"
+        try:
+            runner([ffmpeg, "-y", "-i", str(source), "-f", "wav", "-acodec", "pcm_s16le",
+                    "-ac", "1", str(decoded)], check=True, capture_output=True)
+            samples, sample_rate = _read_wav(decoded)
+        finally:
+            decoded.unlink(missing_ok=True)
+    original_seconds = len(samples) / sample_rate
+    trimmed = trim_silence_pcm16(samples, sample_rate,
+                                 threshold_db=timing.silence_threshold_db,
+                                 pad_s=timing.pad_silence_s)
+    trimmed_seconds = len(trimmed) / sample_rate
+    timing_result = compute_tempo_adjustment(
+        trimmed_seconds, target_seconds if target_seconds is not None else 0, timing)
+    mastered, stats = normalize_pcm16(trimmed, mastering)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    stage_dir = Path(tmp_dir) if tmp_dir else Path("bin/staging/audio_mastering")
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    normalized = stage_dir / f"{next(tempfile._get_candidate_names())}.wav"
+    staged_target = target.with_name(f"{target.stem}.staging{target.suffix}")
+    try:
+        _write_wav(normalized, mastered, sample_rate)
+        container = target.suffix.lower().lstrip(".")
+        needs_ffmpeg = (timing_result["atempo"] != 1.0 or container == "mp3"
+                        or sample_rate != mastering.sample_rate)
+        if needs_ffmpeg:
+            command = [ffmpeg, "-y", "-i", str(normalized)]
+            filters = []
+            if timing_result["atempo"] != 1.0:
+                filters.append(f"atempo={timing_result['atempo']}")
+            if filters:
+                command.extend(["-af", ",".join(filters)])
+            command.extend(["-ar", str(mastering.sample_rate), "-ac", str(mastering.channels)])
+            if container == "mp3":
+                command.extend(["-c:a", "libmp3lame", "-q:a", str(mastering.mp3_quality)])
+            else:
+                command.extend(["-c:a", "pcm_s16le"])
+            command.append(str(staged_target))
+            runner(command, check=True, capture_output=True)
+        else:
+            _write_wav(staged_target, mastered, sample_rate, mastering.channels)
+        os.replace(staged_target, target)
+    finally:
+        normalized.unlink(missing_ok=True)
+        staged_target.unlink(missing_ok=True)
+    final_seconds = (timing_result["fitted_seconds"] if timing_result["atempo"] != 1.0
+                     else trimmed_seconds)
+    return {"target_path": str(target), "container": container,
+            "trimmed_seconds": trimmed_seconds, "final_seconds": final_seconds,
+            "timing": timing_result, "mastering": stats,
+            "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
+
+
+def _safe_overlay_path(relative: str) -> Path:
+    pure = PurePosixPath(relative)
+    if not relative or pure.is_absolute() or ".." in pure.parts or "\\" in relative:
+        raise ValueError(f"invalid overlay path: {relative!r}")
+    return Path(*pure.parts)
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def emit_overlay(items: list[EmitItem], overlay_root: str | Path) -> dict:
+    root = Path(overlay_root)
+    wrote = kept = 0
+    manifest = hashlib.sha256()
+    for item in items:
+        relative = _safe_overlay_path(item.overlay_rel_path)
+        source, target = Path(item.source_path), root / relative
+        source_digest, size = _sha256(source), source.stat().st_size
+        manifest.update(f"{item.overlay_rel_path}\0{size}\0{source_digest}\n".encode())
+        if target.is_file() and target.stat().st_size == size and _sha256(target) == source_digest:
+            kept += 1
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        staged = target.with_name(f"{target.stem}.staging{target.suffix}")
+        try:
+            shutil.copyfile(source, staged)
+            os.replace(staged, target)
+        finally:
+            staged.unlink(missing_ok=True)
+        wrote += 1
+    return {"total": len(items), "wrote": wrote, "kept": kept,
+            "manifest_sha256": manifest.hexdigest()}
+
+
+def verify_overlay(items: list[EmitItem], overlay_root: str | Path) -> list[str]:
+    root = Path(overlay_root)
+    problems = []
+    for item in items:
+        try:
+            target = root / _safe_overlay_path(item.overlay_rel_path)
+        except ValueError as error:
+            problems.append(str(error))
+            continue
+        source = Path(item.source_path)
+        if not target.is_file():
+            problems.append(f"missing overlay file: {item.overlay_rel_path}")
+        elif target.stat().st_size != source.stat().st_size or _sha256(target) != _sha256(source):
+            problems.append(f"overlay differs from source: {item.overlay_rel_path}")
+    return problems

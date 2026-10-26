@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+from array import array
+import importlib
+import inspect
+import tempfile
+from pathlib import Path
+import unittest
+import wave
+
+from mapping import path_map
+from pipeline import audio_mastering
+
+
+class PathMapTests(unittest.TestCase):
+    def test_corpus_map_is_complete_and_audits_cleanly(self):
+        entries = path_map.build_path_map()
+        self.assertEqual(len(entries), 12728)
+        self.assertEqual(path_map.audit_path_map(entries), [])
+        self.assertEqual(sum(entry.verdict == "translate" for entry in entries), 12006)
+        self.assertEqual(sum(entry.verdict == "carry" for entry in entries), 722)
+        self.assertEqual(sum(entry.container == "mp3" for entry in entries), 12668)
+        self.assertEqual(sum(entry.container == "wav" for entry in entries), 60)
+
+    def test_translation_index_contains_corpus_ids(self):
+        entries = path_map.by_line_id()
+        self.assertEqual(len(entries), 12006)
+        self.assertIn("SCOUT-0001", entries)
+        self.assertIn("HEAVY-0001", entries)
+        self.assertEqual(path_map.by_rel_path().__len__(), 12728)
+
+
+class TimingTests(unittest.TestCase):
+    def test_trim_preserves_speech_and_padding(self):
+        samples = array("h", [0] * 100 + [12000] * 100 + [0] * 100)
+        trimmed = audio_mastering.trim_silence_pcm16(samples, 1000, pad_s=0.01)
+        self.assertEqual(len(trimmed), 120)
+        self.assertEqual(trimmed[10:110], array("h", [12000] * 100))
+
+    def test_tempo_budget_and_clamp(self):
+        policy = audio_mastering.TimingPolicy()
+        self.assertEqual(audio_mastering.compute_tempo_adjustment(10, 9.5, policy)["atempo"], 1.0)
+        moderate = audio_mastering.compute_tempo_adjustment(11.5, 10, policy)
+        self.assertAlmostEqual(moderate["atempo"], 1.15)
+        self.assertFalse(moderate["overrun"])
+        extreme = audio_mastering.compute_tempo_adjustment(20, 10, policy)
+        self.assertEqual(extreme["atempo"], policy.max_atempo)
+        self.assertTrue(extreme["overrun"])
+
+    def test_normalize_reaches_loudness_without_clipping(self):
+        samples = array("h", [1000, -1000] * 1000)
+        normalized, stats = audio_mastering.normalize_pcm16(samples)
+        self.assertLessEqual(max(abs(x) for x in normalized), 29205)
+        self.assertAlmostEqual(stats["output_rms_dbfs"], -18.0, delta=0.1)
+        self.assertAlmostEqual(stats["output_peak_dbfs"], -18.0, delta=0.1)
+
+
+class MasteringIOTests(unittest.TestCase):
+    def test_master_wav_and_mp3_are_valid_outputs(self):
+        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+            root = Path(tmp)
+            source = root / "source.wav"
+            with wave.open(str(source), "wb") as handle:
+                handle.setnchannels(1)
+                handle.setsampwidth(2)
+                handle.setframerate(44100)
+                handle.writeframes(array("h", [8000, -8000] * 2205).tobytes())
+            wav_target = root / "master.wav"
+            result = audio_mastering.master_audio(source, wav_target)
+            self.assertTrue(wav_target.is_file())
+            self.assertEqual(len(result["sha256"]), 64)
+            with wave.open(str(wav_target), "rb") as handle:
+                self.assertEqual(handle.getframerate(), 44100)
+                self.assertEqual(handle.getsampwidth(), 2)
+            mp3_target = root / "master.mp3"
+            audio_mastering.master_audio(source, mp3_target)
+            self.assertTrue(mp3_target.is_file())
+            self.assertGreater(mp3_target.stat().st_size, 0)
+
+    def test_pipeline_has_no_project_specific_imports(self):
+        source = inspect.getsource(importlib.import_module("pipeline.audio_mastering"))
+        for forbidden in ("mapping", "qa", "run"):
+            self.assertNotRegex(source, rf"(?m)^\s*(?:from|import)\s+{forbidden}(?:\.|\s|$)")
+        self.assertNotIn("tf2", source.lower())
+
+    def test_overlay_is_idempotent_and_detects_corruption(self):
+        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+            root = Path(tmp)
+            source = root / "source.bin"
+            source.write_bytes(b"sample payload")
+            item = audio_mastering.EmitItem(source, "nested/audio.bin")
+            first = audio_mastering.emit_overlay([item], root / "overlay")
+            second = audio_mastering.emit_overlay([item], root / "overlay")
+            self.assertEqual((first["wrote"], first["kept"]), (1, 0))
+            self.assertEqual((second["wrote"], second["kept"]), (0, 1))
+            self.assertEqual(audio_mastering.verify_overlay([item], root / "overlay"), [])
+            (root / "overlay/nested/audio.bin").write_bytes(b"corrupt")
+            self.assertTrue(audio_mastering.verify_overlay([item], root / "overlay"))
+
+
+if __name__ == "__main__":
+    unittest.main()
