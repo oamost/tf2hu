@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from dataclasses import replace
 from datetime import datetime, timezone
 from functools import lru_cache
 import hashlib
@@ -87,7 +88,8 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     for row in lines:
         target = Path(output_root) / "sound/vo" / row["rel_path"]
         old = ledger.get(speaker, {}).get(row["line_id"], {})
-        if (old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == refs_hash
+        if (not old.get("rejected")
+                and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == refs_hash
                 and old.get("rvc_model_hash") == model_hash and target.is_file()
                 and target.stat().st_size > 0):
             completed += 1
@@ -182,6 +184,11 @@ def _content_token_count(text: str) -> int:
     return len(normalize_hu_for_asr(text).split())
 
 
+def _attempt_seed(seed: int, attempt: int) -> int:
+    """Use consecutive seeds: attempt 0 preserves today's seed; each retry adds one."""
+    return seed + attempt
+
+
 def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT / "output",
             staging_root: str | Path = ROOT / "bin/staging/dub",
             ledger_path: str | Path = ROOT / "state/dub_ledger.json",
@@ -254,10 +261,16 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
 
     def process(chunk, offset):
         """Synthesize and emit one chunk, halving it on failure to isolate a bad line."""
-        specs = [SynthLineSpec(row["line_id"], row["hungarian"], row["tags"],
-                               row["style"], str(Path(staging_root) / current["speaker"] /
-                                                "drama3" / f"{row['line_id']}.wav"))
-                 for row in chunk]
+        def spec(row):
+            attempts = ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0)
+            sampling = replace(current["profile"].sampling,
+                               seed=_attempt_seed(seed, attempts))
+            return SynthLineSpec(
+                row["line_id"], row["hungarian"], row["tags"], row["style"],
+                str(Path(staging_root) / current["speaker"] / "drama3" / f"{row['line_id']}.wav"),
+                sampling=sampling)
+
+        specs = [spec(row) for row in chunk]
         try:
             result = synthesize_speaker_batch(current["profile"], specs,
                                               staging_dir=Path(staging_root) / current["speaker"],
@@ -303,6 +316,12 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     else:
                         gate_summary["failed_lines"] += 1
                         report["failed_lines"] += 1
+                        previous = ledger.setdefault(current["speaker"], {}).get(row["line_id"], {})
+                        ledger[current["speaker"]][row["line_id"]] = {
+                            "attempts": previous.get("attempts", 0) + 1,
+                            "rejected": True,
+                            "last_similarity": similarity,
+                            "last_problems": problems}
                         gate_summary["failures"].append(
                             {"line_id": row["line_id"], "similarity": similarity,
                              "problems": problems})
@@ -326,7 +345,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     "rvc_model_hash": (current["plan"]["rvc_model_hash"]
                                        if current["use_rvc"] else None),
                     "output_sha256": encoded["sha256"],
-                    "profile_hash": result["profile_hash"]}
+                    "profile_hash": result["profile_hash"],
+                    "attempts": ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0)}
         except IntelligibilityGateError:
             raise
         except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:

@@ -150,7 +150,7 @@ class DubRunnerTests(unittest.TestCase):
             self.assertEqual((report["gate"]["gated_lines"], report["gate"]["passed_lines"],
                               report["gate"]["failed_lines"]), (1, 1, 0))
 
-    def test_gate_failure_isolated_and_reported_without_output_or_ledger(self):
+    def test_gate_failure_isolated_and_reported_with_rejection_record(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
             lines = self._gate_lines([("L1", "Ez itt rendben van"),
@@ -161,7 +161,8 @@ class DubRunnerTests(unittest.TestCase):
             import json
             ledger = json.loads((root / "ledger.json").read_text(encoding="utf-8"))
             self.assertFalse((root / "out/sound/vo/L1.wav").exists())
-            self.assertNotIn("L1", ledger["unit"])
+            self.assertEqual(ledger["unit"]["L1"]["attempts"], 1)
+            self.assertTrue(ledger["unit"]["L1"]["rejected"])
             self.assertTrue((root / "out/sound/vo/L2.wav").is_file())
             self.assertIn("L2", ledger["unit"])
             self.assertEqual(report["completed_lines"], 1)
@@ -467,6 +468,94 @@ class DubRunnerTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertTrue(expected.issubset(report))
         self.assertEqual(report["voice_path"], "drama3")
+
+    def test_attempt_seed_is_unchanged_then_deterministic_and_collision_free(self):
+        from run.generate_dub import _attempt_seed
+        self.assertEqual(_attempt_seed(42, 0), 42)
+        seeds = [_attempt_seed(42, attempt) for attempt in range(12)]
+        self.assertEqual(len(set(seeds)), len(seeds))
+        self.assertEqual(seeds, [_attempt_seed(42, attempt) for attempt in range(12)])
+        self.assertNotEqual(_attempt_seed(42, 1), _attempt_seed(42, 2))
+
+    def _run_retry_case(self, root, gate, received_seeds):
+        from run.generate_dub import run_dub
+        model = root / "models" / "unit"
+        model.mkdir(parents=True, exist_ok=True)
+        (model / "model.pth").touch()
+        (model / "provenance.txt").write_text("trained", encoding="utf-8")
+        lines = self._gate_lines([("L1", "Ez itt rendben van")])
+
+        def batch(profile, pending, **kwargs):
+            received_seeds.extend(spec.sampling.seed for spec in pending)
+            items = []
+            for spec in pending:
+                output = Path(kwargs["staging_dir"]) / "drama3" / f"{spec.line_id}.wav"
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(b"wav")
+                items.append({"line_id": spec.line_id, "final_wav_path": str(output)})
+            return {"profile_hash": "profile", "items": items}
+
+        def encode(source, target, **kwargs):
+            target = Path(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"audio")
+            return {"output_path": str(target), "bytes": 5,
+                    "sha256": hashlib.sha256(b"audio").hexdigest()}
+
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
+                "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                "run.generate_dub.encode_to_output", side_effect=encode), mock.patch(
+                "run.generate_dub._content_token_count", return_value=5):
+            return run_dub(speakers=["unit"], output_root=root / "out",
+                           staging_root=root / "staging", ledger_path=root / "ledger.json",
+                           model_store=root / "models", skip_gpu_check=True, seed=42, gate=gate)
+
+    def test_rejection_is_persisted_pending_and_next_success_uses_incremented_seed(self):
+        import json
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            seeds = []
+            reject = self.fake_gate({"L1": (0.2, ["low similarity"])})
+            first = self._run_retry_case(root, reject, seeds)
+            ledger_path = root / "ledger.json"
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            rejection = ledger["unit"]["L1"]
+            self.assertEqual((rejection["attempts"], rejection["last_similarity"],
+                              rejection["last_problems"]), (1, 0.2, ["low similarity"]))
+            self.assertTrue(rejection["rejected"])
+            self.assertEqual((first["completed_lines"], first["failed_lines"]), (0, 1))
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)):
+                plan = plan_speaker("unit", output_root=root / "out", model_store=root / "models",
+                                    ledger=ledger)
+            self.assertEqual((plan["completed_lines"], len(plan["pending_lines"])), (0, 1))
+            success = self._run_retry_case(root, self.fake_gate({"L1": (0.9, [])}), seeds)
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            completed = ledger["unit"]["L1"]
+            self.assertEqual(seeds, [42, 43])
+            self.assertEqual(completed["attempts"], 1)
+            self.assertNotIn("rejected", completed)
+            self.assertNotIn("last_similarity", completed)
+            self.assertEqual(success["completed_lines"], 1)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
+                    "run.generate_dub._refs_hash", return_value=completed["refs_hash"]):
+                final_plan = plan_speaker("unit", output_root=root / "out", model_store=root / "models",
+                                           ledger=ledger)
+            self.assertEqual((final_plan["completed_lines"], final_plan["pending_lines"]), (1, []))
+
+    def test_per_line_sampling_override_reaches_request_and_absence_uses_profile(self):
+        profile = SpeakerVoiceProfile("unit", (Reference("ref.wav", "ref"),),
+                                      sampling=Sampling(seed=42, max_tokens=512))
+        override = Sampling(seed=43, max_tokens=512)
+        overridden, fallback = build_speaker_requests(profile, [
+            SynthLineSpec("retry", "Szia", sampling=override), SynthLineSpec("base", "Helló")
+        ], out_dir="out")
+        self.assertEqual(overridden.sampling, override)
+        self.assertEqual(fallback.sampling, profile.sampling)
 
 
 if __name__ == "__main__":

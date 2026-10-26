@@ -49,6 +49,7 @@ class SynthLineSpec:
     tags: str = ""
     style_override: str | None = None
     output_path: str = ""
+    sampling: Sampling | None = None
 
 
 def build_speaker_requests(profile: SpeakerVoiceProfile, lines: list[SynthLineSpec], *,
@@ -62,7 +63,8 @@ def build_speaker_requests(profile: SpeakerVoiceProfile, lines: list[SynthLineSp
                       output_path=line.output_path or str(Path(out_dir) / f"{line.line_id}.wav"),
                       style=line.style_override if line.style_override is not None else profile.style,
                       tags=line.tags, language=profile.language,
-                      references=profile.references, sampling=profile.sampling,
+                      references=profile.references,
+                      sampling=line.sampling if line.sampling is not None else profile.sampling,
                       chunk_chars=profile.chunk_chars)
         problems = req.problems()
         if problems:
