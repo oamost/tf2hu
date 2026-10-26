@@ -230,6 +230,17 @@ Simulated against the real `/etc/mkinitcpio.conf` + package drop-in: `MODULES`
 becomes `(gpu_unlock)` and resolves to
 `insmod …/updates/dkms/gpu_unlock.ko.zst targets=0000:05:00.0`.
 
+**Independent audit, reproduced by the orchestrator.** Every artifact was
+verified present and byte-identical, not merely named: the module at the exact
+`modinfo` path (`e5ea7d70…`, 44,130 B compressed), all 5 firmware blobs hashed
+against `/usr/lib/firmware/…` (5/5 match), the modprobe drop-in byte-identical
+(`5cb5f310…`) with `targets=0000:05:00.0`, `dkms status` installed for 7.2.11,
+package integrity **0 altered files**, `10de:2203` present in `main.c`'s
+`supported_ids[]`, Secure Boot off, and `/proc/cmdline` setting no
+`gpu_unlock.*`. Only two rows did not pass: **this `?` bug** (fails) and **the
+hardware unlock itself** (unprovable before boot). The installer's own check is
+now fixed and returns PASS against the current image.
+
 **A no-reboot upgrade is ruled out as a cause.** The owner ran `pacman -Syu` at
 02:13 and installed gpu-unlock at 02:21:01, 20 seconds after that transaction
 closed, with no reboot between. The 105-package transaction touched **none** of
@@ -281,6 +292,15 @@ Expect exactly `gpu_unlock`, with no `?`. Revert:
      another full power-off with the PSU switched is required.
    Revert if the driver misbehaves: `sudo bash
    /prod/gpu_unlock/gpu_unlock_uninstall.sh --apply` + another full power-off.
+   **Strict acceptance test** (exits 0 only if both the selector write and the
+   unlock happened, and nvidia bound cleanly):
+   ```bash
+   journalctl -k -b | grep -q 'SS0=88888888 SS1=00000008' \
+     && journalctl -k -b | grep -q '0000:05:00.0: gpu_unlock: unlocked' \
+     && echo "PASS: gpu_unlock active on 0000:05:00.0"
+   lsmod | grep -E '^gpu_unlock|^nvidia'
+   journalctl -k -b | grep -E 'NVRM|Xid' || echo "PASS: no NVRM/Xid errors"
+   ```
    **Pre-boot proof has a hard ceiling:** every artifact can be proven present
    and the load path proven correct, but *that the unlock fired* exists only in
    this boot log. Do not let a green install audit stand in for this line.
@@ -354,6 +374,32 @@ the current working directory.** `lsinitcpio -x -d dir image` prints
 root it drops ~467 files plus empty `dev/ proc/ sys/ sysroot/ tmp/` into the
 tree — and because git ignores empty directories, `git status` does not show the
 emptiest of them; `ls -A` does. Always `cd bin/staging/<name>` first.
+
+**`PROVENANCE`'s KO hash is not the installed module's hash.** `08a1ebe7…` is
+the **unstripped, unsigned build artifact** at
+`/prod/gpu_unlock/build/gpu-unlock/gpu_unlock.ko`. DKMS then strips debug info,
+appends a 453-byte PKCS#7 signature and zstd-compresses, so the *installed*
+module hashes to `dadcdf63…` decompressed and `e5ea7d70…` compressed.
+Comparing `08a1ebe7…` against the installed `.ko` therefore always "fails" —
+a silent false negative. The anchor that does match is
+`srcversion: 8C3A0B337AE00088B146BF2`, together with byte-identical `.text`,
+`.init.text`, `.rodata`, `.data` and `.gnu.linkonce.this_module`.
+
+**"nvidia is in the initramfs" is a misleading grep.** `lsinitcpio … | grep -c
+nvidia` returns **662**, which looks alarming. 661 of those are *nouveau's*
+firmware blobs under `usr/lib/firmware/nvidia/`, and the 662nd is
+`usr/lib/modprobe.d/nvidia-utils.conf`. There are **zero** proprietary
+`nvidia*.ko` files in the image, so nvidia cannot bind the card in the
+initramfs — it loads after `switch_root`, i.e. after `gpu_unlock` has run. Grep
+for `nvidia[^/]*\.ko`, not `nvidia`.
+
+**Unlock failure modes that survive every pre-boot check** (from
+`/usr/src/gpu-unlock-1.0.0/unlock_610.c`): a **warm** reboot leaves
+`wpr_hi >> 4` non-zero and the module aborts with `-EBUSY` — *"card already
+initialised since power on (WPR2 enabled); power off first"*; a VBIOS
+FWSEC/FRTS mismatch or a PCIe FLR that fails to clear WPR2 aborts the same way.
+**In every failure path it restores the stock signature and unwinds**, so stock
+nvidia still binds — a failed unlock costs a boot cycle, never the machine.
 
 **RVC trainer ordering.** `provenance.txt` is written only **after** the
 exported weight is hashed, and the queue advances to the next speaker in the
