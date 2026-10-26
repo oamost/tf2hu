@@ -20,12 +20,6 @@
 
 | # | What | Why |
 |---|---|---|
-| T3.1 | Build a Hungarian reference corpus and style guide: official localization (if any), community translations, character voice traits, humour conventions | Natural, in-character Hungarian needs a target style, not literal translation |
-| T3.2 | Evaluate ASR/forced-alignment options on TF2 clips (e.g. WhisperX, whisper.cpp, MFA) with a fixed benchmark set | Accurate text↔audio alignment and back-checks are needed for QA |
-| T3.3 | Evaluate Hungarian TTS / voice-cloning systems on the same fixed test set (quality, expressiveness, clone fidelity, speed, local operation) | This is the single highest-impact quality decision |
-| T3.4 | Evaluate translation approaches (LLM prompting, glossary-constrained, human review loop) for humour and personality preservation | Literal translation would destroy the game's character |
-| T3.5 | Research engine playback requirements and post-processing (sample rate, channels, loudness, ducking, compression, clipping) | Output must sit correctly in the game mix |
-| T3.7 | Write decision records with measurements and rejected alternatives | Evidence-based selection, no inherited assumptions |
 
 ## Tier 4 — Pipeline components (game-agnostic)
 
