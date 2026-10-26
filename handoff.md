@@ -167,12 +167,17 @@ It should **reuse** `pipeline/synthesis_request.py` and
 
 1. `python3 qa/preflight.py --new-session` → expect `PASS (32 passed, 0 failed, 0 warnings)`.
 2. Read `AGENTS.md`, `WORK.md`, this file. Delete this file when done with it.
-3. **Verify the gpu-unlock cold boot** (only if the owner ran `--apply` before
-   powering off):
+3. **Verify the gpu-unlock cold boot.** The owner was instructed to run
+   `--apply` immediately *before* this power-off, so this first boot may already
+   have the unlock active — check rather than assume either way:
    ```bash
    journalctl -k -b | grep -E 'SS0=88888888 SS1=00000008|0000:05:00.0: gpu_unlock: unlocked'
    journalctl -k -b | grep -E 'NVRM|Xid'     # expect no Xid, no NVRM init failure
    ```
+   If the unlock line is absent, it was either not applied or applied and then
+   warm-rebooted (which does **not** clear WPR2 — only a full power-off does).
+   Revert if the driver misbehaves: `sudo bash
+   /prod/gpu_unlock/gpu_unlock_uninstall.sh --apply` + another full power-off.
 4. **Phase A.** Dispatch the Argon subagent (§4) once, background, with the
    scope above and the Drama 3 work first. It may build, test and run the spike;
    it must **not** start RVC training.
