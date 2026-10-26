@@ -1,6 +1,7 @@
 import hashlib
 import importlib
 import inspect
+import subprocess
 import tempfile
 import unittest
 import wave
@@ -183,6 +184,50 @@ class DubRunnerTests(unittest.TestCase):
             self.assertEqual(second["pending_lines"], 0)
             self.assertEqual(third["pending_lines"], 1)
             self.assertEqual(calls, ["L1", "L1"])
+
+    def test_batch_failure_is_logged_and_later_batches_still_run(self):
+        from run.generate_dub import run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            model_store = root / "models" / "unit"
+            model_store.mkdir(parents=True)
+            (model_store / "model.pth").touch()
+            (model_store / "provenance.txt").write_text("trained", encoding="utf-8")
+            lines = [{"line_id": f"L{n}", "rel_path": f"a{n}.wav", "hungarian": "Szia",
+                      "tags": "", "style": "", "seconds": 1.0,
+                      "target_output_path": f"sound/vo/a{n}.wav",
+                      "line_hash": hashlib.sha256(str(n).encode()).hexdigest()} for n in (1, 2)]
+            seen = []
+            def batch(profile, pending, **kwargs):
+                line_id = pending[0].line_id
+                seen.append(line_id)
+                if line_id == "L1":
+                    raise subprocess.CalledProcessError(1, ["fake"], stderr="cuda out of memory")
+                output = Path(kwargs["staging_dir"]) / "drama3" / f"{line_id}.wav"
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(b"wav")
+                return {"profile_hash": "profile",
+                        "items": [{"line_id": row.line_id, "final_wav_path": str(output)}
+                                  for row in pending]}
+            def encode(source, target, **kwargs):
+                target = Path(target); target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"audio")
+                return {"output_path": str(target), "bytes": 5,
+                        "sha256": hashlib.sha256(b"audio").hexdigest()}
+            with mock.patch("run.generate_dub.load_speaker_lines", side_effect=lambda *a, **k: lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
+                    "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                    "run.generate_dub.encode_to_output", side_effect=encode):
+                report = run_dub(speakers=["unit"], output_root=root / "out",
+                                 staging_root=root / "staging",
+                                 ledger_path=root / "ledger.json", model_store=root / "models",
+                                 skip_gpu_check=True, batch_size=2)
+            self.assertEqual(seen, ["L1", "L1", "L2"])
+            self.assertEqual(report["failed_lines"], 1)
+            self.assertEqual(report["completed_lines"], 1)
+            self.assertEqual(report["failed_batches"][0]["speaker"], "unit")
+            self.assertIn("cuda out of memory", report["failed_batches"][0]["stderr_tail"])
+            self.assertTrue((root / "out" / "sound/vo/a2.wav").is_file())
 
 
 if __name__ == "__main__":

@@ -168,6 +168,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             batch_size: int = 100, limit_per_speaker: int | None = None,
             apply_accents: bool = False, drama3_only: bool = False,
             dry_run: bool = False, skip_gpu_check: bool = False,
+            allow_shared_gpu: bool = False, gpu_min_free_mib: int = 20000,
             adapter_runner=subprocess.run, rvc_runner=subprocess.run,
             ffmpeg_runner=subprocess.run) -> dict:
     from mapping.reference_set import PRODUCTION_SPEAKERS, references_for
@@ -192,8 +193,64 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     if blocked and not drama3_only:
         raise RuntimeError("blocked speakers: " + ", ".join(blocked))
     if not skip_gpu_check:
-        from run.spike_drama3 import check_gpu_exclusive
-        check_gpu_exclusive()
+        from run.spike_drama3 import check_gpu_capacity, check_gpu_exclusive
+        if allow_shared_gpu:
+            check_gpu_capacity(min_free_mib=gpu_min_free_mib)
+        else:
+            check_gpu_exclusive()
+    report.update({"completed_lines": 0, "failed_batches": [], "failed_lines": 0})
+
+    def fail(chunk, offset, exc):
+        stderr = getattr(exc, "stderr", None) or ""
+        report["failed_batches"].append({"speaker": current["speaker"], "offset": offset,
+                                         "lines": len(chunk), "error": str(exc)[:400],
+                                         "stderr_tail": " ".join(str(stderr).split())[-400:]})
+        report["failed_lines"] += len(chunk)
+        _log("batch-failed", speaker=current["speaker"], offset=offset, lines=len(chunk),
+             error=str(exc)[:200])
+
+    def process(chunk, offset):
+        """Synthesize and emit one chunk, halving it on failure to isolate a bad line."""
+        specs = [SynthLineSpec(row["line_id"], row["hungarian"], row["tags"],
+                               row["style"], str(Path(staging_root) / current["speaker"] /
+                                                "drama3" / f"{row['line_id']}.wav"))
+                 for row in chunk]
+        try:
+            result = synthesize_speaker_batch(current["profile"], specs,
+                                              staging_dir=Path(staging_root) / current["speaker"],
+                                              cpu_expert_layers=cpu_expert_layers,
+                                              adapter_runner=adapter_runner,
+                                              rvc_runner=rvc_runner)
+            items = {item["line_id"]: item for item in result["items"]}
+            for row in chunk:
+                source = items[row["line_id"]]["final_wav_path"]
+                target = Path(output_root) / "sound/vo" / row["rel_path"]
+                reference_audio_path = ROOT / "input/sound/vo" / row["rel_path"]
+                encoded = encode_to_output(source, target,
+                                           reference_audio_path=reference_audio_path,
+                                           rel_path=row["rel_path"],
+                                           speaker=current["speaker"],
+                                           runner=ffmpeg_runner)
+                ledger.setdefault(current["speaker"], {})[row["line_id"]] = {
+                    "line_hash": row["line_hash"], "refs_hash": current["plan"]["refs_hash"],
+                    "rvc_model_hash": (current["plan"]["rvc_model_hash"]
+                                       if current["use_rvc"] else None),
+                    "output_sha256": encoded["sha256"],
+                    "profile_hash": result["profile_hash"]}
+        except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            if len(chunk) > 1:
+                middle = len(chunk) // 2
+                _log("batch-split", speaker=current["speaker"], offset=offset,
+                     lines=len(chunk), error=str(exc)[:120])
+                process(chunk[:middle], offset)
+                process(chunk[middle:], offset + middle)
+            else:
+                fail(chunk, offset, exc)
+            return
+        _write_ledger(ledger_file, ledger)
+        report["completed_lines"] += len(chunk)
+        _log("batch-complete", speaker=current["speaker"], completed=len(chunk), offset=offset)
+
     for plan in plans:
         speaker = plan["speaker"]
         refs = references_for(speaker, count=ref_count)
@@ -202,30 +259,10 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
         profile = SpeakerVoiceProfile(speaker_id=speaker, references=refs,
                                       sampling=Sampling(seed=seed, max_tokens=512),
                                       rvc_model_dir=model_dir if use_rvc else None)
+        current = {"speaker": speaker, "plan": plan, "profile": profile, "use_rvc": use_rvc}
         pending = plan["pending_lines"]
         for offset in range(0, len(pending), batch_size):
-            chunk = pending[offset:offset + batch_size]
-            specs = [SynthLineSpec(row["line_id"], row["hungarian"], row["tags"],
-                                   row["style"], str(Path(staging_root) / speaker / "drama3" /
-                                                    f"{row['line_id']}.wav")) for row in chunk]
-            result = synthesize_speaker_batch(profile, specs,
-                                              staging_dir=Path(staging_root) / speaker,
-                                              cpu_expert_layers=cpu_expert_layers,
-                                              adapter_runner=adapter_runner, rvc_runner=rvc_runner)
-            items = {item["line_id"]: item for item in result["items"]}
-            for row in chunk:
-                source = items[row["line_id"]]["final_wav_path"]
-                target = Path(output_root) / "sound/vo" / row["rel_path"]
-                reference_audio_path = ROOT / "input/sound/vo" / row["rel_path"]
-                encoded = encode_to_output(source, target, reference_audio_path=reference_audio_path,
-                                           rel_path=row["rel_path"], speaker=speaker,
-                                           runner=ffmpeg_runner)
-                ledger.setdefault(speaker, {})[row["line_id"]] = {
-                    "line_hash": row["line_hash"], "refs_hash": plan["refs_hash"],
-                    "rvc_model_hash": plan["rvc_model_hash"] if use_rvc else None,
-                    "output_sha256": encoded["sha256"], "profile_hash": result["profile_hash"]}
-            _write_ledger(ledger_file, ledger)
-            _log("batch-complete", speaker=speaker, completed=len(chunk), offset=offset)
+            process(pending[offset:offset + batch_size], offset)
     return report
 
 
@@ -240,19 +277,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--apply-accents", action="store_true")
     parser.add_argument("--drama3-only", action="store_true")
+    parser.add_argument("--allow-shared-gpu", action="store_true",
+                        help="require enough free VRAM instead of an otherwise idle GPU")
+    parser.add_argument("--gpu-min-free-mib", type=int, default=20000)
     args = parser.parse_args(argv)
     try:
         report = run_dub(speakers=args.speakers, limit_per_speaker=args.limit,
                          batch_size=args.batch_size, cpu_expert_layers=args.cpu_expert_layers,
                          ref_count=args.ref_count, seed=args.seed,
                          apply_accents=args.apply_accents, drama3_only=args.drama3_only,
-                         dry_run=args.dry_run)
+                         dry_run=args.dry_run, allow_shared_gpu=args.allow_shared_gpu,
+                         gpu_min_free_mib=args.gpu_min_free_mib)
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
         print(f"dub generation failed: {exc}", file=sys.stderr)
         return 1
     print(json.dumps({"total_lines": report["total_lines"],
                       "pending_lines": report["pending_lines"],
+                      "completed_lines": report["completed_lines"],
+                      "failed_lines": report["failed_lines"],
                       "blocked_speakers": report["blocked_speakers"]}, ensure_ascii=False))
+    if report["failed_batches"]:
+        for failure in report["failed_batches"]:
+            print(f"batch failed: speaker={failure['speaker']} offset={failure['offset']} "
+                  f"lines={failure['lines']} error={failure['error']}", file=sys.stderr)
+        return 1
     return 0
 
 

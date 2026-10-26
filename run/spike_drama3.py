@@ -99,6 +99,61 @@ def check_gpu_exclusive(*, query_cmd: list[str] | None = None,
         raise
 
 
+def check_gpu_capacity(*, min_free_mib: int = 20000,
+                       query_cmd: list[str] | None = None,
+                       gpu_info_cmd: list[str] | None = None,
+                       runner=subprocess.run, self_pid: int | None = None,
+                       log_path: Path = ROOT / "log.txt",
+                       session: str | None = None) -> dict:
+    """Production gate: the device must have room, not be exclusively ours.
+
+    The spike gate exists so benchmark numbers are comparable. A production run
+    only needs enough free VRAM for its own peak, so desktop processes that hold
+    a few hundred MiB may stay resident.
+    """
+    query_cmd = query_cmd or QUERY_COMPUTE
+    gpu_info_cmd = gpu_info_cmd or QUERY_GPU
+    self_pid = os.getpid() if self_pid is None else self_pid
+    try:
+        compute = _run_text(runner, query_cmd)
+        gpu = _run_text(runner, gpu_info_cmd)
+        values = [part.strip() for part in next(csv.reader([gpu]))]
+        if len(values) < 4:
+            raise RuntimeError(f"unexpected GPU info: {gpu.strip()}")
+        device_name, total, used, free = values[:4]
+        residents = []
+        for fields in csv.reader(compute.splitlines()):
+            if len(fields) < 3:
+                continue
+            pid_text, memory_text, process = (part.strip() for part in fields[:3])
+            try:
+                pid, used_mib = int(pid_text), int(float(memory_text))
+            except ValueError:
+                continue
+            if pid == self_pid:
+                continue
+            residents.append({"pid": pid, "process_name": process, "used_mib": used_mib})
+        free_mib = int(float(free))
+        if free_mib < min_free_mib:
+            detail = ("; ".join(f"pid={r['pid']} process_name={r['process_name']} used_mib={r['used_mib']}"
+                                for r in residents) or "no compute apps reported")
+            _log("FAIL", "gpu-capacity", detail=f"free_mib={free_mib} required={min_free_mib} residents={detail}",
+                 log_path=log_path, session=session)
+            raise RuntimeError(f"GPU has {free_mib} MiB free, {min_free_mib} MiB required: {detail}")
+        record = {"clean": True, "exclusive": not residents, "device_name": device_name,
+                  "total_mib": int(float(total)), "baseline_used_mib": int(float(used)),
+                  "free_mib": free_mib, "residents": residents}
+        _log("INFO", "gpu-capacity",
+             detail=f"device={device_name} free_mib={free_mib} required={min_free_mib} "
+                    f"residents={len(residents)}",
+             log_path=log_path, session=session)
+        return record
+    except RuntimeError as exc:
+        if "gpu-capacity" not in str(exc):
+            _log("FAIL", "gpu-capacity", detail=str(exc), log_path=log_path, session=session)
+        raise
+
+
 class DeviceVramSampler:
     """Best-effort device-wide and compute-app VRAM sampler."""
     def __init__(self, *, runner=subprocess.run, interval: float = 0.5):

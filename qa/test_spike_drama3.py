@@ -115,6 +115,30 @@ class GpuGateTests(unittest.TestCase):
             self.assertTrue(result['clean'])
             self.assertEqual(result['device_name'], 'NVIDIA')
 
+    def test_capacity_gate_allows_desktop_residents_with_enough_free_vram(self):
+        log = self.with_log()
+        result = spike_drama3.check_gpu_capacity(
+            min_free_mib=20000,
+            runner=self.fake_runner('939, 297, /usr/bin/kwin_wayland\n'
+                                    '136193, 657, /usr/lib/electron42/electron\n'),
+            self_pid=5, log_path=log, session='test')
+        self.assertTrue(result['clean'])
+        self.assertFalse(result['exclusive'])
+        self.assertEqual(result['free_mib'], 23576)
+        self.assertEqual(len(result['residents']), 2)
+        self.assertIn('[SPIKE] [INFO]', log.read_text())
+
+    def test_capacity_gate_refuses_when_free_vram_is_insufficient(self):
+        log = self.with_log()
+        with self.assertRaises(RuntimeError) as caught:
+            spike_drama3.check_gpu_capacity(
+                min_free_mib=20000,
+                runner=self.fake_runner('12345, 18230, python3\n',
+                                        info_output='NVIDIA, 24576, 20000, 4576'),
+                self_pid=5, log_path=log, session='test')
+        self.assertIn('4576', str(caught.exception))
+        self.assertIn('[SPIKE] [FAIL]', log.read_text())
+
 
 class SpikeReportTests(unittest.TestCase):
     @staticmethod
