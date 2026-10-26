@@ -373,7 +373,7 @@ def run_spike(*, out_dir: str | Path = ROOT / "bin/staging/spike_drama3",
               report_out: str | Path | None = ROOT / "state/spike_drama3_report.json",
               accent_manifest_out: str | Path | None = ROOT / "state/spike_drama3_accent_ab.tsv",
               limit_t39: int | None = None, skip_accent_ab: bool = False,
-              cpu_expert_layers: int = 6, dry_run: bool = False,
+              cpu_expert_layers: int = 12, dry_run: bool = False,
               skip_gpu_check: bool = False, gpu_check: dict | None = None,
               runner=subprocess.run, adapter=None) -> dict:
     from mapping.reference_set import build_spike_requests
@@ -448,7 +448,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--limit-t39", type=int)
     parser.add_argument("--skip-accent-ab", action="store_true")
-    parser.add_argument("--cpu-expert-layers", type=int, default=6)
+    parser.add_argument("--cpu-expert-layers", type=int, default=12)
     parser.add_argument("--out-dir", type=Path, default=ROOT / "bin/staging/spike_drama3")
     parser.add_argument("--report-out", type=Path, default=ROOT / "state/spike_drama3_report.json")
     parser.add_argument("--accent-manifest-out", type=Path,
