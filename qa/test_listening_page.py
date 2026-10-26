@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -61,6 +62,40 @@ class ListeningPageTests(unittest.TestCase):
         for invalid in ("", "   ", None, 42, "L1\nL2", "L1\tL2", "L1\rL2"):
             with self.subTest(id=invalid), self.assertRaisesRegex(ValueError, "id|ID"):
                 listening_page.build_html([sample_item(id=invalid)], title="T", base_dir=ROOT)
+
+    def test_saved_verdict_namespace_changes_with_audio_not_page_location(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            original = root / "english.wav"
+            candidate = root / "hungarian.wav"
+            original.write_bytes(b"original English")
+            candidate.write_bytes(b"first Hungarian take")
+            item = sample_item(english_audio=str(original), hungarian_audio=str(candidate))
+
+            def namespace(base):
+                page = listening_page.build_html([item], title="T", base_dir=base)
+                return re.search(r'const KEY = "([^"]+)";', page).group(1)
+
+            first = namespace(root)
+            self.assertEqual(first, namespace(root / "moved-page"))
+            candidate.write_bytes(b"replacement Hungarian take")
+            second = namespace(root)
+            self.assertNotEqual(first, second)
+            original.write_bytes(b"replacement English")
+            self.assertNotEqual(second, namespace(root))
+
+    def test_feedback_namespace_is_bound_to_card_text_and_clip_order(self):
+        first = sample_item()
+        second = sample_item(hungarian_text="Megváltozott szöveg")
+
+        def key(items):
+            page = listening_page.build_html(items, title="T", base_dir=ROOT)
+            return re.search(r'const KEY = "([^"]+)";', page).group(1)
+
+        self.assertNotEqual(key([first]), key([second]))
+        comparison = {"id": "C1", "clips": [{"audio": "one.wav"}, {"audio": "two.wav"}]}
+        reverse = {**comparison, "clips": list(reversed(comparison["clips"]))}
+        self.assertNotEqual(key([comparison]), key([reverse]))
 
     def test_audio_far_from_the_page_gets_a_climbing_relative_path(self):
         with self.temp_dir() as directory:

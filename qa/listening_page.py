@@ -66,6 +66,37 @@ def _escaped(value: object) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
 
+def _feedback_namespace(items: list[dict], base: Path) -> str:
+    """Bind regenerated pages to their presented text and local audio bytes.
+
+    Remote or absent audio is identified by its URL/path, not falsely given a
+    content hash. Real owner sign-off pages must be rendered with --check-files.
+    """
+    identities = []
+    for item in items:
+        audio = ([clip["audio"] for clip in item["clips"]] if "clips" in item else
+                 [item["english_audio"], item["hungarian_audio"]])
+        fingerprints = []
+        for value in audio:
+            if "://" in str(value):
+                fingerprints.append({"url": str(value)})
+                continue
+            path = Path(value)
+            if not path.is_absolute():
+                path = base / path
+            if path.is_file():
+                digest = hashlib.sha256()
+                with path.open("rb") as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(block)
+                fingerprints.append({"sha256": digest.hexdigest()})
+            else:
+                fingerprints.append({"missing": str(path.resolve())})
+        identities.append({"item": item, "audio": fingerprints})
+    digest = hashlib.sha256(json.dumps(identities, sort_keys=True, default=str).encode()).hexdigest()
+    return "tf2hu-listening-flags-" + digest
+
+
 def _row(item: dict, base_dir: Path) -> str:
     line_id = _escaped(item["id"])
     speaker = _escaped(item.get("speaker", ""))
@@ -134,6 +165,7 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
     for item in items:
         _validate_item(item)
     base = Path(base_dir)
+    feedback_key = _feedback_namespace(items, base)
     speakers = sorted({str(item.get("speaker", "")) for item in items})
     options = "\n".join(f'          <option value="{_escaped(name)}">{_escaped(name)}</option>'
                         for name in speakers)
@@ -198,7 +230,7 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
 {rows}
 </main>
 <script>
-const KEY = "tf2hu-listening-flags";
+const KEY = "{feedback_key}";
 const rows = [...document.querySelectorAll(".line")];
 const status = document.getElementById("status");
 const store = () => {{
