@@ -13,6 +13,27 @@ from mapping.build_lines import build
 
 ROOT = Path(__file__).resolve().parent.parent
 OVERLAY_SUBDIR = "tf/custom/tf2hu_dub"
+TOTAL_EXTRACTED_FILES = 12728
+TRANSLATE_ACTIVE_FILES = 11933
+DROPPED_TRANSLATED_IDS: frozenset[str] = frozenset({
+    "DEMOM-0235", "DEMOM-0236", "DEMOM-0520", "DEMOM-0521", "DEMOM-0734", "DEMOM-0735",
+    "ENGIN-0300", "ENGIN-0301", "ENGIN-0302", "ENGIN-0303", "ENGIN-0304", "ENGIN-0305",
+    "ENGIN-0503", "ENGIN-0650", "ENGIN-0651", "ENGIN-0652", "ENGIN-0653", "ENGIN-0654",
+    "ENGIN-0655", "HEAVY-0290", "HEAVY-0291", "HEAVY-0754", "HEAVY-0755", "HEAVY-1094",
+    "HEAVY-1095", "HEAVY-1381", "HEAVY-1382", "MEDIC-0152", "MEDIC-0153",
+    "MEDIC-0154", "MEDIC-0444", "MEDIC-0445", "MEDIC-0446", "PYRO-0026",
+    "PYRO-0027", "PYRO-0028", "PYRO-0087", "PYRO-0088", "PYRO-0089", "PYRO-0148",
+    "PYRO-0149", "PYRO-0150", "SCOUT-0407", "SCOUT-0408", "SCOUT-0412",
+    "SCOUT-0812", "SCOUT-0813", "SCOUT-0817", "SCOUT-1271", "SCOUT-1272",
+    "SCOUT-1276", "SCOUT-1589", "SNIPE-0389", "SNIPE-0390", "SNIPE-0391",
+    "SNIPE-0392", "SNIPE-0393", "SNIPE-0394", "SNIPE-0887", "SNIPE-0888",
+    "SNIPE-0889", "SNIPE-0890", "SNIPE-0891", "SNIPE-0892", "SNIPE-1206",
+    "SNIPE-1208", "SOLDI-0267", "SOLDI-0552", "SOLDI-0927", "SPY-0753",
+    "WHEAT-0059", "WHEAT-0061", "WHEAT-0076",
+})
+DROPPED_TRANSLATED_COUNT = 73
+DROPPED_NONVERBAL_FILES = 795
+CARRY_FILES = 0
 
 
 @dataclass(frozen=True)
@@ -64,7 +85,10 @@ def _catalogue() -> tuple[tuple[str, str, str, int, str, float], ...]:
             if translated_row is None:
                 raise ValueError(f"translation missing for {rel_path}")
             line_id = translated_row[0]
+            if line_id in DROPPED_TRANSLATED_IDS:
+                verdict = "drop"
         elif verdict == "carry":
+            verdict = "drop"
             line_id = ""
         else:
             raise ValueError(f"unresolved line verdict {verdict!r}: {rel_path}")
@@ -106,9 +130,10 @@ def install_target(entry: PathEntry, game_root: str | Path) -> Path:
 def audit_path_map(entries: list[PathEntry] | None = None) -> list[str]:
     entries = build_path_map() if entries is None else entries
     problems: list[str] = []
-    if len(entries) != 12728:
-        problems.append(f"entry count: expected 12728, got {len(entries)}")
-    for verdict, expected in (("translate", 12006), ("carry", 722)):
+    if len(entries) != TOTAL_EXTRACTED_FILES:
+        problems.append(f"entry count: expected {TOTAL_EXTRACTED_FILES}, got {len(entries)}")
+    for verdict, expected in (("translate", TRANSLATE_ACTIVE_FILES),
+                              ("drop", DROPPED_NONVERBAL_FILES), ("carry", CARRY_FILES)):
         count = sum(entry.verdict == verdict for entry in entries)
         if count != expected:
             problems.append(f"{verdict} count: expected {expected}, got {count}")
@@ -120,7 +145,7 @@ def audit_path_map(entries: list[PathEntry] | None = None) -> list[str]:
         ("rel_path", [entry.rel_path for entry in entries]),
         ("output_path", [entry.output_path for entry in entries]),
         ("install_rel_path", [entry.install_rel_path for entry in entries]),
-        ("line_id", [entry.line_id for entry in entries if entry.verdict == "translate"]),
+        ("line_id", [entry.line_id for entry in entries if entry.line_id]),
     ):
         if len(set(values)) != len(values):
             problems.append(f"duplicate {label}")

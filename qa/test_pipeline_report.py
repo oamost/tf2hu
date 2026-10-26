@@ -49,19 +49,19 @@ class PipelineReportTests(unittest.TestCase):
                 "[2026-01-01T00:20:00+00:00] [dub] [DUB] [INFO] batch-complete "
                 "speaker=soldier completed=20 offset=10\n", encoding="utf-8")
             with patch.object(pipeline_report, "corpus_state", return_value={
-                    "synthesize": 12006, "ledger_lines": 30}):
+                    "synthesize": 11933, "ledger_lines": 30}):
                 result = pipeline_report.production_rate(log)
             self.assertEqual(result["samples"], 2)
             self.assertEqual(result["lines_done"], 30)
             self.assertEqual(result["wall_seconds"], 1200.0)
             self.assertEqual(result["lines_per_hour"], 90.0)
-            self.assertEqual(round(result["eta_hours"], 2), 133.07)
+            self.assertEqual(round(result["eta_hours"], 2), 132.26)
             self.assertEqual(result["scope"], "current_run")
             self.assertEqual(result["segments"], 1)
             empty = Path(directory) / "empty.log"
             empty.touch()
             with patch.object(pipeline_report, "corpus_state", return_value={
-                    "synthesize": 12006, "ledger_lines": 0}):
+                    "synthesize": 11933, "ledger_lines": 0}):
                 unknown = pipeline_report.production_rate(empty)
             self.assertIsNone(unknown["lines_per_hour"])
             self.assertIsNone(unknown["eta_hours"])
@@ -79,7 +79,7 @@ class PipelineReportTests(unittest.TestCase):
                 "[2026-01-01T05:20:00+00:00] [dub] [DUB] [INFO] batch-complete "
                 "speaker=unit completed=99999 offset=0\n", encoding="utf-8")
             with patch.object(pipeline_report, "corpus_state", return_value={
-                    "synthesize": 12006, "ledger_lines": 100}):
+                    "synthesize": 11933, "ledger_lines": 100}):
                 result = pipeline_report.production_rate(log)
             self.assertEqual(result["segments"], 2)
             self.assertEqual(result["samples"], 2)
@@ -93,7 +93,7 @@ class PipelineReportTests(unittest.TestCase):
                     "done_total": 1, "open_total": 1,
                     "by_tier": {0: {"done": 1, "open": 0, "percent": 100.0},
                                 1: {"done": 0, "open": 1, "percent": 0.0}}}
-        corpus = {"total": 4, "carried": 1, "synthesize": 3,
+        corpus = {"total": 3, "carried": 0, "dropped": 1, "synthesize": 2,
                   "ledger_lines": 2, "outputs_on_disk": 2,
                   "by_speaker": {"scout": 2}}
         rate = {"samples": 0, "lines_done": 0, "wall_seconds": 0.0,
@@ -116,18 +116,20 @@ class PipelineReportTests(unittest.TestCase):
             output1, output2 = root / "one.mp3", root / "two.mp3"
             output1.touch()
             output3 = root / "three.mp3"
-            entries = [SimpleNamespace(verdict="carry", speaker="hhh", output_path=output1),
+            entries = [SimpleNamespace(verdict="drop", speaker="hhh", output_path=output1),
                        SimpleNamespace(verdict="translate", speaker="scout", output_path=output2),
                        SimpleNamespace(verdict="translate", speaker="scout", output_path=output3)]
             ledger = root / "ledger.json"
             ledger.write_text(json.dumps({"scout": {"L1": {}, "L2": {}}, "hhh": {"L3": {}}}),
                               encoding="utf-8")
             result = pipeline_report.corpus_state(entries, ledger)
-            self.assertEqual(result["total"], 3)
-            self.assertEqual(result["carried"], 1)
+            self.assertEqual(result["extracted"], 3)
+            self.assertEqual(result["total"], 2)
+            self.assertEqual(result["carried"], 0)
+            self.assertEqual(result["dropped"], 1)
             self.assertEqual(result["synthesize"], 2)
             self.assertEqual(result["ledger_lines"], 3)
-            self.assertEqual(result["outputs_on_disk"], 1)
+            self.assertEqual(result["outputs_on_disk"], 0)
             self.assertEqual(result["by_speaker"], {"scout": 2, "hhh": 1})
 
     def test_reporting_does_not_create_repository_files(self):

@@ -46,6 +46,7 @@ def load_speaker_lines(speaker: str, *, apply_accents: bool = True,
                        delivery_match_refs: bool = False, ref_count: int = 3,
                        input_root: str | Path = ROOT / "input") -> list[dict]:
     path = ROOT / "translation" / f"{speaker}.tsv"
+    from mapping import path_map
     sources = _source_by_path()
     from mapping.reference_set import references_for_line, voice_owner_for_path
     from mapping.variant_profiles import resolve_line_dsp_variant
@@ -56,6 +57,8 @@ def load_speaker_lines(speaker: str, *, apply_accents: bool = True,
     result = []
     with path.open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
+            if row["id"] in path_map.DROPPED_TRANSLATED_IDS:
+                continue
             line_id, rel_path = row["id"], row["path"]
             style = (accents(speaker, line_id) or "") if accents else ""
             source = sources.get(rel_path, {})

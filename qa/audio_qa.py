@@ -314,10 +314,13 @@ def recommend_adjustments(qa_result: dict, current_params: dict | None = None) -
 
 def verify_coverage(*, output_root: str | Path = ROOT / "output", verify_audio: bool = False) -> dict:
     entries = build_path_map(output_root=output_root)
-    present = missing = carry_present = translate_present = wrong_extension = 0
+    present = missing = carry_present = translate_present = wrong_extension = dropped_present = 0
     per_speaker: dict[str, dict[str, int]] = {}
     first_missing = []
     for entry in entries:
+        if entry.verdict == "drop":
+            dropped_present += Path(entry.output_path).is_file()
+            continue
         speaker = per_speaker.setdefault(entry.speaker, {"expected": 0, "present": 0, "missing": 0})
         speaker["expected"] += 1
         path = Path(entry.output_path)
@@ -335,11 +338,17 @@ def verify_coverage(*, output_root: str | Path = ROOT / "output", verify_audio: 
             if len(first_missing) < 10: first_missing.append(str(path))
             alternatives = list(path.parent.glob(path.stem + ".*")) if path.parent.is_dir() else []
             if alternatives: wrong_extension += 1
-    return {"total_expected": 12728, "present": present, "missing": missing,
-            "carry_expected": 722, "carry_present": carry_present,
-            "translate_expected": 12006, "translate_present": translate_present,
-            "wrong_extension": wrong_extension,
-            "complete": present == 12728 and missing == 0 and wrong_extension == 0,
+    dropped_expected = sum(entry.verdict == "drop" for entry in entries)
+    translate_expected = sum(entry.verdict == "translate" for entry in entries)
+    carry_expected = sum(entry.verdict == "carry" for entry in entries)
+    total_expected = translate_expected + carry_expected
+    return {"total_expected": total_expected, "present": present, "missing": missing,
+             "carry_expected": carry_expected, "carry_present": carry_present,
+             "dropped_expected": dropped_expected, "dropped_present": dropped_present,
+             "translate_expected": translate_expected, "translate_present": translate_present,
+             "wrong_extension": wrong_extension,
+             "complete": present == total_expected and missing == 0 and wrong_extension == 0
+                         and dropped_present == 0,
             "per_speaker": per_speaker, "first_missing": first_missing}
 
 

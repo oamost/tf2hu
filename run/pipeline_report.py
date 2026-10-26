@@ -62,14 +62,18 @@ def _entries(path_map=None):
 def corpus_state(path_map=None, ledger_path: str | Path = ROOT / "state/dub_ledger.json") -> dict:
     entries = _entries(path_map)
     carried = sum(entry.verdict == "carry" for entry in entries)
+    dropped = sum(entry.verdict == "drop" for entry in entries)
     synthesize = sum(entry.verdict == "translate" for entry in entries)
     by_speaker: dict[str, int] = {}
     for speaker, lines in _read_ledger(ledger_path).items():
         if isinstance(lines, dict):
             by_speaker[speaker] = len(lines)
-    return {"total": len(entries), "carried": carried, "synthesize": synthesize,
+    return {"extracted": len(entries), "total": len(entries) - dropped,
+            "carried": carried, "dropped": dropped,
+            "synthesize": synthesize,
             "ledger_lines": sum(by_speaker.values()),
-            "outputs_on_disk": sum(entry.output_path.is_file() for entry in entries),
+            "outputs_on_disk": sum(entry.output_path.is_file() for entry in entries
+                                   if entry.verdict != "drop"),
             "by_speaker": dict(sorted(by_speaker.items()))}
 
 
@@ -150,14 +154,16 @@ def render_diagram(trackers=None, corpus=None, rate=None) -> str:
     qa_count = "?"  # no live QA ledger/count is read by this report
     install_count = "?"  # installation is not inspected as a readiness proxy
     tier_line = "Tracker tiers: " + ", ".join(f"Tier {tier}" for tier in trackers["tiers"])
+    extracted = corpus.get("extracted", corpus["total"])
     return "\n".join((
         "Pipeline (counts are observed; ? = unavailable)",
         tier_line,
-        f"[game VPK: {_count(corpus['total'])}]",
+        f"[game VPK: {_count(extracted)}]",
         "        | extract",
-        f"[input/: {_count(corpus['total'])}]",
+        f"[input/: {_count(extracted)}]",
         "        |",
-        f"[translation/: {_count(corpus['synthesize'])} lines] + [mapping/: {_count(corpus['total'])} paths]",
+        f"[translation/: {_count(corpus['synthesize'])} active lines] + "
+        f"[mapping/: {_count(extracted)} paths, {_count(corpus.get('dropped'))} dropped]",
         "        |",
         f"[pipeline/: synthesis {_count(rate['lines_done'])} batch lines / {_count(corpus['synthesize'])}; "
         f"RVC ?; mastering {_count(corpus['outputs_on_disk'])} outputs]",
@@ -179,9 +185,9 @@ def render_readiness(trackers=None, corpus=None, rate=None) -> str:
              "Tier | Done | Open | Percent", "-----|------|------|--------"]
     for tier, values in trackers["by_tier"].items():
         lines.append(f"Tier {tier} | {values['done']} | {values['open']} | {values['percent']:.1f}%")
-    lines.extend(("", "Corpus", "Total | Carried | Synthesize | Ledger lines | Outputs on disk",
-                  "------|---------|------------|--------------|-----------------",
-                  f"{corpus['total']} | {corpus['carried']} | {corpus['synthesize']} | "
+    lines.extend(("", "Corpus", "Active | Dropped | Carried | Synthesize | Ledger lines | Outputs on disk",
+                   "-------|---------|---------|------------|--------------|-----------------",
+                   f"{corpus['total']} | {corpus.get('dropped', 0)} | {corpus['carried']} | {corpus['synthesize']} | "
                   f"{corpus['ledger_lines']} | {corpus['outputs_on_disk']}"))
     remaining = max(0, corpus["synthesize"] - corpus["ledger_lines"])
     lines.append("Status: production in progress" if remaining else "Status: synthesis ledger complete")

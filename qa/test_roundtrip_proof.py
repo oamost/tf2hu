@@ -33,13 +33,25 @@ class RoundtripProofTests(unittest.TestCase):
         for category in ("mvm/", "compmode/", "taunts/", "halloween_"):
             self.assertTrue(any(category in path for path in paths), category)
 
-    def test_all_carried_output_roundtrips(self):
-        from mapping.path_map import build_path_map
-        carried = sum(1 for entry in build_path_map() if entry.verdict == "carry")
+    def test_no_dropped_or_carried_output_roundtrips(self):
         result = verify_carried_output_roundtrip()
         self.assertTrue(result["ok"], result["problems"][:10])
-        self.assertEqual(result["tested_files"], carried)
-        self.assertEqual(result["byte_identical"], carried)
+        self.assertEqual(result["tested_files"], 0)
+        self.assertEqual(result["byte_identical"], 0)
+        self.assertEqual(result["carried"], 0)
+        self.assertEqual(result["dropped"], 795)
+
+    def test_existing_dropped_output_breaks_roundtrip_contract(self):
+        from mapping.path_map import build_path_map
+        entry = next(entry for entry in build_path_map() if entry.verdict == "drop")
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            output = Path(directory) / "output"
+            dropped_path = output / entry.sound_rel_path
+            dropped_path.parent.mkdir(parents=True)
+            dropped_path.write_bytes(b"old carried audio")
+            result = verify_carried_output_roundtrip(output_root=output)
+            self.assertFalse(result["ok"])
+            self.assertTrue(any(entry.rel_path in issue for issue in result["problems"]))
 
     def test_detects_corrupted_reextracted_byte(self):
         source = ROOT / "input/sound/vo"

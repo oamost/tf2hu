@@ -30,6 +30,8 @@ def _identity(entry):
 
 
 def _classify(entry, *, now: float, grace_seconds: float) -> str:
+    if _get(entry, "verdict") == "drop":
+        return "dropped"
     path = Path(_get(entry, "output_path"))
     try:
         modified = path.stat().st_mtime
@@ -44,10 +46,14 @@ def scan_outputs(path_map=None, *, grace_seconds: float = 120.0,
                  now: float | None = None) -> dict:
     entries = _entries(path_map)
     current = time.time() if now is None else now
-    result = {"total": len(entries), "carried": 0, "synthesized": 0, "pending": 0,
+    dropped = sum(_get(entry, "verdict") == "drop" for entry in entries)
+    result = {"total": len(entries) - dropped, "dropped": dropped,
+              "carried": 0, "synthesized": 0, "pending": 0,
               "by_speaker": {}}
     for entry in entries:
         category = _classify(entry, now=current, grace_seconds=grace_seconds)
+        if category == "dropped":
+            continue
         result[category] += 1
         counts = result["by_speaker"].setdefault(str(_get(entry, "speaker", "")),
                                                 {"total": 0, "carried": 0, "synthesized": 0, "pending": 0})
@@ -172,10 +178,14 @@ def coverage_proof(path_map=None, *, grace_seconds: float = 120.0) -> dict:
     entries = _entries(path_map)
     current = time.time()
     counts = scan_outputs(entries, grace_seconds=grace_seconds, now=current)
-    missing_synthesized, pending_paths, carried_mismatch = [], [], []
+    missing_synthesized, pending_paths, carried_mismatch, dropped_present = [], [], [], []
     for entry in entries:
         kind = _classify(entry, now=current, grace_seconds=grace_seconds)
         rel_path = str(_get(entry, "rel_path", ""))
+        if kind == "dropped":
+            if Path(_get(entry, "output_path")).is_file():
+                dropped_present.append(rel_path)
+            continue
         if (_get(entry, "verdict") == "translate"
                 and not Path(_get(entry, "output_path")).is_file()):
             missing_synthesized.append(rel_path)
@@ -188,9 +198,11 @@ def coverage_proof(path_map=None, *, grace_seconds: float = 120.0) -> dict:
             except OSError:
                 carried_mismatch.append(rel_path)
     return {**counts, "missing_synthesized": missing_synthesized,
-            "pending_rel_paths": pending_paths, "carried_mismatch": carried_mismatch,
-            "complete": counts["pending"] == 0 and
-                       counts["carried"] + counts["synthesized"] + counts["pending"] == counts["total"]}
+             "pending_rel_paths": pending_paths, "carried_mismatch": carried_mismatch,
+             "dropped_present": dropped_present,
+             "complete": counts["pending"] == 0 and
+                        not dropped_present and not carried_mismatch and
+                        counts["carried"] + counts["synthesized"] + counts["pending"] == counts["total"]}
 
 
 def speaker_continuity_report(path_map=None, *, speakers=None, max_rms_spread_db=6.0,
@@ -238,7 +250,8 @@ def main(argv=None) -> int:
     else:
         top = sorted(scores["by_speaker"].items(), key=lambda pair: (-pair[1]["fail"], pair[0]))[:5]
         top_text = ", ".join(f"{speaker} ({stats['fail']})" for speaker, stats in top) or "none"
-        print(f"Coverage: {coverage['carried']} carried, {coverage['synthesized']} synthesized, "
+        print(f"Coverage: {coverage['dropped']} dropped, {coverage['carried']} carried, "
+              f"{coverage['synthesized']} synthesized, "
               f"{coverage['pending']} pending / {coverage['total']}; "
               f"pass {scores['pass']}, review {scores['review']}, fail {scores['fail']}; "
               f"mean score {scores['mean_score']:.2f}; top failing speakers: {top_text}")

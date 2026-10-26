@@ -153,11 +153,13 @@ class CoverageTests(unittest.TestCase):
 
     def test_real_output_coverage_counts(self):
         result = audio_qa.verify_coverage()
-        self.assertEqual(result["carry_expected"], 722)
-        self.assertEqual(result["carry_present"], 722)
-        self.assertEqual(result["translate_expected"], 12006)
-        self.assertEqual(result["present"] + result["missing"], 12728)
-        self.assertEqual(result["translate_present"] + result["missing"], 12006)
+        self.assertEqual(result["total_expected"], 11933)
+        self.assertEqual(result["carry_expected"], 0)
+        self.assertEqual(result["carry_present"], 0)
+        self.assertEqual(result["dropped_expected"], 795)
+        self.assertEqual(result["translate_expected"], 11933)
+        self.assertEqual(result["present"] + result["missing"], 11933)
+        self.assertEqual(result["translate_present"] + result["missing"], 11933)
 
     def test_synthetic_complete_and_one_missing(self):
         entries = []
@@ -165,14 +167,21 @@ class CoverageTests(unittest.TestCase):
         for index in range(12728):
             relative = Path(f"speaker/line_{index}.wav")
             entries.append(SimpleNamespace(output_path=root / relative, speaker="speaker",
-                                            verdict="carry" if index < 722 else "translate",
-                                            seconds=1.0, container="wav"))
+                                             verdict="drop" if index < 795 else "translate",
+                                             seconds=1.0, container="wav"))
         with patch.object(audio_qa, "build_path_map", return_value=entries):
-            for entry in entries:
+            for entry in entries[795:]:
                 entry.output_path.parent.mkdir(parents=True, exist_ok=True)
                 entry.output_path.touch()
             result = audio_qa.verify_coverage(output_root=root)
             self.assertTrue(result["complete"])
+            self.assertEqual(result["present"], 11933)
+            self.assertEqual(result["dropped_expected"], 795)
+            entries[0].output_path.touch()
+            result = audio_qa.verify_coverage(output_root=root)
+            self.assertFalse(result["complete"])
+            self.assertEqual(result["dropped_present"], 1)
+            entries[0].output_path.unlink()
             entries[-1].output_path.unlink()
             result = audio_qa.verify_coverage(output_root=root)
             self.assertFalse(result["complete"])

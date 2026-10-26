@@ -532,7 +532,9 @@ class DubRunnerTests(unittest.TestCase):
         from mapping.reference_set import PRODUCTION_SPEAKERS
         from run.generate_dub import load_speaker_lines
         counts = {speaker: len(load_speaker_lines(speaker)) for speaker in PRODUCTION_SPEAKERS}
-        self.assertEqual(sum(counts.values()), 12006)
+        self.assertEqual(sum(counts.values()), 11933)
+        self.assertNotIn("DEMOM-0235", {row["line_id"] for row in load_speaker_lines("demoman")})
+        self.assertNotIn("ENGIN-0503", {row["line_id"] for row in load_speaker_lines("engineer")})
         spy = {row["line_id"]: row for row in load_speaker_lines("spy", apply_accents=True)}
         self.assertEqual(spy["SPY-0180"]["style"], "")
         self.assertEqual(spy["SPY-0448"]["style"], "")

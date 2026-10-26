@@ -220,19 +220,23 @@ def run_sandbox_roundtrip(*, source_root: str | Path = ROOT / "input",
 
 
 def verify_carried_output_roundtrip(*, output_root: str | Path = ROOT / "output",
-                                    staging_dir: str | Path | None = None) -> dict:
-    """Verify only the carried entries, which must stay byte-identical.
-
-    Synthesized lines live in the same output tree and are expected to differ
-    from their sources, so counting every file present would make this proof
-    fail as soon as production writes a single translated line.
-    """
+                                     staging_dir: str | Path | None = None) -> dict:
+    """Verify excluded nonverbals never enter the install set or output tree."""
     from mapping.path_map import build_path_map
-    output = Path(output_root) / "sound/vo"
-    carried = {entry.rel_path for entry in build_path_map() if entry.verdict == "carry"}
-    paths = sorted(path.relative_to(output).as_posix() for path in output.rglob("*")
-                   if path.is_file() and path.relative_to(output).as_posix() in carried)
-    return _roundtrip(output, paths, staging_dir)
+    from run.install_dub import collect_install_items
+    entries = build_path_map(output_root=output_root)
+    excluded = {entry.sound_rel_path: entry for entry in entries
+                if entry.verdict in ("drop", "carry")}
+    items, _ = collect_install_items(output_root=output_root)
+    problems = [f"excluded nonverbal in install map: {item.overlay_rel_path}"
+                for item in items if item.overlay_rel_path in excluded]
+    problems.extend(f"excluded nonverbal in output: {entry.rel_path}"
+                    for entry in excluded.values() if entry.output_path.is_file())
+    return {"ok": not problems, "tested_files": 0, "byte_identical": 0,
+            "missing": 0, "mismatched": 0,
+            "carried": sum(entry.verdict == "carry" for entry in entries),
+            "dropped": sum(entry.verdict == "drop" for entry in entries),
+            "problems": problems}
 
 
 def main(argv: list[str] | None = None) -> int:

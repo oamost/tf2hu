@@ -26,7 +26,7 @@ class InstallDubTests(unittest.TestCase):
         self.output = self.sandbox / "output"
         self.output.mkdir()
         self.entries = []
-        for index, verdict in enumerate(("carry", "translate", "translate")):
+        for index, verdict in enumerate(("drop", "translate", "translate")):
             relative = f"sound/vo/test{index}.mp3"
             output_path = self.output / relative
             output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,12 +54,16 @@ class InstallDubTests(unittest.TestCase):
             result = install_dub.install_overlay(output_root=self.output, game_root=self.game)
             overlay = self.game / "tf/custom/tf2hu_dub"
             self.assertFalse(result["problems"])
-            for entry in self.entries:
+            self.assertEqual(result["coverage"]["dropped_nonverbal"], 1)
+            self.assertEqual(result["coverage"]["carry_available"], 0)
+            self.assertEqual(result["coverage"]["available"], 2)
+            for entry in self.entries[1:]:
                 self.assertEqual((overlay / entry.sound_rel_path).read_bytes(), entry.output_path.read_bytes())
+            self.assertFalse((overlay / self.entries[0].sound_rel_path).exists())
             manifest = overlay / "tf2hu_manifest.tsv"
             rows = manifest.read_text(encoding="utf-8").splitlines()
             self.assertEqual(rows[0], "overlay_rel_path\tbytes\tsha256")
-            self.assertEqual(len(rows), len(self.entries) + 1)
+            self.assertEqual(len(rows), len(self.entries))
             self.assertEqual(install_dub.verify_installation(
                 output_root=self.output, game_root=self.game)["problems"], [])
 
@@ -71,16 +75,19 @@ class InstallDubTests(unittest.TestCase):
             orphan = self.game / "tf/custom/tf2hu_dub/sound/vo/orphan.mp3"
             orphan.parent.mkdir(parents=True, exist_ok=True)
             orphan.write_bytes(b"orphan")
+            dropped = self.game / "tf/custom/tf2hu_dub" / self.entries[0].sound_rel_path
+            dropped.write_bytes(b"old carried file")
             result = install_dub.install_overlay(output_root=self.output, game_root=self.game)
         self.assertEqual(result["emit"]["wrote"], 0)
-        self.assertEqual(result["emit"]["kept"], len(self.entries))
-        self.assertEqual(result["orphans_removed"], 1)
+        self.assertEqual(result["emit"]["kept"], 2)
+        self.assertEqual(result["orphans_removed"], 2)
         self.assertFalse(orphan.exists())
+        self.assertFalse(dropped.exists())
         self.assertEqual(hashlib.sha256(vpk.read_bytes()).digest(), before)
 
     def test_require_complete_refuses_partial_output(self) -> None:
         self.entries[-1].output_path.unlink()
-        with self.mapped(), self.assertRaisesRegex(FileNotFoundError, "1 of 12728"):
+        with self.mapped(), self.assertRaisesRegex(FileNotFoundError, "1 of 11933"):
             install_dub.collect_install_items(output_root=self.output, require_complete=True)
 
     def test_uninstall_is_idempotent_and_preserves_stock_vpk(self) -> None:
@@ -94,14 +101,14 @@ class InstallDubTests(unittest.TestCase):
         self.assertTrue(first["stock_vpks_intact"])
         self.assertTrue(second["stock_vpks_intact"])
 
-    def test_dry_run_reports_real_carried_output_without_game_writes(self) -> None:
-        from mapping.path_map import build_path_map
-        carried = sum(1 for entry in build_path_map() if entry.verdict == "carry")
+    def test_dry_run_reports_dropped_output_without_game_writes(self) -> None:
         target = self.game / "tf/custom/tf2hu_dub"
         with patch.object(install_dub, "DEFAULT_GAME_ROOT", self.game):
             result = install_dub.install_overlay(dry_run=True)
-        self.assertEqual(result["coverage"]["carry_available"], carried)
-        self.assertGreaterEqual(result["coverage"]["available"], carried)
+        self.assertEqual(result["coverage"]["total_expected"], 11933)
+        self.assertEqual(result["coverage"]["carry_available"], 0)
+        self.assertEqual(result["coverage"]["dropped_nonverbal"], 795)
+        self.assertLessEqual(result["coverage"]["available"], 11933)
         self.assertTrue(result["dry_run"])
         self.assertFalse(target.exists())
 

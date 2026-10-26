@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_GAME_ROOT = Path("/private/SteamLibrary/steamapps/common/Team Fortress 2")
 OVERLAY_NAME = "tf2hu_dub"
 OVERLAY_REL = f"tf/custom/{OVERLAY_NAME}"
-EXPECTED_FILES = 12728
+EXPECTED_FILES = path_map.TRANSLATE_ACTIVE_FILES
 
 
 def validate_game_root(game_root: str | Path) -> Path:
@@ -45,14 +45,14 @@ def collect_install_items(*, output_root: str | Path = ROOT / "output",
     entries = path_map.build_path_map(output_root=output_root)
     items: list[EmitItem] = []
     missing: list[Path] = []
-    carry_available = translate_available = 0
+    translate_available = 0
     for entry in entries:
+        if entry.verdict == "drop":
+            continue
         if entry.output_path.is_file() and entry.output_path.stat().st_size > 0:
             items.append(EmitItem(source_path=entry.output_path,
                                   overlay_rel_path=entry.sound_rel_path))
-            if entry.verdict == "carry":
-                carry_available += 1
-            elif entry.verdict == "translate":
+            if entry.verdict == "translate":
                 translate_available += 1
         else:
             missing.append(entry.output_path)
@@ -64,7 +64,8 @@ def collect_install_items(*, output_root: str | Path = ROOT / "output",
         "total_expected": EXPECTED_FILES,
         "available": len(items),
         "missing": EXPECTED_FILES - len(items),
-        "carry_available": carry_available,
+        "carry_available": 0,
+        "dropped_nonverbal": sum(entry.verdict == "drop" for entry in entries),
         "translate_available": translate_available,
     }
     return items, coverage
