@@ -14,8 +14,8 @@ Read in this order after the reboot: `AGENTS.md` → `WORK.md` → this file.
 ## 1. Where we stopped
 
 Written 2026-10-26 ~01:15 UTC, immediately before the owner powered off, and
-revised at ~02:40 UTC after the gpu-unlock install was applied and two bugs in
-it were found (§4b).
+revised up to 01:46 UTC after the gpu-unlock install was applied, two bugs in it
+were found, and the load fix was applied and verified (§4b).
 
 - **Everything is committed.** Last work commit `4eeb006`; the handoff revisions
   sit on top (`e13a2d7` and later) so the tree stays clean across the power-off.
@@ -25,12 +25,14 @@ it were found (§4b).
 - **No GPU work is running.** The RVC queue was stopped on purpose; the only
   GPU consumers were `kwin_wayland` and an `electron` GPU process.
 - **`gpu-unlock` is APPLIED** (packages installed, DKMS module built, initramfs
-  rebuilt twice) — this supersedes the earlier "staged but not applied" note.
+  rebuilt three times — twice during install, once for the load fix) — this
+  supersedes the earlier "staged but not applied" note.
   Its installer printed `ERROR: gpu_unlock.ko missing`, which is a **false
   negative**; the install succeeded. A second, real bug would have made the
-  module never load, and the owner was given a one-file fix for it in §4b.
-  **The state of that fix at power-off time is recorded in §4b and must be
-  re-checked, not assumed** — the boot log in §5 step 3 is the arbiter.
+  module never load; its fix was **applied and verified at 01:46Z** — the
+  rebuilt image's `MODULES.conf` reads exactly `gpu_unlock` (§4b). The load path
+  is correct as of the power-off; only the unlock firing itself is unproven, and
+  §5 step 3 is the arbiter.
 
 ## 2. What is proven (commits are the proof)
 
@@ -252,6 +254,16 @@ only `.pacnew` files are `tpm2-tss` profiles and `locale.gen`, none of which
 affect module loading. Both bugs are deterministic and independent of upgrade
 state. **But the reboot does apply those 105 packages** (pipewire, plasma, …):
 if something misbehaves after boot, suspect that before the unlock.
+
+**APPLIED AND VERIFIED at 2026-10-26T01:46Z, before the power-off.** The drop-in
+was written to `/etc/mkinitcpio.conf.d/zz-gpu-unlock-load.conf`,
+`mkinitcpio -P` used both drop-ins in the right order, and the rebuilt image's
+`MODULES.conf` now reads exactly `gpu_unlock` (11 bytes, `od -c` clean — no `?`),
+resolving to `insmod …/updates/dkms/gpu_unlock.ko.zst targets=0000:05:00.0`.
+The module and all 5 firmware blobs are still present, and the installer's fixed
+check reports PASS against the rebuilt image. **The load path is therefore
+correct as of the power-off; only the hardware unlock itself remains unproven**
+(§5 step 3).
 
 Verify the rebuilt image (no root needed):
 
