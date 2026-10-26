@@ -4,6 +4,7 @@
 
 | # | What | Why |
 |---|---|---|
+| T0.32 | Isolate `qa/test_train_manifest.py` from the tracked training manifest: generate and compare test manifests in disposable staging, and prove the full QA suite leaves tracked source data byte-identical | The 2026-10-27 full suite passed 500 tests but its `setUpClass` and determinism test rewrote `mapping/train_manifest.tsv`, rounding durations across the corpus; passing tests must not silently alter training inputs. The test-generated change was verified to affect only duration rounding and restored byte-for-byte |
 
 ## Tier 1 — Legacy method intel (`tf2datasetgen`)
 
