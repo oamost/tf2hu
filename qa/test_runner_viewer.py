@@ -58,6 +58,9 @@ class RunnerViewerTests(unittest.TestCase):
             )
             self.assertTrue(runner_viewer.live_run_status(pid_file=pid_file)["running"])
             runner_viewer.stop_detached_run(pid_file=pid_file, log_path=log_path)
+            deadline = time.monotonic() + 3
+            while runner_viewer.live_run_status(pid_file=pid_file)["running"] and time.monotonic() < deadline:
+                time.sleep(0.02)
             self.assertEqual(record["pid"], runner_viewer.live_run_status(pid_file=pid_file)["pid"])
 
     def test_render_has_tty_panes_and_plain_ansi_free_fallback(self):

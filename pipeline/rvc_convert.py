@@ -15,7 +15,6 @@ import wave
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RVC_ROOT = ROOT / "thirdparty/rvc"
 DEFAULT_RVC_PYTHON = ROOT / "thirdparty/rvc_env/bin/python"
-DEFAULT_MODEL_STORE = Path("/prod/audiomodels/tf2hu")
 DEFAULT_TMP_DIR = ROOT / "thirdparty/tmp"
 DEFAULT_HF_HOME = ROOT / "thirdparty/hf"
 

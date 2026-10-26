@@ -61,8 +61,8 @@ class DatasetTests(unittest.TestCase):
                             f"sine=frequency=440:duration={seconds}", "-y",
                             str(self.source / name)], check=True)
         self.stage()
-        index = list(csv.DictReader((self.output / "index.tsv").open(newline=""),
-                                    delimiter="\t"))
+        with (self.output / "index.tsv").open(newline="") as handle:
+            index = list(csv.DictReader(handle, delimiter="\t"))
         paths = [row["wav_path"] for row in index]
         self.assertEqual(len(paths), len(set(paths)))
         self.assertEqual(len([p for p in paths if p.endswith("s_hit_mp3.wav")]), 1)
