@@ -55,6 +55,98 @@ def training_identity(dataset_digest: str, parameters: dict,
     return hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()
 
 
+def candidate_training_command(speaker: str, dataset: Path, candidate: Path,
+                               identity: str, dataset_digest: str) -> list[str]:
+    """Build a checkpoint-safe command for one identity-bound RVC attempt."""
+    experiment = f"tf2hu_{speaker}_ft_{identity[:16]}"
+    return [str(ROOT / "thirdparty/rvc_env/bin/python"),
+            str(ROOT / "run/rvc_step.py"), "--speaker", speaker,
+            "--dataset", str(dataset), "--output", str(candidate),
+            "--exp", experiment, "--attempt-id", identity,
+            "--dataset-hash", dataset_digest,
+            "--attempt-parameters", json.dumps(PARAMETERS, sort_keys=True),
+            "--epochs", "40", "--save-every", "10", "--batch", "32",
+            "--cache-gpu", "1", "--pretrain-g",
+            str(PRETRAINED / "f0G48k.pth"), "--pretrain-d",
+            str(PRETRAINED / "f0D48k.pth")]
+
+
+def guard_identity_migration(root: Path, speaker: str, identity: str,
+                             dataset_digest: str, parameters: dict, *,
+                             experiment_root: Path | None = None,
+                             export_root: Path | None = None) -> None:
+    """Refuse implicit retraining when code-hash migration changes identity."""
+    root = Path(root)
+    paths = [root / speaker]
+    candidate_root = root / "_candidates" / speaker
+    if candidate_root.is_dir():
+        paths.extend(sorted(path for path in candidate_root.iterdir() if path.is_dir()))
+    for path in paths:
+        if path.name == identity or not (path / "provenance.txt").is_file():
+            continue
+        record = checked_record(path)
+        if (record.get("training_identity") != identity
+                and record.get("dataset_hash") == dataset_digest
+                and record.get("model_hash")
+                and record.get("training_parameters", parameters) == parameters):
+            raise ValueError(
+                f"completed training identity changed for {speaker}; "
+                "explicit migration is required before retraining")
+
+    experiment_root = (ROOT / "thirdparty/rvc/logs" if experiment_root is None
+                       else Path(experiment_root))
+    export_root = (ROOT / "thirdparty/rvc/assets/weights" if export_root is None
+                   else Path(export_root))
+    prefix = f"tf2hu_{speaker}_ft_"
+    if export_root.is_dir():
+        for export in sorted(export_root.glob(f"{prefix}*.pth")):
+            marker_path = experiment_root / export.stem / "attempt.json"
+            if not marker_path.is_file():
+                raise ValueError(
+                    f"unmarked historical RVC export; explicit migration required: {export}")
+    if not experiment_root.is_dir():
+        return
+    for experiment in sorted(path for path in experiment_root.iterdir()
+                             if path.is_dir() and path.name.startswith(prefix)):
+        marker_path = experiment / "attempt.json"
+        if not marker_path.is_file():
+            if any(experiment.iterdir()):
+                raise ValueError(
+                    f"unmarked historical RVC experiment; explicit migration required: {experiment}")
+            continue
+        try:
+            marker = json.loads(marker_path.read_text())
+        except (OSError, ValueError) as error:
+            raise ValueError(f"ambiguous RVC attempt marker; refusing retraining: {marker_path}") from error
+        recorded_identity = marker.get("identity")
+        if (not isinstance(recorded_identity, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", recorded_identity)
+                or experiment.name != prefix + recorded_identity[:16]
+                or not isinstance(marker.get("dataset_hash"), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", marker["dataset_hash"])
+                or not isinstance(marker.get("parameters"), dict)
+                or not isinstance(marker.get("config_hash"), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", marker["config_hash"])):
+            raise ValueError(f"ambiguous RVC attempt marker; refusing retraining: {marker_path}")
+        if (recorded_identity == identity or marker["dataset_hash"] != dataset_digest
+                or marker["parameters"] != parameters):
+            continue
+        if marker.get("status") == "complete":
+            export = export_root / f"{experiment.name}.pth"
+            export_hash = marker.get("export_hash")
+            if (not isinstance(export_hash, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", export_hash)
+                    or not export.is_file() or file_hash(export) != export_hash):
+                raise ValueError(
+                    f"RVC completed-attempt export hash/missing mismatch; "
+                    f"explicit migration required: {export}")
+        elif marker.get("status") not in (None, "in_progress"):
+            raise ValueError(f"ambiguous RVC attempt status; refusing retraining: {marker_path}")
+        raise ValueError(
+            f"existing RVC experiment identity changed for {speaker}; "
+            "explicit migration is required before retraining")
+
+
 def validation_identity(dependencies: list[Path], runtime: dict) -> str:
     return training_identity("", {"gate": "idx0-.80-.75-envelope-.50", "runtime": runtime},
                              dependencies)
@@ -359,18 +451,10 @@ def main(argv=None) -> int:
                                                       source / "model.pth")
 
             def train(candidate):
-                experiment = f"tf2hu_{speaker}_ft_{identity[:16]}"
-                command = [str(ROOT / "thirdparty/rvc_env/bin/python"),
-                           str(ROOT / "run/rvc_step.py"), "--speaker", "{speaker}",
-                           "--dataset", "{dataset}", "--output", "{output}",
-                           "--exp", experiment, "--fresh", "--epochs", "40",
-                           "--save-every", "10", "--batch", "32", "--cache-gpu", "1",
-                           "--pretrain-g", str(PRETRAINED / "f0G48k.pth"),
-                           "--pretrain-d", str(PRETRAINED / "f0D48k.pth")]
+                command = candidate_training_command(speaker, dataset, candidate,
+                                                     identity, digest)
                 from run.rvc_train import run_speaker
-                expanded = [part.format(speaker=speaker, dataset=str(dataset), output=str(candidate))
-                            for part in command]
-                code = run_speaker(speaker, dataset, candidate, expanded, candidate / "model.pth",
+                code = run_speaker(speaker, dataset, candidate, command, candidate / "model.pth",
                                    digest, ROOT / "log.txt", "rvc-recovery")
                 if code:
                     raise RuntimeError(f"training exited {code}")
@@ -403,6 +487,8 @@ def main(argv=None) -> int:
                 return {**report, "passed": report["gate"]["status"] == "PASS"}
 
             log("START", "speaker", speaker=speaker, identity=identity)
+            if speaker not in adopted:
+                guard_identity_migration(root, speaker, identity, digest, PARAMETERS)
             verdict = process_candidate(speaker, root, identity, train, validate,
                                         adopt=adopted.get(speaker),
                                         validation_identity=evaluation_identity)

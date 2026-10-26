@@ -15,7 +15,9 @@ RVC experiment directory under ``thirdparty/rvc/logs``.
 """
 
 import argparse
+import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -31,6 +33,88 @@ RATES = {'32k': 32000, '40k': 40000, '48k': 48000}
 
 EPOCH_MARK = re.compile(r'(?:轮次|Train Epoch|Epoch)\s*[：:]\s*(\d+)')
 LOSSES = re.compile(r'loss_disc=([-+0-9.eE]+).*?loss_gen=([-+0-9.eE]+)')
+CHECKPOINT = re.compile(r'([GD])_(\d+)\.pth\Z')
+
+
+def validate_checkpoint_record(record, expected_state, label):
+    """Validate the exact schema consumed by RVC's permissive resume loader."""
+    if not isinstance(record, dict):
+        raise ValueError(f'{label} checkpoint is not a mapping')
+    required = {'model', 'iteration', 'optimizer', 'learning_rate'}
+    if not required <= record.keys():
+        raise ValueError(f'{label} checkpoint missing fields: {sorted(required - record.keys())}')
+    iteration = record['iteration']
+    if isinstance(iteration, bool) or not isinstance(iteration, int) or iteration < 1:
+        raise ValueError(f'{label} checkpoint has invalid iteration')
+    learning_rate = record['learning_rate']
+    if (isinstance(learning_rate, bool) or not isinstance(learning_rate, (int, float))
+            or not math.isfinite(learning_rate) or learning_rate <= 0):
+        raise ValueError(f'{label} checkpoint has invalid learning_rate')
+    optimizer = record['optimizer']
+    if (not isinstance(optimizer, dict) or not isinstance(optimizer.get('state'), dict)
+            or not isinstance(optimizer.get('param_groups'), list)):
+        raise ValueError(f'{label} checkpoint has invalid optimizer state')
+    state = record['model']
+    if not isinstance(state, dict) or state.keys() != expected_state.keys():
+        raise ValueError(f'{label} checkpoint model keys differ from current architecture')
+    for key, expected_shape in expected_state.items():
+        value = state[key]
+        shape = getattr(value, 'shape', None)
+        if shape is None or tuple(shape) != tuple(expected_shape):
+            raise ValueError(f'{label} checkpoint tensor shape mismatch: {key}')
+    return iteration
+
+
+def validate_checkpoint_pair_records(generator, discriminator,
+                                     expected_generator, expected_discriminator):
+    g_iteration = validate_checkpoint_record(generator, expected_generator, 'generator')
+    d_iteration = validate_checkpoint_record(discriminator, expected_discriminator,
+                                            'discriminator')
+    if g_iteration != d_iteration:
+        raise ValueError('generator/discriminator checkpoint iteration mismatch')
+    return g_iteration
+
+
+CHECKPOINT_VALIDATOR = r'''import os, sys, torch
+from run.rvc_step import validate_checkpoint_pair_records
+g_path, d_path, experiment, rate, version, f0, batch, epochs, save_every = sys.argv[1:]
+sys.argv = ['train.py', '-se', save_every, '-te', epochs, '-pg', '', '-pd', '',
+            '-g', '', '-bs', batch, '-e', experiment, '-sr', rate, '-sw', '1',
+            '-v', version, '-f0', f0, '-l', '1', '-c', '0']
+import train.train as trainer
+os.environ['CUDA_VISIBLE_DEVICES'] = ''
+hps = trainer.hps
+if torch.cuda.is_available():
+    raise RuntimeError('checkpoint validation subprocess unexpectedly sees CUDA')
+if hps.if_f0 == 1:
+    generator = trainer.RVC_Model_f0(
+        hps.data.filter_length // 2 + 1,
+        hps.train.segment_size // hps.data.hop_length,
+        **hps.model, is_half=False, sr=hps.sample_rate)
+else:
+    generator = trainer.RVC_Model_nof0(
+        hps.data.filter_length // 2 + 1,
+        hps.train.segment_size // hps.data.hop_length,
+        **hps.model, is_half=False)
+discriminator = trainer.MultiPeriodDiscriminator(hps.model.use_spectral_norm)
+def load(path):
+    try:
+        return torch.load(path, map_location='cpu', weights_only=True)
+    except TypeError:
+        return torch.load(path, map_location='cpu')
+g, d = load(g_path), load(d_path)
+g_schema = {key: tuple(value.shape) for key, value in generator.state_dict().items()}
+d_schema = {key: tuple(value.shape) for key, value in discriminator.state_dict().items()}
+validate_checkpoint_pair_records(g, d, g_schema, d_schema)
+generator.load_state_dict(g['model'], strict=True)
+discriminator.load_state_dict(d['model'], strict=True)
+optim_g = torch.optim.AdamW(generator.parameters(), hps.train.learning_rate,
+                            betas=hps.train.betas, eps=hps.train.eps)
+optim_d = torch.optim.AdamW(discriminator.parameters(), hps.train.learning_rate,
+                            betas=hps.train.betas, eps=hps.train.eps)
+optim_g.load_state_dict(g['optimizer'])
+optim_d.load_state_dict(d['optimizer'])
+'''
 
 
 def resolve_pretrained(rvc, rate, f0, version, *, pretrain_g=None, pretrain_d=None):
@@ -138,7 +222,148 @@ def prepare_experiment(rvc, exp_dir, rate, version):
     if data.setdefault('train', {}).get('log_interval') != 1:
         data['train']['log_interval'] = 1
         config_path.write_text(json.dumps(data, ensure_ascii=False, indent=4,
-                                         sort_keys=True) + '\n', encoding='utf-8')
+                                          sort_keys=True) + '\n', encoding='utf-8')
+
+
+def experiment_config_hash(rvc, exp_dir, rate, version):
+    """Fingerprint the effective config without modifying an existing experiment."""
+    config = Path(exp_dir) / 'config.json'
+    template = Path(rvc) / 'configs' / version / f'{rate}.json'
+    source = config if config.is_file() else template
+    if not source.is_file():
+        raise SystemExit(f'no RVC config template for {version}/{rate}: {template}')
+    data = json.loads(source.read_text(encoding='utf-8'))
+    data.pop('speaker_info', None)
+    data.setdefault('train', {})['log_interval'] = 1
+    encoded = json.dumps(data, ensure_ascii=False, sort_keys=True,
+                         separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def prepare_training_attempt(exp_dir, *, identity, dataset_hash, parameters,
+                             config_hash, export_path=None):
+    """Establish or verify the identity/config of one resumable RVC experiment.
+
+    Existing unmarked experiment files are historical/ambiguous and are never
+    adopted. A marked retry requires matching metadata and a complete, epoch-
+    aligned G/D checkpoint pair whenever any checkpoints exist.
+    """
+    exp_dir = Path(exp_dir)
+    marker_path = exp_dir / 'attempt.json'
+    expected = {'identity': identity, 'dataset_hash': dataset_hash,
+                'parameters': parameters, 'config_hash': config_hash}
+    if marker_path.is_file():
+        try:
+            marker = json.loads(marker_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as error:
+            raise ValueError(f'invalid attempt marker: {marker_path}') from error
+        if any(marker.get(key) != value for key, value in expected.items()):
+            raise ValueError(f'attempt identity/config mismatch: {exp_dir}')
+        if 'status' in marker and marker['status'] not in ('in_progress', 'complete'):
+            raise ValueError(f'ambiguous attempt status: {exp_dir}')
+        checkpoints = {'G': set(), 'D': set()}
+        for kind in ('G', 'D'):
+            for path in exp_dir.glob(f'{kind}_*.pth'):
+                match = CHECKPOINT.fullmatch(path.name)
+                if not match:
+                    raise ValueError(f'ambiguous checkpoint name: {path.name}')
+                checkpoints[kind].add(int(match.group(2)))
+        if checkpoints['G'] or checkpoints['D']:
+            if not checkpoints['G'] or checkpoints['G'] != checkpoints['D']:
+                raise ValueError(f'incomplete G/D checkpoint pair: {exp_dir}')
+            for kind in ('G', 'D'):
+                for epoch in checkpoints[kind]:
+                    if (exp_dir / f'{kind}_{epoch}.pth').stat().st_size == 0:
+                        raise ValueError(f'empty {kind}/{epoch} checkpoint: {exp_dir}')
+        if marker.get('status') == 'complete':
+            if export_path is None or not Path(export_path).is_file():
+                raise ValueError(f'completed attempt is missing its export: {exp_dir}')
+            digest = hashlib.sha256(Path(export_path).read_bytes()).hexdigest()
+            if marker.get('export_hash') != digest:
+                raise ValueError(f'completed attempt export hash mismatch: {exp_dir}')
+            return 'complete'
+        return 'resume'
+
+    existing = list(exp_dir.iterdir()) if exp_dir.is_dir() else []
+    if existing:
+        raise ValueError(f'unmarked historical experiment; refusing to infer attempt: {exp_dir}')
+    if export_path is not None and Path(export_path).exists():
+        raise ValueError(f'unmarked historical export; refusing to overwrite: {export_path}')
+    exp_dir.mkdir(parents=True, exist_ok=True)
+    partial = marker_path.with_name(marker_path.name + '.partial')
+    partial.write_text(json.dumps(expected, sort_keys=True, allow_nan=False) + '\n',
+                       encoding='utf-8')
+    os.replace(partial, marker_path)
+    return 'fresh'
+
+
+def validate_checkpoint_pair(exp_dir, *, python, rvc, experiment, rate, version,
+                             f0, batch, epochs, save_every=10, runner=None):
+    """CPU-load the latest matched pair against the actual configured RVC models."""
+    exp_dir = Path(exp_dir)
+    pairs = {}
+    for kind in ('G', 'D'):
+        paths = []
+        for path in exp_dir.glob(f'{kind}_*.pth'):
+            match = CHECKPOINT.fullmatch(path.name)
+            if not match:
+                raise ValueError(f'ambiguous checkpoint name: {path.name}')
+            paths.append((int(match.group(2)), path))
+        if not paths:
+            raise ValueError(f'missing {kind} checkpoint: {exp_dir}')
+        pairs[kind] = dict(paths)
+    common = pairs['G'].keys() & pairs['D'].keys()
+    if not common or pairs['G'].keys() != pairs['D'].keys():
+        raise ValueError(f'incomplete G/D checkpoint pair: {exp_dir}')
+    step = max(common)
+    command = [str(python), '-c', CHECKPOINT_VALIDATOR,
+               str(pairs['G'][step]), str(pairs['D'][step]), experiment,
+               rate, version, str(f0), str(batch), str(epochs), str(save_every)]
+    env = os.environ.copy()
+    env.update(CUDA_VISIBLE_DEVICES='', PYTHONDONTWRITEBYTECODE='1',
+               TMPDIR=str(ROOT / 'thirdparty' / 'tmp'),
+               PYTHONPATH=str(ROOT) + os.pathsep + str(rvc)
+               + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else ''))
+    execute = subprocess.run if runner is None else runner
+    result = execute(command, cwd=str(rvc), env=env, capture_output=True, text=True)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise ValueError(f'RVC checkpoint validation failed: {detail}')
+    return step
+
+
+def require_exported_weight(weight):
+    weight = Path(weight)
+    if not weight.is_file() or weight.stat().st_size == 0:
+        raise SystemExit(f'training finished without exporting {weight}')
+    return weight
+
+
+def complete_training_attempt(exp_dir, weight):
+    marker_path = Path(exp_dir) / 'attempt.json'
+    marker = json.loads(marker_path.read_text(encoding='utf-8'))
+    marker['status'] = 'complete'
+    marker['export_hash'] = hashlib.sha256(Path(weight).read_bytes()).hexdigest()
+    partial = marker_path.with_name(marker_path.name + '.partial')
+    partial.write_text(json.dumps(marker, sort_keys=True, allow_nan=False) + '\n',
+                       encoding='utf-8')
+    os.replace(partial, marker_path)
+
+
+def publish_export(exp_dir, output, weight):
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    target = output / 'model.pth'
+    staging = output / 'model.pth.partial'
+    shutil.copyfile(weight, staging)
+    os.replace(staging, target)
+    indexes = sorted(Path(exp_dir).glob('*.index'), key=lambda p: p.stat().st_mtime)
+    if indexes:
+        index_target = output / 'index.faiss'
+        index_staging = output / 'index.faiss.partial'
+        shutil.copyfile(indexes[-1], index_staging)
+        os.replace(index_staging, index_target)
+    return target
 
 
 def effective_batch(clips, requested):
@@ -226,6 +451,9 @@ def main(argv=None):
                         help='permit training without pretrained weights (not a quality path)')
     parser.add_argument('--exp', default='',
                         help='experiment name (default tf2hu_<speaker>)')
+    parser.add_argument('--attempt-id')
+    parser.add_argument('--dataset-hash')
+    parser.add_argument('--attempt-parameters', type=json.loads)
     args = parser.parse_args(argv)
 
     rvc = args.rvc.resolve()
@@ -248,6 +476,34 @@ def main(argv=None):
         print(f'[rvc_step] batch {args.batch} -> {batch} for {len(clips)} clips', flush=True)
     exp = args.exp or f'tf2hu_{args.speaker}'
     exp_dir = rvc / 'logs' / exp
+    guarded = (args.attempt_id is not None or args.dataset_hash is not None
+               or args.attempt_parameters is not None)
+    if guarded and (args.attempt_id is None or args.dataset_hash is None
+                    or args.attempt_parameters is None):
+        raise SystemExit('attempt identity, dataset hash and parameters must be supplied together')
+    attempt_mode = None
+    config_hash = None
+    weight = rvc / 'assets' / 'weights' / f'{exp}.pth'
+    if guarded:
+        config_hash = experiment_config_hash(rvc, exp_dir, args.rate, args.version)
+        attempt_mode = prepare_training_attempt(
+            exp_dir, identity=args.attempt_id, dataset_hash=args.dataset_hash,
+            parameters=args.attempt_parameters, config_hash=config_hash,
+            export_path=weight)
+        if args.fresh and attempt_mode == 'resume':
+            raise SystemExit('refusing --fresh for an identity-bound retry')
+        if args.fresh and attempt_mode == 'complete':
+            raise SystemExit('refusing --fresh for a completed identity-bound attempt')
+        if attempt_mode == 'complete':
+            target = publish_export(exp_dir, args.output, weight)
+            print(f'[rvc_step] reused completed export {target} '
+                  f'({target.stat().st_size} bytes) from {len(clips)} clips', flush=True)
+            return 0
+        if attempt_mode == 'resume' and any(exp_dir.glob('G_*.pth')):
+            validate_checkpoint_pair(
+                exp_dir, python=args.python, rvc=rvc, experiment=exp,
+                rate=args.rate, version=args.version, f0=args.f0, batch=batch,
+                epochs=args.epochs, save_every=args.save_every or args.epochs)
     prepare_experiment(rvc, exp_dir, args.rate, args.version)
     if args.fresh:
         for stale in list(exp_dir.glob('G_*.pth')) + list(exp_dir.glob('D_*.pth')):
@@ -318,20 +574,10 @@ def main(argv=None):
         print(f'[rvc_step] index build failed with {code}; continuing without an index',
               flush=True)
 
-    weight = rvc / 'assets' / 'weights' / f'{exp}.pth'
-    if not weight.is_file():
-        raise SystemExit(f'training finished without exporting {weight}')
-    args.output.mkdir(parents=True, exist_ok=True)
-    target = args.output / 'model.pth'
-    staging = args.output / 'model.pth.partial'
-    shutil.copyfile(weight, staging)
-    os.replace(staging, target)
-    indexes = sorted(exp_dir.glob('*.index'), key=lambda p: p.stat().st_mtime)
-    if indexes:
-        index_target = args.output / 'index.faiss'
-        index_staging = args.output / 'index.faiss.partial'
-        shutil.copyfile(indexes[-1], index_staging)
-        os.replace(index_staging, index_target)
+    weight = require_exported_weight(weight)
+    target = publish_export(exp_dir, args.output, weight)
+    if guarded:
+        complete_training_attempt(exp_dir, weight)
     print(f'[rvc_step] exported {target} ({target.stat().st_size} bytes) '
           f'from {len(clips)} clips', flush=True)
     return 0

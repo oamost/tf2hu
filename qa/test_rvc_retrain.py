@@ -163,6 +163,111 @@ class CandidateTests(unittest.TestCase):
         self.assertNotEqual(first, changed_params)
         self.assertNotEqual(first, changed_code)
 
+    def test_training_command_binds_attempt_and_never_forces_fresh(self):
+        command = rvc_retrain.candidate_training_command(
+            "speaker", self.root / "dataset", self.root / "candidate",
+            "identity", "dataset-hash")
+        self.assertNotIn("--fresh", command)
+        self.assertEqual(command[command.index("--attempt-id") + 1], "identity")
+        self.assertEqual(command[command.index("--dataset-hash") + 1], "dataset-hash")
+
+    def test_completed_candidate_with_old_identity_requires_migration(self):
+        old = self.root / "_candidates" / "speaker" / "old-identity"
+        old.mkdir(parents=True)
+        (old / "model.pth").write_bytes(b"completed")
+        (old / "provenance.txt").write_text(json.dumps({
+            "model_hash": hashlib.sha256(b"completed").hexdigest(),
+            "dataset_hash": "same-dataset",
+            "training_identity": "old-identity",
+            "training_parameters": rvc_retrain.PARAMETERS,
+        }))
+        with self.assertRaisesRegex(ValueError, "migration"):
+            rvc_retrain.guard_identity_migration(
+                self.root, "speaker", "new-identity", "same-dataset",
+                rvc_retrain.PARAMETERS)
+
+    def test_completed_experiment_without_candidate_provenance_requires_migration(self):
+        identity = "a" * 64
+        dataset_digest = "d" * 64
+        logs, exports = self.root / "rvc-logs", self.root / "rvc-weights"
+        experiment = logs / f"tf2hu_speaker_ft_{identity[:16]}"
+        experiment.mkdir(parents=True)
+        export = exports / f"{experiment.name}.pth"
+        export.parent.mkdir(parents=True)
+        export.write_bytes(b"finished model")
+        (experiment / "attempt.json").write_text(json.dumps({
+            "identity": identity, "dataset_hash": dataset_digest,
+            "parameters": rvc_retrain.PARAMETERS, "config_hash": "c" * 64,
+            "status": "complete", "export_hash": hashlib.sha256(
+                b"finished model").hexdigest(),
+        }))
+        with self.assertRaisesRegex(ValueError, "experiment|migration"):
+            rvc_retrain.guard_identity_migration(
+                self.root, "speaker", "new-identity", dataset_digest,
+                rvc_retrain.PARAMETERS, experiment_root=logs, export_root=exports)
+
+    def test_experiment_completion_marker_with_bad_export_hash_fails_closed(self):
+        identity = "b" * 64
+        dataset_digest = "d" * 64
+        logs, exports = self.root / "rvc-logs", self.root / "rvc-weights"
+        experiment = logs / f"tf2hu_speaker_ft_{identity[:16]}"
+        experiment.mkdir(parents=True)
+        export = exports / f"{experiment.name}.pth"
+        export.parent.mkdir(parents=True)
+        export.write_bytes(b"changed model")
+        (experiment / "attempt.json").write_text(json.dumps({
+            "identity": identity, "dataset_hash": dataset_digest,
+            "parameters": rvc_retrain.PARAMETERS, "config_hash": "c" * 64,
+            "status": "complete", "export_hash": hashlib.sha256(
+                b"original model").hexdigest(),
+        }))
+        with self.assertRaisesRegex(ValueError, "hash|ambiguous"):
+            rvc_retrain.guard_identity_migration(
+                self.root, "speaker", "new-identity", dataset_digest,
+                rvc_retrain.PARAMETERS, experiment_root=logs, export_root=exports)
+
+    def test_ambiguous_experiment_marker_is_not_treated_as_completion(self):
+        logs = self.root / "rvc-logs"
+        experiment = logs / "tf2hu_speaker_ft_aaaaaaaaaaaaaaaa"
+        experiment.mkdir(parents=True)
+        (experiment / "attempt.json").write_text(json.dumps({
+            "identity": "b" * 64, "dataset_hash": "same-dataset",
+            "parameters": rvc_retrain.PARAMETERS, "config_hash": "config",
+            "status": "complete",
+        }))
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            rvc_retrain.guard_identity_migration(
+                self.root, "speaker", "new-identity", "same-dataset",
+                rvc_retrain.PARAMETERS, experiment_root=logs,
+                export_root=self.root / "weights")
+
+    def test_unmarked_historical_experiment_or_export_blocks_new_identity(self):
+        logs = self.root / "historical-logs"
+        exports = self.root / "historical-weights"
+        experiment = logs / ("tf2hu_speaker_ft_" + "a" * 16)
+        experiment.mkdir(parents=True)
+        exports.mkdir()
+        checkpoint = experiment / "G_10.pth"
+        checkpoint.write_bytes(b"preserve partial checkpoint")
+        arguments = (self.root, "speaker", "b" * 64, "c" * 64,
+                     rvc_retrain.PARAMETERS)
+        with self.assertRaisesRegex(ValueError, "unmarked|ambiguous"):
+            rvc_retrain.guard_identity_migration(
+                *arguments, experiment_root=logs, export_root=exports)
+        self.assertEqual(checkpoint.read_bytes(), b"preserve partial checkpoint")
+        self.assertFalse((experiment / "attempt.json").exists())
+
+        checkpoint.unlink()
+        experiment.rmdir()
+        logs.rmdir()
+        exported = exports / ("tf2hu_speaker_ft_" + "a" * 16 + ".pth")
+        exported.write_bytes(b"preserve orphan export")
+        with self.assertRaisesRegex(ValueError, "unmarked|ambiguous"):
+            rvc_retrain.guard_identity_migration(
+                *arguments, experiment_root=logs, export_root=exports)
+        self.assertEqual(exported.read_bytes(), b"preserve orphan export")
+        self.assertFalse(experiment.exists())
+
     def test_promotion_failure_restores_previous_model(self):
         original = Path.rename
 

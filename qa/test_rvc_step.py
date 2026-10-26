@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "run"))
@@ -138,6 +139,188 @@ class RvcStepTests(unittest.TestCase):
         self.assertEqual(rvc_step.effective_batch(119, 32), 29)
         self.assertEqual(rvc_step.effective_batch(1256, 32), 32)
         self.assertEqual(rvc_step.effective_batch(3, 32), 4)
+
+    def test_new_attempt_is_marked_and_matching_checkpoint_pair_resumes(self):
+        exp = self.base / "logs" / "new"
+        params = {"epochs": 40, "batch": 32, "rate": "48k"}
+        mode = rvc_step.prepare_training_attempt(
+            exp, identity="identity", dataset_hash="dataset", parameters=params,
+            config_hash="config")
+        self.assertEqual(mode, "fresh")
+        marker = json.loads((exp / "attempt.json").read_text())
+        self.assertEqual(marker["identity"], "identity")
+        (exp / "G_10.pth").write_bytes(b"g")
+        (exp / "D_10.pth").write_bytes(b"d")
+        self.assertEqual(rvc_step.prepare_training_attempt(
+            exp, identity="identity", dataset_hash="dataset", parameters=params,
+            config_hash="config"), "resume")
+        self.assertEqual((exp / "G_10.pth").read_bytes(), b"g")
+        self.assertEqual((exp / "D_10.pth").read_bytes(), b"d")
+
+    def test_attempt_mismatch_or_incomplete_pair_fails_without_writes(self):
+        exp = self.base / "logs" / "guarded"
+        exp.mkdir(parents=True)
+        (exp / "G_10.pth").write_bytes(b"g")
+        before = (exp / "G_10.pth").read_bytes()
+        with self.assertRaisesRegex(ValueError, "marker|attempt"):
+            rvc_step.prepare_training_attempt(
+                exp, identity="identity", dataset_hash="dataset",
+                parameters={"epochs": 40}, config_hash="config")
+        self.assertEqual((exp / "G_10.pth").read_bytes(), before)
+        self.assertFalse((exp / "attempt.json").exists())
+
+        exp2 = self.base / "logs" / "pair"
+        rvc_step.prepare_training_attempt(
+            exp2, identity="identity", dataset_hash="dataset",
+            parameters={"epochs": 40}, config_hash="config")
+        (exp2 / "G_10.pth").write_bytes(b"g")
+        with self.assertRaisesRegex(ValueError, "pair|checkpoint"):
+            rvc_step.prepare_training_attempt(
+                exp2, identity="identity", dataset_hash="dataset",
+                parameters={"epochs": 40}, config_hash="config")
+        self.assertEqual((exp2 / "G_10.pth").read_bytes(), b"g")
+
+    def test_main_rejects_wrong_attempt_before_mutating_experiment_or_output(self):
+        dataset = self.base / "dataset" / "scout"
+        (dataset / "train").mkdir(parents=True)
+        (dataset / "train" / "clip.wav").write_bytes(b"audio")
+        exp = self.rvc / "logs" / "guarded"
+        rvc_step.prepare_training_attempt(
+            exp, identity="identity", dataset_hash="dataset",
+            parameters={"epochs": 40}, config_hash="not-the-config")
+        config = exp / "config.json"
+        config.write_text('{"version":"old"}')
+        generator, discriminator = exp / "G_10.pth", exp / "D_10.pth"
+        generator.write_bytes(b"g")
+        discriminator.write_bytes(b"d")
+        before = {path.name: path.read_bytes() for path in exp.iterdir()}
+        out = self.base / "models" / "scout"
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            rvc_step.main([
+                "--speaker", "scout", "--dataset", str(dataset), "--output", str(out),
+                "--rvc", str(self.rvc), "--python", sys.executable,
+                "--exp", "guarded", "--attempt-id", "identity",
+                "--dataset-hash", "dataset", "--attempt-parameters", '{"epochs":40}',
+            ])
+        self.assertEqual({path.name: path.read_bytes() for path in exp.iterdir()}, before)
+        self.assertFalse(out.exists())
+
+    def test_attempt_config_and_parameters_must_match(self):
+        exp = self.base / "logs" / "mismatch"
+        args = dict(identity="identity", dataset_hash="dataset",
+                    parameters={"epochs": 40}, config_hash="config")
+        rvc_step.prepare_training_attempt(exp, **args)
+        (exp / "G_10.pth").write_bytes(b"g")
+        (exp / "D_10.pth").write_bytes(b"d")
+        for changes in ({"config_hash": "changed"},
+                        {"parameters": {"epochs": 41}}):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "mismatch"):
+                rvc_step.prepare_training_attempt(exp, **(args | changes))
+
+    def test_checkpoint_records_require_complete_rvc_schema_and_matching_iterations(self):
+        class Tensor:
+            def __init__(self, shape):
+                self.shape = shape
+
+        def record(step, keys):
+            return {"model": {key: Tensor(shape) for key, shape in keys.items()},
+                    "iteration": step, "learning_rate": 0.0001,
+                    "optimizer": {"state": {}, "param_groups": []}}
+
+        schema = {"weight": (2, 3), "bias": (2,)}
+        generator, discriminator = record(5, schema), record(5, schema)
+        rvc_step.validate_checkpoint_pair_records(
+            generator, discriminator, schema, schema)
+        with self.assertRaisesRegex(ValueError, "iteration"):
+            rvc_step.validate_checkpoint_pair_records(
+                generator, record(4, schema), schema, schema)
+        corrupt = record(5, {"weight": (2, 3)})
+        with self.assertRaisesRegex(ValueError, "keys"):
+            rvc_step.validate_checkpoint_pair_records(
+                corrupt, discriminator, schema, schema)
+        corrupt = record(5, schema)
+        del corrupt["optimizer"]
+        with self.assertRaisesRegex(ValueError, "optimizer"):
+            rvc_step.validate_checkpoint_record(corrupt, schema, "generator")
+
+    def test_checkpoint_validator_subprocess_is_injectable_and_cpu_only(self):
+        exp = self.base / "logs" / "valid"
+        exp.mkdir(parents=True)
+        for kind in ("G", "D"):
+            (exp / f"{kind}_10.pth").write_bytes(b"checkpoint fixture")
+        calls = []
+
+        def runner(command, **kwargs):
+            calls.append((command, kwargs))
+            return rvc_step.subprocess.CompletedProcess(command, 0, "", "")
+
+        rvc_step.validate_checkpoint_pair(
+            exp, python=Path(sys.executable), rvc=self.rvc, experiment="valid",
+            rate="48k", version="v2", f0=1, batch=8, epochs=40, runner=runner)
+        command, kwargs = calls[0]
+        self.assertEqual(command[0], sys.executable)
+        self.assertEqual(kwargs["env"]["CUDA_VISIBLE_DEVICES"], "")
+        self.assertIn("weights_only", command[2])
+
+    def test_unloadable_nonempty_pair_fails_before_any_experiment_or_output_writes(self):
+        dataset = self.base / "dataset" / "scout"
+        (dataset / "train").mkdir(parents=True)
+        (dataset / "train" / "clip.wav").write_bytes(b"audio")
+        exp = self.rvc / "logs" / "badpair"
+        config_hash = rvc_step.experiment_config_hash(self.rvc, exp, "48k", "v2")
+        params = {"epochs": 40}
+        rvc_step.prepare_training_attempt(
+            exp, identity="identity", dataset_hash="dataset", parameters=params,
+            config_hash=config_hash)
+        rvc_step.prepare_experiment(self.rvc, exp, "48k", "v2")
+        (exp / "G_10.pth").write_bytes(b"not a torch checkpoint")
+        (exp / "D_10.pth").write_bytes(b"also corrupt")
+        before = {path.name: path.read_bytes() for path in exp.iterdir()}
+        out = self.base / "models" / "scout"
+        failed = rvc_step.subprocess.CompletedProcess([], 1, "", "state key mismatch")
+        with patch.object(rvc_step.subprocess, "run", return_value=failed), \
+                self.assertRaisesRegex(ValueError, "checkpoint validation failed"):
+            rvc_step.main([
+                "--speaker", "scout", "--dataset", str(dataset), "--output", str(out),
+                "--rvc", str(self.rvc), "--python", sys.executable, "--exp", "badpair",
+                "--attempt-id", "identity", "--dataset-hash", "dataset",
+                "--attempt-parameters", json.dumps(params),
+            ])
+        self.assertEqual({path.name: path.read_bytes() for path in exp.iterdir()}, before)
+        self.assertFalse(out.exists())
+
+    def test_unknown_attempt_status_refuses_without_writes(self):
+        exp = self.base / "logs" / "unknown-status"
+        arguments = dict(identity="identity", dataset_hash="dataset",
+                         parameters={"epochs": 40}, config_hash="config")
+        rvc_step.prepare_training_attempt(exp, **arguments)
+        marker_path = exp / "attempt.json"
+        marker = json.loads(marker_path.read_text())
+        marker["status"] = "failed"
+        marker_path.write_text(json.dumps(marker))
+        before = {p.name: p.read_bytes() for p in exp.iterdir()}
+        with self.assertRaisesRegex(ValueError, "status|ambiguous"):
+            rvc_step.prepare_training_attempt(exp, **arguments)
+        self.assertEqual({p.name: p.read_bytes() for p in exp.iterdir()}, before)
+
+    def test_completed_attempt_reuses_export_instead_of_training_again(self):
+        exp = self.base / "logs" / "completed"
+        weight = self.base / "weights.pth"
+        args = dict(identity="identity", dataset_hash="dataset",
+                    parameters={"epochs": 40}, config_hash="config",
+                    export_path=weight)
+        self.assertEqual(rvc_step.prepare_training_attempt(exp, **args), "fresh")
+        weight.write_bytes(b"final")
+        rvc_step.complete_training_attempt(exp, weight)
+        self.assertEqual(rvc_step.prepare_training_attempt(exp, **args), "complete")
+        self.assertEqual(weight.read_bytes(), b"final")
+
+    def test_export_required_for_completion(self):
+        weight = self.base / "missing.pth"
+        with self.assertRaisesRegex(SystemExit, "without exporting"):
+            rvc_step.require_exported_weight(weight)
+        weight.write_bytes(b"weight")
+        self.assertEqual(rvc_step.require_exported_weight(weight), weight)
 
 if __name__ == "__main__":
     unittest.main()
