@@ -4,12 +4,6 @@
 
 | # | What | Why |
 |---|---|---|
-| T0.15 | Implement `run/run.sh` and its orchestrator modules: environment and dependency detection, automatic game discovery, one shared check module used by both bootstrap and preflight, and the deterministic Qwen on/off switch | A fresh clone must become working through one no-argument entrypoint, and checks must not be duplicated |
-| T0.16 | Implement the content-addressed ledger in `state/tf2hu.db` and the closed ASCII workflow graph (`FORCED` / `ON` / `OFF` / `BLOCKED`, honest reasons, double-confirmed force-rebuild) | Staleness must be derived from hashes, never hand-maintained, and the menu must never lie |
-| T0.17 | Implement the detached runner and the attaching viewer with a live log pane, surviving terminal close and SSH loss, with a non-TTY plain fallback | The owner both watches runs live and leaves for hours; both must work from one terminal |
-| T0.18 | Implement the bootstrap dependency installer: resumable, checksum-verified, offline-safe, confined to `thirdparty/`, never implicit mid-run | Missing dependencies must be fixable without manual steps or surprise multi-GB downloads |
-| T0.24 | Design and freeze the catalog schema in `schema.sql`: `line`, `speaker`, `class`, `voice_profile`, `context`, `translation`, `glossary`, `pronunciation`, `model`, `take`, `qa_run`, `qa_result`, `install_map`, `run`, `step_run`, `dependency` | Every later component depends on stable identities and hashes; the schema is the contract the runner, loader and QA build on |
-| T0.28 | Agree and record the shared component contracts and exclusive file scopes for the pinned Drama 3 adapter, the RVC stages and the remaining foundation work before any concurrent implementation | Parallel agents share one checkout; an unagreed interface or an overlapping write scope turns parallelism into corruption |
 
 ## Tier 1 — Legacy method intel (`tf2datasetgen`)
 
@@ -44,21 +38,12 @@
 | T4.1 | Define the generic component interface and dataset manifest contract | Components must work on any conforming dataset, not just TF2 |
 | T4.2 | Text ingestion and normalization component | Clean, consistent input for translation and alignment |
 | T4.3 | Translation component with a pluggable backend | Allows model swaps and regression testing |
-| T4.8 | Orchestrator with resume, caching and deterministic reruns | 12k+ lines require restartable, efficient processing |
-| T4.9 | Unit and integration tests on synthetic fixtures | Prove components without depending on the game |
-| T4.10 | Prepare pipeline infrastructure for actual per-speaker RVC training, producing learned weights and persistent provenance | Owner requests distinct learned character identities, not merely reference packs; trained models and provenance must outlive runs outside the repository |
-| T4.12 | Prove RVC training capability on this host before any production training: an isolated locked environment, the real training command, exported-weight loading, resource fit, and outputs and logs confined to the repository and `/prod/audiomodels/tf2hu` | Selecting a backend is not evidence that it trains here; a half-working trainer would burn GPU days and yield unusable weights |
 
 ## Tier 5 — TF2 mapping bridge
 
 | # | What | Why |
 |---|---|---|
-| T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
-| T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
 | T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
-| T5.14 | Prepare approved, path-keyed training manifests and group-separated holdouts for every relevant character identity, with explicit treatment of sparse voices, processed variants and multi-speaker recordings | Generic training infrastructure cannot select TF2 speakers or certify data quality; wrong-speaker contamination and duplicate leakage would undermine identity and evaluation |
-| T5.15 | Decide and record the training feasibility of the sparse and shared voices: Bot Worker (8 worded clips, ~5.5 s), the Mann Brothers' 28 shared recordings, and the wordless HHH/MONOCULUS pair | Sparse voices must be resolved explicitly rather than silently omitted, and a shared recording cannot be trained as one fictitious speaker |
-| T5.16 | Audition the processed variants and repeated utterances per voice owner and freeze group-aware pooling and holdout splitting before any training manifest is approved | Duplicate or contaminated variants would inflate identity scores and hide the quality loss they cause |
 
 ## Tier 6 — Dubbing production
 
