@@ -127,7 +127,7 @@ def build_cli_sequence(requests: list[Request], ref_cache_dir: str | Path, *,
                         runner=runner))
                 entry["multi_reference_cond"] = json.dumps(refs, ensure_ascii=False)
             option_keys = ("temperature", "top_p", "top_k", "max_tokens", "seed",
-                           "multi_reference_cond")
+                           "multi_reference_cond", "text_chunk_size", "text_chunk_mode")
             entry["options"] = {key: entry[key] for key in option_keys if key in entry}
             sequence.append(entry)
     return sequence, item_map

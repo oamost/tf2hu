@@ -407,7 +407,7 @@ def run_spike(*, out_dir: str | Path = ROOT / "bin/staging/spike_drama3",
     try:
         result = adapter.run_sequence(
             requests, staging_dir=out_dir, cpu_expert_layers=cpu_expert_layers,
-            runner=runner)
+            extra_request={"text_chunk_size": 250}, runner=runner)
     finally:
         vram = sampler.stop()
     items = []
