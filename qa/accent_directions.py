@@ -195,15 +195,39 @@ ACCENTS: dict[str, Accent] = {
 }
 
 
-def prefix_for(speaker: str) -> str | None:
-    """The style prefix for a speaker, or ``None`` when they take none."""
+#: Per-line exceptions: a speaker whose line is not in their own voice.
+#: Found by scanning every delivery field in the 18 packages for a voice change
+#: (`mimicking`, `imitating`, `impersonating`).  Only two exist, and both are
+#: the Spy quoting the Scout, whose voice takes no accent at all — so the
+#: correct treatment is to drop the prefix, not to substitute another one.
+#: "Singsong" and "singing" taunts are deliberately *not* exceptions: those are
+#: still the character's own voice, only pitched differently.
+EXCEPTIONS: dict[tuple[str, str], str] = {
+    ("spy", "SPY-0180"): "the Spy imitates the Scout over an earpiece; the "
+                         "voice is the Scout's, so no French accent",
+    ("spy", "SPY-0448"): "the Spy imitates the Scout over an earpiece; see "
+                         "SPY-0180",
+}
+
+
+def prefix_for(speaker: str, line_id: str | None = None) -> str | None:
+    """The style prefix for a speaker, or ``None`` when they take none.
+
+    ``line_id`` matters because a speaker does not always speak in their own
+    voice.  Two lines in the whole corpus are the Spy imitating the Scout, and
+    a French accent on those would be wrong by the fiction itself.
+    """
     try:
-        return ACCENTS[speaker].prefix
+        accent = ACCENTS[speaker]
     except KeyError:
         raise KeyError(f"unknown speaker: {speaker}") from None
+    if line_id is not None and (speaker, line_id) in EXCEPTIONS:
+        return None
+    return accent.prefix
 
 
-def compose(speaker: str, hungarian: str, tags: str = "") -> str:
+def compose(speaker: str, hungarian: str, tags: str = "",
+            line_id: str | None = None) -> str:
     """The exact string to hand the synthesiser for one line.
 
     Order is fixed and documented: accent prefix, then the line's own
@@ -214,14 +238,17 @@ def compose(speaker: str, hungarian: str, tags: str = "") -> str:
     text = hungarian.strip()
     if not text:
         raise ValueError("empty Hungarian")
-    head = [part for part in (prefix_for(speaker), tags.strip()) if part]
+    head = [part for part in (prefix_for(speaker, line_id), tags.strip()) if part]
     return " ".join(head + [text, LANGUAGE_HINT])
 
 
-def compose_baseline(speaker: str, hungarian: str, tags: str = "") -> str:
+def compose_baseline(speaker: str, hungarian: str, tags: str = "",
+                     line_id: str | None = None) -> str:
     """The same line without the accent prefix — the control arm of the A/B."""
     if speaker not in ACCENTS:
         raise KeyError(f"unknown speaker: {speaker}")
+    if line_id is not None:
+        prefix_for(speaker, line_id)
     text = hungarian.strip()
     if not text:
         raise ValueError("empty Hungarian")
@@ -255,11 +282,31 @@ def corpus_leaks() -> list[str]:
     return leaks
 
 
+def _corpus_ids(speaker: str) -> set[str]:
+    path = CORPUS / f"{speaker}.tsv"
+    if not path.is_file():
+        return set()
+    with path.open(encoding="utf-8", newline="") as handle:
+        return {row["id"] for row in csv.DictReader(handle, delimiter="\t")}
+
+
 def audit(speakers: list[str] | None = None) -> list[str]:
     """Every way this table can be wrong, as a list of problems."""
     problems: list[str] = []
     on_disk = corpus_speakers()
     expected = speakers if speakers is not None else on_disk
+
+    for (speaker, line_id), reason in sorted(EXCEPTIONS.items()):
+        if speaker not in ACCENTS:
+            problems.append(f"{line_id}: exception for unknown speaker {speaker!r}")
+            continue
+        if not ACCENTS[speaker].prefix:
+            problems.append(
+                f"{line_id}: exception for a speaker who takes no accent")
+        if not reason.strip():
+            problems.append(f"{line_id}: exception with no reason recorded")
+        if line_id not in _corpus_ids(speaker):
+            problems.append(f"{line_id}: exception for a line that does not exist")
 
     for name in sorted(set(on_disk) - set(ACCENTS)):
         problems.append(f"{name}: corpus exists but has no accent decision")
@@ -383,8 +430,10 @@ def experiment_manifest(per_speaker: int = 10) -> list[Trial]:
                 seconds=seconds,
                 budget=budget,
                 tags=row["tags"],
-                baseline=compose_baseline(speaker, row["hungarian"], row["tags"]),
-                treatment=compose(speaker, row["hungarian"], row["tags"]),
+                baseline=compose_baseline(speaker, row["hungarian"], row["tags"],
+                                          row["id"]),
+                treatment=compose(speaker, row["hungarian"], row["tags"],
+                                  row["id"]),
             ))
     return trials
 
@@ -413,7 +462,7 @@ def main(argv: list[str]) -> int:
                         if row["id"] == line_id), None)
         if row is None:
             parser.exit(1, f"no such line: {speaker} {line_id}\n")
-        print(compose(speaker, row["hungarian"], row["tags"]))
+        print(compose(speaker, row["hungarian"], row["tags"], row["id"]))
         return 0
 
     if options.manifest is not None:

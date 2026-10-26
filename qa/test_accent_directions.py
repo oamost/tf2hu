@@ -110,7 +110,8 @@ class ComposeTests(unittest.TestCase):
             speaker = path.stem
             with path.open(encoding="utf-8", newline="") as handle:
                 for row in csv.DictReader(handle, delimiter="\t"):
-                    line = accents.compose(speaker, row["hungarian"], row["tags"])
+                    line = accents.compose(speaker, row["hungarian"], row["tags"],
+                                           row["id"])
                     with self.subTest(speaker=speaker, id=row["id"]):
                         self.assertEqual(line.count(row["hungarian"]), 1)
                         self.assertTrue(line.endswith(accents.LANGUAGE_HINT))
@@ -140,6 +141,20 @@ class ComposeTests(unittest.TestCase):
             with self.subTest(composer=composer.__name__):
                 with self.assertRaises(ValueError):
                     composer("medic", "   ")
+
+    def test_imitation_lines_drop_the_prefix(self):
+        # The Spy quoting the Scout is the only voice change in the corpus.
+        for line_id in ("SPY-0180", "SPY-0448"):
+            with self.subTest(id=line_id):
+                self.assertIsNone(accents.prefix_for("spy", line_id))
+                self.assertEqual(
+                    accents.compose("spy", "Szia.", "[mocking]", line_id),
+                    accents.compose_baseline("spy", "Szia.", "[mocking]", line_id))
+                self.assertNotIn("accent",
+                                 accents.compose("spy", "Szia.", "", line_id))
+
+    def test_ordinary_spy_lines_keep_the_prefix(self):
+        self.assertIsNotNone(accents.prefix_for("spy", "SPY-0001"))
 
     def test_composing_the_whole_corpus_does_not_write_anything(self):
         before = corpus_digest()
@@ -211,6 +226,23 @@ class AuditTests(unittest.TestCase):
         with mock.patch.dict(accents.ACCENTS, broken, clear=True):
             problems = accents.audit()
         self.assertTrue(any("max" in p and "words" in p for p in problems))
+
+
+    def test_the_exception_table_is_exactly_the_two_imitation_lines(self):
+        self.assertEqual(sorted(accents.EXCEPTIONS),
+                         [("spy", "SPY-0180"), ("spy", "SPY-0448")])
+
+    def test_exception_for_a_missing_line_is_caught(self):
+        with mock.patch.dict(accents.EXCEPTIONS,
+                             {("spy", "SPY-9999"): "wrong"}, clear=True):
+            problems = accents.audit()
+        self.assertTrue(any("does not exist" in p for p in problems))
+
+    def test_exception_for_an_unaccented_speaker_is_caught(self):
+        with mock.patch.dict(accents.EXCEPTIONS,
+                             {("pyro", "PYRO-0001"): "wrong"}, clear=True):
+            problems = accents.audit()
+        self.assertTrue(any("takes no accent" in p for p in problems))
 
 
 class ManifestTests(unittest.TestCase):
