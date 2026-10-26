@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -19,6 +20,14 @@ PRODUCTION_SPEAKERS = (
 CARRY_ONLY_SPEAKERS = ("hhh", "monoculus")
 MAX_REFS_PER_SPEAKER = 5
 DEFAULT_REF_COUNT = 3
+REGISTERS = (
+    "laughter_nonverbal", "flat_neutral", "story_whisper", "battlecry_shout",
+    "urgent_clipped", "announcement_theatrical", "gloat_triumph",
+)
+UNTRUSTED_SOURCES = {"asr", "unresolved", "ambiguous", "phoneme", "phoneme_via_twin"}
+PURE_NOISE = re.compile(r"^(?:short |evil |hearty |quiet |long |a )*"
+                        r"(?:laugh(?:ter|s|ing)?|chuckle|giggle|scream|grunt|groan|burp)"
+                        r"(?:\s+(?:\d+|a hearty laugh))?[.! ]*$", re.I)
 
 
 @dataclass(frozen=True)
@@ -66,6 +75,55 @@ def _translation_rows(speaker: str) -> dict[str, dict[str, str]]:
         return {row["path"]: row for row in csv.DictReader(stream, delimiter="\t")}
 
 
+def voice_owner_for_path(rel_path: str, default_speaker: str) -> str:
+    """Resolve the Bombinomicon's sf12 lines without rewriting frozen line IDs."""
+    return "bombinomicon" if "sf12_bcon" in rel_path.lower() else default_speaker
+
+
+def classify_delivery_register(delivery: str, tags: str = "",
+                               path: str = "") -> tuple[str, str]:
+    """Classify performance before source-path hints; delivery overrides tags."""
+    path = path.lower()
+    variant = ("mvm_giant" if path.startswith("mvm/mght/") else
+               "mvm_normal" if path.startswith("mvm/") else
+               "compmode" if path.startswith("compmode/") else "base")
+    d, t = delivery.lower(), tags.lower()
+    if re.search(r"laugh|chuckl|giggl|snort|cachinnat", d + " " + t):
+        reg = "laughter_nonverbal"
+    elif re.search(r"shout|yell|scream|battlecry|full voice|bellow", d):
+        reg = "battlecry_shout"
+    elif re.search(r"mutter|whisper|hush|story|narrat|quiet|softly", d):
+        reg = "story_whisper"
+    elif re.search(r"urgent|clippe|alarm|panick|sharp|fast|hurr|breathless", d):
+        reg = "urgent_clipped"
+    elif re.search(r"gloat|triumph|victor|winning|gleeful|elated|pleased|"
+                   r"mock|taunt|satisfied|vindictive|spiteful|delighted", d):
+        reg = "gloat_triumph"
+    elif re.search(r"announc|theatr|command|project|menac|dramatic|perform", d):
+        reg = "announcement_theatrical"
+    elif re.search(r"flat|neutral|grim|matter.of.fact|businesslike|unhurried", d):
+        reg = "flat_neutral"
+    elif "[shouting]" in t or "[angry]" in t:
+        reg = "battlecry_shout"
+    elif "[whispering]" in t:
+        reg = "story_whisper"
+    elif "[panicked" in t:
+        reg = "urgent_clipped"
+    elif "[mocking]" in t or "[excited]" in t:
+        reg = "gloat_triumph"
+    elif re.search(r"(?:^|[/_])(?:battlecry|battle_cry|cheers|jeers|attack)", path):
+        reg = "battlecry_shout"
+    elif re.search(r"(?:^|[/_])(?:laugh|chuckle)", path):
+        reg = "laughter_nonverbal"
+    elif re.search(r"(?:^|[/_])(?:taunt|domination|killstreak)", path):
+        reg = "gloat_triumph"
+    elif re.search(r"(?:^|[/_])(?:announcer|admin|alert)", path):
+        reg = "announcement_theatrical"
+    else:
+        reg = "flat_neutral"
+    return reg, variant
+
+
 def select_reference_clips(speaker: str, count: int = MAX_REFS_PER_SPEAKER,
                            *, input_root: str | Path = ROOT / "input"
                            ) -> tuple[ReferenceClip, ...]:
@@ -78,10 +136,11 @@ def select_reference_clips(speaker: str, count: int = MAX_REFS_PER_SPEAKER,
     eligible = []
     for row in _catalogue():
         clip_id = row["id"]
-        if row["speaker"] != speaker or row["verdict"] != "translate":
+        if (row["speaker"] != speaker or row["verdict"] != "translate"
+                or voice_owner_for_path(clip_id, speaker) != speaker):
             continue
         source = row.get("source", row.get("text_source", ""))
-        if source in {"asr", "unresolved", "ambiguous", "phoneme", "phoneme_via_twin"}:
+        if source in UNTRUSTED_SOURCES:
             continue
         spoken, _ = context.split_annotation(row["english"])
         spoken = spoken.strip()
@@ -112,6 +171,96 @@ def select_reference_clips(speaker: str, count: int = MAX_REFS_PER_SPEAKER,
         audio_path=str(Path(input_root) / "sound" / "vo" / clip_id),
         text=text, seconds=seconds, source=source)
         for clip_id, text, seconds, source in chosen[:count])
+
+
+def select_register_reference_clips(
+        speaker: str, *, delivery: str = "", tags: str = "", path: str = "",
+        register: str | None = None, count: int = DEFAULT_REF_COUNT,
+        input_root: str | Path = ROOT / "input") -> tuple[ReferenceClip, ...]:
+    """Pick trusted same-voice clips by variant/register without target leakage."""
+    actual_speaker = voice_owner_for_path(path, speaker)
+    if actual_speaker in CARRY_ONLY_SPEAKERS:
+        return ()
+    if actual_speaker not in PRODUCTION_SPEAKERS:
+        raise KeyError(f"unknown speaker: {actual_speaker}")
+    if not 1 <= count <= MAX_REFS_PER_SPEAKER:
+        raise ValueError(f"count must be between 1 and {MAX_REFS_PER_SPEAKER}")
+    target_register, variant = classify_delivery_register(delivery, tags, path)
+    if register is not None:
+        if register not in REGISTERS:
+            raise ValueError(f"unknown delivery register: {register}")
+        target_register = register
+    translations = _translation_rows(actual_speaker)
+    pool = []
+    fallback_pool = []
+    for row in _catalogue():
+        clip_id = row["id"]
+        if (row["speaker"] != actual_speaker or row["verdict"] != "translate"
+                or clip_id == path or clip_id in _evaluation_ids()
+                or voice_owner_for_path(clip_id, actual_speaker) != actual_speaker):
+            continue
+        source = row.get("source", row.get("text_source", ""))
+        if source in UNTRUSTED_SOURCES:
+            continue
+        text, _ = context.split_annotation(row["english"])
+        text = text.strip()
+        if not text or "[" in text or "]" in text or PURE_NOISE.fullmatch(text):
+            continue
+        seconds = float(row["seconds"])
+        audio_path = Path(input_root) / "sound" / "vo" / clip_id
+        if not audio_path.is_file():
+            continue
+        clip = ReferenceClip(actual_speaker, clip_id, str(audio_path), text, seconds, source)
+        fallback_pool.append(clip)
+        if 1.5 <= seconds <= 8.0:
+            candidate_register, candidate_variant = classify_delivery_register(
+                row.get("delivery", ""), translations.get(clip_id, {}).get("tags", ""),
+                clip_id)
+            pool.append((clip, candidate_register, candidate_variant))
+
+    chosen: list[ReferenceClip] = []
+    used = set()
+    neutral_energy = {"flat_neutral", "urgent_clipped", "battlecry_shout"}
+    tiers = (
+        lambda reg, var: var == variant and reg == target_register,
+        lambda reg, var: var == variant and reg in neutral_energy,
+        lambda reg, var: var == variant,
+        lambda reg, var: reg == target_register,
+    )
+    for tier in tiers:
+        for clip, candidate_register, candidate_variant in sorted(
+                pool, key=lambda entry: (abs(entry[0].seconds - 3.5), entry[0].clip_id)):
+            if clip.clip_id not in used and tier(candidate_register, candidate_variant):
+                chosen.append(clip)
+                used.add(clip.clip_id)
+                if len(chosen) == count:
+                    return tuple(chosen)
+
+    # A short or sparse register (notably bot_worker) falls back to the
+    # established pack, then other trusted clips if the pack contains the target.
+    for clip in select_reference_clips(actual_speaker, count=count, input_root=input_root):
+        if clip.clip_id != path and clip.clip_id not in used:
+            chosen.append(clip)
+            used.add(clip.clip_id)
+            if len(chosen) == count:
+                return tuple(chosen)
+    for clip in sorted(fallback_pool, key=lambda c: (abs(c.seconds - 3.5), c.clip_id)):
+        if clip.clip_id not in used:
+            chosen.append(clip)
+            used.add(clip.clip_id)
+            if len(chosen) == count:
+                return tuple(chosen)
+    raise ValueError(f"fewer than {count} eligible reference clips for {actual_speaker}")
+
+
+def references_for_line(
+        speaker: str, *, delivery: str = "", tags: str = "", path: str = "",
+        count: int = DEFAULT_REF_COUNT,
+        input_root: str | Path = ROOT / "input") -> tuple[Reference, ...]:
+    return tuple(Reference(audio_path=clip.audio_path, text=clip.text)
+                 for clip in select_register_reference_clips(
+                     speaker, delivery=delivery, tags=tags, path=path,
+                     count=count, input_root=input_root))
 
 
 def references_for(speaker: str, count: int = DEFAULT_REF_COUNT,

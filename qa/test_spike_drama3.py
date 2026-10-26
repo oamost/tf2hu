@@ -70,6 +70,93 @@ class ReferenceSetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             reference_set.select_reference_clips('scout', count=0)
 
+    def test_merasmus_reference_pack_excludes_bombinomicon_speech(self):
+        clips = reference_set.select_reference_clips('merasmus', 5)
+        self.assertEqual(len(clips), 5)
+        self.assertFalse(any('sf12_bcon' in clip.clip_id.lower() for clip in clips))
+
+    def test_bombinomicon_line_routes_to_its_real_voice(self):
+        target = 'halloween_merasmus/sf12_bcon_headbomb44.mp3'
+        self.assertEqual(reference_set.voice_owner_for_path(target, 'merasmus'),
+                         'bombinomicon')
+        self.assertEqual(reference_set.voice_owner_for_path('medic_yes01.mp3', 'medic'),
+                         'medic')
+        self.assertEqual(reference_set.voice_owner_for_path(target.upper(), 'merasmus'),
+                         'bombinomicon')
+        refs = reference_set.references_for_line('merasmus', path=target)
+        self.assertEqual(len(refs), 3)
+        self.assertEqual(refs, reference_set.references_for_line('bombinomicon', path=target))
+        self.assertTrue(all('sf12_bcon' not in ref.audio_path.lower() for ref in refs))
+        self.assertTrue(all(target not in ref.audio_path for ref in refs))
+        self.assertTrue(all(Path(ref.audio_path).is_file() for ref in refs))
+
+    def test_delivery_classification_respects_precedence_and_variants(self):
+        classify = reference_set.classify_delivery_register
+        self.assertEqual(classify('diabolical laughter; announcement, ominous',
+                                  '[laughs]', 'mvm_mann_up_mode15.mp3'),
+                         ('laughter_nonverbal', 'base'))
+        self.assertEqual(classify('shouted, full voice', '[whispering]',
+                                  'mvm/mght/medic.mp3'),
+                         ('battlecry_shout', 'mvm_giant'))
+        self.assertEqual(classify('urgent', '', 'mvm/norm/scout.mp3'),
+                         ('urgent_clipped', 'mvm_normal'))
+        self.assertEqual(classify('flat', '', 'compmode/cm_admin.mp3'),
+                         ('flat_neutral', 'compmode'))
+        self.assertEqual(classify('', '[whispering]', 'scout_battlecry01.mp3'),
+                         ('story_whisper', 'base'))
+
+    def test_register_selector_prioritizes_laughter_and_excludes_target(self):
+        target = 'mvm_mann_up_mode15.mp3'  # ADMIN-0726
+        clips = reference_set.select_register_reference_clips(
+            'administrator', delivery='diabolical laughter; announcement, ominous',
+            tags='[laughs]', path=target)
+        self.assertEqual(len(clips), 3)
+        self.assertEqual(clips, reference_set.select_register_reference_clips(
+            'administrator', delivery='diabolical laughter; announcement, ominous',
+            tags='[laughs]', path=target))
+        self.assertEqual([clip.clip_id for clip in clips], [
+            'killstreak/announcer_ks_13.mp3',
+            'killstreak/announcer_ks_18.mp3',
+            'killstreak/announcer_ks_08.mp3',
+        ])
+        self.assertNotIn(target, {clip.clip_id for clip in clips})
+        self.assertEqual(len({clip.clip_id for clip in clips}), 3)
+
+    def test_register_selector_keeps_mvm_variants_and_explicit_register(self):
+        for variant, target, expected in (
+            ('norm', 'mvm/norm/scout_mvm_misc02.mp3',
+             'mvm/norm/scout_mvm_standonthepoint01.mp3'),
+            ('mght', 'mvm/mght/scout_mvm_m_misc02.mp3',
+             'mvm/mght/scout_mvm_m_standonthepoint01.mp3'),
+        ):
+            with self.subTest(variant=variant):
+                clips = reference_set.select_register_reference_clips(
+                    'scout', register='battlecry_shout', path=target)
+                self.assertEqual(clips[0].clip_id, expected)
+                self.assertTrue(all(clip.clip_id.startswith(f'mvm/{variant}/')
+                                    for clip in clips))
+                self.assertNotIn(target, {clip.clip_id for clip in clips})
+        with self.assertRaisesRegex(ValueError, 'unknown delivery register'):
+            reference_set.select_register_reference_clips('scout', register='invalid')
+
+    def test_register_selector_covers_every_production_speaker(self):
+        for speaker in reference_set.PRODUCTION_SPEAKERS:
+            target = ('bot_worker/tinybot_crosspaths_03.mp3' if speaker == 'bot_worker'
+                      else reference_set.select_reference_clips(speaker, 1)[0].clip_id)
+            with self.subTest(speaker=speaker):
+                clips = reference_set.select_register_reference_clips(
+                    speaker, delivery='flat', path=target)
+                self.assertEqual(len(clips), 3)
+                self.assertEqual(len({clip.clip_id for clip in clips}), 3)
+                self.assertNotIn(target, {clip.clip_id for clip in clips})
+                self.assertTrue(all(clip.speaker == speaker for clip in clips))
+                self.assertTrue(all(Path(clip.audio_path).is_file() for clip in clips))
+        worker = reference_set.select_register_reference_clips(
+            'bot_worker', delivery='flat', path='bot_worker/tinybot_crosspaths_03.mp3')
+        self.assertEqual({clip.clip_id for clip in worker},
+                         {clip.clip_id for clip in reference_set.select_reference_clips(
+                             'bot_worker', count=3)})
+
 
 class GpuGateTests(unittest.TestCase):
     def fake_runner(self, query_output='', info_output='NVIDIA, 24576, 1000, 23576',
