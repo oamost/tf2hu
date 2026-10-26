@@ -1,0 +1,66 @@
+id	speaker	kind	verdict	preference	note	defect_class
+ADMIN-0691	administrator	announcement / theatrical - announcement, gleeful	bad		bad. does not carry the identity of the administrator. its not her voice. emotion is missing.	identity;emotion
+ADMIN-0137	administrator	gloat / triumph - taunt: perform it, do not just say it	bad		bad. does not carry the identity of the administrator. energy and emotion is missing.	identity;emotion
+ADMIN-0726	administrator	laughter / nonverbal - diabolical laughter; announcement, ominous	bad		bad. doesn't carry the energy, the loudness and the full identity of the administrator. laugh is very small and steep.	identity;emotion;volume;laugh
+ADMIN-0622	administrator	urgent / clipped - announcement, urgent	ok		perfect.	
+BLUTA-0131	blutarch	gloat / triumph - gloating	bad		bad. voice identity is not carried over, and needs more energy and emotion.	identity;emotion
+BLUTA-0123	blutarch	laughter / nonverbal - laughing; gloating	bad		almost. but voice identity not carried over to this one.	identity
+BOMBI-0021	bombinomicon	announcement / theatrical - theatrical, menacing	ok		perfect.	
+BOMBI-0037	bombinomicon	laughter / nonverbal - laughs eagerly; theatrical, menacing	ok		perfect.	
+BOMBI-0010	bombinomicon	story / whisper - whispering; menacing	bad		bad. totally lacks the identity, the energy and the pace and the loudness.	identity;emotion;pace;volume
+BW-0003	bot_worker	event / unclassified - event line, in character	ok		perfect.	
+DEMOM-0081	demoman	battlecry / shout - shouted, full voice	ok		perfect.	
+DEMOM-0243	demoman	flat / neutral - announcement, flat	ok		perfect.	
+DEMOM-0235	demoman	laughter / nonverbal - laughing	bad		bad. nonverbals not needed to carry into the hungarian dubbing per contract agreed on before.	nonverbal_contract
+DEMOM-0176	demoman	story / whisper - muttering	bad		bad. the original heard more gibberish (good, per demoman drunk voice), the hungarian one is very sober, lacks emotions and energy.	emotion;character_colour
+DEMOM-0719	demoman	urgent / clipped - urgent	bad		bad. not the same identity and lacks the robot voice	identity;fx_robot
+ENGIN-0503	engineer	battlecry / shout - shouted, full voice	bad		totally bad. not the same identity, also nonverbal should not be carried into hungarian dubbing per agreement.	identity;nonverbal_contract
+ENGIN-0328	engineer	flat / neutral - flat, grim	bad		bad, not matching the engineer's voice identity, thus the text translation is not good enough. the emotion is missing too.	identity;translation;emotion
+ENGIN-0300	engineer	laughter / nonverbal - laughing, gloating	bad		totally bad. not the same identity, also nonverbal should not be carried into hungarian dubbing per agreement.	identity;nonverbal_contract
+ENGIN-0221	engineer	story / whisper - whispering; mocking, superior	bad		bad. not carrying the engineer's voice identity. lacks energy	identity;emotion
+ENGIN-0425	engineer	urgent / clipped - urgent	bad		bad. not carrying the engineer's voice identity. lacks energy and doesn't sound like a question, it sounds like a statement.	identity;emotion;prosody_question
+HEAVY-0573	heavy	battlecry / shout - shouted	bad		bad. not carrying the heavy's voice identity and it is a bit noisy.	identity;noise
+HEAVY-0338	heavy	flat / neutral - flat, grim	bad		bad. not carrying the heavy's voice identity, lacks energy and emotion.	identity;emotion
+HEAVY-0357	heavy	laughter / nonverbal - Laughs; announcement, brisk	ok		perfect.	
+HEAVY-0253	heavy	urgent / clipped - urgent	bad		bad. not carrying the heavy's voice identity, lacks energy and emotion.	identity;emotion
+MB-0014	mann_brothers	laughter / nonverbal - Blutarch; Redmond; laughing; bickering	bad		"bad. also ""Vége"" sounds like ""vege"". voice identity doesn't match with blutarch's voice identity. pace not good."	identity;pronunciation;pace
+MEDIC-0025	medic	battlecry / shout - shouted, full voice	bad		"bad. translation is bad, voice identity is not matching, ""aus aus means 'gyerünk! gyerünk!'"	translation;identity
+MEDIC-0169	medic	flat / neutral - flat, grim	bad		too loud. voice identity mismatch. lacks emotion.	volume;identity;emotion
+MEDIC-0187	medic	laughter / nonverbal - Laughs; announcement, brisk	bad		bad. voice identity mismatch. lacks emotion, energy and laugh.	identity;emotion;laugh
+MEDIC-0530	medic	story / whisper - whispered intense singing; taunt: perform it, do not just say it	bad		bad. identity not matching, and it whispers instead of the original. 	identity;whisper_misapplied
+MEDIC-0301	medic	urgent / clipped - urgent	bad		bad. not the medic's voice identity. accent missing too.	identity;accent
+MERAS-0681	merasmus	announcement / theatrical - theatrical, playful	bad		bad. not merasmus's voice identity. lacks energy and emotion	identity;emotion
+MERAS-0280	merasmus	battlecry / shout - shouted	bad		bad. not merasmus's voice identity. lacks energy and emotion	identity;emotion
+MERAS-0207	merasmus	laughter / nonverbal - laugh; gleeful	bad		this is bombinocolon's voice. not merasmus's voice	identity;wrong_speaker_model
+MERAS-0124	merasmus	urgent / clipped - announcement, alarmed	bad		bad. not the same voice identity as heard in the english one.	identity
+PAULI-0121	pauling	flat / neutral - flat, disappointed	bad		"its matching the voice identity, but ""megértem"" is cut off from the end."	truncation
+PAULI-0083	pauling	gloat / triumph - pleased	bad		"Szó munka heard in the hungarian one instead of ""Jó munka"". voice identity differs a bit"	pronunciation;identity
+PAULI-0310	pauling	story / whisper - story line, in character	ok		perfect	
+PYRO-0133	pyro	battlecry / shout - shouted, full voice	ok		perfect	
+PYRO-0157	pyro	flat / neutral - impressed, casual	bad		bad. not the same identity, pyro speaks from behind a mask, sentence is sharply identifyable 	identity;fx_mask
+PYRO-0146	pyro	gloat / triumph - mocking, superior	bad		bad. not the same identity, pyro speaks from behind a mask, sentence is sharply identifyable 	identity;fx_mask
+PYRO-0247	pyro	laughter / nonverbal - Laugh; taunt: perform it, do not just say it	ok		ok	
+PYRO-0179	pyro	urgent / clipped - urgent	bad		totally bad, totally not carrying the meaning and the identity and the energy into the hungarian one	identity;emotion;translation
+REDMO-0098	redmond	gloat / triumph - gloating	bad		bad. not the same identity. a bit too loud	identity;volume
+REDMO-0091	redmond	laughter / nonverbal - laughs; gloating	bad		bad. not the same identity. 	identity
+REDMO-0014	redmond	story / whisper - muttering; event line, in character	bad		bad. not the same identity, it whispers, completely lack the energy, the expression and the emotion	identity;whisper_misapplied;emotion
+SCOUT-0996	scout	battlecry / shout - shouted, full voice	ok		good.	
+SCOUT-0965	scout	flat / neutral - clipped, focused	ok		perfect.	
+SCOUT-1357	scout	laughter / nonverbal - quiet snortish laughter; short, bright	bad		"almost good: ""haha, ye"" hangzik el ""haha, ja"" helyett"	pronunciation
+SCOUT-1445	scout	urgent / clipped - urgent	bad		bad: the hungarian one lacks the energy, the emotion and its not yelling like the original one. bit differing from voice identity too.	emotion;identity
+SNIPE-0152	sniper	battlecry / shout - shouted, full voice	bad		bad. not robotic, not same identity	fx_robot;identity
+SNIPE-0911	sniper	flat / neutral - announcement, flat	bad		bad. not the same voice identity.	identity
+SNIPE-1171	sniper	laughter / nonverbal - laughing; taunt: perform it, do not just say it	bad		bad. not the same voice identity, not the same emotion and energy	identity;emotion
+SNIPE-0997	sniper	urgent / clipped - urgent	bad		bad. not the same voice identity, not the same emotion and energy	identity;emotion
+SOLDI-0688	soldier	battlecry / shout - shouted, full voice	bad		"bad. I hear ""adzsatok"" instead of adjatok"	pronunciation
+SOLDI-0945	soldier	flat / neutral - flat, grim	bad		bad: not the same voice identity, lacks emotion and energy	identity;emotion
+SOLDI-0927	soldier	laughter / nonverbal - laughing	ok		fine	
+SOLDI-0183	soldier	story / whisper - whispered; mocking, superior	bad		not the same voice identity, lack robot voice, lacks energy, it whispers	identity;fx_robot;emotion;whisper_misapplied
+SOLDI-0534	soldier	urgent / clipped - urgent	bad		not the same voice identity, lack robot voice, lacks energy and impact	identity;fx_robot;emotion
+SPY-0119	spy	battlecry / shout - shouted, full voice	bad		not the same voice identity, lack robot voice, lacks energy and impact	identity;fx_robot;emotion
+SPY-0531	spy	flat / neutral - announcement, flat	ok		fine	
+SPY-0621	spy	laughter / nonverbal - Laughter; delighted	ok		fine	
+SPY-0629	spy	urgent / clipped - urgent	bad		lacks voice identity, lacks energy, emotion and impact	identity;emotion
+WHEAT-0191	wheatley	flat / neutral - flat, annoyed	bad		"I hear ""szimbóra"" instead of ""cimbora"""	pronunciation
+WHEAT-0048	wheatley	gloat / triumph - gleeful	ok		perfect	
+WHEAT-0021	wheatley	laughter / nonverbal - chuckle; flat	bad		"bad. I just hear ""haha haha"" in the hungarian one. ""haha haha"" "	laugh
