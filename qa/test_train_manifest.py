@@ -79,6 +79,21 @@ class TrainManifestTests(unittest.TestCase):
                 self.assertEqual(row["role"], "excluded")
                 self.assertTrue(row["reason"])
 
+    def test_merasmus_manifest_excludes_ghost_boo_event_assets(self):
+        ghost_boo_paths = {f"halloween_boo{number}.mp3" for number in range(1, 8)}
+        by_path = {row["path"]: row for row in self.manifest}
+        self.assertTrue(ghost_boo_paths <= by_path.keys())
+        for path in ghost_boo_paths:
+            row = by_path[path]
+            self.assertEqual(row["speaker"], "merasmus")
+            self.assertEqual(row["role"], "excluded", path)
+            self.assertEqual(row["reason"], "Halloween.GhostBoo; not Merasmus voice", path)
+
+        merasmus_speech = by_path["halloween_merasmus/hall2015_bonus_03.mp3"]
+        self.assertEqual(merasmus_speech["speaker"], "merasmus")
+        self.assertEqual(merasmus_speech["role"], "holdout")
+        self.assertEqual(merasmus_speech["reason"], "word-bearing source")
+
     def test_sparse_shared_and_wordless_feasibility(self):
         by_speaker = defaultdict(list)
         for row in self.manifest:

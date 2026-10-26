@@ -17,6 +17,7 @@ VARIANT_MARKERS = {"norm", "mght", "normal", "robot"}
 OWNER_NAMES = {"scout", "soldier", "pyro", "demoman", "heavy", "engineer",
                "medic", "sniper", "spy", "blutarch", "redmond"}
 REPEATED_EVENT = re.compile(r"(pain|laugh|death|attack|idle|alert|taunt|cheer|hurt)\d*$")
+MERASMUS_GHOST_BOO_PATHS = {f"halloween_boo{number}.mp3" for number in range(1, 8)}
 
 
 def _text_key(text: str) -> str:
@@ -100,6 +101,8 @@ def generate() -> list[dict]:
                 reason = "processed variant; pooled by event/text"
             else:
                 reason = "word-bearing source"
+        if path in MERASMUS_GHOST_BOO_PATHS:
+            role, reason = "excluded", "Halloween.GhostBoo; not Merasmus voice"
         rows.append({"speaker": speaker, "path": path,
                      "seconds": f"{float(row['seconds']):.6f}", "group": group,
                      "role": role, "reason": reason})

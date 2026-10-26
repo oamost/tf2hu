@@ -2118,13 +2118,13 @@ bombinomicon	halloween_bombinomicon/sf13_bcon_misc19.mp3	6.303500	b5a21a8261162b
 bombinomicon	halloween_bombinomicon/sf13_bcon_misc20.mp3	9.673250	d3b6020e5887015a	train	word-bearing source
 bombinomicon	halloween_bombinomicon/sf13_bcon_misc21.mp3	11.423500	26c575489b326d37	train	word-bearing source
 bombinomicon	halloween_bombinomicon/sf13_bcon_misc22.mp3	13.225938	26a35928bebf85d1	train	word-bearing source
-merasmus	halloween_boo1.mp3	1.941063	55b3a7f3a5fa8802	train	word-bearing source
-merasmus	halloween_boo2.mp3	2.385125	295fd585ccd39498	holdout	word-bearing source
-merasmus	halloween_boo3.mp3	1.888813	ab9a966a73df5ee8	train	word-bearing source
-merasmus	halloween_boo4.mp3	2.254500	55b3a7f3a5fa8802	train	word-bearing source
-merasmus	halloween_boo5.mp3	2.489625	ab9a966a73df5ee8	train	word-bearing source
-merasmus	halloween_boo6.mp3	1.888813	55b3a7f3a5fa8802	train	word-bearing source
-merasmus	halloween_boo7.mp3	2.176125	55b3a7f3a5fa8802	train	word-bearing source
+merasmus	halloween_boo1.mp3	1.941063	55b3a7f3a5fa8802	excluded	Halloween.GhostBoo; not Merasmus voice
+merasmus	halloween_boo2.mp3	2.385125	295fd585ccd39498	excluded	Halloween.GhostBoo; not Merasmus voice
+merasmus	halloween_boo3.mp3	1.888813	ab9a966a73df5ee8	excluded	Halloween.GhostBoo; not Merasmus voice
+merasmus	halloween_boo4.mp3	2.254500	55b3a7f3a5fa8802	excluded	Halloween.GhostBoo; not Merasmus voice
+merasmus	halloween_boo5.mp3	2.489625	ab9a966a73df5ee8	excluded	Halloween.GhostBoo; not Merasmus voice
+merasmus	halloween_boo6.mp3	1.888813	55b3a7f3a5fa8802	excluded	Halloween.GhostBoo; not Merasmus voice
+merasmus	halloween_boo7.mp3	2.176125	55b3a7f3a5fa8802	excluded	Halloween.GhostBoo; not Merasmus voice
 hhh	halloween_boss/knight_alert.mp3	1.392438		excluded	wordless
 hhh	halloween_boss/knight_alert01.mp3	0.713250		excluded	wordless
 hhh	halloween_boss/knight_alert02.mp3	0.739375		excluded	wordless
