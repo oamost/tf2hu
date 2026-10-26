@@ -263,8 +263,15 @@ dangling link per model.
 
 - `sudo bash /prod/gpu_unlock/gpu_unlock_install.sh --apply` — needs the owner's
   password; then **full power-off**, not a warm reboot (the SS0/SS1 selector
-  state only clears on power loss). Revert:
+  state only clears on power loss). `systemctl poweroff` lands in S5 where the
+  PSU still supplies +5VSB, and whether the GPU's standby domain drops there is
+  board-specific and unmeasured for this card, so the reliable method is to
+  switch the PSU off (or pull the cable) and wait **10–30 s** for the bulk
+  capacitors — there is no minimum time beyond that, and no benefit from
+  waiting minutes. Revert:
   `sudo bash /prod/gpu_unlock/gpu_unlock_uninstall.sh --apply` + full power-off.
+  Verification is empirical, not a function of waiting: `journalctl -k -b`
+  either shows the unlock line or it does not.
 - The accent A/B listening (T6.14) — the owner's ear decides.
 - `pacman -Syu` — separate boot, owner's call.
 
