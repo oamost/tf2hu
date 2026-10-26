@@ -74,6 +74,26 @@ def compute_composite_badness(card_or_metrics: dict) -> tuple[float, list[str]]:
     input and does not use labels, model files or the benchmark report.
     """
     f = card_or_metrics
+    # NaN defeats both ordinary comparisons (including the final threshold
+    # check); infinities can likewise turn a bad signal into negative badness.
+    # Keep optional/missing diagnostics optional, but reject any present
+    # numeric verifier feature that cannot participate in finite arithmetic.
+    numeric_features = (
+        "negative_control_margin", "duration_ratio", "identity_ratio",
+        "paired_en_hu_cosine", "en_self_speaker_margin", "token_similarity",
+        "f0_ratio", "mask_high_frequency_delta_log10",
+        "paired_bombinomicon_en_margin", "trailing_silence_s",
+        "compression_ratio",
+    )
+    for name in numeric_features:
+        value = f.get(name)
+        if value is not None and not math.isfinite(value):
+            raise ValueError(f"non-finite verifier feature: {name}")
+    nested_hungarian = f.get("hungarian")
+    if isinstance(nested_hungarian, dict):
+        nested_silence = nested_hungarian.get("trailing_silence_s")
+        if nested_silence is not None and not math.isfinite(nested_silence):
+            raise ValueError("non-finite verifier feature: hungarian.trailing_silence_s")
     margin = f["negative_control_margin"]
     ratio = f["duration_ratio"]
     identity = f["identity_ratio"]

@@ -36,6 +36,22 @@ class CompositeTests(unittest.TestCase):
         self.assertEqual(reasons, [])
         self.assertLess(score, BALANCED_BADNESS_THRESHOLD)
 
+    def test_nonfinite_numeric_gate_features_fail_closed(self):
+        for feature in ("negative_control_margin", "duration_ratio", "identity_ratio",
+                        "paired_en_hu_cosine", "token_similarity"):
+            for value in (float("nan"), float("inf"), float("-inf")):
+                with self.subTest(feature=feature, value=value):
+                    metrics = {**BASE, feature: value}
+                    with self.assertRaisesRegex(ValueError, "non-finite verifier feature"):
+                        compute_composite_badness(metrics)
+
+    def test_missing_optional_features_remain_permitted(self):
+        metrics = {**BASE, "f0_ratio": None, "mask_high_frequency_delta_log10": None,
+                   "compression_ratio": None}
+        score, reasons = compute_composite_badness(metrics)
+        self.assertAlmostEqual(score, -.109)
+        self.assertEqual(reasons, [])
+
     def test_identity_drift_is_rejected(self):
         score, reasons = compute_composite_badness({**BASE, "negative_control_margin": -.1,
                                                       "identity_ratio": .4})
