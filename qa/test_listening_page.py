@@ -53,6 +53,15 @@ class ListeningPageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "required fields"):
             listening_page.build_html([{"id": "L1"}], title="T", base_dir=ROOT)
 
+    def test_rejects_duplicate_ids_instead_of_sharing_saved_verdicts(self):
+        with self.assertRaisesRegex(ValueError, "duplicate.*id|unique.*id"):
+            listening_page.build_html([sample_item(), sample_item()], title="T", base_dir=ROOT)
+
+    def test_rejects_empty_nontext_or_tsv_breaking_ids(self):
+        for invalid in ("", "   ", None, 42, "L1\nL2", "L1\tL2", "L1\rL2"):
+            with self.subTest(id=invalid), self.assertRaisesRegex(ValueError, "id|ID"):
+                listening_page.build_html([sample_item(id=invalid)], title="T", base_dir=ROOT)
+
     def test_audio_far_from_the_page_gets_a_climbing_relative_path(self):
         with self.temp_dir() as directory:
             text = listening_page.build_html([sample_item()], title="T",

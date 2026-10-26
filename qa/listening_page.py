@@ -124,6 +124,13 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
                if any(field not in item for field in REQUIRED_FIELDS)]
     if missing:
         raise ValueError(f"items missing required fields: {', '.join(missing)}")
+    identifiers = [item["id"] for item in items]
+    if any(not isinstance(value, str) or not value.strip()
+           or any(separator in value for separator in "\t\r\n")
+           for value in identifiers):
+        raise ValueError("item IDs must be nonempty strings without TSV separators")
+    if len(set(identifiers)) != len(identifiers):
+        raise ValueError("duplicate item ids would share saved listening verdicts")
     for item in items:
         _validate_item(item)
     base = Path(base_dir)
