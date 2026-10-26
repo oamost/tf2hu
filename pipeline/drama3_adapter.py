@@ -1,0 +1,518 @@
+"""Offline-safe adapter between synthesis requests and the pinned Drama 3 CLI."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+import wave
+from pathlib import Path
+
+from pipeline import drama3_binding
+from pipeline.synthesis_request import Request
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_MODEL_PATH = ROOT / "thirdparty/drama3-gguf/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf"
+EXPECTED_MODEL_BYTES = 25_634_020_064
+EXPECTED_MODEL_SHA256 = "ea8b2e595026e6ec8570606d8633415ed3b016659f8415ba24de315e8ce60aeb"
+DEFAULT_CLI_PATH = ROOT / "thirdparty/audio.cpp-drama3/app/audiocpp_cli"
+EXPECTED_CLI_SHA256 = "45e0887278e086948781739ae233730bdec803962158d0fddda3f93e023ade1b"
+DEFAULT_SPEC_PATH = ROOT / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json"
+EXPECTED_SPEC_SHA256 = "3f902b50fb5a84fa8bb58522d510ad7de3a4030d4f92cfd7dd516a0663b1132f"
+DEFAULT_RUNTIME_DIR = ROOT / "thirdparty/audio.cpp-bin/runtime"
+DEFAULT_TMP_DIR = ROOT / "thirdparty/tmp"
+REQUIRED_RUNTIME_LIBS = ("libcudart.so.12", "libcublas.so.12", "libcublasLt.so.12", "libcufft.so.11")
+CPU_EXPERT_LAYERS_BF16_24GB = 6
+DEFAULT_MAX_TOKENS = 512
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verify_pinned_assets(*, model_path: str | Path = DEFAULT_MODEL_PATH,
+                         cli_path: str | Path = DEFAULT_CLI_PATH,
+                         spec_path: str | Path = DEFAULT_SPEC_PATH,
+                         runtime_dir: str | Path = DEFAULT_RUNTIME_DIR,
+                         check_model_hash: bool = False,
+                         expected_model_bytes: int = EXPECTED_MODEL_BYTES,
+                         expected_model_sha256: str = EXPECTED_MODEL_SHA256,
+                         expected_cli_sha256: str = EXPECTED_CLI_SHA256,
+                         expected_spec_sha256: str = EXPECTED_SPEC_SHA256) -> dict:
+    model, cli, spec, runtime = map(Path, (model_path, cli_path, spec_path, runtime_dir))
+    for path in (model, cli, spec):
+        if not path.is_file():
+            raise FileNotFoundError(path)
+    if not runtime.is_dir():
+        raise FileNotFoundError(runtime)
+    for library in REQUIRED_RUNTIME_LIBS:
+        if not (runtime / library).is_file():
+            raise FileNotFoundError(runtime / library)
+    model_bytes = model.stat().st_size
+    if model_bytes != expected_model_bytes:
+        raise ValueError(f"model size mismatch: expected {expected_model_bytes}, got {model_bytes}")
+    cli_hash, spec_hash = _sha256(cli), _sha256(spec)
+    if cli_hash != expected_cli_sha256:
+        raise ValueError(f"CLI SHA-256 mismatch: expected {expected_cli_sha256}, got {cli_hash}")
+    if spec_hash != expected_spec_sha256:
+        raise ValueError(f"spec SHA-256 mismatch: expected {expected_spec_sha256}, got {spec_hash}")
+    model_hash = _sha256(model) if check_model_hash else expected_model_sha256
+    if check_model_hash and model_hash != expected_model_sha256:
+        raise ValueError(f"model SHA-256 mismatch: expected {expected_model_sha256}, got {model_hash}")
+    return {"model_path": model.resolve(), "cli_path": cli.resolve(),
+            "spec_path": spec.resolve(), "runtime_dir": runtime.resolve(),
+            "model_bytes": model_bytes, "cli_sha256": cli_hash,
+            "spec_sha256": spec_hash, "model_sha256": model_hash}
+
+
+def prepare_reference_wav(audio_path: str | Path, cache_dir: str | Path, *,
+                          ffmpeg: str = "ffmpeg", sample_rate: int = 44100,
+                          runner=subprocess.run) -> Path:
+    src = Path(audio_path)
+    if not src.is_file():
+        raise FileNotFoundError(src)
+    if src.suffix.lower() == ".wav" and src.read_bytes()[:4] == b"RIFF":
+        return src.resolve()
+    content_hash = hashlib.sha256(src.read_bytes()).hexdigest()[:16]
+    cache = Path(cache_dir)
+    cache.mkdir(parents=True, exist_ok=True)
+    target = cache / f"{src.stem}_{content_hash}.wav"
+    if target.is_file() and target.read_bytes()[:4] == b"RIFF":
+        return target.resolve()
+    tmp_wav = target.with_name(f"{target.stem}.staging.wav")
+    try:
+        result = runner([ffmpeg, "-y", "-v", "error", "-i", str(src), "-ac", "1",
+                         "-ar", str(sample_rate), "-c:a", "pcm_s16le", str(tmp_wav)],
+                        capture_output=True, text=True)
+        if getattr(result, "returncode", 0) != 0:
+            raise subprocess.CalledProcessError(result.returncode, result.args,
+                                                output=getattr(result, "stdout", None),
+                                                stderr=getattr(result, "stderr", None))
+        if not tmp_wav.is_file():
+            raise ValueError("ffmpeg did not create the converted WAV")
+        os.replace(tmp_wav, target)
+        if target.read_bytes()[:4] != b"RIFF":
+            raise ValueError(f"converted reference is not a RIFF WAV: {target}")
+        return target.resolve()
+    finally:
+        tmp_wav.unlink(missing_ok=True)
+
+
+def build_cli_sequence(requests: list[Request], ref_cache_dir: str | Path, *,
+                       extra: dict | None = None, ffmpeg: str = "ffmpeg",
+                       runner=subprocess.run) -> tuple[list[dict], list[tuple[str, Path, Request]]]:
+    sequence: list[dict] = []
+    item_map: list[tuple[str, Path, Request]] = []
+    for req in requests:
+        for entry in drama3_binding.to_sequence([req], extra=extra):
+            idx = len(sequence)
+            safe_id = re.sub(r"[^A-Za-z0-9_-]+", "_", req.line_id).strip("_") or "item"
+            req_id = f"req_{idx:04d}_{safe_id}"
+            entry["id"] = req_id
+            item_map.append((req_id, Path(entry["output_path"]), req))
+            if "max_tokens" not in entry:
+                entry["max_tokens"] = DEFAULT_MAX_TOKENS
+            if "multi_reference_cond" in entry:
+                refs = json.loads(entry["multi_reference_cond"])
+                for reference in refs:
+                    reference["audio_path"] = str(prepare_reference_wav(
+                        reference["audio_path"], ref_cache_dir, ffmpeg=ffmpeg,
+                        runner=runner))
+                entry["multi_reference_cond"] = json.dumps(refs, ensure_ascii=False)
+            option_keys = ("temperature", "top_p", "top_k", "max_tokens", "seed",
+                           "multi_reference_cond")
+            entry["options"] = {key: entry[key] for key in option_keys if key in entry}
+            sequence.append(entry)
+    return sequence, item_map
+
+
+def build_command(cli_path: str | Path, model_path: str | Path,
+                  sequence_path: str | Path, out_dir: str | Path, *,
+                  backend: str = "cuda", device: int = 0, task: str = "clon",
+                  cpu_expert_layers: int = CPU_EXPERT_LAYERS_BF16_24GB,
+                  context_length: int = 2048, disk_experts: bool = False,
+                  expert_cache_size: int = 32, threads: int = 4,
+                  batch_manifest_out: str | Path | None = None,
+                  metrics: bool = True, extra_session: dict | None = None) -> list[str]:
+    command = drama3_binding.argv(str(cli_path), str(model_path), str(sequence_path),
+                                  backend=backend, device=device, task=task,
+                                  out_dir=str(out_dir))
+    command += ["--threads", str(threads)]
+    options = drama3_binding.session_options(
+        cpu_expert_layers=cpu_expert_layers, context_length=context_length,
+        disk_experts=disk_experts, expert_cache_size=expert_cache_size,
+        extra=extra_session)
+    prefix = f"{drama3_binding.FAMILY}."
+    for key, value in sorted(options.items()):
+        prefixed = key if key.startswith(prefix) else prefix + key
+        formatted = str(value).lower() if isinstance(value, bool) else str(value)
+        command += ["--session-option", f"{prefixed}={formatted}"]
+    if batch_manifest_out is not None:
+        command += ["--batch-manifest-out", str(batch_manifest_out)]
+    if metrics:
+        command.append("--metrics")
+    return command
+
+
+def build_env(runtime_dir: str | Path = DEFAULT_RUNTIME_DIR,
+              tmp_dir: str | Path = DEFAULT_TMP_DIR,
+              base_env: dict | None = None) -> dict[str, str]:
+    env = dict(os.environ if base_env is None else base_env)
+    env.update(drama3_binding.env(runtime_dir, base_env=env))
+    temp = Path(tmp_dir)
+    temp.mkdir(parents=True, exist_ok=True)
+    for key in ("TMPDIR", "TMP", "TEMP"):
+        env[key] = str(temp.resolve())
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
+
+
+def verify_wav_output(path: str | Path, *, min_duration_s: float = 0.05) -> dict:
+    wav_path = Path(path)
+    with wave.open(str(wav_path), "rb") as audio:
+        channels, width, rate, frames = (audio.getnchannels(), audio.getsampwidth(),
+                                          audio.getframerate(), audio.getnframes())
+        if channels < 1 or width not in (1, 2, 3, 4) or rate <= 0 or frames <= 0:
+            raise ValueError(f"invalid WAV properties: {wav_path}")
+        duration = frames / rate
+        if duration < min_duration_s:
+            raise ValueError(f"WAV duration {duration:.6f}s below {min_duration_s}s: {wav_path}")
+        raw = audio.readframes(frames)
+    values: list[int] = []
+    if width == 1:
+        values = [sample - 128 for sample in raw]
+    elif width == 2:
+        values = [int.from_bytes(raw[i:i + 2], "little", signed=True)
+                  for i in range(0, len(raw), 2)]
+    elif width == 3:
+        for i in range(0, len(raw), 3):
+            sample = int.from_bytes(raw[i:i + 3], "little", signed=False)
+            values.append(sample - (1 << 24) if sample & (1 << 23) else sample)
+    else:
+        values = [int.from_bytes(raw[i:i + 4], "little", signed=True)
+                  for i in range(0, len(raw), 4)]
+    peak = max((abs(value) for value in values), default=0)
+    if peak == 0:
+        raise ValueError(f"WAV is silent: {wav_path}")
+    rms = math.sqrt(sum(value * value for value in values) / len(values))
+    return {"path": str(wav_path), "sample_rate": rate, "channels": channels,
+            "sampwidth": width, "frames": frames, "duration_s": duration,
+            "peak_abs": peak, "rms": rms}
+
+
+def _parse_value(value: str):
+    lowered = value.lower()
+    if lowered in ("true", "false"):
+        return lowered == "true"
+    try:
+        return int(value)
+    except ValueError:
+        try:
+            return float(value)
+        except ValueError:
+            return value
+
+
+def parse_cli_output(stdout: str) -> dict:
+    result = {"session": {"prepare_ms": None, "wall_ms": None, "family": None,
+                          "task": None, "mode": None}, "requests": {}}
+    request_fields = ("wall_ms", "audio_duration_ms", "rtf", "x_realtime",
+                      "peak_rss_mb", "sample_rate", "channels", "frames",
+                      "reached_limit", "schema_wall_ms")
+
+    def consume(kind: str, fields: dict, req_id: str | None = None) -> None:
+        if kind == "session":
+            for key in result["session"]:
+                if key in fields:
+                    result["session"][key] = _parse_value(str(fields[key]))
+        elif req_id:
+            values = {key: _parse_value(str(fields[key])) for key in request_fields
+                      if key in fields}
+            result["requests"].setdefault(req_id, {key: None for key in request_fields})
+            result["requests"][req_id].update(values)
+
+    # Accept both JSON records, the real audiocpp_cli --metrics lines, and
+    # generic key=value lines.
+    current_req_id: str | None = None
+    metric_key_map = {
+        "wall_ms": "wall_ms",
+        "audio_duration_ms": "audio_duration_ms",
+        "rtf": "rtf",
+        "x_realtime": "x_realtime",
+        "memory.peak_rss_mb": "peak_rss_mb",
+        "peak_rss_mb": "peak_rss_mb",
+        "sample_rate": "sample_rate",
+        "channels": "channels",
+        "frames": "frames",
+        "reached_limit": "reached_limit",
+        "schema_wall_ms": "schema_wall_ms",
+    }
+    for raw_line in stdout.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            record = json.loads(line)
+        except (TypeError, ValueError):
+            record = None
+        if isinstance(record, dict):
+            if isinstance(record.get("session"), dict):
+                consume("session", record["session"])
+            elif record.get("type") == "session" or "session" in str(record.get("record", "")):
+                consume("session", record)
+            requests_record = record.get("requests")
+            if isinstance(requests_record, dict):
+                for req_id, fields in requests_record.items():
+                    if isinstance(fields, dict):
+                        consume("request", fields, str(req_id))
+            elif record.get("type") == "request":
+                consume("request", record, str(record.get("id", "")) or None)
+            continue
+
+        # 1. [TIMING] session.prepare_ms <val> / [TIMING] session.wall_ms <val>
+        timing_session = re.match(r"^\[TIMING\]\s+session\.(prepare_ms|wall_ms)\s+(\S+)$", line)
+        if timing_session:
+            consume("session", {timing_session.group(1): timing_session.group(2)})
+            continue
+
+        # 2. [TIMING] request.<req_id>.wall_ms <val>
+        timing_req = re.match(r"^\[TIMING\]\s+request\.(.+)\.wall_ms\s+(\S+)$", line)
+        if timing_req:
+            req_id = timing_req.group(1)
+            current_req_id = req_id
+            consume("request", {"wall_ms": timing_req.group(2)}, req_id)
+            continue
+
+        # 3. metrics[<req_id>].<key>=<val>
+        metric_match = re.match(r"^metrics\[([^\]]+)\]\.([A-Za-z0-9_.-]+)=(.+)$", line)
+        if metric_match:
+            req_id, raw_key, raw_val = metric_match.groups()
+            current_req_id = req_id
+            mapped_key = metric_key_map.get(raw_key)
+            if mapped_key:
+                consume("request", {mapped_key: raw_val}, req_id)
+            continue
+
+        # 4. custom_schema_output={"schema":...,"data":{...}}
+        if line.startswith("custom_schema_output="):
+            try:
+                schema_obj = json.loads(line.split("=", 1)[1])
+            except ValueError:
+                schema_obj = {}
+            data = schema_obj.get("data") if isinstance(schema_obj, dict) else None
+            if isinstance(data, dict) and current_req_id:
+                mapped = {}
+                if "frames" in data:
+                    mapped["frames"] = data["frames"]
+                if "reached_limit" in data:
+                    mapped["reached_limit"] = data["reached_limit"]
+                if "wall_ms" in data:
+                    mapped["schema_wall_ms"] = data["wall_ms"]
+                consume("request", mapped, current_req_id)
+            continue
+
+        # 5. Standalone session lines: family=..., task=..., mode=...
+        kv_match = re.match(r"^(family|task|mode|request_id)=(.+)$", line)
+        if kv_match:
+            k, v = kv_match.groups()
+            if k == "request_id":
+                current_req_id = v.strip()
+                result["requests"].setdefault(
+                    current_req_id, {key: None for key in request_fields})
+            else:
+                consume("session", {k: v.strip()})
+            continue
+
+        fields = dict(re.findall(r"([A-Za-z_][A-Za-z0-9_-]*)=([^\s,]+)", line))
+        lowered = line.lower()
+        if "session" in lowered:
+            consume("session", fields)
+        if "request" in lowered:
+            req_id = fields.get("id") or fields.get("request_id")
+            if req_id is None:
+                match = re.search(r"\brequest\s+([^\s:=]+)", line, re.IGNORECASE)
+                req_id = match.group(1) if match else None
+            if req_id:
+                current_req_id = req_id
+                consume("request", fields, req_id)
+    return result
+
+
+def concat_wav_parts(part_paths: list[Path], output_path: Path) -> None:
+    if not part_paths:
+        raise ValueError("at least one WAV part is required")
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    staging = output_path.with_name(f"{output_path.stem}.staging{output_path.suffix}")
+    try:
+        params = None
+        with staging.open("wb") as raw:
+            pass
+        with wave.open(str(staging), "wb") as target:
+            for part in part_paths:
+                with wave.open(str(part), "rb") as source:
+                    current = (source.getnchannels(), source.getsampwidth(), source.getframerate())
+                    if params is None:
+                        params = current
+                        target.setparams((current[0], current[1], current[2], 0, "NONE", "not compressed"))
+                    elif current != params:
+                        raise ValueError("WAV parts have mismatched channels, sample width, or rate")
+                    target.writeframes(source.readframes(source.getnframes()))
+        os.replace(staging, output_path)
+    finally:
+        staging.unlink(missing_ok=True)
+
+
+def _write_sequence(path: Path, sequence: list[dict]) -> None:
+    path.write_text(json.dumps(sequence, ensure_ascii=False, sort_keys=True, indent=1),
+                    encoding="utf-8")
+
+
+def run_sequence(requests: list[Request], *, staging_dir: str | Path,
+                 model_path: str | Path = DEFAULT_MODEL_PATH,
+                 cli_path: str | Path = DEFAULT_CLI_PATH,
+                 spec_path: str | Path = DEFAULT_SPEC_PATH,
+                 runtime_dir: str | Path = DEFAULT_RUNTIME_DIR,
+                 tmp_dir: str | Path = DEFAULT_TMP_DIR, backend: str = "cuda",
+                 device: int = 0,
+                 cpu_expert_layers: int = CPU_EXPERT_LAYERS_BF16_24GB,
+                 context_length: int = 2048, disk_experts: bool = False,
+                 expert_cache_size: int = 32, threads: int = 4, retries: int = 1,
+                 timeout: int = 1800, check_model_hash: bool = False,
+                 extra_request: dict | None = None,
+                 extra_session: dict | None = None, ffmpeg: str = "ffmpeg",
+                 runner=subprocess.run) -> dict:
+    if not requests:
+        raise ValueError("requests must not be empty")
+    assets = verify_pinned_assets(model_path=model_path, cli_path=cli_path,
+                                  spec_path=spec_path, runtime_dir=runtime_dir,
+                                  check_model_hash=check_model_hash)
+    staging = Path(staging_dir)
+    staging.mkdir(parents=True, exist_ok=True)
+    cache_dir = staging / "references"
+    env = build_env(runtime_dir=runtime_dir, tmp_dir=tmp_dir)
+    all_items = []
+    session = {}
+    last_command: list[str] = []
+    task_groups = [(task, [req for req in requests
+                           if ("clon" if req.references else "tts") == task])
+                   for task in ("clon", "tts")]
+    for group_index, (task, group) in enumerate(task_groups):
+        if not group:
+            continue
+        sequence, item_map = build_cli_sequence(group, cache_dir, extra=extra_request,
+                                                ffmpeg=ffmpeg, runner=runner)
+        sequence_path = staging / f"sequence_{group_index}.json"
+        out_dir = staging / f"raw_{group_index}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        _write_sequence(sequence_path, sequence)
+        command = build_command(cli_path, model_path, sequence_path, out_dir,
+                                backend=backend, device=device, task=task,
+                                cpu_expert_layers=cpu_expert_layers,
+                                context_length=context_length, disk_experts=disk_experts,
+                                expert_cache_size=expert_cache_size, threads=threads,
+                                extra_session=extra_session)
+        pending = list(range(len(item_map)))
+        outputs = {}
+        for attempt in range(retries + 1):
+            if not pending:
+                break
+            if attempt:
+                retry_requests = [item_map[index][2] for index in pending]
+                # A failed chunk retries its complete request so the final
+                # concatenation cannot mix chunks from different attempts.
+                for req in retry_requests:
+                    outputs.pop(req, None)
+                retry_sequence, retry_map = build_cli_sequence(
+                    retry_requests, cache_dir, extra=extra_request, ffmpeg=ffmpeg,
+                    runner=runner)
+                # Bump explicitly chosen seeds for each retry while preserving other options.
+                for entry in retry_sequence:
+                    if "seed" in entry:
+                        entry["seed"] += 1000 * attempt
+                        entry["options"]["seed"] = entry["seed"]
+                sequence_path = staging / f"sequence_{group_index}_retry{attempt}.json"
+                _write_sequence(sequence_path, retry_sequence)
+                item_map = retry_map
+                pending = list(range(len(item_map)))
+                command = build_command(cli_path, model_path, sequence_path, out_dir,
+                                        backend=backend, device=device, task=task,
+                                        cpu_expert_layers=cpu_expert_layers,
+                                        context_length=context_length,
+                                        disk_experts=disk_experts,
+                                        expert_cache_size=expert_cache_size,
+                                        threads=threads, extra_session=extra_session)
+            last_command = command
+            completed = runner(command, env=env, capture_output=True, text=True,
+                               timeout=timeout)
+            if getattr(completed, "returncode", 0) != 0:
+                raise subprocess.CalledProcessError(completed.returncode, command,
+                                                    output=getattr(completed, "stdout", None),
+                                                    stderr=getattr(completed, "stderr", None))
+            parsed = parse_cli_output(getattr(completed, "stdout", "") or "")
+            session.update({key: value for key, value in parsed["session"].items()
+                            if value is not None})
+            failed = []
+            for index in pending:
+                req_id, output_path, req = item_map[index]
+                generated = out_dir / f"{req_id}.wav"
+                if not generated.is_file():
+                    failed.append(index)
+                    continue
+                output_path = Path(output_path)
+                output_path.parent.mkdir(parents=True, exist_ok=True)
+                part_target = staging / f"{req_id}.wav"
+                os.replace(generated, part_target)
+                try:
+                    verify_wav_output(part_target)
+                except (ValueError, wave.Error, OSError):
+                    part_target.unlink(missing_ok=True)
+                    failed.append(index)
+                else:
+                    outputs.setdefault(req, []).append((output_path, part_target))
+            pending = failed
+        if pending:
+            ids = [item_map[index][0] for index in pending]
+            raise ValueError(f"failed to synthesize valid WAV output after retries: {ids}")
+        for req in group:
+            parts = outputs.get(req, [])
+            if not parts:
+                raise ValueError(f"no WAV outputs produced for request {req.line_id}")
+            parts.sort(key=lambda item: (0 if item[0] == Path(req.output_path) else
+                                        int(re.search(r"\.part(\d+)\.", str(item[0])).group(1))))
+            target = Path(req.output_path)
+            if len(parts) == 1:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(parts[0][1], target)
+            else:
+                concat_wav_parts([part_path for _, part_path in parts], target)
+            audio_info = verify_wav_output(target)
+            related_ids = [req_id for req_id, out_p, parent_req in item_map
+                           if parent_req == req]
+            primary_id = related_ids[0] if related_ids else f"req_{req.line_id}"
+            req_metrics = parsed["requests"].get(primary_id, {})
+            all_items.append({
+                "line_id": req.line_id,
+                "request_id": primary_id,
+                "output_path": str(target),
+                "wall_ms": req_metrics.get("wall_ms"),
+                "audio_duration_ms": req_metrics.get("audio_duration_ms") or round(audio_info["duration_s"] * 1000.0, 3),
+                "rtf": req_metrics.get("rtf"),
+                "x_realtime": req_metrics.get("x_realtime"),
+                "peak_rss_mb": req_metrics.get("peak_rss_mb"),
+                "frames": req_metrics.get("frames"),
+                "reached_limit": req_metrics.get("reached_limit"),
+                "wav_info": audio_info,
+                "audio": audio_info,
+                "requests": related_ids,
+                "attempt": attempt,
+            })
+    return {"items": all_items, "session": session, "assets": assets,
+            "command": last_command, "returncode": 0}
