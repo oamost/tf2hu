@@ -230,6 +230,18 @@ Simulated against the real `/etc/mkinitcpio.conf` + package drop-in: `MODULES`
 becomes `(gpu_unlock)` and resolves to
 `insmod …/updates/dkms/gpu_unlock.ko.zst targets=0000:05:00.0`.
 
+**A no-reboot upgrade is ruled out as a cause.** The owner ran `pacman -Syu` at
+02:13 and installed gpu-unlock at 02:21:01, 20 seconds after that transaction
+closed, with no reboot between. The 105-package transaction touched **none** of
+`linux`, `linux-headers`, `linux-firmware`, `nvidia*`, `mkinitcpio`, `systemd`,
+`dkms`, `kmod` or `pacman` — verified in `/var/log/pacman.log`. Running kernel
+`7.2.11-arch1-1` equals installed `linux 7.2.11.arch1-1`, only one module tree
+exists, `nvidia-utils 615.78.08-1` matches the loaded `NVRM 615.78.08`, and the
+only `.pacnew` files are `tpm2-tss` profiles and `locale.gen`, none of which
+affect module loading. Both bugs are deterministic and independent of upgrade
+state. **But the reboot does apply those 105 packages** (pipewire, plasma, …):
+if something misbehaves after boot, suspect that before the unlock.
+
 Verify the rebuilt image (no root needed):
 
 ```bash
