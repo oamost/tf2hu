@@ -77,9 +77,6 @@
 
 | # | What | Why |
 |---|---|---|
-| T7.1 | Package the dub as a `tf/custom` mod overlay (no core file overwrite) | Safe, reversible installation |
-| T7.2 | Installer that writes only the mod subtree | Respects the read-only game rule and keeps removal trivial |
-| T7.3 | Idempotent install/uninstall with game-restore verification | Re-running must not corrupt or duplicate state |
 | T7.4 | Round-trip proof: extract → install → re-extract and diff | Confirms structural and byte-level idempotency |
 | T7.5 | In-game verification checklist | Only the running game proves the dub actually plays |
 
@@ -88,7 +85,4 @@
 | # | What | Why |
 |---|---|---|
 | T8.1 | Automated QA harness: duration, silence, clipping, loudness (LUFS), format, Hungarian ASR back-check | Catch defects at scale, not by ear only |
-| T8.2 | Define QA thresholds and a scoring model | Consistent pass/fail decisions |
-| T8.3 | Feedback loop: QA failures produce pipeline parameter adjustments and re-renders | `qa/` must close the loop, not just report |
-| T8.4 | Regression suite for pipeline changes | Protect quality while iterating |
 | T8.5 | Subjective QA rubric and sign-off | Final arbiter for spirit and humour |
