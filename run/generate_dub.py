@@ -37,7 +37,7 @@ def _seconds_by_path() -> dict[str, float]:
     return {row["id"]: float(row["seconds"]) for row in build()}
 
 
-def load_speaker_lines(speaker: str, *, apply_accents: bool = False) -> list[dict]:
+def load_speaker_lines(speaker: str, *, apply_accents: bool = True) -> list[dict]:
     path = ROOT / "translation" / f"{speaker}.tsv"
     seconds = _seconds_by_path()
     accents = None
@@ -67,7 +67,7 @@ def _refs_hash(references) -> str:
 def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
                  ledger: dict | None = None, ref_count: int = 3,
-                 apply_accents: bool = False, require_rvc: bool = False) -> dict:
+                 apply_accents: bool = True, require_rvc: bool = False) -> dict:
     """Plan one speaker's work.
 
     The voice path is part of a line's identity: a take produced through RVC is
@@ -195,7 +195,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
             cpu_expert_layers: int = 14, ref_count: int = 3, seed: int = 42,
             batch_size: int = 100, limit_per_speaker: int | None = None,
-            apply_accents: bool = False, use_rvc: bool = False,
+            apply_accents: bool = True, use_rvc: bool = False,
             gate=None, intelligibility_gate=None, min_similarity: float = 0.65,
             short_line_tokens: int = 3,
             dry_run: bool = False, skip_gpu_check: bool = False,
@@ -383,7 +383,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     return report
 
 
-def main(argv: list[str] | None = None) -> int:
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--speakers", nargs="+")
@@ -394,7 +394,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--min-similarity", type=float, default=0.65)
     parser.add_argument("--short-line-tokens", type=int, default=3)
-    parser.add_argument("--apply-accents", action="store_true")
+    parser.add_argument("--apply-accents", action="store_true", default=True,
+                        help="apply the per-speaker accent direction (default: on; the "
+                             "owner ruled the accent is part of the character)")
+    parser.add_argument("--no-accents", dest="apply_accents", action="store_false",
+                        help="synthesize without the per-speaker accent direction")
     parser.add_argument("--use-rvc", action="store_true",
                         help="add the RVC voice-conversion stage (off by default: it "
                              "destroys intelligibility, see WORK.md)")
@@ -403,6 +407,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-shared-gpu", action="store_true",
                         help="require enough free VRAM instead of an otherwise idle GPU")
     parser.add_argument("--gpu-min-free-mib", type=int, default=20000)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
     args = parser.parse_args(argv)
     try:
         report = run_dub(speakers=args.speakers, limit_per_speaker=args.limit,

@@ -250,6 +250,23 @@ class DubRunnerTests(unittest.TestCase):
         self.assertEqual(spy["SPY-0180"]["style"], "")
         self.assertEqual(spy["SPY-0448"]["style"], "")
 
+    def test_accent_direction_is_on_by_default_and_can_be_switched_off(self):
+        """Owner ruling 2026-10-26: the accent is part of the character."""
+        from run.generate_dub import _build_parser, load_speaker_lines
+        on = {row["line_id"]: row for row in load_speaker_lines("medic")}
+        off = {row["line_id"]: row for row in load_speaker_lines("medic", apply_accents=False)}
+        self.assertTrue(all(row["style"] == "" for row in off.values()))
+        accented = [row for row in on.values() if row["style"]]
+        self.assertEqual(len(accented), len(on))
+        self.assertIn("German accent", accented[0]["style"])
+        # a speaker the taxonomy deliberately excludes stays unaccented either way
+        scout = {row["line_id"]: row for row in load_speaker_lines("scout")}
+        self.assertTrue(all(row["style"] == "" for row in scout.values()))
+        # the CLI default matches the function default, and --no-accents turns it off
+        parser = _build_parser()
+        self.assertTrue(parser.parse_args([]).apply_accents)
+        self.assertFalse(parser.parse_args(["--no-accents"]).apply_accents)
+
     def test_speaker_plan_rvc_presence_and_blocked_reason(self):
         from run.generate_dub import plan_speaker
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
