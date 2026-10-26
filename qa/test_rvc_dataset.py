@@ -9,6 +9,66 @@ from mapping import rvc_dataset
 
 
 class DatasetTests(unittest.TestCase):
+    def test_speech_probes_filter_metadata_and_require_disjoint_groups(self):
+        def m(path, group, role="train", speaker="pyro", seconds="3"):
+            return {"speaker": speaker, "path": path, "group": group,
+                    "role": role, "seconds": seconds}
+        def c(path, english="This is a complete spoken sentence.", seconds=3,
+              speaker="pyro", verdict="translate"):
+            return {"id": path, "english": english, "seconds": seconds,
+                    "speaker": speaker, "verdict": verdict}
+        manifest = [m("a.mp3", "g1"), m("b.mp3", "g2"), m("c.mp3", "g3"),
+                    m("d.mp3", "g4", "holdout"), m("e.mp3", "g5", "holdout"),
+                    m("short.mp3", "g6"), m("mvm/x.mp3", "g7"),
+                    m("sf12_bcon/a.mp3", "g8", speaker="merasmus")]
+        catalogue = [c("a.mp3"), c("b.mp3"), c("c.mp3"), c("d.mp3"), c("e.mp3"),
+                     c("short.mp3", "No!"), c("mvm/x.mp3"), c("sf12_bcon/a.mp3")]
+        result = rvc_dataset.build_speech_probes(manifest, catalogue, "pyro")
+        self.assertEqual(result["status"], "READY")
+        self.assertEqual([x["path"] for x in result["clips"]],
+                         ["a.mp3", "b.mp3", "c.mp3", "d.mp3", "e.mp3"])
+        self.assertEqual([x["role"] for x in result["clips"]],
+                         ["train"] * 3 + ["holdout"] * 2)
+        self.assertEqual(len({x["group"] for x in result["clips"]}), 5)
+
+    def test_speech_probes_block_insufficient_evidence(self):
+        m = {"speaker": "pyro", "path": "a.mp3", "group": "g1",
+             "role": "train", "seconds": "3"}
+        c = {"id": "a.mp3", "english": "This is a full spoken sentence.",
+             "seconds": 3, "speaker": "pyro", "verdict": "translate"}
+        result = rvc_dataset.build_speech_probes([m], [c], "pyro")
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(result["reason"])
+
+    def test_speech_probes_require_words_and_distinct_groups_not_descriptions(self):
+        manifest = []
+        catalogue = []
+        for path, role, group, seconds, english, verdict in (
+            ("punctuation.mp3", "train", "bad-punctuation", 3, "... !!! ??? ;;;", "translate"),
+            ("description.mp3", "train", "bad-description", 3, "(laughing loudly and maniacally)", "translate"),
+            ("too-short.mp3", "train", "bad-short", 1.49, "This is a complete sentence.", "translate"),
+            ("too-long.mp3", "train", "bad-long", 8.01, "This is a complete sentence.", "translate"),
+            ("dropped.mp3", "train", "bad-drop", 3, "This is a complete sentence.", "drop"),
+            ("halloween_merasmus/sf12_bcon_test.mp3", "train", "bombinomicon", 3,
+             "This is a complete sentence.", "translate"),
+            ("a.mp3", "train", "one", 1.5, "This is a complete sentence.", "translate"),
+            ("aa.mp3", "train", "one", 3, "This is another complete sentence.", "translate"),
+            ("b.mp3", "train", "two", 8, "This is a complete sentence.", "translate"),
+            ("c.mp3", "train", "three", 3, "This is a complete sentence.", "translate"),
+            ("d.mp3", "holdout", "one", 3, "This is a complete sentence.", "translate"),
+            ("e.mp3", "holdout", "four", 3, "This is a complete sentence.", "translate"),
+            ("f.mp3", "holdout", "five", 3, "This is a complete sentence.", "translate"),
+        ):
+            manifest.append({"path": path, "speaker": "merasmus", "role": role,
+                             "group": group, "seconds": str(seconds)})
+            catalogue.append({"id": path, "english": english, "verdict": verdict})
+        result = rvc_dataset.build_speech_probes(manifest, catalogue, "merasmus")
+        self.assertEqual(result["status"], "READY")
+        self.assertEqual(result["eligible_train"], 4)
+        self.assertEqual(result["eligible_holdout"], 3)
+        self.assertEqual([row["path"] for row in result["clips"]],
+                         ["a.mp3", "b.mp3", "c.mp3", "e.mp3", "f.mp3"])
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(dir="thirdparty/tmp"))
         self.source = self.tmp / "source"

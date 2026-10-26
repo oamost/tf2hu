@@ -10,6 +10,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from mapping.reference_set import voice_owner_for_path
+from mapping.context import split_annotation
+
 DEFAULT_RATE = 48000
 
 
@@ -63,6 +66,59 @@ def output_stem(row, collisions):
     if collisions.get((row["speaker"], row["role"], stem), 0) < 2: return stem
     suffix = sanitize(Path(row["path"]).suffix.lstrip("."))
     return f"{stem}_{suffix}" if suffix else stem
+
+
+def build_speech_probes(manifest_rows, catalogue_rows, speaker):
+    """Select deterministic, metadata-only diagnostic speech clips.
+
+    This protocol is diagnostic and does not replace production acceptance.
+    """
+    by_path = {row.get("id", row.get("path")): row for row in catalogue_rows}
+    candidates = []
+    for row in manifest_rows:
+        path = row["path"]
+        if row["role"] not in ("train", "holdout") or path.lower().startswith("mvm/"):
+            continue
+        if voice_owner_for_path(path, row["speaker"]) != speaker:
+            continue
+        text = by_path.get(path)
+        if not text or text.get("verdict") != "translate":
+            continue
+        english, _ = split_annotation(str(text.get("english", "")))
+        words = re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", english)
+        if len(words) < 4:
+            continue
+        try:
+            seconds = float(row["seconds"])
+        except (TypeError, ValueError):
+            continue
+        if not 1.5 <= seconds <= 8.0:
+            continue
+        candidates.append((path, row, english))
+    candidates.sort(key=lambda item: item[0])
+    collisions = stem_collisions(manifest_rows)
+    train = [x for x in candidates if x[1]["role"] == "train"]
+    holdout = [x for x in candidates if x[1]["role"] == "holdout"]
+    selected = []
+    used_groups = set()
+    for role_rows, needed in ((train, 3), (holdout, 2)):
+        count = 0
+        for path, row, english in role_rows:
+            group = row["group"]
+            if group in used_groups:
+                continue
+            used_groups.add(group)
+            selected.append({"role": row["role"], "name": output_stem(row, collisions) + ".wav",
+                             "path": path, "group": group, "english": english})
+            count += 1
+            if count == needed:
+                break
+        if count < needed:
+            role = "train" if role_rows is train else "holdout"
+            return {"status": "BLOCKED", "reason": f"need {needed} {role} clips; found {count}",
+                    "eligible_train": len(train), "eligible_holdout": len(holdout), "clips": []}
+    return {"status": "READY", "reason": "", "eligible_train": len(train),
+            "eligible_holdout": len(holdout), "clips": selected}
 
 
 def stage_one(row, source_root, dataset, output, prior, collisions, rate, force):
