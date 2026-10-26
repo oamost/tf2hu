@@ -95,6 +95,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
 
 def encode_to_output(source_wav: str | Path, target_output_path: str | Path, *,
                      reference_audio_path: str | Path | None = None,
+                     rel_path: str | None = None, speaker: str | None = None,
                      sample_rate: int = 44100, ffmpeg: str = "ffmpeg",
                      runner=subprocess.run) -> dict:
     source, target = Path(source_wav), Path(target_output_path)
@@ -106,8 +107,21 @@ def encode_to_output(source_wav: str | Path, target_output_path: str | Path, *,
             readable_wav = False
         if readable_wav:
             from pipeline.audio_mastering import master_audio
-            return master_audio(source, target, reference_audio=reference_audio_path,
-                                tmp_dir=ROOT / "bin/staging", ffmpeg=ffmpeg, runner=runner)
+            master_source = source
+            dsp_staging = None
+            if rel_path:
+                from mapping.variant_profiles import apply_variant_dsp, classify_line_variant
+                variant = classify_line_variant(rel_path, speaker=speaker)
+                if variant in ("mvm_normal", "mvm_giant"):
+                    dsp_staging = ROOT / "bin/staging" / f"{source.stem}.{variant}.wav"
+                    master_source = apply_variant_dsp(source, dsp_staging, variant,
+                                                      ffmpeg=ffmpeg, runner=runner)
+            try:
+                return master_audio(master_source, target, reference_audio=reference_audio_path,
+                                    tmp_dir=ROOT / "bin/staging", ffmpeg=ffmpeg, runner=runner)
+            finally:
+                if dsp_staging is not None:
+                    dsp_staging.unlink(missing_ok=True)
     target.parent.mkdir(parents=True, exist_ok=True)
     staging = target.with_name(target.stem + ".staging" + target.suffix)
     if target.suffix.lower() == ".mp3":
@@ -204,6 +218,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                 target = Path(output_root) / "sound/vo" / row["rel_path"]
                 reference_audio_path = ROOT / "input/sound/vo" / row["rel_path"]
                 encoded = encode_to_output(source, target, reference_audio_path=reference_audio_path,
+                                           rel_path=row["rel_path"], speaker=speaker,
                                            runner=ffmpeg_runner)
                 ledger.setdefault(speaker, {})[row["line_id"]] = {
                     "line_hash": row["line_hash"], "refs_hash": plan["refs_hash"],

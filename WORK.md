@@ -30,7 +30,6 @@
 
 | # | What | Why |
 |---|---|---|
-| T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
 
 ## Tier 6 — Dubbing production
 
