@@ -24,6 +24,10 @@ class ReferenceSetTests(unittest.TestCase):
         from qa.accent_directions import experiment_manifest
         requests, metadata = reference_set.build_spike_requests(
             out_dir="out", include_sensitivity=False, include_variance=False)
+        frozen_refs = {
+            speaker: reference_set.references_for(speaker)
+            for speaker in reference_set.PRODUCTION_SPEAKERS
+        }
         paired = {}
         for request, row in zip(requests, metadata):
             if row["arm"].startswith("accent_ab_"):
@@ -36,10 +40,30 @@ class ReferenceSetTests(unittest.TestCase):
                 self.assertEqual(baseline.text, treatment.text)
                 self.assertEqual(baseline.tags, treatment.tags)
                 self.assertEqual(baseline.references, treatment.references)
+                self.assertEqual(baseline.references, frozen_refs[trial.speaker])
                 self.assertEqual(baseline.sampling, treatment.sampling)
-                self.assertIn("subtle", baseline.prompt)
-                self.assertIn("strong", treatment.prompt)
+                self.assertEqual(baseline.sampling.seed, 42)
+                self.assertEqual(baseline.prompt, trial.baseline)
+                self.assertEqual(treatment.prompt, trial.treatment)
                 self.assertEqual(bmeta["seed"], tmeta["seed"])
+
+    def test_accent_pair_rejects_a_reference_matching_its_target_source(self):
+        from qa.accent_directions import experiment_manifest
+        from pipeline.synthesis_request import Reference
+
+        trial = experiment_manifest()[0]
+        input_root = ROOT / "input"
+        target_clip = next(row["path"] for row in
+                           reference_set._translation_rows(trial.speaker).values()
+                           if row["id"] == trial.line_id)
+        target = input_root / "sound" / "vo" / target_clip
+        with mock.patch.object(
+                reference_set, "references_for",
+                return_value=(Reference(audio_path=str(target), text="target words"),)):
+            with self.assertRaisesRegex(ValueError, "accent A/B reference overlaps target"):
+                reference_set.build_spike_requests(
+                    out_dir="out", input_root=input_root,
+                    include_sensitivity=False, include_variance=False)
 
     def test_frozen_reference_packs_and_prefix_invariance(self):
         self.assertEqual(len(reference_set.PRODUCTION_SPEAKERS), 18)

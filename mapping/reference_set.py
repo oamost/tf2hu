@@ -401,6 +401,12 @@ def build_spike_requests(*, out_dir: str | Path,
                 trial.speaker, "accent_ab", row["path"], row["id"], trial.seconds,
                 english, row["hungarian"], trial.tags, "synthesize", "accent A/B manifest")
             refs = references_for(trial.speaker, ref_count, input_root=input_root)
+            target_source = (Path(input_root) / "sound" / "vo" /
+                             stimulus.clip_id).resolve()
+            if any(Path(reference.audio_path).resolve() == target_source
+                   for reference in refs):
+                raise ValueError(
+                    f"accent A/B reference overlaps target source for {trial.line_id}")
             sampling = Sampling(seed=seed, max_tokens=512)
             root = base / "accent_ab" / trial.speaker
             emit("accent_ab_baseline", stimulus,
