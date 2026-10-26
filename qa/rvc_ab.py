@@ -13,9 +13,11 @@ import sys
 from pipeline.rvc_convert import preservation_metrics
 
 ROOT = Path(__file__).resolve().parent.parent
-DRAMA_SPEAKERS = {"administrator", "bot_worker", "demoman", "engineer",
-                  "heavy", "medic", "merasmus", "scout", "sniper",
-                  "soldier", "spy"}
+DRAMA_SPEAKERS = {
+    "administrator", "blutarch", "bombinomicon", "bot_worker", "demoman",
+    "engineer", "heavy", "mann_brothers", "medic", "merasmus", "pauling",
+    "pyro", "redmond", "scout", "sniper", "soldier", "spy", "wheatley",
+}
 
 
 def _mean(rows, key):
