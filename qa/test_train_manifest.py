@@ -1,4 +1,6 @@
 import csv
+import hashlib
+import tempfile
 import unittest
 from collections import defaultdict
 from pathlib import Path
@@ -9,6 +11,7 @@ from mapping.build_lines import build
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "mapping" / "train_manifest.tsv"
+TRACKED_BYTES = MANIFEST.read_bytes()
 
 
 def rows():
@@ -19,9 +22,14 @@ def rows():
 class TrainManifestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        train_manifest.write()
-        cls.manifest = rows()
+        cls.staging = tempfile.TemporaryDirectory(dir=ROOT / "thirdparty" / "tmp")
+        cls.output = Path(cls.staging.name) / "train_manifest.tsv"
+        cls.manifest = train_manifest.write(cls.output)
         cls.catalogue = build()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.staging.cleanup()
 
     def test_catalogue_paths_present_exactly_once(self):
         paths = [row["path"] for row in self.manifest]
@@ -39,9 +47,23 @@ class TrainManifestTests(unittest.TestCase):
         self.assertGreater(len(roles), 0)
 
     def test_deterministic_bytes(self):
-        before = MANIFEST.read_bytes()
-        train_manifest.write()
-        self.assertEqual(before, MANIFEST.read_bytes())
+        before = self.output.read_bytes()
+        train_manifest.write(self.output)
+        self.assertEqual(before, self.output.read_bytes())
+
+    def test_manifest_generation_never_changes_tracked_source(self):
+        train_manifest.write(self.output)
+        self.assertEqual(TRACKED_BYTES, MANIFEST.read_bytes())
+
+    def test_generated_roles_and_identity_match_tracked_manifest(self):
+        tracked = {row["path"]: row for row in rows()}
+        generated = {row["path"]: row for row in self.manifest}
+        self.assertEqual(set(tracked), set(generated))
+        for path, expected in tracked.items():
+            actual = generated[path]
+            for column in train_manifest.COLUMNS:
+                if column != "seconds":
+                    self.assertEqual(actual[column], expected[column], (path, column))
 
     def test_role_reason_consistency_and_wordless(self):
         by_path = {row["id"]: row for row in self.catalogue}
@@ -63,6 +85,20 @@ class TrainManifestTests(unittest.TestCase):
             by_speaker[row["speaker"]].append(row)
         bot = [r for r in by_speaker["bot_worker"] if r["role"] in ("train", "holdout")]
         self.assertEqual(len(bot), 8)
+        bot_train = [r for r in bot if r["role"] == "train"]
+        bot_holdout = [r for r in bot if r["role"] == "holdout"]
+        self.assertEqual((len(bot_train), len(bot_holdout)), (6, 2))
+        self.assertEqual(len({r["group"] for r in bot}), 8)
+        self.assertFalse({r["group"] for r in bot_train} & {r["group"] for r in bot_holdout})
+        ordered_groups = sorted(
+            {r["group"] for r in bot},
+            key=lambda group: hashlib.sha256(group.encode("utf-8")).digest(),
+        )
+        self.assertEqual({r["group"] for r in bot_holdout}, set(ordered_groups[:2]))
+        self.assertEqual(
+            {r["path"] for r in bot_holdout},
+            {"bot_worker/tinybot_incidental_01.mp3", "bot_worker/tinybot_death_01.mp3"},
+        )
         self.assertAlmostEqual(sum(float(r["seconds"]) for r in bot), 5.47, delta=0.2)
         mann = by_speaker["mann_brothers"]
         self.assertEqual(len(mann), 28)

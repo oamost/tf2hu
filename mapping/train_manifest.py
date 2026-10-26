@@ -70,6 +70,12 @@ def generate() -> list[dict]:
             members[find(i)].append(row["id"])
     group_for = {root: hashlib.sha256("\n".join(sorted(paths)).encode()).hexdigest()[:16]
                  for root, paths in members.items()}
+    bot_worker_groups = sorted(
+        {group_for[find(i)] for i, row in enumerate(catalogue)
+         if row["verdict"] == "translate" and row["speaker"] == "bot_worker"},
+        key=lambda group: hashlib.sha256(group.encode("utf-8")).digest(),
+    )
+    bot_worker_holdout_groups = set(bot_worker_groups[:2])
 
     rows = []
     for i, row in enumerate(catalogue):
@@ -81,7 +87,11 @@ def generate() -> list[dict]:
         else:
             root = find(i)
             group = group_for[root]
-            role = "holdout" if int(hashlib.sha256(group.encode()).hexdigest()[:8], 16) % 10 == 0 else "train"
+            is_holdout = (
+                group in bot_worker_holdout_groups if speaker == "bot_worker"
+                else int(hashlib.sha256(group.encode()).hexdigest()[:8], 16) % 10 == 0
+            )
+            role = "holdout" if is_holdout else "train"
             if speaker == "mann_brothers":
                 reason = "shared recording; not a solo owner"
             elif speaker == "bot_worker":

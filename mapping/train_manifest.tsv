@@ -373,9 +373,9 @@ administrator	announcer_you_must_not_fail_this_time.mp3	3.221063	4ef9be36662bb5f
 bot_worker	bot_worker/tinybot_crosspaths_03.mp3	1.157375	26d47600c1dc7e27	train	sparse voice
 bot_worker	bot_worker/tinybot_crosspaths_05.mp3	0.608813	9080db83a3a0f912	train	sparse voice
 bot_worker	bot_worker/tinybot_crosspaths_06.mp3	0.687125	ddeb90092c49f48c	train	sparse voice
-bot_worker	bot_worker/tinybot_death_01.mp3	0.687125	f9da1a7467584d20	train	sparse voice
+bot_worker	bot_worker/tinybot_death_01.mp3	0.687125	f9da1a7467584d20	holdout	sparse voice
 bot_worker	bot_worker/tinybot_death_02.mp3	1.235750		excluded	wordless
-bot_worker	bot_worker/tinybot_incidental_01.mp3	0.608813	f779e0d80f149fe7	train	sparse voice
+bot_worker	bot_worker/tinybot_incidental_01.mp3	0.608813	f779e0d80f149fe7	holdout	sparse voice
 bot_worker	bot_worker/tinybot_incidental_02.mp3	0.817750	e1c15863cf0ecbaf	train	sparse voice
 bot_worker	bot_worker/tinybot_takedamage_01.mp3	0.478188	469b358dbcaaf987	train	sparse voice
 bot_worker	bot_worker/tinybot_takedamage_09.mp3	0.425938	704824fb0aa58e96	train	sparse voice
