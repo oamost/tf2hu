@@ -13,16 +13,24 @@ Read in this order after the reboot: `AGENTS.md` → `WORK.md` → this file.
 
 ## 1. Where we stopped
 
-Written 2026-10-26 ~01:15 UTC, immediately before the owner powered off.
+Written 2026-10-26 ~01:15 UTC, immediately before the owner powered off, and
+revised at ~02:40 UTC after the gpu-unlock install was applied and two bugs in
+it were found (§4b).
 
-- **Everything is committed.** The last work commit was `4eeb006`; this file is
-  committed on top of it so the tree stays clean across the power-off. Delete
-  it and commit the deletion when the post-reboot session has read it.
+- **Everything is committed.** Last work commit `4eeb006`; the handoff revisions
+  sit on top (`e13a2d7` and later) so the tree stays clean across the power-off.
+  Delete this file and commit the deletion when the post-reboot session has read
+  it.
 - **Preflight PASS 32/32**, Agent Memory OK, Serena bound, Superpowers active.
 - **No GPU work is running.** The RVC queue was stopped on purpose; the only
   GPU consumers were `kwin_wayland` and an `electron` GPU process.
-- **`gpu-unlock` is staged but NOT applied.** Nothing about the host has been
-  changed. `/prod/gpu_unlock/gpu_unlock_install.sh` has never run with `--apply`.
+- **`gpu-unlock` is APPLIED** (packages installed, DKMS module built, initramfs
+  rebuilt twice) — this supersedes the earlier "staged but not applied" note.
+  Its installer printed `ERROR: gpu_unlock.ko missing`, which is a **false
+  negative**; the install succeeded. A second, real bug would have made the
+  module never load, and the owner was given a one-file fix for it in §4b.
+  **The state of that fix at power-off time is recorded in §4b and must be
+  re-checked, not assumed** — the boot log in §5 step 3 is the arbiter.
 
 ## 2. What is proven (commits are the proof)
 
@@ -72,6 +80,13 @@ Model is real and available: **`google/gemini-4-argon#high`** (provider
 `google`, variant `high`, status active). The owner's instruction is that these
 three must be resolved by that subagent, and chose to dispatch **after the cold
 boot**, once, so nothing is lost to the power-off.
+
+**Route matters: use `opencode-go/gemini-4-argon#high`.** The `google` provider
+route was tried first and failed on quota — `limit: 0` on the free tier, retry in
+~5h28m. The same model is served by `opencode-go/gemini-4-argon` (variants
+`low`/`medium`/`high`) and that route works. Do not burn time re-trying the
+`google` route; if `opencode-go` also reports quota exhausted, stop and tell the
+owner rather than silently substituting another model.
 
 ### Order of work: Drama 3 first, RVC second — and why that is safe
 
@@ -233,15 +248,30 @@ Expect exactly `gpu_unlock`, with no `?`. Revert:
 3. **Verify the gpu-unlock cold boot.** The owner was instructed to run
    `--apply` and the `zz-gpu-unlock-load.conf` fix immediately *before* this
    power-off, so this first boot may already have the unlock active — check
-   rather than assume either way:
+   rather than assume either way. Run all three, in this order:
    ```bash
+   journalctl -k -b | grep -i gpu_unlock            # did the module load and act?
    journalctl -k -b | grep -E 'SS0=88888888 SS1=00000008|0000:05:00.0: gpu_unlock: unlocked'
-   journalctl -k -b | grep -E 'NVRM|Xid'     # expect no Xid, no NVRM init failure
+   journalctl -k -b | grep -E 'NVRM|Xid'            # expect no Xid, no NVRM init failure
    ```
-   If the unlock line is absent, it was either not applied or applied and then
-   warm-rebooted (which does **not** clear WPR2 — only a full power-off does).
+   **Triage by symptom, because the two failures look different:**
+   - `Failed to find module 'gpu_unlock?'` → the `?` bug is still present: the
+     load-fix drop-in was not applied, or `mkinitcpio -P` was not re-run after it.
+     Re-check the image with the extraction command in §4b.
+   - `gpu_unlock` present but **no** unlock line → the module loaded and did
+     nothing: the opt-in (`targets=0000:05:00.0`) is missing or the card was
+     skipped. Check `cat /etc/modprobe.d/gpu-unlock.conf` and
+     `cat /proc/cmdline`.
+   - Nothing at all about `gpu_unlock` → the module was not in the image.
+   - Unlock line present but no SS0/SS1 → the firmware ran and the selectors did
+     not take; report to the owner, do not "fix" it blind.
+   - No unlock line and the boot was a **warm** reboot → WPR2 was never cleared;
+     another full power-off with the PSU switched is required.
    Revert if the driver misbehaves: `sudo bash
    /prod/gpu_unlock/gpu_unlock_uninstall.sh --apply` + another full power-off.
+   **Pre-boot proof has a hard ceiling:** every artifact can be proven present
+   and the load path proven correct, but *that the unlock fired* exists only in
+   this boot log. Do not let a green install audit stand in for this line.
 4. **Phase A.** Dispatch the Argon subagent (§4) once, background, with the
    scope above and the Drama 3 work first. It may build, test and run the spike;
    it must **not** start RVC training.
@@ -306,6 +336,13 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. thirdparty/venv/bin/python -m unittest \
 A stray `__pycache__` in `pipeline/`, `qa/`, `mapping/` or `run/` **breaks
 preflight**. Bytecode is suppressed with `PYTHONDONTWRITEBYTECODE=1`.
 
+**`lsinitcpio -x` has no destination flag in mkinitcpio 42.2 and extracts into
+the current working directory.** `lsinitcpio -x -d dir image` prints
+`invalid option -- 'd'` and *still* extracts into the cwd. Run from the repo
+root it drops ~467 files plus empty `dev/ proc/ sys/ sysroot/ tmp/` into the
+tree — and because git ignores empty directories, `git status` does not show the
+emptiest of them; `ls -A` does. Always `cd bin/staging/<name>` first.
+
 **RVC trainer ordering.** `provenance.txt` is written only **after** the
 exported weight is hashed, and the queue advances to the next speaker in the
 **same second**. A guard that waits for `provenance.txt` races the spawn.
@@ -325,6 +362,14 @@ dangling link per model.
 
 ## 7. Owner-only actions
 
+- **The load fix, before powering off** (see §4b — without it the cold boot
+  unlocks nothing): write
+  `/etc/mkinitcpio.conf.d/zz-gpu-unlock-load.conf` with the drop-in in §4b and
+  run `sudo mkinitcpio -P`. The filename is load-bearing: mkinitcpio sorts with
+  `sort -zVu` and every other obvious name (`zzz-…`, `zzzz-…`, `zz~…`, `zz0-…`)
+  sorts *before* the package's `zz-gpu-unlock.conf`, which filters plain
+  `gpu_unlock` entries out. Verify with the extraction command in §4b: the
+  image's `MODULES.conf` must read `gpu_unlock`, with no `?`.
 - `sudo bash /prod/gpu_unlock/gpu_unlock_install.sh --apply` — needs the owner's
   password; then **full power-off**, not a warm reboot (the SS0/SS1 selector
   state only clears on power loss). `systemctl poweroff` lands in S5 where the
@@ -336,6 +381,9 @@ dangling link per model.
   `sudo bash /prod/gpu_unlock/gpu_unlock_uninstall.sh --apply` + full power-off.
   Verification is empirical, not a function of waiting: `journalctl -k -b`
   either shows the unlock line or it does not.
+  **Already done** — this ran successfully; the `ERROR` it printed was its own
+  broken check, not a failed install (§4b). Do not re-run `--apply`: its
+  preflight will now refuse because a previous installation is present.
 - The accent A/B listening (T6.14) — the owner's ear decides.
 - `pacman -Syu` — separate boot, owner's call.
 
@@ -350,3 +398,45 @@ dangling link per model.
 - Accent integration point: when synthesis depends on it, the per-speaker table
   moves `qa/` → `mapping/` and the composer `qa/` → `pipeline/`. Owner
   acknowledged this; it is not done and not needed yet.
+
+## 9. Cleanup: gpu-unlock must not mix with the project
+
+**Owner directive: gpu-unlock is host tooling, not project material.** It exists
+to raise this card's BF16 issue rate; it has nothing to do with dubbing TF2, and
+nothing about it may live in or beside the repository once this handoff is
+consumed.
+
+**Where it legitimately lives, and stays:**
+
+- `/prod/gpu_unlock/` — the installer, uninstaller, artifacts and `PROVENANCE`.
+- `/etc/mkinitcpio.conf.d/zz-gpu-unlock-load.conf` — the load fix.
+- `/etc/modprobe.d/gpu-unlock.conf` — the `targets=` opt-in.
+- The two packages, the DKMS module and the firmware under `/usr/`.
+
+None of these are in the repo, and none should be moved into it. The installer
+script fix (the SIGPIPE false negative) belongs in `/prod/gpu_unlock/`, **not**
+copied into `run/` or `qa/`.
+
+**What must be gone from the repository after this handoff is read:**
+
+1. **`handoff.md` itself** — delete it. It is the only repo file that carries
+   gpu-unlock text, and it is one-shot by design.
+2. **Any gpu-unlock artifact that leaked in.** None should exist; verify with
+   `git status --porcelain` and `ls -A` (empty directories are invisible to git —
+   an initramfs extraction already dropped `dev/ proc/ sys/ sysroot/ tmp/` plus
+   ~467 files into the repo root once, and `git status` alone did not show the
+   empty ones). If anything appears, remove it; do not commit it.
+3. **The gpu-unlock note in Agent Memory.** It is a host fact, not project
+   knowledge, and the owner wants the two separated. Delete it once the unlock
+   is confirmed working. Keep the *generic* `lsinitcpio -x` note — that one is
+   repo hygiene, not gpu-unlock.
+
+**Why this is not just tidiness:** the repository's contract is that `input/`,
+`output/`, `pipeline/`, `mapping/` describe the dub. Host GPU unlocking is a
+different concern with a different lifetime; if it starts living in the repo, a
+future session cannot tell which facts are about TF2 and which are about this
+machine's card, and `DONE.md` would end up carrying proof for something that is
+not the mission.
+
+**Do not re-add it.** If a future session needs gpu-unlock knowledge, it is in
+`/prod/gpu_unlock/` (with `PROVENANCE`) and in the boot log — not in this repo.
