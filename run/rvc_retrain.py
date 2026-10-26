@@ -100,7 +100,8 @@ def guard_identity_migration(root: Path, speaker: str, identity: str,
     prefix = f"tf2hu_{speaker}_ft_"
     if export_root.is_dir():
         for export in sorted(export_root.glob(f"{prefix}*.pth")):
-            marker_path = experiment_root / export.stem / "attempt.json"
+            experiment_name = re.sub(r"_e[0-9]+_s[0-9]+$", "", export.stem)
+            marker_path = experiment_root / experiment_name / "attempt.json"
             if not marker_path.is_file():
                 raise ValueError(
                     f"unmarked historical RVC export; explicit migration required: {export}")

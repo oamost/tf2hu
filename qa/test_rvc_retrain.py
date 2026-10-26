@@ -268,6 +268,30 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(exported.read_bytes(), b"preserve orphan export")
         self.assertFalse(experiment.exists())
 
+    def test_snapshot_exports_are_bound_to_their_marked_parent_experiment(self):
+        logs = self.root / "snapshot-logs"
+        exports = self.root / "snapshot-weights"
+        name = "tf2hu_speaker_ft_" + "a" * 16
+        experiment = logs / name
+        experiment.mkdir(parents=True)
+        exports.mkdir()
+        final = exports / (name + ".pth")
+        final.write_bytes(b"completed final export")
+        snapshot = exports / (name + "_e10_s430.pth")
+        snapshot.write_bytes(b"preserved intermediate export")
+        marker = {"identity": "a" * 64, "dataset_hash": "c" * 64,
+                  "parameters": rvc_retrain.PARAMETERS, "config_hash": "d" * 64,
+                  "status": "complete", "export_hash": hashlib.sha256(final.read_bytes()).hexdigest()}
+        (experiment / "attempt.json").write_text(json.dumps(marker))
+        before = snapshot.read_bytes()
+        try:
+            rvc_retrain.guard_identity_migration(
+                self.root, "speaker", "b" * 64, "e" * 64,
+                rvc_retrain.PARAMETERS, experiment_root=logs, export_root=exports)
+        except ValueError as error:
+            self.fail(f"snapshot should bind to its marked parent experiment: {error}")
+        self.assertEqual(snapshot.read_bytes(), before)
+
     def test_promotion_failure_restores_previous_model(self):
         original = Path.rename
 
