@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import wave
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -93,9 +94,20 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
 
 
 def encode_to_output(source_wav: str | Path, target_output_path: str | Path, *,
+                     reference_audio_path: str | Path | None = None,
                      sample_rate: int = 44100, ffmpeg: str = "ffmpeg",
                      runner=subprocess.run) -> dict:
     source, target = Path(source_wav), Path(target_output_path)
+    if reference_audio_path is not None and Path(reference_audio_path).is_file():
+        try:
+            with wave.open(str(source), "rb") as handle:
+                readable_wav = handle.getsampwidth() == 2
+        except (wave.Error, EOFError, OSError):
+            readable_wav = False
+        if readable_wav:
+            from pipeline.audio_mastering import master_audio
+            return master_audio(source, target, reference_audio=reference_audio_path,
+                                tmp_dir=ROOT / "bin/staging", ffmpeg=ffmpeg, runner=runner)
     target.parent.mkdir(parents=True, exist_ok=True)
     staging = target.with_name(target.stem + ".staging" + target.suffix)
     if target.suffix.lower() == ".mp3":
@@ -190,7 +202,9 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             for row in chunk:
                 source = items[row["line_id"]]["final_wav_path"]
                 target = Path(output_root) / "sound/vo" / row["rel_path"]
-                encoded = encode_to_output(source, target, runner=ffmpeg_runner)
+                reference_audio_path = ROOT / "input/sound/vo" / row["rel_path"]
+                encoded = encode_to_output(source, target, reference_audio_path=reference_audio_path,
+                                           runner=ffmpeg_runner)
                 ledger.setdefault(speaker, {})[row["line_id"]] = {
                     "line_hash": row["line_hash"], "refs_hash": plan["refs_hash"],
                     "rvc_model_hash": plan["rvc_model_hash"] if use_rvc else None,

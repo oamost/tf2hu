@@ -81,6 +81,37 @@ class VoiceSynthesisTests(unittest.TestCase):
 
 
 class DubRunnerTests(unittest.TestCase):
+    def test_encode_uses_reference_mastering_for_readable_wav(self):
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            source, reference, target = root / "source.wav", root / "reference.wav", root / "target.wav"
+            for path, level in ((source, 7000), (reference, 15000)):
+                with wave.open(str(path), "wb") as handle:
+                    handle.setnchannels(1)
+                    handle.setsampwidth(2)
+                    handle.setframerate(44100)
+                    handle.writeframes((level.to_bytes(2, "little", signed=True) * 44100))
+            result = encode_to_output(source, target, reference_audio_path=reference)
+            self.assertTrue(target.is_file())
+            self.assertIn("reference_rms_dbfs", result["mastering"])
+
+    def test_encode_keeps_mocked_non_wav_fallback(self):
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            source, reference, target = root / "source.wav", root / "reference.wav", root / "target.wav"
+            source.write_bytes(b"wav")
+            reference.write_bytes(b"reference")
+
+            def runner(command, **kwargs):
+                Path(command[-1]).write_bytes(b"encoded")
+                return mock.Mock(returncode=0, stderr="")
+
+            result = encode_to_output(source, target, reference_audio_path=reference, runner=runner)
+            self.assertEqual(target.read_bytes(), b"encoded")
+            self.assertEqual(result["bytes"], 7)
+
     def test_all_translation_corpora_and_spy_exceptions(self):
         from mapping.reference_set import PRODUCTION_SPEAKERS
         from run.generate_dub import load_speaker_lines

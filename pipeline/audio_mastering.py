@@ -32,6 +32,7 @@ class MasteringPolicy:
     target_rms_dbfs: float = -18.0
     max_gain_db: float = 18.0
     mp3_quality: int = 2
+    soft_clip: bool = True
 
 
 @dataclass(frozen=True)
@@ -71,6 +72,42 @@ def _dbfs(amplitude: float) -> float:
     return 20.0 * math.log10(amplitude / 32767) if amplitude > 0 else float("-inf")
 
 
+def measure_audio_loudness(audio_path: str | Path, *, tmp_dir: str | Path | None = None,
+                           ffmpeg: str = "ffmpeg", runner=subprocess.run) -> dict:
+    source = Path(audio_path)
+    try:
+        samples, sample_rate = _read_wav(source)
+    except (wave.Error, EOFError):
+        decode_dir = Path(tmp_dir) if tmp_dir else Path("bin/staging/audio_mastering")
+        decode_dir.mkdir(parents=True, exist_ok=True)
+        decoded = decode_dir / f"{next(tempfile._get_candidate_names())}.measure.wav"
+        try:
+            runner([ffmpeg, "-y", "-i", str(source), "-f", "wav", "-acodec", "pcm_s16le",
+                    "-ac", "1", str(decoded)], check=True, capture_output=True)
+            samples, sample_rate = _read_wav(decoded)
+        finally:
+            decoded.unlink(missing_ok=True)
+    if not samples:
+        return {"rms_dbfs": float("-inf"), "peak_dbfs": float("-inf"),
+                "active_rms_dbfs": float("-inf")}
+    mean = sum(samples) / len(samples)
+    centered = [value - mean for value in samples]
+    rms = math.sqrt(sum(value * value for value in centered) / len(centered))
+    peak = max(abs(value) for value in centered)
+    frame_size = max(1, round(0.02 * sample_rate))
+    active = []
+    threshold = 32767 * 10 ** (-45 / 20)
+    for start in range(0, len(centered), frame_size):
+        frame = centered[start:start + frame_size]
+        frame_rms = math.sqrt(sum(value * value for value in frame) / len(frame))
+        if frame_rms > threshold:
+            active.extend(frame)
+    active_rms = (math.sqrt(sum(value * value for value in active) / len(active))
+                  if active else rms)
+    return {"rms_dbfs": _dbfs(rms), "peak_dbfs": _dbfs(peak),
+            "active_rms_dbfs": _dbfs(active_rms)}
+
+
 def normalize_pcm16(samples: array,
                     policy: MasteringPolicy = MasteringPolicy()) -> tuple[array, dict]:
     data = array("h", samples)
@@ -84,10 +121,27 @@ def normalize_pcm16(samples: array,
     input_db = _dbfs(rms)
     peak_ceiling = 10 ** (policy.target_peak_dbfs / 20.0) * 32767
     wanted_gain = (10 ** (policy.target_rms_dbfs / 20.0) * 32767 / rms) if rms else 1.0
-    gain = min(wanted_gain, 10 ** (policy.max_gain_db / 20.0),
-               peak_ceiling / peak if peak else float("inf"))
-    normalized = array("h", (max(-32768, min(32767, round(value * gain)))
-                              for value in centered))
+    gain_cap = min(wanted_gain, 10 ** (policy.max_gain_db / 20.0))
+    linear_cap = peak_ceiling / peak if peak else float("inf")
+    use_soft_clip = policy.soft_clip and gain_cap > linear_cap
+    gain = gain_cap if use_soft_clip else min(gain_cap, linear_cap)
+    transformed = [value * gain for value in centered]
+    if use_soft_clip:
+        knee = 0.7 * peak_ceiling
+        span = max(1.0, peak_ceiling - knee)
+        transformed = [math.copysign(
+            abs(value) if abs(value) <= knee else knee + span * math.tanh((abs(value) - knee) / span),
+            value) for value in transformed]
+        transformed_peak = max((abs(value) for value in transformed), default=0.0)
+        target_rms = 32767 * 10 ** (policy.target_rms_dbfs / 20.0)
+        transformed_rms = math.sqrt(sum(value * value for value in transformed) / len(transformed))
+        fine_trim = min(target_rms / transformed_rms if transformed_rms else 1.0,
+                        peak_ceiling / transformed_peak if transformed_peak else 1.0)
+        transformed = [value * fine_trim for value in transformed]
+        gain *= fine_trim
+    normalized = array("h", (max(-32768, min(32767, round(value))) for value in transformed))
+    sample_ceiling = min(32767, math.floor(peak_ceiling))
+    normalized = array("h", (max(-sample_ceiling, min(sample_ceiling, value)) for value in normalized))
     out_rms = math.sqrt(sum(value * value for value in normalized) / len(normalized))
     out_peak = max(abs(value) for value in normalized)
     return normalized, {"gain_db": 20 * math.log10(gain) if gain > 0 else float("-inf"),
@@ -117,6 +171,7 @@ def _write_wav(path: Path, samples: array, sample_rate: int, channels: int = 1) 
 
 
 def master_audio(source_wav: str | Path, target_path: str | Path, *,
+                 reference_audio: str | Path | None = None,
                  target_seconds: float | None = None,
                  timing: TimingPolicy = TimingPolicy(),
                  mastering: MasteringPolicy = MasteringPolicy(),
@@ -135,7 +190,16 @@ def master_audio(source_wav: str | Path, target_path: str | Path, *,
             samples, sample_rate = _read_wav(decoded)
         finally:
             decoded.unlink(missing_ok=True)
-    original_seconds = len(samples) / sample_rate
+    reference_stats = None
+    if reference_audio is not None and Path(reference_audio).is_file():
+        reference_stats = measure_audio_loudness(reference_audio, tmp_dir=tmp_dir,
+                                                 ffmpeg=ffmpeg, runner=runner)
+        mastering = MasteringPolicy(
+            sample_rate=mastering.sample_rate, channels=mastering.channels,
+            target_rms_dbfs=max(-32.0, min(-8.0, reference_stats["rms_dbfs"])),
+            target_peak_dbfs=max(-6.0, min(-0.2, reference_stats["peak_dbfs"])),
+            max_gain_db=mastering.max_gain_db, mp3_quality=mastering.mp3_quality,
+            soft_clip=mastering.soft_clip)
     trimmed = trim_silence_pcm16(samples, sample_rate,
                                  threshold_db=timing.silence_threshold_db,
                                  pad_s=timing.pad_silence_s)
@@ -175,6 +239,9 @@ def master_audio(source_wav: str | Path, target_path: str | Path, *,
         staged_target.unlink(missing_ok=True)
     final_seconds = (timing_result["fitted_seconds"] if timing_result["atempo"] != 1.0
                      else trimmed_seconds)
+    if reference_stats is not None:
+        stats["reference_rms_dbfs"] = reference_stats["rms_dbfs"]
+        stats["reference_peak_dbfs"] = reference_stats["peak_dbfs"]
     return {"target_path": str(target), "container": container,
             "trimmed_seconds": trimmed_seconds, "final_seconds": final_seconds,
             "timing": timing_result, "mastering": stats,

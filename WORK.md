@@ -14,10 +14,7 @@
 
 | # | What | Why |
 |---|---|---|
-| T2.1 | Inventory all TF2 voice content: VPK index, sound paths, soundscripts, response rules, closecaption/localization files | Extraction must be driven by a complete, verifiable inventory |
-| T2.7 | Baseline idempotency: reinstall original audio into a `tf/custom` sandbox and re-extract; expect byte-identical files | Proves the extract/install loop is lossless before any dubbing |
 | T2.8 | Decide and record whether the 49 `sound/commentary` MP3s, five `sound/coach` WAVs and three `maps/*_commentary.txt` scripts outside the manifests are in dub scope | The inventory stops at the voice archive; a scope decided by omission is decided by accident, and only the owner can choose |
-| T2.9 | Audit the non-VO audio in `tf2_sound_misc_dir.vpk` (3,229 entries) and clear each clip as non-speech or bring it into scope | "12,728 voice lines" is only an honest coverage claim if everything outside it is explicitly cleared, not assumed silent |
 
 ## Tier 3 — Research and selection
 
@@ -28,16 +25,12 @@
 | T3.3 | Evaluate Hungarian TTS / voice-cloning systems on the same fixed test set (quality, expressiveness, clone fidelity, speed, local operation) | This is the single highest-impact quality decision |
 | T3.4 | Evaluate translation approaches (LLM prompting, glossary-constrained, human review loop) for humour and personality preservation | Literal translation would destroy the game's character |
 | T3.5 | Research engine playback requirements and post-processing (sample rate, channels, loudness, ducking, compression, clipping) | Output must sit correctly in the game mix |
-| T3.6 | Define objective quality metrics and a subjective listening protocol | "Done" needs measurable, repeatable acceptance criteria |
 | T3.7 | Write decision records with measurements and rejected alternatives | Evidence-based selection, no inherited assumptions |
 
 ## Tier 4 — Pipeline components (game-agnostic)
 
 | # | What | Why |
 |---|---|---|
-| T4.1 | Define the generic component interface and dataset manifest contract | Components must work on any conforming dataset, not just TF2 |
-| T4.2 | Text ingestion and normalization component | Clean, consistent input for translation and alignment |
-| T4.3 | Translation component with a pluggable backend | Allows model swaps and regression testing |
 
 ## Tier 5 — TF2 mapping bridge
 
@@ -62,12 +55,9 @@
 
 | # | What | Why |
 |---|---|---|
-| T7.4 | Round-trip proof: extract → install → re-extract and diff | Confirms structural and byte-level idempotency |
-| T7.5 | In-game verification checklist | Only the running game proves the dub actually plays |
 
 ## Tier 8 — QA and feedback loop
 
 | # | What | Why |
 |---|---|---|
 | T8.1 | Automated QA harness: duration, silence, clipping, loudness (LUFS), format, Hungarian ASR back-check | Catch defects at scale, not by ear only |
-| T8.5 | Subjective QA rubric and sign-off | Final arbiter for spirit and humour |

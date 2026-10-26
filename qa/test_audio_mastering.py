@@ -57,7 +57,7 @@ class TimingTests(unittest.TestCase):
 
 class MasteringIOTests(unittest.TestCase):
     def test_master_wav_and_mp3_are_valid_outputs(self):
-        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1] / "bin/staging") as tmp:
             root = Path(tmp)
             source = root / "source.wav"
             with wave.open(str(source), "wb") as handle:
@@ -76,6 +76,34 @@ class MasteringIOTests(unittest.TestCase):
             audio_mastering.master_audio(source, mp3_target)
             self.assertTrue(mp3_target.is_file())
             self.assertGreater(mp3_target.stat().st_size, 0)
+
+    def test_reference_loudness_matching_limits_high_crest_factor_audio(self):
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1] / "bin/staging") as tmp:
+            root = Path(tmp)
+            source = root / "speech.wav"
+            reference = root / "reference.wav"
+            target = root / "mastered.wav"
+
+            def write(path, samples):
+                with wave.open(str(path), "wb") as handle:
+                    handle.setnchannels(1)
+                    handle.setsampwidth(2)
+                    handle.setframerate(44100)
+                    handle.writeframes(array("h", samples).tobytes())
+
+            quiet_level = round(32767 * 10 ** (-23 / 20))
+            reference_level = round(32767 * 10 ** (-13 / 20))
+            source_samples = [quiet_level if index % 2 else -quiet_level for index in range(44100)]
+            source_samples[0] = round(32767 * 10 ** (-2 / 20))
+            write(source, source_samples)
+            write(reference, [reference_level if index % 2 else -reference_level
+                              for index in range(44100)])
+
+            result = audio_mastering.master_audio(source, target, reference_audio=reference)
+
+            self.assertAlmostEqual(result["mastering"]["reference_rms_dbfs"], -13.0, delta=0.1)
+            self.assertAlmostEqual(result["mastering"]["output_rms_dbfs"], -13.0, delta=1.0)
+            self.assertLessEqual(result["mastering"]["output_peak_dbfs"], -0.5)
 
     def test_pipeline_has_no_project_specific_imports(self):
         source = inspect.getsource(importlib.import_module("pipeline.audio_mastering"))
