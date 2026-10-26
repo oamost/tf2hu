@@ -59,6 +59,12 @@ PRONUNCIATIONS = {
     "MONOCULUS": "Monokulusz",
     "Eternaween": "Örökkéloween",
     "Mann Co.": "Mann Kó",
+    "adjatok": "ad-ja-tok",
+    "cimbora": "cim-bo-ra",
+    "davay": "dáváj",
+    "konnichiwa": "kon-ni-csi-vá",
+    "Bonk!": "bonk",
+    "Crit-a-Cola": "krit-a-kóla",
 }
 
 

@@ -81,7 +81,7 @@ SOLDI-0079	compmode/cm_soldier_rankup_02.mp3	Szintet léptél, féreg!
 SOLDI-0080	compmode/cm_soldier_rankup_03.mp3	Feljebb léptünk!	
 SOLDI-0081	compmode/cm_soldier_rankup_04.mp3	Jelents, mintha rangod volna!	
 SOLDI-0082	compmode/cm_soldier_rankup_05.mp3	Megvan a csíkod, fiam! Nem látod, de épp szalutálok neked!	
-SOLDI-0083	compmode/cm_soldier_rankup_06.mp3	Előléptettek, fiam! Nem láthatod, de lenyomok húsz fekvőt a tiszteletedre! Egy, kettő, három, négy, öt, hat, hét, nyolc, kilenc!	[whispering]
+SOLDI-0083	compmode/cm_soldier_rankup_06.mp3	Előléptettek, fiam! Nem láthatod, de lenyomok húsz fekvőt a tiszteletedre! Egy, kettő, három, négy, öt, hat, hét, nyolc, kilenc!	
 SOLDI-0084	compmode/cm_soldier_rankup_07.mp3	Imádom reggel az előléptetés szagát!	
 SOLDI-0085	compmode/cm_soldier_rankup_08.mp3	Ez az én rangom. Sok ilyen van, de ez az enyém!	
 SOLDI-0086	compmode/cm_soldier_rankup_09.mp3	Szép munka, uram!	
@@ -181,7 +181,7 @@ SOLDI-0179	mvm/mght/soldier_mvm_m_dominationpyro05.mp3	Tűzön mályvacukrot sü
 SOLDI-0180	mvm/mght/soldier_mvm_m_dominationpyro06.mp3	Most lealáztam a tűzálló segged!	[mocking]
 SOLDI-0181	mvm/mght/soldier_mvm_m_dominationpyro07.mp3	Ha! Úgy harcolsz, mint egy lány!	[mocking]
 SOLDI-0182	mvm/mght/soldier_mvm_m_dominationpyro08.mp3	Na, milyen, Nyugaton a helyzet változatlan?!	[mocking]
-SOLDI-0183	mvm/mght/soldier_mvm_m_dominationpyro09.mp3	Nyírasd meg magad, hippi! Biztos, ami biztos.	[whispering]
+SOLDI-0183	mvm/mght/soldier_mvm_m_dominationpyro09.mp3	Nyírasd meg magad, hippi! Biztos, ami biztos.	[shouting]
 SOLDI-0184	mvm/mght/soldier_mvm_m_dominationscout01.mp3	Lealázva, kisgatyás!	[mocking]
 SOLDI-0185	mvm/mght/soldier_mvm_m_dominationscout02.mp3	Milyen a lealázás, városi fiú?	[mocking]
 SOLDI-0186	mvm/mght/soldier_mvm_m_dominationscout03.mp3	Kölykök! Alázni se tudtok!	[mocking]
@@ -466,7 +466,7 @@ SOLDI-0464	mvm/norm/soldier_mvm_dominationpyro05.mp3	Tűzön mályvacukrot süt�
 SOLDI-0465	mvm/norm/soldier_mvm_dominationpyro06.mp3	Most lealáztam a tűzálló segged!	[mocking]
 SOLDI-0466	mvm/norm/soldier_mvm_dominationpyro07.mp3	Ha! Úgy harcolsz, mint egy lány!	[mocking]
 SOLDI-0467	mvm/norm/soldier_mvm_dominationpyro08.mp3	Na, milyen, Nyugaton a helyzet változatlan?!	[mocking]
-SOLDI-0468	mvm/norm/soldier_mvm_dominationpyro09.mp3	Nyírasd meg magad, hippi! Biztos, ami biztos.	[whispering]
+SOLDI-0468	mvm/norm/soldier_mvm_dominationpyro09.mp3	Nyírasd meg magad, hippi! Biztos, ami biztos.	[shouting]
 SOLDI-0469	mvm/norm/soldier_mvm_dominationscout01.mp3	Lealázva, kisgatyás!	[mocking]
 SOLDI-0470	mvm/norm/soldier_mvm_dominationscout02.mp3	Milyen a lealázás, városi fiú?	[mocking]
 SOLDI-0471	mvm/norm/soldier_mvm_dominationscout03.mp3	Kölykök! Alázni se tudtok!	[mocking]
@@ -785,7 +785,7 @@ SOLDI-0783	soldier_dominationpyro05.mp3	Tűzön mályvacukrot sütünk, fiam! Fo
 SOLDI-0784	soldier_dominationpyro06.mp3	Most lealáztam a tűzálló segged!	[mocking]
 SOLDI-0785	soldier_dominationpyro07.mp3	Ha! Úgy harcolsz, mint egy lány!	[mocking]
 SOLDI-0786	soldier_dominationpyro08.mp3	Na, milyen, Nyugaton a helyzet változatlan?!	[mocking]
-SOLDI-0787	soldier_dominationpyro09.mp3	Nyírasd meg magad, hippi! Biztos, ami biztos.	[whispering]
+SOLDI-0787	soldier_dominationpyro09.mp3	Nyírasd meg magad, hippi! Biztos, ami biztos.	[shouting]
 SOLDI-0788	soldier_dominationscout01.mp3	Lealázva, kisgatyás!	[mocking]
 SOLDI-0789	soldier_dominationscout02.mp3	Milyen a lealázás, városi fiú?	[mocking]
 SOLDI-0790	soldier_dominationscout03.mp3	Kölykök! Alázni se tudtok!	[mocking]
@@ -966,8 +966,8 @@ SOLDI-0964	soldier_mvm_giant_robot04.mp3	Az óriásnál a bomba, fiúk!
 SOLDI-0965	soldier_mvm_loot_common01.mp3	Enyém!	
 SOLDI-0966	soldier_mvm_loot_common02.mp3	Mostantól az enyém!	
 SOLDI-0967	soldier_mvm_loot_common03.mp3	Sok ilyen van, de ez az enyém!	
-SOLDI-0968	soldier_mvm_loot_godlike01.mp3	Biztos ezt érzi az elnök állandóan!	[whispering]
-SOLDI-0969	soldier_mvm_loot_godlike02.mp3	Remek!	[whispering]
+SOLDI-0968	soldier_mvm_loot_godlike01.mp3	Biztos ezt érzi az elnök állandóan!	
+SOLDI-0969	soldier_mvm_loot_godlike02.mp3	Remek!	
 SOLDI-0970	soldier_mvm_loot_godlike03.mp3	Ezzel lőne le az Isten is valakit!	
 SOLDI-0971	soldier_mvm_loot_rare01.mp3	Szűz Mária, József anyja!	
 SOLDI-0972	soldier_mvm_loot_rare02.mp3	Megölöm, aki el akarná venni tőlem!	

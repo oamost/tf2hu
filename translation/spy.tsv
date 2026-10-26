@@ -316,7 +316,7 @@ SPY-0314	mvm/norm/taunts/spy_mvm_highfive06.mp3	Várok.
 SPY-0315	mvm/norm/taunts/spy_mvm_highfive07.mp3	Uraim!	
 SPY-0316	mvm/norm/taunts/spy_mvm_highfive08.mp3	Ki tart velem?	
 SPY-0317	mvm/norm/taunts/spy_mvm_highfive09.mp3	Fent csapjon!	
-SPY-0318	mvm/norm/taunts/spy_mvm_highfive10.mp3	Ha itt hagy lógva, meg fogja bánni.	[whispering]
+SPY-0318	mvm/norm/taunts/spy_mvm_highfive10.mp3	Ha itt hagy lógva, meg fogja bánni.	
 SPY-0319	mvm/norm/taunts/spy_mvm_highfive11.mp3	Csapjon bele!	
 SPY-0320	mvm/norm/taunts/spy_mvm_highfive12.mp3	Csapjon ide!	
 SPY-0321	mvm/norm/taunts/spy_mvm_highfive13.mp3	Rajta, nincs egész napom!	
@@ -614,7 +614,7 @@ SPY-0612	spy_sf12_badmagic03.mp3	Mi a pokol?
 SPY-0613	spy_sf12_badmagic04.mp3	Ó, hát fantastique.	[mocking]
 SPY-0614	spy_sf12_badmagic05.mp3	Neeem!	
 SPY-0615	spy_sf12_badmagic06.mp3	Ne már!	
-SPY-0616	spy_sf12_badmagic07.mp3	Erről egy szót se!	[whispering]
+SPY-0616	spy_sf12_badmagic07.mp3	Erről egy szót se!	
 SPY-0617	spy_sf12_badmagic08.mp3	Ó, Mon Dieu!	
 SPY-0618	spy_sf12_dancing01.mp3	Irigy?	
 SPY-0619	spy_sf12_falling02.mp3	Na, jöjjön már! Nincs egész napom!	[panicked, speaking fast]
@@ -753,7 +753,7 @@ SPY-0751	taunts/spy/spy_taunt_cong_int_05.mp3	Tánc! A tiltott tánc!
 SPY-0752	taunts/spy/spy_taunt_cong_int_11.mp3	Táncoljunk, uraim! Úgy, mintha senki sem lőne ránk!	
 SPY-0753	taunts/spy/spy_taunt_cry.mp3	Ó, jaj!	[sad]
 SPY-0754	taunts/spy/spy_taunt_dosi_end_03.mp3	Igen! Remek! Végeztünk.	
-SPY-0755	taunts/spy/spy_taunt_dosi_end_06.mp3	Ha erről beszél, megölöm!	[whispering]
+SPY-0755	taunts/spy/spy_taunt_dosi_end_06.mp3	Ha erről beszél, megölöm!	
 SPY-0756	taunts/spy/spy_taunt_dosi_end_11.mp3	Nos, ez ostobaság volt!	
 SPY-0757	taunts/spy/spy_taunt_dosi_end_14.mp3	Késsel verem ki ezt az emléket!	
 SPY-0758	taunts/spy/spy_taunt_dosi_end_17.mp3	Hmmm, áh!	
@@ -865,7 +865,7 @@ SPY-0863	taunts/spy_highfive06.mp3	Várok.
 SPY-0864	taunts/spy_highfive07.mp3	Uraim!	
 SPY-0865	taunts/spy_highfive08.mp3	Ki tart velem?	
 SPY-0866	taunts/spy_highfive09.mp3	Fent csapjon!	
-SPY-0867	taunts/spy_highfive10.mp3	Ha itt hagy lógva, meg fogja bánni.	[whispering]
+SPY-0867	taunts/spy_highfive10.mp3	Ha itt hagy lógva, meg fogja bánni.	
 SPY-0868	taunts/spy_highfive11.mp3	Csapjon bele!	
 SPY-0869	taunts/spy_highfive12.mp3	Csapjon ide!	
 SPY-0870	taunts/spy_highfive13.mp3	Rajta, nincs egész napom!	

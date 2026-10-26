@@ -65,6 +65,20 @@ class CatalogDatabaseTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_pronunciation_rows_cover_owner_confirmed_and_in_game_terms(self) -> None:
+        counts = catalog_db.rebuild_catalog(self.db_path)
+        conn = catalog_db.connect(self.db_path)
+        try:
+            entries = dict(conn.execute("SELECT term, rendering FROM pronunciation"))
+        finally:
+            conn.close()
+        self.assertEqual(counts["pronunciation"], 20)
+        self.assertEqual({term: entries.get(term) for term in (
+            "adjatok", "cimbora", "davay", "konnichiwa", "Bonk!", "Crit-a-Cola")},
+            {"adjatok": "ad-ja-tok", "cimbora": "cim-bo-ra", "davay": "dáváj",
+             "konnichiwa": "kon-ni-csi-vá", "Bonk!": "bonk",
+             "Crit-a-Cola": "krit-a-kóla"})
+
     def test_empty_ledger_forces_required_steps_with_explicit_reason(self) -> None:
         conn = catalog_db.connect(self.db_path)
         try:
