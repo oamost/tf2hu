@@ -44,22 +44,15 @@
 | T4.1 | Define the generic component interface and dataset manifest contract | Components must work on any conforming dataset, not just TF2 |
 | T4.2 | Text ingestion and normalization component | Clean, consistent input for translation and alignment |
 | T4.3 | Translation component with a pluggable backend | Allows model swaps and regression testing |
-| T4.4 | Voice synthesis component with per-speaker profiles | Core dubbing engine |
-| T4.5 | Timing/alignment and duration-fitting component | Preserve pacing, avoid clipped or overlong lines |
-| T4.6 | Audio mastering and format-conversion component | Consistent, engine-ready output |
-| T4.7 | Package/install-emitter component (target layout supplied by mapping) | Keeps game layout knowledge out of the pipeline |
 | T4.8 | Orchestrator with resume, caching and deterministic reruns | 12k+ lines require restartable, efficient processing |
 | T4.9 | Unit and integration tests on synthetic fixtures | Prove components without depending on the game |
 | T4.10 | Prepare pipeline infrastructure for actual per-speaker RVC training, producing learned weights and persistent provenance | Owner requests distinct learned character identities, not merely reference packs; trained models and provenance must outlive runs outside the repository |
-| T4.11 | Prepare a game-agnostic RVC conversion component that applies the selected character's learned model to Drama 3 Hungarian audio, with explicit identity and performance-preservation QA | The owner agreed that Drama 3 supplies the Hungarian performance and trained RVC supplies the final identity; conversion must not sacrifice pronunciation, emotion or TF2 vibe |
 | T4.12 | Prove RVC training capability on this host before any production training: an isolated locked environment, the real training command, exported-weight loading, resource fit, and outputs and logs confined to the repository and `/prod/audiomodels/tf2hu` | Selecting a backend is not evidence that it trains here; a half-working trainer would burn GPU days and yield unusable weights |
-| T4.13 | Define and run the blind A/B protocol that compares an RVC-converted take against the unchanged Drama 3 take for the same line, scoring identity, Hungarian pronunciation, emotion, timing and artifacts per voice owner | Conversion may change identity but must never cost acting quality; without a fixed comparison a regression reads as a win |
 
 ## Tier 5 — TF2 mapping bridge
 
 | # | What | Why |
 |---|---|---|
-| T5.5 | Path/naming map from `input/` to `output/` to install target | Guarantees structural equivalence and installability |
 | T5.6 | Hungarian glossary: names, weapons, maps, slang, catchphrases | Consistency and recognizable TF2 flavour |
 | T5.7 | Pronunciation lexicon for TF2-specific terms | Avoid mangled names in synthesized speech |
 | T5.9 | Decide and record how MvM robot lines and competitive callouts are voiced relative to their base class: same profile, robot-variant profile, or separate profile | 4,041 MvM and 926 competitive lines are a third of the corpus and must not be improvised line by line |
