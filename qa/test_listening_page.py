@@ -82,6 +82,59 @@ class ListeningPageTests(unittest.TestCase):
                                                   "--output", str(root / "page.html"),
                                                   "--check-files"]), 1)
 
+    def test_comparison_renders_one_player_per_clip_with_order_labels(self):
+        item = {"id": "C1", "speaker": "unit", "kind": "comparison",
+                "clips": [{"label": "base", "audio": "base.wav"},
+                          {"label": "candidate", "audio": "candidate.wav"},
+                          {"label": "third", "audio": "third.wav"}],
+                "text": "Magyar szöveg", "reference_text": "English text"}
+        text = listening_page.build_html([item], title="T", base_dir=ROOT)
+        self.assertEqual(text.count("<audio "), 3)
+        self.assertIn("<label>A</label>", text)
+        self.assertIn("<label>B</label>", text)
+        self.assertIn("<label>C</label>", text)
+        self.assertLess(text.index("base.wav"), text.index("candidate.wav"))
+        self.assertIn("Magyar szöveg", text)
+        self.assertIn("English text", text)
+
+    def test_blind_comparison_order_is_stable_and_hides_manifest_labels(self):
+        item = {"id": "C2", "kind": "comparison", "blind": True, "seed": 19,
+                "clips": [{"label": "private-arm-amber", "audio": "one.wav"},
+                          {"label": "private-arm-violet", "audio": "two.wav"},
+                          {"label": "private-arm-cyan", "audio": "three.wav"}]}
+        first = listening_page.build_html([item], title="T", base_dir=ROOT)
+        second = listening_page.build_html([item], title="T", base_dir=ROOT)
+        self.assertEqual(first, second)
+        for label in (clip["label"] for clip in item["clips"]):
+            self.assertNotIn(label, first)
+        order = [first.index(f"{name}.wav") for name in ("one", "two", "three")]
+        self.assertNotEqual(order, sorted(order))
+
+    def test_non_blind_comparison_keeps_manifest_order(self):
+        item = {"id": "C3", "kind": "comparison", "blind": False,
+                "clips": [{"label": "x", "audio": "first.wav"},
+                          {"label": "y", "audio": "second.wav"}]}
+        text = listening_page.build_html([item], title="T", base_dir=ROOT)
+        self.assertLess(text.index("first.wav"), text.index("second.wav"))
+
+    def test_preference_controls_and_export_column_are_present(self):
+        item = {"id": "C4", "kind": "comparison",
+                "clips": [{"label": "x", "audio": "a.wav"},
+                          {"label": "y", "audio": "b.wav"}]}
+        text = listening_page.build_html([item], title="T", base_dir=ROOT)
+        for choice in ("A", "B", "tie", "neither"):
+            self.assertIn(f'data-preference="{choice}"', text)
+        self.assertIn("entry.preference =", text)
+        self.assertIn('"id\\tspeaker\\tkind\\tverdict\\tpreference\\tnote"', text)
+
+    def test_rejects_ambiguous_or_missing_audio_shapes(self):
+        comparison = {"id": "C5", "kind": "comparison",
+                      "clips": [{"label": "x", "audio": "a.wav"}]}
+        with self.assertRaisesRegex(ValueError, "ambiguous manifest"):
+            listening_page.build_html([sample_item(**comparison)], title="T", base_dir=ROOT)
+        with self.assertRaisesRegex(ValueError, "either comparison clips or english_audio/hungarian_audio"):
+            listening_page.build_html([{"id": "C6"}], title="T", base_dir=ROOT)
+
 
 if __name__ == "__main__":
     unittest.main()

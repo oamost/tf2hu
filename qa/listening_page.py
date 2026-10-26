@@ -1,15 +1,20 @@
-"""Build one static HTML page for A/B listening of paired reference and dub audio.
+"""Build one static HTML page for single-pair or blind comparison listening.
 
 The page is self-contained: no server, no network, no build step. It takes a JSON
-manifest of items and writes a single file that plays the original and the dub of
-each line side by side, with a play-sequence control and lightweight per-line
-flagging kept in the browser's local storage.
+manifest of items and writes a single file with audio players, a play-sequence
+control, and lightweight per-line feedback kept in browser local storage.
 
-Manifest shape (a JSON list):
+Single-pair manifest shape (a JSON list):
 
     [{"id": "...", "speaker": "...", "kind": "...",
-      "english_audio": "/abs/path.mp3", "hungarian_audio": "/abs/path.wav",
-      "english_text": "...", "hungarian_text": "..."}]
+       "english_audio": "/abs/path.mp3", "hungarian_audio": "/abs/path.wav",
+       "english_text": "...", "hungarian_text": "..."}]
+
+Comparison items use ``{"id": "...", "speaker": "...", "kind": "comparison",
+"clips": [{"label": "private arm name", "audio": "/abs/path.wav"}, ...],
+"text": "Hungarian text (optional)", "reference_text": "English (optional)",
+"blind": true, "seed": "optional"}``. Clip labels are never rendered; blind
+items are deterministically shuffled per id and seed.
 
 Audio paths may be absolute; they are rewritten relative to the output page so the
 page keeps working when the tree is moved.
@@ -18,14 +23,30 @@ page keeps working when the tree is moved.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
 from pathlib import Path
+import random
 import sys
 
 
-REQUIRED_FIELDS = ("id", "english_audio", "hungarian_audio")
+REQUIRED_FIELDS = ("id",)
+
+
+def _validate_item(item: dict) -> None:
+    has_clips = "clips" in item
+    has_pair = "english_audio" in item or "hungarian_audio" in item
+    if has_clips and has_pair:
+        raise ValueError("ambiguous manifest: use clips or english_audio/hungarian_audio, not both")
+    if has_clips:
+        if not isinstance(item["clips"], list) or not item["clips"]:
+            raise ValueError("comparison item clips must be a non-empty list")
+        if any(not isinstance(clip, dict) or "audio" not in clip for clip in item["clips"]):
+            raise ValueError("each comparison clip must contain audio")
+    elif not ("english_audio" in item and "hungarian_audio" in item):
+        raise ValueError("items missing required fields: each item needs either comparison clips or english_audio/hungarian_audio")
 
 
 def _relative(target: str | Path, base_dir: str | Path) -> str:
@@ -46,13 +67,36 @@ def _escaped(value: object) -> str:
 
 
 def _row(item: dict, base_dir: Path) -> str:
-    english_audio = _escaped(_relative(item["english_audio"], base_dir))
-    hungarian_audio = _escaped(_relative(item["hungarian_audio"], base_dir))
     line_id = _escaped(item["id"])
     speaker = _escaped(item.get("speaker", ""))
     kind = _escaped(item.get("kind", ""))
-    english_text = _escaped(item.get("english_text", ""))
-    hungarian_text = _escaped(item.get("hungarian_text", ""))
+    comparison = "clips" in item
+    if comparison:
+        clips = list(item["clips"])
+        if item.get("blind"):
+            key = f'{item["id"]}\0{item.get("seed", "")}'.encode("utf-8")
+            rng = random.Random(int.from_bytes(hashlib.sha256(key).digest(), "big"))
+            rng.shuffle(clips)
+        players = "\n".join(
+            f'        <div class="side"><label>{chr(65 + index)}</label>'
+            f'<audio controls preload="none" src="{_escaped(_relative(clip["audio"], base_dir))}"></audio></div>'
+            for index, clip in enumerate(clips))
+        english_text = _escaped(item.get("reference_text", ""))
+        hungarian_text = _escaped(item.get("text", ""))
+        text = f'<p class="text"><span class="hu">{hungarian_text}</span><span class="en">{english_text}</span></p>'
+        choices = [chr(65 + index) for index in range(len(clips))] + ["tie", "neither"]
+        pref_controls = '''<span class="preferences">''' + "".join(
+            f'<button type="button" data-preference="{choice}">{choice}</button>'
+            for choice in choices) + "</span>"
+    else:
+        english_audio = _escaped(_relative(item["english_audio"], base_dir))
+        hungarian_audio = _escaped(_relative(item["hungarian_audio"], base_dir))
+        english_text = _escaped(item.get("english_text", ""))
+        hungarian_text = _escaped(item.get("hungarian_text", ""))
+        players = f'''        <div class="side"><label>EN</label><audio controls preload="none" src="{english_audio}"></audio></div>
+        <div class="side"><label>HU</label><audio controls preload="none" src="{hungarian_audio}"></audio></div>'''
+        text = f'<p class="text"><span class="en">{english_text}</span><span class="hu">{hungarian_text}</span></p>'
+        pref_controls = ""
     return f"""    <section class="line" data-id="{line_id}" data-speaker="{speaker}"
              data-kind="{kind}">
       <header>
@@ -62,20 +106,12 @@ def _row(item: dict, base_dir: Path) -> str:
         <span class="flags">
           <button type="button" class="ok" title="sounds right">&#10003;</button>
           <button type="button" class="bad" title="flag a problem">&#10007;</button>
+          {pref_controls}
         </span>
       </header>
-      <div class="pair">
-        <div class="side">
-          <label>EN</label>
-          <audio controls preload="none" src="{english_audio}"></audio>
-        </div>
-        <div class="side">
-          <label>HU</label>
-          <audio controls preload="none" src="{hungarian_audio}"></audio>
-        </div>
+      <div class="pair">{players}
       </div>
-      <p class="text"><span class="en">{english_text}</span>
-         <span class="hu">{hungarian_text}</span></p>
+      {text}
       <input class="note" type="text" placeholder="what is wrong? (optional)">
     </section>"""
 
@@ -88,6 +124,8 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
                if any(field not in item for field in REQUIRED_FIELDS)]
     if missing:
         raise ValueError(f"items missing required fields: {', '.join(missing)}")
+    for item in items:
+        _validate_item(item)
     base = Path(base_dir)
     speakers = sorted({str(item.get("speaker", "")) for item in items})
     options = "\n".join(f'          <option value="{_escaped(name)}">{_escaped(name)}</option>'
@@ -123,6 +161,9 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
   .flags button {{ width: 2rem; height: 1.8rem; cursor: pointer; font-size: 1rem; }}
   .flags button.ok.on {{ background: #2a7; color: #fff; border-color: #2a7; }}
   .flags button.bad.on {{ background: #c33; color: #fff; border-color: #c33; }}
+  .preferences {{ display: flex; gap: .25rem; }}
+  .preferences button {{ cursor: pointer; }}
+  .preferences button.on {{ background: Highlight; color: HighlightText; }}
   .pair {{ display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; margin: .5rem 0; }}
   .side {{ display: flex; align-items: center; gap: .5rem; min-width: 0; }}
   .side label {{ font-weight: 600; width: 2rem; }}
@@ -137,7 +178,7 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
 <body>
 <h1>{_escaped(title)}</h1>
 <div class="toolbar">
-  <button type="button" id="sequence">Play sequence EN &#8594; HU</button>
+  <button type="button" id="sequence">Play sequence</button>
   <button type="button" id="stop">Stop</button>
   <label>speaker <select id="speaker"><option value="">all</option>
 {options}
@@ -166,10 +207,12 @@ function paint() {{
     row.classList.toggle("bad", entry.verdict === "bad");
     row.querySelector(".ok").classList.toggle("on", entry.verdict === "ok");
     row.querySelector(".bad").classList.toggle("on", entry.verdict === "bad");
+    row.querySelectorAll("[data-preference]").forEach((button) =>
+      button.classList.toggle("on", entry.preference === button.dataset.preference));
     const note = row.querySelector(".note");
     if (document.activeElement !== note) {{ note.value = entry.note || ""; }}
   }});
-  const flagged = Object.values(store()).filter((e) => e.verdict || e.note).length;
+  const flagged = Object.values(store()).filter((e) => e.verdict || e.preference || e.note).length;
   const visible = rows.filter((r) => !r.hidden).length;
   status.textContent = `${{visible}} shown \\u00b7 ${{flagged}} flagged`;
 }}
@@ -186,6 +229,16 @@ function setFlag(row, verdict) {{
 rows.forEach((row) => {{
   row.querySelector(".ok").onclick = () => setFlag(row, "ok");
   row.querySelector(".bad").onclick = () => setFlag(row, "bad");
+  row.querySelectorAll("[data-preference]").forEach((button) => {{
+    button.onclick = () => {{
+      const data = store();
+      const entry = data[row.dataset.id] || {{}};
+      entry.preference = entry.preference === button.dataset.preference ? "" : button.dataset.preference;
+      data[row.dataset.id] = entry;
+      save(data);
+      paint();
+    }};
+  }});
   row.querySelector(".note").oninput = (event) => {{
     const data = store();
     data[row.dataset.id] = {{...data[row.dataset.id], note: event.target.value}};
@@ -202,7 +255,7 @@ function applyFilter() {{
   rows.forEach((row) => {{
     const entry = data[row.dataset.id] || {{}};
     const keep = (!who || row.dataset.speaker === who)
-      && (!flaggedOnly.checked || entry.verdict || entry.note);
+      && (!flaggedOnly.checked || entry.verdict || entry.preference || entry.note);
     row.hidden = !keep;
   }});
   paint();
@@ -221,16 +274,16 @@ document.getElementById("sequence").onclick = async () => {{
   sequenceStop = false;
   for (const row of rows.filter((r) => !r.hidden)) {{
     if (sequenceStop) break;
-    const [en, hu] = row.querySelectorAll("audio");
+    const players = [...row.querySelectorAll("audio")];
     document.querySelectorAll(".playing").forEach((r) => r.classList.remove("playing"));
     row.classList.add("playing");
     row.scrollIntoView({{ block: "center", behavior: "smooth" }});
-    en.currentTime = 0; hu.currentTime = 0;
-    en.play().catch(() => {{}});
-    await wait(en);
-    if (sequenceStop) break;
-    hu.play().catch(() => {{}});
-    await wait(hu);
+    for (const audio of players) {{
+      if (sequenceStop) break;
+      audio.currentTime = 0;
+      audio.play().catch(() => {{}});
+      await wait(audio);
+    }}
   }}
   document.querySelectorAll(".playing").forEach((r) => r.classList.remove("playing"));
 }};
@@ -241,13 +294,13 @@ document.getElementById("stop").onclick = () => {{
 
 document.getElementById("export").onclick = async () => {{
   const data = store();
-  const lines = rows.filter((r) => data[r.dataset.id]?.verdict || data[r.dataset.id]?.note)
+  const lines = rows.filter((r) => data[r.dataset.id]?.verdict || data[r.dataset.id]?.preference || data[r.dataset.id]?.note)
     .map((r) => {{
       const e = data[r.dataset.id];
       return `${{r.dataset.id}}\\t${{r.dataset.speaker}}\\t${{r.dataset.kind}}\\t`
-        + `${{e.verdict || ""}}\\t${{(e.note || "").replace(/\\t/g, " ")}}`;
+        + `${{e.verdict || ""}}\\t${{e.preference || ""}}\\t${{(e.note || "").replace(/\\t/g, " ")}}`;
     }});
-  const body = ["id\\tspeaker\\tkind\\tverdict\\tnote", ...lines].join("\\n");
+  const body = ["id\\tspeaker\\tkind\\tverdict\\tpreference\\tnote", ...lines].join("\\n");
   try {{
     await navigator.clipboard.writeText(body);
     status.textContent = `${{lines.length}} finding(s) copied`;
@@ -287,9 +340,11 @@ def main(argv: list[str] | None = None) -> int:
         if not isinstance(items, list):
             raise ValueError("manifest must be a JSON list")
         if args.check_files:
-            missing = [str(item.get(field, "")) for item in items
-                       for field in ("english_audio", "hungarian_audio")
-                       if not Path(str(item.get(field, ""))).is_file()]
+            missing = [str(audio) for item in items
+                       for audio in ([clip.get("audio", "") for clip in item.get("clips", [])]
+                                     if "clips" in item else
+                                     [item.get("english_audio", ""), item.get("hungarian_audio", "")])
+                       if not Path(str(audio)).is_file()]
             if missing:
                 raise ValueError("missing audio files: " + ", ".join(missing[:5]))
         target = write_page(items, args.output, title=args.title)
