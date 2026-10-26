@@ -52,7 +52,7 @@ def resolve_clips(dataset: Path, manifest: Path | None = None) -> list[tuple[str
             [('holdout', p) for p in sorted((dataset / 'holdout').rglob('*.wav'))[:2]])
 
 
-def evaluate_gate(clips: list[dict], model_hash: str) -> dict:
+def evaluate_gate(clips: list[dict], model_hash: str, *, seed: int | None = None) -> dict:
     train = [c for c in clips if c.get("role") == "train"]
     holdout = [c for c in clips if c.get("role") == "holdout"]
     reasons, status = [], "PASS"
@@ -79,7 +79,7 @@ def evaluate_gate(clips: list[dict], model_hash: str) -> dict:
         isinstance(c.get("idx0"), (int, float)) and math.isfinite(c["idx0"]) for c in train) else None
     hold_mean = sum(c["idx0"] for c in holdout) / len(holdout) if holdout and all(
         isinstance(c.get("idx0"), (int, float)) and math.isfinite(c["idx0"]) for c in holdout) else None
-    identity = {"model_hash": model_hash, "clips": sorted(
+    identity = {"model_hash": model_hash, "seed": seed, "clips": sorted(
         (c.get("role"), c.get("name"), c.get("clip_sha256"), c.get("converted_sha256"),
          c.get("converted050_sha256")) for c in clips)}
     return {"status": status, "reasons": reasons, "train_idx0_mean": train_mean,
@@ -114,15 +114,19 @@ def convert_clip(command: list[str], source: Path, destination: Path) -> None:
         raise RuntimeError(f"conversion failed or output missing: {source} rc={proc.returncode}")
 
 
-def run(model_dir: Path, dataset: Path, out: Path, clips=None) -> dict:
+def run(model_dir: Path, dataset: Path, out: Path, clips=None, *, seed: int | None = None) -> dict:
+    if seed is not None and (type(seed) is not int or not 0 <= seed < 2**32):
+        raise ValueError("seed must be an integer between 0 and 4294967295")
+    protocol = {"seed": seed, "mode": "legacy-unseeded" if seed is None else "seeded-v1",
+                "validator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     model = verify_rvc_model(model_dir.resolve(), check_hash=True)
     selected = resolve_clips(dataset.resolve(), clips)
     counts = {role: sum(r == role for r, _ in selected) for role in ("train", "holdout")}
     identities = [(role, str(path.relative_to((dataset / role).resolve())) if path.is_relative_to((dataset / role).resolve()) else "", path)
                   for role, path in selected]
     if counts["train"] < 3 or counts["holdout"] < 2 or any(not name for _, name, _ in identities):
-        return {"model_hash": model["model_hash"], "clips": [],
-                "gate": evaluate_gate([], model["model_hash"])}
+        return {"model_hash": model["model_hash"], "clips": [], "protocol": protocol,
+                "gate": evaluate_gate([], model["model_hash"], seed=seed)}
     if any(not p.is_file() for _, _, p in identities):
         raise FileNotFoundError("one or more selected clip files are missing")
     asr = load_asr()
@@ -137,7 +141,8 @@ def run(model_dir: Path, dataset: Path, out: Path, clips=None) -> dict:
         for label, rate in (("idx0", 0.0), ("idx050", .5)):
             destination = out / f"{i:03d}_{label}.wav"
             command = build_rvc_command(model["model_path"], source, destination,
-                                        index_path=model["index_path"], params=RvcParams(index_rate=rate))
+                                        index_path=model["index_path"], params=RvcParams(index_rate=rate),
+                                        seed=seed)
             convert_clip(command, source, destination)
             converted_text = transcribe(asr, destination)
             row[f"{label}_text"] = converted_text
@@ -148,18 +153,19 @@ def run(model_dir: Path, dataset: Path, out: Path, clips=None) -> dict:
         row["converted_sha256"] = row["idx0_sha256"]
         row["converted050_sha256"] = row["idx050_sha256"]
         results.append(row)
-    return {"model_hash": model["model_hash"], "clips": results,
-            "gate": evaluate_gate(results, model["model_hash"])}
+    return {"model_hash": model["model_hash"], "clips": results, "protocol": protocol,
+            "gate": evaluate_gate(results, model["model_hash"], seed=seed)}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True); parser.add_argument("--dataset", required=True)
     parser.add_argument("--out", required=True); parser.add_argument("--clips")
+    parser.add_argument("--seed", type=int, help="explicit inference seed; omitted means legacy unseeded")
     args = parser.parse_args(argv)
     try:
         result = run(Path(args.model).resolve(), Path(args.dataset).resolve(), Path(args.out).resolve(),
-                     Path(args.clips).resolve() if args.clips else None)
+                     Path(args.clips).resolve() if args.clips else None, seed=args.seed)
     except Exception as error:
         log("FAIL", "execution-error", error=repr(error))
         print(json.dumps({"error": str(error)}, allow_nan=False))
