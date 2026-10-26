@@ -167,6 +167,21 @@ def _log(event: str, **fields) -> None:
         stream.write(f"[{now}] [{os.environ.get('TF2HU_SESSION', 'dub')}] [DUB] [INFO] {event} {detail}\n")
 
 
+class IntelligibilityGateError(RuntimeError):
+    """The ASR gate could not provide a trustworthy verdict."""
+
+
+def _default_intelligibility_gate(items, *, language: str, min_similarity: float,
+                                  short_line_tokens: int) -> dict:
+    from qa.audio_intel import gate_batch
+    return gate_batch(items, language=language, min_similarity=min_similarity)
+
+
+def _content_token_count(text: str) -> int:
+    from qa.audio_qa import normalize_hu_for_asr
+    return len(normalize_hu_for_asr(text).split())
+
+
 def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT / "output",
             staging_root: str | Path = ROOT / "bin/staging/dub",
             ledger_path: str | Path = ROOT / "state/dub_ledger.json",
@@ -174,6 +189,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             cpu_expert_layers: int = 14, ref_count: int = 3, seed: int = 42,
             batch_size: int = 100, limit_per_speaker: int | None = None,
             apply_accents: bool = False, use_rvc: bool = False,
+            gate=None, intelligibility_gate=None, min_similarity: float = 0.65,
+            short_line_tokens: int = 3,
             dry_run: bool = False, skip_gpu_check: bool = False,
             allow_shared_gpu: bool = False, gpu_min_free_mib: int = 20000,
             adapter_runner=subprocess.run, rvc_runner=subprocess.run,
@@ -181,6 +198,16 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     from mapping.reference_set import PRODUCTION_SPEAKERS, references_for
     from pipeline.synthesis_request import Sampling
     from pipeline.voice_synth import SpeakerVoiceProfile, SynthLineSpec, synthesize_speaker_batch
+
+    if gate is not None and intelligibility_gate is not None:
+        raise ValueError("provide only one of gate or intelligibility_gate")
+    active_gate = (gate if gate is not None else
+                   intelligibility_gate if intelligibility_gate is not None else
+                   _default_intelligibility_gate)
+    if not 0 <= min_similarity <= 1:
+        raise ValueError("min_similarity must be between 0 and 1")
+    if short_line_tokens < 0:
+        raise ValueError("short_line_tokens must be non-negative")
 
     selected = list(PRODUCTION_SPEAKERS) if speakers is None else speakers
     ledger_file = Path(ledger_path)
@@ -196,7 +223,12 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     report = {"plans": plans, "total_lines": sum(plan["total_lines"] for plan in plans),
               "pending_lines": pending_count, "blocked_speakers": blocked,
               "completed_lines": 0, "failed_batches": [], "failed_lines": 0,
-              "voice_path": "drama3+rvc" if use_rvc else "drama3"}
+              "voice_path": "drama3+rvc" if use_rvc else "drama3",
+              "gate": {"gated_lines": 0, "passed_lines": 0, "failed_lines": 0,
+                       "short_lines": 0, "mean_similarity": None,
+                       "min_similarity": None, "threshold": min_similarity,
+                       "mean_short_similarity": None,
+                       "failures": [], "short_line_verdicts": []}}
     if dry_run:
         return report
     if blocked and use_rvc:
@@ -217,6 +249,9 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
         _log("batch-failed", speaker=current["speaker"], offset=offset, lines=len(chunk),
              error=str(exc)[:200])
 
+    _gate_scores = []
+    _short_gate_scores = []
+
     def process(chunk, offset):
         """Synthesize and emit one chunk, halving it on failure to isolate a bad line."""
         specs = [SynthLineSpec(row["line_id"], row["hungarian"], row["tags"],
@@ -230,8 +265,55 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                                               adapter_runner=adapter_runner,
                                               rvc_runner=rvc_runner)
             items = {item["line_id"]: item for item in result["items"]}
-            for row in chunk:
-                source = items[row["line_id"]]["final_wav_path"]
+            gate_items = [(row["hungarian"], items[row["line_id"]]["final_wav_path"])
+                          for row in chunk]
+            try:
+                gate_result = active_gate(gate_items, language="hu",
+                                          min_similarity=min_similarity,
+                                          short_line_tokens=short_line_tokens)
+            except Exception as exc:
+                raise IntelligibilityGateError(
+                    f"intelligibility gate could not run: {exc}") from exc
+            gate_reports = gate_result.get("reports") if isinstance(gate_result, dict) else None
+            if gate_reports is None or len(gate_reports) != len(chunk):
+                raise IntelligibilityGateError("intelligibility gate returned no complete per-line verdicts")
+            accepted = []
+            try:
+                for row, gate_report in zip(chunk, gate_reports):
+                    problems = gate_report.get("problems", [])
+                    if any(str(problem).startswith("transcription error:") for problem in problems):
+                        raise IntelligibilityGateError(
+                            f"intelligibility gate transcription failed for {row['line_id']}: "
+                            f"{'; '.join(problems)}")
+                    similarity = float(gate_report["similarity"])
+                    short_line = _content_token_count(row["hungarian"]) < short_line_tokens
+                    gate_summary = report["gate"]
+                    gate_summary["gated_lines"] += 1
+                    _gate_scores.append(similarity)
+                    if short_line:
+                        gate_summary["short_lines"] += 1
+                        _short_gate_scores.append(similarity)
+                        gate_summary["short_line_verdicts"].append(
+                            {"line_id": row["line_id"], "similarity": similarity,
+                             "verdict": "short_line"})
+                        accepted.append(row)
+                    elif gate_report.get("passed"):
+                        gate_summary["passed_lines"] += 1
+                        accepted.append(row)
+                    else:
+                        gate_summary["failed_lines"] += 1
+                        report["failed_lines"] += 1
+                        gate_summary["failures"].append(
+                            {"line_id": row["line_id"], "similarity": similarity,
+                             "problems": problems})
+            except IntelligibilityGateError:
+                raise
+            except Exception as exc:
+                raise IntelligibilityGateError(
+                    f"intelligibility gate returned an invalid verdict: {exc}") from exc
+            for row in accepted:
+                item = items[row["line_id"]]
+                source = item["final_wav_path"]
                 target = Path(output_root) / "sound/vo" / row["rel_path"]
                 reference_audio_path = ROOT / "input/sound/vo" / row["rel_path"]
                 encoded = encode_to_output(source, target,
@@ -245,6 +327,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                                        if current["use_rvc"] else None),
                     "output_sha256": encoded["sha256"],
                     "profile_hash": result["profile_hash"]}
+        except IntelligibilityGateError:
+            raise
         except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
             if len(chunk) > 1:
                 middle = len(chunk) // 2
@@ -256,8 +340,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                 fail(chunk, offset, exc)
             return
         _write_ledger(ledger_file, ledger)
-        report["completed_lines"] += len(chunk)
-        _log("batch-complete", speaker=current["speaker"], completed=len(chunk), offset=offset)
+        report["completed_lines"] += len(accepted)
+        _log("batch-complete", speaker=current["speaker"], completed=len(accepted), offset=offset)
 
     for plan in plans:
         speaker = plan["speaker"]
@@ -271,6 +355,11 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
         pending = plan["pending_lines"]
         for offset in range(0, len(pending), batch_size):
             process(pending[offset:offset + batch_size], offset)
+    report["gate"]["mean_similarity"] = (round(sum(_gate_scores) / len(_gate_scores), 4)
+                                                 if _gate_scores else None)
+    report["gate"]["min_similarity"] = round(min(_gate_scores), 4) if _gate_scores else None
+    report["gate"]["mean_short_similarity"] = (
+        round(sum(_short_gate_scores) / len(_short_gate_scores), 4) if _short_gate_scores else None)
     return report
 
 
@@ -283,6 +372,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cpu-expert-layers", type=int, default=14)
     parser.add_argument("--ref-count", type=int, default=3)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--min-similarity", type=float, default=0.65)
+    parser.add_argument("--short-line-tokens", type=int, default=3)
     parser.add_argument("--apply-accents", action="store_true")
     parser.add_argument("--use-rvc", action="store_true",
                         help="add the RVC voice-conversion stage (off by default: it "
@@ -298,6 +389,8 @@ def main(argv: list[str] | None = None) -> int:
                          batch_size=args.batch_size, cpu_expert_layers=args.cpu_expert_layers,
                          ref_count=args.ref_count, seed=args.seed,
                          apply_accents=args.apply_accents, use_rvc=args.use_rvc,
+                         min_similarity=args.min_similarity,
+                         short_line_tokens=args.short_line_tokens,
                          dry_run=args.dry_run, allow_shared_gpu=args.allow_shared_gpu,
                          gpu_min_free_mib=args.gpu_min_free_mib)
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
@@ -309,11 +402,19 @@ def main(argv: list[str] | None = None) -> int:
                       "failed_lines": report["failed_lines"],
                       "failed_batches": report["failed_batches"],
                       "voice_path": report["voice_path"],
-                      "blocked_speakers": report["blocked_speakers"]}, ensure_ascii=False))
+                      "blocked_speakers": report["blocked_speakers"],
+                      "gate": report["gate"]}, ensure_ascii=False))
     if report["failed_batches"]:
         for failure in report["failed_batches"]:
             print(f"batch failed: speaker={failure['speaker']} offset={failure['offset']} "
                   f"lines={failure['lines']} error={failure['error']}", file=sys.stderr)
+        return 1
+    if not args.dry_run and report["pending_lines"] and not report["gate"]["gated_lines"]:
+        print("dub generation failed: intelligibility gate checked no lines", file=sys.stderr)
+        return 1
+    if report["failed_lines"]:
+        print(f"dub generation rejected {report['failed_lines']} line(s); "
+              f"they stay pending and were not written to output/", file=sys.stderr)
         return 1
     return 0
 

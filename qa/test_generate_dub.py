@@ -82,6 +82,133 @@ class VoiceSynthesisTests(unittest.TestCase):
 
 
 class DubRunnerTests(unittest.TestCase):
+    @staticmethod
+    def fake_gate(verdicts):
+        def gate(items, *, language, min_similarity, short_line_tokens):
+            reports = []
+            for expected, path in items:
+                score, problems = verdicts.get(Path(path).stem, (1.0, []))
+                reports.append({"path": str(path), "similarity": score,
+                                "passed": score >= min_similarity, "problems": problems,
+                                "transcript": expected})
+            failed = [item for item in reports if not item["passed"]]
+            return {"checked": len(reports), "passed": len(reports) - len(failed),
+                    "failed": len(failed), "failures": failed,
+                    "mean_similarity": sum(x["similarity"] for x in reports) / len(reports)
+                    if reports else None, "reports": reports}
+        return gate
+
+    def _run_gate_case(self, root, lines, gate, *, batch_size=10):
+        from run.generate_dub import run_dub
+        model = root / "models" / "unit"
+        model.mkdir(parents=True)
+        (model / "model.pth").touch()
+        (model / "provenance.txt").write_text("trained", encoding="utf-8")
+
+        def batch(profile, pending, **kwargs):
+            items = []
+            for row in pending:
+                output = Path(kwargs["staging_dir"]) / "drama3" / f"{row.line_id}.wav"
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(b"wav")
+                items.append({"line_id": row.line_id, "final_wav_path": str(output)})
+            return {"profile_hash": "profile", "items": items}
+
+        def encode(source, target, **kwargs):
+            target = Path(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"audio")
+            return {"output_path": str(target), "bytes": 5,
+                    "sha256": hashlib.sha256(b"audio").hexdigest()}
+
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
+                "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                "run.generate_dub.encode_to_output", side_effect=encode):
+            return run_dub(speakers=["unit"], output_root=root / "out",
+                           staging_root=root / "staging", ledger_path=root / "ledger.json",
+                           model_store=root / "models", skip_gpu_check=True,
+                           batch_size=batch_size, gate=gate)
+
+    @staticmethod
+    def _gate_lines(texts):
+        return [{"line_id": line_id, "rel_path": f"{line_id}.wav", "hungarian": text,
+                 "tags": "", "style": "", "seconds": 1.0,
+                 "target_output_path": f"sound/vo/{line_id}.wav",
+                 "line_hash": hashlib.sha256(line_id.encode()).hexdigest()}
+                for line_id, text in texts]
+
+    def test_gate_pass_encodes_and_marks_line_complete(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            report = self._run_gate_case(root, self._gate_lines([("L1", "Ez itt rendben van")]),
+                                         self.fake_gate({"L1": (0.9, [])}))
+            import json
+            ledger = json.loads((root / "ledger.json").read_text(encoding="utf-8"))
+            self.assertTrue((root / "out/sound/vo/L1.wav").is_file())
+            self.assertIn("L1", ledger["unit"])
+            self.assertEqual((report["gate"]["gated_lines"], report["gate"]["passed_lines"],
+                              report["gate"]["failed_lines"]), (1, 1, 0))
+
+    def test_gate_failure_isolated_and_reported_without_output_or_ledger(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van"),
+                                      ("L2", "Ez is rendben van")])
+            report = self._run_gate_case(root, lines,
+                                         self.fake_gate({"L1": (0.2, ["similarity below minimum"]),
+                                                         "L2": (0.9, [])}))
+            import json
+            ledger = json.loads((root / "ledger.json").read_text(encoding="utf-8"))
+            self.assertFalse((root / "out/sound/vo/L1.wav").exists())
+            self.assertNotIn("L1", ledger["unit"])
+            self.assertTrue((root / "out/sound/vo/L2.wav").is_file())
+            self.assertIn("L2", ledger["unit"])
+            self.assertEqual(report["completed_lines"], 1)
+            self.assertEqual(report["failed_lines"], 1)
+            self.assertEqual(report["gate"]["failures"], [
+                {"line_id": "L1", "similarity": 0.2,
+                 "problems": ["similarity below minimum"]}])
+
+    def test_gate_exception_stops_without_accepting_lines(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            def broken(*args, **kwargs):
+                raise RuntimeError("Whisper model missing")
+            with self.assertRaisesRegex(RuntimeError, "intelligibility gate.*Whisper model missing"):
+                self._run_gate_case(root, self._gate_lines([("L1", "Szia")]), broken)
+            self.assertFalse((root / "out/sound/vo/L1.wav").exists())
+            self.assertFalse((root / "ledger.json").exists())
+
+    def test_gate_summary_handles_all_fail_and_single_line(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            report = self._run_gate_case(root, self._gate_lines([("L1", "Ez itt rendben van"),
+                                                                  ("L2", "Ez is rendben van")]),
+                                         self.fake_gate({"L1": (0.2, ["low"]), "L2": (0.3, ["low"])}))
+            self.assertEqual((report["gate"]["gated_lines"], report["gate"]["passed_lines"],
+                              report["gate"]["failed_lines"]), (2, 0, 2))
+            self.assertAlmostEqual(report["gate"]["mean_similarity"], 0.25)
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            report = self._run_gate_case(root, self._gate_lines([("L1", "Ez itt rendben van")]),
+                                         self.fake_gate({"L1": (0.9, [])}))
+            self.assertEqual(report["gate"]["gated_lines"], 1)
+            self.assertAlmostEqual(report["gate"]["min_similarity"], 0.9)
+
+    def test_short_line_boundary_accepts_one_token_but_rejects_four(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            gate = self.fake_gate({"L1": (0.33, ["similarity below minimum"]),
+                                   "L2": (0.33, ["similarity below minimum"])})
+            report = self._run_gate_case(root, self._gate_lines([("L1", "Jaj!"),
+                                                                  ("L2", "Ez itt nagyon rossz")]), gate)
+            self.assertTrue((root / "out/sound/vo/L1.wav").is_file())
+            self.assertFalse((root / "out/sound/vo/L2.wav").exists())
+            self.assertEqual(report["gate"]["short_lines"], 1)
+            self.assertEqual(report["gate"]["short_line_verdicts"][0]["line_id"], "L1")
+            self.assertEqual(report["gate"]["failures"][0]["line_id"], "L2")
+
     def test_encode_uses_reference_mastering_for_readable_wav(self):
         from run.generate_dub import encode_to_output
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
@@ -172,14 +299,14 @@ class DubRunnerTests(unittest.TestCase):
                     "run.generate_dub.encode_to_output", side_effect=encode):
                 first = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
                                 ledger_path=root / "ledger.json", model_store=root / "models",
-                                skip_gpu_check=True)
+                                skip_gpu_check=True, gate=self.fake_gate({}))
                 second = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
                                  ledger_path=root / "ledger.json", model_store=root / "models",
-                                 skip_gpu_check=True)
+                                 skip_gpu_check=True, gate=self.fake_gate({}))
                 lines[0] = {**lines[0], "line_hash": hashlib.sha256(b"changed").hexdigest()}
                 third = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
                                 ledger_path=root / "ledger.json", model_store=root / "models",
-                                skip_gpu_check=True)
+                                skip_gpu_check=True, gate=self.fake_gate({}))
             self.assertEqual(first["pending_lines"], 1)
             self.assertEqual(second["pending_lines"], 0)
             self.assertEqual(third["pending_lines"], 1)
@@ -221,7 +348,7 @@ class DubRunnerTests(unittest.TestCase):
                 report = run_dub(speakers=["unit"], output_root=root / "out",
                                  staging_root=root / "staging",
                                  ledger_path=root / "ledger.json", model_store=root / "models",
-                                 skip_gpu_check=True, batch_size=2)
+                                 skip_gpu_check=True, batch_size=2, gate=self.fake_gate({}))
             self.assertEqual(seen, ["L1", "L1", "L2"])
             self.assertEqual(report["failed_lines"], 1)
             self.assertEqual(report["completed_lines"], 1)
@@ -300,11 +427,16 @@ class DubRunnerTests(unittest.TestCase):
                               output_root=root / "out", ledger_path=root / "ledger.json",
                               dry_run=True, use_rvc=True)
             keys = {"voice_path", "completed_lines", "failed_lines", "failed_batches",
-                    "total_lines", "pending_lines", "blocked_speakers"}
+                    "total_lines", "pending_lines", "blocked_speakers", "gate"}
             self.assertTrue(keys.issubset(drama3))
             self.assertTrue(keys.issubset(rvc))
             self.assertEqual(drama3["voice_path"], "drama3")
             self.assertEqual(rvc["voice_path"], "drama3+rvc")
+            gate_keys = {"gated_lines", "passed_lines", "failed_lines", "short_lines",
+                         "mean_similarity", "min_similarity", "threshold",
+                         "mean_short_similarity", "failures", "short_line_verdicts"}
+            self.assertTrue(gate_keys.issubset(drama3["gate"]))
+            self.assertEqual(drama3["gate"]["gated_lines"], 0)
 
     def test_dry_run_does_not_require_rvc_model_unless_opted_in(self):
         from run.generate_dub import run_dub
