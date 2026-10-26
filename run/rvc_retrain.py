@@ -60,24 +60,41 @@ def validation_identity(dependencies: list[Path], runtime: dict) -> str:
                              dependencies)
 
 
+def evaluation_dependencies(asr_snapshot: list[Path], inference_root: Path,
+                           *, root: Path = ROOT) -> list[Path]:
+    dependencies = [root / "qa/rvc_roundtrip.py", root / "qa/audio_qa.py",
+                    root / "pipeline/rvc_convert.py", root / "pipeline/rvc_seed.py",
+                    root / "run/rvc_retrain.py"]
+    dependencies += sorted(path for path in asr_snapshot if path.is_file())
+    dependencies += sorted(path for path in Path(inference_root).rglob("*.py") if path.is_file())
+    return dependencies
+
+
 def current_validation_identity() -> str:
     from qa.rvc_roundtrip import local_asr_snapshot
-    dependencies = [ROOT / "qa/rvc_roundtrip.py", ROOT / "qa/audio_qa.py",
-                    ROOT / "pipeline/rvc_convert.py"]
-    dependencies += sorted(path for path in local_asr_snapshot().rglob("*") if path.is_file())
+    dependencies = evaluation_dependencies(
+        list(local_asr_snapshot().rglob("*")), ROOT / "thirdparty/rvc/infer")
     script = ("import importlib.metadata as m,json,sys; "
               "print(json.dumps({'python':sys.version, **{n:m.version(n) for n in "
               "('faster-whisper','ctranslate2','av','numpy')}}))")
     runtime = subprocess.run([str(ROOT / "thirdparty/venv/bin/python"), "-c", script],
                              cwd=ROOT, capture_output=True, text=True, check=True)
-    return validation_identity(dependencies, json.loads(runtime.stdout))
+    infer_script = ("import importlib.metadata as m,json,sys; "
+                    "print(json.dumps({'python':sys.version, **{n:m.version(n) for n in "
+                    "('torch','numpy')}}))")
+    infer_runtime = subprocess.run([str(ROOT / "thirdparty/rvc_env/bin/python"), "-c",
+                                    infer_script], cwd=ROOT, capture_output=True, text=True,
+                                   check=True)
+    return validation_identity(dependencies, {"validator": json.loads(runtime.stdout),
+                                               "inference": json.loads(infer_runtime.stdout),
+                                               "seed": 42})
 
 
 def validation_command(model: Path, dataset: Path, out: Path,
                        clips: Path | None = None) -> list[str]:
     command = [str(ROOT / "thirdparty/venv/bin/python"), "-m", "qa.rvc_roundtrip",
                "--model", str(model.resolve()), "--dataset", str(dataset.resolve()),
-               "--out", str(out.resolve())]
+                "--out", str(out.resolve()), "--seed", "42"]
     if clips is not None:
         command += ["--clips", str(clips.resolve())]
     return command
@@ -219,17 +236,68 @@ def process_candidate(speaker: str, root: Path, identity: str, train, validate,
         record["training_identity"] = identity
         write_record(candidate / "provenance.txt", record)
     before = checked_record(candidate)
-    verdict = validate(candidate)
+    try:
+        verdict = validate(candidate)
+    except Exception as error:
+        verdict = {"status": "ERROR", "passed": False, "model_hash": before["model_hash"],
+                   "error": repr(error), "validation_identity": validation_identity}
+        failed = checked_record(candidate)
+        history = failed.get("validation_history", [])
+        if failed.get("validation"):
+            history.append(failed["validation"])
+        failed["validation_history"] = history
+        failed["validation"] = verdict
+        write_record(candidate / "provenance.txt", failed)
+        if active.is_dir() and file_hash(active / "model.pth") == before["model_hash"]:
+            current = checked_record(active)
+            history = current.get("validation_history", [])
+            if current.get("validation"):
+                history.append(current["validation"])
+            current["validation_history"] = history
+            current["validation"] = verdict
+            write_record(active / "provenance.txt", current)
+        raise
     verdict["validation_identity"] = validation_identity
     after = checked_record(candidate)
     if after["model_hash"] != before["model_hash"]:
         raise ValueError("model hash changed during validation")
+    verdict.setdefault("model_hash", after["model_hash"])
+    if verdict.get("passed") is not True:
+        if verdict.get("model_hash") not in (None, after["model_hash"]):
+            raise ValueError("gate hash differs from candidate model hash")
+        history = after.get("validation_history", [])
+        if after.get("validation"):
+            history.append(after["validation"])
+        if active.is_dir() and file_hash(active / "model.pth") == after["model_hash"]:
+            current = checked_record(active)
+            history = current.get("validation_history", [])
+            if current.get("validation"):
+                history.append(current["validation"])
+            current["validation_history"] = history
+            current["validation"] = verdict
+            write_record(active / "provenance.txt", current)
+        after["validation_history"] = history
+        after["validation"] = verdict
+        write_record(candidate / "provenance.txt", after)
     if verdict.get("passed") is True:
         if verdict.get("model_hash") != after["model_hash"]:
             raise ValueError("gate hash differs from candidate model hash")
+        history = list(after.get("validation_history", []))
+        if after.get("validation"):
+            history.append(after["validation"])
+        after["validation_history"] = history
         after["validation"] = verdict
         write_record(candidate / "provenance.txt", after)
-        promote(root, speaker, candidate)
+        def index_hash(directory):
+            index = directory / "index.faiss"
+            return file_hash(index) if index.is_file() else None
+        if (active.is_dir() and file_hash(active / "model.pth") == after["model_hash"]
+                and index_hash(active) == index_hash(candidate)):
+            # Revalidation of an unchanged bundle updates evidence, not weights.
+            # Repeated protocol revisions must not collide with model backups.
+            write_record(active / "provenance.txt", after)
+        else:
+            promote(root, speaker, candidate)
     return verdict
 
 
@@ -325,7 +393,9 @@ def main(argv=None) -> int:
                 if proc.stderr:
                     log("INFO", "validator-stderr", speaker=speaker, text=proc.stderr)
                 try:
-                    report = json.loads(proc.stdout.strip().splitlines()[-1])
+                    report = json.loads(proc.stdout.strip().splitlines()[-1],
+                                        parse_constant=lambda value: (_ for _ in ()).throw(
+                                            ValueError(f"nonfinite JSON value: {value}")))
                 except (ValueError, IndexError) as error:
                     raise RuntimeError("validator did not return JSON") from error
                 if proc.returncode not in (0, 1) or "gate" not in report:
@@ -337,7 +407,9 @@ def main(argv=None) -> int:
                                         adopt=adopted.get(speaker),
                                         validation_identity=evaluation_identity)
             results[speaker] = verdict.get("passed") is True
-            log("PASS" if results[speaker] else "BLOCKED", "speaker-result", speaker=speaker,
+            status = verdict.get("gate", {}).get("status")
+            level = "PASS" if results[speaker] else ("FAIL" if status == "FAIL" else "BLOCKED")
+            log(level, "speaker-result", speaker=speaker,
                 elapsed_s=round(time.monotonic() - started, 1),
                 model_hash=verdict.get("model_hash"), gate=verdict.get("gate"))
         except Exception as error:

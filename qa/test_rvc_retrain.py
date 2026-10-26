@@ -46,6 +46,45 @@ class CandidateTests(unittest.TestCase):
         result = self.run_candidate(lambda path: {"passed": False})
         self.assertFalse(result["passed"])
         self.assertEqual((self.active / "model.pth").read_bytes(), b"old")
+        candidate = json.loads((self.root / "_candidates/speaker/identity/provenance.txt").read_text())
+        self.assertEqual(candidate["validation"]["model_hash"], candidate["model_hash"])
+        self.assertFalse(candidate["validation"]["passed"])
+
+    def test_repeated_pass_then_failure_updates_latest_without_replacing_weights(self):
+        self.run_candidate(self.pass_gate)
+        passing = json.loads((self.active / "provenance.txt").read_text())
+        old_hash = passing["model_hash"]
+        failure = {"passed": False, "status": "FAIL", "model_hash": old_hash,
+                   "gate": {"status": "FAIL", "clips": [{"id": "holdout", "score": .2}]}}
+        self.run_candidate(lambda path: failure, validation_identity="new-gate")
+        latest = json.loads((self.active / "provenance.txt").read_text())
+        self.assertEqual((self.active / "model.pth").read_bytes(), b"candidate")
+        self.assertEqual(latest["model_hash"], old_hash)
+        self.assertFalse(latest["validation"]["passed"])
+        self.assertEqual(latest["validation_history"][0], passing["validation"])
+        self.assertEqual(latest["validation"]["gate"]["clips"][0]["id"], "holdout")
+
+    def test_gate_crash_is_recorded_and_retry_does_not_train(self):
+        def crash(path):
+            raise RuntimeError("ASR unavailable")
+        with self.assertRaisesRegex(RuntimeError, "ASR unavailable"):
+            self.run_candidate(crash)
+        record = json.loads((self.root / "_candidates/speaker/identity/provenance.txt").read_text())
+        self.assertEqual(record["validation"]["status"], "ERROR")
+        self.assertEqual(record["validation"]["model_hash"], record["model_hash"])
+        self.run_candidate(self.pass_gate)
+        self.assertEqual(self.trains, 1)
+
+    def test_crash_after_rejection_keeps_rejection_in_candidate_history(self):
+        rejected = {"passed": False, "status": "FAIL", "gate": {"status": "FAIL"}}
+        self.run_candidate(lambda path: rejected)
+        with self.assertRaisesRegex(RuntimeError, "ASR unavailable"):
+            self.run_candidate(lambda path: (_ for _ in ()).throw(RuntimeError("ASR unavailable")))
+        record = json.loads((self.root / "_candidates/speaker/identity/provenance.txt").read_text())
+        self.assertEqual(record["validation"]["status"], "ERROR")
+        self.assertEqual(record["validation"]["model_hash"], record["model_hash"])
+        self.assertEqual(record["validation_history"][0]["status"], "FAIL")
+        self.assertFalse(record["validation_history"][0]["passed"])
 
     def test_gate_exception_preserves_candidate_for_validation_only_retry(self):
         def crash(path):
@@ -105,6 +144,7 @@ class CandidateTests(unittest.TestCase):
         command = rvc_retrain.validation_command(self.active, self.root, self.root / "audio")
         self.assertEqual(Path(command[0]), ROOT / "thirdparty/venv/bin/python")
         self.assertEqual(command[1:3], ["-m", "qa.rvc_roundtrip"])
+        self.assertEqual(command[command.index("--seed") + 1], "42")
 
     def test_adoption_refuses_different_dataset_or_scratch_training(self):
         self.train(self.active)
@@ -197,6 +237,42 @@ class CandidateTests(unittest.TestCase):
         other_asr = rvc_retrain.validation_identity([model], {"faster-whisper": "1"})
         self.assertNotEqual(first, other_runtime)
         self.assertNotEqual(first, other_asr)
+
+    def test_repeated_same_weight_passes_update_metadata_without_backup_collision(self):
+        for identity in ("first", "second", "third"):
+            rvc_retrain.process_candidate("speaker", self.root, "identity", self.train,
+                                          self.pass_gate, validation_identity=identity)
+        self.assertEqual(self.trains, 1)
+        current = json.loads((self.active / "provenance.txt").read_text())
+        self.assertEqual(current["validation"]["validation_identity"], "third")
+        self.assertFalse((self.root / "_retired_models").exists())
+
+    def test_successful_retry_keeps_previous_rejection_in_history(self):
+        def reject(candidate):
+            return {"passed": False, "model_hash": hashlib.sha256(b"candidate").hexdigest(),
+                    "gate": {"status": "FAIL", "reasons": ["below threshold"]}}
+        self.run_candidate(reject)
+        self.run_candidate(self.pass_gate)
+        current = json.loads((self.active / "provenance.txt").read_text())
+        self.assertTrue(current["validation"]["passed"])
+        self.assertEqual(len(current["validation_history"]), 1)
+        self.assertFalse(current["validation_history"][0]["passed"])
+
+    def test_seed_adapter_bytes_are_in_evaluation_dependency_selection(self):
+        adapter = self.root / "pipeline/rvc_seed.py"
+        adapter.parent.mkdir()
+        adapter.write_bytes(b"first adapter")
+        deps = rvc_retrain.evaluation_dependencies([], self.root / "infer", root=self.root)
+        for dependency in deps:
+            if not dependency.exists():
+                dependency.parent.mkdir(parents=True, exist_ok=True)
+                dependency.write_bytes(b"dependency")
+        first = rvc_retrain.validation_identity(deps, {"seed": 42})
+        adapter.write_bytes(b"changed adapter")
+        deps = rvc_retrain.evaluation_dependencies([], self.root / "infer", root=self.root)
+        second = rvc_retrain.validation_identity(deps, {"seed": 42})
+        self.assertIn(adapter, deps)
+        self.assertNotEqual(first, second)
 
 
 if __name__ == "__main__":
