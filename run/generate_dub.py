@@ -1,0 +1,231 @@
+"""Incremental per-speaker Hungarian voice-line production runner."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+from datetime import datetime, timezone
+from functools import lru_cache
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _hash_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _line_hash(line_id: str, rel_path: str, text: str, tags: str, style: str) -> str:
+    joined = "\0".join((line_id, rel_path, text, tags, style))
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def _seconds_by_path() -> dict[str, float]:
+    from mapping.build_lines import build
+    return {row["id"]: float(row["seconds"]) for row in build()}
+
+
+def load_speaker_lines(speaker: str, *, apply_accents: bool = False) -> list[dict]:
+    path = ROOT / "translation" / f"{speaker}.tsv"
+    seconds = _seconds_by_path()
+    accents = None
+    if apply_accents:
+        from qa.accent_directions import prefix_for
+        accents = prefix_for
+    result = []
+    with path.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            line_id, rel_path = row["id"], row["path"]
+            style = (accents(speaker, line_id) or "") if accents else ""
+            result.append({"line_id": line_id, "rel_path": rel_path,
+                           "hungarian": row["hungarian"], "tags": row["tags"],
+                           "style": style, "seconds": seconds.get(rel_path, -1.0),
+                           "target_output_path": str(Path("sound/vo") / rel_path),
+                           "line_hash": _line_hash(line_id, rel_path, row["hungarian"],
+                                                   row["tags"], style)})
+    return sorted(result, key=lambda row: (row["line_id"], row["rel_path"]))
+
+
+def _refs_hash(references) -> str:
+    value = [{"audio_path": ref.audio_path, "text": ref.text} for ref in references]
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                                     separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
+                 model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
+                 ledger: dict | None = None, ref_count: int = 3,
+                 apply_accents: bool = False, require_rvc: bool = True) -> dict:
+    from mapping.reference_set import references_for
+    model_dir = Path(model_store) / speaker
+    model, provenance = model_dir / "model.pth", model_dir / "provenance.txt"
+    rvc_ready = model.is_file() and provenance.is_file()
+    model_hash = _hash_file(model) if rvc_ready else None
+    references = references_for(speaker, count=ref_count)
+    refs_hash = _refs_hash(references)
+    ledger = ledger or {}
+    lines = load_speaker_lines(speaker, apply_accents=apply_accents)
+    pending, completed = [], 0
+    for row in lines:
+        target = Path(output_root) / "sound/vo" / row["rel_path"]
+        old = ledger.get(speaker, {}).get(row["line_id"], {})
+        if (old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == refs_hash
+                and old.get("rvc_model_hash") == model_hash and target.is_file()
+                and target.stat().st_size > 0):
+            completed += 1
+        else:
+            pending.append(row)
+    blocked = None if rvc_ready or not require_rvc else f"missing trained RVC model for {speaker}"
+    return {"speaker": speaker, "total_lines": len(lines), "completed_lines": completed,
+            "pending_lines": pending, "rvc_ready": rvc_ready,
+            "rvc_model_hash": model_hash, "refs_hash": refs_hash,
+            "references": references, "blocked_reason": blocked}
+
+
+def encode_to_output(source_wav: str | Path, target_output_path: str | Path, *,
+                     sample_rate: int = 44100, ffmpeg: str = "ffmpeg",
+                     runner=subprocess.run) -> dict:
+    source, target = Path(source_wav), Path(target_output_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    staging = target.with_name(target.stem + ".staging" + target.suffix)
+    if target.suffix.lower() == ".mp3":
+        codec = ["-c:a", "libmp3lame", "-q:a", "2"]
+    elif target.suffix.lower() == ".wav":
+        codec = ["-c:a", "pcm_s16le"]
+    else:
+        raise ValueError(f"unsupported output extension: {target.suffix}")
+    try:
+        result = runner([ffmpeg, "-y", "-v", "error", "-i", str(source), "-ac", "1",
+                         "-ar", str(sample_rate), *codec, str(staging)],
+                        capture_output=True, text=True)
+        if getattr(result, "returncode", 0):
+            raise RuntimeError(f"ffmpeg conversion failed: {getattr(result, 'stderr', '')}")
+        if not staging.is_file() or staging.stat().st_size == 0:
+            raise ValueError("ffmpeg did not create a non-empty staged output")
+        os.replace(staging, target)
+    finally:
+        staging.unlink(missing_ok=True)
+    return {"output_path": str(target), "bytes": target.stat().st_size,
+            "sha256": _hash_file(target)}
+
+
+def _write_ledger(path: Path, ledger: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    staging = path.with_name(path.name + ".staging")
+    staging.write_text(json.dumps(ledger, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+                       encoding="utf-8")
+    os.replace(staging, path)
+
+
+def _log(event: str, **fields) -> None:
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    detail = " ".join(f"{key}={str(value).replace(' ', '_')}" for key, value in fields.items())
+    with (ROOT / "log.txt").open("a", encoding="utf-8") as stream:
+        stream.write(f"[{now}] [{os.environ.get('TF2HU_SESSION', 'dub')}] [DUB] [INFO] {event} {detail}\n")
+
+
+def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT / "output",
+            staging_root: str | Path = ROOT / "bin/staging/dub",
+            ledger_path: str | Path = ROOT / "state/dub_ledger.json",
+            model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
+            cpu_expert_layers: int = 14, ref_count: int = 3, seed: int = 42,
+            batch_size: int = 100, limit_per_speaker: int | None = None,
+            apply_accents: bool = False, drama3_only: bool = False,
+            dry_run: bool = False, skip_gpu_check: bool = False,
+            adapter_runner=subprocess.run, rvc_runner=subprocess.run,
+            ffmpeg_runner=subprocess.run) -> dict:
+    from mapping.reference_set import PRODUCTION_SPEAKERS, references_for
+    from pipeline.synthesis_request import Sampling
+    from pipeline.voice_synth import SpeakerVoiceProfile, SynthLineSpec, synthesize_speaker_batch
+
+    selected = list(PRODUCTION_SPEAKERS) if speakers is None else speakers
+    ledger_file = Path(ledger_path)
+    ledger = json.loads(ledger_file.read_text(encoding="utf-8")) if ledger_file.is_file() else {}
+    plans = [plan_speaker(speaker, output_root=output_root, model_store=model_store,
+                          ledger=ledger, ref_count=ref_count, apply_accents=apply_accents,
+                          require_rvc=not drama3_only) for speaker in selected]
+    if limit_per_speaker is not None:
+        for plan in plans:
+            plan["pending_lines"] = plan["pending_lines"][:limit_per_speaker]
+    pending_count = sum(len(plan["pending_lines"]) for plan in plans)
+    blocked = [plan["speaker"] for plan in plans if plan["blocked_reason"]]
+    report = {"plans": plans, "total_lines": sum(plan["total_lines"] for plan in plans),
+              "pending_lines": pending_count, "blocked_speakers": blocked}
+    if dry_run:
+        return report
+    if blocked and not drama3_only:
+        raise RuntimeError("blocked speakers: " + ", ".join(blocked))
+    if not skip_gpu_check:
+        from run.spike_drama3 import check_gpu_exclusive
+        check_gpu_exclusive()
+    for plan in plans:
+        speaker = plan["speaker"]
+        refs = references_for(speaker, count=ref_count)
+        model_dir = Path(model_store) / speaker
+        use_rvc = plan["rvc_ready"] and not drama3_only
+        profile = SpeakerVoiceProfile(speaker_id=speaker, references=refs,
+                                      sampling=Sampling(seed=seed, max_tokens=512),
+                                      rvc_model_dir=model_dir if use_rvc else None)
+        pending = plan["pending_lines"]
+        for offset in range(0, len(pending), batch_size):
+            chunk = pending[offset:offset + batch_size]
+            specs = [SynthLineSpec(row["line_id"], row["hungarian"], row["tags"],
+                                   row["style"], str(Path(staging_root) / speaker / "drama3" /
+                                                    f"{row['line_id']}.wav")) for row in chunk]
+            result = synthesize_speaker_batch(profile, specs,
+                                              staging_dir=Path(staging_root) / speaker,
+                                              cpu_expert_layers=cpu_expert_layers,
+                                              adapter_runner=adapter_runner, rvc_runner=rvc_runner)
+            items = {item["line_id"]: item for item in result["items"]}
+            for row in chunk:
+                source = items[row["line_id"]]["final_wav_path"]
+                target = Path(output_root) / "sound/vo" / row["rel_path"]
+                encoded = encode_to_output(source, target, runner=ffmpeg_runner)
+                ledger.setdefault(speaker, {})[row["line_id"]] = {
+                    "line_hash": row["line_hash"], "refs_hash": plan["refs_hash"],
+                    "rvc_model_hash": plan["rvc_model_hash"] if use_rvc else None,
+                    "output_sha256": encoded["sha256"], "profile_hash": result["profile_hash"]}
+            _write_ledger(ledger_file, ledger)
+            _log("batch-complete", speaker=speaker, completed=len(chunk), offset=offset)
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--speakers", nargs="+")
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--batch-size", type=int, default=100)
+    parser.add_argument("--cpu-expert-layers", type=int, default=14)
+    parser.add_argument("--ref-count", type=int, default=3)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--apply-accents", action="store_true")
+    parser.add_argument("--drama3-only", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        report = run_dub(speakers=args.speakers, limit_per_speaker=args.limit,
+                         batch_size=args.batch_size, cpu_expert_layers=args.cpu_expert_layers,
+                         ref_count=args.ref_count, seed=args.seed,
+                         apply_accents=args.apply_accents, drama3_only=args.drama3_only,
+                         dry_run=args.dry_run)
+    except (OSError, RuntimeError, ValueError, KeyError) as exc:
+        print(f"dub generation failed: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps({"total_lines": report["total_lines"],
+                      "pending_lines": report["pending_lines"],
+                      "blocked_speakers": report["blocked_speakers"]}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,158 @@
+import hashlib
+import importlib
+import inspect
+import tempfile
+import unittest
+import wave
+from pathlib import Path
+from unittest import mock
+
+from pipeline.synthesis_request import Reference, Sampling
+from pipeline.voice_synth import (SpeakerVoiceProfile, SynthLineSpec,
+                                  build_speaker_requests, profile_fingerprint,
+                                  synthesize_speaker_batch)
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class VoiceSynthesisTests(unittest.TestCase):
+    def profile(self, **changes):
+        values = dict(speaker_id="unit", references=(Reference("ref.wav", "ref"),),
+                      sampling=Sampling(seed=42, max_tokens=512))
+        values.update(changes)
+        return SpeakerVoiceProfile(**values)
+
+    def test_component_has_no_game_or_runner_imports(self):
+        source = inspect.getsource(importlib.import_module("pipeline.voice_synth"))
+        self.assertNotRegex(source, r"(?m)^\s*(?:from|import)\s+(?:mapping|qa|run)(?:\.|\s|$)")
+        self.assertNotRegex(source.lower(), r"\b(?:scout|heavy|medic|spy|demoman)\b")
+
+    def test_profile_validation_and_request_mapping(self):
+        profile = self.profile()
+        self.assertEqual(profile.problems(), [])
+        with self.assertRaises(ValueError):
+            build_speaker_requests(self.profile(speaker_id=" "), [], out_dir="out")
+        line = SynthLineSpec("line-1", "Helló!", tags="[shout]", style_override="[bright]")
+        request, = build_speaker_requests(profile, [line], out_dir="out")
+        self.assertEqual((request.style, request.tags, request.language), ("[bright]", "[shout]", "hu"))
+        self.assertEqual(request.output_path, "out/line-1.wav")
+        with self.assertRaises(ValueError):
+            build_speaker_requests(profile, [SynthLineSpec("", "")], out_dir="out")
+
+    def test_fingerprint_is_stable_and_tracks_configuration_and_provenance(self):
+        profile = self.profile()
+        self.assertEqual(profile_fingerprint(profile), profile_fingerprint(profile))
+        self.assertNotEqual(profile_fingerprint(profile), profile_fingerprint(self.profile(style="[warm]")))
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            model = Path(directory)
+            (model / "provenance.txt").write_text("first", encoding="utf-8")
+            one = profile_fingerprint(self.profile(rvc_model_dir=model))
+            (model / "provenance.txt").write_text("second", encoding="utf-8")
+            self.assertNotEqual(one, profile_fingerprint(self.profile(rvc_model_dir=model)))
+
+    def test_batch_uses_mocked_drama_and_rvc_runners(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            rvc = root / "model"
+            (rvc / "infer").mkdir(parents=True)
+            (rvc / "model.pth").touch()
+            (rvc / "added_IVF.index").touch()
+            profile = self.profile(rvc_model_dir=rvc)
+            wav = root / "generated.wav"
+            def adapter(requests, **kwargs):
+                requests[0].output_path and Path(requests[0].output_path).parent.mkdir(parents=True, exist_ok=True)
+                Path(requests[0].output_path).write_bytes(b"RIFF mock")
+                return {"items": [{"line_id": "l1", "output_path": requests[0].output_path}], "session": {"ok": True}}
+            def rvc_runner(command, **kwargs):
+                target = Path(command[command.index("--opt_path") + 1])
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"converted")
+                return mock.Mock(returncode=0, stdout="", stderr="")
+            def convert_batch(sources, target_dir, model_dir, **kwargs):
+                return {"items": [{"source_path": source.name,
+                                    "output_path": str(target_dir / source.name)}
+                                   for source in sources.glob("*.wav")]}
+            with mock.patch("pipeline.drama3_adapter.run_sequence", side_effect=adapter):
+                with mock.patch("pipeline.rvc_convert.convert_batch", create=True, side_effect=convert_batch):
+                    result = synthesize_speaker_batch(profile, [SynthLineSpec("l1", "Szia")],
+                                                      staging_dir=root / "stage", rvc_runner=rvc_runner)
+            self.assertEqual(result["speaker_id"], "unit")
+            self.assertEqual(result["items"][0]["final_wav_path"], str(root / "stage" / "rvc" / "l1.wav"))
+
+
+class DubRunnerTests(unittest.TestCase):
+    def test_all_translation_corpora_and_spy_exceptions(self):
+        from mapping.reference_set import PRODUCTION_SPEAKERS
+        from run.generate_dub import load_speaker_lines
+        counts = {speaker: len(load_speaker_lines(speaker)) for speaker in PRODUCTION_SPEAKERS}
+        self.assertEqual(sum(counts.values()), 12006)
+        spy = {row["line_id"]: row for row in load_speaker_lines("spy", apply_accents=True)}
+        self.assertEqual(spy["SPY-0180"]["style"], "")
+        self.assertEqual(spy["SPY-0448"]["style"], "")
+
+    def test_speaker_plan_rvc_presence_and_blocked_reason(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            model_store = root / "models"
+            for speaker in ("scout", "heavy", "medic", "spy"):
+                model = model_store / speaker
+                model.mkdir(parents=True)
+                (model / "model.pth").touch()
+                (model / "provenance.txt").write_text("trained", encoding="utf-8")
+                with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                        "mapping.reference_set.references_for", return_value=()):
+                    plan = plan_speaker(speaker, model_store=model_store)
+                self.assertTrue(plan["rvc_ready"])
+                self.assertIsNone(plan["blocked_reason"])
+            (model_store / "missing").mkdir(parents=True)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                plan = plan_speaker("missing", model_store=model_store)
+            self.assertFalse(plan["rvc_ready"])
+            self.assertIn("missing trained RVC model", plan["blocked_reason"])
+
+    def test_incremental_resume_and_changed_translation(self):
+        from run.generate_dub import run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            model_store = root / "models" / "unit"
+            model_store.mkdir(parents=True)
+            (model_store / "model.pth").touch()
+            (model_store / "provenance.txt").write_text("trained", encoding="utf-8")
+            lines = [{"line_id": "L1", "rel_path": "a.wav", "hungarian": "Szia", "tags": "",
+                      "style": "", "seconds": 1.0, "target_output_path": "sound/vo/a.wav",
+                      "line_hash": hashlib.sha256(b"first").hexdigest()}]
+            calls = []
+            def batch(profile, pending, **kwargs):
+                calls.extend(row.line_id for row in pending)
+                output = Path(kwargs["staging_dir"]) / "drama3" / "L1.wav"
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(b"wav")
+                return {"profile_hash": "profile", "items": [{"line_id": "L1", "final_wav_path": str(output)}]}
+            def encode(source, target, **kwargs):
+                target = Path(target); target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"audio")
+                return {"output_path": str(target), "bytes": 5, "sha256": hashlib.sha256(b"audio").hexdigest()}
+            with mock.patch("run.generate_dub.load_speaker_lines", side_effect=lambda *a, **k: lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
+                    "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                    "run.generate_dub.encode_to_output", side_effect=encode):
+                first = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
+                                ledger_path=root / "ledger.json", model_store=root / "models",
+                                skip_gpu_check=True)
+                second = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
+                                 ledger_path=root / "ledger.json", model_store=root / "models",
+                                 skip_gpu_check=True)
+                lines[0] = {**lines[0], "line_hash": hashlib.sha256(b"changed").hexdigest()}
+                third = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
+                                ledger_path=root / "ledger.json", model_store=root / "models",
+                                skip_gpu_check=True)
+            self.assertEqual(first["pending_lines"], 1)
+            self.assertEqual(second["pending_lines"], 0)
+            self.assertEqual(third["pending_lines"], 1)
+            self.assertEqual(calls, ["L1", "L1"])
+
+
+if __name__ == "__main__":
+    unittest.main()
