@@ -189,6 +189,15 @@ def _attempt_seed(seed: int, attempt: int) -> int:
     return seed + attempt
 
 
+def _take_duration_seconds(path: str | Path) -> float | None:
+    """Return a synthesized WAV's duration; tolerate legacy non-WAV test doubles."""
+    try:
+        with wave.open(str(path), "rb") as audio:
+            return audio.getnframes() / audio.getframerate()
+    except (wave.Error, EOFError, OSError):
+        return None
+
+
 def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT / "output",
             staging_root: str | Path = ROOT / "bin/staging/dub",
             ledger_path: str | Path = ROOT / "state/dub_ledger.json",
@@ -235,7 +244,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                        "short_lines": 0, "mean_similarity": None,
                        "min_similarity": None, "threshold": min_similarity,
                        "mean_short_similarity": None,
-                       "failures": [], "short_line_verdicts": []}}
+                       "failures": [], "short_line_verdicts": [],
+                       "duration_review_count": 0, "review_lines": []}}
     if dry_run:
         return report
     if blocked and use_rvc:
@@ -291,14 +301,29 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             if gate_reports is None or len(gate_reports) != len(chunk):
                 raise IntelligibilityGateError("intelligibility gate returned no complete per-line verdicts")
             accepted = []
+            duration_ratios = {}
             try:
                 for row, gate_report in zip(chunk, gate_reports):
-                    problems = gate_report.get("problems", [])
+                    problems = list(gate_report.get("problems", []))
                     if any(str(problem).startswith("transcription error:") for problem in problems):
                         raise IntelligibilityGateError(
                             f"intelligibility gate transcription failed for {row['line_id']}: "
                             f"{'; '.join(problems)}")
                     similarity = float(gate_report["similarity"])
+                    en_duration_s = float(row.get("seconds", -1.0))
+                    take_duration_s = _take_duration_seconds(items[row["line_id"]]["final_wav_path"])
+                    duration_ratio = (take_duration_s / en_duration_s
+                                      if en_duration_s > 0 and take_duration_s is not None else None)
+                    duration_problem = None
+                    if duration_ratio is not None:
+                        if duration_ratio >= 2.5:
+                            duration_problem = "duration_runaway"
+                        elif duration_ratio < 0.35:
+                            duration_problem = "duration_truncated"
+                        elif duration_ratio >= 1.6:
+                            duration_problem = "duration_review"
+                    if duration_problem:
+                        problems.append(duration_problem)
                     short_line = _content_token_count(row["hungarian"]) < short_line_tokens
                     gate_summary = report["gate"]
                     gate_summary["gated_lines"] += 1
@@ -309,22 +334,36 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                         gate_summary["short_line_verdicts"].append(
                             {"line_id": row["line_id"], "similarity": similarity,
                              "verdict": "short_line"})
-                        accepted.append(row)
-                    elif gate_report.get("passed"):
-                        gate_summary["passed_lines"] += 1
-                        accepted.append(row)
-                    else:
+                    if duration_problem in ("duration_runaway", "duration_truncated") or (
+                            not short_line and not gate_report.get("passed")):
                         gate_summary["failed_lines"] += 1
                         report["failed_lines"] += 1
                         previous = ledger.setdefault(current["speaker"], {}).get(row["line_id"], {})
-                        ledger[current["speaker"]][row["line_id"]] = {
-                            "attempts": previous.get("attempts", 0) + 1,
-                            "rejected": True,
-                            "last_similarity": similarity,
-                            "last_problems": problems}
-                        gate_summary["failures"].append(
-                            {"line_id": row["line_id"], "similarity": similarity,
-                             "problems": problems})
+                        rejection = {"attempts": previous.get("attempts", 0) + 1,
+                                     "rejected": True, "last_similarity": similarity,
+                                     "last_problems": problems}
+                        failure = {"line_id": row["line_id"], "similarity": similarity,
+                                   "problems": problems}
+                        if duration_ratio is not None:
+                            rejection["last_duration_ratio"] = duration_ratio
+                            failure["duration_ratio"] = duration_ratio
+                            failure["last_duration_ratio"] = duration_ratio
+                            failure["last_problems"] = problems
+                        ledger[current["speaker"]][row["line_id"]] = rejection
+                        gate_summary["failures"].append(failure)
+                    elif short_line:
+                        accepted.append(row)
+                    else:
+                        gate_summary["passed_lines"] += 1
+                        accepted.append(row)
+                    if row in accepted:
+                        if duration_ratio is not None:
+                            duration_ratios[row["line_id"]] = duration_ratio
+                        if duration_problem == "duration_review":
+                            gate_summary["duration_review_count"] += 1
+                            gate_summary["review_lines"].append(
+                                {"line_id": row["line_id"], "duration_ratio": duration_ratio,
+                                 "problems": ["duration_review"]})
             except IntelligibilityGateError:
                 raise
             except Exception as exc:
@@ -347,6 +386,12 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     "output_sha256": encoded["sha256"],
                     "profile_hash": result["profile_hash"],
                     "attempts": ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0)}
+                duration_ratio = duration_ratios.get(row["line_id"])
+                if duration_ratio is not None:
+                    entry = ledger[current["speaker"]][row["line_id"]]
+                    entry["duration_ratio"] = duration_ratio
+                    if duration_ratio >= 1.6:
+                        entry["problems"] = ["duration_review"]
         except IntelligibilityGateError:
             raise
         except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:

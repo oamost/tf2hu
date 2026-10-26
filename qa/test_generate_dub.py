@@ -98,10 +98,11 @@ class DubRunnerTests(unittest.TestCase):
                     if reports else None, "reports": reports}
         return gate
 
-    def _run_gate_case(self, root, lines, gate, *, batch_size=10):
+    def _run_gate_case(self, root, lines, gate, *, batch_size=10,
+                       take_seconds=None, received_seeds=None):
         from run.generate_dub import run_dub
         model = root / "models" / "unit"
-        model.mkdir(parents=True)
+        model.mkdir(parents=True, exist_ok=True)
         (model / "model.pth").touch()
         (model / "provenance.txt").write_text("trained", encoding="utf-8")
 
@@ -110,7 +111,16 @@ class DubRunnerTests(unittest.TestCase):
             for row in pending:
                 output = Path(kwargs["staging_dir"]) / "drama3" / f"{row.line_id}.wav"
                 output.parent.mkdir(parents=True, exist_ok=True)
-                output.write_bytes(b"wav")
+                if received_seeds is not None:
+                    received_seeds.append(row.sampling.seed)
+                if take_seconds is None:
+                    output.write_bytes(b"wav")
+                else:
+                    with wave.open(str(output), "wb") as handle:
+                        handle.setnchannels(1)
+                        handle.setsampwidth(2)
+                        handle.setframerate(8000)
+                        handle.writeframes(b"\0\0" * round(take_seconds * 8000))
                 items.append({"line_id": row.line_id, "final_wav_path": str(output)})
             return {"profile_hash": "profile", "items": items}
 
@@ -129,6 +139,88 @@ class DubRunnerTests(unittest.TestCase):
                            staging_root=root / "staging", ledger_path=root / "ledger.json",
                            model_store=root / "models", skip_gpu_check=True,
                            batch_size=batch_size, gate=gate)
+
+    def test_duration_runaway_rejected_and_retry_advances_seed(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("DEMOM-0235", "Ez itt rendben van")])
+            lines[0]["seconds"] = 0.63
+            seeds = []
+            first = self._run_gate_case(root, lines, self.fake_gate({}),
+                                        take_seconds=6.7, received_seeds=seeds)
+            rejected = json.loads((root / "ledger.json").read_text())["unit"]["DEMOM-0235"]
+            self.assertFalse((root / "out/sound/vo/DEMOM-0235.wav").exists())
+            self.assertEqual((first["completed_lines"], first["failed_lines"]), (0, 1))
+            self.assertEqual((rejected["rejected"], rejected["attempts"]), (True, 1))
+            self.assertAlmostEqual(rejected["last_duration_ratio"], 6.7 / 0.63)
+            self.assertIn("duration_runaway", rejected["last_problems"])
+            self.assertAlmostEqual(first["gate"]["failures"][0]["duration_ratio"], 6.7 / 0.63)
+            self.assertIn("duration_runaway", first["gate"]["failures"][0]["problems"])
+            self.assertAlmostEqual(first["gate"]["failures"][0]["last_duration_ratio"], 6.7 / 0.63)
+            self.assertIn("duration_runaway", first["gate"]["failures"][0]["last_problems"])
+            second = self._run_gate_case(root, lines, self.fake_gate({}),
+                                         take_seconds=0.63, received_seeds=seeds)
+            self.assertEqual(seeds, [42, 43])
+            self.assertEqual(second["completed_lines"], 1)
+            self.assertTrue((root / "out/sound/vo/DEMOM-0235.wav").is_file())
+
+    def test_duration_truncated_rejected_without_output(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            report = self._run_gate_case(root, lines, self.fake_gate({}), take_seconds=0.34)
+            rejected = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertFalse((root / "out/sound/vo/L1.wav").exists())
+            self.assertEqual((report["completed_lines"], report["gate"]["failed_lines"]), (0, 1))
+            self.assertEqual((rejected["rejected"], rejected["attempts"]), (True, 1))
+            self.assertAlmostEqual(rejected["last_duration_ratio"], 0.34)
+            self.assertIn("duration_truncated", rejected["last_problems"])
+            self.assertIn("duration_truncated", report["gate"]["failures"][0]["problems"])
+
+    def test_duration_runaway_at_boundary_overrides_short_line_exemption(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Jaj!")])
+            lines[0]["seconds"] = 0.4
+            report = self._run_gate_case(root, lines, self.fake_gate({"L1": (0.2, ["low"])}),
+                                         take_seconds=1.0)
+            rejected = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertFalse((root / "out/sound/vo/L1.wav").exists())
+            self.assertEqual((report["gate"]["short_lines"], report["gate"]["failed_lines"]), (1, 1))
+            self.assertEqual((rejected["attempts"], rejected["last_duration_ratio"]), (1, 2.5))
+            self.assertIn("duration_runaway", rejected["last_problems"])
+
+    def test_duration_review_band_passes_and_flags_for_human_review(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            report = self._run_gate_case(root, lines, self.fake_gate({}), take_seconds=1.6)
+            completed = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertTrue((root / "out/sound/vo/L1.wav").is_file())
+            self.assertEqual((report["completed_lines"], report["gate"]["passed_lines"]), (1, 1))
+            self.assertEqual(completed["duration_ratio"], 1.6)
+            self.assertIn("duration_review", completed["problems"])
+            self.assertEqual(report["gate"]["duration_review_count"], 1)
+            self.assertEqual(report["gate"]["review_lines"], [
+                {"line_id": "L1", "duration_ratio": 1.6, "problems": ["duration_review"]}])
+
+    def test_normal_duration_passes_without_review(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            report = self._run_gate_case(root, lines, self.fake_gate({}), take_seconds=0.35)
+            completed = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertTrue((root / "out/sound/vo/L1.wav").is_file())
+            self.assertEqual((report["completed_lines"], report["gate"]["failed_lines"]), (1, 0))
+            self.assertEqual(completed["duration_ratio"], 0.35)
+            self.assertNotIn("problems", completed)
+            self.assertEqual(report["gate"]["duration_review_count"], 0)
+            self.assertEqual(report["gate"]["review_lines"], [])
 
     @staticmethod
     def _gate_lines(texts):
