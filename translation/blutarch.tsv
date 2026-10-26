@@ -1,8 +1,8 @@
 id	path	hungarian	tags
-BLUTA-0001	halloween_mann_brothers/sf13_blutarch_almost_lost01.mp3	Kavicsra, majdnem a pokolban vagyok, ti hülyék! Tegyenek valamit!	
-BLUTA-0002	halloween_mann_brothers/sf13_blutarch_almost_lost02.mp3	Önök szélhámosok, azt ígérték, a pokolba küldik a testvéremet!	
+BLUTA-0001	halloween_mann_brothers/sf13_blutarch_almost_lost01.mp3	Kavicsra, majdnem a pokolban vagyok, hülyék! Tegyenek valamit!	
+BLUTA-0002	halloween_mann_brothers/sf13_blutarch_almost_lost02.mp3	Szélhámosok! Azt ígérték, a pokolba küldik a testvéremet!	
 BLUTA-0003	halloween_mann_brothers/sf13_blutarch_almost_lost03.mp3	Nem, önök hülye szegények!	
-BLUTA-0004	halloween_mann_brothers/sf13_blutarch_almost_lost04.mp3	A fene! A RED csapatot kellett volna felbérelnem!	
+BLUTA-0004	halloween_mann_brothers/sf13_blutarch_almost_lost04.mp3	Fene! A RED csapatot kellett volna felbérelnem!	
 BLUTA-0005	halloween_mann_brothers/sf13_blutarch_almost_lost05.mp3	Az istenit, vigyék a pokolba azt a patkányszagú tetemet! Vagy kavicsra, végzek önökkel!	
 BLUTA-0006	halloween_mann_brothers/sf13_blutarch_almost_lost06.mp3	Mi a kavicsért fizetek önöknek?	
 BLUTA-0007	halloween_mann_brothers/sf13_blutarch_almost_lost06_music.mp3	Mi a kavicsért fizetek önöknek?	
@@ -10,12 +10,12 @@ BLUTA-0008	halloween_mann_brothers/sf13_blutarch_almost_won01.mp3	Kavicsra! Majd
 BLUTA-0009	halloween_mann_brothers/sf13_blutarch_almost_won02.mp3	Bármit is csinálnak, folytassák!	[angry]
 BLUTA-0010	halloween_mann_brothers/sf13_blutarch_almost_won03.mp3	Bármit is csinálnak, működik!	[angry]
 BLUTA-0011	halloween_mann_brothers/sf13_blutarch_almost_won04.mp3	Megcsinálom! Végre tényleg megcsinálom! Én vagyok a legjobb Mann!	[angry]
-BLUTA-0012	halloween_mann_brothers/sf13_blutarch_almost_won05.mp3	Nyelek! És te veszítesz, Redmond! Én leszek az utolsó ember!	[angry]
-BLUTA-0013	halloween_mann_brothers/sf13_blutarch_almost_won06.mp3	Hogy tetszenek azok a kísértet-almák, Redmond? Nem kell válaszolni. Biztos vagyok benne, hogy keserű hamu a szádban! Igen, igen, igen!	[angry]
-BLUTA-0014	halloween_mann_brothers/sf13_blutarch_almost_won07.mp3	Megcsinálom! A pokolba küldelek, Redmond! Én vagyok a legjobb testvér!	[angry]
+BLUTA-0012	halloween_mann_brothers/sf13_blutarch_almost_won05.mp3	Nyerek! És ön veszít, Redmond! Én leszek az utolsó ember!	[angry]
+BLUTA-0013	halloween_mann_brothers/sf13_blutarch_almost_won06.mp3	Hogy tetszenek azok a kísértet-almák, Redmond? Nem kell válaszolni. Biztos vagyok benne, hogy keserű hamu a szájában! Igen, igen, igen!	[angry]
+BLUTA-0014	halloween_mann_brothers/sf13_blutarch_almost_won07.mp3	Megcsinálom! A pokolba küldöm, Redmond! Én vagyok a legjobb testvér!	[angry]
 BLUTA-0015	halloween_mann_brothers/sf13_blutarch_almost_won08.mp3	Igen! Minden gyönyörű kísértet-tervem valóra válik!	[angry]
-BLUTA-0016	halloween_mann_brothers/sf13_blutarch_almost_won09.mp3	Nyerünk! A kilenc szívbe szúrás volt életem legjobb dolga!	[angry]
-BLUTA-0017	halloween_mann_brothers/sf13_blutarch_almost_won10.mp3	Igen! A testvérem pokolba küldése a legjobb ötletem a terhességi gép óta! Ami egyébként még nincs levesben.	[angry]
+BLUTA-0016	halloween_mann_brothers/sf13_blutarch_almost_won09.mp3	Nyerünk! Hogy kilencszer szíven szúrtak, az életem legjobb dolga volt!	[angry]
+BLUTA-0017	halloween_mann_brothers/sf13_blutarch_almost_won10.mp3	Igen! A testvérem pokolba küldése a legjobb ötletem a terhességi gép óta! Ami egyébként még szóba jöhet.	[angry]
 BLUTA-0018	halloween_mann_brothers/sf13_blutarch_almost_won11.mp3	Nyerünk! Hallja, Redmond? A Badlands az enyém!	[angry]
 BLUTA-0019	halloween_mann_brothers/sf13_blutarch_almost_won12.mp3	Nyerünk! Hallja, Redmond? A pokolba megy!	[angry]
 BLUTA-0020	halloween_mann_brothers/sf13_blutarch_bridge01.mp3	Keljenek át a hídon!	
@@ -23,8 +23,8 @@ BLUTA-0021	halloween_mann_brothers/sf13_blutarch_bridge02.mp3	A híd leomlott!
 BLUTA-0022	halloween_mann_brothers/sf13_blutarch_bridge03.mp3	A híd, önök bolondok!	
 BLUTA-0023	halloween_mann_brothers/sf13_blutarch_bridge04.mp3	A híd, önök lakájok!	
 BLUTA-0024	halloween_mann_brothers/sf13_blutarch_bridge05.mp3	A Pokol-sziget nyitva! A híd leomlott!	
-BLUTA-0025	halloween_mann_brothers/sf13_blutarch_bridge06.mp3	Siessenek! Keljenek át a hídon a Pokol-szigetre! Szerezzék meg a jó mágiát!	
-BLUTA-0026	halloween_mann_brothers/sf13_blutarch_bridge07.mp3	Siessenek! Keljenek át a hídon! Gyűjtsék össze a legjobb varázslatokat!	
+BLUTA-0025	halloween_mann_brothers/sf13_blutarch_bridge06.mp3	Siessenek át a hídon a Pokol-szigetre! Hozzák a jó mágiát!	
+BLUTA-0026	halloween_mann_brothers/sf13_blutarch_bridge07.mp3	Siessenek át a hídon! Gyűjtsék a legjobb varázslatokat!	
 BLUTA-0027	halloween_mann_brothers/sf13_blutarch_bridge08.mp3	A híd! Azon túl a képzeletet meghaladó hatalom van!	
 BLUTA-0028	halloween_mann_brothers/sf13_blutarch_bridge09.mp3	Ne érjék be ezzel a hitvány holmival! Keljenek át a hídon!	
 BLUTA-0029	halloween_mann_brothers/sf13_blutarch_enemies01.mp3	Mi a fene történik most?	
@@ -40,10 +40,10 @@ BLUTA-0038	halloween_mann_brothers/sf13_blutarch_enemies10.mp3	Jaj, ne, itt a Cs
 BLUTA-0039	halloween_mann_brothers/sf13_blutarch_enemies11.mp3	Jaj, jó, itt a Csontváz Király.	
 BLUTA-0040	halloween_mann_brothers/sf13_blutarch_enemies12.mp3	Itt a Csontváz Király!	
 BLUTA-0041	halloween_mann_brothers/sf13_blutarch_enemies13.mp3	Fussanak! Itt a Csontváz Király!	
-BLUTA-0042	halloween_mann_brothers/sf13_blutarch_enemies14.mp3	Itt a Fejetlen Lovas Horsemann!	
+BLUTA-0042	halloween_mann_brothers/sf13_blutarch_enemies14.mp3	Itt a Fejetlen Ló Nélküli Lovas!	
 BLUTA-0043	halloween_mann_brothers/sf13_blutarch_enemies15.mp3	A Csontváz Király! Kavicsgödrök, most megszívják!	
-BLUTA-0044	halloween_mann_brothers/sf13_blutarch_intro_long01.mp3	Figyeljenek, önök banditák. Blutarch Mann beszél. Lehet, hogy halott vagyok, de amíg a csekkjeimet beváltják, azt teszik, amit mondok. És most a túlvilágról mondom: toljàk a testvéremet a pokolba! Amíg meg nem mondom, hogy álljanak le!	
-BLUTA-0045	halloween_mann_brothers/sf13_blutarch_intro_long02.mp3	Én vagyok az, a munkaadójuk, Blutarch Mann. A túlvilágról! Száz éve egy dolgot adtam önöknek, vastag koponyájú nyálkák: lőjék egymást! Most valami még könnyebbet adok: toljàk a testvéremet a pokolba!	
+BLUTA-0044	halloween_mann_brothers/sf13_blutarch_intro_long01.mp3	Figyeljenek, önök banditák. Blutarch Mann beszél. Lehet, hogy halott vagyok, de amíg a csekkjeimet beváltják, azt teszik, amit mondok. És most a túlvilágról mondom: tolják a testvéremet a pokolba! Amíg meg nem mondom, hogy álljanak le!	
+BLUTA-0045	halloween_mann_brothers/sf13_blutarch_intro_long02.mp3	Én vagyok az, a munkaadójuk, Blutarch Mann. A túlvilágról! Száz éve egy dolgot adtam önöknek, vastag koponyájú nyálkák: lőjék egymást! Most valami még könnyebbet adok: tolják a testvéremet a pokolba!	
 BLUTA-0046	halloween_mann_brothers/sf13_blutarch_intro_short01.mp3	Blutarch Mann beszél. Az a hulla az idióta testvéremé. Küldjék a pokolba!	
 BLUTA-0047	halloween_mann_brothers/sf13_blutarch_intro_short02.mp3	Blutarch Mann vagyok, egyetlen egyszerű kéréssel: küldjék a testvéremet a pokolba!	
 BLUTA-0048	halloween_mann_brothers/sf13_blutarch_intro_short03.mp3	Blutarch Mann beszél. Tolják! Azt! A kocsit!	
@@ -53,19 +53,19 @@ BLUTA-0051	halloween_mann_brothers/sf13_blutarch_lose02.mp3	Bleeeeeeeh, Redmond!
 BLUTA-0052	halloween_mann_brothers/sf13_blutarch_lose03.mp3	Dááááááááá!	
 BLUTA-0053	halloween_mann_brothers/sf13_blutarch_lose04.mp3	Hát, megpróbáltam.	
 BLUTA-0054	halloween_mann_brothers/sf13_blutarch_lose05.mp3	Önöket magammal viszem a pokolba!	
-BLUTA-0055	halloween_mann_brothers/sf13_blutarch_lose06.mp3	Önök mind velem jönnek a pokolba!	
+BLUTA-0055	halloween_mann_brothers/sf13_blutarch_lose06.mp3	Mind velem jönnek a pokolba!	
 BLUTA-0056	halloween_mann_brothers/sf13_blutarch_lose07.mp3	Nemááááááááá!	
 BLUTA-0057	halloween_mann_brothers/sf13_blutarch_lose08.mp3	Bleeeeeeeh, Redmon!	
 BLUTA-0058	halloween_mann_brothers/sf13_blutarch_losing03.mp3	Veszítünk, veszítünk!	
 BLUTA-0059	halloween_mann_brothers/sf13_blutarch_losing04.mp3	Nagyon le vagyunk maradva!	
-BLUTA-0060	halloween_mann_brothers/sf13_blutarch_losing05.mp3	Alaposan elvernek minket!	
+BLUTA-0060	halloween_mann_brothers/sf13_blutarch_losing05.mp3	Rendesen elvernek minket!	
 BLUTA-0061	halloween_mann_brothers/sf13_blutarch_losing06.mp3	Az istenit, már megint veszítünk!	
 BLUTA-0062	halloween_mann_brothers/sf13_blutarch_losing07.mp3	Az istenit, le vagyunk maradva!	
 BLUTA-0063	halloween_mann_brothers/sf13_blutarch_losing08.mp3	Veszítünk, veszítünk, igen!	
 BLUTA-0064	halloween_mann_brothers/sf13_blutarch_losing09.mp3	Az istenit, már veszítünk!	
 BLUTA-0065	halloween_mann_brothers/sf13_blutarch_losing10.mp3	Az istenit, már megint ők nyernek!	
 BLUTA-0066	halloween_mann_brothers/sf13_blutarch_losing11.mp3	Az istenit, veszítünk!	
-BLUTA-0067	halloween_mann_brothers/sf13_blutarch_losing12.mp3	Miért fizetek önöknek?! Vigyék a testvéremet a pokolba!	
+BLUTA-0067	halloween_mann_brothers/sf13_blutarch_losing12.mp3	Miért fizetek önöknek?! A testvéremet a pokolba!	
 BLUTA-0068	halloween_mann_brothers/sf13_blutarch_losing13.mp3	Miért nincs még a testvérem a pokolban?	
 BLUTA-0069	halloween_mann_brothers/sf13_blutarch_losing14.mp3	Várjunk. Közelebb vagyok a pokolhoz, mint ő?	
 BLUTA-0070	halloween_mann_brothers/sf13_blutarch_losing15.mp3	Harcoljanak keményebben, önök hülyék!	
@@ -77,7 +77,7 @@ BLUTA-0075	halloween_mann_brothers/sf13_blutarch_losing_push03.mp3	Tolják már 
 BLUTA-0076	halloween_mann_brothers/sf13_blutarch_losing_push04.mp3	Menjenek már a kocsihoz!	
 BLUTA-0077	halloween_mann_brothers/sf13_blutarch_losing_push05.mp3	Ne hagyják magára a testvéremet!	
 BLUTA-0078	halloween_mann_brothers/sf13_blutarch_losing_push06.mp3	Tolják már a testvéremet, önök!	
-BLUTA-0079	halloween_mann_brothers/sf13_blutarch_losing_push07.mp3	Arra van a pokol, toljàk már, az istenit!	
+BLUTA-0079	halloween_mann_brothers/sf13_blutarch_losing_push07.mp3	Arra van a pokol, tolják már, az istenit!	
 BLUTA-0080	halloween_mann_brothers/sf13_blutarch_losing_push08.mp3	Húzzák már a kocsit, önök vastag szemöldökű szolgák, az istenit!	
 BLUTA-0081	halloween_mann_brothers/sf13_blutarch_losing_push09.mp3	Fogalmuk van, mekkora összeget fizetek önöknek, csavargók, hogy egy hullát száz lábnyira toljanak?	
 BLUTA-0082	halloween_mann_brothers/sf13_blutarch_losing_push10.mp3	Csak annyi a dolguk, hogy egy kísértet-hullát toljának egy sínen egy tátongó pokol-szájba! Ez nem kavics-tudomány.	
@@ -98,24 +98,24 @@ BLUTA-0096	halloween_mann_brothers/sf13_blutarch_midnight_again07.mp3	Megint éj
 BLUTA-0097	halloween_mann_brothers/sf13_blutarch_midnight_again08.mp3	Éjfél van! Megint, az istenit!	
 BLUTA-0098	halloween_mann_brothers/sf13_blutarch_midnight_again09.mp3	Megint éjfél van, önök!	
 BLUTA-0099	halloween_mann_brothers/sf13_blutarch_misc01.mp3	Ez a frissítés majdnem túlságosan is értelmes nekem!	[laughs]
-BLUTA-0100	halloween_mann_brothers/sf13_blutarch_misc02.mp3	Minden tökéletesen értelmes!	
+BLUTA-0100	halloween_mann_brothers/sf13_blutarch_misc02.mp3	Mindennek tökéletesen van értelme!	
 BLUTA-0101	halloween_mann_brothers/sf13_blutarch_misc03.mp3	Mi a kavicsért fizetek önöknek? Megmondom: nem fizetek! Kivéve, ha a testvéremet a pokolba viszik!	
-BLUTA-0102	halloween_mann_brothers/sf13_blutarch_misc04.mp3	Csak küldjék a testvérem kísértet-hulláját a pokolba, majd minden éjfélkor, másfél percenként fussanak át a hídon a varázslatos szigetre hatalmas varázslatokért, hogy legyőzzék az ellenséget, aki ugyanezt teszi az én hullámmal! Csak az a baj, hogy ez a frissítés túl értelmes.	
+BLUTA-0102	halloween_mann_brothers/sf13_blutarch_misc04.mp3	Csak küldjék a testvérem kísértet-hulláját a pokolba, majd minden éjfélkor, másfél percenként fussanak át a hídon a bűvös szigetre hatalmas varázslatokért, hogy legyőzzék az ellenséget, aki ugyanezt teszi az én hullámmal! Az a baj, hogy ez a frissítés túl értelmes.	
 BLUTA-0103	halloween_mann_brothers/sf13_blutarch_misc05.mp3	A túlvilágról beszélek önökhöz! De ne tévedjenek, az ügyvédeim még a Földön vannak, és beperelik önöket, ha nem teljesítik a szerződést. Sőt, ott vannak abban a gonosz kastélyban! Így van! Építettek egy rémisztő kúriát, ahonnan nappal üzletelnek!	[laughs]
 BLUTA-0104	halloween_mann_brothers/sf13_blutarch_misc06.mp3	Érzek egy zavart az Erőben. Várjanak. Rendben, itt vagyok. Az ügyvédeim szerint semmit sem érzek.	
-BLUTA-0105	halloween_mann_brothers/sf13_blutarch_spells01.mp3	Gyűjtsenek varázslatokat, amíg lehet!	
+BLUTA-0105	halloween_mann_brothers/sf13_blutarch_spells01.mp3	Gyűjtsenek varázslatokat, míg lehet!	
 BLUTA-0106	halloween_mann_brothers/sf13_blutarch_spells02.mp3	Varázslatok! Szerezzék meg, mielőtt eltűnnek!	
-BLUTA-0107	halloween_mann_brothers/sf13_blutarch_spells03.mp3	Gyűjtsék a varázslatokat eltűnés előtt!	
+BLUTA-0107	halloween_mann_brothers/sf13_blutarch_spells03.mp3	Gyűjtsék a varázslatokat, míg vannak!	
 BLUTA-0108	halloween_mann_brothers/sf13_blutarch_spells04.mp3	Varázslatok! Kiszóródtak a pokol-lyukból!	
 BLUTA-0109	halloween_mann_brothers/sf13_blutarch_spells05.mp3	Varázslatok! Varázslatok mindenhol, az istenit!	
-BLUTA-0110	halloween_mann_brothers/sf13_blutarch_spells06.mp3	Kapják el és használják a varázslatokat!	
-BLUTA-0111	halloween_mann_brothers/sf13_blutarch_spells07.mp3	Fogják a varázslatokat! Redmond hülye seregére!	
+BLUTA-0110	halloween_mann_brothers/sf13_blutarch_spells06.mp3	Fogják a varázslatokat, dobják!	
+BLUTA-0111	halloween_mann_brothers/sf13_blutarch_spells07.mp3	Fogják a varázslatokat! Dobják Redmond hülye seregére!	
 BLUTA-0112	halloween_mann_brothers/sf13_blutarch_win01.mp3	Megcsináltam, az istenit!	
 BLUTA-0113	halloween_mann_brothers/sf13_blutarch_win02.mp3	Igen! Igen, igen, igen, igen, igen, végre!	
 BLUTA-0114	halloween_mann_brothers/sf13_blutarch_win02_music.mp3	Igen! Igen, igen, igen, igen, igen, igen, igen, igen, igen, igen, igen, igen, igen, igen, igen, igen, igen!	
 BLUTA-0115	halloween_mann_brothers/sf13_blutarch_win03.mp3	Igen, igen, igen, igen! Végre megcsináltam!	
 BLUTA-0116	halloween_mann_brothers/sf13_blutarch_win04.mp3	Végre nyertem, igen!	
-BLUTA-0117	halloween_mann_brothers/sf13_blutarch_win05.mp3	Rohadj a pokolban, Redmond! Én nyertem, végre!	
+BLUTA-0117	halloween_mann_brothers/sf13_blutarch_win05.mp3	Rohadjon a pokolban, Redmond! Én nyertem, végre!	
 BLUTA-0118	halloween_mann_brothers/sf13_blutarch_win06.mp3	Enyém! A Badlands minden porcikája végre az enyém!	
 BLUTA-0119	halloween_mann_brothers/sf13_blutarch_win07.mp3	Én vagyok az utolsó ember, aki talpon maradt!	
 BLUTA-0120	halloween_mann_brothers/sf13_blutarch_win08.mp3	Várjanak! Hová mennek önök?	
