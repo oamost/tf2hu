@@ -79,7 +79,35 @@ boot**, once, so nothing is lost to the power-off.
    variance, build-format and duration behaviour, reference-count sensitivity
    (**1 vs 3 vs 5**), and the accent style prefix as the paired A/B that
    `qa/accent_directions.py --manifest` emits (40 trials, judged **after** RVC).
-2. **RVC incomplete** — 7 models, command in §3.
+2. **RVC incomplete** — 7 models, command in §3. **This half is NOT Argon's
+   task.** It needs no coding: the command is already verified by `--dry-run`.
+   Giving it to a model session means either burning hours waiting for training
+   or, worse, starting training alongside the spike. The orchestrator runs it
+   after the spike has written its report.
+
+   > **GPU exclusivity is a hard requirement, not a courtesy.** The card has
+   > 24,564 MiB total; RVC training peaked at **18,230 MiB** (medic, measured)
+   > and the Drama 3 backbone alone is 23.87 GiB of weights — the spec calls the
+   > 4-expert-bank configuration the *"24 GB profile"*. Two such jobs cannot
+   > share the device. Nothing in the repo enforces this today: `rvc_train.py`
+   > only *samples* VRAM to account for its own child's peak, and
+   > `--min-vram-mib` is a post-hoc warning, not a gate. There is no lock and no
+   > refusal anywhere.
+   >
+   > The dangerous failure is not the CUDA OOM, which is loud. It is that
+   > **T3.8's whole output is peak VRAM and RTF**: with another job resident,
+   > peak VRAM reads ~24 GB regardless of the truth and RTF inflates from
+   > contention, so the spike returns confident, wrong numbers and T6.2 gets
+   > built on them.
+   >
+   > Therefore the spike runner **must** refuse to start when any other compute
+   > process is on the device — naming the PID and its VRAM, exiting non-zero
+   > with an honest reason — and must record that the card was clean at start in
+   > its report. A test with a fake `nvidia-smi` must prove the refusal.
+   > `AGENTS.md` §12 forbids throttling work because something else is running;
+   > it does not license sharing a card that cannot be shared, and it says a job
+   > that cannot fit is "a job failure to report". Refusing loudly is the
+   > compliant behaviour; silently coexisting is not.
 3. **No adapter, no frozen production reference set.** `pipeline/` now has the
    *binding* (a pure renderer); nothing spawns the engine, retries, or verifies
    audio. `mapping/spike_samples.py` is the spike selection logic; the
@@ -116,10 +144,16 @@ It should **reuse** `pipeline/synthesis_request.py` and
    journalctl -k -b | grep -E 'NVRM|Xid'     # expect no Xid, no NVRM init failure
    ```
 4. Dispatch the Argon subagent (§4) once, background, with the scope above.
-5. While it works: nothing else may touch the GPU. `pauling` etc. wait.
+   It may build, test and run the spike; it must **not** start RVC training.
+5. While it works: nothing else may touch the GPU. `pauling` etc. wait until
+   the spike report exists.
 6. After the spike: start the RVC re-run for the 7 missing speakers.
 7. Rebuild T6.2 against measured numbers. Do **not** guess chunk size, reference
    count, precision or offload split — those are T3.8's outputs.
+
+**Before any GPU job, check the card is empty.** The spike and the trainer must
+never overlap; `nvidia-smi --query-compute-apps=pid,used_memory,process_name
+--format=csv,noheader` must show no project process.
 
 **Reboot order the owner decided:** cold boot with the **current** driver
 (615.78.08 / kernel 7.2.11) *first*, and run `pacman -Syu` in a **different**
