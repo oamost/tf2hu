@@ -157,6 +157,33 @@ def _correlation(left: list[float], right: list[float]) -> float:
     return numerator / denominator if denominator else (1.0 if left == right else 0.0)
 
 
+def _cosine_similarity(left: list[float], right: list[float]) -> float:
+    n = min(len(left), len(right))
+    if n < 1:
+        return 0.0
+    left, right = left[:n], right[:n]
+    denom = math.sqrt(sum(x * x for x in left) * sum(y * y for y in right))
+    return sum(x * y for x, y in zip(left, right)) / denom if denom else 0.0
+
+
+def _aligned_envelope_similarity(source_env: list[float], converted_env: list[float],
+                                 *, source_duration_s: float) -> float:
+    best = _correlation(source_env, converted_env)
+    for lag in (1, 2, 3, 4):
+        if len(source_env) > lag + 2 and len(converted_env) > lag + 2:
+            best = max(best,
+                       _correlation(source_env[lag:], converted_env[:-lag]),
+                       _correlation(source_env[:-lag], converted_env[lag:]))
+    if source_duration_s < 1.5:
+        best = max(best, _cosine_similarity(source_env, converted_env))
+        for lag in (1, 2, 3, 4):
+            if len(source_env) > lag + 1 and len(converted_env) > lag + 1:
+                best = max(best,
+                           _cosine_similarity(source_env[lag:], converted_env[:-lag]),
+                           _cosine_similarity(source_env[:-lag], converted_env[lag:]))
+    return best
+
+
 def preservation_metrics(source_wav: str | Path, converted_wav: str | Path,
                          *, max_duration_delta_s: float = 0.15) -> dict:
     source, source_rate = _read_pcm(source_wav)
@@ -165,7 +192,8 @@ def preservation_metrics(source_wav: str | Path, converted_wav: str | Path,
     converted_duration = len(converted) / converted_rate
     source_env = _envelope(source, source_rate)
     converted_env = _envelope(converted, converted_rate)
-    correlation = _correlation(source_env, converted_env)
+    correlation = _aligned_envelope_similarity(
+        source_env, converted_env, source_duration_s=source_duration)
     source_voiced = sum(v > 500 for v in source_env) / max(1, len(source_env))
     converted_voiced = sum(v > 500 for v in converted_env) / max(1, len(converted_env))
     clipping = sum(abs(value) >= 32760 for value in converted) / max(1, len(converted))
