@@ -120,15 +120,13 @@ class RealCorpusTests(unittest.TestCase):
     """The corpora are the gate every speaker edit must pass."""
 
     def test_every_corpus_is_structurally_sound(self):
-        # Applying the tag review removes [panicked] speaker by speaker, so this
-        # may only shrink.  Any other error is a real structural break.
+        # The corpus is frozen: T6.11 applied both reviews speaker by speaker,
+        # so any error now is a real regression, not work in progress.
         reports = build_report()
         self.assertEqual(len(reports), 18)
         errors = [(report["speaker"], error)
                   for report in reports for error in report["errors"]]
-        for speaker, error in errors:
-            self.assertIn("undocumented tag [panicked]", error, speaker)
-        self.assertLessEqual(len(errors), 56)
+        self.assertEqual(errors, [])
         self.assertEqual(sum(report["rows"] for report in reports), 12006)
 
     def test_no_corpus_exceeds_its_recorded_syllable_baseline(self):
