@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import wave
+import math
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -96,6 +97,50 @@ class AudioInspectionTests(unittest.TestCase):
         metrics = audio_qa.inspect_audio_file(path, expected_container="mp3")
         self.assertFalse(metrics["container_ok"])
         self.assertIn("wrong container", audio_qa.score_take(metrics)["failures"])
+
+    def test_reference_loudness_delta_and_lufs_warning(self):
+        candidate = self.root / "candidate.wav"
+        reference = self.root / "reference.wav"
+        write_wav(candidate, [10000 if i % 2 else -10000 for i in range(44100)])
+        write_wav(reference, [5000 if i % 2 else -5000 for i in range(44100)])
+
+        metrics = audio_qa.inspect_audio_file(candidate, reference_audio_path=reference)
+        self.assertAlmostEqual(metrics["rms_delta_db"], 6.02, places=2)
+        self.assertAlmostEqual(metrics["reference_rms_dbfs"], 20 * math.log10(5000 / 32767), places=2)
+        self.assertAlmostEqual(metrics["approx_lufs"], metrics["rms_dbfs"] - 0.691, places=2)
+        scored = audio_qa.score_take(metrics)
+        self.assertIn("RMS delta from original reference exceeds maximum", scored["warnings"])
+
+    def test_hungarian_asr_backcheck_normalizes_tags_and_scores_transcript(self):
+        expected = "<emphasis>[angry]Kapd be![/angry]</emphasis>"
+        path = self.root / "take.wav"
+        path.touch()
+
+        close = audio_qa.asr_backcheck(path, expected, transcriber=lambda _: "Kapd be.")
+        self.assertEqual(close["expected"], "kapd be")
+        self.assertTrue(close["passed"])
+        self.assertGreaterEqual(close["similarity"], 0.65)
+        unrelated = audio_qa.asr_backcheck(path, expected, transcriber=lambda _: "Jó reggelt kívánok.")
+        self.assertFalse(unrelated["passed"])
+        self.assertLess(unrelated["similarity"], 0.65)
+
+    def test_speaker_continuity_passes_consistent_timbre_and_finds_drift(self):
+        def tone(frequency: int) -> list[int]:
+            return [int(8000 * (math.sin(2 * math.pi * frequency * i / 44100)
+                           + 0.35 * math.sin(2 * math.pi * frequency * 2 * i / 44100)))
+                    for i in range(22050)]
+
+        paths = [self.root / f"batch-{index}.wav" for index in range(3)]
+        for path in paths:
+            write_wav(path, tone(220))
+        consistent = audio_qa.check_speaker_continuity(paths)
+        self.assertTrue(consistent["passed"])
+        self.assertEqual(consistent["outliers"], [])
+
+        write_wav(paths[-1], tone(2800))
+        drifted = audio_qa.check_speaker_continuity(paths)
+        self.assertFalse(drifted["passed"])
+        self.assertEqual(len(drifted["outliers"]), 1)
 
 
 class CoverageTests(unittest.TestCase):

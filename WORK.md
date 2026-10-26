@@ -54,4 +54,3 @@
 
 | # | What | Why |
 |---|---|---|
-| T8.1 | Automated QA harness: duration, silence, clipping, loudness (LUFS), format, Hungarian ASR back-check | Catch defects at scale, not by ear only |
