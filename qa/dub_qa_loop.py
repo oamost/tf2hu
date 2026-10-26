@@ -1,4 +1,8 @@
-"""Per-line dubbing QA, coverage proof, and retake feedback."""
+"""Per-line dubbing QA, file-inventory coverage, and retake feedback.
+
+Coverage proves file availability and mapping disposition, not final subjective
+or automated QA acceptance.
+"""
 
 from __future__ import annotations
 
@@ -29,17 +33,30 @@ def _identity(entry):
             "speaker": str(_get(entry, "speaker", ""))}
 
 
+def _usable_regular_output(path: Path) -> bool:
+    try:
+        info = path.lstat()
+    except OSError:
+        return False
+    return info.st_size > 0 and path.is_file() and not path.is_symlink()
+
+
 def _classify(entry, *, now: float, grace_seconds: float) -> str:
-    if _get(entry, "verdict") == "drop":
+    verdict = _get(entry, "verdict")
+    if verdict == "drop":
         return "dropped"
+    if verdict not in {"translate", "carry"}:
+        return "pending"
     path = Path(_get(entry, "output_path"))
     try:
-        modified = path.stat().st_mtime
+        info = path.lstat()
     except OSError:
         return "pending"
-    if now - modified < grace_seconds:
+    if not (info.st_size > 0 and path.is_file() and not path.is_symlink()):
         return "pending"
-    return "carried" if _get(entry, "verdict") == "carry" else "synthesized"
+    if now - info.st_mtime < grace_seconds:
+        return "pending"
+    return "carried" if verdict == "carry" else "synthesized"
 
 
 def scan_outputs(path_map=None, *, grace_seconds: float = 120.0,
@@ -187,7 +204,7 @@ def coverage_proof(path_map=None, *, grace_seconds: float = 120.0) -> dict:
                 dropped_present.append(rel_path)
             continue
         if (_get(entry, "verdict") == "translate"
-                and not Path(_get(entry, "output_path")).is_file()):
+                and not _usable_regular_output(Path(_get(entry, "output_path")))):
             missing_synthesized.append(rel_path)
         if kind == "pending":
             pending_paths.append(rel_path)
@@ -200,7 +217,7 @@ def coverage_proof(path_map=None, *, grace_seconds: float = 120.0) -> dict:
     return {**counts, "missing_synthesized": missing_synthesized,
              "pending_rel_paths": pending_paths, "carried_mismatch": carried_mismatch,
              "dropped_present": dropped_present,
-             "complete": counts["pending"] == 0 and
+              "complete": counts["pending"] == 0 and not missing_synthesized and
                         not dropped_present and not carried_mismatch and
                         counts["carried"] + counts["synthesized"] + counts["pending"] == counts["total"]}
 

@@ -77,6 +77,45 @@ class DubQaLoopTests(unittest.TestCase):
         self.assertEqual(dub_qa_loop.scan_outputs([entry], grace_seconds=120, now=now)["pending"], 1)
         self.assertEqual(dub_qa_loop.scan_outputs([entry], grace_seconds=0, now=now)["synthesized"], 1)
 
+    def test_coverage_requires_nonempty_regular_output_for_mapped_verdicts(self):
+        translated = self.entry("directory.wav", verdict="translate")
+        translated.output_path.mkdir(parents=True)
+        zero = self.entry("zero.wav", verdict="translate")
+        zero.output_path.parent.mkdir(parents=True, exist_ok=True)
+        zero.output_path.touch()
+        unknown = self.entry("unknown.wav", verdict="mystery")
+        unknown.output_path.parent.mkdir(parents=True, exist_ok=True)
+        unknown.output_path.write_bytes(b"present")
+
+        report = dub_qa_loop.coverage_proof([translated, zero, unknown])
+
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["pending_rel_paths"], ["directory.wav", "zero.wav", "unknown.wav"])
+        self.assertEqual(report["missing_synthesized"], ["directory.wav", "zero.wav"])
+
+    def test_missing_translated_output_is_not_complete_but_drop_needs_no_output(self):
+        missing = self.entry("missing.wav", verdict="translate")
+        dropped = self.entry("dropped.wav", verdict="drop")
+
+        report = dub_qa_loop.coverage_proof([missing, dropped])
+
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["missing_synthesized"], ["missing.wav"])
+        self.assertEqual(report["pending_rel_paths"], ["missing.wav"])
+        self.assertEqual(report["dropped"], 1)
+
+    def test_symlink_output_is_not_a_regular_finished_file(self):
+        entry = self.entry("link.wav", verdict="translate")
+        target = self.root / "target.wav"
+        target.write_bytes(b"audio")
+        entry.output_path.parent.mkdir(parents=True, exist_ok=True)
+        entry.output_path.symlink_to(target)
+
+        report = dub_qa_loop.coverage_proof([entry])
+
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["pending_rel_paths"], ["link.wav"])
+
     def test_carried_byte_mismatch_is_reported(self):
         entry = self.entry("carry.wav", verdict="carry", output_samples=tone(440))
         os.utime(entry.output_path, (1, 1))
