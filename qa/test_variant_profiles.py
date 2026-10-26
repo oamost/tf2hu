@@ -7,16 +7,46 @@ import unittest
 import wave
 from pathlib import Path
 
+import numpy as np
+
 from mapping.variant_profiles import (
+    SPEAKER_NORMAL_F0_HZ,
     VARIANT_SPECS,
     apply_variant_dsp,
+    build_mvm_ffmpeg_filter,
     census_variants,
     classify_line_variant,
+    compute_mvm_pitch_ratio,
+    estimate_voiced_f0_hz,
+    resolve_line_dsp_variant,
 )
 from mapping.path_map import ROOT
 
 
 class VariantProfilesTests(unittest.TestCase):
+    @staticmethod
+    def _write_wave(path: Path, hz: float, *, upper_harmonic: float = 0) -> None:
+        rate = 44100
+        t = np.arange(rate, dtype=np.float64) / rate
+        signal = 0.35 * np.sin(2 * np.pi * hz * t)
+        signal += upper_harmonic * np.sin(2 * np.pi * 3000 * t)
+        samples = np.asarray(np.clip(signal, -1, 1) * 32767, dtype='<i2')
+        with wave.open(str(path), 'wb') as handle:
+            handle.setnchannels(1)
+            handle.setsampwidth(2)
+            handle.setframerate(rate)
+            handle.writeframes(samples.tobytes())
+
+    @staticmethod
+    def _high_low_ratio(path: Path) -> float:
+        with wave.open(str(path), 'rb') as handle:
+            samples = np.frombuffer(handle.readframes(handle.getnframes()), dtype='<i2').astype(float)
+            sr = handle.getframerate()
+        power = abs(np.fft.rfft(samples * np.hanning(len(samples)))) ** 2
+        freqs = np.fft.rfftfreq(len(samples), 1 / sr)
+        return float(power[(freqs >= 1500) & (freqs <= 7600)].sum() /
+                     power[(freqs >= 100) & (freqs < 1500)].sum())
+
     def test_classifies_canonical_path_and_speaker_variants(self) -> None:
         self.assertEqual(classify_line_variant("mvm/mght/scout/attack1.mp3"), "mvm_giant")
         self.assertEqual(classify_line_variant("scout_mvm_m_attack.mp3"), "mvm_giant")
@@ -47,7 +77,78 @@ class VariantProfilesTests(unittest.TestCase):
         for variant in ("mvm_normal", "mvm_giant"):
             self.assertEqual(VARIANT_SPECS[variant].profile_mode, "robot_variant_dsp")
             self.assertTrue(VARIANT_SPECS[variant].ffmpeg_filter)
-        self.assertEqual(VARIANT_SPECS["mvm_giant"].pitch_semitones, -2)
+        self.assertLess(VARIANT_SPECS["mvm_normal"].pitch_semitones, -6)
+        self.assertLess(VARIANT_SPECS["mvm_giant"].pitch_semitones, -12)
+
+    def test_f0_tracker_and_mvm_ratio_track_pitch_and_clamp(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / 'thirdparty/tmp') as temp:
+            directory = Path(temp)
+            for hz in (60, 150, 300):
+                self._write_wave(directory / f'{hz}.wav', hz)
+                self.assertAlmostEqual(estimate_voiced_f0_hz(directory / f'{hz}.wav'), hz, delta=6)
+            self.assertAlmostEqual(SPEAKER_NORMAL_F0_HZ['scout'], 299.065, delta=.001)
+            self.assertAlmostEqual(compute_mvm_pitch_ratio(directory / '150.wav', 'scout'), .502, delta=.02)
+            self.assertEqual(compute_mvm_pitch_ratio(directory / '60.wav', 'scout'), .45)
+            self.assertEqual(compute_mvm_pitch_ratio(directory / '300.wav', 'scout', variant='mvm_giant'), .65)
+            self.assertEqual(compute_mvm_pitch_ratio(directory / '60.wav', 'scout', variant='mvm_giant'), .38)
+            self.assertEqual(compute_mvm_pitch_ratio(None, 'scout'), .64)
+            self.assertEqual(compute_mvm_pitch_ratio(None, 'scout', variant='mvm_giant'), .44)
+
+    def test_f0_tracker_rejects_unvoiced_input(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / 'thirdparty/tmp') as temp:
+            silent = Path(temp) / 'silence.wav'
+            self._write_wave(silent, 150)
+            with wave.open(str(silent), 'wb') as handle:
+                handle.setnchannels(1)
+                handle.setsampwidth(2)
+                handle.setframerate(44100)
+                handle.writeframes(bytes(44100 * 2))
+            self.assertIsNone(estimate_voiced_f0_hz(silent))
+            self.assertEqual(compute_mvm_pitch_ratio(silent, 'scout'), .64)
+
+    def test_giant_filter_chains_valid_atempo_and_preserves_duration(self) -> None:
+        filter_chain = build_mvm_ffmpeg_filter(.44, giant=True)
+        tempos = [float(part.split('=')[1]) for part in filter_chain.split(',')
+                  if part.startswith('atempo=')]
+        self.assertGreater(len(tempos), 1)
+        self.assertTrue(all(.5 <= part <= 2 for part in tempos))
+        self.assertAlmostEqual(math.prod(tempos), 1 / .44, delta=.00001)
+        self.assertIn('aecho=', filter_chain)
+        with tempfile.TemporaryDirectory(dir=ROOT / 'thirdparty/tmp') as temp:
+            directory = Path(temp)
+            source, target = directory / 'source.wav', directory / 'giant.wav'
+            self._write_wave(source, 300)
+            self.assertEqual(apply_variant_dsp(source, target, 'mvm_giant'), target)
+            with wave.open(str(target)) as handle:
+                self.assertAlmostEqual(handle.getnframes() / handle.getframerate(), 1., delta=.08)
+
+    def test_reference_aware_mvm_dsp_lowers_pitch_and_reports_measurement(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / 'thirdparty/tmp') as temp:
+            directory = Path(temp)
+            source, reference, target = (directory / name for name in ('source.wav', 'english.wav', 'robot.wav'))
+            self._write_wave(source, 300)
+            self._write_wave(reference, 150)
+            result = apply_variant_dsp(source, target, 'mvm_normal',
+                                       english_reference_path=reference, speaker='scout')
+            self.assertEqual(result['output_path'], target)
+            self.assertAlmostEqual(result['english_f0_hz'], 150, delta=4)
+            self.assertAlmostEqual(result['pitch_ratio'], .50, delta=.02)
+            self.assertAlmostEqual(estimate_voiced_f0_hz(target), 150, delta=18)
+            with wave.open(str(target)) as handle:
+                self.assertAlmostEqual(handle.getnframes() / handle.getframerate(), 1., delta=.08)
+
+    def test_pyro_mask_reduces_high_frequency_ratio_on_human_only(self) -> None:
+        self.assertEqual(classify_line_variant('pyro_attack.wav', speaker='pyro'), 'base')
+        self.assertEqual(resolve_line_dsp_variant('pyro_attack.wav', speaker='pyro'), 'pyro_mask')
+        self.assertEqual(resolve_line_dsp_variant('mvm/norm/pyro_mvm_attack.wav', speaker='pyro'), 'mvm_normal')
+        with tempfile.TemporaryDirectory(dir=ROOT / 'thirdparty/tmp') as temp:
+            directory = Path(temp)
+            source, target = directory / 'human.wav', directory / 'masked.wav'
+            self._write_wave(source, 300, upper_harmonic=.25)
+            self.assertEqual(apply_variant_dsp(source, target, 'pyro_mask'), target)
+            self.assertLess(self._high_low_ratio(target), .2 * self._high_low_ratio(source))
+            with wave.open(str(target)) as handle:
+                self.assertAlmostEqual(handle.getnframes() / handle.getframerate(), 1., delta=.02)
 
     def test_mvm_dsp_outputs_valid_non_silent_mono_44100_wav(self) -> None:
         staging = ROOT / "bin/staging"
