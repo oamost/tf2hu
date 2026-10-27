@@ -14,6 +14,18 @@ implemented fix. Existing frozen comparisons remain authoritative for their own
 questions. Translation freeze prevents indiscriminate regeneration, not criticism
 or targeted, reviewed correction of bad Hungarian.
 
+Implementation checkpoint (2026-10-27): T6.53 now has a hash-bound, read-only
+176-judgment selection and twelve diagnostic anchors; complete defect classification
+remains open. T6.55 uses the same gate evaluator in planning/readiness, with
+owner-ear acceptance kept separate; independent review remains outstanding.
+T6.56 now compares content-bound production recipes on resume, including audition
+seeds; complete runtime/dependency coverage still needs review. T6.58 rejects
+limit-hit/unknown-completion WAVs and persists exhausted per-line attempt seeds;
+full stage/batch-split lineage remains T6.57/T6.58 work. T6.77 now passes source
+duration into bounded mastering and rejects unfittable production takes; spoken
+slot-fit and length-contrast listening remain required. These are engineering
+increments, not acceptance of a production recipe.
+
 ## Tier 0 — Foundation and tooling
 
 | # | What | Why |
@@ -54,9 +66,6 @@ or targeted, reviewed correction of bad Hungarian.
 | T6.57 | Expose a supported per-take stage trace with actual request/reference hashes, effective attempt seeds, raw Drama, post-RVC, post-DSP, mastered and final-encoded identities; preserve unknown historical stages explicitly | Echo, wrong language, phoneme loss and repetition cannot be assigned a cause from final audio alone; generated intermediates must remain runner-owned rather than becoming source truth |
 | T6.58 | Propagate Drama generation-limit status through synthesis and QA so a valid but limit-hit WAV remains incomplete; retain failure metadata and bounded retry provenance | The adapter currently returns reached_limit while accepting the WAV, allowing unfinished speech to look like successful generation |
 | T6.59 | Adjudicate the 429 active non-mvm-tree robot assignments against source semantics, then replace filename-only MvM routing with verified policy; regression-test reviewed Administrator/Medic/Sniper cases and genuine robot/mask/competitive controls | A filename mentioning MvM does not prove a robot is speaking; misrouting applies pitch reduction and robot effects to ordinary character dialogue |
-| T6.60 | Exclude the current target and its aliases/content duplicates from default TTS reference selection, independently of delivery matching; define deterministic sparse-pool behavior and verify all eight reviewed overlaps disappear | Default packs contain BOMBI-0003, three Bot Worker targets, three Mann Brothers targets and SCOUT-1721; English target leakage is plausible and reference/scoring independence is compromised |
-| T6.61 | Preserve Hungarian diacritics in composite-verifier text comparison and expose ending/word omissions separately from aggregate character similarity; add accented-vowel and final-consonant counterexamples | The composite normalizer equates kész with kesz, and futárt versus futár still scores 0.909; permissive text similarity misses defects the owner hears |
-| T6.62 | Correct robot pitch QA to compare equivalent source/output identities and represent unvoiced or unreliable F0 honestly; test a correctly matched robot ratio of 1 | The current HU_final/EN_original ratio is flagged as missing robot shift above 0.85, penalizing an already pitch-matched robot |
 | T6.63 | Run the predeclared top-k 30 versus 4097 raw-Drama comparison on the diagnostic subset after T6.57/T6.58/T6.60; retain all seeds and evaluate silence, repeats, language, articulation and identity | The wrapper forces 30 while bundled runtime documentation reports stalls and recommends 4097; conflicting versions require a pinned-runtime experiment rather than a global default guess |
 | T6.64 | With sampling held fixed after T6.63, compare engine chunk sizes 200 and 128 on long/repeated-speech anchors and controls; measure boundary continuity and limit hits separately from application chunking | Bundled documentation and installed defaults disagree, and changing both sampling and chunking together would conceal the cause of improvement or regression |
 | T6.65 | Compare RVC index 0 versus 0.75 on identical raw Hungarian WAVs, then protection 0.33 versus lower values only with retrieval active; record per-speaker identity/articulation trade-offs and the exact production configuration validated | Mechanical gates use index 0 but production uses 0.75; current readiness does not establish phoneme preservation under the retrieval path actually used |
