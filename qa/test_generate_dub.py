@@ -1460,8 +1460,9 @@ class DubRunnerTests(unittest.TestCase):
             output.parent.mkdir(parents=True)
             output.write_bytes(b"existing drama3 take")
             lines = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "same"}]
-            ledger = {"unit": {"L1": {"line_hash": "same", "refs_hash": "refs",
-                                      "rvc_model_hash": None}}}
+            ledger = {"unit": {"L1": {"line_hash": "same", "refs_hash": "refs", "rvc_model_hash": None,
+                                      "output_sha256": hashlib.sha256(
+                                          b"existing drama3 take").hexdigest()}}}
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
                     "mapping.reference_set.references_for", return_value=()), mock.patch(
                     "run.generate_dub._refs_hash", return_value="refs"):
@@ -1469,6 +1470,35 @@ class DubRunnerTests(unittest.TestCase):
                                     ledger=ledger, require_rvc=False)
             self.assertEqual(plan["completed_lines"], 1)
             self.assertEqual(plan["pending_lines"], [])
+
+    def _plan_against_delivered_take(self, root, ledger_entry, delivered):
+        from run.generate_dub import plan_speaker
+        output = root / "out" / "sound/vo/a.wav"
+        output.parent.mkdir(parents=True)
+        output.write_bytes(delivered)
+        lines = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "same"}]
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                "mapping.reference_set.references_for", return_value=()), mock.patch(
+                "run.generate_dub._refs_hash", return_value="refs"):
+            return plan_speaker("unit", output_root=root / "out", model_store=root / "models",
+                                ledger={"unit": {"L1": {**ledger_entry, "line_hash": "same",
+                                                        "refs_hash": "refs", "rvc_model_hash": None}}},
+                                require_rvc=False)
+
+    def test_resume_rerenders_take_whose_bytes_no_longer_match_the_ledger(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            plan = self._plan_against_delivered_take(
+                Path(directory),
+                {"output_sha256": hashlib.sha256(b"the take it recorded").hexdigest()},
+                b"truncated after a crash")
+            self.assertEqual(plan["completed_lines"], 0)
+            self.assertEqual([row["line_id"] for row in plan["pending_lines"]], ["L1"])
+
+    def test_resume_refuses_a_ledger_entry_without_a_recorded_digest(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            plan = self._plan_against_delivered_take(Path(directory), {}, b"unverifiable take")
+            self.assertEqual(plan["completed_lines"], 0)
+            self.assertEqual([row["line_id"] for row in plan["pending_lines"]], ["L1"])
 
     def test_rvc_plan_rebuilds_entry_without_rvc_model_hash(self):
         from run.generate_dub import plan_speaker

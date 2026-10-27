@@ -27,6 +27,23 @@ def _hash_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _resume_evidence_matches(old: dict, target: Path) -> bool:
+    """Whether the delivered take is still the take the ledger recorded.
+
+    Presence is not proof: a crash, a damaged file or a hand-copied output can
+    leave a file that exists but is not the finished line. Resume therefore
+    compares the bytes with the digest the ledger recorded, and fails closed
+    when the record cannot prove the file.
+    """
+    recorded = old.get("output_sha256")
+    if not recorded or not target.is_file() or target.stat().st_size == 0:
+        return False
+    try:
+        return _hash_file(target) == recorded
+    except OSError:
+        return False
+
+
 def _line_hash(line_id: str, rel_path: str, text: str, tags: str, style: str) -> str:
     joined = "\0".join((line_id, rel_path, text, tags, style))
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()
@@ -310,8 +327,8 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         old = ledger.get(speaker, {}).get(row["line_id"], {})
         if ((not require_rvc or ready) and not old.get("rejected")
                 and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == row["refs_hash"]
-                and old.get("rvc_model_hash") == row["rvc_model_hash"] and target.is_file()
-                and target.stat().st_size > 0):
+                and old.get("rvc_model_hash") == row["rvc_model_hash"]
+                and _resume_evidence_matches(old, target)):
             completed += 1
         else:
             pending.append(row)
