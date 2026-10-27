@@ -58,7 +58,7 @@ def main(argv=None) -> int:
     from run.generate_dub import (_default_intelligibility_gate, plan_speaker,
                                   run_dub)
 
-    root = Path(args.root)
+    root = Path(args.root).resolve()
     output_root = root / "output"
     staging_root = root / "work"
     ledger_path = root / "ledger.json"
@@ -85,12 +85,18 @@ def main(argv=None) -> int:
                    sort_keys=True) + "\n", encoding="utf-8")
 
     if not args.skip_render:
-        run_dub(speakers=speakers, output_root=output_root, staging_root=staging_root,
-                ledger_path=ledger_path, use_rvc=True, seed=args.seed,
-                line_ids={speaker: [row["line_id"] for row in rows]
-                          for speaker, rows in selected.items()},
-                gate=_forced_accept(_default_intelligibility_gate),
-                dry_run=False)
+        report = run_dub(speakers=speakers, output_root=output_root,
+                         staging_root=staging_root, ledger_path=ledger_path,
+                         use_rvc=True, seed=args.seed,
+                         line_ids={speaker: [row["line_id"] for row in rows]
+                                   for speaker, rows in selected.items()},
+                         gate=_forced_accept(_default_intelligibility_gate),
+                         dry_run=False)
+        if report.get("failed_lines") or report.get("failed_batches"):
+            gate_failures = (report.get("gate") or {}).get("failures", [])
+            raise RuntimeError(
+                f"audition render failed for {report.get('failed_lines', 0)} lines: "
+                + json.dumps((report.get("failed_batches") or gate_failures)[:3])[:600])
 
     rendered = {}
     missing = []
