@@ -83,6 +83,66 @@ class VoiceSynthesisTests(unittest.TestCase):
             self.assertEqual(result["items"][0]["final_wav_path"], str(root / "stage" / "rvc" / "l1.wav"))
             self.assertEqual(result["items"][0]["rvc_seed"], derive_line_seed("l1", 42))
 
+    def test_a_retried_subset_ignores_stale_sources_from_the_parent_batch(self):
+        """A halved retry must not treat the parent batch's WAVs as its own input.
+
+        The synthesis directory is per speaker, not per batch, so a retry after a
+        failure sees the parent batch's files. Rejecting them turned one failure
+        into a cascade: every split failed with ``RVC source has no synthesis
+        line`` and the speaker lost lines that would have converted fine alone.
+        """
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            profile = self.profile(rvc_model_dir=root / "model")
+            converted = []
+
+            def adapter(requests, **kwargs):
+                items = []
+                for request in requests:
+                    output = Path(request.output_path)
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    output.write_bytes(b"RIFF mock")
+                    items.append({"line_id": request.line_id, "output_path": str(output)})
+                return {"items": items, "session": {}}
+
+            def convert_batch(source, target, model, *, params, **kwargs):
+                converted.append(Path(source).name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"converted")
+                return {"items": [{"input_path": source, "output_path": target}]}
+
+            with mock.patch("pipeline.drama3_adapter.run_sequence", side_effect=adapter), \
+                    mock.patch("pipeline.rvc_convert.convert_batch", side_effect=convert_batch):
+                synthesize_speaker_batch(
+                    profile, [SynthLineSpec("a1", "Egy"), SynthLineSpec("a2", "Kettő")],
+                    staging_dir=root / "stage")
+                retried = synthesize_speaker_batch(
+                    profile, [SynthLineSpec("a1", "Egy")], staging_dir=root / "stage")
+
+            self.assertEqual(converted, ["a1.wav", "a2.wav", "a1.wav"])
+            self.assertEqual([item["line_id"] for item in retried["items"]], ["a1"])
+
+    def test_a_requested_line_without_a_converted_output_is_reported(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            profile = self.profile(rvc_model_dir=root / "model")
+
+            def adapter(requests, **kwargs):
+                # Synthesis reported success but left no WAV on disk.
+                return {"items": [{"line_id": requests[0].line_id,
+                                   "output_path": requests[0].output_path}], "session": {}}
+
+            def convert_batch(source, target, model, *, params, **kwargs):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"converted")
+                return {"items": [{"input_path": source, "output_path": target}]}
+
+            with mock.patch("pipeline.drama3_adapter.run_sequence", side_effect=adapter), \
+                    mock.patch("pipeline.rvc_convert.convert_batch", side_effect=convert_batch):
+                with self.assertRaisesRegex(ValueError, "b2"):
+                    synthesize_speaker_batch(
+                        profile, [SynthLineSpec("b2", "Három")], staging_dir=root / "stage")
+
     def test_rvc_seed_is_stable_per_line_and_tracks_attempt_sampling_seed(self):
         from pipeline.rvc_seed import derive_line_seed
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:

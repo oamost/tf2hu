@@ -112,7 +112,11 @@ def _convert_rvc(profile: SpeakerVoiceProfile, source_dir: Path, target_dir: Pat
     for source in sources:
         line = by_source.get(source.name)
         if line is None:
-            raise ValueError(f"RVC source has no synthesis line: {source.name}")
+            # The staging directory is per speaker, not per batch, so files from
+            # an earlier batch (or from the parent batch of a halved retry) are
+            # still present. They are not part of this request and must not be
+            # converted or treated as an error.
+            continue
         sampling = line.sampling if line.sampling is not None else profile.sampling
         seed = derive_line_seed(line.line_id, sampling.seed)
         result = convert_batch(source, target_dir / source.name, profile.rvc_model_dir,
@@ -127,8 +131,10 @@ def _convert_rvc(profile: SpeakerVoiceProfile, source_dir: Path, target_dir: Pat
                 dest = item.get("output_path", item.get("final_wav_path"))
                 if dest:
                     mapped[source.name] = {"path": Path(dest), "seed": seed}
-    if len(mapped) != len(sources):
-        raise ValueError("seeded RVC conversion did not return every converted output")
+    missing = sorted(set(by_source) - set(mapped))
+    if missing:
+        raise ValueError(
+            "seeded RVC conversion produced no output for: " + ", ".join(missing))
     return mapped
 
 
