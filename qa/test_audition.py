@@ -78,21 +78,25 @@ class MainTests(unittest.TestCase):
             (model / "model.pth").write_bytes(b"weights")
             digest = hashlib.sha256(b"weights").hexdigest()
             (model / "provenance.txt").write_text(json.dumps({
-                "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+                "model_hash": digest, "validation": {"passed": True, "model_hash": digest,
+                "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             row = {**line("L1"), "line_hash": "line", "voice_speaker": "unit"}
             take = _take_path(root / "output", row["rel_path"])
             take.parent.mkdir(parents=True)
             take.write_bytes(b"completed audition")
-            (root / "ledger.json").write_text(json.dumps({"unit": {"L1": {
-                "line_hash": "line", "refs_hash": hashlib.sha256(b"[]").hexdigest(),
-                "rvc_model_hash": digest,
-                "output_sha256": hashlib.sha256(b"completed audition").hexdigest()}}}))
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=[row]), \
                     mock.patch("mapping.reference_set.references_for", return_value=()), \
                     mock.patch("run.generate_dub.run_dub",
                                side_effect=AssertionError("completed take requested again")):
+                planned = plan_speaker("unit", require_rvc=True, model_store=root / "models",
+                                       output_root=root / "output", seed=73)["pending_lines"][0]
+                (root / "ledger.json").write_text(json.dumps({"unit": {"L1": {
+                    "line_hash": "line", "refs_hash": planned["refs_hash"],
+                    "recipe_hash": planned["recipe_hash"], "audition_only": True,
+                    "rvc_model_hash": digest,
+                    "output_sha256": hashlib.sha256(b"completed audition").hexdigest()}}}))
                 self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root",
-                                       directory, "--model-store", str(root / "models")]), 0)
+                                       directory, "--seed", "73", "--model-store", str(root / "models")]), 0)
             self.assertEqual(take.read_bytes(), b"completed audition")
             self.assertTrue((root / "listen.html").is_file())
 

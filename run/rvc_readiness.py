@@ -134,7 +134,8 @@ def readiness(model_store: str | Path = DEFAULT_MODEL_STORE,
     store = Path(model_store)
     rows = []
     for speaker in sorted(PRODUCTION_SPEAKERS if speakers is None else speakers):
-        plan = plan_speaker(speaker, require_rvc=True, model_store=store)
+        plan = plan_speaker(speaker, require_rvc=True, model_store=store,
+                            signoff_record=signoff_record)
         donor = plan["voice_donor"]
         identity = donor or speaker
         evidence = _evidence(store / identity, plan["rvc_model_hash"])
@@ -147,7 +148,7 @@ def readiness(model_store: str | Path = DEFAULT_MODEL_STORE,
         if reason is None and not plan["rvc_ready"]:
             reason = f"planner did not accept RVC model for {identity}"
         basis = "gate" if reason is None else None
-        if reason is not None and donor is None:
+        if reason is not None and donor is None and plan["rvc_ready"]:
             acceptance = _owner_ear_acceptance(speaker, evidence["model_hash"],
                                                signoff_record)
             if acceptance:

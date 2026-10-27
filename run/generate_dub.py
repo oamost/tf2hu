@@ -10,8 +10,10 @@ from functools import lru_cache
 import hashlib
 import inspect
 import json
+import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import wave
@@ -99,9 +101,100 @@ def load_speaker_lines(speaker: str, *, apply_accents: bool = True,
 
 
 def _refs_hash(references) -> str:
-    value = [{"audio_path": ref.audio_path, "text": ref.text} for ref in references]
+    """Bind a reference pack to audio bytes, not just filenames/transcripts.
+
+    Older ledgers hashed only path and text, so their entries intentionally cannot
+    match this version. An absent source is represented explicitly (for synthetic
+    fixtures and diagnostics) rather than mistaken for a real audio digest.
+    """
+    value = []
+    for ref in references:
+        path = Path(ref.audio_path)
+        value.append({"audio_path": ref.audio_path, "text": ref.text,
+                      "audio_sha256": _hash_file(path) if path.is_file() else None})
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def _recipe_code_hash() -> str:
+    """Fingerprint the pinned local stages used to produce final dub bytes.
+
+    This is calculated per planning process, not stored as a mutable global
+    config. Editing a quality-relevant stage invalidates old production takes.
+    """
+    sources = ("run/generate_dub.py", "pipeline/voice_synth.py",
+               "pipeline/synthesis_request.py", "pipeline/drama3_binding.py",
+               "pipeline/drama3_adapter.py", "pipeline/rvc_convert.py",
+               "pipeline/audio_mastering.py", "mapping/variant_profiles.py")
+    return hashlib.sha256(json.dumps({name: _hash_file(ROOT / name) for name in sources},
+                                     sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _external_tool_fingerprint(*, root: Path = ROOT, ffmpeg: str = "ffmpeg",
+                               with_rvc: bool = True) -> str:
+    """Hash the *installed* native tools selected by the production adapters.
+
+    The Drama model weights have an independently pinned identity in the adapter;
+    do not re-read a 25 GB model at planning time. Missing files are represented
+    explicitly so installing or replacing a runtime cannot match its old recipe.
+    FFmpeg is resolved from the same process PATH used by the normal encoder.
+    """
+    from pipeline.drama3_adapter import REQUIRED_RUNTIME_LIBS
+
+    files = {
+        "drama3_cli": root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli",
+        "drama3_spec": root / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json",
+    }
+    if with_rvc:
+        files.update({
+            "rvc_cli": root / "thirdparty/rvc/infer/cli.py",
+            "rvc_pipeline": root / "thirdparty/rvc/infer/vc/pipeline.py",
+            "rvc_modules": root / "thirdparty/rvc/infer/vc/modules.py",
+            "rvc_config": root / "thirdparty/rvc/config.py",
+        })
+    for name in REQUIRED_RUNTIME_LIBS:
+        files[f"drama3_runtime/{name}"] = root / "thirdparty/audio.cpp-bin/runtime" / name
+    resolved_ffmpeg = shutil.which(ffmpeg)
+    files["ffmpeg"] = Path(resolved_ffmpeg) if resolved_ffmpeg else None
+    values = {
+        name: _hash_file(path) if path is not None and path.is_file() else None
+        for name, path in sorted(files.items())
+    }
+    return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":"))
+                          .encode("utf-8")).hexdigest()
+
+
+def _production_recipe_hash(*, owner: str, references, refs_hash: str,
+                            variant: str, model_dir: Path | None,
+                            model_hash: str | None, seed: int,
+                            cpu_expert_layers: int, index_sha256: str | None,
+                            source_sha256: str | None,
+                            source_seconds: float | None,
+                            external_tools_sha256: str) -> str:
+    """Stable, versioned resume identity distinct from the historical profile hash.
+
+    Profile hashing describes synthesis inputs; this record additionally binds
+    reference bytes, selected RVC index, downstream code, and runtime options.
+    An absent/old recipe hash must never match a current production recipe.
+    """
+    from pipeline.synthesis_request import Sampling
+    from pipeline.voice_synth import SpeakerVoiceProfile, profile_fingerprint
+
+    profile = SpeakerVoiceProfile(speaker_id=owner, references=references,
+                                  sampling=Sampling(seed=seed, max_tokens=512),
+                                  rvc_model_dir=model_dir if model_hash else None)
+    # The per-line original is used for English-matched DSP, loudness and
+    # duration QA, independently of the speaker's TTS reference pack.
+    payload = {"version": "production-recipe-v3", "profile": profile_fingerprint(profile),
+               "references_sha256": refs_hash, "source_sha256": source_sha256,
+               "source_seconds": source_seconds, "model_sha256": model_hash,
+               "index_sha256": index_sha256 if model_hash else None,
+               "variant": variant, "cpu_expert_layers": cpu_expert_layers,
+               "context_length": 2048, "code_sha256": _recipe_code_hash(),
+               "external_tools_sha256": external_tools_sha256}
+    canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def _checked_candidate(owner: str, path: str | Path, *, model_store: str | Path,
@@ -183,6 +276,7 @@ def _checked_candidate(owner: str, path: str | Path, *, model_store: str | Path,
 def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
                  ledger: dict | None = None, ref_count: int = 3,
+                 seed: int = 42, cpu_expert_layers: int = 14,
                  apply_accents: bool = True, require_rvc: bool = False,
                  delivery_match_refs: bool = False,
                  input_root: str | Path = ROOT / "input",
@@ -218,21 +312,10 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         so the donor has to meet the same bar as an own model instead of relying
         on a verdict some other run recorded for different bytes.
         """
-        model = directory / "model.pth"
-        provenance = directory / "provenance.txt"
-        if not (model.is_file() and provenance.is_file()):
-            return None
-        try:
-            record = json.loads(provenance.read_text(encoding="utf-8"))
-            digest = _hash_file(model)
-            validation = record.get("validation") or {}
-        except (OSError, ValueError, AttributeError):
-            return None
-        if (record.get("model_hash") == digest
-                and validation.get("passed") is True
-                and validation.get("model_hash") == digest):
-            return digest
-        return None
+        from run.rvc_readiness import _evidence
+
+        evidence = _evidence(directory, None)
+        return evidence["model_hash"] if evidence["blocked_reason"] is None else None
 
     def own_evidence(owner, directory):
         model = directory / "model.pth"
@@ -293,7 +376,8 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
             explanation = (f"{acceptance['basis']} acceptance signed {acceptance['date']} "
                            f"for model {digest[:12]}…")
             return directory, digest if require_rvc else None, True, None, owner, None, explanation
-        reason = "missing validation verdict (hash-bound PASS or owner-ear acceptance for current model bytes)"
+        from run.rvc_readiness import _evidence
+        reason = _evidence(directory, digest)["blocked_reason"]
         if allow_unvalidated:
             return directory, digest if require_rvc else None, False, None, owner, reason, None
         return directory, None, False, None, owner, reason, None
@@ -302,11 +386,22 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     model_dir, model_hash, rvc_ready, voice_donor, model_owner, reason, acceptance_reason = models[speaker]
     references = references_for(speaker, count=ref_count, input_root=input_root)
     refs_hash = _refs_hash(references)
+    # The same default pack may be used by thousands of lines. Hash each distinct
+    # pack only once within this planning pass, without persisting a stale cache
+    # across invocations or relying on mtimes for content identity.
+    reference_hashes = {
+        tuple((ref.audio_path, ref.text) for ref in references): refs_hash
+    }
+    recipe_hashes = {}
+    tool_hashes = {}
+    index_hashes = {}
+    source_hashes = {}
     ledger = ledger or {}
     lines = load_speaker_lines(speaker, apply_accents=apply_accents,
                                delivery_match_refs=delivery_match_refs,
                                ref_count=ref_count, input_root=input_root)
     pending, completed = [], 0
+    from mapping.reference_set import exclude_target_references
     owner_refs = {speaker: references}
     missing_models = [model_owner] if require_rvc and not rvc_ready else []
     model_reasons = {model_owner: reason} if require_rvc and not rvc_ready else {}
@@ -322,9 +417,14 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         else:
             if owner not in owner_refs:
                 owner_refs[owner] = references_for(owner, count=ref_count, input_root=input_root)
-            row_refs = owner_refs[owner]
+            row_refs = exclude_target_references(
+                owner, target_path=row["rel_path"], references=owner_refs[owner],
+                input_root=input_root)
         row["references"] = row_refs
-        row["refs_hash"] = _refs_hash(row_refs)
+        pack_key = tuple((ref.audio_path, ref.text) for ref in row_refs)
+        if pack_key not in reference_hashes:
+            reference_hashes[pack_key] = _refs_hash(row_refs)
+        row["refs_hash"] = reference_hashes[pack_key]
         if owner not in models:
             models[owner] = resolve_model(owner)
         directory, digest, ready, donor, model_owner, reason, _ = models[owner]
@@ -334,6 +434,33 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         row["rvc_model_hash"] = digest
         row["rvc_model_dir"] = directory
         row["voice_donor"] = donor
+        source_path = Path(input_root) / "sound/vo" / row["rel_path"]
+        if source_path not in source_hashes:
+            # A missing source has its own recipe identity, not the identity of
+            # the last audio that happened to occupy that filename.
+            source_hashes[source_path] = (_hash_file(source_path)
+                                          if source_path.is_file() else None)
+        row["source_sha256"] = source_hashes[source_path]
+        # Distinct profiles may occur inside one nominal speaker (donors, variant
+        # DSP and per-line reference packs). Memoize immutable recipe identities.
+        recipe_key = (owner, pack_key, row["refs_hash"], row["variant"],
+                      str(directory) if digest else None, digest,
+                      row["source_sha256"], row.get("seconds"))
+        if recipe_key not in recipe_hashes:
+            if digest and str(directory) not in index_hashes:
+                index_path = Path(directory) / "index.faiss"
+                index_hashes[str(directory)] = (_hash_file(index_path)
+                                               if index_path.is_file() else None)
+            if bool(digest) not in tool_hashes:
+                tool_hashes[bool(digest)] = _external_tool_fingerprint(with_rvc=bool(digest))
+            recipe_hashes[recipe_key] = _production_recipe_hash(
+                owner=owner, references=row_refs, refs_hash=row["refs_hash"],
+                variant=row["variant"], model_dir=directory if digest else None,
+                model_hash=digest, seed=seed, cpu_expert_layers=cpu_expert_layers,
+                index_sha256=index_hashes.get(str(directory)) if digest else None,
+                source_sha256=row["source_sha256"], source_seconds=row.get("seconds"),
+                external_tools_sha256=tool_hashes[bool(digest)])
+        row["recipe_hash"] = recipe_hashes[recipe_key]
         target = Path(output_root) / "sound/vo" / row["rel_path"]
         old = ledger.get(speaker, {}).get(row["line_id"], {})
         # Explicit previews can reuse their own proven bytes without making an
@@ -344,6 +471,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                 and (allow_unvalidated or not old.get("audition_only"))
                 and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == row["refs_hash"]
                 and old.get("rvc_model_hash") == row["rvc_model_hash"]
+                and old.get("recipe_hash") == row["recipe_hash"]
                 and _resume_evidence_matches(old, target)):
             completed += 1
         else:
@@ -368,6 +496,7 @@ def encode_to_output(source_wav: str | Path, target_output_path: str | Path, *,
                      reference_audio_path: str | Path | None = None,
                      rel_path: str | None = None, speaker: str | None = None,
                      sample_rate: int = 44100, ffmpeg: str = "ffmpeg",
+                     target_seconds: float | None = None,
                      runner=subprocess.run) -> dict:
     source, target = Path(source_wav), Path(target_output_path)
     if reference_audio_path is not None and Path(reference_audio_path).is_file():
@@ -389,10 +518,17 @@ def encode_to_output(source_wav: str | Path, target_output_path: str | Path, *,
                                                       ffmpeg=ffmpeg, runner=runner)
             try:
                 return master_audio(master_source, target, reference_audio=reference_audio_path,
+                                    target_seconds=target_seconds,
+                                    reject_unfittable=target_seconds is not None,
                                     tmp_dir=ROOT / "bin/staging", ffmpeg=ffmpeg, runner=runner)
             finally:
                 if dsp_staging is not None:
                     dsp_staging.unlink(missing_ok=True)
+    # Without a decoded PCM mastering pass, no evidence exists that source-slot
+    # timing was respected. Do not silently route timed production through the
+    # legacy fallback encoder.
+    if target_seconds is not None:
+        raise ValueError("timing_review_required: no readable PCM for timed mastering")
     target.parent.mkdir(parents=True, exist_ok=True)
     staging = target.with_name(target.stem + ".staging" + target.suffix)
     if target.suffix.lower() == ".mp3":
@@ -442,16 +578,20 @@ def _default_intelligibility_gate(items, *, language: str, min_similarity: float
 
 
 def _verifier_identity_gate(*, mode: str, input_root: str | Path, ref_count: int):
-    from mapping.reference_set import PRODUCTION_SPEAKERS, references_for
+    from mapping.reference_set import (PRODUCTION_SPEAKERS, references_for,
+                                       exclude_target_references)
     from qa.verifier import SPEAKER_IDENTITY_FLOORS, verify_take
 
     calibration = {}
 
-    def reference_paths(speaker):
+    def reference_clips(speaker):
         if speaker not in calibration:
-            calibration[speaker] = tuple(ref.audio_path for ref in references_for(
-                speaker, count=max(2, ref_count), input_root=input_root))
+            calibration[speaker] = references_for(
+                speaker, count=max(2, ref_count), input_root=input_root)
         return calibration[speaker]
+
+    def reference_paths(speaker):
+        return tuple(ref.audio_path for ref in reference_clips(speaker))
 
     def gate(row, take_wav_path):
         owner = row["voice_speaker"]
@@ -462,8 +602,12 @@ def _verifier_identity_gate(*, mode: str, input_root: str | Path, ref_count: int
             raise ValueError(f"missing English source for identity verification: {english}")
         negatives = {other: reference_paths(other) for other in PRODUCTION_SPEAKERS
                      if other != owner and other in SPEAKER_IDENTITY_FLOORS}
+        independent_refs = exclude_target_references(
+            owner, target_path=row["rel_path"], references=reference_clips(owner),
+            input_root=input_root)
         return verify_take(english, take_wav_path, row.get("english", ""),
-                           row["hungarian"], owner, speaker_references=reference_paths(owner),
+                           row["hungarian"], owner,
+                           speaker_references=tuple(ref.audio_path for ref in independent_refs),
                            negative_references=negatives,
                            is_mvm=row["variant"] in ("mvm_normal", "mvm_giant"),
                            kind=row.get("delivery", "") + " " + row.get("tags", ""), mode=mode)
@@ -544,7 +688,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     ledger_file = Path(ledger_path)
     ledger = json.loads(ledger_file.read_text(encoding="utf-8")) if ledger_file.is_file() else {}
     plans = [plan_speaker(speaker, output_root=output_root, model_store=model_store,
-                          ledger=ledger, ref_count=ref_count, apply_accents=apply_accents,
+                          ledger=ledger, ref_count=ref_count, seed=seed,
+                          cpu_expert_layers=cpu_expert_layers, apply_accents=apply_accents,
                           require_rvc=use_rvc, delivery_match_refs=delivery_match_refs,
                           input_root=input_root, allow_unvalidated=allow_unvalidated,
                           candidate_models=candidate_models,
@@ -594,9 +739,25 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
 
     def fail(chunk, offset, exc):
         stderr = getattr(exc, "stderr", None) or ""
+        history = getattr(exc, "attempt_history", {})
         report["failed_batches"].append({"speaker": current["speaker"], "offset": offset,
                                          "lines": len(chunk), "error": str(exc)[:400],
+                                         "generation_attempts": history,
                                          "stderr_tail": " ".join(str(stderr).split())[-400:]})
+        # A limit-hit attempt is not an accepted take. Preserve its actual seeds
+        # across restarts so the next invocation cannot repeat the same failed
+        # request indefinitely, or mistake an older delivered take for success.
+        for row in chunk:
+            if row["line_id"] not in history:
+                continue
+            previous = ledger.setdefault(current["speaker"], {}).get(row["line_id"], {})
+            ledger[current["speaker"]][row["line_id"]] = {
+                **previous, "rejected": True,
+                "attempts": previous.get("attempts", 0) + 1,
+                "last_problems": [str(exc)],
+                "generation_attempts": previous.get("generation_attempts", []) + history[row["line_id"]]}
+        if history:
+            _write_ledger(ledger_file, ledger)
         report["failed_lines"] += len(chunk)
         _log("batch-failed", speaker=current["speaker"], offset=offset, lines=len(chunk),
              error=str(exc)[:200])
@@ -757,7 +918,15 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     source, dsp_metadata = render_variant(row, item)
                 target = Path(output_root) / "sound/vo" / row["rel_path"]
                 reference_audio_path = Path(input_root) / "sound/vo" / row["rel_path"]
+                seconds = row.get("seconds")
+                # Only positive, finite durations from the original game source
+                # are valid slot targets. Unknown source timing stays diagnostic,
+                # never an invented zero-second fitting requirement.
+                target_seconds = (float(seconds) if seconds is not None
+                                  and float(seconds) > 0 and math.isfinite(float(seconds))
+                                  else None)
                 encoded = encode_to_output(source, target,
+                                           target_seconds=(None if audition_only else target_seconds),
                                            reference_audio_path=reference_audio_path,
                                            rel_path=None if row["variant"] in ("mvm_normal", "mvm_giant", "pyro_mask") else row["rel_path"],
                                            speaker=current["speaker"],
@@ -770,6 +939,11 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                                        if current["use_rvc"] else None),
                     "output_sha256": encoded["sha256"],
                     "profile_hash": result["profile_hash"],
+                    "recipe_hash": row["recipe_hash"],
+                    "source_sha256": row["source_sha256"],
+                    "generation_attempts": (
+                        ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("generation_attempts", [])
+                        + item.get("attempt_history", [])),
                     "attempts": ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0)}
                 if audition_only:
                     ledger[current["speaker"]][row["line_id"]]["audition_only"] = True

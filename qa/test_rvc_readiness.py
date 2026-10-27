@@ -126,6 +126,35 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(spy["gate_status"], "PASS")
         self.assertIn("gate criteria", spy["blocked_reason"])
 
+    def test_planner_and_inventory_reject_the_same_invalid_evidence(self):
+        from run.generate_dub import plan_speaker
+
+        for defect in ("old_criteria", "missing_gate", "failed_gate", "error", "wrong_hash", "nonfinite"):
+            with self.subTest(defect=defect):
+                bundle(self.store, "scout")
+                path = self.store / "scout/provenance.txt"
+                record = json.loads(path.read_text())
+                validation = record["validation"]
+                if defect == "old_criteria":
+                    validation["gate"]["criteria_version"] = "obsolete"
+                elif defect == "missing_gate":
+                    del validation["gate"]
+                elif defect == "failed_gate":
+                    validation["gate"]["status"] = "FAIL"
+                elif defect == "error":
+                    validation["status"] = "ERROR"
+                elif defect == "wrong_hash":
+                    validation["model_hash"] = "0" * 64
+                else:
+                    validation["gate"]["train_idx0_mean"] = float("nan")
+                path.write_text(json.dumps(record))
+                for speaker in ("scout", "bot_worker"):
+                    plan = plan_speaker(speaker, model_store=self.store, require_rvc=True)
+                    inventory = readiness(self.store, speakers=[speaker])[0]
+                    self.assertFalse(plan["rvc_ready"], (defect, speaker))
+                    self.assertFalse(inventory["ready"], (defect, speaker))
+                    self.assertIsNone(plan["rvc_model_hash"])
+
     def test_validation_execution_error_is_reported(self):
         bundle(self.store, "medic")
         provenance = self.store / "medic/provenance.txt"

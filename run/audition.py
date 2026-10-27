@@ -318,7 +318,7 @@ def main(argv=None) -> int:
     shortfalls: dict[str, int] = {}
     for speaker in speakers:
         plan = plan_speaker(speaker, require_rvc=True, ledger={}, output_root=output_root,
-                            model_store=model_store, allow_unvalidated=True,
+                            model_store=model_store, allow_unvalidated=True, seed=args.seed,
                             candidate_models=candidates or None)
         if (plan["blocked_reason"] and not plan.get("rvc_ready")
                 and not plan.get("preview_only", False)):
@@ -357,7 +357,7 @@ def main(argv=None) -> int:
         wanted = {}
         for speaker in speakers:
             current = plan_speaker(speaker, require_rvc=True, model_store=model_store,
-                                   output_root=output_root,
+                                   output_root=output_root, seed=args.seed,
                                    allow_unvalidated=True, ledger=ledger,
                                    candidate_models=candidates or None)
             pending = {row["line_id"] for row in current["pending_lines"]}

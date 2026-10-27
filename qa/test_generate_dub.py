@@ -83,6 +83,18 @@ class VoiceSynthesisTests(unittest.TestCase):
             self.assertEqual(result["items"][0]["final_wav_path"], str(root / "stage" / "rvc" / "l1.wav"))
             self.assertEqual(result["items"][0]["rvc_seed"], derive_line_seed("l1", 42))
 
+    def test_incomplete_drama_generation_never_reaches_rvc_conversion(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            with mock.patch("pipeline.drama3_adapter.run_sequence",
+                            side_effect=ValueError("generation_limit_reached")), \
+                 mock.patch("pipeline.voice_synth._convert_rvc") as convert:
+                with self.assertRaisesRegex(ValueError, "generation_limit_reached"):
+                    synthesize_speaker_batch(
+                        self.profile(rvc_model_dir=Path(directory) / "model"),
+                        [SynthLineSpec("limited", "Ez a mondat félbemaradt.")],
+                        staging_dir=Path(directory) / "stage")
+                convert.assert_not_called()
+
     def test_a_retried_subset_ignores_stale_sources_from_the_parent_batch(self):
         """A halved retry must not treat the parent batch's WAVs as its own input.
 
@@ -245,14 +257,16 @@ class DubRunnerTests(unittest.TestCase):
             soldier_hash = hashlib.sha256(b"validated soldier").hexdigest()
             (normal / "provenance.txt").write_text(json.dumps({
                 "model_hash": soldier_hash,
-                "validation": {"passed": True, "model_hash": soldier_hash}}))
+                "validation": {"passed": True, "model_hash": soldier_hash,
+                               "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             merasmus_model = store / "merasmus"
             merasmus_model.mkdir()
             (merasmus_model / "model.pth").write_bytes(b"validated merasmus")
             merasmus_hash = hashlib.sha256(b"validated merasmus").hexdigest()
             (merasmus_model / "provenance.txt").write_text(json.dumps({
                 "model_hash": merasmus_hash,
-                "validation": {"passed": True, "model_hash": merasmus_hash}}))
+                "validation": {"passed": True, "model_hash": merasmus_hash,
+                               "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             refs = (Reference("ref.wav", "ref"),)
             lines = {
                 "pyro": self._gate_lines([("PYRO-TEST", "Ez itt rendben van")]),
@@ -572,7 +586,8 @@ class DubRunnerTests(unittest.TestCase):
                 (model / "model.pth").write_bytes(speaker.encode())
                 digest = hashlib.sha256(speaker.encode()).hexdigest()
                 (model / "provenance.txt").write_text(json.dumps({
-                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest,
+                    "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
                     "mapping.reference_set.references_for", return_value=refs["quiet"]), mock.patch(
                     "mapping.reference_set.references_for_line",
@@ -939,6 +954,73 @@ class DubRunnerTests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), b"encoded")
             self.assertEqual(result["bytes"], 7)
 
+    def test_encode_forwards_original_slot_duration_to_mastering(self):
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as tmp:
+            root = Path(tmp)
+            source, reference, target = (root / "source.wav", root / "reference.wav",
+                                         root / "output.wav")
+            with wave.open(str(source), "wb") as handle:
+                handle.setnchannels(1)
+                handle.setsampwidth(2)
+                handle.setframerate(8000)
+                handle.writeframes(b"\0\0" * 8000)
+            reference.write_bytes(b"original")
+            with mock.patch("pipeline.audio_mastering.master_audio",
+                            return_value={"sha256": "example"}) as mastering:
+                encode_to_output(source, target, reference_audio_path=reference,
+                                 target_seconds=0.9)
+            self.assertEqual(mastering.call_args.kwargs["target_seconds"], 0.9)
+            self.assertTrue(mastering.call_args.kwargs["reject_unfittable"])
+
+    def test_timed_encode_never_uses_unverified_fallback(self):
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as tmp:
+            root = Path(tmp)
+            source, reference, target = (root / "source.wav", root / "reference.wav",
+                                         root / "output.wav")
+            source.write_bytes(b"invalid wav")
+            reference.write_bytes(b"original")
+            target.write_bytes(b"existing accepted audio")
+            with self.assertRaisesRegex(ValueError, "timing_review_required"):
+                encode_to_output(source, target, reference_audio_path=reference,
+                                 target_seconds=1.0)
+            self.assertEqual(target.read_bytes(), b"existing accepted audio")
+
+    def test_run_passes_source_timing_only_for_production(self):
+        from run.generate_dub import run_dub
+        def attempt(*, preview):
+            with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as tmp:
+                root = Path(tmp)
+                lines = self._gate_lines([("L1", "Ez egy mondat")])
+                lines[0]["seconds"] = 1.25
+                captured = []
+                def batch(profile, specs, **kwargs):
+                    source = root / "generated.wav"
+                    source.write_bytes(b"wav")
+                    return {"profile_hash": "profile", "items": [{"line_id": "L1",
+                            "final_wav_path": str(source)}]}
+                def encode(source, target, **kwargs):
+                    captured.append(kwargs.get("target_seconds"))
+                    Path(target).parent.mkdir(parents=True, exist_ok=True)
+                    Path(target).write_bytes(b"encoded")
+                    return {"sha256": hashlib.sha256(b"encoded").hexdigest()}
+                with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
+                     mock.patch("mapping.reference_set.references_for",
+                                return_value=(Reference("ref.wav", "ref"),)), \
+                     mock.patch("pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), \
+                     mock.patch("run.generate_dub.encode_to_output", side_effect=encode):
+                    report = run_dub(speakers=["unit"], output_root=root / "output",
+                                     staging_root=root / "staging", ledger_path=root / "ledger.json",
+                                     model_store=root / "models", input_root=root / "input",
+                                     gate=self.fake_gate({}), skip_gpu_check=True,
+                                     audition_only=preview, allow_unvalidated=preview,
+                                     use_rvc=False)
+                self.assertEqual(report["completed_lines"], 1)
+                return captured
+        self.assertEqual(attempt(preview=False), [1.25])
+        self.assertEqual(attempt(preview=True), [None])
+
     def test_all_translation_corpora_and_spy_exceptions(self):
         from mapping.reference_set import PRODUCTION_SPEAKERS
         from run.generate_dub import load_speaker_lines
@@ -978,7 +1060,8 @@ class DubRunnerTests(unittest.TestCase):
                 (model / "model.pth").write_bytes(speaker.encode())
                 digest = hashlib.sha256(speaker.encode()).hexdigest()
                 (model / "provenance.txt").write_text(json.dumps({
-                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest,
+                    "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
                 with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
                         "mapping.reference_set.references_for", return_value=()):
                     plan = plan_speaker(speaker, model_store=model_store, require_rvc=True)
@@ -1066,7 +1149,8 @@ class DubRunnerTests(unittest.TestCase):
             (own / "model.pth").write_bytes(b"scout")
             digest = hashlib.sha256(b"scout").hexdigest()
             (own / "provenance.txt").write_text(json.dumps({
-                "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+                "model_hash": digest, "validation": {"passed": True, "model_hash": digest,
+                "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             foreign = root / "models/heavy"
             foreign.mkdir()
             (foreign / "model.pth").write_bytes(b"heavy")
@@ -1150,6 +1234,10 @@ class DubRunnerTests(unittest.TestCase):
                            signoff_record=root / "no-signoff.tsv")
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=[row]), \
                     mock.patch("mapping.reference_set.references_for", return_value=()):
+                fresh = plan_speaker("pyro", allow_unvalidated=True,
+                                     candidate_models={"pyro": candidate},
+                                     **{**options, "ledger": {}})
+                entry["recipe_hash"] = fresh["pending_lines"][0]["recipe_hash"]
                 preview = plan_speaker("pyro", allow_unvalidated=True,
                                        candidate_models={"pyro": candidate}, **options)
                 self.assertEqual(preview["completed_lines"], 1)
@@ -1178,7 +1266,8 @@ class DubRunnerTests(unittest.TestCase):
                 (donor / "model.pth").write_bytes(data)
                 digest = hashlib.sha256(data).hexdigest()
                 (donor / "provenance.txt").write_text(json.dumps({
-                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest,
+                    "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
                 return digest
             digest = promote(b"rejected donor")
             with record.open("w", newline="") as handle:
@@ -1204,7 +1293,8 @@ class DubRunnerTests(unittest.TestCase):
             (own / "model.pth").write_bytes(b"own passed")
             own_digest = hashlib.sha256(b"own passed").hexdigest()
             (own / "provenance.txt").write_text(json.dumps({
-                "model_hash": own_digest, "validation": {"passed": True, "model_hash": own_digest}}))
+                "model_hash": own_digest, "validation": {"passed": True, "model_hash": own_digest,
+                "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             self.assertTrue(plan()["rvc_ready"])
             self.assertIsNone(plan()["voice_donor"])
 
@@ -1245,7 +1335,8 @@ class DubRunnerTests(unittest.TestCase):
             # A donor is lent to production, so its own record has to prove it passed.
             (donor / "provenance.txt").write_text(json.dumps({
                 "model_hash": donor_digest,
-                "validation": {"passed": True, "model_hash": donor_digest}}))
+                "validation": {"passed": True, "model_hash": donor_digest,
+                "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             # The historical, unaccepted Bot Worker bundle must not win by presence.
             own = root / "models/bot_worker"
             own.mkdir()
@@ -1277,7 +1368,8 @@ class DubRunnerTests(unittest.TestCase):
             (model / "model.pth").write_bytes(b"own model")
             digest = hashlib.sha256(b"own model").hexdigest()
             (model / "provenance.txt").write_text(json.dumps({
-                "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+                "model_hash": digest, "validation": {"passed": True, "model_hash": digest,
+                "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
                     "mapping.reference_set.references_for", return_value=()):
                 plan = plan_speaker("scout", model_store=root, require_rvc=True)
@@ -1296,7 +1388,8 @@ class DubRunnerTests(unittest.TestCase):
             (own / "model.pth").write_bytes(b"accepted model")
             digest = hashlib.sha256(b"accepted model").hexdigest()
             (own / "provenance.txt").write_text(json.dumps({
-                "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+                "model_hash": digest, "validation": {"passed": True, "model_hash": digest,
+                "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
                     "mapping.reference_set.references_for", return_value=()):
                 plan = plan_speaker("bot_worker", model_store=root, require_rvc=True)
@@ -1381,7 +1474,8 @@ class DubRunnerTests(unittest.TestCase):
             donor_digest = hashlib.sha256(b"donor model").hexdigest()
             (donor / "provenance.txt").write_text(json.dumps({
                 "model_hash": donor_digest,
-                "validation": {"passed": True, "model_hash": donor_digest}}))
+                "validation": {"passed": True, "model_hash": donor_digest,
+                "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}))
             profiles, dsp_calls = [], []
             def batch(profile, specs, **kwargs):
                 profiles.append(profile)
@@ -1498,6 +1592,39 @@ class DubRunnerTests(unittest.TestCase):
             self.assertIn("cuda out of memory", report["failed_batches"][0]["stderr_tail"])
             self.assertTrue((root / "out" / "sound/vo/a2.wav").is_file())
 
+    def test_generation_limit_failure_persists_attempts_and_advances_resume_seed(self):
+        from run.generate_dub import run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            rows = [{"line_id": "L1", "rel_path": "line.wav", "hungarian": "Szia!",
+                     "tags": "", "style": "", "seconds": 1., "line_hash": "fixed"}]
+            seeds = []
+            def incomplete(profile, lines, **kwargs):
+                seed = lines[0].sampling.seed
+                seeds.append(seed)
+                error = ValueError("incomplete Drama 3 generation after retries")
+                error.attempt_history = {"L1": [
+                    {"attempt": 0, "seed": seed, "reached_limit": True,
+                     "status": "generation_limit_reached"},
+                    {"attempt": 1, "seed": seed + 1000, "reached_limit": True,
+                     "status": "generation_limit_reached"}]}
+                raise error
+            options = dict(speakers=["unit"], output_root=root / "out",
+                           staging_root=root / "staging", ledger_path=root / "ledger.json",
+                           model_store=root / "models", skip_gpu_check=True)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                 mock.patch("mapping.reference_set.references_for", return_value=()), \
+                 mock.patch("pipeline.voice_synth.synthesize_speaker_batch", side_effect=incomplete):
+                first = run_dub(**options)
+                self.assertEqual(first["completed_lines"], 0)
+                self.assertTrue((root / "ledger.json").is_file(), "failed attempts must survive restart")
+                rejected = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+                self.assertTrue(rejected["rejected"])
+                self.assertEqual([event["seed"] for event in rejected["generation_attempts"]], [42, 1042])
+                run_dub(**options)
+            self.assertEqual(seeds, [42, 43])
+            self.assertFalse((root / "out/sound/vo/line.wav").exists())
+
     def test_line_ids_select_explicit_lines_in_the_requested_order(self):
         from run.generate_dub import run_dub
         lines = [{"line_id": f"L{n}", "rel_path": f"a{n}.wav", "hungarian": "Szia",
@@ -1528,6 +1655,259 @@ class DubRunnerTests(unittest.TestCase):
                             ledger_path=root / "ledger.json", model_store=root / "models",
                             line_ids={"unit": ["L1", "MISSING"]}, dry_run=True)
         self.assertIn("MISSING", str(raised.exception))
+
+    def test_default_plan_calls_target_exclusion_per_line(self):
+        from run.generate_dub import plan_speaker
+        base_refs = (Reference("ref.wav", "English"),)
+        safe_refs = (Reference("safe.wav", "English"),)
+        rows = [{"line_id": "A1", "rel_path": "scout_a.mp3", "line_hash": "1"},
+                {"line_id": "A2", "rel_path": "scout_b.mp3", "line_hash": "2"}]
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                mock.patch("mapping.reference_set.references_for", return_value=base_refs), \
+                mock.patch("mapping.reference_set.exclude_target_references",
+                           return_value=safe_refs) as exclude, \
+                mock.patch.dict("sys.modules", {"mapping.variant_profiles": mock.Mock(
+                    resolve_line_dsp_variant=lambda *a, **kw: "base")}):
+            plan = plan_speaker("scout", model_store=Path(directory) / "models",
+                                require_rvc=False)
+        self.assertEqual([row["references"] for row in plan["pending_lines"]],
+                         [safe_refs, safe_refs])
+        self.assertEqual([call.kwargs["target_path"] for call in exclude.call_args_list],
+                         ["scout_a.mp3", "scout_b.mp3"])
+
+    def test_identity_verifier_uses_target_independent_positive_references(self):
+        from run.generate_dub import _verifier_identity_gate
+        from mapping import reference_set
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "input"
+            base = root / "sound" / "vo"
+            base.mkdir(parents=True)
+            rows = []
+            for index in range(5):
+                name = f"scout_{index}.mp3"
+                (base / name).write_bytes(f"distinct-{index}".encode())
+                rows.append({"id": name, "speaker": "scout", "verdict": "translate",
+                             "english": f"This is a voice reference {index}",
+                             "seconds": "3.0", "source": "sound_script"})
+            primary = (Reference(str(base / "scout_0.mp3"), "first"),
+                       Reference(str(base / "scout_1.mp3"), "second"))
+            with mock.patch.object(reference_set, "_catalogue", return_value=tuple(rows)), \
+                    mock.patch.object(reference_set, "_evaluation_ids", return_value=frozenset()), \
+                    mock.patch.object(reference_set, "_source_aliases", return_value={}), \
+                    mock.patch("mapping.reference_set.PRODUCTION_SPEAKERS", ("scout",)), \
+                    mock.patch("mapping.reference_set.references_for", return_value=primary), \
+                    mock.patch("qa.verifier.verify_take", return_value={"passed": True}) as verify:
+                gate = _verifier_identity_gate(mode="high_precision", input_root=root,
+                                               ref_count=2)
+                gate({"voice_speaker": "scout", "rel_path": "scout_0.mp3",
+                      "english": "English", "hungarian": "Magyar", "variant": "base"},
+                     "take.wav")
+            positive = verify.call_args.kwargs["speaker_references"]
+            self.assertEqual(len(positive), 2)
+            self.assertNotIn(str(base / "scout_0.mp3"), positive)
+
+    def test_reference_fingerprint_changes_when_audio_bytes_change_in_place(self):
+        from run.generate_dub import _refs_hash
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            source = Path(directory) / "reference.mp3"
+            source.write_bytes(b"voice A")
+            reference = (Reference(str(source), "Original words"),)
+            before = _refs_hash(reference)
+            self.assertEqual(before, _refs_hash(reference))
+            source.write_bytes(b"voice B")  # same path, size and transcript
+            self.assertNotEqual(before, _refs_hash(reference))
+            self.assertNotEqual(before, _refs_hash((Reference(str(source), "Changed words"),)))
+
+    def test_resume_invalidates_take_after_reference_bytes_change(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            source = root / "input/sound/vo/reference.mp3"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"first voice")
+            (source.parent / "a.wav").write_bytes(b"original English")
+            target = root / "output/sound/vo/a.wav"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"existing take")
+            rows = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "fixed",
+                     "voice_speaker": "unit", "variant": "base"}]
+            refs = (Reference(str(source), "Original words"),)
+            options = dict(output_root=root / "output", input_root=root / "input",
+                           model_store=root / "models", require_rvc=False)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                    mock.patch("mapping.reference_set.references_for", return_value=refs):
+                fresh = plan_speaker("unit", **options)
+                self.assertEqual(len(fresh["pending_lines"]), 1)
+                recorded = fresh["pending_lines"][0]
+                ledger = {"unit": {"L1": {
+                    "line_hash": "fixed", "refs_hash": recorded["refs_hash"],
+                    "recipe_hash": recorded["recipe_hash"], "rvc_model_hash": None,
+                    "output_sha256": hashlib.sha256(b"existing take").hexdigest()}}}
+                reusable = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(reusable["completed_lines"], 1)
+                # Legacy takes without effective recipe metadata are not reusable.
+                legacy = {"unit": {"L1": {key: value for key, value in ledger["unit"]["L1"].items()
+                                          if key != "recipe_hash"}}}
+                self.assertEqual(plan_speaker("unit", ledger=legacy, **options)["completed_lines"], 0)
+                self.assertEqual(plan_speaker("unit", ledger=ledger, seed=43, **options)["completed_lines"], 0)
+                self.assertEqual(plan_speaker("unit", ledger=ledger, cpu_expert_layers=12,
+                                              **options)["completed_lines"], 0)
+                source.write_bytes(b"other voice")  # equal byte length; no path/text change
+                changed = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(changed["completed_lines"], 0)
+                self.assertEqual([row["line_id"] for row in changed["pending_lines"]], ["L1"])
+                self.assertNotEqual(recorded["refs_hash"], changed["pending_lines"][0]["refs_hash"])
+
+    def test_recipe_rejects_changed_english_source_bytes_without_ref_changes(self):
+        """A changed original changes mastering/DSP context despite fixed HU+refs."""
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            original = root / "input/sound/vo/same.wav"
+            original.parent.mkdir(parents=True)
+            original.write_bytes(b"English-A")
+            reference = root / "input/sound/vo/reference.mp3"
+            reference.write_bytes(b"independent reference")
+            output = root / "out/sound/vo/same.wav"
+            output.parent.mkdir(parents=True)
+            output.write_bytes(b"Hungarian output")
+            rows = [{"line_id": "L1", "rel_path": "same.wav", "line_hash": "unchanged",
+                     "voice_speaker": "unit", "variant": "mvm_normal", "seconds": 1.0}]
+            options = dict(output_root=root / "out", input_root=root / "input",
+                           model_store=root / "models", require_rvc=False)
+            refs = (Reference(str(reference), "Other English"),)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                 mock.patch("mapping.reference_set.references_for", return_value=refs):
+                initial = plan_speaker("unit", **options)["pending_lines"][0]
+                ledger = {"unit": {"L1": {
+                    "line_hash": "unchanged", "refs_hash": initial["refs_hash"],
+                    "recipe_hash": initial["recipe_hash"], "rvc_model_hash": None,
+                    "output_sha256": hashlib.sha256(b"Hungarian output").hexdigest()}}}
+                self.assertEqual(plan_speaker("unit", ledger=ledger, **options)["completed_lines"], 1)
+                original.write_bytes(b"English-B")  # same path and byte length
+                changed = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(changed["completed_lines"], 0)
+                self.assertEqual(changed["pending_lines"][0]["refs_hash"], initial["refs_hash"])
+                self.assertNotEqual(changed["pending_lines"][0]["recipe_hash"], initial["recipe_hash"])
+                self.assertNotEqual(changed["pending_lines"][0]["source_sha256"], initial["source_sha256"])
+
+    def test_external_tool_fingerprint_tracks_native_files_and_ffmpeg_bytes(self):
+        from run.generate_dub import _external_tool_fingerprint
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            cli = root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli"
+            spec = root / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json"
+            rvc = root / "thirdparty/rvc/infer/cli.py"
+            encoder = root / "ffmpeg"
+            for path in (cli, spec, rvc, encoder):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"first")
+            with mock.patch("run.generate_dub.shutil.which", return_value=str(encoder)):
+                first = _external_tool_fingerprint(root=root)
+                self.assertEqual(first, _external_tool_fingerprint(root=root))
+                for artifact in (cli, spec, rvc, encoder):
+                    artifact.write_bytes(b"other")  # equal length and path
+                    changed = _external_tool_fingerprint(root=root)
+                    self.assertNotEqual(first, changed, str(artifact))
+                    artifact.write_bytes(b"first")
+                self.assertEqual(first, _external_tool_fingerprint(root=root))
+                # Pure Drama targets must not be invalidated by an RVC-only edit.
+                pure = _external_tool_fingerprint(root=root, with_rvc=False)
+                rvc.write_bytes(b"new RVC")
+                self.assertEqual(pure, _external_tool_fingerprint(root=root, with_rvc=False))
+                self.assertNotEqual(first, _external_tool_fingerprint(root=root))
+                rvc.write_bytes(b"first")
+                library = root / "thirdparty/audio.cpp-bin/runtime/libcublas.so.12"
+                library.parent.mkdir(parents=True, exist_ok=True)
+                library.write_bytes(b"new runtime")
+                self.assertNotEqual(first, _external_tool_fingerprint(root=root))
+
+    def test_resume_invalidates_changed_native_tool_fingerprint(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            output = root / "out/sound/vo/line.wav"
+            output.parent.mkdir(parents=True)
+            output.write_bytes(b"finished take")
+            rows = [{"line_id": "L1", "rel_path": "line.wav", "line_hash": "fixed",
+                     "voice_speaker": "unit", "variant": "base", "seconds": 1.0}]
+            options = dict(output_root=root / "out", input_root=root / "input",
+                           model_store=root / "models", require_rvc=False)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                 mock.patch("mapping.reference_set.references_for", return_value=()), \
+                 mock.patch("run.generate_dub._external_tool_fingerprint", return_value="runtime A") as runtime:
+                initial = plan_speaker("unit", **options)["pending_lines"][0]
+                ledger = {"unit": {"L1": {
+                    "line_hash": "fixed", "refs_hash": initial["refs_hash"],
+                    "rvc_model_hash": None, "recipe_hash": initial["recipe_hash"],
+                    "output_sha256": hashlib.sha256(b"finished take").hexdigest()}}}
+                self.assertEqual(plan_speaker("unit", ledger=ledger, **options)["completed_lines"], 1)
+                runtime.return_value = "runtime B"
+                changed = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(changed["completed_lines"], 0)
+                self.assertNotEqual(initial["recipe_hash"], changed["pending_lines"][0]["recipe_hash"])
+
+    def test_recipe_tracks_english_source_presence_and_duration_context(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            source = root / "input/sound/vo/original.mp3"
+            source.parent.mkdir(parents=True)
+            rows = [{"line_id": "L2", "rel_path": "original.mp3", "line_hash": "same",
+                     "voice_speaker": "unit", "variant": "base", "seconds": 1.0}]
+            options = dict(input_root=root / "input", output_root=root / "out",
+                           model_store=root / "models", require_rvc=False)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                 mock.patch("mapping.reference_set.references_for", return_value=()):
+                missing = plan_speaker("unit", **options)["pending_lines"][0]
+                self.assertIsNone(missing["source_sha256"])
+                source.write_bytes(b"English present")
+                present = plan_speaker("unit", **options)["pending_lines"][0]
+                self.assertNotEqual(missing["recipe_hash"], present["recipe_hash"])
+                self.assertEqual(present["source_sha256"], hashlib.sha256(b"English present").hexdigest())
+                rows[0]["seconds"] = 2.0
+                revised_duration = plan_speaker("unit", **options)["pending_lines"][0]
+                self.assertNotEqual(present["recipe_hash"], revised_duration["recipe_hash"])
+                self.assertEqual(present["source_sha256"], revised_duration["source_sha256"])
+
+    def test_recipe_rejects_stale_rvc_index_and_mastering_code(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            model = root / "models/unit"
+            model.mkdir(parents=True)
+            model_bytes = b"trained model"
+            digest = hashlib.sha256(model_bytes).hexdigest()
+            (model / "model.pth").write_bytes(model_bytes)
+            (model / "index.faiss").write_bytes(b"index-A")
+            (model / "provenance.txt").write_text(json.dumps({
+                "model_hash": digest,
+                "validation": {"passed": True, "model_hash": digest,
+                "gate": {"status": "PASS", "criteria_version": "textless-v2"}}}), encoding="utf-8")
+            target = root / "out/sound/vo/a.wav"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"accepted audio")
+            rows = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "same",
+                     "voice_speaker": "unit", "variant": "mvm_normal"}]
+            options = dict(output_root=root / "out", model_store=root / "models",
+                           require_rvc=True)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                 mock.patch("mapping.reference_set.references_for", return_value=()):
+                initial = plan_speaker("unit", **options)["pending_lines"][0]
+                ledger = {"unit": {"L1": {
+                    "line_hash": "same", "refs_hash": initial["refs_hash"],
+                    "rvc_model_hash": digest, "recipe_hash": initial["recipe_hash"],
+                    "output_sha256": hashlib.sha256(b"accepted audio").hexdigest()}}}
+                self.assertEqual(plan_speaker("unit", ledger=ledger, **options)["completed_lines"], 1)
+                (model / "index.faiss").write_bytes(b"index-B")  # same length and path
+                updated = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(updated["completed_lines"], 0)
+                self.assertNotEqual(updated["pending_lines"][0]["recipe_hash"], initial["recipe_hash"])
+                (model / "index.faiss").write_bytes(b"index-A")
+                with mock.patch("run.generate_dub._recipe_code_hash", return_value="new DSP and mastering"):
+                    self.assertEqual(plan_speaker("unit", ledger=ledger,
+                                                   **options)["completed_lines"], 0)
 
     def test_rvc_take_is_pending_for_rvc_free_plan(self):
         from run.generate_dub import plan_speaker
@@ -1561,6 +1941,9 @@ class DubRunnerTests(unittest.TestCase):
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
                     "mapping.reference_set.references_for", return_value=()), mock.patch(
                     "run.generate_dub._refs_hash", return_value="refs"):
+                fresh = plan_speaker("unit", output_root=root / "out", model_store=root / "models",
+                                     require_rvc=False)
+                ledger["unit"]["L1"]["recipe_hash"] = fresh["pending_lines"][0]["recipe_hash"]
                 plan = plan_speaker("unit", output_root=root / "out", model_store=root / "models",
                                     ledger=ledger, require_rvc=False)
             self.assertEqual(plan["completed_lines"], 1)
