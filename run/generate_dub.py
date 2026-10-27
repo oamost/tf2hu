@@ -142,9 +142,20 @@ def _checked_candidate(owner: str, path: str | Path, *, model_store: str | Path,
         raise ValueError(f"{owner}: candidate recorded training parameters differ")
     code = record.get("training_code")
     code_files = ("run/rvc_train.py", "run/rvc_step.py")
-    if (not isinstance(code, dict) or set(code) != set(code_files)
-            or any(code[name] != _hash_file(ROOT / name) for name in code_files)):
+    if not isinstance(code, dict) or set(code) != set(code_files):
         raise ValueError(f"{owner}: candidate training code lineage differs")
+    # rvc_step.py is the recipe: it loads the data, runs the epochs and exports the
+    # weights, so a candidate made by different bytes of it is not previewable. The
+    # supervisor only launches that exact command and collects evidence, and the
+    # command itself is verified below, so a later edit there (a log detail, say)
+    # does not change what produced the weights. Tolerating it silently would hide
+    # drift, so it is logged instead.
+    step_file, supervisor_file = "run/rvc_step.py", "run/rvc_train.py"
+    if code[step_file] != _hash_file(ROOT / step_file):
+        raise ValueError(f"{owner}: candidate training step lineage differs")
+    if code[supervisor_file] != _hash_file(ROOT / supervisor_file):
+        _log("candidate-lineage-supervisor", owner=owner,
+             recorded=code[supervisor_file][:12], current=_hash_file(ROOT / supervisor_file)[:12])
     dependencies = {str(ROOT / name): code[name] for name in code_files}
     dependencies.update({str(PRETRAINED / name): digest for name, digest in PINNED.items()})
     payload = {"dataset": digest, "parameters": record["training_parameters"],

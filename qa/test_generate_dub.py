@@ -177,7 +177,7 @@ class VoiceSynthesisTests(unittest.TestCase):
 
 class DubRunnerTests(unittest.TestCase):
     @staticmethod
-    def _candidate_fixture(root, owner="pyro"):
+    def _candidate_fixture(root, owner="pyro", code_overrides=None):
         from run.rvc_retrain import PARAMETERS, PINNED, PRETRAINED
         dataset = root / "dataset" / owner
         dataset.mkdir(parents=True)
@@ -187,6 +187,7 @@ class DubRunnerTests(unittest.TestCase):
         from run.rvc_train import file_hash
         code = {"run/rvc_train.py": file_hash(ROOT / "run/rvc_train.py"),
                 "run/rvc_step.py": file_hash(ROOT / "run/rvc_step.py")}
+        code.update(code_overrides or {})
         dependencies = {str(ROOT / name): digest for name, digest in code.items()}
         dependencies.update({str(PRETRAINED / name): digest for name, digest in PINNED.items()})
         identity = hashlib.sha256(json.dumps({"dataset": digest, "parameters": PARAMETERS,
@@ -329,6 +330,37 @@ class DubRunnerTests(unittest.TestCase):
                     run_dub(speakers=["pyro"], model_store=store,
                             candidate_models={"pyro": candidate}, candidate_dataset_root=datasets,
                             dry_run=True, **flags)
+
+    def test_preview_tolerates_an_edited_supervisor_but_records_it(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store, datasets, candidate, record = self._candidate_fixture(
+                root, code_overrides={"run/rvc_train.py": "1" * 64})
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), \
+                 mock.patch("mapping.reference_set.references_for",
+                            return_value=(Reference("ref.wav", "ref"),)), \
+                 mock.patch("run.generate_dub._log") as log:
+                plan = plan_speaker("pyro", model_store=store, require_rvc=True,
+                                    allow_unvalidated=True, candidate_models={"pyro": candidate},
+                                    candidate_dataset_root=datasets, ledger={})
+            self.assertEqual(plan["rvc_model_dir"], candidate)
+            self.assertTrue(plan["preview_only"])
+            self.assertIn("candidate-lineage-supervisor", [call.args[0] for call in log.call_args_list])
+
+    def test_preview_refuses_a_candidate_trained_by_a_different_step_script(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store, datasets, candidate, record = self._candidate_fixture(
+                root, code_overrides={"run/rvc_step.py": "2" * 64})
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), \
+                 mock.patch("mapping.reference_set.references_for",
+                            return_value=(Reference("ref.wav", "ref"),)):
+                with self.assertRaisesRegex(ValueError, "step lineage"):
+                    plan_speaker("pyro", model_store=store, require_rvc=True,
+                                 allow_unvalidated=True, candidate_models={"pyro": candidate},
+                                 candidate_dataset_root=datasets, ledger={})
 
     def test_candidate_rejects_escape_symlink_wrong_owner_identity_and_stale_lineage(self):
         from run.generate_dub import plan_speaker
