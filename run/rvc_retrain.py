@@ -80,6 +80,24 @@ def candidate_training_command(speaker: str, dataset: Path, candidate: Path,
 
 
 
+def pretrained_evidence(record: dict) -> bool:
+    """Does the record itself prove the pinned pretrained pair was loaded?
+
+    Early runs loaded the pair implicitly (``--pretrain-g`` did not exist then),
+    so judging "pretrained" by that flag alone labelled a completed pretrained
+    fine-tune as scratch training. Only the exact pinned digests count as proof.
+    """
+    recovered = record.get("recovered_training")
+    candidates = [record.get("pretrained")]
+    if isinstance(recovered, dict):
+        candidates.insert(0, recovered.get("pretrained"))
+    for evidence in candidates:
+        if isinstance(evidence, dict) and all(
+                evidence.get(name) == digest for name, digest in PINNED.items()):
+            return True
+    return False
+
+
 def recorded_parameters(record: dict) -> dict | None:
     """The recipe a historical record was actually produced with.
 
@@ -106,7 +124,8 @@ def recorded_parameters(record: dict) -> dict | None:
                       "rate": value("--rate") or "48k",
                       "version": value("--version") or "v2",
                       "f0": 1,
-                      "pretrained": "--pretrain-g" in command}
+                      "pretrained": ("--pretrain-g" in command
+                                     or pretrained_evidence(record))}
     except (TypeError, ValueError):
         return None
     cache_gpu = value("--cache-gpu")

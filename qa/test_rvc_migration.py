@@ -20,6 +20,8 @@ from pathlib import Path
 from run.rvc_retrain import (
     LEGACY_MIGRATION_VERSION,
     PARAMETERS,
+    PINNED,
+    check_adoption,
     artifact_fingerprint,
     discover_legacy_artifacts,
     guard_identity_migration,
@@ -305,6 +307,65 @@ class InstalledBundleMigrationTests(unittest.TestCase):
         with self.assertRaises(ValueError) as raised:
             self.guard()
         self.assertIn("changed since migration", str(raised.exception))
+
+
+class PretrainedEvidenceTests(unittest.TestCase):
+    """An early run loaded the pinned pair without a flag.
+
+    The recipe reader inferred "scratch" from the absence of ``--pretrain-g``, so
+    a model whose own recovered log proves a completed pretrained fine-tune could
+    not be adopted and had to be retrained for a bookkeeping reason. Evidence in
+    the record is what decides, never a flag that did not exist at the time.
+    """
+
+    command = ["thirdparty/rvc_env/bin/python", "run/rvc_step.py",
+               "--speaker", "bombinomicon",
+               "--dataset", "bin/staging/rvc/dataset/bombinomicon",
+               "--output", "/prod/audiomodels/tf2hu/bombinomicon",
+               "--epochs", "40", "--save-every", "10", "--batch", "32",
+               "--cache-gpu", "1", "--fresh", "--exp", "tf2hu_bombinomicon_ft"]
+
+    def test_recorded_pair_hashes_prove_pretraining_without_the_flag(self):
+        recorded = recorded_parameters({"command": self.command,
+                                        "pretrained": dict(PINNED)})
+        self.assertTrue(recorded["pretrained"])
+        self.assertEqual({key: recorded[key] for key in PARAMETERS}, PARAMETERS)
+
+    def test_a_recovered_log_proves_pretraining_without_the_flag(self):
+        recorded = recorded_parameters({"command": self.command, "recovered_training": {
+            "pretrained": dict(PINNED)}})
+        self.assertTrue(recorded["pretrained"])
+
+    def test_unpinned_partial_or_malformed_hashes_are_not_evidence(self):
+        wrong = dict(PINNED)
+        wrong["f0G48k.pth"] = "0" * 64
+        partial = {"f0G48k.pth": PINNED["f0G48k.pth"]}
+        for evidence in (wrong, partial, {}, "pinned", None):
+            recorded = recorded_parameters({"command": self.command,
+                                            "pretrained": evidence})
+            self.assertFalse(recorded["pretrained"], evidence)
+
+    def bundle(self, root, **record):
+        directory = root / "bombinomicon"
+        directory.mkdir()
+        (directory / "model.pth").write_bytes(b"weights")
+        payload = {"command": self.command, "dataset_hash": "a" * 64,
+                   "model_hash": hashlib.sha256(b"weights").hexdigest()}
+        payload.update(record)
+        (directory / "provenance.txt").write_text(json.dumps(payload))
+        return directory
+
+    def test_adoption_accepts_a_bundle_whose_record_proves_the_pair(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            bundle = self.bundle(Path(directory), pretrained=dict(PINNED))
+            record = check_adoption(bundle, "a" * 64)
+            self.assertEqual(record["model_hash"], hashlib.sha256(b"weights").hexdigest())
+
+    def test_adoption_still_refuses_a_bundle_with_no_pretrain_evidence(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            bundle = self.bundle(Path(directory))
+            with self.assertRaisesRegex(ValueError, "pretrained fine-tune"):
+                check_adoption(bundle, "a" * 64)
 
 
 if __name__ == "__main__":
