@@ -336,7 +336,11 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         row["voice_donor"] = donor
         target = Path(output_root) / "sound/vo" / row["rel_path"]
         old = ledger.get(speaker, {}).get(row["line_id"], {})
-        if ((not require_rvc or ready) and not old.get("rejected")
+        # Explicit previews can reuse their own proven bytes without making an
+        # unapproved model ready. Production still needs the acceptance above;
+        # unvalidated donors never qualify for preview reuse.
+        reusable_preview = allow_unvalidated and digest is not None and donor is None
+        if ((not require_rvc or ready or reusable_preview) and not old.get("rejected")
                 and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == row["refs_hash"]
                 and old.get("rvc_model_hash") == row["rvc_model_hash"]
                 and _resume_evidence_matches(old, target)):

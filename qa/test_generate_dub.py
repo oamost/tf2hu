@@ -1102,6 +1102,39 @@ class DubRunnerTests(unittest.TestCase):
                                 allow_unvalidated=True, dry_run=True)
             self.assertFalse(plain["plans"][0]["preview_only"])
 
+    def test_preview_resumes_proven_take_without_granting_production_acceptance(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store, dataset, candidate, record = self._candidate_fixture(root)
+            take = root / "out/sound/vo/a.wav"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"preview take")
+            row = {"line_id": "P1", "rel_path": "a.wav", "line_hash": "line",
+                   "voice_speaker": "pyro", "variant": "base"}
+            entry = {"line_hash": "line", "refs_hash": hashlib.sha256(b"[]").hexdigest(),
+                     "rvc_model_hash": record["model_hash"],
+                     "output_sha256": hashlib.sha256(b"preview take").hexdigest()}
+            options = dict(output_root=root / "out", model_store=store, require_rvc=True,
+                           candidate_dataset_root=dataset, ledger={"pyro": {"P1": entry}},
+                           signoff_record=root / "no-signoff.tsv")
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[row]), \
+                    mock.patch("mapping.reference_set.references_for", return_value=()):
+                preview = plan_speaker("pyro", allow_unvalidated=True,
+                                       candidate_models={"pyro": candidate}, **options)
+                self.assertEqual(preview["completed_lines"], 1)
+                self.assertEqual(preview["pending_lines"], [])
+                self.assertTrue(preview["preview_only"])
+                self.assertFalse(preview["rvc_ready"])
+                production = plan_speaker("pyro", **options)
+                self.assertEqual(production["completed_lines"], 0)
+                self.assertIsNotNone(production["blocked_reason"])
+                take.write_bytes(b"replaced bytes")
+                changed = plan_speaker("pyro", allow_unvalidated=True,
+                                       candidate_models={"pyro": candidate}, **options)
+                self.assertEqual(changed["completed_lines"], 0)
+                self.assertEqual(len(changed["pending_lines"]), 1)
+
     def test_donor_veto_blocks_exact_donor_bytes_but_not_new_or_own_model(self):
         from run.generate_dub import plan_speaker
         from qa.signoff import COLUMNS

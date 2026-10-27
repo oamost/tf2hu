@@ -68,6 +68,33 @@ class TakePathTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
+    def test_resume_checks_the_audition_output_with_the_real_planner(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            model = root / "models/unit"
+            model.mkdir(parents=True)
+            (model / "model.pth").write_bytes(b"weights")
+            digest = hashlib.sha256(b"weights").hexdigest()
+            (model / "provenance.txt").write_text(json.dumps({
+                "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+            row = {**line("L1"), "line_hash": "line", "voice_speaker": "unit"}
+            take = _take_path(root / "output", row["rel_path"])
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"completed audition")
+            (root / "ledger.json").write_text(json.dumps({"unit": {"L1": {
+                "line_hash": "line", "refs_hash": hashlib.sha256(b"[]").hexdigest(),
+                "rvc_model_hash": digest,
+                "output_sha256": hashlib.sha256(b"completed audition").hexdigest()}}}))
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[row]), \
+                    mock.patch("mapping.reference_set.references_for", return_value=()), \
+                    mock.patch("run.generate_dub.run_dub",
+                               side_effect=AssertionError("completed take requested again")):
+                self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root",
+                                       directory, "--model-store", str(root / "models")]), 0)
+            self.assertEqual(take.read_bytes(), b"completed audition")
+            self.assertTrue((root / "listen.html").is_file())
+
     def test_a_second_render_only_fills_in_the_missing_takes(self):
         """An interrupted audition must resume instead of refusing its own work.
 
