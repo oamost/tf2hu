@@ -4,6 +4,7 @@ import json
 import hashlib
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from unittest import mock
 
@@ -350,7 +351,8 @@ class NoteTests(unittest.TestCase):
 class ForcedAcceptVisibilityTests(unittest.TestCase):
     def test_a_forced_line_shows_its_real_verdict_in_the_sidecar(self):
         plan = plan_for([line("L1")])
-        gate = {"verdicts": [{"line_id": "L1", "similarity": 0.61, "passed": False,
+        gate = {"verdicts": [{"line_id": "L1", "similarity": 0.61, "passed": True,
+                              "audition_passed": False,
                               "short_line": False}],
                 "mean_similarity": 0.61, "min_similarity": 0.61}
         report = {"failed_lines": 0, "failed_batches": [], "gate": gate}
@@ -371,6 +373,102 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             self.assertEqual(record["voice_donor"], "")
             item = page.call_args.args[0][0]
             self.assertIn("below production threshold", item["notes"])
+            self.assertIn("audition-forced", item["notes"])
+
+    def test_reused_take_without_measurements_is_explicitly_unmeasured(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            take = _take_path(root / "output", "compmode/example_01.mp3")
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"take")
+            write_take_ledger(root, "unit", "L1", take, "a" * 64)
+            with mock.patch("run.generate_dub.plan_speaker",
+                            return_value=plan_for([line("L1")], model_hash="a" * 64)):
+                main(["--speakers", "unit", "--count", "1", "--root", directory,
+                      "--skip-render"])
+            self.assertIn("gate not measured", (root / "listen.html").read_text())
+            with (root / "audition.tsv").open(newline="") as stream:
+                row = next(csv.DictReader(stream, delimiter="\t"))
+            self.assertEqual(row["measurement_status"], "unavailable")
+            self.assertEqual(row["gate_passed_in_production"], "")
+
+    def test_finished_take_measurements_cover_every_card_without_changing_audio(self):
+        import run.audition as audition
+        self.assertTrue(hasattr(audition, "_measure_takes"), "finished-take measurement missing")
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            rendered = {}
+            rows = [line("L1", seconds=1.0, hungarian="Ez itt rendben van"),
+                    line("L2", seconds=1.0, hungarian="Ez itt másik mondat")]
+            for row in rows:
+                take = root / (row["line_id"] + ".wav")
+                with wave.open(str(take), "wb") as stream:
+                    stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+                    stream.writeframes(b"\x88\x13\x78\xec" * 22050)
+                rendered[row["line_id"]] = take
+            before = {key: path.read_bytes() for key, path in rendered.items()}
+            gate = audition._measure_takes({"unit": rows}, rendered,
+                transcriber=lambda path: "Ez itt rendben van" if path.stem == "L1" else "semmi")
+            verdicts = {v["line_id"]: v for v in gate["verdicts"]}
+            self.assertEqual(set(verdicts), {"L1", "L2"})
+            self.assertTrue(verdicts["L1"]["passed"])
+            self.assertFalse(verdicts["L2"]["passed"])
+            for key, verdict in verdicts.items():
+                self.assertEqual(verdict["measurement_status"], "measured")
+                self.assertEqual(verdict["measurement_scope"], "finished-audition-audio")
+                self.assertEqual(verdict["audio_sha256"], hashlib.sha256(before[key]).hexdigest())
+                self.assertEqual(rendered[key].read_bytes(), before[key])
+                self.assertAlmostEqual(verdict["duration_ratio"], 1.0)
+
+    def test_measure_takes_cli_rebuilds_diagnostics_without_rendering(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            take = _take_path(root / "output", "compmode/example_01.mp3")
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"take")
+            write_take_ledger(root, "unit", "L1", take, "a" * 64)
+            measured = {"verdicts": [{"line_id": "L1", "similarity": 0.9,
+                "passed": True, "short_line": False, "measurement_status": "measured",
+                "measurement_scope": "finished-audition-audio", "duration_ratio": 1.1,
+                "audio_sha256": hashlib.sha256(b"take").hexdigest()}]}
+            with mock.patch("run.generate_dub.plan_speaker",
+                            return_value=plan_for([line("L1")], model_hash="a" * 64)), \
+                    mock.patch("run.audition._measure_takes", return_value=measured), \
+                    mock.patch("run.generate_dub.run_dub", side_effect=AssertionError("rendered")):
+                self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root", directory,
+                                       "--skip-render", "--measure-takes"]), 0)
+            saved = json.loads((root / "gate-verdicts.json").read_text())
+            self.assertEqual(saved["verdicts"], measured["verdicts"])
+            self.assertIn("not full production QA", (root / "listen.html").read_text())
+            self.assertEqual(take.read_bytes(), b"take")
+
+    def test_measurement_failure_on_short_line_does_not_become_a_pass(self):
+        from run.audition import _measure_takes
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "take.wav"
+            with wave.open(str(take), "wb") as stream:
+                stream.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+                stream.writeframes(b"\x88\x13\x78\xec" * 22050)
+            def broken(path):
+                raise RuntimeError("offline ASR unavailable")
+            verdict = _measure_takes({"unit": [line("L1", seconds=1, hungarian="Szia")]},
+                                    {"L1": take}, transcriber=broken)["verdicts"][0]
+            self.assertTrue(verdict["short_line"])
+            self.assertFalse(verdict["passed"])
+            self.assertEqual(verdict["measurement_status"], "unavailable")
+
+    def test_stale_gate_criteria_are_labelled_preview_even_when_planner_says_ready(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            model = Path(directory)
+            (model / "model.pth").write_bytes(b"old weights")
+            digest = hashlib.sha256(b"old weights").hexdigest()
+            (model / "provenance.txt").write_text(json.dumps({"model_hash": digest,
+                "validation": {"passed": True, "model_hash": digest,
+                               "gate": {"status": "PASS"}}}))
+            summary = _speaker_summary("administrator", {"rvc_ready": True,
+                "rvc_model_hash": digest, "rvc_model_dir": model}, model.parent, 10, 10, [])
+            self.assertIn("PREVIEW ONLY", summary)
+            self.assertIn("not current", summary)
 
     def test_unusable_scores_are_named_instead_of_averaged_into_the_gate(self):
         plan = {"rvc_model_hash": "a" * 64}

@@ -105,6 +105,16 @@ def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
     own ``mean_similarity`` covers every line in the run, so showing it here
     would attribute another speaker's score to this one.
     """
+    plan = dict(plan)
+    if plan.get("rvc_ready") and not plan.get("acceptance_reason"):
+        from run.rvc_readiness import _evidence
+        directory = Path(plan.get("rvc_model_dir") or
+                         model_store / (plan.get("voice_donor") or speaker))
+        # Older planner PASS records are not necessarily current-criteria PASS.
+        if (directory / "provenance.txt").is_file():
+            reason = _evidence(directory, plan.get("rvc_model_hash"))["blocked_reason"]
+            if reason:
+                plan.update(preview_only=True, blocked_reason=reason)
     parts = []
     if lines < count:
         parts.append(f"{lines} of {count} lines (only {lines} pending for this speaker)")
@@ -186,8 +196,62 @@ def _gate_notes(verdicts: dict[str, dict]) -> dict[str, str]:
             note += " · below production threshold, shown for judgement only"
         if verdict.get("short_line"):
             note += " · short line"
+        if verdict.get("audition_forced_write"):
+            note += " · audition-forced write, not a production approval"
+        if verdict.get("measurement_scope") == "finished-audition-audio":
+            note += " · finished-audio ASR/timing diagnostic, not full production QA"
+        if verdict.get("measurement_status") == "unavailable":
+            note += " · measurement unavailable"
+        if verdict.get("duration_ratio") is not None:
+            note += f" · duration {verdict['duration_ratio']:.2f}× English"
         notes[line_id] = note
     return notes
+
+
+def _measure_takes(selected: dict, rendered: dict, *, transcriber=None) -> dict:
+    """Recover diagnostics from all finished takes, without synthesizing again.
+
+    This measures the bytes the owner hears, after FX/mastering. It is not the
+    full production verifier and does not accept a model or an audition card.
+    """
+    from qa.audio_intel import intelligibility_report
+    from qa.audio_qa import inspect_audio_file
+    from run.generate_dub import _content_token_count
+
+    if transcriber is None:
+        from qa.verifier import _whisper_model
+        model = _whisper_model()  # Cached, preinstalled offline snapshot only.
+
+        def transcriber(path):
+            segments, _ = model.transcribe(str(path), language="hu", beam_size=5,
+                                          vad_filter=False, condition_on_previous_text=False)
+            return " ".join(segment.text.strip() for segment in segments)
+
+    verdicts = []
+    for rows in selected.values():
+        for row in rows:
+            take = rendered[row["line_id"]]
+            report = intelligibility_report(row["hungarian"], take, language="hu",
+                                             transcriber=transcriber)
+            metrics = inspect_audio_file(take, target_seconds=float(row.get("seconds", 0)))
+            ratio = metrics.get("duration_ratio")
+            short = _content_token_count(row["hungarian"]) < 3
+            problems = list(report["problems"])
+            unavailable = any(str(p).startswith("transcription error:") for p in problems)
+            if not metrics.get("readable") or metrics.get("silent"):
+                problems.append("finished audio unreadable or silent")
+                unavailable = True
+            timing_ok = ratio is not None and math.isfinite(ratio) and 0.35 <= ratio < 2.5
+            if not timing_ok:
+                problems.append("duration outside production bounds")
+            verdicts.append({"line_id": row["line_id"], "similarity": report["similarity"],
+                             "passed": not unavailable and timing_ok and (short or report["passed"]),
+                             "short_line": short, "problems": problems,
+                             "transcript": report["transcript"], "duration_ratio": ratio,
+                             "measurement_status": "unavailable" if unavailable else "measured",
+                             "measurement_scope": "finished-audition-audio",
+                             "audio_sha256": hashlib.sha256(take.read_bytes()).hexdigest()})
+    return {"verdicts": verdicts}
 
 
 def main(argv=None) -> int:
@@ -204,6 +268,9 @@ def main(argv=None) -> int:
                              "installed model for that speaker (preview only)")
     parser.add_argument("--skip-render", action="store_true",
                         help="rebuild the page from takes already on disk")
+    parser.add_argument("--measure-takes", action="store_true",
+                        help="measure all finished audition takes with offline ASR and timing; "
+                             "diagnostic only, never an owner or production approval")
     parser.add_argument("--identity-json", default=None,
                         help="measured identity report from qa.audition_identity "
                              "(default: <root>/identity.json when it exists)")
@@ -315,7 +382,8 @@ def main(argv=None) -> int:
     if missing:
         raise RuntimeError("audition takes missing: " + ", ".join(missing[:10]))
 
-    gate = report.get("gate") or {}
+    gate = (_measure_takes(selected, rendered) if args.measure_takes
+            else report.get("gate") or {})
     verdicts_path = root / "gate-verdicts.json"
     models_now = {speaker: planned[speaker].get("rvc_model_hash") or ""
                   for speaker in speakers}
@@ -332,12 +400,7 @@ def main(argv=None) -> int:
                 "--skip-render cannot audition the requested candidate; existing "
                 "takes were rendered with a different model for: "
                 + ", ".join(sorted(stale_candidates)) + "; render again")
-    if gate.get("verdicts"):
-        verdicts_path.write_text(
-            json.dumps({"schema": VERDICT_SCHEMA, "seed": args.seed,
-                        "model_sha256": models_now, "verdicts": gate["verdicts"]},
-                       indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    elif verdicts_path.is_file():
+    if not gate.get("verdicts") and verdicts_path.is_file():
         # Rebuilding the page must not lose the measurement it was rendered with,
         # but a verdict from another model must not be shown under this one.
         saved = json.loads(verdicts_path.read_text())
@@ -354,6 +417,18 @@ def main(argv=None) -> int:
                 "mean_similarity": None, "min_similarity": None}
     verdicts = {verdict["line_id"]: verdict
                 for verdict in gate.get("verdicts", []) if "line_id" in verdict}
+    for line_id, verdict in verdicts.items():
+        original = verdict.get("audition_passed")
+        if original is not None:
+            verdicts[line_id] = {**verdict,
+                "passed": bool(verdict.get("passed")) and
+                          (original is True or verdict.get("short_line") is True),
+                "audition_forced_write": original is False}
+    if verdicts:
+        verdicts_path.write_text(
+            json.dumps({"schema": VERDICT_SCHEMA, "seed": args.seed,
+                        "model_sha256": models_now, "verdicts": list(verdicts.values())},
+                       indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     notes = _gate_notes(verdicts)
     summaries = {}
     for speaker in speakers:
@@ -386,8 +461,7 @@ def main(argv=None) -> int:
                        speaker_names=speakers, identity=identity)
     for item in items:
         line_id = item["id"].split(":", 1)[1]
-        if line_id in notes:
-            item["notes"] = notes[line_id]
+        item["notes"] = notes.get(line_id, "gate not measured — no production approval")
     title = f"TF2 Hungarian audition — {args.count} lines per speaker"
     if shortfalls:
         title += " (" + ", ".join(f"{speaker}: {count} available"
@@ -398,7 +472,8 @@ def main(argv=None) -> int:
     writer = csv.writer(contents, delimiter="\t", lineterminator="\n")
     writer.writerow(["speaker", "line_id", "variant", "seconds", "rel_path",
                      "hungarian", "english", "take", "model_sha256", "voice_donor",
-                     "gate_similarity", "gate_passed_in_production", "short_line"])
+                     "gate_similarity", "gate_passed_in_production", "short_line",
+                     "measurement_status", "measurement_scope", "audio_sha256"])
     for speaker in speakers:
         hash_of_model = models_now[speaker]
         for row in selected[speaker]:
@@ -409,7 +484,10 @@ def main(argv=None) -> int:
                              str(rendered[row["line_id"]]), hash_of_model,
                              planned[speaker].get("voice_donor") or "",
                              verdict.get("similarity", ""),
-                             verdict.get("passed", ""), verdict.get("short_line", "")])
+                             verdict.get("passed", ""), verdict.get("short_line", ""),
+                             verdict.get("measurement_status", "measured" if verdict else "unavailable"),
+                             verdict.get("measurement_scope", "render-gate" if verdict else ""),
+                             hashlib.sha256(rendered[row["line_id"]].read_bytes()).hexdigest()])
     try:
         sidecar_draft.write_text(contents.getvalue(), encoding="utf-8", newline="")
         os.replace(sidecar_draft, sidecar)
