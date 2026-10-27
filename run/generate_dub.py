@@ -92,7 +92,9 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  ledger: dict | None = None, ref_count: int = 3,
                  apply_accents: bool = True, require_rvc: bool = False,
                  delivery_match_refs: bool = False,
-                 input_root: str | Path = ROOT / "input") -> dict:
+                 input_root: str | Path = ROOT / "input",
+                 allow_unvalidated: bool = False,
+                 signoff_record: str | Path | None = None) -> dict:
     """Plan one speaker's work.
 
     The voice path is part of a line's identity: a take produced through RVC is
@@ -128,24 +130,66 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
             return digest
         return None
 
+    def own_evidence(owner, directory):
+        model = directory / "model.pth"
+        provenance = directory / "provenance.txt"
+        if not model.is_file() or not provenance.is_file():
+            return None, "missing trained RVC model"
+        try:
+            digest = _hash_file(model)
+            record = json.loads(provenance.read_text(encoding="utf-8"))
+            if not isinstance(record, dict):
+                raise ValueError("provenance is not a record")
+        except (OSError, ValueError, UnicodeError):
+            return None, "unreadable provenance or model bytes"
+        if record.get("model_hash") != digest:
+            return None, "provenance model hash differs from current model bytes"
+        return digest, None
+
     def resolve_model(owner):
         donor = voice_donor_for(owner)
         directory = Path(model_store) / owner
-        model, provenance = directory / "model.pth", directory / "provenance.txt"
-        ready = model.is_file() and provenance.is_file()
-        # A legacy bundle's presence is not acceptance of this donor-mapped voice.
-        own_digest = validated_digest(directory) if donor else None
+        own_digest = validated_digest(directory)
         selected_donor = donor if donor and own_digest is None else None
         model_owner = selected_donor or owner
         if selected_donor:
             directory = Path(model_store) / selected_donor
-            model = directory / "model.pth"
-            ready = validated_digest(directory) is not None
-        digest = _hash_file(model) if ready and require_rvc else None
-        return directory, digest, ready, selected_donor, model_owner
+            donor_digest = validated_digest(directory)
+            reason = None if donor_digest else "missing hash-bound validation PASS for donor"
+            if donor_digest:
+                from qa.signoff import DEFAULT_RECORD, SignoffStore
+                try:
+                    veto = SignoffStore(ROOT, signoff_record or DEFAULT_RECORD).donor_veto_for(owner, donor_digest)
+                except (OSError, ValueError, UnicodeError) as exc:
+                    reason = f"unreadable sign-off record: {exc}"
+                    veto = True
+                if veto and reason is None:
+                    reason = f"owner-ear veto of {selected_donor} donor for current model bytes"
+            ready = donor_digest is not None and reason is None
+            return directory, donor_digest if ready and require_rvc else None, ready, selected_donor, model_owner, reason, None
+        if own_digest:
+            return directory, own_digest if require_rvc else None, True, None, owner, None, None
+        digest, reason = own_evidence(owner, directory)
+        if digest is None:
+            return directory, None, False, None, owner, reason, None
+        # Only the owner of these bytes may use an ear verdict; donors are
+        # resolved above and must independently prove a hash-bound PASS.
+        from qa.signoff import DEFAULT_RECORD, SignoffStore
+        try:
+            acceptance = SignoffStore(ROOT, signoff_record or DEFAULT_RECORD).owner_ear_acceptance_for(owner, digest)
+        except (OSError, ValueError, UnicodeError) as exc:
+            return directory, None, False, None, owner, f"unreadable sign-off record: {exc}", None
+        if acceptance:
+            explanation = (f"{acceptance['basis']} acceptance signed {acceptance['date']} "
+                           f"for model {digest[:12]}…")
+            return directory, digest if require_rvc else None, True, None, owner, None, explanation
+        reason = "missing validation verdict (hash-bound PASS or owner-ear acceptance for current model bytes)"
+        if allow_unvalidated:
+            return directory, digest if require_rvc else None, False, None, owner, reason, None
+        return directory, None, False, None, owner, reason, None
 
     models = {speaker: resolve_model(speaker)}
-    model_dir, model_hash, rvc_ready, voice_donor, model_owner = models[speaker]
+    model_dir, model_hash, rvc_ready, voice_donor, model_owner, reason, acceptance_reason = models[speaker]
     references = references_for(speaker, count=ref_count, input_root=input_root)
     refs_hash = _refs_hash(references)
     ledger = ledger or {}
@@ -155,6 +199,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     pending, completed = [], 0
     owner_refs = {speaker: references}
     missing_models = [model_owner] if require_rvc and not rvc_ready else []
+    model_reasons = {model_owner: reason} if require_rvc and not rvc_ready else {}
     for row in lines:
         row = dict(row)
         owner = row.get("voice_speaker") or voice_owner_for_path(row["rel_path"], speaker)
@@ -172,27 +217,35 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         row["refs_hash"] = _refs_hash(row_refs)
         if owner not in models:
             models[owner] = resolve_model(owner)
-        directory, digest, ready, donor, model_owner = models[owner]
+        directory, digest, ready, donor, model_owner, reason, _ = models[owner]
         if require_rvc and not ready:
             missing_models.append(model_owner)
+            model_reasons[model_owner] = reason
         row["rvc_model_hash"] = digest
         row["rvc_model_dir"] = directory
         row["voice_donor"] = donor
         target = Path(output_root) / "sound/vo" / row["rel_path"]
         old = ledger.get(speaker, {}).get(row["line_id"], {})
-        if (not old.get("rejected")
+        if ((not require_rvc or ready) and not old.get("rejected")
                 and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == row["refs_hash"]
                 and old.get("rvc_model_hash") == row["rvc_model_hash"] and target.is_file()
                 and target.stat().st_size > 0):
             completed += 1
         else:
             pending.append(row)
-    blocked = ("missing trained RVC model for " + ", ".join(sorted(set(missing_models)))
+    blocked = ("; ".join(f"{owner}: {model_reasons[owner]}" for owner in sorted(set(missing_models)))
                if missing_models else None)
+    preview_only = bool(require_rvc and allow_unvalidated and blocked and all(
+        ready or (digest is not None and donor is None
+                  and reason.startswith("missing validation verdict"))
+        for _, digest, ready, donor, _, reason, _ in models.values()))
+    if preview_only:
+        blocked = "not production-ready (preview only): " + blocked
     return {"speaker": speaker, "total_lines": len(lines), "completed_lines": completed,
-            "pending_lines": pending, "rvc_ready": rvc_ready,
+            "pending_lines": pending, "rvc_ready": rvc_ready, "preview_only": preview_only,
             "rvc_model_hash": model_hash, "voice_donor": voice_donor, "refs_hash": refs_hash,
-            "references": references, "blocked_reason": blocked}
+            "references": references, "blocked_reason": blocked,
+            "acceptance_reason": acceptance_reason}
 
 
 def encode_to_output(source_wav: str | Path, target_output_path: str | Path, *,
@@ -330,6 +383,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             batch_size: int = 100, limit_per_speaker: int | None = None,
             line_ids: dict[str, list[str]] | None = None,
             apply_accents: bool = True, use_rvc: bool = False,
+            allow_unvalidated: bool = False,
             delivery_match_refs: bool = False,
             gate=None, intelligibility_gate=None, identity_gate=None,
             verifier_mode: str = "off", min_similarity: float = 0.65,
@@ -366,7 +420,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     plans = [plan_speaker(speaker, output_root=output_root, model_store=model_store,
                           ledger=ledger, ref_count=ref_count, apply_accents=apply_accents,
                           require_rvc=use_rvc, delivery_match_refs=delivery_match_refs,
-                          input_root=input_root) for speaker in selected]
+                          input_root=input_root, allow_unvalidated=allow_unvalidated) for speaker in selected]
     if limit_per_speaker is not None:
         for plan in plans:
             plan["pending_lines"] = plan["pending_lines"][:limit_per_speaker]
@@ -400,7 +454,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                        "duration_review_count": 0, "review_lines": []}}
     if dry_run:
         return report
-    if blocked and use_rvc:
+    if blocked and use_rvc and not (allow_unvalidated and all(
+            not plan["blocked_reason"] or plan["preview_only"] for plan in plans)):
         raise RuntimeError("blocked speakers: " + ", ".join(blocked))
     if not skip_gpu_check:
         from run.spike_drama3 import check_gpu_capacity, check_gpu_exclusive

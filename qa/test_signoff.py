@@ -47,6 +47,17 @@ class SignoffTests(unittest.TestCase):
         self.assertNotIn("PASS", json.dumps(result))
         self.assertNotIn("passed", result)
 
+    def test_owner_ear_accessor_requires_current_hash_latest_accept_and_explicit_basis(self):
+        self.assertIsNone(self.store.owner_ear_acceptance_for("pyro", MODEL))
+        self.append()
+        self.assertEqual(self.store.owner_ear_acceptance_for("pyro", MODEL),
+                         {"basis": "owner-ear", "date": "2026-10-27"})
+        self.assertIsNone(self.store.owner_ear_acceptance_for("pyro", "b" * 64))
+        self.append(date="2026-10-28", verdict="reject")
+        self.assertIsNone(self.store.owner_ear_acceptance_for("pyro", MODEL))
+        self.append(speaker="scout", basis="gate")
+        self.assertIsNone(self.store.owner_ear_acceptance_for("scout", MODEL))
+
     def test_pyro_cannot_be_written_with_gate_basis(self):
         for verdict in ("accept", "reject", "PASS"):
             with self.subTest(verdict=verdict), self.assertRaises(ValueError):
@@ -77,12 +88,29 @@ class SignoffTests(unittest.TestCase):
             self.assertEqual(reader.fieldnames, list(signoff.COLUMNS))
             self.assertEqual(len(list(reader)), 2)
 
-    def test_duplicate_date_and_speaker_refused_without_changing_bytes(self):
+    def test_identical_append_refused_without_changing_bytes(self):
         self.append()
         before = self.path.read_bytes()
         with self.assertRaisesRegex(ValueError, "duplicate"):
-            self.append(verdict="reject")
+            self.append()
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_same_day_rejection_supersedes_acceptance_without_erasing_history(self):
+        self.append()
+        before = self.path.read_bytes()
+        self.append(verdict="reject", note="Changed my mind")
+        self.assertTrue(self.path.read_bytes().startswith(before))
+        self.assertEqual(len(self.store.rows()), 2)
+        self.assertEqual(self.store.verdict_for("pyro")["verdict"], "reject")
+        self.assertIsNone(self.store.owner_ear_acceptance_for("pyro", MODEL))
+
+    def test_latest_matching_donor_verdict_only_vetoes_its_model_bytes(self):
+        self.append(speaker="bot_worker", verdict="reject", basis="owner-ear-veto-donor")
+        self.assertTrue(self.store.donor_veto_for("bot_worker", MODEL))
+        self.assertFalse(self.store.donor_veto_for("bot_worker", "b" * 64))
+        self.append(speaker="bot_worker", verdict="accept", basis="owner-ear",
+                    note="Later same-day review")
+        self.assertFalse(self.store.donor_veto_for("bot_worker", MODEL))
 
     def test_lookup_uses_latest_date_not_append_order(self):
         self.append(date="2026-10-28", verdict="reject")

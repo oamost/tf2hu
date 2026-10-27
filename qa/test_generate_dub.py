@@ -225,7 +225,9 @@ class DubRunnerTests(unittest.TestCase):
                 model = root / "models" / speaker
                 model.mkdir(parents=True)
                 (model / "model.pth").write_bytes(speaker.encode())
-                (model / "provenance.txt").write_text("trained")
+                digest = hashlib.sha256(speaker.encode()).hexdigest()
+                (model / "provenance.txt").write_text(json.dumps({
+                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
                     "mapping.reference_set.references_for", return_value=refs["quiet"]), mock.patch(
                     "mapping.reference_set.references_for_line",
@@ -592,14 +594,16 @@ class DubRunnerTests(unittest.TestCase):
 
     def test_speaker_plan_rvc_presence_and_blocked_reason(self):
         from run.generate_dub import plan_speaker
-        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
             root = Path(directory)
             model_store = root / "models"
             for speaker in ("scout", "heavy", "medic", "spy"):
                 model = model_store / speaker
                 model.mkdir(parents=True)
-                (model / "model.pth").touch()
-                (model / "provenance.txt").write_text("trained", encoding="utf-8")
+                (model / "model.pth").write_bytes(speaker.encode())
+                digest = hashlib.sha256(speaker.encode()).hexdigest()
+                (model / "provenance.txt").write_text(json.dumps({
+                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
                 with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
                         "mapping.reference_set.references_for", return_value=()):
                     plan = plan_speaker(speaker, model_store=model_store, require_rvc=True)
@@ -611,6 +615,216 @@ class DubRunnerTests(unittest.TestCase):
                 plan = plan_speaker("missing", model_store=model_store, require_rvc=True)
             self.assertFalse(plan["rvc_ready"])
             self.assertIn("missing trained RVC model", plan["blocked_reason"])
+
+    def test_own_model_requires_verdict_or_hash_bound_owner_ear_acceptance(self):
+        from run.generate_dub import plan_speaker
+        from qa.signoff import COLUMNS
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            model = root / "pyro"
+            model.mkdir()
+            (model / "model.pth").write_bytes(b"unvalidated pyro")
+            digest = hashlib.sha256(b"unvalidated pyro").hexdigest()
+            (model / "provenance.txt").write_text(json.dumps({"model_hash": digest,
+                                                              "validation": {}}))
+            record = root / "signoff.tsv"
+            def plan(**kwargs):
+                with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                        "mapping.reference_set.references_for", return_value=()):
+                    return plan_speaker("pyro", model_store=root, require_rvc=True,
+                                        signoff_record=record, **kwargs)
+            blocked = plan()
+            self.assertFalse(blocked["rvc_ready"])
+            self.assertFalse(blocked["preview_only"])
+            self.assertIsNone(blocked["rvc_model_hash"])
+            self.assertIn("missing validation verdict", blocked["blocked_reason"])
+            preview = plan(allow_unvalidated=True)
+            self.assertFalse(preview["rvc_ready"])
+            self.assertTrue(preview["preview_only"])
+            self.assertEqual(preview["rvc_model_hash"], digest)
+            self.assertIn("not production-ready", preview["blocked_reason"])
+            self.assertIn("missing validation verdict", preview["blocked_reason"])
+            row = dict(date="2026-10-27", speaker="pyro", verdict="accept", basis="owner-ear",
+                       model_sha256="0" * 64, page_sha256="a" * 64, seed="42", note="Approved")
+            import csv
+            with record.open("w", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
+                writer.writeheader()
+                writer.writerow(row)
+            self.assertIn("missing validation verdict", plan()["blocked_reason"])
+            row["model_sha256"] = digest
+            with record.open("w", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
+                writer.writeheader()
+                writer.writerow(row)
+            accepted = plan()
+            self.assertTrue(accepted["rvc_ready"])
+            self.assertFalse(accepted["preview_only"])
+            self.assertEqual(accepted["rvc_model_hash"], digest)
+            self.assertIsNone(accepted["blocked_reason"])
+            self.assertIn("owner-ear acceptance signed 2026-10-27", accepted["acceptance_reason"])
+
+    def test_unreadable_own_provenance_blocks_even_with_preview(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            model = Path(directory) / "pyro"
+            model.mkdir()
+            (model / "model.pth").write_bytes(b"model")
+            (model / "provenance.txt").write_text("not json")
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                for preview in (False, True):
+                    with self.subTest(preview=preview):
+                        plan = plan_speaker("pyro", model_store=directory, require_rvc=True,
+                                            allow_unvalidated=preview)
+                        self.assertFalse(plan["rvc_ready"])
+                        self.assertFalse(plan["preview_only"])
+                        self.assertIsNone(plan["rvc_model_hash"])
+                        self.assertIn("unreadable provenance", plan["blocked_reason"])
+
+    def test_preview_requires_every_foreign_line_model_to_have_proven_bytes(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            own = root / "models/scout"
+            own.mkdir(parents=True)
+            (own / "model.pth").write_bytes(b"scout")
+            digest = hashlib.sha256(b"scout").hexdigest()
+            (own / "provenance.txt").write_text(json.dumps({
+                "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+            foreign = root / "models/heavy"
+            foreign.mkdir()
+            (foreign / "model.pth").write_bytes(b"heavy")
+            foreign_digest = hashlib.sha256(b"heavy").hexdigest()
+            (foreign / "provenance.txt").write_text(json.dumps({"model_hash": foreign_digest}))
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            lines[0]["voice_speaker"] = "heavy"
+            def plan():
+                with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                        "mapping.reference_set.references_for", return_value=()):
+                    return plan_speaker("scout", model_store=root / "models", require_rvc=True,
+                                        allow_unvalidated=True)
+            preview = plan()
+            self.assertTrue(preview["preview_only"])
+            self.assertTrue(preview["rvc_ready"])
+            self.assertEqual(preview["pending_lines"][0]["rvc_model_hash"], foreign_digest)
+            (foreign / "provenance.txt").write_text(json.dumps({"model_hash": "0" * 64}))
+            blocked = plan()
+            self.assertFalse(blocked["preview_only"])
+            self.assertIn("heavy", blocked["blocked_reason"])
+
+    def test_run_dub_only_renders_unvalidated_model_with_explicit_preview(self):
+        from run.generate_dub import run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            model = root / "models/pyro"
+            model.mkdir(parents=True)
+            (model / "model.pth").write_bytes(b"pyro preview")
+            digest = hashlib.sha256(b"pyro preview").hexdigest()
+            (model / "provenance.txt").write_text(json.dumps({"model_hash": digest}))
+            lines = self._gate_lines([("P1", "Ez itt rendben van")])
+            seen = []
+            def batch(profile, specs, **kwargs):
+                seen.append(profile.rvc_model_dir)
+                take = root / "take.wav"
+                take.write_bytes(b"wav")
+                return {"profile_hash": "profile", "items": [
+                    {"line_id": specs[0].line_id, "final_wav_path": str(take)}]}
+            def encode(source, target, **kwargs):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"audio")
+                return {"sha256": hashlib.sha256(b"audio").hexdigest()}
+            options = dict(speakers=["pyro"], model_store=root / "models",
+                           output_root=root / "out", staging_root=root / "staging",
+                           input_root=root / "input", ledger_path=root / "ledger.json",
+                           use_rvc=True, skip_gpu_check=True, gate=self.fake_gate({}))
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()), mock.patch(
+                    "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                    "mapping.variant_profiles.apply_variant_dsp", side_effect=lambda source, *args: source), mock.patch(
+                    "run.generate_dub.encode_to_output", side_effect=encode):
+                with self.assertRaisesRegex(RuntimeError, "blocked speakers"):
+                    run_dub(**options)
+                self.assertFalse(seen)
+                report = run_dub(**options, allow_unvalidated=True)
+            self.assertEqual(seen, [model])
+            self.assertEqual(report["completed_lines"], 1)
+            self.assertTrue(report["plans"][0]["preview_only"])
+            self.assertFalse(report["plans"][0]["rvc_ready"])
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                plain = run_dub(**{**options, "use_rvc": False},
+                                allow_unvalidated=True, dry_run=True)
+            self.assertFalse(plain["plans"][0]["preview_only"])
+
+    def test_donor_veto_blocks_exact_donor_bytes_but_not_new_or_own_model(self):
+        from run.generate_dub import plan_speaker
+        from qa.signoff import COLUMNS
+        import csv
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            donor = root / "models/scout"
+            donor.mkdir(parents=True)
+            record = root / "signoff.tsv"
+            def promote(data):
+                (donor / "model.pth").write_bytes(data)
+                digest = hashlib.sha256(data).hexdigest()
+                (donor / "provenance.txt").write_text(json.dumps({
+                    "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+                return digest
+            digest = promote(b"rejected donor")
+            with record.open("w", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
+                writer.writeheader()
+                writer.writerow(dict(date="2026-10-27", speaker="bot_worker", verdict="reject",
+                                     basis="owner-ear-veto-donor", model_sha256=digest,
+                                     page_sha256="a" * 64, seed="42", note="Rejected by owner"))
+            def plan():
+                with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                        "mapping.reference_set.references_for", return_value=()):
+                    return plan_speaker("bot_worker", model_store=root / "models", require_rvc=True,
+                                        allow_unvalidated=True, signoff_record=record)
+            vetoed = plan()
+            self.assertFalse(vetoed["preview_only"])
+            self.assertFalse(vetoed["rvc_ready"])
+            self.assertIn("veto", vetoed["blocked_reason"])
+            new_digest = promote(b"new donor")
+            self.assertEqual(plan()["rvc_model_hash"], new_digest)
+            self.assertTrue(plan()["rvc_ready"])
+            own = root / "models/bot_worker"
+            own.mkdir()
+            (own / "model.pth").write_bytes(b"own passed")
+            own_digest = hashlib.sha256(b"own passed").hexdigest()
+            (own / "provenance.txt").write_text(json.dumps({
+                "model_hash": own_digest, "validation": {"passed": True, "model_hash": own_digest}}))
+            self.assertTrue(plan()["rvc_ready"])
+            self.assertIsNone(plan()["voice_donor"])
+
+    def test_owner_ear_acceptance_cannot_approve_an_unvalidated_donor(self):
+        from run.generate_dub import plan_speaker
+        from qa.signoff import COLUMNS
+        import csv
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            donor = root / "scout"
+            donor.mkdir()
+            (donor / "model.pth").write_bytes(b"unvalidated donor")
+            digest = hashlib.sha256(b"unvalidated donor").hexdigest()
+            (donor / "provenance.txt").write_text(json.dumps({"model_hash": digest}))
+            record = root / "signoff.tsv"
+            with record.open("w", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter="\t", lineterminator="\n")
+                writer.writeheader()
+                writer.writerow(dict(date="2026-10-27", speaker="scout", verdict="accept",
+                                     basis="owner-ear", model_sha256=digest, page_sha256="a" * 64,
+                                     seed="42", note="not a gate PASS"))
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                plan = plan_speaker("bot_worker", model_store=root, require_rvc=True,
+                                    allow_unvalidated=True, signoff_record=record)
+            self.assertFalse(plan["rvc_ready"])
+            self.assertFalse(plan["preview_only"])
+            self.assertIsNone(plan["rvc_model_hash"])
 
     def test_bot_worker_plan_uses_donor_hash_and_keeps_robot_voice(self):
         from run.generate_dub import plan_speaker
@@ -653,7 +867,9 @@ class DubRunnerTests(unittest.TestCase):
             model = root / "scout"
             model.mkdir()
             (model / "model.pth").write_bytes(b"own model")
-            (model / "provenance.txt").write_text("trained")
+            digest = hashlib.sha256(b"own model").hexdigest()
+            (model / "provenance.txt").write_text(json.dumps({
+                "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
                     "mapping.reference_set.references_for", return_value=()):
                 plan = plan_speaker("scout", model_store=root, require_rvc=True)

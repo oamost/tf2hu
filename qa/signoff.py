@@ -59,13 +59,8 @@ def _read(text):
     if reader.fieldnames != list(COLUMNS):
         raise ValueError("sign-off header does not match declared columns")
     rows = list(reader)
-    seen = set()
     for row in rows:
         _validate(row)
-        key = (row["date"], row["speaker"])
-        if key in seen:
-            raise ValueError("duplicate date/speaker sign-off: " + repr(key))
-        seen.add(key)
     return rows
 
 
@@ -118,12 +113,38 @@ class SignoffStore:
         rows = [row for row in self.rows() if row["speaker"] == speaker]
         if not rows:
             return None
-        latest = max(rows, key=lambda row: row["date"])
+        latest = max(enumerate(rows), key=lambda item: (item[1]["date"], item[0]))[1]
         try:
             current = hashlib.sha256((self.audition_dir / "listen.html").read_bytes()).hexdigest()
         except FileNotFoundError:
             current = None
         return {**latest, "stale": latest["page_sha256"] != current}
+
+    def owner_ear_acceptance_for(self, speaker, model_sha256):
+        """Read the latest owner's ear verdict for these exact model bytes.
+
+        Page freshness is not consulted: the recorded judgment is bound to the
+        model hash, while ``verdict_for`` handles page-specific review state.
+        """
+        _sha256(model_sha256)
+        rows = [row for row in self.rows() if row["speaker"] == speaker]
+        if not rows:
+            return None
+        latest = max(enumerate(rows), key=lambda item: (item[1]["date"], item[0]))[1]
+        if (latest["verdict"] == "accept" and latest["basis"] == "owner-ear"
+                and latest["model_sha256"] == model_sha256):
+            return {"basis": latest["basis"], "date": latest["date"]}
+        return None
+
+    def donor_veto_for(self, speaker, model_sha256):
+        """Whether the latest judgment for this speaker and donor bytes is a veto."""
+        _sha256(model_sha256)
+        rows = [row for row in self.rows() if row["speaker"] == speaker
+                and row["model_sha256"] == model_sha256]
+        if not rows:
+            return False
+        latest = max(enumerate(rows), key=lambda item: (item[1]["date"], item[0]))[1]
+        return latest["verdict"] == "reject" and latest["basis"] == "owner-ear-veto-donor"
 
     def append(self, *, date, speaker, verdict, basis, seed, note=""):
         """Append once; neither hashes nor a gate PASS can be caller-supplied."""
@@ -142,8 +163,8 @@ class SignoffStore:
             handle.seek(0)
             text = handle.read()
             existing = _read(text) if text else []
-            if any((old["date"], old["speaker"]) == (date, speaker) for old in existing):
-                raise ValueError(f"duplicate date/speaker sign-off: {date}/{speaker}")
+            if row in existing:
+                raise ValueError(f"duplicate sign-off: {date}/{speaker}")
             writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter="\t",
                                     lineterminator="\n")
             if not text:
