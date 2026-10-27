@@ -165,6 +165,54 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("medic: TRAIN + VALIDATE", output.getvalue())
 
+    def test_dry_run_reports_the_adoption_it_will_actually_perform(self):
+        """A re-validation must not be announced as hours of retraining.
+
+        ``process_candidate`` adopts the installed bundle when its identity
+        already matches, but the dry run only counted an explicit ``--adopt``, so
+        a revalidation wave looked like a full retrain of every speaker.
+        """
+        dataset = self.root / "datasets" / "medic"
+        (dataset / "train").mkdir(parents=True)
+        (dataset / "train" / "sample.wav").write_bytes(b"sample")
+        models = self.root / "models"
+        active = models / "medic"
+        active.mkdir(parents=True)
+        (active / "model.pth").write_bytes(b"installed")
+        (active / "provenance.txt").write_text(json.dumps({
+            "model_hash": hashlib.sha256(b"installed").hexdigest(),
+            "dataset_hash": "d" * 64, "training_identity": "identity-x"}))
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), \
+                patch.object(rvc_retrain, "current_validation_identity", return_value="test"), \
+                patch.object(rvc_retrain, "training_identity", return_value="identity-x"), \
+                patch.object(rvc_retrain, "dataset_hash", return_value="d" * 64):
+            code = rvc_retrain.main(["medic", "--dataset-root", str(dataset.parent),
+                                     "--model-root", str(models), "--dry-run"])
+        self.assertEqual(code, 0)
+        self.assertIn("medic: ADOPT + VALIDATE", output.getvalue())
+
+    def test_dry_run_still_reports_a_retrain_for_a_changed_identity(self):
+        dataset = self.root / "datasets" / "medic"
+        (dataset / "train").mkdir(parents=True)
+        (dataset / "train" / "sample.wav").write_bytes(b"sample")
+        models = self.root / "models"
+        active = models / "medic"
+        active.mkdir(parents=True)
+        (active / "model.pth").write_bytes(b"installed")
+        (active / "provenance.txt").write_text(json.dumps({
+            "model_hash": hashlib.sha256(b"installed").hexdigest(),
+            "dataset_hash": "d" * 64, "training_identity": "older-identity"}))
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), \
+                patch.object(rvc_retrain, "current_validation_identity", return_value="test"), \
+                patch.object(rvc_retrain, "training_identity", return_value="identity-x"), \
+                patch.object(rvc_retrain, "dataset_hash", return_value="d" * 64):
+            code = rvc_retrain.main(["medic", "--dataset-root", str(dataset.parent),
+                                     "--model-root", str(models), "--dry-run"])
+        self.assertEqual(code, 0)
+        self.assertIn("medic: TRAIN + VALIDATE", output.getvalue())
+
     def test_adoption_refuses_different_dataset_or_scratch_training(self):
         self.train(self.active)
         with self.assertRaisesRegex(ValueError, "dataset"):

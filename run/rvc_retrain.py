@@ -517,6 +517,18 @@ def promote(root: Path, speaker: str, candidate: Path) -> None:
     journal.unlink(missing_ok=True)
 
 
+def adoption_source(root: Path, speaker: str, identity: str) -> Path | None:
+    """The installed bundle that a run re-validates instead of retraining.
+
+    ``process_candidate`` decides this at run time, so the dry run must use the
+    same predicate or it announces hours of training that will not happen.
+    """
+    active = Path(root) / speaker
+    if not (active / "provenance.txt").is_file():
+        return None
+    return active if checked_record(active).get("training_identity") == identity else None
+
+
 def process_candidate(speaker: str, root: Path, identity: str, train, validate,
                       *, adopt: Path | None = None,
                       validation_identity: str = "") -> dict:
@@ -686,7 +698,8 @@ def main(argv=None) -> int:
         digest = dataset_hash(dataset)
         identity = training_identity(digest, PARAMETERS, dependencies)
         if args.dry_run:
-            print(f"{speaker}: {'ADOPT + VALIDATE' if speaker in adopted else 'TRAIN + VALIDATE'} "
+            planned = adopted.get(speaker) or adoption_source(root, speaker, identity)
+            print(f"{speaker}: {'ADOPT + VALIDATE' if planned else 'TRAIN + VALIDATE'} "
                   f"candidate={root / '_candidates' / speaker / identity} "
                   f"training_identity={identity}")
             continue
