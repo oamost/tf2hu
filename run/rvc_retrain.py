@@ -30,6 +30,9 @@ PINNED = {
 }
 PARAMETERS = {"epochs": 40, "batch": 32, "save_every": 10,
               "cache_gpu": 1, "rate": "48k", "version": "v2", "f0": 1}
+EVALUATION_ENVIRONMENT = ("CUDA_VISIBLE_DEVICES", "RVC_CUDA_GRAPH",
+                          "RVC_CUDA_GRAPH_MAX_CACHE", "PYTORCH_CUDA_ALLOC_CONF",
+                          "PYTORCH_ALLOC_CONF")
 
 
 def write_record(path: Path, record: dict) -> None:
@@ -153,11 +156,18 @@ def validation_identity(dependencies: list[Path], runtime: dict) -> str:
                              dependencies)
 
 
+def evaluation_environment(environment=None) -> dict:
+    """Capture only environment settings that can change validation execution."""
+    environment = os.environ if environment is None else environment
+    return {name: {"set": name in environment, "value": environment.get(name)}
+            for name in EVALUATION_ENVIRONMENT}
+
+
 def evaluation_dependencies(asr_snapshot: list[Path], inference_root: Path,
                            *, root: Path = ROOT) -> list[Path]:
     dependencies = [root / "qa/rvc_roundtrip.py", root / "qa/audio_qa.py",
                     root / "pipeline/rvc_convert.py", root / "pipeline/rvc_seed.py",
-                    root / "run/rvc_retrain.py"]
+                    root / "run/rvc_retrain.py", root / "thirdparty/rvc/tools/cuda_graph.py"]
     dependencies += sorted(path for path in asr_snapshot if path.is_file())
     dependencies += sorted(path for path in Path(inference_root).rglob("*.py") if path.is_file())
     return dependencies
@@ -172,15 +182,20 @@ def current_validation_identity() -> str:
               "('faster-whisper','ctranslate2','av','numpy')}}))")
     runtime = subprocess.run([str(ROOT / "thirdparty/venv/bin/python"), "-c", script],
                              cwd=ROOT, capture_output=True, text=True, check=True)
-    infer_script = ("import importlib.metadata as m,json,sys; "
-                    "print(json.dumps({'python':sys.version, **{n:m.version(n) for n in "
+    infer_script = ("import importlib.metadata as m,json,sys,torch; "
+                    "cuda={'available':torch.cuda.is_available(),'devices':[]}; "
+                    "cuda['devices']=[{'name':torch.cuda.get_device_name(i),"
+                    "'capability':torch.cuda.get_device_capability(i)} "
+                    "for i in range(torch.cuda.device_count())] if cuda['available'] else []; "
+                    "print(json.dumps({'python':sys.version,'cuda':cuda, **{n:m.version(n) for n in "
                     "('torch','numpy')}}))")
     infer_runtime = subprocess.run([str(ROOT / "thirdparty/rvc_env/bin/python"), "-c",
                                     infer_script], cwd=ROOT, capture_output=True, text=True,
                                    check=True)
     return validation_identity(dependencies, {"validator": json.loads(runtime.stdout),
                                                "inference": json.loads(infer_runtime.stdout),
-                                               "seed": 42})
+                                                "seed": 42,
+                                                "evaluation_environment": evaluation_environment()})
 
 
 def validation_command(model: Path, dataset: Path, out: Path,

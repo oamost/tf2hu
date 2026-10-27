@@ -367,6 +367,36 @@ class CandidateTests(unittest.TestCase):
         self.assertNotEqual(first, other_runtime)
         self.assertNotEqual(first, other_asr)
 
+    def test_evaluation_environment_changes_validation_not_training_identity(self):
+        dependency = self.root / "train.py"
+        dependency.write_bytes(b"training code")
+        training = rvc_retrain.training_identity("dataset", {"seed": 42}, [dependency])
+        base = {}
+        first = rvc_retrain.validation_identity(
+            [dependency], {"seed": 42, "evaluation_environment":
+                           rvc_retrain.evaluation_environment(base)})
+        settings = {
+            "CUDA_VISIBLE_DEVICES": "",
+            "RVC_CUDA_GRAPH": "1",
+            "RVC_CUDA_GRAPH_MAX_CACHE": "8",
+            "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+            "PYTORCH_ALLOC_CONF": "max_split_size_mb:128",
+        }
+        for name, value in settings.items():
+            changed = {**base, name: value}
+            identity = rvc_retrain.validation_identity(
+                [dependency], {"seed": 42, "evaluation_environment":
+                               rvc_retrain.evaluation_environment(changed)})
+            self.assertNotEqual(first, identity, name)
+            self.assertEqual(training, rvc_retrain.training_identity(
+                "dataset", {"seed": 42}, [dependency]))
+        self.assertNotEqual(rvc_retrain.evaluation_environment({}),
+                            rvc_retrain.evaluation_environment({"CUDA_VISIBLE_DEVICES": ""}))
+
+    def test_cuda_graph_executor_is_an_evaluation_dependency(self):
+        deps = rvc_retrain.evaluation_dependencies([], self.root / "infer", root=self.root)
+        self.assertIn(self.root / "thirdparty/rvc/tools/cuda_graph.py", deps)
+
     def test_repeated_same_weight_passes_update_metadata_without_backup_collision(self):
         for identity in ("first", "second", "third"):
             rvc_retrain.process_candidate("speaker", self.root, "identity", self.train,
