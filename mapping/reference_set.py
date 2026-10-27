@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -82,6 +83,70 @@ def voice_owner_for_path(rel_path: str, default_speaker: str) -> str:
     return "bombinomicon" if "sf12_bcon" in rel_path.lower() else default_speaker
 
 
+@lru_cache(maxsize=1)
+def _source_aliases() -> dict[str, frozenset[str]]:
+    """Transitive equivalence groups from the verified raw-byte alias manifest."""
+    neighbors: dict[str, set[str]] = {}
+    with (ROOT / "mapping" / "audio_aliases.tsv").open(
+            encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            left, right = row["target"].lower(), row["donor"].lower()
+            neighbors.setdefault(left, set()).add(right)
+            neighbors.setdefault(right, set()).add(left)
+    groups: dict[str, frozenset[str]] = {}
+    for first in neighbors:
+        if first in groups:
+            continue
+        visited = {first}
+        pending = [first]
+        while pending:
+            current = pending.pop()
+            for other in neighbors[current] - visited:
+                visited.add(other)
+                pending.append(other)
+        group = frozenset(visited)
+        groups.update((member, group) for member in group)
+    return groups
+
+
+def _audio_digest(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _matches_target(candidate_id: str, target_id: str,
+                    input_root: str | Path) -> bool:
+    """Reject the original recording, verified aliases and equal raw audio bytes.
+
+    Avoid treating equal transcripts as equal recordings: a different spoken
+    performance is an independent reference, while identical audio is not.
+    Fail closed if the target itself is missing, rather than claiming that a
+    filename-only check establishes conditioning independence.
+    """
+    target_id = target_id.replace("\\", "/")
+    candidate_id = candidate_id.replace("\\", "/")
+    target_key, candidate_key = target_id.lower(), candidate_id.lower()
+    if candidate_key == target_key or candidate_key in _source_aliases().get(target_key, ()):
+        return True
+    # The game may use mixed-case filenames on a case-sensitive filesystem.
+    base = Path(input_root) / "sound" / "vo"
+    target = base / target_id
+    candidate = base / candidate_id
+    if not target.is_file():
+        raise FileNotFoundError(f"reference target audio is missing: {target}")
+    if not candidate.is_file() or target.stat().st_size != candidate.stat().st_size:
+        return False
+    return _audio_digest(target) == _audio_digest(candidate)
+
+
+def _clip_matches_target(clip: ReferenceClip, target_id: str,
+                         input_root: str | Path) -> bool:
+    return _matches_target(clip.clip_id, target_id, input_root)
+
+
 def voice_donor_for(speaker: str) -> str | None:
     """Return only an explicit, valid donor; never guess an identity substitute."""
     if speaker not in VOICE_DONORS:
@@ -137,7 +202,8 @@ def classify_delivery_register(delivery: str, tags: str = "",
 
 
 def select_reference_clips(speaker: str, count: int = MAX_REFS_PER_SPEAKER,
-                           *, input_root: str | Path = ROOT / "input"
+                           *, input_root: str | Path = ROOT / "input",
+                           exclude_target: str = ""
                            ) -> tuple[ReferenceClip, ...]:
     if speaker in CARRY_ONLY_SPEAKERS:
         return ()
@@ -178,6 +244,32 @@ def select_reference_clips(speaker: str, count: int = MAX_REFS_PER_SPEAKER,
                            key=lambda item: (abs(item[2] - 3.5), item[0]))
         chosen.extend(remaining[:MAX_REFS_PER_SPEAKER - len(chosen)])
     chosen.sort(key=lambda item: (abs(item[2] - 3.5), item[0]))
+    if exclude_target:
+        # Preserve the established default pack whenever it is independent.
+        # Replacements use unused frozen-pack members first, then the trusted
+        # pool in deterministic duration/path order. Never silently reuse the
+        # target when a speaker has too few independent references.
+        original = chosen[:count]
+        kept = [item for item in original
+                if not _matches_target(item[0], exclude_target, input_root)]
+        if len(kept) != count:
+            already = {item[0] for item in kept}
+            original_ids = {item[0] for item in chosen}
+            alternatives = chosen[count:] + sorted(
+                (item for item in eligible if item[0] not in original_ids),
+                key=lambda item: (abs(item[2] - 3.5), item[0]))
+            for item in alternatives:
+                if (item[0] not in already
+                        and not _matches_target(item[0], exclude_target, input_root)):
+                    kept.append(item)
+                    already.add(item[0])
+                    if len(kept) == count:
+                        break
+            if len(kept) != count:
+                raise ValueError(
+                    f"fewer than {count} independent reference clips for {speaker}"
+                    f" excluding {exclude_target}")
+        chosen = kept
     return tuple(ReferenceClip(
         speaker=speaker, clip_id=clip_id,
         audio_path=str(Path(input_root) / "sound" / "vo" / clip_id),
@@ -242,27 +334,29 @@ def select_register_reference_clips(
     for tier in tiers:
         for clip, candidate_register, candidate_variant in sorted(
                 pool, key=lambda entry: (abs(entry[0].seconds - 3.5), entry[0].clip_id)):
-            if clip.clip_id not in used and tier(candidate_register, candidate_variant):
+            if (clip.clip_id not in used and tier(candidate_register, candidate_variant)
+                    and (not path or not _clip_matches_target(clip, path, input_root))):
                 chosen.append(clip)
                 used.add(clip.clip_id)
                 if len(chosen) == count:
                     return tuple(chosen)
 
     # A short or sparse register (notably bot_worker) falls back to the
-    # established pack, then other trusted clips if the pack contains the target.
-    for clip in select_reference_clips(actual_speaker, count=count, input_root=input_root):
-        if clip.clip_id != path and clip.clip_id not in used:
-            chosen.append(clip)
-            used.add(clip.clip_id)
-            if len(chosen) == count:
-                return tuple(chosen)
-    for clip in sorted(fallback_pool, key=lambda c: (abs(c.seconds - 3.5), c.clip_id)):
+    # established pack, then other trusted independent clips.
+    for clip in select_reference_clips(actual_speaker, count=count,
+                                       input_root=input_root, exclude_target=path):
         if clip.clip_id not in used:
             chosen.append(clip)
             used.add(clip.clip_id)
             if len(chosen) == count:
                 return tuple(chosen)
-    raise ValueError(f"fewer than {count} eligible reference clips for {actual_speaker}")
+    for clip in sorted(fallback_pool, key=lambda c: (abs(c.seconds - 3.5), c.clip_id)):
+        if clip.clip_id not in used and (not path or not _clip_matches_target(clip, path, input_root)):
+            chosen.append(clip)
+            used.add(clip.clip_id)
+            if len(chosen) == count:
+                return tuple(chosen)
+    raise ValueError(f"fewer than {count} independent reference clips for {actual_speaker}")
 
 
 def references_for_line(
@@ -273,6 +367,31 @@ def references_for_line(
                  for clip in select_register_reference_clips(
                      speaker, delivery=delivery, tags=tags, path=path,
                      count=count, input_root=input_root))
+
+
+def exclude_target_references(
+        speaker: str, *, target_path: str, references: tuple[Reference, ...],
+        input_root: str | Path = ROOT / "input") -> tuple[Reference, ...]:
+    """Protect default production references without changing independent packs."""
+    base = Path(input_root) / "sound" / "vo"
+    if not target_path:
+        raise ValueError("target_path is required for production references")
+    for ref in references:
+        try:
+            clip_id = Path(ref.audio_path).relative_to(base).as_posix()
+        except ValueError as exc:
+            # Existing callers may pass deliberately unresolved synthetic refs
+            # in a fixture. Never silently permit a *real* external source.
+            if Path(ref.audio_path).is_file():
+                raise ValueError(f"reference outside input sound/vo: {ref.audio_path}") from exc
+            continue
+        if _matches_target(clip_id, target_path, input_root):
+            selected = select_reference_clips(
+                speaker, count=len(references), input_root=input_root,
+                exclude_target=target_path)
+            return tuple(Reference(audio_path=clip.audio_path, text=clip.text)
+                         for clip in selected)
+    return references
 
 
 def references_for(speaker: str, count: int = DEFAULT_REF_COUNT,

@@ -248,7 +248,7 @@ class RunSequenceTests(unittest.TestCase):
                 for item in sequence:
                     (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes())
                 return SimpleNamespace(returncode=0,
-                                       stdout="session prepare_ms=2 wall_ms=3 family=fish_drama3 task=tts mode=cuda",
+                                       stdout=("session prepare_ms=2 wall_ms=3 family=fish_drama3 task=tts mode=cuda\n" + "\n".join(f"request id={item['id']} reached_limit=false" for item in sequence)),
                                        stderr="")
 
             # The public API pins the expected values; patch asset validation to
@@ -262,6 +262,109 @@ class RunSequenceTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             self.assertEqual(info["session"]["family"], "fish_drama3")
             self.assertEqual(len(calls), 1)
+
+
+    def test_valid_wav_with_generation_limit_is_retried_not_installed(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            target = root / "accepted.wav"
+            calls = []
+
+            def fake_runner(command, **kwargs):
+                sequence_path = Path(command[command.index("--request-sequence") + 1])
+                sequence = json.loads(sequence_path.read_text(encoding="utf-8"))
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                calls.append(sequence)
+                limit = len(calls) == 1
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes(value=700 if limit else 1800))
+                return SimpleNamespace(returncode=0, stderr="", stdout="\n".join(
+                    f"request id={item['id']} reached_limit={'true' if limit else 'false'} frames=512"
+                    for item in sequence))
+
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                info = adapter.run_sequence([request(line_id="limit", output_path=str(target),
+                                                     sampling=sr.Sampling(seed=42))],
+                                            staging_dir=root / "stage", runner=fake_runner)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0][0]["seed"], 42)
+            self.assertEqual(calls[1][0]["seed"], 1042)
+            self.assertEqual(target.read_bytes(), wav_bytes(value=1800))
+            item = info["items"][0]
+            self.assertIs(item["reached_limit"], False)
+            self.assertEqual([r["status"] for r in item["attempt_history"]],
+                             ["generation_limit_reached", "accepted"])
+            self.assertEqual([r["seed"] for r in item["attempt_history"]], [42, 1042])
+            self.assertEqual(item["attempt"], 1)
+
+    def test_generation_limit_all_retries_blocks_output_and_reports_provenance(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "should_not_exist.wav"
+            def runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes())
+                return SimpleNamespace(returncode=0, stderr="", stdout="\n".join(
+                    f"request id={item['id']} reached_limit=true" for item in sequence))
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                with self.assertRaisesRegex(ValueError, "generation_limit_reached") as caught:
+                    adapter.run_sequence([request(line_id="truncated", output_path=str(output),
+                                                  sampling=sr.Sampling(seed=12))],
+                                         staging_dir=root / "stage", runner=runner, retries=1)
+            self.assertFalse(output.exists())
+            self.assertEqual([x["seed"] for x in caught.exception.attempt_history["truncated"]],
+                             [12, 1012])
+
+    def test_failed_chunk_retries_all_chunks_without_mixing_old_audio(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            target = root / "combined.wav"
+            attempts = []
+
+            def fake_runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                attempts.append(sequence)
+                lines = []
+                for index, item in enumerate(sequence):
+                    limited = len(attempts) == 1 and index == 1
+                    value = 1000 if len(attempts) == 1 else 2300
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes(frames=4410, value=value))
+                    lines.append(f"request id={item['id']} reached_limit={'true' if limited else 'false'}")
+                return SimpleNamespace(returncode=0, stderr="", stdout="\n".join(lines))
+
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                info = adapter.run_sequence(
+                    [request(line_id="multi", text="Első. Második.", chunk_chars=6,
+                             output_path=str(target), sampling=sr.Sampling(seed=19))],
+                    staging_dir=root / "stage", runner=fake_runner)
+            self.assertEqual([len(seq) for seq in attempts], [2, 2])
+            with wave.open(str(target), "rb") as wav:
+                self.assertEqual(wav.getnframes(), 8820)
+                samples = wav.readframes(8820)
+                self.assertEqual(samples, (2300).to_bytes(2, "little", signed=True) * 8820)
+            history = info["items"][0]["attempt_history"]
+            self.assertEqual([item["status"] for item in history],
+                             ["superseded_by_retry", "generation_limit_reached", "accepted", "accepted"])
+            self.assertEqual(info["items"][0]["attempt"], 1)
+
+    def test_missing_completion_status_must_not_silently_approve_wav(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "unknown.wav"
+            def runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes())
+                return SimpleNamespace(returncode=0, stderr="", stdout="session wall_ms=3")
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                with self.assertRaisesRegex(ValueError, "generation_limit_unknown"):
+                    adapter.run_sequence([request(line_id="unknown", output_path=str(output))],
+                                         staging_dir=root / "stage", runner=runner, retries=0)
+            self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

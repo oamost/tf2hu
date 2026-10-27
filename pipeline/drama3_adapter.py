@@ -421,6 +421,8 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                                 extra_session=extra_session)
         pending = list(range(len(item_map)))
         outputs = {}
+        accepted_metrics = {}
+        attempt_history = {req: [] for req in group}
         for attempt in range(retries + 1):
             if not pending:
                 break
@@ -430,6 +432,10 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                 # concatenation cannot mix chunks from different attempts.
                 for req in retry_requests:
                     outputs.pop(req, None)
+                    accepted_metrics.pop(req, None)
+                    for event in attempt_history[req]:
+                        if event["status"] == "accepted":
+                            event["status"] = "superseded_by_retry"
                 retry_sequence, retry_map = build_cli_sequence(
                     retry_requests, cache_dir, extra=extra_request, ffmpeg=ffmpeg,
                     runner=runner)
@@ -441,6 +447,7 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                 sequence_path = staging / f"sequence_{group_index}_retry{attempt}.json"
                 _write_sequence(sequence_path, retry_sequence)
                 item_map = retry_map
+                sequence = retry_sequence
                 pending = list(range(len(item_map)))
                 command = build_command(cli_path, model_path, sequence_path, out_dir,
                                         backend=backend, device=device, task=task,
@@ -449,6 +456,11 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                                         disk_experts=disk_experts,
                                         expert_cache_size=expert_cache_size,
                                         threads=threads, extra_session=extra_session)
+            # Reused request IDs and out_dir must never turn an earlier attempt's
+            # leftover WAV into success when the CLI omits its current output.
+            for index in pending:
+                (out_dir / f"{item_map[index][0]}.wav").unlink(missing_ok=True)
+            seeds = {entry["id"]: entry.get("seed") for entry in sequence}
             last_command = command
             completed = runner(command, env=env, capture_output=True, text=True,
                                timeout=timeout)
@@ -463,24 +475,48 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
             for index in pending:
                 req_id, output_path, req = item_map[index]
                 generated = out_dir / f"{req_id}.wav"
-                if not generated.is_file():
+                req_metrics = parsed["requests"].get(req_id, {})
+                limit = req_metrics.get("reached_limit")
+                evidence = {"attempt": attempt, "request_id": req_id,
+                            "seed": seeds.get(req_id), "reached_limit": limit}
+                # The pinned native runtime emits completion information per
+                # chunk. A valid RIFF header does not establish a completed
+                # sentence, and absent/malformed completion evidence is not PASS.
+                if limit is not False:
+                    evidence["status"] = ("generation_limit_reached" if limit is True
+                                          else "generation_limit_unknown")
+                    generated.unlink(missing_ok=True)
                     failed.append(index)
-                    continue
-                output_path = Path(output_path)
-                output_path.parent.mkdir(parents=True, exist_ok=True)
-                part_target = staging / f"{req_id}.wav"
-                os.replace(generated, part_target)
-                try:
-                    verify_wav_output(part_target)
-                except (ValueError, wave.Error, OSError):
-                    part_target.unlink(missing_ok=True)
+                elif not generated.is_file():
+                    evidence["status"] = "missing_wav"
                     failed.append(index)
                 else:
-                    outputs.setdefault(req, []).append((output_path, part_target))
+                    output_path = Path(output_path)
+                    part_target = staging / f"{req_id}.wav"
+                    os.replace(generated, part_target)
+                    try:
+                        verify_wav_output(part_target)
+                    except (ValueError, wave.Error, OSError):
+                        part_target.unlink(missing_ok=True)
+                        evidence["status"] = "invalid_wav"
+                        failed.append(index)
+                    else:
+                        evidence["status"] = "accepted"
+                        outputs.setdefault(req, []).append((output_path, part_target))
+                        accepted_metrics.setdefault(req, []).append((req_id, req_metrics, attempt))
+                attempt_history[req].append(evidence)
             pending = failed
         if pending:
-            ids = [item_map[index][0] for index in pending]
-            raise ValueError(f"failed to synthesize valid WAV output after retries: {ids}")
+            # Retain the attempts and actual seeds when a caller catches the
+            # failure. The generation runner also records the final reason in
+            # its existing per-line failed-batch evidence; it never encodes this
+            # incomplete result, even for the audition-only path.
+            last = [(item_map[index][2].line_id, attempt_history[item_map[index][2]][-1]["status"])
+                    for index in pending]
+            exc = ValueError("incomplete Drama 3 generation after retries: "
+                             + ", ".join(f"{line_id}: {reason}" for line_id, reason in last))
+            exc.attempt_history = {req.line_id: entries for req, entries in attempt_history.items()}
+            raise exc
         for req in group:
             parts = outputs.get(req, [])
             if not parts:
@@ -494,10 +530,9 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
             else:
                 concat_wav_parts([part_path for _, part_path in parts], target)
             audio_info = verify_wav_output(target)
-            related_ids = [req_id for req_id, out_p, parent_req in item_map
-                           if parent_req == req]
-            primary_id = related_ids[0] if related_ids else f"req_{req.line_id}"
-            req_metrics = parsed["requests"].get(primary_id, {})
+            successful = accepted_metrics[req]
+            primary_id, req_metrics, _ = successful[0]
+            related_ids = [req_id for req_id, _, _ in successful]
             all_items.append({
                 "line_id": req.line_id,
                 "request_id": primary_id,
@@ -508,11 +543,12 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                 "x_realtime": req_metrics.get("x_realtime"),
                 "peak_rss_mb": req_metrics.get("peak_rss_mb"),
                 "frames": req_metrics.get("frames"),
-                "reached_limit": req_metrics.get("reached_limit"),
+                "reached_limit": False,
                 "wav_info": audio_info,
                 "audio": audio_info,
                 "requests": related_ids,
-                "attempt": attempt,
+                "attempt": max(attempt for _, _, attempt in successful),
+                "attempt_history": attempt_history[req],
             })
     return {"items": all_items, "session": session, "assets": assets,
             "command": last_command, "returncode": 0}

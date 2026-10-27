@@ -203,6 +203,99 @@ class ReferenceSetTests(unittest.TestCase):
                              'bot_worker', count=3)})
 
 
+class ReferenceIndependenceTests(unittest.TestCase):
+    """Small source-backed fixtures: no audio generation or external models."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.input_root = Path(self.temp.name) / "input"
+        self.base = self.input_root / "sound" / "vo"
+        self.base.mkdir(parents=True)
+        self.rows = []
+        for index in range(9):
+            clip_id = f"scout_{index:02}.mp3"
+            (self.base / clip_id).write_bytes(f"recording-{index}".encode())
+            self.rows.append({
+                "id": clip_id, "speaker": "scout", "verdict": "translate",
+                "english": f"Reference dialogue for scout line {index}",
+                "seconds": str(2.0 + index * 0.2), "source": "sound_script",
+            })
+        self.patches = [
+            mock.patch.object(reference_set, "_catalogue", return_value=tuple(self.rows)),
+            mock.patch.object(reference_set, "_evaluation_ids", return_value=frozenset()),
+            mock.patch.object(reference_set, "_source_aliases", return_value={}),
+            mock.patch.object(reference_set, "_translation_rows", return_value={}),
+        ]
+        for patch in self.patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def pack(self, count=3):
+        return reference_set.select_reference_clips(
+            "scout", count=count, input_root=self.input_root)
+
+    def test_default_references_keep_unchanged_pack_unless_target_overlaps(self):
+        baseline = tuple(reference_set.Reference(clip.audio_path, clip.text)
+                         for clip in self.pack())
+        (self.base / "an_unrelated_target.mp3").write_bytes(b"unique-target-content")
+        unaffected = reference_set.exclude_target_references(
+            "scout", target_path="an_unrelated_target.mp3", references=baseline,
+            input_root=self.input_root)
+        self.assertIs(unaffected, baseline)
+        target = Path(baseline[1].audio_path)
+        actual = reference_set.exclude_target_references(
+            "scout", target_path=target.as_posix(),
+            references=baseline, input_root=self.input_root)
+        self.assertEqual(len(actual), 3)
+        self.assertNotIn(target.name, {Path(ref.audio_path).name for ref in actual})
+        self.assertEqual(actual, reference_set.exclude_target_references(
+            "scout", target_path=target.as_posix(),
+            references=tuple(reference_set.Reference(c.audio_path, c.text)
+                             for c in baseline), input_root=self.input_root))
+
+    def test_aliases_and_unlisted_equal_content_are_not_selected(self):
+        baseline = self.pack()
+        target = baseline[0].clip_id
+        alias = baseline[1].clip_id
+        duplicate = baseline[2].clip_id
+        (self.base / duplicate).write_bytes((self.base / target).read_bytes())
+        with mock.patch.object(reference_set, "_source_aliases", return_value={
+                target: frozenset((target, alias)),
+                alias: frozenset((target, alias))}):
+            selected = reference_set.select_reference_clips(
+                "scout", 3, input_root=self.input_root, exclude_target=target)
+            self.assertEqual(len(selected), 3)
+            self.assertFalse({target, alias, duplicate}.intersection(
+                clip.clip_id for clip in selected))
+            self.assertEqual(selected, reference_set.select_reference_clips(
+                "scout", 3, input_root=self.input_root, exclude_target=target))
+
+    def test_delivery_matched_selector_excludes_raw_duplicate_and_alias(self):
+        target = "target_not_in_catalogue.mp3"
+        first = self.pack()[0].clip_id
+        (self.base / target).write_bytes((self.base / first).read_bytes())
+        selected = reference_set.select_register_reference_clips(
+            "scout", path=target, count=3, input_root=self.input_root)
+        self.assertEqual(len(selected), 3)
+        self.assertNotIn(first, {clip.clip_id for clip in selected})
+
+    def test_sparse_speaker_fails_instead_of_reusing_the_target(self):
+        sparse = self.rows[:3]
+        with mock.patch.object(reference_set, "_catalogue", return_value=tuple(sparse)):
+            baseline = self.pack()
+            with self.assertRaisesRegex(ValueError, "independent reference clips"):
+                reference_set.select_reference_clips(
+                    "scout", 3, input_root=self.input_root,
+                    exclude_target=baseline[0].clip_id)
+
+    def test_missing_target_audio_cannot_claim_independence(self):
+        with self.assertRaises(FileNotFoundError):
+            reference_set.select_reference_clips(
+                "scout", 3, input_root=self.input_root,
+                exclude_target="absent_target.mp3")
+
+
 class GpuGateTests(unittest.TestCase):
     def fake_runner(self, query_output='', info_output='NVIDIA, 24576, 1000, 23576',
                     query_code=0, info_code=0):
@@ -296,7 +389,8 @@ class SpikeReportTests(unittest.TestCase):
                 wav.setframerate(16000)
                 frames = array_sine()
                 wav.writeframes(frames)
-        return subprocess.CompletedProcess(command, 0, '', '')
+        return subprocess.CompletedProcess(command, 0, '\n'.join(
+            f"request id={request['id']} reached_limit=false" for request in sequence), '')
 
     def test_mocked_run_produces_full_report_and_blind_manifest(self):
         temp = tempfile.TemporaryDirectory(dir=ROOT / 'bin/staging')

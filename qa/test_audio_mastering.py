@@ -109,6 +109,41 @@ class MasteringIOTests(unittest.TestCase):
             self.assertAlmostEqual(result["mastering"]["output_rms_dbfs"], -13.0, delta=1.0)
             self.assertLessEqual(result["mastering"]["output_peak_dbfs"], -0.5)
 
+    def test_timed_mastering_rejects_unfittable_audio_without_replacing_output(self):
+        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+            root = Path(tmp)
+            source, target = root / "long.wav", root / "accepted.wav"
+            with wave.open(str(source), "wb") as handle:
+                handle.setnchannels(1)
+                handle.setsampwidth(2)
+                handle.setframerate(8000)
+                handle.writeframes(array("h", [9000, -9000] * 8000).tobytes())
+            target.write_bytes(b"previous accepted take")
+            with self.assertRaisesRegex(ValueError, "timing_review_required"):
+                audio_mastering.master_audio(source, target, target_seconds=1.0,
+                                             reject_unfittable=True, tmp_dir=root)
+            self.assertEqual(target.read_bytes(), b"previous accepted take")
+            self.assertFalse((root / "accepted.staging.wav").exists())
+            # Diagnostic generation may still retain a clamped overlong take.
+            diagnostic = audio_mastering.master_audio(source, root / "preview.wav",
+                                                       target_seconds=1.0, tmp_dir=root)
+            self.assertTrue(diagnostic["timing"]["overrun"])
+
+    def test_timed_mastering_fits_moderate_overrun_with_pitch_preserving_atempo(self):
+        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+            root = Path(tmp)
+            source, target = root / "long.wav", root / "fitted.wav"
+            with wave.open(str(source), "wb") as handle:
+                handle.setnchannels(1)
+                handle.setsampwidth(2)
+                handle.setframerate(8000)
+                handle.writeframes(array("h", [9000, -9000] * 4600).tobytes())
+            result = audio_mastering.master_audio(source, target, target_seconds=1.0,
+                                                   reject_unfittable=True, tmp_dir=root)
+            self.assertTrue(target.is_file())
+            self.assertFalse(result["timing"]["overrun"])
+            self.assertAlmostEqual(result["timing"]["atempo"], 1.15, delta=0.002)
+
     def test_pipeline_has_no_project_specific_imports(self):
         source = inspect.getsource(importlib.import_module("pipeline.audio_mastering"))
         for forbidden in ("mapping", "qa", "run"):

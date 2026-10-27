@@ -173,6 +173,7 @@ def _write_wav(path: Path, samples: array, sample_rate: int, channels: int = 1) 
 def master_audio(source_wav: str | Path, target_path: str | Path, *,
                  reference_audio: str | Path | None = None,
                  target_seconds: float | None = None,
+                 reject_unfittable: bool = False,
                  timing: TimingPolicy = TimingPolicy(),
                  mastering: MasteringPolicy = MasteringPolicy(),
                  tmp_dir: str | Path | None = None, ffmpeg: str = "ffmpeg",
@@ -206,6 +207,14 @@ def master_audio(source_wav: str | Path, target_path: str | Path, *,
     trimmed_seconds = len(trimmed) / sample_rate
     timing_result = compute_tempo_adjustment(
         trimmed_seconds, target_seconds if target_seconds is not None else 0, timing)
+    # A clamped atempo leaves the take longer than the source slot. In production,
+    # refuse that take *before* replacing an existing accepted output. Diagnostic
+    # mastering can still request the historical clamped result for audition.
+    if reject_unfittable and timing_result["overrun"]:
+        raise ValueError(
+            f"timing_review_required: {trimmed_seconds:.3f}s take cannot fit "
+            f"{target_seconds:.3f}s slot within atempo <= {timing.max_atempo:g}"
+        )
     mastered, stats = normalize_pcm16(trimmed, mastering)
     target.parent.mkdir(parents=True, exist_ok=True)
     stage_dir = Path(tmp_dir) if tmp_dir else Path("bin/staging/audio_mastering")
