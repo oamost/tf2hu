@@ -16,7 +16,113 @@ class GateTests(unittest.TestCase):
     def test_frozen_gate_accepts_metrics_and_binds_hashes(self):
         result = evaluate_gate(self.rows(), "model-hash")
         self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["acceptance_basis"], "asr")
+        self.assertEqual(result["criteria_version"], "textless-v1")
         self.assertEqual(len(result["evidence_sha256"]), 64)
+
+    def test_text_bearing_thresholds_are_unchanged(self):
+        for index in (0, 3):
+            with self.subTest(index=index):
+                rows = self.rows()
+                rows[index]["idx0"] -= .001
+                self.assertEqual(evaluate_gate(rows, "h")["status"], "FAIL")
+
+    def test_pyro_shaped_textless_set_uses_envelope_not_bad_asr(self):
+        rows = self.rows()
+        for row in rows:
+            row.update(textless=True, envelope=.830573,
+                       idx0=.298316 if row["role"] == "train" else .335381)
+        result = evaluate_gate(rows, "h")
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["acceptance_basis"], "textless")
+        self.assertEqual(result["role_basis"], {"train": "textless", "holdout": "textless"})
+        self.assertIsNone(result["train_idx0_mean"])
+        self.assertIsNone(result["holdout_idx0_mean"])
+        for row in rows:
+            row["textless"] = False
+        lexical = evaluate_gate(rows, "h")
+        self.assertEqual(lexical["status"], "FAIL")
+        self.assertEqual(lexical["acceptance_basis"], "asr")
+        self.assertNotEqual(result["evidence_sha256"], lexical["evidence_sha256"])
+
+    def test_textless_requires_finite_envelope_and_conversion_identity(self):
+        for field, value in (("envelope", .49), ("envelope", None),
+                             ("envelope", math.nan), ("envelope", math.inf),
+                             ("idx0", math.nan), ("converted_sha256", None)):
+            with self.subTest(field=field, value=value):
+                rows = self.rows()
+                for row in rows:
+                    row["textless"] = True
+                rows[0][field] = value
+                self.assertNotEqual(evaluate_gate(rows, "h")["status"], "PASS")
+
+    def test_textless_does_not_require_an_asr_metric(self):
+        rows = self.rows()
+        for row in rows:
+            row["textless"] = True
+            del row["idx0"]
+        self.assertEqual(evaluate_gate(rows, "h")["status"], "PASS")
+
+    def test_unknown_textless_flag_is_blocked_including_legacy_rows(self):
+        for value in (None, "false", "true", "unknown", 0, 1, []):
+            with self.subTest(value=value):
+                rows = self.rows()
+                rows[0]["textless"] = value
+                result = evaluate_gate(rows, "h")
+                self.assertEqual(result["status"], "BLOCKED")
+                self.assertTrue(any("textless" in r for r in result["reasons"]))
+        rows = self.rows()
+        del rows[0]["textless"]
+        self.assertEqual(evaluate_gate(rows, "h")["status"], "BLOCKED")
+
+    def test_mixed_role_reports_both_bases_and_cannot_hide_bad_asr(self):
+        rows = self.rows()
+        rows.append({**rows[0], "name": "textless.wav", "clip_sha256": "other",
+                     "textless": True, "idx0": .01})
+        result = evaluate_gate(rows, "h")
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["acceptance_basis"], "mixed")
+        self.assertEqual(result["role_basis"], {"train": "mixed", "holdout": "asr"})
+        self.assertAlmostEqual(result["train_idx0_mean"], .80)
+        rows[0]["idx0"] = 0
+        self.assertEqual(evaluate_gate(rows, "h")["status"], "FAIL")
+
+    def test_textless_cannot_fill_text_bearing_sample_quota(self):
+        for index in (0, 3):
+            with self.subTest(index=index):
+                rows = self.rows()
+                rows[index]["textless"] = True
+                result = evaluate_gate(rows, "h")
+                self.assertEqual(result["status"], "BLOCKED")
+                self.assertTrue(any("text-bearing" in r for r in result["reasons"]))
+
+    def test_asr_role_and_textless_role_report_overall_mix(self):
+        rows = self.rows()
+        for row in rows[3:]:
+            row.update(textless=True, idx0=.01)
+        result = evaluate_gate(rows, "h")
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["acceptance_basis"], "mixed")
+        self.assertEqual(result["role_basis"], {"train": "asr", "holdout": "textless"})
+        self.assertIsNone(result["holdout_idx0_mean"])
+
+    def test_textless_still_requires_full_role_sample_counts(self):
+        rows = self.rows()
+        for row in rows:
+            row["textless"] = True
+        for index in (0, 3):
+            with self.subTest(index=index):
+                subset = rows[:index] + rows[index + 1:]
+                self.assertEqual(evaluate_gate(subset, "h")["status"], "BLOCKED")
+
+    def test_textless_identity_requirements_are_not_waived(self):
+        for field, index in (("name", 1), ("clip_sha256", 1), ("clip_sha256", 3)):
+            with self.subTest(field=field, index=index):
+                rows = self.rows()
+                for row in rows:
+                    row["textless"] = True
+                rows[index][field] = rows[0][field]
+                self.assertEqual(evaluate_gate(rows, "h")["status"], "BLOCKED")
 
     def test_missing_holdout_is_blocked(self):
         result = evaluate_gate(self.rows()[:3], "model-hash")
@@ -45,7 +151,7 @@ class GateTests(unittest.TestCase):
 
     @staticmethod
     def rows():
-        return [{"role": role, "idx0": score, "idx050": .01, "envelope": .50,
+        return [{"role": role, "textless": False, "idx0": score, "idx050": .01, "envelope": .50,
                  "name": f"{role}{i}.wav", "clip_sha256": f"clip-{role}-{i}",
                  "converted_sha256": f"out-{role}-{i}"}
                 for role, count, score in (("train", 3, .80), ("holdout", 2, .75))
@@ -84,6 +190,43 @@ class GateTests(unittest.TestCase):
             self.assertEqual(len(resolve_clips(root, tsv)), 2)
             tsv.write_text("role\tname\ntrain\t../outside.wav\n")
             with self.assertRaises(ValueError): resolve_clips(root, tsv)
+
+    def test_declared_textless_manifest_runs_without_asr_and_records_evidence(self):
+        from qa.rvc_roundtrip import run
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
+            root = Path(temp)
+            lines = ["role\tname\ttextless"]
+            for role, count in (("train", 3), ("holdout", 2)):
+                for i in range(count):
+                    path = root / role / f"{i}.wav"
+                    path.parent.mkdir(exist_ok=True)
+                    path.write_bytes(f"{role}{i}".encode())
+                    lines.append(f"{role}\t{i}.wav\ttrue")
+            manifest = root / "clips.tsv"
+            manifest.write_text("\n".join(lines) + "\n")
+            model = {"model_hash": "h", "model_path": root / "model.pth", "index_path": None}
+
+            def convert(command, source, destination):
+                destination.write_bytes(source.read_bytes())
+
+            with patch("qa.rvc_roundtrip.verify_rvc_model", return_value=model), \
+                 patch("qa.rvc_roundtrip.load_asr") as load, \
+                 patch("qa.rvc_roundtrip.transcribe") as transcribe, \
+                 patch("qa.rvc_roundtrip.convert_clip", side_effect=convert), \
+                 patch("qa.rvc_roundtrip.preservation_metrics", return_value={"envelope_correlation": .83}):
+                result = run(root, root, root / "out", clips=manifest)
+                self.assertEqual(result["gate"]["status"], "PASS")
+                self.assertEqual(result["gate"]["acceptance_basis"], "textless")
+                self.assertTrue(all(c["textless"] is True and c["textless_evidence"]
+                                    for c in result["clips"]))
+                load.assert_not_called()
+                transcribe.assert_not_called()
+                for flag in ("unknown", "", "1", "True"):
+                    with self.subTest(flag=flag):
+                        manifest.write_text(("\n".join(lines) + "\n").replace("\ttrue", f"\t{flag}", 1))
+                        blocked = run(root, root, root / "out", clips=manifest)
+                        self.assertEqual(blocked["gate"]["status"], "BLOCKED")
+                        load.assert_not_called()
 
     def test_gate_reports_blocked_before_asr_model_load(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
@@ -182,6 +325,8 @@ class GateTests(unittest.TestCase):
                  patch("qa.rvc_roundtrip.preservation_metrics", return_value={"envelope_correlation": .9}):
                 result = run(root, root, root / "out", seed=42)
             self.assertEqual(result["gate"]["status"], "PASS")
+            self.assertTrue(all(c["textless"] is False for c in result["clips"]))
+            self.assertEqual(result["gate"]["acceptance_basis"], "asr")
             self.assertEqual(result["protocol"]["seed"], 42)
             self.assertEqual(result["protocol"]["mode"], "seeded-v1")
             self.assertEqual(len(commands), 10)
