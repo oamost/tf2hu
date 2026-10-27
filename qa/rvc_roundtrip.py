@@ -288,7 +288,11 @@ def convert_clip(command: list[str], source: Path, destination: Path) -> None:
     log("INFO" if proc.returncode == 0 else "FAIL", "conversion",
         name=source.name, returncode=proc.returncode, stdout=proc.stdout, stderr=proc.stderr)
     if proc.returncode or not destination.is_file():
-        raise RuntimeError(f"conversion failed or output missing: {source} rc={proc.returncode}")
+        # The converter's own message is the only way to tell a bad clip from a bad model.
+        lines = (proc.stderr or proc.stdout or "").strip().splitlines()
+        detail = " | ".join(line.strip() for line in lines[-3:])[:400]
+        raise RuntimeError(f"conversion failed or output missing: {source} rc={proc.returncode}"
+                           + (f": {detail}" if detail else ""))
 
 
 def run(model_dir: Path, dataset: Path, out: Path, clips=None, *, seed: int | None = None) -> dict:

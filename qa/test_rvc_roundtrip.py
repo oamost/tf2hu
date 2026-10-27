@@ -464,6 +464,20 @@ class GateTests(unittest.TestCase):
                 self.assertIn("thirdparty/rvc", kwargs["env"]["PYTHONPATH"])
                 self.assertNotIn("thirdparty/venv", kwargs["env"]["PYTHONPATH"])
 
+    def test_conversion_failure_reports_the_converter_own_stderr(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
+            root = Path(temp); source = root / "source.wav"; source.write_bytes(b"source")
+            destination = root / "converted.wav"
+            with patch("qa.rvc_roundtrip.subprocess.run") as child:
+                child.return_value.returncode = 1
+                child.return_value.stdout = "loading model"
+                child.return_value.stderr = "Traceback\nRuntimeError: index shape mismatch"
+                with self.assertRaises(RuntimeError) as raised:
+                    convert_clip(["x"], source, destination)
+            message = str(raised.exception)
+            self.assertIn("rc=1", message)
+            self.assertIn("index shape mismatch", message)
+
     def test_seed_changes_evidence_identity_without_changing_thresholds(self):
         first = evaluate_gate(self.rows(), "h", seed=42)
         second = evaluate_gate(self.rows(), "h", seed=43)
