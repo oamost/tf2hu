@@ -183,11 +183,40 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
                                return_value=Path(directory) / "listen.html") as page:
                 main(["--speakers", "unit", "--count", "1", "--root", directory])
             rows = (Path(directory) / "audition.tsv").read_text().splitlines()
+            self.assertEqual(len(rows[0].split("\t")), len(rows[1].split("\t")))
             record = dict(zip(rows[0].split("\t"), rows[1].split("\t")))
             self.assertEqual(record["gate_similarity"], "0.61")
             self.assertEqual(record["gate_passed_in_production"], "False")
+            self.assertEqual(record["voice_donor"], "")
             item = page.call_args.args[0][0]
             self.assertIn("below production threshold", item["notes"])
+
+    def test_a_donor_mapped_speaker_says_whose_model_it_borrowed(self):
+        plan = plan_for([line("L1")])
+        plan["voice_donor"] = "scout"
+        plan["rvc_model_hash"] = "d" * 64
+        report = {"failed_lines": 0, "failed_batches": [], "gate": {}}
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            store = Path(directory) / "store"
+            (store / "scout").mkdir(parents=True)
+            (store / "scout" / "provenance.txt").write_text(
+                '{"command": ["train", "--pretrain-g", "x"]}')
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("run.generate_dub.run_dub", return_value=report), \
+                    mock.patch("qa.listening_page.write_page",
+                               return_value=Path(directory) / "listen.html") as page:
+                main(["--speakers", "unit", "--count", "1", "--root", directory,
+                      "--model-store", str(store)])
+            summary = page.call_args.kwargs["summary"]["unit"]
+            self.assertIn("identity model borrowed from scout", summary)
+            self.assertIn("pretrained base fine-tune", summary)
+            rows = (Path(directory) / "audition.tsv").read_text().splitlines()
+            record = dict(zip(rows[0].split("\t"), rows[1].split("\t")))
+            self.assertEqual(record["voice_donor"], "scout")
+            self.assertEqual(record["model_sha256"], "d" * 64)
 
 
 if __name__ == "__main__":

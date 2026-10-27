@@ -70,7 +70,10 @@ def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
     model_hash = plan.get("rvc_model_hash") or ""
     if model_hash:
         parts.append(f"model {model_hash[:12]}")
-    parts.append(_lineage(Path(model_store) / speaker))
+    donor = plan.get("voice_donor")
+    parts.append(_lineage(Path(model_store) / (donor or speaker)))
+    if donor:
+        parts.append(f"identity model borrowed from {donor}; lines keep their own voice and DSP")
     scores = [float(verdict["similarity"]) for verdict in verdicts
               if verdict.get("similarity") is not None]
     if scores:
@@ -208,7 +211,7 @@ def main(argv=None) -> int:
     with sidecar.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
         writer.writerow(["speaker", "line_id", "variant", "seconds", "rel_path",
-                         "hungarian", "english", "take", "model_sha256",
+                         "hungarian", "english", "take", "model_sha256", "voice_donor",
                          "gate_similarity", "gate_passed_in_production", "short_line"])
         for speaker in speakers:
             hash_of_model = planned[speaker].get("rvc_model_hash") or ""
@@ -218,6 +221,7 @@ def main(argv=None) -> int:
                                  row.get("seconds", ""), row["rel_path"],
                                  row.get("hungarian", ""), row.get("english", ""),
                                  str(rendered[row["line_id"]]), hash_of_model,
+                                 planned[speaker].get("voice_donor") or "",
                                  verdict.get("similarity", ""),
                                  verdict.get("passed", ""), verdict.get("short_line", "")])
     print(json.dumps({"page": str(page), "items": len(items),
