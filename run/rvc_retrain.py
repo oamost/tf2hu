@@ -367,19 +367,21 @@ def validation_command(model: Path, dataset: Path, out: Path,
 
 
 def check_adoption(directory: Path, dataset_digest: str) -> dict:
+    """An existing bundle may be re-validated instead of retrained.
+
+    The recipe is derived from the record's own command (``recorded_parameters``)
+    rather than matched against one experiment-name shape: current runs name the
+    experiment ``..._ft_<identity>``, so an ``--exp`` string test rejected every
+    model the current tooling produced.
+    """
     record = checked_record(directory)
     if record["dataset_hash"] != dataset_digest:
         raise ValueError("adopted dataset differs from staged dataset")
-    command = record.get("command", [])
-    required = {"--epochs": "40", "--batch": "32", "--cache-gpu": "1"}
-    try:
-        if ("--fresh" not in command or "--allow-scratch" in command
-                or not all(command[command.index(key) + 1] == value
-                           for key, value in required.items())
-                or not command[command.index("--exp") + 1].endswith("_ft")):
-            raise ValueError("not a completed pretrained fine-tune")
-    except (ValueError, IndexError):
-        raise ValueError("not a completed pretrained fine-tune") from None
+    parameters = recorded_parameters(record)
+    if parameters is None or parameters.get("pretrained") is not True:
+        raise ValueError("adoption requires a completed pretrained fine-tune")
+    if parameters != dict(PARAMETERS, pretrained=True):
+        raise ValueError(f"adoption recipe differs from the current one: {parameters}")
     return record
 
 

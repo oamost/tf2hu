@@ -172,6 +172,30 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fine-tune"):
             rvc_retrain.check_adoption(self.active, "dataset")
 
+    def adoptable(self, command):
+        (self.active / "provenance.txt").write_text(json.dumps({
+            "model_hash": hashlib.sha256(b"old").hexdigest(),
+            "dataset_hash": "dataset", "command": command}))
+
+    def test_adoption_accepts_an_existing_model_the_current_tooling_trained(self):
+        # Current runs name the experiment ..._ft_<identity> and pass --attempt-id
+        # instead of --fresh; both used to be rejected by an --exp string match.
+        self.adoptable([
+            "thirdparty/rvc_env/bin/python", "run/rvc_step.py", "--speaker", "speaker",
+            "--exp", "tf2hu_speaker_ft_6c4726c94384cbcf", "--attempt-id", "6c4726c94384cbcf",
+            "--epochs", "40", "--save-every", "10", "--batch", "32", "--cache-gpu", "1",
+            "--pretrain-g", "f0G48k.pth", "--pretrain-d", "f0D48k.pth"])
+        self.assertEqual(rvc_retrain.check_adoption(self.active, "dataset")["dataset_hash"],
+                         "dataset")
+
+    def test_adoption_refuses_a_different_recipe(self):
+        self.adoptable([
+            "run/rvc_step.py", "--exp", "tf2hu_speaker_ft_6c4726c94384cbcf",
+            "--epochs", "200", "--save-every", "10", "--batch", "32", "--cache-gpu", "1",
+            "--pretrain-g", "f0G48k.pth", "--pretrain-d", "f0D48k.pth"])
+        with self.assertRaisesRegex(ValueError, "recipe"):
+            rvc_retrain.check_adoption(self.active, "dataset")
+
     def test_training_identity_changes_on_parameter_or_dependency_bytes(self):
         dependency = self.root / "code.py"
         dependency.write_text("first")
