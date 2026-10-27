@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -14,6 +15,12 @@ from run import runner_viewer
 
 
 class RunnerViewerTests(unittest.TestCase):
+    def test_unreadable_ledger_is_reported_not_rendered_as_a_plan(self):
+        with patch.object(runner_viewer, "ROOT", Path("/nonexistent/tf2hu")):
+            view = runner_viewer._workflow_plan()
+        self.assertIn("Workflow plan unavailable", view)
+        self.assertNotIn("FORCED", view)
+
     def temporary_directory(self):
         return tempfile.TemporaryDirectory(dir=ROOT / "bin/staging")
 
@@ -52,10 +59,13 @@ class RunnerViewerTests(unittest.TestCase):
                 [sys.executable, "-c", "import time; time.sleep(0.4)"],
                 pid_file=pid_file, log_path=log_path,
             )
-            runner_viewer.attach_viewer(
-                pid_file=pid_file, log_path=log_path, is_tty=False,
-                out=_BrokenPipeWriter(),
-            )
+            # This tests disconnect isolation, not the time required to fingerprint
+            # the real multi-speaker dataset and model store for a plan.
+            with patch.object(runner_viewer, "_workflow_plan", return_value="plan"):
+                runner_viewer.attach_viewer(
+                    pid_file=pid_file, log_path=log_path, is_tty=False,
+                    out=_BrokenPipeWriter(),
+                )
             self.assertTrue(runner_viewer.live_run_status(pid_file=pid_file)["running"])
             runner_viewer.stop_detached_run(pid_file=pid_file, log_path=log_path)
             deadline = time.monotonic() + 3

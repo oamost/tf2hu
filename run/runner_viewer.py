@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -133,26 +134,36 @@ def tail_log_lines(log_path: str | Path = DEFAULT_LOG_PATH, limit: int = 15) -> 
         return []
 
 
+_PLAN_CACHE: dict[str, object] = {"at": 0.0, "text": ""}
+# Deriving the plan now hashes every staged dataset and every promoted model
+# (~4 s for 18 speakers), which is far too much to repeat on a one-second frame
+# loop. The plan is therefore recomputed at most every PLAN_CACHE_SECONDS; a
+# step cannot change state faster than the evidence it is keyed on can change.
+PLAN_CACHE_SECONDS = 30.0
+
+
 def _workflow_plan() -> str:
+    now = time.monotonic()
+    if _PLAN_CACHE["text"] and now - float(_PLAN_CACHE["at"]) < PLAN_CACHE_SECONDS:
+        return str(_PLAN_CACHE["text"])
+    text = _render_workflow_plan()
+    _PLAN_CACHE["at"], _PLAN_CACHE["text"] = now, text
+    return text
+
+
+def _render_workflow_plan() -> str:
     try:
         catalog = importlib.import_module("run.catalog_db")
         db_path = ROOT / "state/tf2hu.db"
-        if db_path.is_file():
-            import sqlite3
-            conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-            try:
-                plan = catalog.derive_workflow_plan(conn)
-                return catalog.render_ascii_workflow(plan)
-            finally:
-                conn.close()
-    except (ImportError, OSError, ValueError, Exception):
-        pass
-    steps = ("bootstrap", "extract_input", "verify_translation", "train_rvc",
-             "synthesize_dub", "carry_nonverbal", "qa_gate", "install_overlay")
-    return " #  STEP                 STATUS   REASON\n" + "--- -------------------- -------- --------------------------------\n" + "\n".join(
-        f"{i:>2}  {step:<20} FORCED   stale: no matching step_run in ledger"
-        for i, step in enumerate(steps, 1)
-    )
+        if not db_path.is_file():
+            return f"Workflow plan unavailable: ledger missing: {db_path}"
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            return catalog.render_ascii_workflow(catalog.derive_workflow_plan(conn))
+        finally:
+            conn.close()
+    except (ImportError, OSError, ValueError, sqlite3.DatabaseError) as error:
+        return f"Workflow plan unavailable: {error}"
 
 
 def render_viewer_frame(*, pid_file: str | Path = DEFAULT_PID_FILE,

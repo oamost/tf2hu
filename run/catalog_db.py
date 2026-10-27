@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from functools import lru_cache
 import hashlib
 import json
+import re
 import sqlite3
 import subprocess
 import tempfile
@@ -29,19 +30,25 @@ EXPECTED_TABLES = ("class", "speaker", "voice_profile", "line", "context",
 @dataclass(frozen=True)
 class WorkflowStep:
     name: str
+    title: str
     depends_on: tuple[str, ...]
+    inputs: tuple[str, ...]
     optional: bool = False
 
 
 WORKFLOW_STEPS = (
-    WorkflowStep("bootstrap", ()),
-    WorkflowStep("extract_input", ("bootstrap",)),
-    WorkflowStep("verify_translation", ("extract_input",)),
-    WorkflowStep("train_rvc", ("extract_input", "verify_translation")),
-    WorkflowStep("synthesize_dub", ("verify_translation", "train_rvc")),
-    WorkflowStep("carry_nonverbal", ("extract_input",)),
-    WorkflowStep("qa_gate", ("synthesize_dub", "carry_nonverbal")),
-    WorkflowStep("install_overlay", ("qa_gate",), True),
+    WorkflowStep("bootstrap", "Bootstrap dependencies", (), ("environment",)),
+    WorkflowStep("extract_input", "Extract game input", ("bootstrap",), ("game index",)),
+    WorkflowStep("verify_translation", "Verify translations", ("extract_input",), ("translation corpus",)),
+    WorkflowStep("train_rvc", "Train RVC voices", ("extract_input", "verify_translation"), ("training manifest",)),
+    WorkflowStep("rvc_identity_retrain", "Validate RVC identity models", ("train_rvc",),
+                 ("staged dataset digest", "training identity", "promoted model hash")),
+    WorkflowStep("owner_identity_audition", "Owner identity audition", ("rvc_identity_retrain",),
+                 ("promoted model hash", "audition sidecars", "owner sign-offs")),
+    WorkflowStep("synthesize_dub", "Synthesize Hungarian dub", ("verify_translation", "owner_identity_audition"), ("voice models",)),
+    WorkflowStep("carry_nonverbal", "Carry nonverbal audio", ("extract_input",), ("nonverbal sources",)),
+    WorkflowStep("qa_gate", "Quality gate", ("synthesize_dub", "carry_nonverbal"), ("finished takes",)),
+    WorkflowStep("install_overlay", "Install Hungarian overlay", ("qa_gate",), ("QA verdicts",), True),
 )
 
 PRONUNCIATIONS = {
@@ -194,30 +201,169 @@ def rebuild_catalog(db_path: str | Path = DEFAULT_DB_PATH, *,
 
 def _fingerprint_for(step_name: str) -> tuple[str, str, str]:
     return tuple(_json_hash({"step": step_name, "kind": kind})
-                 for kind in ("inputs", "parameters", "code"))  # type: ignore[return-value]
+                  for kind in ("inputs", "parameters", "code"))  # type: ignore[return-value]
+
+
+def _identity_evidence(dataset_root: Path, model_store: Path) -> tuple[tuple[str, str, str], str | None, dict[str, str]]:
+    """Read-only, per-speaker identity binding; absence is different from corruption."""
+    from run.rvc_train import dataset_hash, file_hash
+
+    records = {}
+    models = {}
+    problems = []
+    donors = {}
+    for speaker in sorted(reference_set.PRODUCTION_SPEAKERS):
+        dataset = dataset_root / speaker
+        try:
+            digest = dataset_hash(dataset)
+        except (OSError, ValueError) as error:
+            raise ValueError(f"{speaker}: dataset evidence unavailable: {error}") from error
+        donor = reference_set.voice_donor_for(speaker)
+        if donor:
+            donors[speaker] = (digest, donor)
+            continue
+        provenance = model_store / speaker / "provenance.txt"
+        model = model_store / speaker / "model.pth"
+        if not provenance.is_file() or not model.is_file():
+            records[speaker] = (digest, None, None)
+            problems.append(f"{speaker}: promoted model or provenance missing")
+            continue
+        try:
+            record = json.loads(provenance.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ValueError(f"{speaker}: provenance unreadable: {error}") from error
+        identity, promoted = record.get("training_identity"), record.get("model_hash")
+        if not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
+                   for value in (identity, promoted, record.get("dataset_hash"))):
+            # A record that predates the training-identity marker cannot be bound
+            # to the dataset it came from, so it must never count as promoted.
+            records[speaker] = (digest, None, None)
+            problems.append(f"{speaker}: provenance carries no training identity, dataset "
+                            f"digest or model hash in the expected form; retrain required")
+            continue
+        validation = record.get("validation", {})
+        records[speaker] = (digest, identity, promoted)
+        if file_hash(model) != promoted:
+            problems.append(f"{speaker}: promoted model bytes differ from the recorded model hash")
+        elif not isinstance(validation, dict):
+            problems.append(f"{speaker}: validation verdict unreadable")
+        elif record["dataset_hash"] != digest:
+            problems.append(f"{speaker}: staged dataset digest differs from promoted model")
+        elif validation.get("passed") is not True or validation.get("model_hash") != promoted:
+            problems.append(f"{speaker}: promoted model lacks a matching validation pass")
+        else:
+            models[speaker] = promoted
+    for speaker, (digest, donor) in sorted(donors.items()):
+        records[speaker] = (digest, f"donor:{donor}", models.get(donor))
+        if donor in models:
+            models[speaker] = models[donor]
+        else:
+            problems.append(f"{speaker}: validated donor model missing for {donor}")
+    return (_json_hash(records), _json_hash({"recipe": "rvc_identity_retrain"}),
+            _json_hash({"code": "identity-evidence-v1"})), "; ".join(problems) or None, models
+
+
+def _audition_evidence(audition_root: Path, signoff_path: Path, models: dict[str, str]) -> tuple[str, str]:
+    """Return page state without treating an unreviewed page as owner acceptance."""
+    from run.rvc_train import file_hash
+    from qa.signoff import SignoffStore, _model_hash
+
+    required = ("selection.json", "audition.tsv", "gate-verdicts.json", "listen.html")
+    missing = [name for name in required if not (audition_root / name).is_file()]
+    if missing:
+        return "FORCED", "audition artifacts missing: " + ", ".join(missing)
+    try:
+        selection = json.loads((audition_root / "selection.json").read_text(encoding="utf-8"))
+        gate = json.loads((audition_root / "gate-verdicts.json").read_text(encoding="utf-8"))
+        if not isinstance(selection.get("speakers"), dict) or not isinstance(gate.get("model_sha256"), dict):
+            raise ValueError("selection or gate sidecar has no speaker/model map")
+        if set(selection["speakers"]) != set(models):
+            return "FORCED", "audition selection does not cover the promoted model set"
+        for speaker, promoted in models.items():
+            if _model_hash(audition_root, speaker) != promoted or gate["model_sha256"].get(speaker) != promoted:
+                return "FORCED", f"{speaker}: audition model hash differs from promoted model"
+        page_hash = file_hash(audition_root / "listen.html")
+        store = SignoffStore(audition_root, signoff_path)
+        signed = {speaker: store.verdict_for(speaker) for speaker in models}
+        if any(row is None for row in signed.values()):
+            return "ON", "owner identity review pending for: " + ", ".join(
+                speaker for speaker, row in signed.items() if row is None)
+        for speaker, row in signed.items():
+            if row["model_sha256"] != models[speaker] or row["page_sha256"] != page_hash or row["stale"]:
+                return "FORCED", f"{speaker}: owner sign-off stale for promoted model or page"
+        rejected = [speaker for speaker, row in signed.items() if row["verdict"] != "accept"]
+        if rejected:
+            return "BLOCKED", "owner rejected identity for: " + ", ".join(rejected)
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
+        return "BLOCKED", f"audition evidence unreadable: {error}"
+    return "OFF", "owner accepted current promoted models on this audition page"
 
 
 def derive_workflow_plan(conn: sqlite3.Connection, *,
-                         step_fingerprints: dict[str, tuple[str, str, str]] | None = None,
-                         enabled_optional: set[str] | None = None,
-                         blockers: dict[str, str] | None = None) -> list[dict]:
+                          step_fingerprints: dict[str, tuple[str, str, str]] | None = None,
+                          enabled_optional: set[str] | None = None,
+                          blockers: dict[str, str] | None = None,
+                          dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset",
+                          model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
+                          audition_root: str | Path = ROOT / "bin/staging/audition",
+                          signoff_path: str | Path = ROOT / "qa/audition_signoff.tsv") -> list[dict]:
     step_fingerprints = step_fingerprints or {}
     enabled_optional = enabled_optional or set()
     blockers = blockers or {}
+    evidence_status = {}
+    models = {}
+    try:
+        retrain_fp, retrain_problem, models = _identity_evidence(Path(dataset_root), Path(model_store))
+        if retrain_problem:
+            evidence_status["rvc_identity_retrain"] = ("FORCED", retrain_problem)
+    except ValueError as error:
+        retrain_fp = None
+        evidence_status["rvc_identity_retrain"] = ("BLOCKED", str(error))
+    if retrain_fp is not None and not retrain_problem and models:
+        evidence_status["owner_identity_audition"] = _audition_evidence(
+            Path(audition_root), Path(signoff_path), models)
+    else:
+        evidence_status["owner_identity_audition"] = ("BLOCKED", "validated promoted model set unavailable")
+    from run.rvc_train import file_hash
+    audition_files = ("selection.json", "audition.tsv", "gate-verdicts.json", "listen.html")
+    try:
+        artifact_hashes = {name: file_hash(Path(audition_root) / name)
+                           for name in audition_files if (Path(audition_root) / name).is_file()}
+    except OSError as error:
+        evidence_status["owner_identity_audition"] = (
+            "BLOCKED", f"audition artifacts unreadable: {error}")
+        artifact_hashes = {}
+    audition_fp = (_json_hash({"models": models, "dataset": retrain_fp[0] if retrain_fp else None,
+                              "artifacts": artifact_hashes}),
+                   _json_hash({"audition": "owner-ear"}), _json_hash({"code": "audition-evidence-v1"}))
     result = []
     stale_upstream: set[str] = set()
     for number, step in enumerate(WORKFLOW_STEPS, 1):
-        fp = step_fingerprints.get(step.name, _fingerprint_for(step.name))
+        fp = step_fingerprints.get(step.name, (retrain_fp if step.name == "rvc_identity_retrain"
+                   else audition_fp if step.name == "owner_identity_audition" else _fingerprint_for(step.name)))
+        if fp is None:
+            fp = _fingerprint_for(step.name)
         match = conn.execute("SELECT 1 FROM step_run WHERE step_name=? AND input_hash=? AND parameters_hash=? AND code_hash=? AND status='passed' LIMIT 1", (step.name, *fp)).fetchone()
         upstream_stale = any(dep in stale_upstream for dep in step.depends_on)
         reason = ""
         if step.name in blockers:
             status, reason = "BLOCKED", blockers[step.name]
+        elif step.name in evidence_status and evidence_status[step.name][0] == "BLOCKED":
+            status, reason = evidence_status[step.name]
+        elif step.name in evidence_status and evidence_status[step.name][0] == "FORCED":
+            status, reason = evidence_status[step.name]
         elif any(dep in {item["step"] for item in result if item["status"] == "BLOCKED"} for dep in step.depends_on):
             status, reason = "BLOCKED", f"blocked by upstream step {next(dep for dep in step.depends_on if dep in {item['step'] for item in result if item['status'] == 'BLOCKED'})}"
         elif step.optional:
             status = "ON" if step.name in enabled_optional else "OFF"
             reason = "enabled by user" if status == "ON" else "disabled by user"
+        elif step.name in evidence_status and evidence_status[step.name][0] == "ON":
+            status, reason = evidence_status[step.name]
+        elif step.name in evidence_status and evidence_status[step.name][0] == "OFF":
+            if match and not upstream_stale:
+                status, reason = evidence_status[step.name]
+            else:
+                status, reason = "FORCED", "stale: no matching audition step_run or upstream step is stale"
         elif match and not upstream_stale:
             status, reason = "OFF", f"up to date (hash {fp[0][:12]} matches)"
         else:
@@ -225,7 +371,8 @@ def derive_workflow_plan(conn: sqlite3.Connection, *,
             reason = "stale: no matching step_run in ledger"
         if status in ("FORCED", "ON", "BLOCKED"):
             stale_upstream.add(step.name)
-        result.append({"number": number, "step": step.name, "depends_on": step.depends_on,
+        result.append({"number": number, "step": step.name, "title": step.title,
+                       "inputs": step.inputs, "depends_on": step.depends_on,
                        "optional": step.optional, "status": status, "reason": reason,
                        "togglable": step.optional and status != "BLOCKED",
                        "input_hash": fp[0], "parameters_hash": fp[1], "code_hash": fp[2]})
