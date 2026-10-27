@@ -224,6 +224,29 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
                 self.assertEqual(main(["--speakers", "unit", "--count", "1",
                                        "--root", directory, "--skip-render"]), 0)
 
+    def test_saved_verdicts_are_bound_to_the_model_the_ledger_records(self):
+        plan = plan_for([line("L1")])
+        plan["rvc_model_hash"] = "a" * 64
+        ledger = {"unit": {"L1": {"rvc_model_hash": "f" * 64, "output_sha256": "x"}}}
+
+        def fake_render(**kwargs):
+            Path(kwargs["ledger_path"]).write_text(json.dumps(ledger))
+            return {"failed_lines": 0, "failed_batches": [],
+                    "gate": {"verdicts": [{"line_id": "L1", "similarity": 0.9,
+                                           "passed": True, "short_line": False}]}}
+
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("run.generate_dub.run_dub", side_effect=fake_render), \
+                    mock.patch("qa.listening_page.write_page",
+                               return_value=Path(directory) / "listen.html"):
+                main(["--speakers", "unit", "--count", "1", "--root", directory])
+            saved = json.loads((Path(directory) / "gate-verdicts.json").read_text())
+            self.assertEqual(saved["model_sha256"]["unit"], "f" * 64)
+
     def test_render_converts_with_the_store_it_planned_against(self):
         plan = plan_for([line("L1")])
         report = {"failed_lines": 0, "failed_batches": [], "gate": {}}

@@ -188,6 +188,27 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(rvc_retrain.check_adoption(self.active, "dataset")["dataset_hash"],
                          "dataset")
 
+    def test_adoption_refuses_a_record_that_allowed_scratch_training(self):
+        self.adoptable([
+            "run/rvc_step.py", "--exp", "tf2hu_speaker_ft_6c4726c94384cbcf", "--allow-scratch",
+            "--epochs", "40", "--save-every", "10", "--batch", "32", "--cache-gpu", "1",
+            "--pretrain-g", "f0G48k.pth", "--pretrain-d", "f0D48k.pth"])
+        with self.assertRaisesRegex(ValueError, "scratch"):
+            rvc_retrain.check_adoption(self.active, "dataset")
+
+    def test_adoption_refuses_a_pitch_extraction_change(self):
+        self.adoptable([
+            "run/rvc_step.py", "--exp", "tf2hu_speaker_ft_6c4726c94384cbcf",
+            "--epochs", "40", "--save-every", "10", "--batch", "32", "--cache-gpu", "1",
+            "--f0", "0", "--pretrain-g", "f0G48k.pth", "--pretrain-d", "f0D48k.pth"])
+        with self.assertRaisesRegex(ValueError, "f0"):
+            rvc_retrain.check_adoption(self.active, "dataset")
+
+    def test_adoption_refuses_a_scratch_record_without_any_command(self):
+        self.adoptable(None)
+        with self.assertRaisesRegex(ValueError, "fine-tune"):
+            rvc_retrain.check_adoption(self.active, "dataset")
+
     def test_adoption_refuses_a_different_recipe(self):
         self.adoptable([
             "run/rvc_step.py", "--exp", "tf2hu_speaker_ft_6c4726c94384cbcf",

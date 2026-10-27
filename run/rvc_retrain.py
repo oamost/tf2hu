@@ -377,6 +377,11 @@ def check_adoption(directory: Path, dataset_digest: str) -> dict:
     record = checked_record(directory)
     if record["dataset_hash"] != dataset_digest:
         raise ValueError("adopted dataset differs from staged dataset")
+    command = record.get("command") or []
+    if "--allow-scratch" in command:
+        raise ValueError("adoption refuses a record that allowed scratch training")
+    if "--f0" in command and command[command.index("--f0") + 1] != "1":
+        raise ValueError("adoption recipe differs from the current one: f0")
     parameters = recorded_parameters(record)
     if parameters is None or parameters.get("pretrained") is not True:
         raise ValueError("adoption requires a completed pretrained fine-tune")

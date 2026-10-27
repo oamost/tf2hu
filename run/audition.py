@@ -56,6 +56,35 @@ def _lineage(model_dir: Path) -> str:
     return "trained from scratch"
 
 
+def _converted_model_hashes(ledger_path: Path, speakers, selected: dict) -> dict[str, str]:
+    """The model each take was really converted with, from the run's own ledger.
+
+    The plan is computed before rendering and ``run_dub`` plans again, so the
+    planned hash is not proof. The ledger entry is written by the conversion
+    itself.
+    """
+    try:
+        ledger = json.loads(Path(ledger_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    hashes = {}
+    for speaker in speakers:
+        entries = ledger.get(speaker) or {}
+        if not entries:
+            continue
+        used = {entries[row["line_id"]].get("rvc_model_hash")
+                for row in selected[speaker] if row["line_id"] in entries}
+        used.discard(None)
+        if len(used) > 1:
+            raise RuntimeError(f"{speaker} was converted with more than one model: "
+                               + ", ".join(sorted(used)))
+        if used:
+            hashes[speaker] = used.pop()
+        elif entries:
+            raise RuntimeError(f"{speaker}: the ledger cannot prove which model rendered it")
+    return hashes
+
+
 def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
                      count: int, verdicts: list[dict]) -> str:
     """One honest line the owner can read before judging a take.
@@ -173,6 +202,8 @@ def main(argv=None) -> int:
     verdicts_path = root / "gate-verdicts.json"
     models_now = {speaker: planned[speaker].get("rvc_model_hash") or ""
                   for speaker in speakers}
+    # Where the run's own ledger proves the model, it wins over the plan.
+    models_now.update(_converted_model_hashes(ledger_path, speakers, selected))
     if gate.get("verdicts"):
         verdicts_path.write_text(
             json.dumps({"schema": VERDICT_SCHEMA, "seed": args.seed,
