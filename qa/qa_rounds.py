@@ -5,6 +5,8 @@ is joined from mapping.path_map. State records *offers*, even if no owner verdic
 arrives. Review TSVs are explicit input, never inferred from browser localStorage.
 Intervals are Wilson binomial intervals for descriptive estimates, not a guarantee
 of independent identically distributed sampling across speaker/variant strata.
+Optional automated measurements are listening context, never acceptance verdicts
+or a new pass/fail gate; only the owner's explicit judgment counts as a verdict.
 """
 from __future__ import annotations
 
@@ -15,6 +17,8 @@ import hashlib
 import json
 import math
 from pathlib import Path
+
+from qa.audio_qa import inspect_audio_file
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -268,6 +272,32 @@ def _cards(selection):
             for row in selection]
 
 
+def measure_take(hungarian_path, english_path, expected_seconds):
+    """Return read-only audio measurements and a compact note; never score acceptance."""
+    hungarian = inspect_audio_file(hungarian_path, target_seconds=expected_seconds)
+    english = inspect_audio_file(english_path)
+    measurements = {"hungarian": hungarian, "english": english,
+                    "expected_seconds": expected_seconds}
+    errors = []
+    for name, metric in (("Hungarian", hungarian), ("English", english)):
+        if not metric.get("readable"):
+            reason = ("missing file" if not metric.get("exists") else
+                      f"unreadable audio: {metric.get('error') or 'decode failed'}")
+            errors.append(f"{name} {reason}")
+    if errors:
+        measurements["error"] = "; ".join(errors)
+        return measurements, f"Audio measurement error: {measurements['error']}"
+    ratio = hungarian["duration_ratio"]
+    slot = (f"{expected_seconds:.2f}s slot ({ratio:.0%})" if ratio is not None
+            else "slot unavailable")
+    note = (f"{hungarian['duration_s']:.2f}s vs {slot} · "
+            f"clip {hungarian['clipping_ratio']:.1%} · "
+            f"silence {hungarian['leading_silence_s']:.2f}/"
+            f"{hungarian['trailing_silence_s']:.2f}s · "
+            f"~{hungarian['approx_lufs']:.1f} LUFS (EN ~{english['approx_lufs']:.1f})")
+    return measurements, note
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ledger", type=Path, required=True)
@@ -278,6 +308,7 @@ def main(argv=None):
     parser.add_argument("--verdicts", type=Path, help="explicit owner TSV: date, speaker, line_id, verdict, note")
     parser.add_argument("--input-root", type=Path, default=REPO / "input")
     parser.add_argument("--output-root", type=Path, default=REPO / "output")
+    parser.add_argument("--measure", action="store_true", help="add read-only audio measurements to card notes")
     args = parser.parse_args(argv)
     try:
         root = args.root.resolve()
@@ -327,6 +358,10 @@ def main(argv=None):
                                   for row in selected],
                      "exhausted": exhausted}
         cards = _cards(selected)
+        if args.measure:
+            for card, row in zip(cards, selected):
+                _, card["notes"] = measure_take(row["hungarian_audio"], row["english_audio"],
+                                                row["seconds"])
         for path, content in ((selection_path, selection), (cards_path, cards)):
             if path.is_file() and json.loads(path.read_text(encoding="utf-8")) != content:
                 raise ValueError(f"published round file differs: {path}")
