@@ -87,6 +87,71 @@ def _refs_hash(references) -> str:
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
+def _checked_candidate(owner: str, path: str | Path, *, model_store: str | Path,
+                       dataset_root: str | Path) -> tuple[Path, str]:
+    """Check an explicit preview bundle without accepting or promoting its gate."""
+    from run.rvc_retrain import PARAMETERS, PINNED, PRETRAINED, check_adoption
+    from run.rvc_train import dataset_hash
+
+    store = Path(model_store).absolute()
+    directory = Path(path).absolute()
+    identity = directory.name
+    if (len(identity) != 64 or any(char not in "0123456789abcdef" for char in identity)
+            or directory != store / "_candidates" / owner / identity):
+        raise ValueError(f"{owner}: candidate must be under model_store/_candidates/{owner}/<training_identity>")
+    # Inspect the original spelling, not resolve(): resolving first erases evidence
+    # that a path component or selected inference input redirected to other bytes.
+    for item in (store, directory, *directory.parents):
+        if item.is_symlink():
+            raise ValueError(f"{owner}: symlink in candidate path or bundle: {item}")
+    # The converter selects these exact names, not archival aliases elsewhere in
+    # the bundle. An unused alias may be a symlink; a selected input may not.
+    for item in (directory / name for name in ("model.pth", "provenance.txt", "index.faiss")):
+        if item.is_symlink():
+            raise ValueError(f"{owner}: symlink in candidate path or bundle: {item}")
+    for name in ("model.pth", "provenance.txt"):
+        if not (directory / name).is_file():
+            raise ValueError(f"{owner}: missing candidate {name}: {directory}")
+    try:
+        digest = dataset_hash(Path(dataset_root) / owner)
+        record = check_adoption(directory, digest)
+    except (OSError, ValueError, UnicodeError, TypeError, IndexError) as exc:
+        raise ValueError(f"{owner}: candidate lineage invalid: {exc}") from exc
+    if record.get("training_identity") != identity:
+        raise ValueError(f"{owner}: candidate training_identity differs from directory")
+    if record.get("pretrained") != PINNED:
+        raise ValueError(f"{owner}: candidate pinned pretrained hashes differ")
+    if record.get("training_parameters") != PARAMETERS:
+        raise ValueError(f"{owner}: candidate recorded training parameters differ")
+    code = record.get("training_code")
+    code_files = ("run/rvc_train.py", "run/rvc_step.py")
+    if (not isinstance(code, dict) or set(code) != set(code_files)
+            or any(code[name] != _hash_file(ROOT / name) for name in code_files)):
+        raise ValueError(f"{owner}: candidate training code lineage differs")
+    dependencies = {str(ROOT / name): code[name] for name in code_files}
+    dependencies.update({str(PRETRAINED / name): digest for name, digest in PINNED.items()})
+    payload = {"dataset": digest, "parameters": record["training_parameters"],
+               "dependencies": dependencies}
+    expected_identity = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    if identity != expected_identity:
+        raise ValueError(f"{owner}: candidate training_identity differs from dataset and pinned lineage")
+    command = record["command"]
+
+    def value(flag):
+        if command.count(flag) != 1 or command.index(flag) + 1 >= len(command):
+            raise ValueError(f"{owner}: candidate training command missing {flag}")
+        return command[command.index(flag) + 1]
+
+    expected = {"--speaker": owner, "--output": str(directory),
+                "--attempt-id": identity, "--dataset-hash": digest,
+                "--pretrain-g": str(PRETRAINED / "f0G48k.pth"),
+                "--pretrain-d": str(PRETRAINED / "f0D48k.pth")}
+    for flag, target in expected.items():
+        if value(flag) != target:
+            raise ValueError(f"{owner}: candidate training command differs: {flag}")
+    return directory, record["model_hash"]
+
+
 def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
                  ledger: dict | None = None, ref_count: int = 3,
@@ -94,7 +159,9 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  delivery_match_refs: bool = False,
                  input_root: str | Path = ROOT / "input",
                  allow_unvalidated: bool = False,
-                 signoff_record: str | Path | None = None) -> dict:
+                 signoff_record: str | Path | None = None,
+                 candidate_models: dict[str, str | Path] | None = None,
+                 candidate_dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset") -> dict:
     """Plan one speaker's work.
 
     The voice path is part of a line's identity: a take produced through RVC is
@@ -104,8 +171,17 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     Keep the line's own voice speaker when borrowing a model so robot DSP is unaffected.
     """
     from mapping.reference_set import (references_for, references_for_line,
-                                       voice_donor_for, voice_owner_for_path)
+                                       voice_donor_for, voice_owner_for_path,
+                                       PRODUCTION_SPEAKERS)
     from mapping.variant_profiles import resolve_line_dsp_variant
+
+    candidates = candidate_models or {}
+    if candidate_models is not None and not isinstance(candidate_models, dict):
+        raise ValueError("candidate_models must be a speaker-to-directory mapping")
+    if candidates and not (require_rvc and allow_unvalidated):
+        raise ValueError("candidate_models require require_rvc=True and allow_unvalidated=True")
+    if any(not isinstance(owner, str) or owner not in PRODUCTION_SPEAKERS for owner in candidates):
+        raise ValueError("candidate_models contains an unknown voice owner")
 
     def validated_digest(directory):
         """The digest of a bundle whose own record proves this exact model passed.
@@ -147,6 +223,12 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         return digest, None
 
     def resolve_model(owner):
+        if owner in candidates:
+            directory, digest = _checked_candidate(owner, candidates[owner],
+                                                   model_store=model_store,
+                                                   dataset_root=candidate_dataset_root)
+            return (directory, digest, False, None, owner,
+                    "candidate unvalidated; owner-ear audition only (no production PASS)", None)
         donor = voice_donor_for(owner)
         directory = Path(model_store) / owner
         own_digest = validated_digest(directory)
@@ -237,13 +319,14 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                if missing_models else None)
     preview_only = bool(require_rvc and allow_unvalidated and blocked and all(
         ready or (digest is not None and donor is None
-                  and reason.startswith("missing validation verdict"))
+                  and reason.startswith(("missing validation verdict", "candidate unvalidated")))
         for _, digest, ready, donor, _, reason, _ in models.values()))
     if preview_only:
         blocked = "not production-ready (preview only): " + blocked
     return {"speaker": speaker, "total_lines": len(lines), "completed_lines": completed,
             "pending_lines": pending, "rvc_ready": rvc_ready, "preview_only": preview_only,
-            "rvc_model_hash": model_hash, "voice_donor": voice_donor, "refs_hash": refs_hash,
+            "rvc_model_hash": model_hash, "rvc_model_dir": model_dir,
+            "voice_donor": voice_donor, "refs_hash": refs_hash,
             "references": references, "blocked_reason": blocked,
             "acceptance_reason": acceptance_reason}
 
@@ -384,6 +467,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             line_ids: dict[str, list[str]] | None = None,
             apply_accents: bool = True, use_rvc: bool = False,
             allow_unvalidated: bool = False,
+            candidate_models: dict[str, str | Path] | None = None,
+            candidate_dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset",
             delivery_match_refs: bool = False,
             gate=None, intelligibility_gate=None, identity_gate=None,
             verifier_mode: str = "off", min_similarity: float = 0.65,
@@ -413,6 +498,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
         raise ValueError("min_similarity must be between 0 and 1")
     if short_line_tokens < 0:
         raise ValueError("short_line_tokens must be non-negative")
+    if candidate_models and not (use_rvc and allow_unvalidated):
+        raise ValueError("candidate_models require use_rvc=True and allow_unvalidated=True")
 
     selected = list(PRODUCTION_SPEAKERS) if speakers is None else speakers
     ledger_file = Path(ledger_path)
@@ -420,7 +507,9 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     plans = [plan_speaker(speaker, output_root=output_root, model_store=model_store,
                           ledger=ledger, ref_count=ref_count, apply_accents=apply_accents,
                           require_rvc=use_rvc, delivery_match_refs=delivery_match_refs,
-                          input_root=input_root, allow_unvalidated=allow_unvalidated) for speaker in selected]
+                          input_root=input_root, allow_unvalidated=allow_unvalidated,
+                          candidate_models=candidate_models,
+                          candidate_dataset_root=candidate_dataset_root) for speaker in selected]
     if limit_per_speaker is not None:
         for plan in plans:
             plan["pending_lines"] = plan["pending_lines"][:limit_per_speaker]

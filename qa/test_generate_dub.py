@@ -116,6 +116,259 @@ class VoiceSynthesisTests(unittest.TestCase):
 
 
 class DubRunnerTests(unittest.TestCase):
+    @staticmethod
+    def _candidate_fixture(root, owner="pyro"):
+        from run.rvc_retrain import PARAMETERS, PINNED, PRETRAINED
+        dataset = root / "dataset" / owner
+        dataset.mkdir(parents=True)
+        (dataset / "clip.wav").write_bytes(b"current staged training clip")
+        from run.rvc_train import dataset_hash
+        digest = dataset_hash(dataset)
+        from run.rvc_train import file_hash
+        code = {"run/rvc_train.py": file_hash(ROOT / "run/rvc_train.py"),
+                "run/rvc_step.py": file_hash(ROOT / "run/rvc_step.py")}
+        dependencies = {str(ROOT / name): digest for name, digest in code.items()}
+        dependencies.update({str(PRETRAINED / name): digest for name, digest in PINNED.items()})
+        identity = hashlib.sha256(json.dumps({"dataset": digest, "parameters": PARAMETERS,
+                                               "dependencies": dependencies}, sort_keys=True).encode()).hexdigest()
+        store = root / "models"
+        candidate = store / "_candidates" / owner / identity
+        candidate.mkdir(parents=True)
+        (candidate / "model.pth").write_bytes(b"candidate weights")
+        (candidate / "index.faiss").write_bytes(b"selected index")
+        model_hash = hashlib.sha256(b"candidate weights").hexdigest()
+        command = ["python", "run/rvc_step.py", "--speaker", owner,
+                   "--output", str(candidate), "--attempt-id", identity,
+                   "--dataset-hash", digest, "--epochs", "40", "--batch", "32",
+                   "--save-every", "10", "--cache-gpu", "1",
+                   "--pretrain-g", str(PRETRAINED / "f0G48k.pth"),
+                   "--pretrain-d", str(PRETRAINED / "f0D48k.pth")]
+        record = {"model_hash": model_hash, "dataset_hash": digest,
+                  "training_identity": identity, "training_parameters": PARAMETERS,
+                  "pretrained": PINNED, "training_code": code, "command": command,
+                  "validation": {"passed": False, "gate": {"status": "BLOCKED"}}}
+        (candidate / "provenance.txt").write_text(json.dumps(record), encoding="utf-8")
+        return store, dataset.parent, candidate, record
+
+    def test_candidate_ignores_archival_alias_but_converter_selects_exact_regular_index(self):
+        from pipeline.rvc_convert import verify_rvc_model
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store, datasets, candidate, record = self._candidate_fixture(root)
+            archive = root / "archived.index"
+            archive.write_bytes(b"not an inference input")
+            (candidate / "tf2hu_pyro_legacy_added_IVF.index").symlink_to(archive)
+            selected = verify_rvc_model(candidate, check_hash=True)
+            self.assertEqual(selected["index_path"], candidate / "index.faiss")
+            self.assertFalse(selected["index_path"].is_symlink())
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), \
+                 mock.patch("mapping.reference_set.references_for",
+                            return_value=(Reference("ref.wav", "ref"),)):
+                plan = plan_speaker("pyro", model_store=store, require_rvc=True,
+                                    allow_unvalidated=True, candidate_models={"pyro": candidate},
+                                    candidate_dataset_root=datasets, ledger={})
+            self.assertEqual(plan["rvc_model_dir"], candidate)
+            self.assertEqual(plan["rvc_model_hash"], record["model_hash"])
+            self.assertTrue(plan["preview_only"])
+            self.assertFalse(plan["rvc_ready"])
+
+    def test_candidate_preview_reaches_conversion_profile_without_changing_other_speakers(self):
+        from run.generate_dub import plan_speaker, run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store, datasets, candidate, record = self._candidate_fixture(root)
+            normal = store / "soldier"
+            normal.mkdir()
+            (normal / "model.pth").write_bytes(b"validated soldier")
+            soldier_hash = hashlib.sha256(b"validated soldier").hexdigest()
+            (normal / "provenance.txt").write_text(json.dumps({
+                "model_hash": soldier_hash,
+                "validation": {"passed": True, "model_hash": soldier_hash}}))
+            merasmus_model = store / "merasmus"
+            merasmus_model.mkdir()
+            (merasmus_model / "model.pth").write_bytes(b"validated merasmus")
+            merasmus_hash = hashlib.sha256(b"validated merasmus").hexdigest()
+            (merasmus_model / "provenance.txt").write_text(json.dumps({
+                "model_hash": merasmus_hash,
+                "validation": {"passed": True, "model_hash": merasmus_hash}}))
+            refs = (Reference("ref.wav", "ref"),)
+            lines = {
+                "pyro": self._gate_lines([("PYRO-TEST", "Ez itt rendben van")]),
+                "soldier": self._gate_lines([("SOLDI-TEST", "Ez itt rendben van")]),
+                "merasmus": self._gate_lines([("MERAS-TEST", "Ez itt rendben van")]),
+            }
+            for owner, rows in lines.items():
+                for row in rows:
+                    row["voice_speaker"] = owner
+                    row["variant"] = "base"
+            lines["merasmus"][0]["voice_speaker"] = "pyro"
+            seen = []
+            def batch(profile, specs, **kwargs):
+                seen.append((profile.speaker_id, profile.rvc_model_dir))
+                items = []
+                for spec in specs:
+                    wav = Path(kwargs["staging_dir"]) / f"{spec.line_id}.wav"
+                    wav.parent.mkdir(parents=True, exist_ok=True)
+                    wav.write_bytes(b"wav")
+                    items.append({"line_id": spec.line_id, "final_wav_path": str(wav)})
+                return {"profile_hash": "profile", "items": items}
+            def encode(source, target, **kwargs):
+                target = Path(target)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"audio")
+                return {"sha256": hashlib.sha256(b"audio").hexdigest()}
+            with mock.patch("run.generate_dub.load_speaker_lines", side_effect=lambda name, **kw: lines[name]), \
+                 mock.patch("mapping.reference_set.references_for", return_value=refs), \
+                 mock.patch("pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), \
+                 mock.patch("run.generate_dub.encode_to_output", side_effect=encode):
+                plan = plan_speaker("pyro", model_store=store, require_rvc=True,
+                                    allow_unvalidated=True, candidate_models={"pyro": candidate},
+                                    candidate_dataset_root=datasets)
+                self.assertEqual(plan["rvc_model_dir"], candidate)
+                self.assertEqual(plan["rvc_model_hash"], record["model_hash"])
+                self.assertTrue(plan["preview_only"])
+                self.assertFalse(plan["rvc_ready"])
+                self.assertIn("preview only", plan["blocked_reason"])
+                self.assertEqual(plan["pending_lines"][0]["rvc_model_dir"], candidate)
+                report = run_dub(speakers=["pyro", "soldier", "merasmus"], model_store=store,
+                                 candidate_models={"pyro": candidate},
+                                 candidate_dataset_root=datasets, use_rvc=True,
+                                 allow_unvalidated=True, skip_gpu_check=True,
+                                 output_root=root / "out", staging_root=root / "staging",
+                                 ledger_path=root / "ledger.json", gate=self.fake_gate({}))
+            self.assertEqual(report["completed_lines"], 3)
+            self.assertEqual(seen, [("pyro", candidate), ("soldier", normal), ("pyro", candidate)])
+            self.assertEqual(report["plans"][1]["rvc_model_hash"], soldier_hash)
+            self.assertEqual(report["plans"][0]["pending_lines"][0]["rvc_model_hash"], record["model_hash"])
+            self.assertEqual(report["plans"][2]["rvc_model_hash"], merasmus_hash)
+            self.assertEqual(report["plans"][2]["pending_lines"][0]["rvc_model_hash"], record["model_hash"])
+
+    def test_candidate_requires_explicit_preview_and_rvc_even_if_validation_passed(self):
+        from run.generate_dub import plan_speaker, run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store, datasets, candidate, record = self._candidate_fixture(root)
+            record["validation"] = {"passed": True, "model_hash": record["model_hash"]}
+            (candidate / "provenance.txt").write_text(json.dumps(record))
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), \
+                 mock.patch("mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)):
+                plan = plan_speaker("pyro", model_store=store, require_rvc=True,
+                                    allow_unvalidated=True, candidate_models={"pyro": candidate},
+                                    candidate_dataset_root=datasets)
+            self.assertTrue(plan["preview_only"])
+            self.assertFalse(plan["rvc_ready"])
+            for flags in ({"require_rvc": False, "allow_unvalidated": True},
+                          {"require_rvc": True, "allow_unvalidated": False}):
+                with self.subTest(flags=flags), self.assertRaises(ValueError):
+                    plan_speaker("pyro", model_store=store, candidate_models={"pyro": candidate},
+                                 candidate_dataset_root=datasets, **flags)
+            for flags in ({"use_rvc": False, "allow_unvalidated": True},
+                          {"use_rvc": True, "allow_unvalidated": False}):
+                with self.subTest(flags=flags), self.assertRaises(ValueError):
+                    run_dub(speakers=["pyro"], model_store=store,
+                            candidate_models={"pyro": candidate}, candidate_dataset_root=datasets,
+                            dry_run=True, **flags)
+
+    def test_candidate_rejects_escape_symlink_wrong_owner_identity_and_stale_lineage(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store, datasets, candidate, original = self._candidate_fixture(root)
+            refs = (Reference("ref.wav", "ref"),)
+            def attempt(path=candidate, owner="pyro"):
+                with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), \
+                     mock.patch("mapping.reference_set.references_for", return_value=refs):
+                    return plan_speaker(owner, model_store=store, require_rvc=True,
+                                        allow_unvalidated=True, candidate_models={owner: path},
+                                        candidate_dataset_root=datasets)
+            wrong = root / "escape"
+            wrong.symlink_to(candidate, target_is_directory=True)
+            cases = [("escape", wrong), ("wrong owner", candidate),
+                     ("wrong identity", candidate), ("changed dataset", candidate),
+                     ("pinned hash", candidate), ("model hash", candidate),
+                     ("missing training parameters", candidate),
+                     ("forged identity", candidate), ("training code", candidate),
+                     ("pretrained command", candidate),
+                     ("attempt id", candidate), ("symlink model", candidate),
+                     ("symlink index", candidate),
+                     ("symlink provenance", candidate)]
+            for name, path in cases:
+                with self.subTest(case=name):
+                    record = json.loads(json.dumps(original))
+                    if name == "wrong owner":
+                        path = store / "_candidates" / "soldier" / candidate.name
+                    elif name == "wrong identity":
+                        record["training_identity"] = "d" * 64
+                    elif name == "changed dataset":
+                        (datasets / "pyro/clip.wav").write_bytes(b"changed")
+                    elif name == "pinned hash":
+                        record["pretrained"]["f0G48k.pth"] = "0" * 64
+                    elif name == "model hash":
+                        record["model_hash"] = "0" * 64
+                    elif name == "missing training parameters":
+                        del record["training_parameters"]
+                    elif name == "forged identity":
+                        forged = "a" * 64
+                        forged_dir = candidate.with_name(forged)
+                        candidate.rename(forged_dir)
+                        record["training_identity"] = forged
+                        record["command"][record["command"].index("--attempt-id") + 1] = forged
+                        record["command"][record["command"].index("--output") + 1] = str(forged_dir)
+                        path = forged_dir
+                    elif name == "training code":
+                        record["training_code"]["run/rvc_train.py"] = "0" * 64
+                    elif name == "pretrained command":
+                        record["command"][record["command"].index("--pretrain-g") + 1] = "other.pth"
+                    elif name == "attempt id":
+                        record["command"][record["command"].index("--attempt-id") + 1] = "e" * 64
+                    elif name == "symlink model":
+                        (candidate / "model.pth").rename(root / "weights")
+                        (candidate / "model.pth").symlink_to(root / "weights")
+                    elif name == "symlink index":
+                        (candidate / "index.faiss").rename(root / "index")
+                        (candidate / "index.faiss").symlink_to(root / "index")
+                    elif name == "symlink provenance":
+                        (candidate / "provenance.txt").rename(root / "record")
+                        (candidate / "provenance.txt").symlink_to(root / "record")
+                    if not (path / "provenance.txt").is_symlink() and path in (candidate, candidate.with_name("a" * 64)):
+                        (path / "provenance.txt").write_text(json.dumps(record))
+                    try:
+                        with self.assertRaises((ValueError, RuntimeError)):
+                            attempt(path)
+                    finally:
+                        if name == "forged identity":
+                            path.rename(candidate)
+                    if (candidate / "model.pth").is_symlink():
+                        (candidate / "model.pth").unlink()
+                        (root / "weights").rename(candidate / "model.pth")
+                    if (candidate / "index.faiss").is_symlink():
+                        (candidate / "index.faiss").unlink()
+                        (root / "index").rename(candidate / "index.faiss")
+                    if (candidate / "provenance.txt").is_symlink():
+                        (candidate / "provenance.txt").unlink()
+                        (root / "record").rename(candidate / "provenance.txt")
+                    (datasets / "pyro/clip.wav").write_bytes(b"current staged training clip")
+
+    def test_candidate_does_not_bless_donor_and_refuses_invalid_mapping_key(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store, datasets, candidate, record = self._candidate_fixture(root, "scout")
+            refs = (Reference("ref.wav", "ref"),)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), \
+                 mock.patch("mapping.reference_set.references_for", return_value=refs):
+                with self.assertRaises(ValueError):
+                    plan_speaker("scout", model_store=store, require_rvc=True,
+                                 allow_unvalidated=True, candidate_models={"typo": candidate},
+                                 candidate_dataset_root=datasets)
+                donor = plan_speaker("bot_worker", model_store=store, require_rvc=True,
+                                     allow_unvalidated=True, candidate_models={"scout": candidate},
+                                     candidate_dataset_root=datasets)
+            self.assertFalse(donor["preview_only"])
+            self.assertIsNone(donor["rvc_model_hash"])
+            self.assertIn("donor", donor["blocked_reason"])
+
     def test_pyro_uses_mask_dsp_without_english_source_and_three_arg_mock(self):
         lines = self._gate_lines([("PYRO-TEST", "Ez itt rendben van")])
         calls = []
