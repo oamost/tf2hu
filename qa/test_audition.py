@@ -1,5 +1,6 @@
 """Tests for the owner-facing identity audition renderer."""
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -162,9 +163,16 @@ class NoteTests(unittest.TestCase):
 
     def test_summary_says_so_when_provenance_cannot_be_read(self):
         summary = _speaker_summary("unit", {"rvc_model_hash": None},
-                                   Path("/nonexistent-models"), 10, 10, [])
+                                    Path("/nonexistent-models"), 10, 10, [])
         self.assertIn("provenance unreadable", summary)
         self.assertIn("10 lines", summary)
+
+    def test_accepted_own_model_shows_its_real_acceptance_basis_not_preview(self):
+        plan = {"rvc_model_hash": "c" * 64, "preview_only": False,
+                "acceptance_reason": "owner-ear acceptance signed 2026-10-27"}
+        summary = _speaker_summary("unit", plan, Path("/nonexistent-models"), 1, 1, [])
+        self.assertIn("owner-ear acceptance signed 2026-10-27", summary)
+        self.assertNotIn("PREVIEW ONLY", summary)
 
 
 class ForcedAcceptVisibilityTests(unittest.TestCase):
@@ -289,6 +297,120 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             record = dict(zip(rows[0].split("\t"), rows[1].split("\t")))
             self.assertEqual(record["voice_donor"], "scout")
             self.assertEqual(record["model_sha256"], "d" * 64)
+
+
+class UnvalidatedModelAuditionTests(unittest.TestCase):
+    """Exercise the real planner/page; only the GPU-bound renderer is replaced."""
+
+    def test_preview_page_names_the_unvalidated_model_without_a_fabricated_pass(self):
+        from mapping.sample_selection import select_samples
+        from run.generate_dub import plan_speaker, run_dub
+
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store = root / "store"
+            (store / "scout").mkdir(parents=True)
+            model = b"unvalidated audition model fixture"
+            digest = hashlib.sha256(model).hexdigest()
+            (store / "scout/model.pth").write_bytes(model)
+            (store / "scout/provenance.txt").write_text(
+                json.dumps({"model_hash": digest}), encoding="utf-8")
+
+            strict = plan_speaker("scout", require_rvc=True, model_store=store,
+                                  output_root=root / "output", ledger={})
+            self.assertFalse(strict["rvc_ready"])
+            self.assertIsNotNone(strict["blocked_reason"])
+            self.assertFalse(strict.get("preview_only", False))
+            production = run_dub(speakers=["scout"], model_store=store,
+                                 output_root=root / "output", ledger_path=root / "ledger.json",
+                                 use_rvc=True, dry_run=True)
+            self.assertEqual(production["blocked_speakers"], ["scout"])
+
+            preview = plan_speaker("scout", require_rvc=True, model_store=store,
+                                   output_root=root / "output", ledger={},
+                                   allow_unvalidated=True)
+            self.assertTrue(preview["preview_only"])
+            self.assertFalse(preview["rvc_ready"])
+            self.assertIn("missing validation", preview["blocked_reason"])
+            selected = select_samples(preview["pending_lines"], count=1, seed=42)[0]
+            take = root / "output/sound/vo" / selected["rel_path"]
+            take.parent.mkdir(parents=True, exist_ok=True)
+            take.write_bytes(b"fixture take")
+
+            self.assertEqual(main(["--speakers", "scout", "--count", "1",
+                                   "--skip-render", "--root", str(root),
+                                   "--model-store", str(store)]), 0)
+            page = (root / "listen.html").read_text(encoding="utf-8")
+            self.assertIn("PREVIEW ONLY", page)
+            self.assertIn("not production-ready", page)
+            self.assertIn("missing validation", page)
+            self.assertNotIn("gate mean", page)
+            self.assertNotIn("validation PASS", page)
+            sidecar = (root / "audition.tsv").read_text(encoding="utf-8")
+            self.assertIn(digest, sidecar)
+
+    def test_render_forwards_preview_permission_to_second_planning(self):
+        from mapping.sample_selection import select_samples
+        from run.generate_dub import plan_speaker
+
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store = root / "store"
+            (store / "scout").mkdir(parents=True)
+            model = b"audition conversion fixture"
+            (store / "scout/model.pth").write_bytes(model)
+            (store / "scout/provenance.txt").write_text(json.dumps({
+                "model_hash": hashlib.sha256(model).hexdigest()}), encoding="utf-8")
+            preview = plan_speaker("scout", require_rvc=True, model_store=store,
+                                   output_root=root / "output", ledger={},
+                                   allow_unvalidated=True)
+            selected = select_samples(preview["pending_lines"], count=1, seed=42)[0]
+            take = root / "output/sound/vo" / selected["rel_path"]
+            take.parent.mkdir(parents=True, exist_ok=True)
+            take.write_bytes(b"fixture take")
+            with mock.patch("run.generate_dub.run_dub", return_value={
+                    "failed_lines": 0, "failed_batches": [],
+                    "gate": {"verdicts": [{"line_id": selected["line_id"],
+                                           "similarity": 0.27, "passed": False,
+                                           "short_line": False}]}}) as render:
+                self.assertEqual(main(["--speakers", "scout", "--count", "1",
+                                       "--root", str(root), "--model-store", str(store)]), 0)
+            self.assertTrue(render.call_args.kwargs["allow_unvalidated"])
+            self.assertTrue(render.call_args.kwargs["use_rvc"])
+            self.assertEqual(render.call_args.kwargs["line_ids"],
+                             {"scout": [selected["line_id"]]})
+            page = (root / "listen.html").read_text(encoding="utf-8")
+            self.assertIn("PREVIEW ONLY", page)
+            self.assertIn("gate mean 0.27", page)
+            self.assertIn("below production threshold", page)
+            record = (root / "audition.tsv").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(dict(zip(record[0].split("\t"), record[1].split("\t")))[
+                "gate_passed_in_production"], "False")
+
+    def test_missing_model_never_reaches_synthesis_even_with_preview_permission(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            with mock.patch("run.generate_dub.run_dub") as render:
+                with self.assertRaisesRegex(RuntimeError, "missing trained RVC model"):
+                    main(["--speakers", "scout", "--root", str(root),
+                          "--model-store", str(root / "missing-store")])
+            render.assert_not_called()
+            self.assertFalse((root / "selection.json").exists())
+
+    def test_mismatched_model_digest_never_reaches_synthesis(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            store = root / "store/scout"
+            store.mkdir(parents=True)
+            (store / "model.pth").write_bytes(b"new bytes")
+            (store / "provenance.txt").write_text(
+                json.dumps({"model_hash": hashlib.sha256(b"old bytes").hexdigest()}),
+                encoding="utf-8")
+            with mock.patch("run.generate_dub.run_dub") as render:
+                with self.assertRaisesRegex(RuntimeError, "model hash differs"):
+                    main(["--speakers", "scout", "--root", str(root),
+                          "--model-store", str(root / "store")])
+            render.assert_not_called()
 
 
 class IdentityLoadingTests(unittest.TestCase):

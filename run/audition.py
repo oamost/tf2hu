@@ -98,6 +98,10 @@ def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
         parts.append(f"{lines} of {count} lines (only {lines} pending for this speaker)")
     else:
         parts.append(f"{lines} lines")
+    if plan.get("preview_only"):
+        parts.append(f"PREVIEW ONLY — not production-ready: {plan['blocked_reason']}")
+    elif plan.get("acceptance_reason"):
+        parts.append(plan["acceptance_reason"])
     model_hash = plan.get("rvc_model_hash") or ""
     if model_hash:
         parts.append(f"model {model_hash[:12]}")
@@ -205,8 +209,8 @@ def main(argv=None) -> int:
     shortfalls: dict[str, int] = {}
     for speaker in speakers:
         plan = plan_speaker(speaker, require_rvc=True, ledger={},
-                            model_store=model_store)
-        if plan["blocked_reason"]:
+                            model_store=model_store, allow_unvalidated=True)
+        if plan["blocked_reason"] and not plan.get("preview_only", False):
             raise RuntimeError(f"{speaker}: {plan['blocked_reason']}")
         planned[speaker] = plan
         rows = select_samples(plan["pending_lines"], count=args.count, seed=args.seed)
@@ -230,7 +234,7 @@ def main(argv=None) -> int:
                          line_ids={speaker: [row["line_id"] for row in rows]
                                    for speaker, rows in selected.items()},
                          gate=_forced_accept(_default_intelligibility_gate),
-                         dry_run=False)
+                         dry_run=False, allow_unvalidated=True)
         if report.get("failed_lines") or report.get("failed_batches"):
             gate_failures = (report.get("gate") or {}).get("failures", [])
             raise RuntimeError(
