@@ -82,6 +82,25 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(item["english_text"], "en L001")
         self.assertEqual(item["hungarian_text"], "hu L001")
 
+    def test_page_items_attach_identity_scores_only_to_scored_lines(self):
+        rows = [line("L001"), line("L002")]
+        items = page_items({"unit": rows},
+                           rendered={"L001": "/tmp_example/a.wav",
+                                     "L002": "/tmp_example/b.wav"},
+                           input_root="/tmp_example/input", speaker_names=["unit"],
+                           identity={"L001": {"score": 0.341, "ceiling": 0.317,
+                                              "ratio_to_ceiling": 1.0757}})
+        self.assertEqual(items[0]["identity_score"], 0.341)
+        self.assertEqual(items[0]["identity_ceiling"], 0.317)
+        self.assertAlmostEqual(items[0]["identity_ratio"], 1.0757)
+        self.assertNotIn("identity_score", items[1])
+
+    def test_page_items_carry_no_identity_keys_without_a_score_set(self):
+        items = page_items({"unit": [line("L001")]},
+                           rendered={"L001": "/tmp_example/a.wav"},
+                           input_root="/tmp_example/input", speaker_names=["unit"])
+        self.assertFalse([key for key in items[0] if key.startswith("identity_")])
+
     def test_page_items_skip_unrendered_lines(self):
         items = page_items({"unit": [line("L001"), line("L002")]},
                            rendered={"L001": "/tmp_example/a.wav"},

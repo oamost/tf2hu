@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from run.audition import (DEFAULT_ROOT, ROOT, _forced_accept, _gate_notes,
-                          _speaker_summary, _take_path, main)
+                          _load_identity, _speaker_summary, _take_path, main)
 
 
 def plan_for(lines, *, model_hash="0" * 64):
@@ -288,6 +288,31 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             record = dict(zip(rows[0].split("\t"), rows[1].split("\t")))
             self.assertEqual(record["voice_donor"], "scout")
             self.assertEqual(record["model_sha256"], "d" * 64)
+
+
+class IdentityLoadingTests(unittest.TestCase):
+    def test_identity_document_is_keyed_by_line_id(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            path = Path(directory) / "identity.json"
+            path.write_text(json.dumps({
+                "schema_version": 1,
+                "takes": [{"line_id": "L1", "speaker": "unit", "score": 0.34,
+                           "ceiling": 0.32, "ratio_to_ceiling": 1.06},
+                          {"line_id": "L2", "speaker": "unit", "score": None,
+                           "ceiling": 0.32, "ratio_to_ceiling": None}],
+            }), encoding="utf-8")
+            scores = _load_identity(path)
+        self.assertEqual(scores["L1"], {"score": 0.34, "ceiling": 0.32,
+                                        "ratio_to_ceiling": 1.06})
+        self.assertEqual(scores["L2"], {"score": None, "ceiling": 0.32,
+                                        "ratio_to_ceiling": None})
+
+    def test_identity_document_without_a_takes_list_is_rejected(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            path = Path(directory) / "identity.json"
+            path.write_text(json.dumps({"speakers": {}}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                _load_identity(path)
 
 
 if __name__ == "__main__":

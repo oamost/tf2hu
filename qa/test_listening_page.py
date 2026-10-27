@@ -60,6 +60,30 @@ class ListeningPageTests(unittest.TestCase):
         self.assertNotIn('class="model-summary"', text)
         self.assertEqual(text.count('class="note" type="text"'), 2)
 
+    def test_identity_score_is_shown_against_its_own_ceiling(self):
+        item = sample_item(identity_score=0.341, identity_ceiling=0.317,
+                           identity_ratio=1.0757)
+        text = listening_page.build_html([item], title="T", base_dir=ROOT)
+        self.assertEqual(text.count('class="identity"'), 1)
+        self.assertIn("0.341 / 0.317", text)
+        self.assertIn("108% of ceiling", text)
+
+    def test_identity_block_is_absent_when_the_take_is_unscored(self):
+        text = listening_page.build_html([sample_item()], title="T", base_dir=ROOT)
+        self.assertNotIn('class="identity"', text)
+
+    def test_non_numeric_identity_values_are_not_rendered_as_markup(self):
+        item = sample_item(identity_score="<b>0.3</b>", identity_ceiling="n/a")
+        text = listening_page.build_html([item], title="T", base_dir=ROOT)
+        self.assertNotIn('class="identity"', text)
+        self.assertNotIn("<b>0.3</b>", text)
+
+    def test_a_score_without_a_ceiling_still_renders_the_raw_value(self):
+        item = sample_item(identity_score=0.205)
+        text = listening_page.build_html([item], title="T", base_dir=ROOT)
+        self.assertIn("0.205", text)
+        self.assertNotIn("of ceiling", text)
+
     def test_summary_is_collapsible_sorted_and_escapes_speakers_and_models(self):
         summary = {'spy <img src=x>': 'model "abc" & <script>bad</script>',
                    'medic': 'model 4c447d - pretrained 40ep'}

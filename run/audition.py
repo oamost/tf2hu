@@ -119,6 +119,26 @@ def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
     return " · ".join(parts)
 
 
+def _load_identity(path: Path) -> dict[str, dict]:
+    """Read a measured identity report into a line-id keyed mapping.
+
+    The report is written by ``qa.audition_identity``. A file that does not
+    describe takes is an error rather than an empty result, so a broken
+    measurement is visible instead of quietly leaving every card unscored.
+    """
+    document = json.loads(Path(path).read_text(encoding="utf-8"))
+    takes = document.get("takes") if isinstance(document, dict) else None
+    if not isinstance(takes, list):
+        raise ValueError(f"{path}: identity report has no 'takes' list")
+    scores = {}
+    for take in takes:
+        if not isinstance(take, dict) or "line_id" not in take:
+            raise ValueError(f"{path}: identity take without a line_id")
+        scores[take["line_id"]] = {key: take.get(key) for key in
+                                   ("score", "ceiling", "ratio_to_ceiling")}
+    return scores
+
+
 def _gate_notes(verdicts: dict[str, dict]) -> dict[str, str]:
     notes = {}
     for line_id, verdict in verdicts.items():
@@ -144,6 +164,9 @@ def main(argv=None) -> int:
                         help="trained-model store the summaries describe")
     parser.add_argument("--skip-render", action="store_true",
                         help="rebuild the page from takes already on disk")
+    parser.add_argument("--identity-json", default=None,
+                        help="measured identity report from qa.audition_identity "
+                             "(default: <root>/identity.json when it exists)")
     args = parser.parse_args(argv)
 
     from mapping.reference_set import PRODUCTION_SPEAKERS
@@ -246,8 +269,11 @@ def main(argv=None) -> int:
     if missing:
         raise RuntimeError("audition takes missing: " + ", ".join(missing[:10]))
 
+    identity_path = (Path(args.identity_json) if args.identity_json
+                     else root / "identity.json")
+    identity = _load_identity(identity_path) if identity_path.is_file() else {}
     items = page_items(selected, rendered=rendered, input_root=ROOT / "input",
-                       speaker_names=speakers)
+                       speaker_names=speakers, identity=identity)
     for item in items:
         line_id = item["id"].split(":", 1)[1]
         if line_id in notes:

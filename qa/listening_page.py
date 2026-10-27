@@ -106,6 +106,29 @@ def _feedback_namespace(items: list[dict], base: Path) -> str:
     return "tf2hu-listening-flags-" + digest
 
 
+def _identity_html(item: dict) -> str:
+    """Render the measured identity score, when a take has one.
+
+    The score is an ECAPA cosine against the character's own reference
+    centroid, so it is only readable next to that speaker's self-similarity
+    ceiling. Anything that is not a number is not rendered at all: a page must
+    never show an unmeasured or wrongly typed value as if it were a result.
+    """
+    score = item.get("identity_score")
+    if not isinstance(score, (int, float)):
+        return ""
+    label = f"id {float(score):.3f}"
+    ceiling = item.get("identity_ceiling")
+    if isinstance(ceiling, (int, float)):
+        label += f" / {float(ceiling):.3f}"
+        ratio = item.get("identity_ratio")
+        if isinstance(ratio, (int, float)):
+            label += f" ({float(ratio) * 100:.0f}% of ceiling)"
+    title = ("ECAPA cosine to this speaker's own reference centroid, against "
+             "the self-similarity ceiling of those same clips")
+    return f'\n        <span class="identity" title="{_escaped(title)}">{_escaped(label)}</span>'
+
+
 def _row(item: dict, base_dir: Path) -> str:
     line_id = _escaped(item["id"])
     speaker = _escaped(item.get("speaker", ""))
@@ -144,7 +167,7 @@ def _row(item: dict, base_dir: Path) -> str:
       <header>
         <span class="who">{speaker}</span>
         <span class="id">{line_id}</span>
-        <span class="kind">{kind}</span>
+        <span class="kind">{kind}</span>{_identity_html(item)}
         <span class="flags">
           <button type="button" class="ok" title="sounds right">&#10003;</button>
           <button type="button" class="bad" title="flag a problem">&#10007;</button>
@@ -229,6 +252,8 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path,
   .line header {{ display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }}
   .who {{ font-weight: 600; }}
   .id, .kind {{ font-family: ui-monospace, monospace; font-size: .85em; opacity: .8; }}
+  .identity {{ font-family: ui-monospace, monospace; font-size: .85em; opacity: .8;
+    border: 1px solid currentColor; border-radius: .25em; padding: 0 .3em; }}
   .flags {{ margin-left: auto; display: flex; gap: .3rem; }}
   .flags button {{ width: 2rem; height: 1.8rem; cursor: pointer; font-size: 1rem; }}
   .flags button.ok.on {{ background: #2a7; color: #fff; border-color: #2a7; }}

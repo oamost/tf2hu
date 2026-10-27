@@ -151,15 +151,21 @@ def selection_document(count: int, seed: int, per_speaker: dict[str, list[dict]]
 
 
 def page_items(per_speaker: dict[str, list[dict]], *, rendered: dict[str, Path],
-               input_root: Path, speaker_names: list[str]) -> list[dict]:
-    """Build the ``qa/listening_page.py`` manifest, English beside Hungarian."""
+               input_root: Path, speaker_names: list[str],
+               identity: dict[str, dict] | None = None) -> list[dict]:
+    """Build the ``qa/listening_page.py`` manifest, English beside Hungarian.
+
+    ``identity`` optionally maps a line id to its measured speaker-identity score
+    (``score``, ``ceiling``, ``ratio_to_ceiling``), so a card can show the
+    measurement next to the audio instead of leaving it in a separate report.
+    """
     items = []
     for speaker in speaker_names:
         for row in per_speaker.get(speaker, []):
             take = rendered.get(row["line_id"])
             if take is None:
                 continue
-            items.append({
+            item = {
                 "id": f"{speaker}:{row['line_id']}",
                 "speaker": speaker,
                 "kind": f"identity-{row.get('variant', 'base')}",
@@ -167,7 +173,13 @@ def page_items(per_speaker: dict[str, list[dict]], *, rendered: dict[str, Path],
                 "hungarian_audio": str(Path(take).resolve()),
                 "english_text": row.get("english", ""),
                 "hungarian_text": row.get("hungarian", ""),
-            })
+            }
+            measured = (identity or {}).get(row["line_id"])
+            if measured:
+                item["identity_score"] = measured.get("score")
+                item["identity_ceiling"] = measured.get("ceiling")
+                item["identity_ratio"] = measured.get("ratio_to_ceiling")
+            items.append(item)
     return items
 
 
