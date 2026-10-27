@@ -84,6 +84,28 @@ class RvcRunnerTests(unittest.TestCase):
         self.assertIn('exit_code=1', line)
         self.assertIn('last=torch.OutOfMemoryError: CUDA out of memory', line)
 
+    def test_failure_prefers_the_exception_over_a_trailing_wrapper_message(self):
+        """A wrapper's final line must not hide the reason the child died.
+
+        RVC's step adapter prints the child traceback and then exits with its own
+        ``training failed with N``, so keeping only the last line recorded a
+        useless detail and made a GPU OOM look like an unexplained exit.
+        """
+        code = ('import sys; '
+                'print("Traceback (most recent call last):", flush=True); '
+                'print("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 16.00 MiB", flush=True); '
+                'print("training failed with 1", flush=True); '
+                'sys.exit(1)')
+        self.assertEqual(self.run_train(code), 1)
+        line = self.log.read_text().splitlines()[-1]
+        self.assertIn('last=torch.OutOfMemoryError: CUDA out of memory', line)
+        self.assertNotIn('training failed with 1', line)
+
+    def test_failure_without_an_exception_line_keeps_the_last_output(self):
+        code = 'import sys; print("building index", flush=True); sys.exit(3)'
+        self.assertEqual(self.run_train(code), 3)
+        self.assertIn('last=building index', self.log.read_text().splitlines()[-1])
+
     def test_refuse_default_and_dry_run_without_model_writes(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(SystemExit, '2'):
             rvc_train.main(['scout', '--dataset-root', str(self.datasets),

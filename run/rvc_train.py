@@ -45,6 +45,7 @@ EPOCH = re.compile(r'\bepoch\s*[:=#]?\s*(\d+)\s*/\s*(\d+)\b', re.I)
 LOSS_G = re.compile(r'\bloss[_\s-]*g\s*[:=]\s*([-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?)', re.I)
 LOSS_D = re.compile(r'\bloss[_\s-]*d\s*[:=]\s*([-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?)', re.I)
 STAGE = re.compile(r'\bstage\s*[:=]\s*(preprocess|feature|train|index)\b', re.I)
+EXCEPTION = re.compile(r'^[A-Za-z_][\w.]*(?:Error|Exception)\s*:')
 SLUG = re.compile(r'^[a-z0-9][a-z0-9_-]*$')
 SESSION = re.compile(r'^[A-Za-z0-9_-]+$')
 
@@ -224,16 +225,19 @@ def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
     pending = bytearray()
     last = time.monotonic()
     last_output = ''
+    error_output = ''
     if vram_query:
         sampler = VramSampler(shlex.split(vram_query), vram_interval,
                               lambda: process_tree(child.pid))
         sampler.start()
 
     def consume(raw):
-        nonlocal epoch, total, loss_g, loss_d, eta, stage, last, last_output
+        nonlocal epoch, total, loss_g, loss_d, eta, stage, last, last_output, error_output
         line = raw.decode('utf-8', errors='replace').strip()
         if line:
             last_output = line
+            if EXCEPTION.match(line):
+                error_output = line
         stage_match = STAGE.search(line)
         progress = EPOCH.search(line)
         if stage_match:
@@ -295,8 +299,12 @@ def run_speaker(speaker, dataset, output, command, weight, dataset_digest,
             detail = 'exit_code=0'
     else:
         detail = f'exit_code={code}'
-        if last_output:
-            detail += ' last=' + re.sub(r'\s+', ' ', last_output)[:160]
+        # A wrapper prints its own exit message after the child's traceback, so
+        # the last line is often the least informative one; the exception line is
+        # the diagnosis (for example a GPU out-of-memory error).
+        diagnosis = error_output or last_output
+        if diagnosis:
+            detail += ' last=' + re.sub(r'\s+', ' ', diagnosis)[:160]
     stage = 'done' if code == 0 else 'failed'
     update('finish', f'{detail} peak_vram_mib={peak if peak is not None else "-"}',
            'INFO' if code == 0 else 'ERROR')
