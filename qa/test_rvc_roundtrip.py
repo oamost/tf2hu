@@ -1,11 +1,13 @@
 import math
+from array import array
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from unittest.mock import patch
 
 from qa.rvc_roundtrip import evaluate_gate, resolve_clips, similarity, convert_clip
-from pipeline.rvc_convert import RvcParams, build_rvc_command
+from pipeline.rvc_convert import RvcParams, build_rvc_command, preservation_metrics
 from qa.audio_qa import token_similarity
 
 
@@ -13,11 +15,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class GateTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp")
+        self.addCleanup(temp.cleanup)
+        self.input_root = Path(temp.name) / "input"
+        self.input_root.mkdir()
+        self.evidence_file = self.input_root / "phonemes.txt"
+        self.evidence_file.write_text("".join(
+            f"vo/{role}{i}.mp3\n[Textless]\n"
+            for role, count in (("train", 3), ("holdout", 2)) for i in range(count))
+            + "vo/textless.mp3\n[Textless]\n")
+        binding = patch("qa.rvc_roundtrip.INPUT_ROOT", self.input_root, create=True)
+        binding.start()
+        self.addCleanup(binding.stop)
+
+    @staticmethod
+    def clean_metrics(envelope=.50):
+        return {"source_duration_s": .5, "converted_duration_s": .5,
+                "duration_delta_s": 0., "envelope_correlation": envelope,
+                "voiced_ratio_delta": 0., "clipping_ratio": 0., "problems": []}
+
     def test_frozen_gate_accepts_metrics_and_binds_hashes(self):
         result = evaluate_gate(self.rows(), "model-hash")
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["acceptance_basis"], "asr")
-        self.assertEqual(result["criteria_version"], "textless-v1")
+        self.assertEqual(result["criteria_version"], "textless-v2")
         self.assertEqual(len(result["evidence_sha256"]), 64)
 
     def test_text_bearing_thresholds_are_unchanged(self):
@@ -78,7 +100,8 @@ class GateTests(unittest.TestCase):
     def test_mixed_role_reports_both_bases_and_cannot_hide_bad_asr(self):
         rows = self.rows()
         rows.append({**rows[0], "name": "textless.wav", "clip_sha256": "other",
-                     "textless": True, "idx0": .01})
+                     "textless": True, "idx0": .01,
+                     "textless_evidence": "input/phonemes.txt:11-12 [Textless]"})
         result = evaluate_gate(rows, "h")
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["acceptance_basis"], "mixed")
@@ -149,12 +172,120 @@ class GateTests(unittest.TestCase):
         self.assertEqual(first["status"], "FAIL")
         self.assertNotEqual(first["evidence_sha256"], second["evidence_sha256"])
 
-    @staticmethod
-    def rows():
+    def test_textless_requires_resolvable_game_marker_for_the_same_clip(self):
+        invalid = (None, "", "   ", "input/missing.txt:1-2 [Textless]",
+                   "input/phonemes.txt:999-1000 [Textless]",
+                   "input/phonemes.txt: no matching phoneme/lexical entry",
+                   "input/phonemes.txt:1-1 [Textless]",
+                   "input/phonemes.txt:3-4 [Textless]",
+                   "../phonemes.txt:1-2 [Textless]",
+                   "clip-manifest:abc:line:2")
+        for evidence in invalid:
+            with self.subTest(evidence=evidence):
+                rows = self.rows()
+                for row in rows:
+                    row["textless"] = True
+                if evidence is None:
+                    rows[0].pop("textless_evidence")
+                else:
+                    rows[0]["textless_evidence"] = evidence
+                verdict = evaluate_gate(rows, "h")
+                self.assertEqual(verdict["status"], "BLOCKED")
+                self.assertTrue(any("evidence" in r for r in verdict["reasons"]))
+
+    def test_textless_evidence_cannot_escape_input_through_symlink(self):
+        outside = self.input_root.parent / "outside.txt"
+        outside.write_text("vo/train0.mp3\n[Textless]\n")
+        (self.input_root / "link.txt").symlink_to(outside)
+        rows = self.rows()
+        for row in rows:
+            row["textless"] = True
+        rows[0].update(textless=True, textless_evidence="input/link.txt:1-2 [Textless]")
+        self.assertEqual(evaluate_gate(rows, "h")["status"], "BLOCKED")
+
+    def test_textless_evidence_digest_binds_cited_game_bytes(self):
+        rows = self.rows()
+        for row in rows:
+            row["textless"] = True
+        first = evaluate_gate(rows, "h")
+        self.evidence_file.write_text(self.evidence_file.read_text() + "// new game content\n")
+        second = evaluate_gate(rows, "h")
+        self.assertEqual(first["status"], "PASS")
+        self.assertEqual(second["status"], "PASS")
+        self.assertNotEqual(first["evidence_sha256"], second["evidence_sha256"])
+
+    def test_unrelated_legacy_encoding_does_not_hide_valid_game_citation(self):
+        self.evidence_file.write_bytes(self.evidence_file.read_bytes() + b"// game prose\x92\n")
+        rows = self.rows()
+        for row in rows:
+            row["textless"] = True
+        self.assertEqual(evaluate_gate(rows, "h")["status"], "PASS")
+
+    def test_clipped_textless_audio_rejected_and_clean_audio_passes(self):
+        source = self.input_root.parent / "source.wav"
+        converted = self.input_root.parent / "converted.wav"
+        for sample, status in ((32767, "FAIL"), (1000, "PASS")):
+            for path, value in ((source, 1000), (converted, sample)):
+                with wave.open(str(path), "wb") as wav:
+                    wav.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+                    wav.writeframes(array("h", [value] * 24000).tobytes())
+            metrics = preservation_metrics(source, converted)
+            self.assertEqual(metrics["envelope_correlation"], 1.)
+            self.assertEqual(metrics["clipping_ratio"], 1. if sample == 32767 else 0.)
+            rows = self.rows()
+            for row in rows:
+                row.update(textless=True, envelope=1., preservation=metrics)
+            verdict = evaluate_gate(rows, "h")
+            self.assertEqual(verdict["status"], status)
+            self.assertEqual(verdict["checks"]["clips"][0]["preservation"], metrics)
+            self.assertEqual(verdict["checks"]["thresholds"]["max_clipping_ratio"], .05)
+
+    def test_preservation_failures_apply_to_both_bases(self):
+        for textless in (False, True):
+            for field, value in (("clipping_ratio", .050001), ("duration_delta_s", .150001),
+                                 ("source_duration_s", 0.), ("converted_duration_s", 0.),
+                                 ("clipping_ratio", math.nan), ("duration_delta_s", math.inf),
+                                 ("voiced_ratio_delta", math.nan),
+                                 ("problems", ["converted audio is silent"])):
+                with self.subTest(textless=textless, field=field, value=value):
+                    rows = self.rows()
+                    for row in rows:
+                        row["textless"] = textless
+                    rows[0]["preservation"][field] = value
+                    self.assertEqual(evaluate_gate(rows, "h")["status"], "FAIL")
+
+    def test_preservation_boundary_and_recorded_evidence_identity(self):
+        rows = self.rows()
+        rows[0]["preservation"].update(clipping_ratio=.05, duration_delta_s=.15,
+                                       source_duration_s=.1, converted_duration_s=.25)
+        first = evaluate_gate(rows, "h")
+        self.assertEqual(first["status"], "PASS")
+        rows[0]["preservation"]["clipping_ratio"] = .04
+        second = evaluate_gate(rows, "h")
+        self.assertNotEqual(first["evidence_sha256"], second["evidence_sha256"])
+
+    def test_legacy_report_without_preservation_measurements_blocks_not_passes(self):
+        rows = self.rows()
+        for row in rows:
+            row.pop("preservation")
+        verdict = evaluate_gate(rows, "h")
+        self.assertEqual(verdict["status"], "BLOCKED")
+        self.assertTrue(any("preservation" in r for r in verdict["reasons"]))
+        self.assertAlmostEqual(verdict["train_idx0_mean"], .80)
+        self.assertAlmostEqual(verdict["holdout_idx0_mean"], .75)
+
+    def test_missing_or_unmeasurable_preservation_is_blocked(self):
+        for value in ({}, None, {"measurement_error": "expected 16-bit PCM WAV"}):
+            rows = self.rows()
+            rows[0]["preservation"] = value
+            self.assertEqual(evaluate_gate(rows, "h")["status"], "BLOCKED")
+
+    def rows(self):
         return [{"role": role, "textless": False, "idx0": score, "idx050": .01, "envelope": .50,
                  "name": f"{role}{i}.wav", "clip_sha256": f"clip-{role}-{i}",
-                 "converted_sha256": f"out-{role}-{i}"}
-                for role, count, score in (("train", 3, .80), ("holdout", 2, .75))
+                 "converted_sha256": f"out-{role}-{i}", "preservation": self.clean_metrics(),
+                 "textless_evidence": f"input/phonemes.txt:{offset + i * 2 + 1}-{offset + i * 2 + 2} [Textless]"}
+                for role, count, score, offset in (("train", 3, .80, 0), ("holdout", 2, .75, 6))
                 for i in range(count)]
 
     def test_idx050_is_diagnostic_only_and_clip_identity_must_be_distinct(self):
@@ -216,13 +347,15 @@ class GateTests(unittest.TestCase):
         from qa.rvc_roundtrip import run
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
             root = Path(temp)
-            lines = ["role\tname\ttextless"]
+            lines = ["role\tname\ttextless\tevidence"]
             for role, count in (("train", 3), ("holdout", 2)):
                 for i in range(count):
-                    path = root / role / f"{i}.wav"
+                    path = root / role / f"{role}{i}.wav"
                     path.parent.mkdir(exist_ok=True)
                     path.write_bytes(f"{role}{i}".encode())
-                    lines.append(f"{role}\t{i}.wav\ttrue")
+                    offset = 0 if role == "train" else 6
+                    lines.append(f"{role}\t{path.name}\ttrue\tinput/phonemes.txt:"
+                                 f"{offset + i * 2 + 1}-{offset + i * 2 + 2} [Textless]")
             manifest = root / "clips.tsv"
             manifest.write_text("\n".join(lines) + "\n")
             model = {"model_hash": "h", "model_path": root / "model.pth", "index_path": None}
@@ -234,7 +367,7 @@ class GateTests(unittest.TestCase):
                  patch("qa.rvc_roundtrip.load_asr") as load, \
                  patch("qa.rvc_roundtrip.transcribe") as transcribe, \
                  patch("qa.rvc_roundtrip.convert_clip", side_effect=convert), \
-                 patch("qa.rvc_roundtrip.preservation_metrics", return_value={"envelope_correlation": .83}):
+                 patch("qa.rvc_roundtrip.preservation_metrics", return_value=self.clean_metrics(.83)):
                 result = run(root, root, root / "out", clips=manifest)
                 self.assertEqual(result["gate"]["status"], "PASS")
                 self.assertEqual(result["gate"]["acceptance_basis"], "textless")
@@ -242,6 +375,19 @@ class GateTests(unittest.TestCase):
                                     for c in result["clips"]))
                 load.assert_not_called()
                 transcribe.assert_not_called()
+                clipped = self.clean_metrics(.83)
+                clipped.update(clipping_ratio=1., problems=["clipping ratio 1.000 exceeds 0.050"])
+                with patch("qa.rvc_roundtrip.preservation_metrics", return_value=clipped):
+                    rejected = run(root, root, root / "out", clips=manifest)
+                self.assertEqual(rejected["gate"]["status"], "FAIL")
+                self.assertEqual(rejected["clips"][0]["preservation"], clipped)
+                with patch("qa.rvc_roundtrip.preservation_metrics", side_effect=wave.Error("unknown format: 3")):
+                    unmeasurable = run(root, root, root / "out", clips=manifest)
+                self.assertEqual(unmeasurable["gate"]["status"], "BLOCKED")
+                self.assertIn("measurement_error", unmeasurable["clips"][0]["preservation"])
+                manifest.write_text("\n".join(line.rsplit("\t", 1)[0] for line in lines) + "\n")
+                missing = run(root, root, root / "out", clips=manifest)
+                self.assertEqual(missing["gate"]["status"], "BLOCKED")
                 for flag in ("unknown", "", "1", "True"):
                     with self.subTest(flag=flag):
                         manifest.write_text(("\n".join(lines) + "\n").replace("\ttrue", f"\t{flag}", 1))
@@ -349,7 +495,7 @@ class GateTests(unittest.TestCase):
                  patch("qa.rvc_roundtrip.load_asr", return_value=object()), \
                  patch("qa.rvc_roundtrip.transcribe", return_value="one two three"), \
                  patch("qa.rvc_roundtrip.convert_clip", side_effect=convert), \
-                 patch("qa.rvc_roundtrip.preservation_metrics", return_value={"envelope_correlation": .9}):
+                 patch("qa.rvc_roundtrip.preservation_metrics", return_value=self.clean_metrics(.9)):
                 result = run(root, root, root / "out", seed=42)
             self.assertEqual(result["gate"]["status"], "PASS")
             self.assertTrue(all(c["textless"] is False for c in result["clips"]))

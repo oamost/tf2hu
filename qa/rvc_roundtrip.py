@@ -8,8 +8,10 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import sys
+import wave
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -17,7 +19,18 @@ from pipeline.rvc_convert import (RvcParams, build_rvc_command, build_rvc_env,
                                   preservation_metrics, verify_rvc_model)
 
 SESSION = "subagent-T6.32"
-CRITERIA_VERSION = "textless-v1"
+INPUT_ROOT = ROOT / "input"
+CRITERIA_VERSION = "textless-v2"
+# Keep the production preservation_metrics limits, not newly tuned allowances.
+# Historical accepted model reports omitted these measurements: they must BLOCK
+# pending measurement, not be grandfathered in or used to weaken these limits.
+# The newly recorded accepted Heavy report fits them: maximum clipping 0.0,
+# maximum duration delta 0.017145833333333194 s, minimum envelope 0.9607667638.
+MAX_CLIPPING_RATIO = .05  # Existing PCM limit: fraction with abs(sample) >= 32760.
+MAX_DURATION_DELTA_S = .15  # Existing production absolute duration tolerance.
+MIN_ENVELOPE = .50  # Frozen gate, unchanged for speech AND textless clips.
+PRESERVATION_FIELDS = ("source_duration_s", "converted_duration_s", "duration_delta_s",
+                       "envelope_correlation", "voiced_ratio_delta", "clipping_ratio")
 
 
 def log(level, event, **fields):
@@ -36,19 +49,18 @@ def clip_declarations(manifest: Path | None) -> dict[tuple[str, str], dict]:
     """Read explicit clip attributes; a missing column never grants an ASR exemption.
 
     `textless` accepts only lowercase true/false. Unknown or blank declarations
-    stay unknown so the gate blocks them. A true declaration is the caller's
-    evidence-backed assertion, not a conclusion drawn from transcription.
+    stay unknown so the gate blocks them. A true declaration needs independently
+    resolvable game evidence; a manifest's own hash is not textless evidence.
     """
     if not manifest:
         return {}
-    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
     result = {}
     with manifest.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
         if reader.fieldnames not in (["role", "name"], ["role", "name", "textless"],
                                      ["role", "name", "textless", "evidence"]):
             raise ValueError("--clips TSV header must be role<TAB>name[<TAB>textless[<TAB>evidence]]")
-        for line, row in enumerate(reader, 2):
+        for row in reader:
             role, name = row["role"], row["name"]
             if None in row or not name or role not in ("train", "holdout"):
                 raise ValueError(f"unsafe/invalid clip row: {row}")
@@ -57,9 +69,8 @@ def clip_declarations(manifest: Path | None) -> dict[tuple[str, str], dict]:
                 raise ValueError(f"ambiguous duplicate clip declaration: {key}")
             flag = {"true": True, "false": False}.get(row.get("textless", "false"))
             result[key] = {"textless": flag,
-                           "textless_evidence": (row.get("evidence") or
-                               f"clip-manifest:{digest}:line:{line}")
-                           if "textless" in row else "default-text-bearing:no-declaration"}
+                           "textless_evidence": row.get("evidence") or None
+                            if "textless" in row else "default-text-bearing:no-declaration"}
     return result
 
 
@@ -81,10 +92,63 @@ def resolve_clips(dataset: Path, manifest: Path | None = None) -> list[dict]:
             for p in sorted((dataset / role).rglob("*.wav"))[:(3 if role == "train" else 2)]])
 
 
-def gate_structure(clips: list[dict]) -> tuple[dict, dict, list[str]]:
+def verify_textless_evidence(clip: dict, cache: dict) -> dict:
+    """Resolve `input/path:start-end [Textless]` to this clip's game entry.
+
+    The range must start at the matching vo/ audio entry and contain its literal
+    [Textless] marker. Mere file existence, arbitrary prose and claims of absence
+    cannot establish an exemption. Hash the actual cited bytes for stored proof.
+    """
+    evidence = clip.get("textless_evidence")
+    match = re.fullmatch(r"(input/[^:\n]+):(\d+)(?:-(\d+))?\s+\[Textless\]",
+                         evidence.strip()) if isinstance(evidence, str) else None
+    if not match:
+        return {"status": "BLOCKED", "reason": "missing or unresolvable textless evidence"}
+    relative = Path(match[1]).relative_to("input")
+    path = (INPUT_ROOT / relative).resolve()
+    if ".." in relative.parts or not path.is_relative_to(INPUT_ROOT.resolve()):
+        return {"status": "BLOCKED", "reason": "textless evidence escapes input/"}
+    try:
+        if path not in cache:
+            data = path.read_bytes()
+            cache[path] = (hashlib.sha256(data).hexdigest(), data.splitlines())
+        digest, lines = cache[path]
+        start, end = int(match[2]), int(match[3] or match[2])
+        if not 1 <= start <= end <= len(lines):
+            raise ValueError("locator is outside game file")
+        # Game scripts include legacy-encoded prose elsewhere; only the cited
+        # audio entry/marker needs decoding. Never replace bytes in the evidence.
+        excerpt = [line.decode("utf-8-sig") for line in lines[start - 1:end]]
+        asset = re.fullmatch(r'\s*"?(vo/[^"\s]+\.(?:wav|mp3))"?\s*', excerpt[0])
+        if not asset:
+            raise ValueError("locator does not start at an audio entry")
+        source = Path(asset[1]).with_suffix("").relative_to("vo")
+        name = Path(clip.get("name") or "").with_suffix("").as_posix()
+        if name not in (source.as_posix(), source.as_posix().replace("/", "_"), source.name):
+            raise ValueError("locator belongs to a different clip")
+        if not any(line.strip() == "[Textless]" for line in excerpt):
+            raise ValueError("locator contains no game [Textless] marker")
+        if any(re.match(r'\s*"?vo/', line) for line in excerpt[1:]):
+            raise ValueError("locator spans multiple game entries")
+        return {"status": "VERIFIED", "path": match[1], "start_line": start, "end_line": end,
+                "file_sha256": digest, "game_audio": asset[1],
+                "excerpt_sha256": hashlib.sha256("\n".join(excerpt).encode()).hexdigest()}
+    except (OSError, UnicodeError, ValueError) as error:
+        return {"status": "BLOCKED", "reason": f"unresolvable textless evidence: {error}"}
+
+
+def gate_structure(clips: list[dict], *, evidence_checks=None) -> tuple[dict, dict, list[str]]:
     """Check declarations, identity and sample coverage without requiring metrics."""
     groups = {role: [c for c in clips if c.get("role") == role] for role in ("train", "holdout")}
     role_basis, blocked = {}, []
+    cache = {}
+    for clip in clips:
+        check = (verify_textless_evidence(clip, cache) if clip.get("textless") is True
+                 else {"status": "NOT_APPLICABLE"})
+        if evidence_checks is not None:
+            evidence_checks.append(check)
+        if check["status"] == "BLOCKED":
+            blocked.append(f"{clip.get('role')}/{clip.get('name')}: {check['reason']}")
     for role, group in groups.items():
         required = 3 if role == "train" else 2
         lexical = [c for c in group if c.get("textless") is False]
@@ -120,7 +184,8 @@ def evaluate_gate(clips: list[dict], model_hash: str, *, seed: int | None = None
     that many distinct *text-bearing* clips are required as well. Old rows with
     no boolean declaration block rather than acquiring a new acceptance basis.
     """
-    groups, role_basis, blocked = gate_structure(clips)
+    evidence_checks = []
+    groups, role_basis, blocked = gate_structure(clips, evidence_checks=evidence_checks)
     failures, means = [], {}
 
     def finite(value):
@@ -144,10 +209,50 @@ def evaluate_gate(clips: list[dict], model_hash: str, *, seed: int | None = None
     if any(not finite(c[key]) for c in clips for key in ("idx0", "idx050")
            if c.get(key) is not None):
         failures.append("invalid or nonfinite ASR metric")
+    measured = []
+    for clip, evidence in zip(clips, evidence_checks):
+        metrics = clip.get("preservation")
+        check = {"role": clip.get("role"), "name": clip.get("name"),
+                 "textless_evidence": evidence, "preservation": metrics,
+                 "envelope": clip.get("envelope"), "idx0": clip.get("idx0"),
+                 "idx050": clip.get("idx050")}
+        measured.append(check)
+        label = f"{clip.get('role')}/{clip.get('name')}: preservation"
+        if not isinstance(metrics, dict) or any(key not in metrics for key in
+                                                (*PRESERVATION_FIELDS, "problems")):
+            blocked.append(f"{label} measurements missing/unavailable")
+            continue
+        if not all(finite(metrics[key]) for key in PRESERVATION_FIELDS):
+            failures.append(f"{label} nonfinite/invalid measurement")
+            continue
+        # Positive durations prove nonempty PCM. The mature PCM reader rejects
+        # floating/nonfinite formats; unavailable measurements BLOCK, never pass.
+        if metrics["source_duration_s"] <= 0 or metrics["converted_duration_s"] <= 0:
+            failures.append(f"{label} empty audio")
+        if metrics["clipping_ratio"] > MAX_CLIPPING_RATIO or metrics["clipping_ratio"] < 0:
+            failures.append(f"{label} clipping ratio outside [0, {MAX_CLIPPING_RATIO:.2f}]")
+        if (not 0 <= metrics["duration_delta_s"] <= MAX_DURATION_DELTA_S or
+                abs(metrics["converted_duration_s"] - metrics["source_duration_s"])
+                > MAX_DURATION_DELTA_S):
+            failures.append(f"{label} duration mismatch exceeds {MAX_DURATION_DELTA_S:.2f}s")
+        if not MIN_ENVELOPE <= metrics["envelope_correlation"] <= 1.000000000001:
+            failures.append(f"{label} envelope correlation below {MIN_ENVELOPE:.2f} or invalid")
+        if not isinstance(metrics["problems"], list):
+            blocked.append(f"{label} problem list missing/invalid")
+        elif metrics["problems"]:
+            failures.append(f"{label} problems: {metrics['problems']}")
+    checks = {"thresholds": {"train_idx0_mean_min": .80, "holdout_idx0_mean_min": .75,
+                              "envelope_min": MIN_ENVELOPE,
+                              "max_clipping_ratio": MAX_CLIPPING_RATIO,
+                              "max_duration_delta_s": MAX_DURATION_DELTA_S},
+              "audio_validity": "nonempty finite signed-16-bit PCM; preservation problems must be empty",
+              "scope": "idx0 acceptance take; idx050 ASR remains diagnostic only", "clips": measured}
+    # Invalid measured values are recorded explicitly but remain valid JSON.
+    checks = json.loads(json.dumps(checks, default=str), parse_constant=lambda value: value)
     bases = set(role_basis.values())
     basis = "unknown" if "unknown" in bases else next(iter(bases)) if len(bases) == 1 else "mixed"
     identity = {"criteria_version": CRITERIA_VERSION, "model_hash": model_hash,
-                "seed": seed, "clips": sorted((
+                 "seed": seed, "checks": checks, "clips": sorted((
         (c.get("role"), c.get("name"), c.get("clip_sha256"), c.get("converted_sha256"),
          c.get("converted050_sha256"), c.get("textless"), c.get("textless_evidence"))
         for c in clips), key=lambda row: json.dumps(row))}
@@ -155,6 +260,7 @@ def evaluate_gate(clips: list[dict], model_hash: str, *, seed: int | None = None
             "reasons": blocked + failures, "train_idx0_mean": means["train"],
             "holdout_idx0_mean": means["holdout"], "criteria_version": CRITERIA_VERSION,
             "acceptance_basis": basis, "role_basis": role_basis,
+            "checks": checks,
             "evidence_sha256": hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()}
 
 
@@ -236,7 +342,11 @@ def run(model_dir: Path, dataset: Path, out: Path, clips=None, *, seed: int | No
             row[label] = None if row["textless"] else similarity(original, converted_text)
             row[f"{label}_sha256"] = hashlib.sha256(destination.read_bytes()).hexdigest()
             if label == "idx0":
-                row["envelope"] = preservation_metrics(source, destination)["envelope_correlation"]
+                try:
+                    row["preservation"] = preservation_metrics(source, destination)
+                except (OSError, ValueError, EOFError, wave.Error) as error:
+                    row["preservation"] = {"measurement_error": str(error)}
+                row["envelope"] = row["preservation"].get("envelope_correlation")
         row["converted_sha256"] = row["idx0_sha256"]
         row["converted050_sha256"] = row["idx050_sha256"]
         results.append(row)
