@@ -55,20 +55,27 @@ def _lineage(model_dir: Path) -> str:
 
 
 def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
-                     count: int, gate: dict, verdicts: list[dict]) -> str:
-    """One honest line the owner can read before judging a take."""
+                     count: int, verdicts: list[dict]) -> str:
+    """One honest line the owner can read before judging a take.
+
+    The gate figures are recomputed from *this speaker's* verdicts. The report's
+    own ``mean_similarity`` covers every line in the run, so showing it here
+    would attribute another speaker's score to this one.
+    """
     parts = []
     if lines < count:
-        parts.append(f"{lines} of {count} lines (corpus exhausted)")
+        parts.append(f"{lines} of {count} lines (only {lines} pending for this speaker)")
     else:
         parts.append(f"{lines} lines")
     model_hash = plan.get("rvc_model_hash") or ""
     if model_hash:
         parts.append(f"model {model_hash[:12]}")
     parts.append(_lineage(Path(model_store) / speaker))
-    if gate.get("mean_similarity") is not None:
-        parts.append(f"gate mean {gate['mean_similarity']:.2f} "
-                     f"min {gate['min_similarity']:.2f}")
+    scores = [float(verdict["similarity"]) for verdict in verdicts
+              if verdict.get("similarity") is not None]
+    if scores:
+        parts.append(f"gate mean {sum(scores) / len(scores):.2f} "
+                     f"min {min(scores):.2f} over {len(scores)} line(s)")
     rejected = sum(1 for verdict in verdicts if not verdict.get("passed"))
     if rejected:
         parts.append(f"{rejected} line(s) production would reject")
@@ -168,7 +175,7 @@ def main(argv=None) -> int:
     notes = _gate_notes(verdicts)
     summaries = {
         speaker: _speaker_summary(speaker, planned[speaker], model_store,
-                                  len(selected[speaker]), args.count, gate,
+                                  len(selected[speaker]), args.count,
                                   [verdicts[row["line_id"]] for row in selected[speaker]
                                    if row["line_id"] in verdicts])
         for speaker in speakers}

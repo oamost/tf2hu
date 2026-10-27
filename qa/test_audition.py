@@ -132,18 +132,36 @@ class NoteTests(unittest.TestCase):
 
     def test_summary_reports_shortfall_rejections_and_the_model(self):
         plan = {"rvc_model_hash": "a" * 64}
-        verdicts = [{"passed": False}, {"passed": True}]
+        verdicts = [{"passed": False, "similarity": 0.44},
+                    {"passed": True, "similarity": 0.71}]
         summary = _speaker_summary("unit", plan, Path("/nonexistent-models"), 8, 10,
-                                   {"mean_similarity": 0.71, "min_similarity": 0.44},
                                    verdicts)
-        self.assertIn("8 of 10 lines (corpus exhausted)", summary)
+        self.assertIn("8 of 10 lines (only 8 pending for this speaker)", summary)
         self.assertIn("aaaaaaaaaaaa", summary)
         self.assertIn("1 line(s) production would reject", summary)
-        self.assertIn("gate mean 0.71", summary)
+        self.assertIn("gate mean 0.57", summary)
+        self.assertIn("min 0.44 over 2 line(s)", summary)
+
+    def test_summary_gate_figures_belong_to_that_speaker_only(self):
+        plan = {"rvc_model_hash": "a" * 64}
+        model_store = Path("/nonexistent-models")
+        first = _speaker_summary("unit", plan, model_store, 2, 2,
+                                 [{"similarity": 0.90}, {"similarity": 0.92}])
+        second = _speaker_summary("unit", plan, model_store, 2, 2,
+                                  [{"similarity": 0.40}, {"similarity": 0.50}])
+        self.assertIn("gate mean 0.91", first)
+        self.assertIn("gate mean 0.45", second)
+        self.assertNotIn("0.91", second)
+
+    def test_summary_does_not_invent_a_gate_when_nothing_was_scored(self):
+        summary = _speaker_summary("unit", {"rvc_model_hash": None},
+                                   Path("/nonexistent-models"), 2, 2,
+                                   [{"similarity": None}])
+        self.assertNotIn("gate mean", summary)
 
     def test_summary_says_so_when_provenance_cannot_be_read(self):
         summary = _speaker_summary("unit", {"rvc_model_hash": None},
-                                   Path("/nonexistent-models"), 10, 10, {}, [])
+                                   Path("/nonexistent-models"), 10, 10, [])
         self.assertIn("provenance unreadable", summary)
         self.assertIn("10 lines", summary)
 
