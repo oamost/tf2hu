@@ -191,6 +191,39 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             item = page.call_args.args[0][0]
             self.assertIn("below production threshold", item["notes"])
 
+    def test_unusable_scores_are_named_instead_of_averaged_into_the_gate(self):
+        plan = {"rvc_model_hash": "a" * 64}
+        summary = _speaker_summary("unit", plan, Path("/nonexistent-models"), 2, 2,
+                                   [{"similarity": float("nan")},
+                                    {"similarity": 0.644}])
+        self.assertIn("gate mean 0.64", summary)
+        self.assertIn("1 line(s) with unusable scores", summary)
+
+    def test_skip_render_refuses_verdicts_from_a_different_model(self):
+        plan = plan_for([line("L1")])
+        report = {"failed_lines": 0, "failed_batches": [],
+                  "gate": {"verdicts": [{"line_id": "L1", "similarity": 0.9,
+                                         "passed": True, "short_line": False}]}}
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("run.generate_dub.run_dub", return_value=report), \
+                    mock.patch("qa.listening_page.write_page",
+                               return_value=Path(directory) / "listen.html"):
+                main(["--speakers", "unit", "--count", "1", "--root", directory])
+            newer = dict(plan, rvc_model_hash="e" * 64)
+            with mock.patch("run.generate_dub.plan_speaker", return_value=newer):
+                with self.assertRaisesRegex(RuntimeError, "different model"):
+                    main(["--speakers", "unit", "--count", "1", "--root", directory,
+                          "--skip-render"])
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("qa.listening_page.write_page",
+                               return_value=Path(directory) / "listen.html"):
+                self.assertEqual(main(["--speakers", "unit", "--count", "1",
+                                       "--root", directory, "--skip-render"]), 0)
+
     def test_a_donor_mapped_speaker_says_whose_model_it_borrowed(self):
         plan = plan_for([line("L1")])
         plan["voice_donor"] = "scout"

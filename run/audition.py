@@ -15,11 +15,13 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = ROOT / "bin/staging/audition"
+VERDICT_SCHEMA = 2
 DEFAULT_MODEL_STORE = Path("/prod/audiomodels/tf2hu")
 
 
@@ -76,9 +78,12 @@ def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
         parts.append(f"identity model borrowed from {donor}; lines keep their own voice and DSP")
     scores = [float(verdict["similarity"]) for verdict in verdicts
               if verdict.get("similarity") is not None]
-    if scores:
-        parts.append(f"gate mean {sum(scores) / len(scores):.2f} "
-                     f"min {min(scores):.2f} over {len(scores)} line(s)")
+    finite = [score for score in scores if math.isfinite(score)]
+    if finite:
+        parts.append(f"gate mean {sum(finite) / len(finite):.2f} "
+                     f"min {min(finite):.2f} over {len(finite)} line(s)")
+    if len(finite) != len(scores):
+        parts.append(f"{len(scores) - len(finite)} line(s) with unusable scores")
     rejected = sum(1 for verdict in verdicts if not verdict.get("passed"))
     if rejected:
         parts.append(f"{rejected} line(s) production would reject")
@@ -165,13 +170,27 @@ def main(argv=None) -> int:
 
     gate = report.get("gate") or {}
     verdicts_path = root / "gate-verdicts.json"
+    models_now = {speaker: planned[speaker].get("rvc_model_hash") or ""
+                  for speaker in speakers}
     if gate.get("verdicts"):
         verdicts_path.write_text(
-            json.dumps(gate["verdicts"], indent=1, sort_keys=True) + "\n",
-            encoding="utf-8")
+            json.dumps({"schema": VERDICT_SCHEMA, "seed": args.seed,
+                        "model_sha256": models_now, "verdicts": gate["verdicts"]},
+                       indent=1, sort_keys=True) + "\n", encoding="utf-8")
     elif verdicts_path.is_file():
-        # Rebuilding the page must not lose the measurement it was rendered with.
-        gate = {"verdicts": json.loads(verdicts_path.read_text()),
+        # Rebuilding the page must not lose the measurement it was rendered with,
+        # but a verdict from another model must not be shown under this one.
+        saved = json.loads(verdicts_path.read_text())
+        if saved.get("schema") != VERDICT_SCHEMA:
+            raise RuntimeError(f"{verdicts_path} predates model binding; render again")
+        stale = [speaker for speaker in speakers
+                 if saved["model_sha256"].get(speaker) != models_now[speaker]]
+        if stale:
+            raise RuntimeError(
+                "saved gate verdicts belong to a different model for: "
+                + ", ".join(sorted(stale)) + "; render again instead of --skip-render")
+        gate = {"verdicts": list(saved["verdicts"].values())
+                if isinstance(saved["verdicts"], dict) else saved["verdicts"],
                 "mean_similarity": None, "min_similarity": None}
     verdicts = {verdict["line_id"]: verdict
                 for verdict in gate.get("verdicts", []) if "line_id" in verdict}
