@@ -193,7 +193,7 @@ class ReadinessTests(unittest.TestCase):
             stream = io.StringIO()
             with contextlib.redirect_stdout(stream):
                 self.assertEqual(main(["--model-store", str(self.store)]), 0)
-        self.assertIn("1/1 ready; 0 validated by the current validator", stream.getvalue())
+        self.assertIn("1/1 ready; 0 ready under the current validator", stream.getvalue())
         self.assertIn("validator=STALE", stream.getvalue())
 
     def test_cli_text_json_and_require_all_exit_codes(self):
@@ -218,6 +218,90 @@ class ReadinessTests(unittest.TestCase):
                              ["heavy", "scout"])
             self.assertEqual(stream.getvalue(),
                              json.dumps(document, sort_keys=True, indent=2) + "\n")
+
+
+class OwnerEarReadinessTests(unittest.TestCase):
+    """An ear-accepted own voice is production-ready and must not be called blocked.
+
+    Production already enforces this (``run/generate_dub.py`` accepts a hash-bound
+    owner-ear acceptance for the owner of the bytes), so readiness reporting a
+    different answer would make the inventory lie about what a run would do.
+    """
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=TMP)
+        self.addCleanup(self.temp.cleanup)
+        self.store = Path(self.temp.name)
+        self.record = Path(self.temp.name) / "signoff.tsv"
+        self.refs = mock.patch("mapping.reference_set.references_for", return_value=())
+        self.lines = mock.patch("run.generate_dub.load_speaker_lines", return_value=[])
+        self.refs.start()
+        self.lines.start()
+        self.addCleanup(self.refs.stop)
+        self.addCleanup(self.lines.stop)
+
+    def signoff(self, speaker, model_sha256, *, verdict="accept",
+                basis="owner-ear", date="2026-10-27"):
+        from qa.signoff import COLUMNS
+        header = "\t".join(COLUMNS)
+        row = "\t".join([date, speaker, verdict, basis, model_sha256, "0" * 64, "42", ""])
+        text = self.record.read_text(encoding="utf-8") if self.record.exists() else header + "\n"
+        self.record.write_text(text + row + "\n", encoding="utf-8")
+
+    def test_ear_accepted_model_is_ready_but_never_reported_as_a_gate_pass(self):
+        digest = bundle(self.store, "pyro", data=b"ear accepted pyro", gate="FAIL")
+        self.signoff("pyro", digest)
+        (row,) = readiness(self.store, speakers=["pyro"], signoff_record=self.record)
+        self.assertTrue(row["ready"], row["blocked_reason"])
+        self.assertIsNone(row["blocked_reason"])
+        self.assertEqual(row["acceptance_basis"], "owner-ear")
+        # The measurement is still shown: ear acceptance is not a PASS.
+        self.assertEqual(row["gate_status"], "FAIL")
+
+    def test_ear_acceptance_bound_to_other_bytes_does_not_ready_a_model(self):
+        bundle(self.store, "pyro", data=b"current pyro", gate="FAIL")
+        self.signoff("pyro", "a" * 64)
+        (row,) = readiness(self.store, speakers=["pyro"], signoff_record=self.record)
+        self.assertFalse(row["ready"])
+        self.assertIn("not PASS", row["blocked_reason"])
+        self.assertIsNone(row["acceptance_basis"])
+
+    def test_a_rejected_verdict_does_not_ready_the_model(self):
+        digest = bundle(self.store, "pyro", data=b"rejected pyro", gate="FAIL")
+        self.signoff("pyro", digest, verdict="reject")
+        (row,) = readiness(self.store, speakers=["pyro"], signoff_record=self.record)
+        self.assertFalse(row["ready"])
+        self.assertIsNone(row["acceptance_basis"])
+
+    def test_donor_voices_still_need_their_own_measured_pass(self):
+        scout = bundle(self.store, "scout", data=b"donor scout", gate="FAIL")
+        self.signoff("bot_worker", scout)
+        donor, own = readiness(self.store, speakers=["bot_worker", "scout"],
+                               signoff_record=self.record)
+        self.assertFalse(donor["ready"])
+        self.assertIn("not PASS", donor["blocked_reason"])
+        self.assertIsNone(donor["acceptance_basis"])
+        # The ear verdict belongs to the owner of the bytes, not to a borrower.
+        self.assertFalse(own["ready"])
+
+    def test_unreadable_signoff_record_fails_closed_with_the_real_gate_reason(self):
+        bundle(self.store, "pyro", data=b"pyro with broken record", gate="FAIL")
+        self.record.write_text("garbage without columns\n", encoding="utf-8")
+        (row,) = readiness(self.store, speakers=["pyro"], signoff_record=self.record)
+        self.assertFalse(row["ready"])
+        self.assertIn("not PASS", row["blocked_reason"])
+
+    def test_cli_states_the_acceptance_basis(self):
+        digest = bundle(self.store, "pyro", data=b"pyro cli", gate="FAIL")
+        self.signoff("pyro", digest)
+        with mock.patch("run.rvc_readiness.PRODUCTION_SPEAKERS", ("pyro",)), \
+                mock.patch("run.rvc_readiness._validator_identity", return_value="vid-1"):
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                main(["--model-store", str(self.store),
+                      "--signoff-record", str(self.record)])
+        self.assertIn("1/1 ready", stream.getvalue())
+        self.assertIn("basis=owner-ear", stream.getvalue())
 
 
 if __name__ == "__main__":

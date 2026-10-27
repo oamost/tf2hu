@@ -97,8 +97,30 @@ def _validator_identity() -> str | None:
         return None
 
 
+def _owner_ear_acceptance(speaker: str, model_hash: str | None, record) -> dict | None:
+    """The owner's ear verdict for these exact bytes, or nothing.
+
+    Production already enforces this basis for the owner of the bytes
+    (``run/generate_dub.resolve_model``); readiness must report the same answer
+    or it lies about what a run would accept. A borrowed donor voice still needs
+    its own measured PASS, which the caller enforces by never asking here.
+    """
+    if not model_hash:
+        return None
+    from qa.signoff import DEFAULT_RECORD, SignoffStore
+
+    try:
+        store = SignoffStore(Path(__file__).resolve().parents[1], record or DEFAULT_RECORD)
+        return store.owner_ear_acceptance_for(speaker, model_hash)
+    except (OSError, ValueError, UnicodeError):
+        # An unusable judgement record must not upgrade a model; the measured
+        # reason stays visible.
+        return None
+
+
 def readiness(model_store: str | Path = DEFAULT_MODEL_STORE,
-              speakers=None, *, current_identity: str | None = None) -> list[dict]:
+              speakers=None, *, current_identity: str | None = None,
+              signoff_record: str | Path | None = None) -> list[dict]:
     """Return sorted production speaker verdicts, using the production planner.
 
     Two facts are reported per speaker and never conflated. ``ready`` is what
@@ -124,9 +146,16 @@ def readiness(model_store: str | Path = DEFAULT_MODEL_STORE,
         reason = evidence.pop("blocked_reason") or plan["blocked_reason"]
         if reason is None and not plan["rvc_ready"]:
             reason = f"planner did not accept RVC model for {identity}"
+        basis = "gate" if reason is None else None
+        if reason is not None and donor is None:
+            acceptance = _owner_ear_acceptance(speaker, evidence["model_hash"],
+                                               signoff_record)
+            if acceptance:
+                reason, basis = None, acceptance["basis"]
         rows.append({"speaker": speaker, "ready": reason is None,
                      "identity_source": donor or "own", "blocked_reason": reason,
-                     "revalidation_due": due, **evidence})
+                     "revalidation_due": due, "acceptance_basis": basis,
+                     **evidence})
     return rows
 
 
@@ -135,8 +164,11 @@ def main(argv=None) -> int:
     parser.add_argument("--model-store", type=Path, default=DEFAULT_MODEL_STORE)
     parser.add_argument("--json", action="store_true", help="stable machine-readable report")
     parser.add_argument("--require-all", action="store_true", help="exit 1 unless every voice is ready")
+    parser.add_argument("--signoff-record", type=Path,
+                        help="owner judgement record consulted for the ear basis")
     args = parser.parse_args(argv)
-    rows = readiness(args.model_store, current_identity=_validator_identity())
+    rows = readiness(args.model_store, current_identity=_validator_identity(),
+                     signoff_record=args.signoff_record)
     passed = sum(row["ready"] for row in rows)
     due = sum(1 for row in rows if row["revalidation_due"])
     unknown = sum(1 for row in rows if row["revalidation_due"] is None)
@@ -160,11 +192,14 @@ def main(argv=None) -> int:
                   f"gate={row['gate_status'] or '-'} "
                   f"criteria={row['gate_criteria_version'] or '-'} "
                   f"validator={due_tag(row['revalidation_due']):7} "
+                  f"basis={row['acceptance_basis'] or '-':9} "
                   f"train={metric(row['train_idx0_mean'])} "
                   f"holdout={metric(row['holdout_idx0_mean'])} "
                   f"min_envelope={metric(row['min_envelope'])} "
                   f"reason={row['blocked_reason'] or '-'}")
-        print(f"{passed}/{len(rows)} ready; {len(rows) - due} validated by the current validator"
+        print(f"{passed}/{len(rows)} ready; "
+              f"{sum(1 for row in rows if row['ready'] and row['revalidation_due'] is False)} "
+              "ready under the current validator"
               + (f", {unknown} undetermined" if unknown else ""))
     return int(args.require_all and passed != len(rows))
 
