@@ -224,6 +224,21 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
                 self.assertEqual(main(["--speakers", "unit", "--count", "1",
                                        "--root", directory, "--skip-render"]), 0)
 
+    def test_render_converts_with_the_store_it_planned_against(self):
+        plan = plan_for([line("L1")])
+        report = {"failed_lines": 0, "failed_batches": [], "gate": {}}
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("run.generate_dub.run_dub", return_value=report) as render, \
+                    mock.patch("qa.listening_page.write_page",
+                               return_value=Path(directory) / "listen.html"):
+                main(["--speakers", "unit", "--count", "1", "--root", directory,
+                      "--model-store", "/somewhere/else"])
+            self.assertEqual(str(render.call_args.kwargs["model_store"]), "/somewhere/else")
+
     def test_a_donor_mapped_speaker_says_whose_model_it_borrowed(self):
         plan = plan_for([line("L1")])
         plan["voice_donor"] = "scout"

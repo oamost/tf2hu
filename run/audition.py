@@ -155,6 +155,7 @@ def main(argv=None) -> int:
     if not args.skip_render:
         report = run_dub(speakers=speakers, output_root=output_root,
                          staging_root=staging_root, ledger_path=ledger_path,
+                         model_store=model_store,
                          use_rvc=True, seed=args.seed,
                          line_ids={speaker: [row["line_id"] for row in rows]
                                    for speaker, rows in selected.items()},
