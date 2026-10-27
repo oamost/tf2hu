@@ -292,6 +292,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
             cpu_expert_layers: int = 14, ref_count: int = 3, seed: int = 42,
             batch_size: int = 100, limit_per_speaker: int | None = None,
+            line_ids: dict[str, list[str]] | None = None,
             apply_accents: bool = True, use_rvc: bool = False,
             delivery_match_refs: bool = False,
             gate=None, intelligibility_gate=None, identity_gate=None,
@@ -333,6 +334,21 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     if limit_per_speaker is not None:
         for plan in plans:
             plan["pending_lines"] = plan["pending_lines"][:limit_per_speaker]
+    if line_ids is not None:
+        for plan in plans:
+            wanted = line_ids.get(plan["speaker"])
+            if wanted is None:
+                continue
+            order = {line_id: index for index, line_id in enumerate(wanted)}
+            available = {row["line_id"] for row in plan["pending_lines"]}
+            missing_lines = [line_id for line_id in wanted if line_id not in available]
+            if missing_lines:
+                raise ValueError(
+                    f"{plan['speaker']}: requested lines are not pending: "
+                    + ", ".join(missing_lines[:5]))
+            plan["pending_lines"] = sorted(
+                (row for row in plan["pending_lines"] if row["line_id"] in order),
+                key=lambda row: order[row["line_id"]])
     pending_count = sum(len(plan["pending_lines"]) for plan in plans)
     blocked = [plan["speaker"] for plan in plans if plan["blocked_reason"]]
     report = {"plans": plans, "total_lines": sum(plan["total_lines"] for plan in plans),
@@ -587,6 +603,14 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--speakers", nargs="+")
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--line-ids",
+                        help="JSON file mapping speaker to an explicit ordered list of line ids")
+    parser.add_argument("--output-root", default=None,
+                        help="where finalized takes land (default: output/)")
+    parser.add_argument("--staging-root", default=None,
+                        help="working directory for Drama 3 and RVC intermediates")
+    parser.add_argument("--ledger-path", default=None,
+                        help="ledger to read and update (default: state/dub_ledger.json)")
     parser.add_argument("--batch-size", type=int, default=100)
     parser.add_argument("--cpu-expert-layers", type=int, default=14)
     parser.add_argument("--ref-count", type=int, default=3)
@@ -604,11 +628,11 @@ def _build_parser() -> argparse.ArgumentParser:
                              "owner ruled the accent is part of the character)")
     parser.add_argument("--no-accents", dest="apply_accents", action="store_false",
                         help="synthesize without the per-speaker accent direction")
-    parser.add_argument("--use-rvc", action="store_true",
-                        help="add the RVC voice-conversion stage (off by default: it "
-                             "destroys intelligibility, see WORK.md)")
-    parser.add_argument("--drama3-only", action="store_true",
-                        help="deprecated no-op: RVC-free synthesis is now the default")
+    parser.add_argument("--use-rvc", dest="use_rvc", action="store_true", default=True,
+                        help="convert the Drama 3 output through RVC (default: on, this is "
+                             "the owner-ruled production path)")
+    parser.add_argument("--drama3-only", dest="use_rvc", action="store_false",
+                        help="diagnostic only: skip RVC conversion")
     parser.add_argument("--allow-shared-gpu", action="store_true",
                         help="require enough free VRAM instead of an otherwise idle GPU")
     parser.add_argument("--gpu-min-free-mib", type=int, default=20000)
@@ -621,7 +645,20 @@ def main(argv: list[str] | None = None) -> int:
     try:
         verifier_mode = (args.verifier_mode if args.verifier_mode != "off" else
                          "balanced" if args.identity_gate else "off")
+        line_ids = None
+        if args.line_ids:
+            line_ids = json.loads(Path(args.line_ids).read_text(encoding="utf-8"))
+            if not isinstance(line_ids, dict):
+                raise ValueError("--line-ids must contain a JSON object of speaker to line ids")
+        overrides = {}
+        if args.output_root:
+            overrides["output_root"] = args.output_root
+        if args.staging_root:
+            overrides["staging_root"] = args.staging_root
+        if args.ledger_path:
+            overrides["ledger_path"] = args.ledger_path
         report = run_dub(speakers=args.speakers, limit_per_speaker=args.limit,
+                         line_ids=line_ids,
                          batch_size=args.batch_size, cpu_expert_layers=args.cpu_expert_layers,
                          ref_count=args.ref_count, seed=args.seed,
                          apply_accents=args.apply_accents, use_rvc=args.use_rvc,
@@ -629,7 +666,7 @@ def main(argv: list[str] | None = None) -> int:
                          min_similarity=args.min_similarity,
                          short_line_tokens=args.short_line_tokens,
                          dry_run=args.dry_run, allow_shared_gpu=args.allow_shared_gpu,
-                         gpu_min_free_mib=args.gpu_min_free_mib)
+                         gpu_min_free_mib=args.gpu_min_free_mib, **overrides)
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
         print(f"dub generation failed: {exc}", file=sys.stderr)
         return 1

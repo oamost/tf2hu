@@ -52,6 +52,7 @@ class VoiceSynthesisTests(unittest.TestCase):
             self.assertNotEqual(one, profile_fingerprint(self.profile(rvc_model_dir=model)))
 
     def test_batch_uses_mocked_drama_and_rvc_runners(self):
+        from pipeline.rvc_seed import derive_line_seed
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
             rvc = root / "model"
@@ -70,15 +71,47 @@ class VoiceSynthesisTests(unittest.TestCase):
                 target.write_bytes(b"converted")
                 return mock.Mock(returncode=0, stdout="", stderr="")
             def convert_batch(sources, target_dir, model_dir, **kwargs):
+                source = Path(sources)
                 return {"items": [{"source_path": source.name,
-                                    "output_path": str(target_dir / source.name)}
-                                   for source in sources.glob("*.wav")]}
+                                    "output_path": str(target_dir)}]}
             with mock.patch("pipeline.drama3_adapter.run_sequence", side_effect=adapter):
                 with mock.patch("pipeline.rvc_convert.convert_batch", create=True, side_effect=convert_batch):
                     result = synthesize_speaker_batch(profile, [SynthLineSpec("l1", "Szia")],
                                                       staging_dir=root / "stage", rvc_runner=rvc_runner)
             self.assertEqual(result["speaker_id"], "unit")
             self.assertEqual(result["items"][0]["final_wav_path"], str(root / "stage" / "rvc" / "l1.wav"))
+            self.assertEqual(result["items"][0]["rvc_seed"], derive_line_seed("l1", 42))
+
+    def test_rvc_seed_is_stable_per_line_and_tracks_attempt_sampling_seed(self):
+        from pipeline.rvc_seed import derive_line_seed
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            profile = self.profile(rvc_model_dir=root / "model")
+            observed = []
+
+            def adapter(requests, **kwargs):
+                output = Path(requests[0].output_path)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(b"RIFF mock")
+                return {"items": [{"line_id": "retry", "output_path": str(output)}]}
+
+            def convert_batch(source, target, model, *, params, **kwargs):
+                observed.append((source.name, params.seed))
+                return {"items": [{"input_path": source, "output_path": target}]}
+
+            with mock.patch("pipeline.drama3_adapter.run_sequence", side_effect=adapter), \
+                    mock.patch("pipeline.rvc_convert.convert_batch", side_effect=convert_batch):
+                for sampling in (Sampling(seed=42, max_tokens=512),
+                                 Sampling(seed=42, max_tokens=512),
+                                 Sampling(seed=43, max_tokens=512)):
+                    synthesize_speaker_batch(
+                        profile, [SynthLineSpec("retry", "Szia", sampling=sampling)],
+                        staging_dir=root / f"stage-{sampling.seed}-{len(observed)}")
+
+            first, repeated, retried = (seed for _, seed in observed)
+            self.assertEqual(first, repeated)
+            self.assertNotEqual(first, retried)
+            self.assertEqual(first, derive_line_seed("retry", 42))
 
 
 class DubRunnerTests(unittest.TestCase):
@@ -663,6 +696,37 @@ class DubRunnerTests(unittest.TestCase):
             self.assertIn("cuda out of memory", report["failed_batches"][0]["stderr_tail"])
             self.assertTrue((root / "out" / "sound/vo/a2.wav").is_file())
 
+    def test_line_ids_select_explicit_lines_in_the_requested_order(self):
+        from run.generate_dub import run_dub
+        lines = [{"line_id": f"L{n}", "rel_path": f"a{n}.wav", "hungarian": "Szia",
+                  "tags": "", "style": "", "seconds": 1.0, "english": "hi",
+                  "line_hash": hashlib.sha256(str(n).encode()).hexdigest()} for n in (1, 2, 3, 4)]
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            with mock.patch("run.generate_dub.load_speaker_lines", side_effect=lambda *a, **k: lines), \
+                    mock.patch("mapping.reference_set.references_for", return_value=()):
+                report = run_dub(speakers=["unit"], output_root=root / "out",
+                                 ledger_path=root / "ledger.json", model_store=root / "models",
+                                 line_ids={"unit": ["L3", "L1"]}, dry_run=True)
+        self.assertEqual([row["line_id"] for row in report["plans"][0]["pending_lines"]],
+                         ["L3", "L1"])
+        self.assertEqual(report["pending_lines"], 2)
+
+    def test_unknown_line_id_fails_closed_instead_of_silently_dropping_it(self):
+        from run.generate_dub import run_dub
+        lines = [{"line_id": "L1", "rel_path": "a1.wav", "hungarian": "Szia",
+                  "tags": "", "style": "", "seconds": 1.0, "english": "hi",
+                  "line_hash": hashlib.sha256(b"1").hexdigest()}]
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            with mock.patch("run.generate_dub.load_speaker_lines", side_effect=lambda *a, **k: lines), \
+                    mock.patch("mapping.reference_set.references_for", return_value=()):
+                with self.assertRaises(ValueError) as raised:
+                    run_dub(speakers=["unit"], output_root=root / "out",
+                            ledger_path=root / "ledger.json", model_store=root / "models",
+                            line_ids={"unit": ["L1", "MISSING"]}, dry_run=True)
+        self.assertIn("MISSING", str(raised.exception))
+
     def test_rvc_take_is_pending_for_rvc_free_plan(self):
         from run.generate_dub import plan_speaker
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
@@ -773,7 +837,13 @@ class DubRunnerTests(unittest.TestCase):
                     "total_lines", "pending_lines", "blocked_speakers"}
         self.assertEqual(result, 0)
         self.assertTrue(expected.issubset(report))
-        self.assertEqual(report["voice_path"], "drama3")
+        self.assertEqual(report["voice_path"], "drama3+rvc")
+        # Pure Drama 3 stays reachable, but only as an explicit diagnostic opt-out.
+        plain = io.StringIO()
+        with contextlib.redirect_stdout(plain):
+            self.assertEqual(main(["--dry-run", "--speakers", "scout", "--limit", "0",
+                                   "--drama3-only"]), 0)
+        self.assertEqual(json.loads(plain.getvalue())["voice_path"], "drama3")
 
     def test_attempt_seed_is_unchanged_then_deterministic_and_collision_free(self):
         from run.generate_dub import _attempt_seed
