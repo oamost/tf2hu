@@ -1,6 +1,7 @@
 import hashlib
 import importlib
 import inspect
+import json
 import subprocess
 import tempfile
 import unittest
@@ -618,7 +619,11 @@ class DubRunnerTests(unittest.TestCase):
             donor = root / "models/scout"
             donor.mkdir(parents=True)
             (donor / "model.pth").write_bytes(b"donor model")
-            (donor / "provenance.txt").write_text("trained")
+            donor_digest = hashlib.sha256(b"donor model").hexdigest()
+            # A donor is lent to production, so its own record has to prove it passed.
+            (donor / "provenance.txt").write_text(json.dumps({
+                "model_hash": donor_digest,
+                "validation": {"passed": True, "model_hash": donor_digest}}))
             # The historical, unaccepted Bot Worker bundle must not win by presence.
             own = root / "models/bot_worker"
             own.mkdir()
@@ -697,6 +702,34 @@ class DubRunnerTests(unittest.TestCase):
                     if present:
                         (donor / present).unlink()
 
+    def test_unvalidated_donor_model_blocks_instead_of_being_lent(self):
+        """A donor bundle that merely exists must not become a production voice."""
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            donor = root / "scout"
+            donor.mkdir()
+            (donor / "model.pth").write_bytes(b"donor model")
+            digest = hashlib.sha256(b"donor model").hexdigest()
+            records = {
+                "no validation": {"model_hash": digest},
+                "never passed": {"model_hash": digest,
+                                 "validation": {"passed": False, "model_hash": digest}},
+                "verdict for other bytes": {"model_hash": digest,
+                                            "validation": {"passed": True,
+                                                           "model_hash": "0" * 64}},
+            }
+            for label, record in records.items():
+                with self.subTest(label=label):
+                    (donor / "provenance.txt").write_text(json.dumps(record))
+                    with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                            "mapping.reference_set.references_for", return_value=()):
+                        plan = plan_speaker("bot_worker", model_store=root, require_rvc=True)
+                    self.assertFalse(plan["rvc_ready"])
+                    self.assertIsNone(plan["rvc_model_hash"])
+                    self.assertEqual(plan.get("voice_donor"), "scout")
+                    self.assertIn("scout", plan["blocked_reason"])
+
     def test_unknown_donor_fails_closed(self):
         from run.generate_dub import plan_speaker
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory, mock.patch(
@@ -721,7 +754,10 @@ class DubRunnerTests(unittest.TestCase):
             donor = root / "models/scout"
             donor.mkdir(parents=True)
             (donor / "model.pth").write_bytes(b"donor model")
-            (donor / "provenance.txt").write_text("trained")
+            donor_digest = hashlib.sha256(b"donor model").hexdigest()
+            (donor / "provenance.txt").write_text(json.dumps({
+                "model_hash": donor_digest,
+                "validation": {"passed": True, "model_hash": donor_digest}}))
             profiles, dsp_calls = [], []
             def batch(profile, specs, **kwargs):
                 profiles.append(profile)

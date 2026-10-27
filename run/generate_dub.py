@@ -105,28 +105,42 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                                        voice_donor_for, voice_owner_for_path)
     from mapping.variant_profiles import resolve_line_dsp_variant
 
+    def validated_digest(directory):
+        """The digest of a bundle whose own record proves this exact model passed.
+
+        Presence is not acceptance: a borrowed voice model is used in production,
+        so the donor has to meet the same bar as an own model instead of relying
+        on a verdict some other run recorded for different bytes.
+        """
+        model = directory / "model.pth"
+        provenance = directory / "provenance.txt"
+        if not (model.is_file() and provenance.is_file()):
+            return None
+        try:
+            record = json.loads(provenance.read_text(encoding="utf-8"))
+            digest = _hash_file(model)
+            validation = record.get("validation") or {}
+        except (OSError, ValueError, AttributeError):
+            return None
+        if (record.get("model_hash") == digest
+                and validation.get("passed") is True
+                and validation.get("model_hash") == digest):
+            return digest
+        return None
+
     def resolve_model(owner):
         donor = voice_donor_for(owner)
         directory = Path(model_store) / owner
         model, provenance = directory / "model.pth", directory / "provenance.txt"
         ready = model.is_file() and provenance.is_file()
-        if donor and ready:
-            # A legacy bundle's presence is not acceptance of this donor-mapped voice.
-            try:
-                record = json.loads(provenance.read_text(encoding="utf-8"))
-                digest = _hash_file(model)
-                validation = record.get("validation", {})
-                ready = (record.get("model_hash") == digest
-                         and validation.get("passed") is True
-                         and validation.get("model_hash") == digest)
-            except (ValueError, AttributeError):
-                ready = False
-        selected_donor = donor if donor and not ready else None
+        # A legacy bundle's presence is not acceptance of this donor-mapped voice.
+        own_digest = validated_digest(directory) if donor else None
+        selected_donor = donor if donor and own_digest is None else None
         model_owner = selected_donor or owner
         if selected_donor:
             directory = Path(model_store) / selected_donor
             model = directory / "model.pth"
-            ready = model.is_file() and (directory / "provenance.txt").is_file()
+            ready = validated_digest(directory) is not None
         digest = _hash_file(model) if ready and require_rvc else None
         return directory, digest, ready, selected_donor, model_owner
 
