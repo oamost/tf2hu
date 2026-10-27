@@ -1,0 +1,224 @@
+"""Production readiness reports use real model bytes and provenance, not GPU inference."""
+
+import contextlib
+import hashlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+
+from run.rvc_readiness import main, readiness
+
+
+TMP = Path(__file__).resolve().parents[1] / "thirdparty/tmp"
+
+
+def bundle(root, name, *, data=b"voice", gate="PASS", validated=None):
+    directory = root / name
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "model.pth").write_bytes(data)
+    digest = hashlib.sha256(data).hexdigest()
+    (directory / "provenance.txt").write_text(json.dumps({
+        "model_hash": digest,
+        "training_identity": "test-training",
+        "dataset_hash": "test-dataset",
+        "training_parameters": {"epochs": 1},
+        "validation": {
+            "passed": gate == "PASS", "model_hash": validated or digest,
+            "gate": {"status": gate, "criteria_version": "textless-v2",
+                     "train_idx0_mean": 0.91,
+                     "holdout_idx0_mean": 0.81},
+            "clips": [{"envelope": 0.75}, {"envelope": 0.61}],
+        },
+    }), encoding="utf-8")
+    return digest
+
+
+class ReadinessTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=TMP)
+        self.addCleanup(self.temp.cleanup)
+        self.store = Path(self.temp.name)
+        # Keep the planner's real resolution and hashing; omit unrelated line and
+        # reference catalogue loading from these model-only tests.
+        self.refs = mock.patch("mapping.reference_set.references_for", return_value=())
+        self.lines = mock.patch("run.generate_dub.load_speaker_lines", return_value=[])
+        self.refs.start()
+        self.lines.start()
+        self.addCleanup(self.refs.stop)
+        self.addCleanup(self.lines.stop)
+
+    def test_own_donor_stale_and_missing_are_sorted_and_explained(self):
+        scout_hash = bundle(self.store, "scout", data=b"accepted scout")
+        bundle(self.store, "heavy", data=b"old heavy")
+        (self.store / "heavy/model.pth").write_bytes(b"replacement heavy")
+        rows = readiness(self.store, speakers=["scout", "medic", "heavy", "bot_worker"])
+        self.assertEqual([row["speaker"] for row in rows],
+                         ["bot_worker", "heavy", "medic", "scout"])
+        donor, stale, missing, own = rows
+        self.assertTrue(donor["ready"])
+        self.assertEqual((donor["identity_source"], donor["model_hash"]),
+                         ("scout", scout_hash))
+        self.assertEqual((donor["gate_status"], donor["train_idx0_mean"],
+                          donor["holdout_idx0_mean"], donor["min_envelope"]),
+                         ("PASS", 0.91, 0.81, 0.61))
+        self.assertFalse(stale["ready"])
+        self.assertIn("model hash", stale["blocked_reason"])
+        self.assertEqual(stale["gate_status"], "PASS")
+        self.assertFalse(missing["ready"])
+        self.assertIn("missing", missing["blocked_reason"])
+        self.assertEqual(missing["identity_source"], "own")
+        self.assertTrue(own["ready"])
+        self.assertIsNone(own["blocked_reason"])
+
+    def test_donor_validation_hash_is_bound_to_current_model(self):
+        bundle(self.store, "scout", validated="0" * 64)
+        donor, scout = readiness(self.store, speakers=["scout", "bot_worker"])
+        self.assertFalse(donor["ready"])
+        self.assertEqual(donor["identity_source"], "scout")
+        self.assertIn("validation model hash", donor["blocked_reason"])
+        self.assertFalse(scout["ready"])
+
+    def test_accepted_own_bot_worker_bundle_precedes_donor(self):
+        bundle(self.store, "scout", data=b"donor")
+        own_hash = bundle(self.store, "bot_worker", data=b"accepted own")
+        (bot,) = readiness(self.store, speakers=["bot_worker"])
+        self.assertTrue(bot["ready"])
+        self.assertEqual(bot["identity_source"], "own")
+        self.assertEqual(bot["model_hash"], own_hash)
+
+    def test_superseded_pass_is_not_a_current_verdict(self):
+        old_hash = bundle(self.store, "scout", data=b"original")
+        current_hash = hashlib.sha256(b"new weights").hexdigest()
+        (self.store / "scout/model.pth").write_bytes(b"new weights")
+        provenance = self.store / "scout/provenance.txt"
+        record = json.loads(provenance.read_text(encoding="utf-8"))
+        record["model_hash"] = current_hash
+        provenance.write_text(json.dumps(record), encoding="utf-8")
+        (scout,) = readiness(self.store, speakers=["scout"])
+        self.assertFalse(scout["ready"])
+        self.assertEqual(scout["model_hash"], current_hash)
+        self.assertEqual(scout["gate_status"], "PASS")
+        self.assertIn("validation model hash", scout["blocked_reason"])
+        self.assertNotEqual(old_hash, scout["model_hash"])
+
+    def test_missing_verdict_is_not_described_as_a_hash_mismatch(self):
+        bundle(self.store, "spy")
+        provenance = self.store / "spy/provenance.txt"
+        record = json.loads(provenance.read_text(encoding="utf-8"))
+        del record["validation"]
+        provenance.write_text(json.dumps(record), encoding="utf-8")
+        (spy,) = readiness(self.store, speakers=["spy"])
+        self.assertFalse(spy["ready"])
+        self.assertIn("missing validation", spy["blocked_reason"])
+        self.assertNotIn("hash", spy["blocked_reason"])
+
+    def test_pass_from_superseded_gate_is_not_current_readiness(self):
+        bundle(self.store, "spy")
+        provenance = self.store / "spy/provenance.txt"
+        record = json.loads(provenance.read_text(encoding="utf-8"))
+        del record["validation"]["gate"]["criteria_version"]
+        provenance.write_text(json.dumps(record), encoding="utf-8")
+        (spy,) = readiness(self.store, speakers=["spy"])
+        self.assertFalse(spy["ready"])
+        self.assertEqual(spy["gate_status"], "PASS")
+        self.assertIn("gate criteria", spy["blocked_reason"])
+
+    def test_validation_execution_error_is_reported(self):
+        bundle(self.store, "medic")
+        provenance = self.store / "medic/provenance.txt"
+        record = json.loads(provenance.read_text(encoding="utf-8"))
+        record["validation"] = {"status": "ERROR", "error": "conversion failed",
+                                "passed": False, "model_hash": record["model_hash"]}
+        provenance.write_text(json.dumps(record), encoding="utf-8")
+        (medic,) = readiness(self.store, speakers=["medic"])
+        self.assertFalse(medic["ready"])
+        self.assertIn("ERROR", medic["blocked_reason"])
+        self.assertIn("conversion failed", medic["blocked_reason"])
+
+    def test_missing_provenance_is_not_ready(self):
+        bundle(self.store, "spy")
+        (self.store / "spy/provenance.txt").unlink()
+        (spy,) = readiness(self.store, speakers=["spy"])
+        self.assertFalse(spy["ready"])
+        self.assertIn("missing provenance", spy["blocked_reason"])
+
+    def test_nonfinite_provenance_is_not_a_json_ready_verdict(self):
+        bundle(self.store, "spy")
+        provenance = self.store / "spy/provenance.txt"
+        record = json.loads(provenance.read_text(encoding="utf-8"))
+        record["validation"]["gate"]["train_idx0_mean"] = float("nan")
+        provenance.write_text(json.dumps(record), encoding="utf-8")
+        (spy,) = readiness(self.store, speakers=["spy"])
+        self.assertFalse(spy["ready"])
+        self.assertIn("unreadable provenance", spy["blocked_reason"])
+
+    def test_unreadable_and_nonpass_provenance_fail_closed(self):
+        bundle(self.store, "medic", gate="FAIL")
+        bundle(self.store, "spy")
+        (self.store / "spy/provenance.txt").write_text("{not json", encoding="utf-8")
+        medic, spy = readiness(self.store, speakers=["spy", "medic"])
+        self.assertFalse(medic["ready"])
+        self.assertIn("FAIL", medic["blocked_reason"])
+        self.assertFalse(spy["ready"])
+        self.assertIn("unreadable provenance", spy["blocked_reason"])
+
+    def test_validator_staleness_is_reported_without_calling_production_unready(self):
+        bundle(self.store, "scout")
+        provenance = self.store / "scout/provenance.txt"
+        record = json.loads(provenance.read_text(encoding="utf-8"))
+        record["validation"]["validation_identity"] = "old-validator"
+        provenance.write_text(json.dumps(record), encoding="utf-8")
+        (current,) = readiness(self.store, speakers=["scout"], current_identity="old-validator")
+        (stale,) = readiness(self.store, speakers=["scout"], current_identity="new-validator")
+        (unknown,) = readiness(self.store, speakers=["scout"])
+        self.assertFalse(current["revalidation_due"])
+        self.assertTrue(stale["revalidation_due"])
+        # A stored verdict from older validator code is still what production
+        # accepts; the retrain guard is the stricter view and is stated as such.
+        self.assertTrue(stale["ready"])
+        self.assertIsNone(unknown["revalidation_due"])
+
+    def test_cli_counts_revalidation_due_speakers(self):
+        bundle(self.store, "scout")
+        (self.store / "scout/provenance.txt").write_text(
+            json.dumps({**json.loads((self.store / "scout/provenance.txt").read_text()),
+                        "validation": {**json.loads(
+                            (self.store / "scout/provenance.txt").read_text())["validation"],
+                            "validation_identity": "old-validator"}}), encoding="utf-8")
+        with mock.patch("run.rvc_readiness.PRODUCTION_SPEAKERS", ("scout",)), \
+                mock.patch("run.rvc_readiness._validator_identity", return_value="new-validator"):
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                self.assertEqual(main(["--model-store", str(self.store)]), 0)
+        self.assertIn("1/1 ready; 0 validated by the current validator", stream.getvalue())
+        self.assertIn("validator=STALE", stream.getvalue())
+
+    def test_cli_text_json_and_require_all_exit_codes(self):
+        bundle(self.store, "scout")
+        with mock.patch("run.rvc_readiness.PRODUCTION_SPEAKERS", ("scout", "heavy")), \
+                mock.patch("run.rvc_readiness._validator_identity", return_value="vid-1"):
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                self.assertEqual(main(["--model-store", str(self.store)]), 0)
+            output = stream.getvalue()
+            self.assertEqual(len(output.splitlines()), 3)
+            self.assertIn("1/2 ready", output)
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                self.assertEqual(main(["--model-store", str(self.store), "--json",
+                                       "--require-all"]), 1)
+            document = json.loads(stream.getvalue())
+            self.assertEqual(document["summary"], {"ready": 1, "total": 2,
+                                                   "revalidation_due": 2,
+                                                   "revalidation_unknown": 0})
+            self.assertEqual([row["speaker"] for row in document["rows"]],
+                             ["heavy", "scout"])
+            self.assertEqual(stream.getvalue(),
+                             json.dumps(document, sort_keys=True, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    unittest.main()
