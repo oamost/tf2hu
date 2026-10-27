@@ -33,8 +33,8 @@ class RvcParamsTests(unittest.TestCase):
         self.assertEqual(rvc_convert.RvcParams().problems(), [])
         params = rvc_convert.RvcParams(f0_method="harvest", index_rate=1.1,
                                        rms_mix_rate=-1, protect=0.8,
-                                       resample_sr=8000, output_format="ogg")
-        self.assertEqual(len(params.problems()), 6)
+                                       resample_sr=8000, output_format="ogg", seed=True)
+        self.assertEqual(len(params.problems()), 7)
 
 
 class ModelAndCommandTests(unittest.TestCase):
@@ -81,6 +81,13 @@ class ModelAndCommandTests(unittest.TestCase):
         self.assertEqual(seeded[2:4], [str((Path("rvc") / "infer/cli.py").resolve()), "--seed"])
         self.assertEqual(seeded[4], "42")
         self.assertEqual(seeded[5:], no_index[2:])
+        self.assertEqual(seeded, rvc_convert.build_rvc_command(
+            "model.pth", "in.wav", "out.wav", rvc_python="python",
+            rvc_root="rvc", seed=42))
+        changed_seed = rvc_convert.build_rvc_command(
+            "model.pth", "in.wav", "out.wav", rvc_python="python",
+            rvc_root="rvc", seed=43)
+        self.assertNotEqual(seeded, changed_seed)
         for seed in (-1, 2**32, True, 1.5):
             with self.assertRaises(ValueError):
                 rvc_convert.build_rvc_command("m", "i", "o", seed=seed)
@@ -136,8 +143,11 @@ class ConvertBatchTests(unittest.TestCase):
                 return SimpleNamespace(returncode=0, stdout="", stderr="")
 
             result = rvc_convert.convert_batch(source, output, model,
-                                               runner=runner, rvc_root=root / "rvc")
+                                               runner=runner, rvc_root=root / "rvc",
+                                               params=rvc_convert.RvcParams(seed=42))
             self.assertEqual(result["returncode"], 0)
+            self.assertEqual(result["seed"], 42)
+            self.assertIn("42", result["command"])
             self.assertEqual(len(result["items"]), 1)
             self.assertEqual(len(calls), 1)
 

@@ -91,42 +91,40 @@ def profile_fingerprint(profile: SpeakerVoiceProfile) -> str:
 
 
 def _convert_rvc(profile: SpeakerVoiceProfile, source_dir: Path, target_dir: Path,
-                 runner) -> dict[str, Path]:
+                 lines: list[SynthLineSpec], runner) -> dict[str, dict]:
     target_dir.mkdir(parents=True, exist_ok=True)
     sources = sorted(source_dir.glob("*.wav"))
     try:
         from pipeline.rvc_convert import convert_batch
     except ImportError:
         convert_batch = None
-    if convert_batch is not None:
-        from pipeline.rvc_convert import RvcParams
-        result = convert_batch(source_dir, target_dir, profile.rvc_model_dir,
+    if convert_batch is None:
+        raise RuntimeError("seeded RVC conversion component is unavailable")
+    from pipeline.rvc_convert import RvcParams
+    from pipeline.rvc_seed import derive_line_seed
+    mapped = {}
+    by_source = {Path(line.output_path).name if line.output_path else f"{line.line_id}.wav": line
+                 for line in lines}
+    for source in sources:
+        line = by_source.get(source.name)
+        if line is None:
+            raise ValueError(f"RVC source has no synthesis line: {source.name}")
+        sampling = line.sampling if line.sampling is not None else profile.sampling
+        seed = derive_line_seed(line.line_id, sampling.seed)
+        result = convert_batch(source, target_dir / source.name, profile.rvc_model_dir,
                                params=RvcParams(pitch=profile.rvc_pitch,
                                                 index_rate=profile.rvc_index_rate,
-                                                protect=profile.rvc_protect),
+                                                protect=profile.rvc_protect,
+                                                seed=seed),
                                runner=runner)
         rows = result.get("items", result) if isinstance(result, dict) else result
-        mapped = {}
         for item in rows:
             if isinstance(item, dict):
-                src = Path(item.get("source_path", item.get("input_path", ""))).name
                 dest = item.get("output_path", item.get("final_wav_path"))
                 if dest:
-                    mapped[src] = Path(dest)
-        if len(mapped) == len(sources):
-            return mapped
-    cli = Path(__file__).resolve().parents[1] / "thirdparty/rvc/infer/cli.py"
-    mapped = {}
-    for source in sources:
-        target = target_dir / source.name
-        command = ["python", str(cli), "--input_path", str(source), "--opt_path", str(target),
-                   "--model_name", str(Path(profile.rvc_model_dir) / "model.pth"),
-                   "--f0up_key", str(profile.rvc_pitch), "--index_rate", str(profile.rvc_index_rate),
-                   "--protect", str(profile.rvc_protect)]
-        result = runner(command, capture_output=True, text=True)
-        if getattr(result, "returncode", 0) or not target.is_file():
-            raise RuntimeError(f"RVC conversion failed for {source}")
-        mapped[source.name] = target
+                    mapped[source.name] = {"path": Path(dest), "seed": seed}
+    if len(mapped) != len(sources):
+        raise ValueError("seeded RVC conversion did not return every converted output")
     return mapped
 
 
@@ -143,7 +141,7 @@ def synthesize_speaker_batch(profile: SpeakerVoiceProfile, lines: list[SynthLine
         requests, staging_dir=staging / "drama3_work",
         cpu_expert_layers=cpu_expert_layers, context_length=context_length,
         runner=adapter_runner)
-    converted = (_convert_rvc(profile, staging / "drama3", staging / "rvc", rvc_runner)
+    converted = (_convert_rvc(profile, staging / "drama3", staging / "rvc", lines, rvc_runner)
                  if profile.rvc_model_dir is not None else {})
     items = []
     by_id = {line.line_id: line for line in lines}
@@ -151,15 +149,22 @@ def synthesize_speaker_batch(profile: SpeakerVoiceProfile, lines: list[SynthLine
         copy = dict(item)
         line_id = copy.get("line_id", "")
         drama_path = Path(copy.get("output_path", staging / "drama3" / f"{line_id}.wav"))
-        final_path = converted.get(drama_path.name, drama_path)
+        conversion = converted.get(drama_path.name)
+        final_path = conversion["path"] if conversion else drama_path
         copy["final_wav_path"] = str(final_path)
+        if conversion:
+            copy["rvc_seed"] = conversion["seed"]
         items.append(copy)
     if len(items) != len(lines):
         found = {item.get("line_id") for item in items}
         for line in lines:
             if line.line_id not in found:
                 path = Path(line.output_path) if line.output_path else staging / "drama3" / f"{line.line_id}.wav"
-                items.append({"line_id": line.line_id,
-                              "final_wav_path": str(converted.get(path.name, path))})
+                conversion = converted.get(path.name)
+                item = {"line_id": line.line_id,
+                        "final_wav_path": str(conversion["path"] if conversion else path)}
+                if conversion:
+                    item["rvc_seed"] = conversion["seed"]
+                items.append(item)
     return {"speaker_id": profile.speaker_id, "profile_hash": profile_fingerprint(profile),
             "items": items, "drama3_session": session}

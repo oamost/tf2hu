@@ -28,6 +28,7 @@ class RvcParams:
     rms_mix_rate: float = 1.0
     protect: float = 0.33
     output_format: str = "wav"
+    seed: int | None = None
 
     def problems(self) -> list[str]:
         problems = []
@@ -43,6 +44,8 @@ class RvcParams:
             problems.append("resample_sr must be 0 or at least 16000")
         if self.output_format not in ("wav", "flac", "mp3", "m4a"):
             problems.append("output_format must be wav, flac, mp3, or m4a")
+        if self.seed is not None and (type(self.seed) is not int or not 0 <= self.seed <= 2**32 - 1):
+            problems.append("seed must be an integer between 0 and 4294967295")
         return problems
 
 
@@ -101,6 +104,7 @@ def build_rvc_command(model_path: str | Path, input_path: str | Path,
                       rvc_root: str | Path = DEFAULT_RVC_ROOT,
                       overwrite: bool = True, recursive: bool = False,
                       seed: int | None = None) -> list[str]:
+    seed = params.seed if seed is None else seed
     if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**32 - 1):
         raise ValueError("seed must be an integer between 0 and 4294967295")
     problems = params.problems()
@@ -244,7 +248,7 @@ def convert_batch(input_path: str | Path, output_path: str | Path,
     command = build_rvc_command(model["model_path"], source_path, output_path,
                                 index_path=model["index_path"], params=params,
                                 rvc_python=rvc_python, rvc_root=rvc_root,
-                                recursive=recursive)
+                                recursive=recursive, seed=params.seed)
     env = build_rvc_env(rvc_root=rvc_root, tmp_dir=tmp_dir, hf_home=hf_home)
     result = runner(command, env=env, capture_output=True, text=True, timeout=timeout)
     if result.returncode:
@@ -262,4 +266,5 @@ def convert_batch(input_path: str | Path, output_path: str | Path,
         if metrics["problems"]:
             raise ValueError(f"RVC preservation QA failed for {source}: {metrics['problems']}")
         items.append({"input_path": source, "output_path": target, **metrics})
-    return {"model": model, "items": items, "command": command, "returncode": 0}
+    return {"model": model, "items": items, "command": command,
+            "seed": params.seed, "returncode": 0}
