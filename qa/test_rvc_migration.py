@@ -11,6 +11,7 @@ Two distinct defects are covered:
 The migration must never delete or rewrite an artifact, must be versioned, and
 must re-raise when a migrated artifact changes after it was recorded.
 """
+import hashlib
 import json
 import tempfile
 import unittest
@@ -108,7 +109,7 @@ class GuardTests(unittest.TestCase):
                                      experiment_root=self.root / "logs",
                                      export_root=self.root / "weights",
                                      migration_path=self.root / "migration.json")
-        self.assertIn("training identity changed", str(raised.exception))
+        self.assertIn("explicit migration required", str(raised.exception))
 
 
 class MigrationTests(unittest.TestCase):
@@ -224,6 +225,86 @@ class RealRepositoryTests(unittest.TestCase):
     def test_no_migration_file_is_committed_as_data(self):
         self.assertFalse((ROOT / "state/rvc_legacy_migration.json").is_file()
                          and False, "placeholder never asserts history")
+
+
+class InstalledBundleMigrationTests(unittest.TestCase):
+    """A stale identity on unchanged data is a migration decision, not a dead end.
+
+    The bombinomicon case: the staged corpus is byte-identical to the record, the
+    recipe matches, but the training identity moved because the training code
+    changed. The guard must refuse a *silent* retrain and must offer the explicit
+    migration that the other legacy artifacts already have.
+    """
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory(dir=ROOT / "bin/staging")
+        self.base = Path(self.directory.name)
+        self.models = self.base / "models"
+        self.logs = self.base / "logs"
+        self.weights = self.base / "weights"
+        self.logs.mkdir()
+        self.weights.mkdir()
+        self.migration = self.base / "state/migration.json"
+        self.speaker = "bombinomicon"
+        self.dataset = "a" * 64
+        self.identity = "b" * 64
+        self.bundle = self.models / self.speaker
+        self.bundle.mkdir(parents=True)
+        (self.bundle / "model.pth").write_bytes(b"installed weights")
+        (self.bundle / "provenance.txt").write_text(json.dumps({
+            "command": finetune_command(), "dataset_hash": self.dataset,
+            "model_hash": hashlib.sha256(b"installed weights").hexdigest(),
+            "training_identity": "c" * 64}))
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def guard(self):
+        return guard_identity_migration(
+            self.models, self.speaker, self.identity, self.dataset, PARAMETERS,
+            experiment_root=self.logs, export_root=self.weights,
+            migration_path=self.migration)
+
+    def migrate(self):
+        return migrate_legacy_artifacts(
+            self.speaker, experiment_root=self.logs, export_root=self.weights,
+            model_root=self.models, identity=self.identity,
+            dataset_digest=self.dataset, parameters=PARAMETERS,
+            migration_path=self.migration)
+
+    def test_discovery_reports_the_stale_installed_bundle(self):
+        found = discover_legacy_artifacts(
+            self.speaker, experiment_root=self.logs, export_root=self.weights,
+            model_root=self.models, identity=self.identity,
+            dataset_digest=self.dataset, parameters=PARAMETERS)
+        self.assertEqual(found, [self.bundle])
+
+    def test_discovery_ignores_a_bundle_that_already_matches_the_identity(self):
+        found = discover_legacy_artifacts(
+            self.speaker, experiment_root=self.logs, export_root=self.weights,
+            model_root=self.models, identity=self.identity,
+            dataset_digest=self.dataset, parameters={"epochs": 999})
+        self.assertEqual(found, [])
+
+    def test_stale_identity_with_unchanged_data_is_refused(self):
+        with self.assertRaises(ValueError) as raised:
+            self.guard()
+        self.assertIn("explicit migration required", str(raised.exception))
+
+    def test_explicit_migration_unblocks_the_retrain(self):
+        self.migrate()
+        self.guard()
+        entry = load_legacy_migration(self.migration)["artifacts"][str(self.bundle)]
+        self.assertEqual(entry["kind"], "installed-model")
+        self.assertEqual(entry["sha256"], artifact_fingerprint(self.bundle)["sha256"])
+        self.assertEqual(entry["speaker"], self.speaker)
+
+    def test_a_migrated_installed_bundle_that_changed_fails_closed(self):
+        self.migrate()
+        (self.bundle / "index.faiss").write_bytes(b"new index bytes")
+        with self.assertRaises(ValueError) as raised:
+            self.guard()
+        self.assertIn("changed since migration", str(raised.exception))
 
 
 if __name__ == "__main__":

@@ -163,15 +163,55 @@ def load_legacy_migration(path: Path) -> dict:
     return document
 
 
+def identity_migration_needed(path: Path, identity: str, dataset_digest: str,
+                              parameters: dict) -> bool:
+    """Does this bundle look retrained only because the training code moved?
+
+    Same staged corpus, same recipe, a different recorded identity: retraining it
+    would silently replace a validated model with different bytes. That is a
+    migration decision, never an implicit one.
+    """
+    path = Path(path)
+    if path.name == identity or not (path / "provenance.txt").is_file():
+        return False
+    record = checked_record(path)
+    recorded = record.get("training_parameters")
+    if not isinstance(recorded, dict):
+        # Records written before training_parameters existed must be judged by
+        # their own command, never by the recipe in force today.
+        recorded = recorded_parameters(record)
+    same_recipe = (recorded is not None
+                   and all(recorded.get(key) == value
+                           for key, value in parameters.items()))
+    return bool(record.get("training_identity") != identity
+                and record.get("dataset_hash") == dataset_digest
+                and record.get("model_hash")
+                and same_recipe)
+
+
 def discover_legacy_artifacts(speaker: str, *, experiment_root: Path | None = None,
-                              export_root: Path | None = None) -> list[Path]:
-    """Pre-marker experiments and exports that the guard cannot verify."""
+                              export_root: Path | None = None,
+                              model_root: Path | None = None,
+                              identity: str | None = None,
+                              dataset_digest: str | None = None,
+                              parameters: dict | None = None) -> list[Path]:
+    """Pre-marker experiments, exports and stale installed bundles the guard cannot verify."""
     experiment_root = (ROOT / "thirdparty/rvc/logs" if experiment_root is None
                        else Path(experiment_root))
     export_root = (ROOT / "thirdparty/rvc/assets/weights" if export_root is None
                    else Path(export_root))
     prefix = f"tf2hu_{speaker}_ft_"
     found: list[Path] = []
+    if model_root is not None and identity and dataset_digest and parameters:
+        # Installed models and candidates whose identity moved under unchanged
+        # data and recipe. Without this the guard refuses retraining forever.
+        roots = [Path(model_root) / speaker]
+        candidate_root = Path(model_root) / "_candidates" / speaker
+        if candidate_root.is_dir():
+            roots.extend(sorted(path for path in candidate_root.iterdir() if path.is_dir()))
+        for path in roots:
+            if identity_migration_needed(path, identity, dataset_digest, parameters):
+                found.append(path)
     if export_root.is_dir():
         for export in sorted(export_root.glob(f"{prefix}*.pth")):
             experiment_name = re.sub(r"_e[0-9]+_s[0-9]+$", "", export.stem)
@@ -187,6 +227,10 @@ def discover_legacy_artifacts(speaker: str, *, experiment_root: Path | None = No
 
 def migrate_legacy_artifacts(speaker: str, *, experiment_root: Path | None = None,
                              export_root: Path | None = None,
+                             model_root: Path | None = None,
+                             identity: str | None = None,
+                             dataset_digest: str | None = None,
+                             parameters: dict | None = None,
                              migration_path: Path | None = None,
                              dry_run: bool = False) -> dict:
     """Record unmarked history as legacy-complete. Never deletes or rewrites it."""
@@ -194,15 +238,21 @@ def migrate_legacy_artifacts(speaker: str, *, experiment_root: Path | None = Non
     document = load_legacy_migration(path)
     pending, recorded = [], {}
     for artifact in discover_legacy_artifacts(speaker, experiment_root=experiment_root,
-                                              export_root=export_root):
+                                              export_root=export_root,
+                                              model_root=model_root, identity=identity,
+                                              dataset_digest=dataset_digest,
+                                              parameters=parameters):
         key = str(artifact)
         if key in document["artifacts"]:
             continue
         pending.append(artifact)
         if dry_run:
             continue
-        recorded[key] = {**artifact_fingerprint(artifact),
-                         "kind": "experiment" if artifact.is_dir() else "export",
+        if model_root is not None and Path(model_root) in artifact.parents:
+            kind = "installed-model" if artifact.parent == Path(model_root) else "candidate"
+        else:
+            kind = "experiment" if artifact.is_dir() else "export"
+        recorded[key] = {**artifact_fingerprint(artifact), "kind": kind,
                          "speaker": speaker,
                          "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     if recorded:
@@ -212,10 +262,10 @@ def migrate_legacy_artifacts(speaker: str, *, experiment_root: Path | None = Non
             "dry_run": dry_run, "artifacts": sorted(recorded)}
 
 
-def _require_migrated(migration: dict, artifact: Path) -> None:
+def _require_migrated(migration: dict, artifact: Path, *, kind: str | None = None) -> None:
     entry = migration["artifacts"].get(str(artifact))
     if entry is None:
-        kind = "experiment" if artifact.is_dir() else "export"
+        kind = kind or ("experiment" if artifact.is_dir() else "export")
         raise ValueError(
             f"unmarked historical RVC {kind}; explicit migration required: {artifact}")
     if entry.get("sha256") != artifact_fingerprint(artifact)["sha256"]:
@@ -237,24 +287,8 @@ def guard_identity_migration(root: Path, speaker: str, identity: str,
     if candidate_root.is_dir():
         paths.extend(sorted(path for path in candidate_root.iterdir() if path.is_dir()))
     for path in paths:
-        if path.name == identity or not (path / "provenance.txt").is_file():
-            continue
-        record = checked_record(path)
-        recorded = record.get("training_parameters")
-        if not isinstance(recorded, dict):
-            # Records written before training_parameters existed must be judged by
-            # their own command, never by the recipe in force today.
-            recorded = recorded_parameters(record)
-        same_recipe = (recorded is not None
-                       and all(recorded.get(key) == value
-                               for key, value in parameters.items()))
-        if (record.get("training_identity") != identity
-                and record.get("dataset_hash") == dataset_digest
-                and record.get("model_hash")
-                and same_recipe):
-            raise ValueError(
-                f"completed training identity changed for {speaker}; "
-                "explicit migration is required before retraining")
+        if identity_migration_needed(path, identity, dataset_digest, parameters):
+            _require_migrated(migration, path, kind="installed model")
 
     experiment_root = (ROOT / "thirdparty/rvc/logs" if experiment_root is None
                        else Path(experiment_root))
@@ -604,7 +638,15 @@ def main(argv=None) -> int:
     if args.migrate_legacy:
         summary = {}
         for name in args.speakers:
-            summary[name] = migrate_legacy_artifacts(name, dry_run=args.dry_run)
+            dataset = (args.dataset_root / name).resolve()
+            digest = dataset_hash(dataset)
+            identity = training_identity(
+                digest, PARAMETERS,
+                [ROOT / "run/rvc_train.py", ROOT / "run/rvc_step.py",
+                 PRETRAINED / "f0G48k.pth", PRETRAINED / "f0D48k.pth"])
+            summary[name] = migrate_legacy_artifacts(
+                name, model_root=args.model_root, identity=identity,
+                dataset_digest=digest, parameters=PARAMETERS, dry_run=args.dry_run)
         print(json.dumps(summary, indent=1, sort_keys=True))
         return 0
     for name, expected in PINNED.items():
