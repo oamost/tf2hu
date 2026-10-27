@@ -119,8 +119,8 @@ def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
     return " · ".join(parts)
 
 
-def _load_identity(path: Path) -> dict[str, dict]:
-    """Read a measured identity report into a line-id keyed mapping.
+def _load_identity(path: Path) -> tuple[dict[str, dict], dict[str, dict]]:
+    """Read a measured identity report: per-take scores and per-speaker reports.
 
     The report is written by ``qa.audition_identity``. A file that does not
     describe takes is an error rather than an empty result, so a broken
@@ -136,7 +136,25 @@ def _load_identity(path: Path) -> dict[str, dict]:
             raise ValueError(f"{path}: identity take without a line_id")
         scores[take["line_id"]] = {key: take.get(key) for key in
                                    ("score", "ceiling", "ratio_to_ceiling")}
-    return scores
+    speakers = document.get("speakers")
+    if not isinstance(speakers, dict):
+        raise ValueError(f"{path}: identity report has no per-speaker section")
+    return scores, speakers
+
+
+def _identity_summary(report: dict | None) -> str:
+    """One clause for a speaker's model summary: measured identity and its bar."""
+    if not isinstance(report, dict):
+        return ""
+    median = report.get("median")
+    if not isinstance(median, (int, float)):
+        return ""
+    count = report.get("n") or 0
+    bar = report.get("ceiling_leave_one_out")
+    if isinstance(bar, (int, float)) and bar > 0:
+        return (f"identity median {median:.3f} against a {bar:.3f} like-for-like "
+                f"reference bar across {count} takes")
+    return f"identity median {median:.3f} across {count} takes (no usable reference bar)"
 
 
 def _gate_notes(verdicts: dict[str, dict]) -> dict[str, str]:
@@ -271,7 +289,13 @@ def main(argv=None) -> int:
 
     identity_path = (Path(args.identity_json) if args.identity_json
                      else root / "identity.json")
-    identity = _load_identity(identity_path) if identity_path.is_file() else {}
+    identity, identity_speakers = ({}, {})
+    if identity_path.is_file():
+        identity, identity_speakers = _load_identity(identity_path)
+    for speaker in speakers:
+        clause = _identity_summary(identity_speakers.get(speaker))
+        if clause:
+            summaries[speaker] = f"{summaries.get(speaker, '')} · {clause}"
     items = page_items(selected, rendered=rendered, input_root=ROOT / "input",
                        speaker_names=speakers, identity=identity)
     for item in items:

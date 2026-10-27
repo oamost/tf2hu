@@ -6,7 +6,8 @@ from pathlib import Path
 from unittest import mock
 
 from run.audition import (DEFAULT_ROOT, ROOT, _forced_accept, _gate_notes,
-                          _load_identity, _speaker_summary, _take_path, main)
+                          _identity_summary, _load_identity, _speaker_summary,
+                          _take_path, main)
 
 
 def plan_for(lines, *, model_hash="0" * 64):
@@ -296,16 +297,19 @@ class IdentityLoadingTests(unittest.TestCase):
             path = Path(directory) / "identity.json"
             path.write_text(json.dumps({
                 "schema_version": 1,
+                "speakers": {"unit": {"median": 0.34, "ceiling_leave_one_out": 0.32,
+                                      "n": 1}},
                 "takes": [{"line_id": "L1", "speaker": "unit", "score": 0.34,
                            "ceiling": 0.32, "ratio_to_ceiling": 1.06},
                           {"line_id": "L2", "speaker": "unit", "score": None,
                            "ceiling": 0.32, "ratio_to_ceiling": None}],
             }), encoding="utf-8")
-            scores = _load_identity(path)
+            scores, speakers = _load_identity(path)
         self.assertEqual(scores["L1"], {"score": 0.34, "ceiling": 0.32,
                                         "ratio_to_ceiling": 1.06})
         self.assertEqual(scores["L2"], {"score": None, "ceiling": 0.32,
                                         "ratio_to_ceiling": None})
+        self.assertAlmostEqual(speakers["unit"]["median"], 0.34)
 
     def test_identity_document_without_a_takes_list_is_rejected(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
@@ -313,6 +317,20 @@ class IdentityLoadingTests(unittest.TestCase):
             path.write_text(json.dumps({"speakers": {}}), encoding="utf-8")
             with self.assertRaises(ValueError):
                 _load_identity(path)
+
+    def test_identity_summary_states_the_bar_it_is_measured_against(self):
+        clause = _identity_summary({"median": 0.356, "ceiling_leave_one_out": 0.434,
+                                    "n": 10})
+        self.assertIn("identity median 0.356", clause)
+        self.assertIn("0.434 like-for-like", clause)
+        self.assertIn("10 takes", clause)
+
+    def test_identity_summary_is_empty_without_a_measured_median(self):
+        self.assertEqual(_identity_summary(None), "")
+        self.assertEqual(_identity_summary({"median": None, "n": 0}), "")
+        self.assertIn("no usable reference bar",
+                      _identity_summary({"median": 0.2, "ceiling_leave_one_out": 0.0,
+                                         "n": 3}))
 
 
 if __name__ == "__main__":
