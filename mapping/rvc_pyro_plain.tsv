@@ -1,12 +1,12 @@
 speaker	path	seconds	group	role	reason
-pyro	compmode/cm_pyro_pregamelostlast_01.mp3	1.044875	f270c0f09c6ae767	train	word-bearing source
-pyro	compmode/cm_pyro_pregamelostlast_02.mp3	1.854688	8504aff0ec25f2ff	train	word-bearing source
-pyro	compmode/cm_pyro_pregamelostlast_03.mp3	2.507750	dd7be97fe6200a54	train	word-bearing source
+pyro	compmode/cm_pyro_pregamelostlast_01.mp3	1.044875	f270c0f09c6ae767	train	game-marked [Textless] in input/scripts/game_sounds_vo_phonemes.txt
+pyro	compmode/cm_pyro_pregamelostlast_02.mp3	1.854688	8504aff0ec25f2ff	train	game-marked [Textless] in input/scripts/game_sounds_vo_phonemes.txt
+pyro	compmode/cm_pyro_pregamelostlast_03.mp3	2.507750	dd7be97fe6200a54	train	game-marked [Textless] in input/scripts/game_sounds_vo_phonemes.txt
 pyro	compmode/cm_pyro_pregamewonlast_01.mp3	1.802438	7ae221f9e7195791	train	word-bearing source
 pyro	pyro_activatecharge01.mp3	1.052875	7432e17aec91b7cb	train	word-bearing source
 pyro	pyro_autocappedcontrolpoint01.mp3	1.209625	e5d3f31fdea21520	train	word-bearing source
 pyro	pyro_autocappedintelligence01.mp3	2.176125	a1eded2c89581a85	train	word-bearing source
-pyro	pyro_autodejectedtie01.mp3	2.150000	becaef0f84b56d12	holdout	word-bearing source
+pyro	pyro_autodejectedtie01.mp3	2.150000	becaef0f84b56d12	holdout	no matching phoneme/lexical entry in input/scripts/game_sounds_vo_phonemes.txt
 pyro	pyro_autoonfire01.mp3	1.862688	1e8015fff710f5b3	train	word-bearing source
 pyro	pyro_autoonfire02.mp3	1.079000	2be90711dcc6c993	train	word-bearing source
 pyro	pyro_battlecry01.mp3	1.444688	581a98ecf91ad355	train	word-bearing source
@@ -14,7 +14,7 @@ pyro	pyro_battlecry02.mp3	1.052875	7432e17aec91b7cb	train	word-bearing source
 pyro	pyro_cheers01.mp3	1.105125	9a004c01af8cc1a0	train	word-bearing source
 pyro	pyro_cloakedspy01.mp3	1.340188	2e8c1ed06c8db128	train	word-bearing source
 pyro	pyro_cloakedspyidentify01.mp3	1.340188	b54512adcb9d62f1	train	word-bearing source
-pyro	pyro_go01.mp3	1.784313	24cce14f236b8f8c	holdout	word-bearing source
+pyro	pyro_go01.mp3	1.784313	24cce14f236b8f8c	holdout	no matching phoneme/lexical entry in input/scripts/game_sounds_vo_phonemes.txt
 pyro	pyro_goodjob01.mp3	1.235750	3b703b71a9664db2	train	word-bearing source
 pyro	pyro_headleft01.mp3	1.470813	c5995196dd5f2220	train	word-bearing source
 pyro	pyro_headright01.mp3	1.288000	be2704dc08e5f9cd	train	word-bearing source

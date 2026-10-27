@@ -45,8 +45,9 @@ def clip_declarations(manifest: Path | None) -> dict[tuple[str, str], dict]:
     result = {}
     with manifest.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
-        if reader.fieldnames not in (["role", "name"], ["role", "name", "textless"]):
-            raise ValueError("--clips TSV header must be role<TAB>name[<TAB>textless]")
+        if reader.fieldnames not in (["role", "name"], ["role", "name", "textless"],
+                                     ["role", "name", "textless", "evidence"]):
+            raise ValueError("--clips TSV header must be role<TAB>name[<TAB>textless[<TAB>evidence]]")
         for line, row in enumerate(reader, 2):
             role, name = row["role"], row["name"]
             if None in row or not name or role not in ("train", "holdout"):
@@ -56,25 +57,28 @@ def clip_declarations(manifest: Path | None) -> dict[tuple[str, str], dict]:
                 raise ValueError(f"ambiguous duplicate clip declaration: {key}")
             flag = {"true": True, "false": False}.get(row.get("textless", "false"))
             result[key] = {"textless": flag,
-                           "textless_evidence": f"clip-manifest:{digest}:line:{line}"
+                           "textless_evidence": (row.get("evidence") or
+                               f"clip-manifest:{digest}:line:{line}")
                            if "textless" in row else "default-text-bearing:no-declaration"}
     return result
 
 
-def resolve_clips(dataset: Path, manifest: Path | None = None) -> list[tuple[str, Path]]:
+def resolve_clips(dataset: Path, manifest: Path | None = None) -> list[dict]:
     if manifest:
         result = []
-        for role, name in clip_declarations(manifest):
+        for (role, name), attributes in clip_declarations(manifest).items():
             rel = Path(name)
             if rel.is_absolute() or ".." in rel.parts:
                 raise ValueError(f"unsafe/invalid clip path: {name}")
             path = (dataset / role / rel).resolve()
             if not path.is_relative_to((dataset / role).resolve()):
                 raise ValueError(f"clip escapes role directory: {name}")
-            result.append((role, path))
+            result.append({"role": role, "name": rel.as_posix(), "path": path, **attributes})
         return result
-    return ([('train', p) for p in sorted((dataset / 'train').rglob('*.wav'))[:3]] +
-            [('holdout', p) for p in sorted((dataset / 'holdout').rglob('*.wav'))[:2]])
+    return ([{"role": role, "name": p.relative_to(dataset / role).as_posix(), "path": p,
+              "textless": False, "textless_evidence": "default-text-bearing:no-declaration"}
+            for role in ("train", "holdout")
+            for p in sorted((dataset / role).rglob("*.wav"))[:(3 if role == "train" else 2)]])
 
 
 def gate_structure(clips: list[dict]) -> tuple[dict, dict, list[str]]:
@@ -189,22 +193,21 @@ def run(model_dir: Path, dataset: Path, out: Path, clips=None, *, seed: int | No
                 "validator_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     model = verify_rvc_model(model_dir.resolve(), check_hash=True)
     selected = resolve_clips(dataset.resolve(), clips)
-    counts = {role: sum(r == role for r, _ in selected) for role in ("train", "holdout")}
-    identities = [(role, str(path.relative_to((dataset / role).resolve())) if path.is_relative_to((dataset / role).resolve()) else "", path)
-                  for role, path in selected]
-    if counts["train"] < 3 or counts["holdout"] < 2 or any(not name for _, name, _ in identities):
+    counts = {role: sum(c["role"] == role for c in selected) for role in ("train", "holdout")}
+    identities = [(clip["role"], clip["name"] if clip["path"].is_relative_to(
+                   (dataset / clip["role"]).resolve()) else "", clip["path"], clip)
+                  for clip in selected]
+    if counts["train"] < 3 or counts["holdout"] < 2 or any(not name for _, name, _, _ in identities):
         return {"model_hash": model["model_hash"], "clips": [], "protocol": protocol,
                 "gate": evaluate_gate([], model["model_hash"], seed=seed)}
-    if any(not p.is_file() for _, _, p in identities):
+    if any(not p.is_file() for _, _, p, _ in identities):
         raise FileNotFoundError("one or more selected clip files are missing")
-    declarations = {(role, (dataset / role / name).resolve()): attributes
-                    for (role, name), attributes in clip_declarations(clips).items()}
     pending = []
-    for role, name, path in identities:
+    for role, name, path, declaration in identities:
         pending.append({"role": role, "name": name,
                         "clip_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                        **declarations.get((role, path), {
-                            "textless": False, "textless_evidence": "default-text-bearing:no-declaration"})})
+                        "textless": declaration["textless"],
+                        "textless_evidence": declaration["textless_evidence"]})
     # Check identities/declarations before expensive work. Missing conversion and
     # metric evidence is expected here; it must never be reported as a PASS.
     _, _, initial_blockers = gate_structure(pending)
@@ -216,7 +219,7 @@ def run(model_dir: Path, dataset: Path, out: Path, clips=None, *, seed: int | No
     asr = load_asr() if any(row["textless"] is False for row in pending) else None
     out.mkdir(parents=True, exist_ok=True)
     results = []
-    for i, (role, name, source) in enumerate(identities):
+    for i, (role, name, source, _) in enumerate(identities):
         row = pending[i].copy()
         original = None if row["textless"] else transcribe(asr, source)
         if not row["textless"] and not original:

@@ -191,6 +191,27 @@ class GateTests(unittest.TestCase):
             tsv.write_text("role\tname\ntrain\t../outside.wav\n")
             with self.assertRaises(ValueError): resolve_clips(root, tsv)
 
+    def test_resolve_clips_forwards_textless_flag_and_evidence(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
+            root = Path(temp)
+            for role in ("train", "holdout"):
+                (root / role).mkdir()
+            tsv = root / "clips.tsv"
+            tsv.write_text("role\tname\ttextless\tevidence\n"
+                           "train\tquiet.wav\ttrue\tphoneme registry line 1\n"
+                           "holdout\tspeech.wav\tfalse\tphoneme registry line 2\n")
+            resolved = resolve_clips(root, tsv)
+            self.assertEqual([item["textless"] for item in resolved], [True, False])
+            self.assertEqual(resolved[0]["textless_evidence"], "phoneme registry line 1")
+            self.assertEqual(resolved[1]["textless"], False)
+
+    def test_unknown_textless_tsv_value_is_forwarded_as_unknown(self):
+        from qa.rvc_roundtrip import clip_declarations
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
+            tsv = Path(temp) / "clips.tsv"
+            tsv.write_text("role\tname\ttextless\ntrain\ta.wav\tmaybe\n")
+            self.assertIsNone(clip_declarations(tsv)[("train", "a.wav")]["textless"])
+
     def test_declared_textless_manifest_runs_without_asr_and_records_evidence(self):
         from qa.rvc_roundtrip import run
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as temp:
@@ -248,7 +269,9 @@ class GateTests(unittest.TestCase):
                     path = root / role / f"{i}.wav"
                     path.parent.mkdir(exist_ok=True)
                     path.write_bytes(b"train0" if role == "holdout" and i == 0 else f"{role}{i}".encode())
-                    selected.append((role, path))
+                    selected.append({"role": role, "name": path.name, "path": path,
+                                     "textless": False,
+                                     "textless_evidence": "test-default"})
             with patch("qa.rvc_roundtrip.verify_rvc_model", return_value={"model_hash": "h"}), \
                  patch("qa.rvc_roundtrip.resolve_clips", return_value=selected), \
                  patch("qa.rvc_roundtrip.load_asr") as load, \
@@ -266,7 +289,9 @@ class GateTests(unittest.TestCase):
                 for i in range(count):
                     path = root / role / f"{i}.wav"
                     path.parent.mkdir(exist_ok=True); path.write_bytes(f"{role}{i}".encode())
-                    selected.append((role, path))
+                    selected.append({"role": role, "name": path.name, "path": path,
+                                     "textless": False,
+                                     "textless_evidence": "test-default"})
             with patch("qa.rvc_roundtrip.verify_rvc_model", return_value={"model_hash": "h"}), \
                  patch("qa.rvc_roundtrip.resolve_clips", return_value=selected), \
                  patch("qa.rvc_roundtrip.load_asr", return_value=object()), \
@@ -309,7 +334,9 @@ class GateTests(unittest.TestCase):
                     path = root / role / f"{i}.wav"
                     path.parent.mkdir(exist_ok=True)
                     path.write_bytes(f"{role}-{i}".encode())
-                    selected.append((role, path))
+                    selected.append({"role": role, "name": path.name, "path": path,
+                                     "textless": False,
+                                     "textless_evidence": "test-default"})
             commands = []
 
             def convert(command, source, destination):

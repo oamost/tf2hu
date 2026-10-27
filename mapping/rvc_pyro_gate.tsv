@@ -1,0 +1,6 @@
+role	name	textless	evidence
+train	compmode_cm_pyro_pregamelostlast_01.wav	true	input/scripts/game_sounds_vo_phonemes.txt:263649-263655 [Textless]
+train	compmode_cm_pyro_pregamelostlast_02.wav	true	input/scripts/game_sounds_vo_phonemes.txt:263677-263683 [Textless]
+train	compmode_cm_pyro_pregamelostlast_03.wav	true	input/scripts/game_sounds_vo_phonemes.txt:263718-263724 [Textless]
+holdout	pyro_autodejectedtie01.wav	true	input/scripts/game_sounds_vo_phonemes.txt: no matching phoneme/lexical entry
+holdout	pyro_go01.wav	true	input/scripts/game_sounds_vo_phonemes.txt: no matching phoneme/lexical entry

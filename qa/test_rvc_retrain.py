@@ -145,6 +145,25 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(Path(command[0]), ROOT / "thirdparty/venv/bin/python")
         self.assertEqual(command[1:3], ["-m", "qa.rvc_roundtrip"])
         self.assertEqual(command[command.index("--seed") + 1], "42")
+        self.assertNotIn("--clips", command)
+
+    def test_validation_command_includes_only_configured_clip_manifest(self):
+        manifest = self.root / "clips.tsv"
+        command = rvc_retrain.validation_command(
+            self.active, self.root, self.root / "audio", clips=manifest)
+        self.assertEqual(command[command.index("--clips") + 1], str(manifest.resolve()))
+
+    def test_text_bearing_speaker_dry_run_stays_unchanged(self):
+        dataset = self.root / "datasets" / "medic"
+        (dataset / "train").mkdir(parents=True)
+        (dataset / "train" / "sample.wav").write_bytes(b"sample")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), patch.object(
+                rvc_retrain, "current_validation_identity", return_value="test"):
+            code = rvc_retrain.main(["medic", "--dataset-root", str(dataset.parent),
+                                     "--model-root", str(self.root), "--dry-run"])
+        self.assertEqual(code, 0)
+        self.assertIn("medic: TRAIN + VALIDATE", output.getvalue())
 
     def test_adoption_refuses_different_dataset_or_scratch_training(self):
         self.train(self.active)

@@ -30,6 +30,7 @@ PINNED = {
 }
 PARAMETERS = {"epochs": 40, "batch": 32, "save_every": 10,
               "cache_gpu": 1, "rate": "48k", "version": "v2", "f0": 1}
+GATE_CLIP_MANIFESTS = {"pyro": ROOT / "mapping/rvc_pyro_gate.tsv"}
 EVALUATION_ENVIRONMENT = ("CUDA_VISIBLE_DEVICES", "RVC_CUDA_GRAPH",
                           "RVC_CUDA_GRAPH_MAX_CACHE", "PYTORCH_CUDA_ALLOC_CONF",
                           "PYTORCH_ALLOC_CONF")
@@ -488,7 +489,8 @@ def main(argv=None) -> int:
                     write_record(candidate / "provenance.txt", record)
                 out = ROOT / "bin/staging/rvc_gate" / speaker / identity
                 log("START", "validate", speaker=speaker)
-                proc = subprocess.run(validation_command(candidate, dataset, out), cwd=ROOT,
+                proc = subprocess.run(validation_command(
+                    candidate, dataset, out, clips=GATE_CLIP_MANIFESTS.get(speaker)), cwd=ROOT,
                                       env=env, capture_output=True, text=True)
                 if proc.stderr:
                     log("INFO", "validator-stderr", speaker=speaker, text=proc.stderr)
