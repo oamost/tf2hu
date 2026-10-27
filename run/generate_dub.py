@@ -360,6 +360,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                        "min_similarity": None, "threshold": min_similarity,
                        "mean_short_similarity": None,
                        "failures": [], "short_line_verdicts": [],
+                       "verdicts": [],
                        "duration_review_count": 0, "review_lines": []}}
     if dry_run:
         return report
@@ -478,10 +479,17 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                         gate_summary["short_line_verdicts"].append(
                             {"line_id": row["line_id"], "similarity": similarity,
                              "verdict": "short_line"})
-                    if duration_problem in ("duration_runaway", "duration_truncated") or (
-                            not short_line and not gate_report.get("passed")) or (
-                            row["line_id"] in verifier_results and
-                            not verifier_results[row["line_id"]]["passed"]):
+                    rejected = (duration_problem in ("duration_runaway", "duration_truncated")
+                                or (not short_line and not gate_report.get("passed"))
+                                or (row["line_id"] in verifier_results
+                                    and not verifier_results[row["line_id"]]["passed"]))
+                    gate_summary["verdicts"].append(
+                        {"line_id": row["line_id"], "similarity": similarity,
+                         "passed": not rejected, "written": not rejected,
+                         "short_line": short_line, "problems": problems,
+                         "duration_ratio": duration_ratio,
+                         "audition_passed": gate_report.get("audition_passed")})
+                    if rejected:
                         gate_summary["failed_lines"] += 1
                         report["failed_lines"] += 1
                         previous = ledger.setdefault(current["speaker"], {}).get(row["line_id"], {})

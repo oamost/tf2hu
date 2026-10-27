@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = ROOT / "bin/staging/audition"
+DEFAULT_MODEL_STORE = Path("/prod/audiomodels/tf2hu")
 
 
 def _forced_accept(gate):
@@ -41,12 +42,62 @@ def _take_path(output_root: Path, rel_path: str) -> Path:
     return Path(output_root) / "sound/vo" / rel_path
 
 
+def _lineage(model_dir: Path) -> str:
+    """What produced this model, from its own provenance record."""
+    try:
+        record = json.loads((Path(model_dir) / "provenance.txt").read_text())
+    except (OSError, ValueError):
+        return "provenance unreadable"
+    command = record.get("command") or []
+    if "--pretrain-g" in command:
+        return "pretrained base fine-tune"
+    return "trained from scratch"
+
+
+def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
+                     count: int, gate: dict, verdicts: list[dict]) -> str:
+    """One honest line the owner can read before judging a take."""
+    parts = []
+    if lines < count:
+        parts.append(f"{lines} of {count} lines (corpus exhausted)")
+    else:
+        parts.append(f"{lines} lines")
+    model_hash = plan.get("rvc_model_hash") or ""
+    if model_hash:
+        parts.append(f"model {model_hash[:12]}")
+    parts.append(_lineage(Path(model_store) / speaker))
+    if gate.get("mean_similarity") is not None:
+        parts.append(f"gate mean {gate['mean_similarity']:.2f} "
+                     f"min {gate['min_similarity']:.2f}")
+    rejected = sum(1 for verdict in verdicts if not verdict.get("passed"))
+    if rejected:
+        parts.append(f"{rejected} line(s) production would reject")
+    return " · ".join(parts)
+
+
+def _gate_notes(verdicts: dict[str, dict]) -> dict[str, str]:
+    notes = {}
+    for line_id, verdict in verdicts.items():
+        similarity = verdict.get("similarity")
+        if similarity is None:
+            continue
+        note = f"gate {float(similarity):.2f}"
+        if not verdict.get("passed"):
+            note += " · below production threshold, shown for judgement only"
+        if verdict.get("short_line"):
+            note += " · short line"
+        notes[line_id] = note
+    return notes
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--speakers", nargs="+")
     parser.add_argument("--count", type=int, default=10)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--root", default=str(DEFAULT_ROOT))
+    parser.add_argument("--model-store", default=str(DEFAULT_MODEL_STORE),
+                        help="trained-model store the summaries describe")
     parser.add_argument("--skip-render", action="store_true",
                         help="rebuild the page from takes already on disk")
     args = parser.parse_args(argv)
@@ -62,12 +113,14 @@ def main(argv=None) -> int:
     output_root = root / "output"
     staging_root = root / "work"
     ledger_path = root / "ledger.json"
+    model_store = Path(args.model_store)
     speakers = args.speakers or list(PRODUCTION_SPEAKERS)
 
     planned, selected = {}, {}
     shortfalls: dict[str, int] = {}
     for speaker in speakers:
-        plan = plan_speaker(speaker, require_rvc=True, ledger={})
+        plan = plan_speaker(speaker, require_rvc=True, ledger={},
+                            model_store=model_store)
         if plan["blocked_reason"]:
             raise RuntimeError(f"{speaker}: {plan['blocked_reason']}")
         planned[speaker] = plan
@@ -97,6 +150,28 @@ def main(argv=None) -> int:
             raise RuntimeError(
                 f"audition render failed for {report.get('failed_lines', 0)} lines: "
                 + json.dumps((report.get("failed_batches") or gate_failures)[:3])[:600])
+    else:
+        report = {}
+
+    gate = report.get("gate") or {}
+    verdicts_path = root / "gate-verdicts.json"
+    if gate.get("verdicts"):
+        verdicts_path.write_text(
+            json.dumps(gate["verdicts"], indent=1, sort_keys=True) + "\n",
+            encoding="utf-8")
+    elif verdicts_path.is_file():
+        # Rebuilding the page must not lose the measurement it was rendered with.
+        gate = {"verdicts": json.loads(verdicts_path.read_text()),
+                "mean_similarity": None, "min_similarity": None}
+    verdicts = {verdict["line_id"]: verdict
+                for verdict in gate.get("verdicts", []) if "line_id" in verdict}
+    notes = _gate_notes(verdicts)
+    summaries = {
+        speaker: _speaker_summary(speaker, planned[speaker], model_store,
+                                  len(selected[speaker]), args.count, gate,
+                                  [verdicts[row["line_id"]] for row in selected[speaker]
+                                   if row["line_id"] in verdicts])
+        for speaker in speakers}
 
     rendered = {}
     missing = []
@@ -112,21 +187,32 @@ def main(argv=None) -> int:
 
     items = page_items(selected, rendered=rendered, input_root=ROOT / "input",
                        speaker_names=speakers)
-    page = write_page(items, root / "listen.html",
-                      title="TF2 Hungarian audition — 10 lines per speaker")
+    for item in items:
+        line_id = item["id"].split(":", 1)[1]
+        if line_id in notes:
+            item["notes"] = notes[line_id]
+    title = f"TF2 Hungarian audition — {args.count} lines per speaker"
+    if shortfalls:
+        title += " (" + ", ".join(f"{speaker}: {count} available"
+                                  for speaker, count in sorted(shortfalls.items())) + ")"
+    page = write_page(items, root / "listen.html", title=title, summary=summaries)
 
     sidecar = root / "audition.tsv"
     with sidecar.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
         writer.writerow(["speaker", "line_id", "variant", "seconds", "rel_path",
-                         "hungarian", "english", "take", "model_sha256"])
+                         "hungarian", "english", "take", "model_sha256",
+                         "gate_similarity", "gate_passed_in_production", "short_line"])
         for speaker in speakers:
             hash_of_model = planned[speaker].get("rvc_model_hash") or ""
             for row in selected[speaker]:
+                verdict = verdicts.get(row["line_id"], {})
                 writer.writerow([speaker, row["line_id"], row.get("variant", "base"),
                                  row.get("seconds", ""), row["rel_path"],
                                  row.get("hungarian", ""), row.get("english", ""),
-                                 str(rendered[row["line_id"]]), hash_of_model])
+                                 str(rendered[row["line_id"]]), hash_of_model,
+                                 verdict.get("similarity", ""),
+                                 verdict.get("passed", ""), verdict.get("short_line", "")])
     print(json.dumps({"page": str(page), "items": len(items),
                       "selection": str(selection_path), "sidecar": str(sidecar),
                       "shortfalls": shortfalls,

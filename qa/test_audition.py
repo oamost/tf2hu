@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from run.audition import DEFAULT_ROOT, ROOT, _forced_accept, _take_path, main
+from run.audition import (DEFAULT_ROOT, ROOT, _forced_accept, _gate_notes,
+                          _speaker_summary, _take_path, main)
 
 
 def plan_for(lines, *, model_hash="0" * 64):
@@ -92,9 +93,13 @@ class MainTests(unittest.TestCase):
             self.assertTrue(items[0]["english_audio"].endswith("sound/vo/compmode/example_01.mp3"))
             self.assertTrue(items[0]["hungarian_audio"].endswith("example_01.mp3"))
             rows = (Path(directory) / "audition.tsv").read_text().splitlines()
-            self.assertEqual(rows[0].split("\t")[0], "speaker")
-            self.assertEqual(rows[1].split("\t")[0], "unit")
-            self.assertEqual(rows[1].split("\t")[-1], model_hash)
+            header = rows[0].split("\t")
+            record = dict(zip(header, rows[1].split("\t")))
+            self.assertEqual(record["speaker"], "unit")
+            self.assertEqual(record["model_sha256"], model_hash)
+            # The audition force-accepts, so the real verdict must survive here.
+            for column in ("gate_similarity", "gate_passed_in_production", "short_line"):
+                self.assertIn(column, header)
             selection = json.loads((Path(directory) / "selection.json").read_text())
             self.assertEqual(selection["speakers"]["unit"][0]["line_id"], "L1")
 
@@ -110,6 +115,61 @@ class MainTests(unittest.TestCase):
                 code = main(["--speakers", "unit", "--count", "10", "--skip-render",
                              "--root", directory])
         self.assertEqual(code, 0)
+
+
+class NoteTests(unittest.TestCase):
+    def test_a_rejected_line_is_labelled_as_such_on_the_page(self):
+        notes = _gate_notes({"L1": {"similarity": 0.61, "passed": False}})
+        self.assertIn("0.61", notes["L1"])
+        self.assertIn("below production threshold", notes["L1"])
+
+    def test_an_accepted_line_carries_only_its_score(self):
+        notes = _gate_notes({"L1": {"similarity": 0.93, "passed": True}})
+        self.assertNotIn("below production threshold", notes["L1"])
+
+    def test_a_verdict_without_a_score_produces_no_note(self):
+        self.assertEqual(_gate_notes({"L1": {"similarity": None}}), {})
+
+    def test_summary_reports_shortfall_rejections_and_the_model(self):
+        plan = {"rvc_model_hash": "a" * 64}
+        verdicts = [{"passed": False}, {"passed": True}]
+        summary = _speaker_summary("unit", plan, Path("/nonexistent-models"), 8, 10,
+                                   {"mean_similarity": 0.71, "min_similarity": 0.44},
+                                   verdicts)
+        self.assertIn("8 of 10 lines (corpus exhausted)", summary)
+        self.assertIn("aaaaaaaaaaaa", summary)
+        self.assertIn("1 line(s) production would reject", summary)
+        self.assertIn("gate mean 0.71", summary)
+
+    def test_summary_says_so_when_provenance_cannot_be_read(self):
+        summary = _speaker_summary("unit", {"rvc_model_hash": None},
+                                   Path("/nonexistent-models"), 10, 10, {}, [])
+        self.assertIn("provenance unreadable", summary)
+        self.assertIn("10 lines", summary)
+
+
+class ForcedAcceptVisibilityTests(unittest.TestCase):
+    def test_a_forced_line_shows_its_real_verdict_in_the_sidecar(self):
+        plan = plan_for([line("L1")])
+        gate = {"verdicts": [{"line_id": "L1", "similarity": 0.61, "passed": False,
+                              "short_line": False}],
+                "mean_similarity": 0.61, "min_similarity": 0.61}
+        report = {"failed_lines": 0, "failed_batches": [], "gate": gate}
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("run.generate_dub.run_dub", return_value=report), \
+                    mock.patch("qa.listening_page.write_page",
+                               return_value=Path(directory) / "listen.html") as page:
+                main(["--speakers", "unit", "--count", "1", "--root", directory])
+            rows = (Path(directory) / "audition.tsv").read_text().splitlines()
+            record = dict(zip(rows[0].split("\t"), rows[1].split("\t")))
+            self.assertEqual(record["gate_similarity"], "0.61")
+            self.assertEqual(record["gate_passed_in_production"], "False")
+            item = page.call_args.args[0][0]
+            self.assertIn("below production threshold", item["notes"])
 
 
 if __name__ == "__main__":
