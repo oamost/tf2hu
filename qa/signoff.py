@@ -28,6 +28,39 @@ def _sha256(value):
     return value
 
 
+def _bound_page(audition_dir):
+    """Require the rendered page to match the exact sidecar and selection bytes."""
+    page = (audition_dir / "listen.html").read_bytes()
+    try:
+        if page.count(b"tf2hu-audition-binding:") != 1:
+            raise ValueError("missing or duplicate binding")
+        matches = re.findall(rb"<!-- tf2hu-audition-binding: ([^<>\r\n]*) -->", page)
+        if len(matches) != 1:
+            raise ValueError("malformed binding")
+
+        def unique(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate binding key")
+                result[key] = value
+            return result
+
+        binding = json.loads(matches[0], object_pairs_hook=unique)
+        if (not isinstance(binding, dict) or
+                set(binding) != {"schema", "audition_sha256", "selection_sha256"} or
+                type(binding["schema"]) is not int or binding["schema"] != 1):
+            raise ValueError("incomplete binding")
+        for filename, key in (("audition.tsv", "audition_sha256"),
+                              ("selection.json", "selection_sha256")):
+            expected = _sha256(binding[key])
+            if hashlib.sha256((audition_dir / filename).read_bytes()).hexdigest() != expected:
+                raise ValueError(f"{filename} differs from rendered page")
+    except (OSError, UnicodeError, ValueError, TypeError, KeyError) as exc:
+        raise ValueError("audition page/evidence binding invalid; rebuild audition page") from exc
+    return hashlib.sha256(page).hexdigest()
+
+
 def _validate(row):
     if set(row) != set(COLUMNS) or any(not isinstance(v, str) for v in row.values()):
         raise ValueError("sign-off must contain exactly the declared text columns")
@@ -76,6 +109,8 @@ def _model_hash(audition_dir, speaker):
             for row in reader:
                 if row["speaker"] == speaker:
                     hashes.add(_sha256(row["model_sha256"]))
+    if not hashes:
+        raise ValueError("no audition model hash in bound sidecar for speaker: " + speaker)
     gate_path = audition_dir / "gate-verdicts.json"
     if gate_path.is_file():
         document = json.loads(gate_path.read_text(encoding="utf-8"))
@@ -150,10 +185,10 @@ class SignoffStore:
         """Append once; neither hashes nor a gate PASS can be caller-supplied."""
         if not isinstance(seed, int) or isinstance(seed, bool):
             raise ValueError("seed must be a non-negative integer")
+        page_sha256 = _bound_page(self.audition_dir)
         row = dict(date=date, speaker=speaker, verdict=verdict, basis=basis,
                    model_sha256=_model_hash(self.audition_dir, speaker),
-                   page_sha256=hashlib.sha256(
-                       (self.audition_dir / "listen.html").read_bytes()).hexdigest(),
+                   page_sha256=page_sha256,
                    seed=str(seed), note=note)
         _validate(row)
         # Lock the append target so simultaneous callers cannot bypass uniqueness.
@@ -163,6 +198,8 @@ class SignoffStore:
             handle.seek(0)
             text = handle.read()
             existing = _read(text) if text else []
+            if _bound_page(self.audition_dir) != page_sha256 or _model_hash(self.audition_dir, speaker) != row["model_sha256"]:
+                raise ValueError("audition evidence changed; rebuild audition page")
             if row in existing:
                 raise ValueError(f"duplicate sign-off: {date}/{speaker}")
             writer = csv.DictWriter(handle, fieldnames=COLUMNS, delimiter="\t",

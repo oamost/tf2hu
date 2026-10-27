@@ -14,8 +14,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import io
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -56,7 +59,8 @@ def _lineage(model_dir: Path) -> str:
     return "trained from scratch"
 
 
-def _converted_model_hashes(ledger_path: Path, speakers, selected: dict) -> dict[str, str]:
+def _converted_model_hashes(ledger_path: Path, speakers, selected: dict, *,
+                            output_root: Path) -> dict[str, str]:
     """The model each take was really converted with, from the run's own ledger.
 
     The plan is computed before rendering and ``run_dub`` plans again, so the
@@ -65,13 +69,21 @@ def _converted_model_hashes(ledger_path: Path, speakers, selected: dict) -> dict
     """
     try:
         ledger = json.loads(Path(ledger_path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("audition ledger missing; render again") from exc
     hashes = {}
     for speaker in speakers:
         entries = ledger.get(speaker) or {}
-        if not entries:
-            continue
+        if not isinstance(entries, dict) or not entries:
+            raise RuntimeError(f"{speaker}: audition ledger missing; render again")
+        for row in selected[speaker]:
+            evidence = entries.get(row["line_id"], {})
+            path = _take_path(output_root, row["rel_path"])
+            if (not isinstance(evidence, dict) or
+                    not isinstance(evidence.get("rvc_model_hash"), str) or
+                    not isinstance(evidence.get("output_sha256"), str) or
+                    hashlib.sha256(path.read_bytes()).hexdigest() != evidence["output_sha256"]):
+                raise RuntimeError(f"{speaker}:{row['line_id']}: ledger/take mismatch; render again")
         used = {entries[row["line_id"]].get("rvc_model_hash")
                 for row in selected[speaker] if row["line_id"] in entries}
         used.discard(None)
@@ -222,9 +234,14 @@ def main(argv=None) -> int:
 
     root.mkdir(parents=True, exist_ok=True)
     selection_path = root / "selection.json"
-    selection_path.write_text(
-        json.dumps(selection_document(args.count, args.seed, selected), indent=1,
-                   sort_keys=True) + "\n", encoding="utf-8")
+    selection_draft = root / "selection.json.writing"
+    try:
+        selection_draft.write_text(
+            json.dumps(selection_document(args.count, args.seed, selected), indent=1,
+                       sort_keys=True) + "\n", encoding="utf-8")
+        os.replace(selection_draft, selection_path)
+    finally:
+        selection_draft.unlink(missing_ok=True)
 
     if not args.skip_render:
         report = run_dub(speakers=speakers, output_root=output_root,
@@ -243,12 +260,25 @@ def main(argv=None) -> int:
     else:
         report = {}
 
+    rendered = {}
+    missing = []
+    for speaker, rows in selected.items():
+        for row in rows:
+            path = _take_path(output_root, row["rel_path"])
+            if path.is_file() and path.stat().st_size > 0:
+                rendered[row["line_id"]] = path
+            else:
+                missing.append(f"{speaker}:{row['line_id']}")
+    if missing:
+        raise RuntimeError("audition takes missing: " + ", ".join(missing[:10]))
+
     gate = report.get("gate") or {}
     verdicts_path = root / "gate-verdicts.json"
     models_now = {speaker: planned[speaker].get("rvc_model_hash") or ""
                   for speaker in speakers}
-    # Where the run's own ledger proves the model, it wins over the plan.
-    models_now.update(_converted_model_hashes(ledger_path, speakers, selected))
+    # Only the run's ledger can prove what rendered these exact take bytes.
+    models_now.update(_converted_model_hashes(ledger_path, speakers, selected,
+                                             output_root=output_root))
     if gate.get("verdicts"):
         verdicts_path.write_text(
             json.dumps({"schema": VERDICT_SCHEMA, "seed": args.seed,
@@ -273,23 +303,16 @@ def main(argv=None) -> int:
                 for verdict in gate.get("verdicts", []) if "line_id" in verdict}
     notes = _gate_notes(verdicts)
     summaries = {
-        speaker: _speaker_summary(speaker, planned[speaker], model_store,
+        speaker: _speaker_summary(speaker, (dict(planned[speaker], rvc_model_hash=models_now[speaker])
+                  if planned[speaker].get("rvc_model_hash") == models_now[speaker]
+                  else dict(planned[speaker], rvc_model_hash=models_now[speaker],
+                            preview_only=True, acceptance_reason=None,
+                            blocked_reason="rendered model different from current plan; "
+                                           "not production-ready; render again")), model_store,
                                   len(selected[speaker]), args.count,
                                   [verdicts[row["line_id"]] for row in selected[speaker]
                                    if row["line_id"] in verdicts])
         for speaker in speakers}
-
-    rendered = {}
-    missing = []
-    for speaker, rows in selected.items():
-        for row in rows:
-            path = _take_path(output_root, row["rel_path"])
-            if path.is_file() and path.stat().st_size > 0:
-                rendered[row["line_id"]] = path
-            else:
-                missing.append(f"{speaker}:{row['line_id']}")
-    if missing:
-        raise RuntimeError("audition takes missing: " + ", ".join(missing[:10]))
 
     identity_path = (Path(args.identity_json) if args.identity_json
                      else root / "identity.json")
@@ -310,25 +333,42 @@ def main(argv=None) -> int:
     if shortfalls:
         title += " (" + ", ".join(f"{speaker}: {count} available"
                                   for speaker, count in sorted(shortfalls.items())) + ")"
-    page = write_page(items, root / "listen.html", title=title, summary=summaries)
-
     sidecar = root / "audition.tsv"
-    with sidecar.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-        writer.writerow(["speaker", "line_id", "variant", "seconds", "rel_path",
-                         "hungarian", "english", "take", "model_sha256", "voice_donor",
-                         "gate_similarity", "gate_passed_in_production", "short_line"])
-        for speaker in speakers:
-            hash_of_model = planned[speaker].get("rvc_model_hash") or ""
-            for row in selected[speaker]:
-                verdict = verdicts.get(row["line_id"], {})
-                writer.writerow([speaker, row["line_id"], row.get("variant", "base"),
-                                 row.get("seconds", ""), row["rel_path"],
-                                 row.get("hungarian", ""), row.get("english", ""),
-                                 str(rendered[row["line_id"]]), hash_of_model,
-                                 planned[speaker].get("voice_donor") or "",
-                                 verdict.get("similarity", ""),
-                                 verdict.get("passed", ""), verdict.get("short_line", "")])
+    sidecar_draft = root / "audition.tsv.writing"
+    contents = io.StringIO(newline="")
+    writer = csv.writer(contents, delimiter="\t", lineterminator="\n")
+    writer.writerow(["speaker", "line_id", "variant", "seconds", "rel_path",
+                     "hungarian", "english", "take", "model_sha256", "voice_donor",
+                     "gate_similarity", "gate_passed_in_production", "short_line"])
+    for speaker in speakers:
+        hash_of_model = models_now[speaker]
+        for row in selected[speaker]:
+            verdict = verdicts.get(row["line_id"], {})
+            writer.writerow([speaker, row["line_id"], row.get("variant", "base"),
+                             row.get("seconds", ""), row["rel_path"],
+                             row.get("hungarian", ""), row.get("english", ""),
+                             str(rendered[row["line_id"]]), hash_of_model,
+                             planned[speaker].get("voice_donor") or "",
+                             verdict.get("similarity", ""),
+                             verdict.get("passed", ""), verdict.get("short_line", "")])
+    try:
+        sidecar_draft.write_text(contents.getvalue(), encoding="utf-8", newline="")
+        os.replace(sidecar_draft, sidecar)
+    finally:
+        sidecar_draft.unlink(missing_ok=True)
+    page_draft = root / "listen.html.writing"
+    try:
+        write_page(items, page_draft, title=title, summary=summaries)
+        binding = {"schema": 1,
+                   "audition_sha256": hashlib.sha256(sidecar.read_bytes()).hexdigest(),
+                   "selection_sha256": hashlib.sha256(selection_path.read_bytes()).hexdigest()}
+        with page_draft.open("a", encoding="utf-8") as handle:
+            handle.write("\n<!-- tf2hu-audition-binding: " + json.dumps(binding, sort_keys=True)
+                         + " -->\n")
+        page = root / "listen.html"
+        os.replace(page_draft, page)
+    finally:
+        page_draft.unlink(missing_ok=True)
     print(json.dumps({"page": str(page), "items": len(items),
                       "selection": str(selection_path), "sidecar": str(sidecar),
                       "shortfalls": shortfalls,

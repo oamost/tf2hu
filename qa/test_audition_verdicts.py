@@ -1,5 +1,6 @@
 """Audition clipboard flags must not silently become owner approvals."""
 import csv
+import hashlib
 import io
 import json
 import tempfile
@@ -121,9 +122,18 @@ class CliTests(unittest.TestCase):
             writer = csv.DictWriter(stream, fieldnames=("speaker", "line_id", "model_sha256", "voice_donor"), delimiter="\t")
             writer.writeheader()
             writer.writerows([take(), take("heavy", "H1")])
+        self.bind_page()
         self.flags = self.root / "flags.tsv"
         self.flags.write_text("id\tspeaker\tkind\tverdict\tpreference\tnote\n"
                               "scout:S1\tscout\tidentity-base\tok\t\t\n", encoding="utf-8")
+
+    def bind_page(self):
+        metadata = {"schema": 1,
+                    "audition_sha256": hashlib.sha256((self.root / "audition.tsv").read_bytes()).hexdigest(),
+                    "selection_sha256": hashlib.sha256((self.root / "selection.json").read_bytes()).hexdigest()}
+        (self.root / "listen.html").write_text(
+            "<html>audition</html>\n<!-- tf2hu-audition-binding: "
+            + json.dumps(metadata) + " -->\n", encoding="utf-8")
 
     def run_cli(self, *extra):
         out, err = io.StringIO(), io.StringIO()

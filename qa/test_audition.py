@@ -1,4 +1,5 @@
 """Tests for the owner-facing identity audition renderer."""
+import csv
 import json
 import hashlib
 import tempfile
@@ -6,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from qa.listening_page import write_page
 from run.audition import (DEFAULT_ROOT, ROOT, _forced_accept, _gate_notes,
                           _identity_summary, _load_identity, _speaker_summary,
                           _take_path, main)
@@ -20,6 +22,12 @@ def line(line_id, rel_path="compmode/example_01.mp3", seconds=2.0,
          hungarian="Szia barátom", english="Hi friend"):
     return {"line_id": line_id, "rel_path": rel_path, "variant": "base",
             "seconds": seconds, "hungarian": hungarian, "english": english}
+
+
+def write_take_ledger(directory, speaker, line_id, take, model_hash):
+    (Path(directory) / "ledger.json").write_text(json.dumps({speaker: {line_id: {
+        "rvc_model_hash": model_hash,
+        "output_sha256": hashlib.sha256(take.read_bytes()).hexdigest()}}}))
 
 
 class ForcedAcceptTests(unittest.TestCase):
@@ -84,9 +92,9 @@ class MainTests(unittest.TestCase):
             take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
             take.parent.mkdir(parents=True)
             take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "L1", take, model_hash)
             with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
-                    mock.patch("qa.listening_page.write_page",
-                               return_value=Path(directory) / "listen.html") as page:
+                    mock.patch("qa.listening_page.write_page", wraps=write_page) as page:
                 main(["--speakers", "unit", "--count", "1", "--skip-render",
                       "--root", directory])
             items = page.call_args.args[0]
@@ -105,15 +113,91 @@ class MainTests(unittest.TestCase):
             selection = json.loads((Path(directory) / "selection.json").read_text())
             self.assertEqual(selection["speakers"]["unit"][0]["line_id"], "L1")
 
+    def test_real_page_and_sidecar_bind_ledger_model_not_planned_model(self):
+        from qa.signoff import SignoffStore
+        planned = "a" * 64
+        rendered = "f" * 64
+        plan = plan_for([line("L1")], model_hash=planned)
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            take = root / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            (root / "ledger.json").write_text(json.dumps({"unit": {"L1": {
+                "rvc_model_hash": rendered, "output_sha256": hashlib.sha256(take.read_bytes()).hexdigest()}}}))
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan):
+                self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root",
+                                       directory, "--skip-render"]), 0)
+            with (root / "audition.tsv").open(newline="") as handle:
+                row = next(csv.DictReader(handle, delimiter="\t"))
+            self.assertEqual(row["model_sha256"], rendered)
+            self.assertEqual(SignoffStore(root, root / "signoff.tsv").append(
+                date="2026-10-27", speaker="unit", verdict="accept", basis="owner-ear",
+                seed=42, note="test fixture")["model_sha256"], rendered)
+            self.assertIn("model " + rendered[:12], (root / "listen.html").read_text())
+            self.assertNotIn("model " + planned[:12], (root / "listen.html").read_text())
+
+    def test_old_ledger_takes_do_not_inherit_new_plan_acceptance(self):
+        plan = plan_for([line("L1")], model_hash="a" * 64)
+        plan["acceptance_reason"] = "new weights accepted"
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "L1", take, "b" * 64)
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan):
+                main(["--speakers", "unit", "--count", "1", "--root", directory,
+                      "--skip-render"])
+            html = (Path(directory) / "listen.html").read_text()
+            self.assertNotIn("new weights accepted", html)
+            self.assertIn("different from current plan", html)
+
+    def test_skip_render_refuses_to_relabel_takes_without_ledger_evidence(self):
+        plan = plan_for([line("L1")], model_hash="a" * 64)
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan):
+                with self.assertRaisesRegex(RuntimeError, "ledger|render again"):
+                    main(["--speakers", "unit", "--count", "1", "--root", directory,
+                          "--skip-render"])
+
+    def test_skip_render_refuses_replaced_take_with_old_ledger(self):
+        plan = plan_for([line("L1")], model_hash="a" * 64)
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"old-take")
+            write_take_ledger(directory, "unit", "L1", take, plan["rvc_model_hash"])
+            take.write_bytes(b"new-take")
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan):
+                with self.assertRaisesRegex(RuntimeError, "ledger/take mismatch"):
+                    main(["--speakers", "unit", "--count", "1", "--root", directory,
+                          "--skip-render"])
+            self.assertFalse((Path(directory) / "listen.html").exists())
+
+    def test_render_refuses_to_publish_when_ledger_cannot_prove_model(self):
+        plan = plan_for([line("L1")], model_hash="a" * 64)
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("run.generate_dub.run_dub", return_value={"gate": {}}):
+                with self.assertRaisesRegex(RuntimeError, "ledger|render again"):
+                    main(["--speakers", "unit", "--count", "1", "--root", directory])
+            self.assertFalse((Path(directory) / "listen.html").exists())
+
     def test_shortfall_is_reported_instead_of_failing_the_page(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
             take.parent.mkdir(parents=True)
             take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "L1", take, "0" * 64)
             with mock.patch("run.generate_dub.plan_speaker",
                             return_value=plan_for([line("L1")])), \
-                    mock.patch("qa.listening_page.write_page",
-                               return_value=Path(directory) / "listen.html"):
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
                 code = main(["--speakers", "unit", "--count", "10", "--skip-render",
                              "--root", directory])
         self.assertEqual(code, 0)
@@ -186,10 +270,10 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
             take.parent.mkdir(parents=True)
             take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "L1", take, plan["rvc_model_hash"])
             with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
                     mock.patch("run.generate_dub.run_dub", return_value=report), \
-                    mock.patch("qa.listening_page.write_page",
-                               return_value=Path(directory) / "listen.html") as page:
+                    mock.patch("qa.listening_page.write_page", wraps=write_page) as page:
                 main(["--speakers", "unit", "--count", "1", "--root", directory])
             rows = (Path(directory) / "audition.tsv").read_text().splitlines()
             self.assertEqual(len(rows[0].split("\t")), len(rows[1].split("\t")))
@@ -217,26 +301,28 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
             take.parent.mkdir(parents=True)
             take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "L1", take, plan["rvc_model_hash"])
             with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
                     mock.patch("run.generate_dub.run_dub", return_value=report), \
-                    mock.patch("qa.listening_page.write_page",
-                               return_value=Path(directory) / "listen.html"):
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
                 main(["--speakers", "unit", "--count", "1", "--root", directory])
             newer = dict(plan, rvc_model_hash="e" * 64)
+            write_take_ledger(directory, "unit", "L1", take, "e" * 64)
             with mock.patch("run.generate_dub.plan_speaker", return_value=newer):
                 with self.assertRaisesRegex(RuntimeError, "different model"):
                     main(["--speakers", "unit", "--count", "1", "--root", directory,
                           "--skip-render"])
+            write_take_ledger(directory, "unit", "L1", take, plan["rvc_model_hash"])
             with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
-                    mock.patch("qa.listening_page.write_page",
-                               return_value=Path(directory) / "listen.html"):
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
                 self.assertEqual(main(["--speakers", "unit", "--count", "1",
                                        "--root", directory, "--skip-render"]), 0)
 
     def test_saved_verdicts_are_bound_to_the_model_the_ledger_records(self):
         plan = plan_for([line("L1")])
         plan["rvc_model_hash"] = "a" * 64
-        ledger = {"unit": {"L1": {"rvc_model_hash": "f" * 64, "output_sha256": "x"}}}
+        ledger = {"unit": {"L1": {"rvc_model_hash": "f" * 64,
+                                  "output_sha256": hashlib.sha256(b"fake-take").hexdigest()}}}
 
         def fake_render(**kwargs):
             Path(kwargs["ledger_path"]).write_text(json.dumps(ledger))
@@ -250,11 +336,15 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             take.write_bytes(b"fake-take")
             with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
                     mock.patch("run.generate_dub.run_dub", side_effect=fake_render), \
-                    mock.patch("qa.listening_page.write_page",
-                               return_value=Path(directory) / "listen.html"):
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
                 main(["--speakers", "unit", "--count", "1", "--root", directory])
             saved = json.loads((Path(directory) / "gate-verdicts.json").read_text())
             self.assertEqual(saved["model_sha256"]["unit"], "f" * 64)
+            with (Path(directory) / "audition.tsv").open(newline="") as handle:
+                self.assertEqual(next(csv.DictReader(handle, delimiter="\t"))["model_sha256"],
+                                 "f" * 64)
+            self.assertIn("model " + "f" * 12,
+                          (Path(directory) / "listen.html").read_text())
 
     def test_render_converts_with_the_store_it_planned_against(self):
         plan = plan_for([line("L1")])
@@ -263,10 +353,10 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
             take.parent.mkdir(parents=True)
             take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "L1", take, plan["rvc_model_hash"])
             with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
                     mock.patch("run.generate_dub.run_dub", return_value=report) as render, \
-                    mock.patch("qa.listening_page.write_page",
-                               return_value=Path(directory) / "listen.html"):
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
                 main(["--speakers", "unit", "--count", "1", "--root", directory,
                       "--model-store", "/somewhere/else"])
             self.assertEqual(str(render.call_args.kwargs["model_store"]), "/somewhere/else")
@@ -284,10 +374,10 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
             take.parent.mkdir(parents=True)
             take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "L1", take, plan["rvc_model_hash"])
             with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
                     mock.patch("run.generate_dub.run_dub", return_value=report), \
-                    mock.patch("qa.listening_page.write_page",
-                               return_value=Path(directory) / "listen.html") as page:
+                    mock.patch("qa.listening_page.write_page", wraps=write_page) as page:
                 main(["--speakers", "unit", "--count", "1", "--root", directory,
                       "--model-store", str(store)])
             summary = page.call_args.kwargs["summary"]["unit"]
@@ -336,6 +426,7 @@ class UnvalidatedModelAuditionTests(unittest.TestCase):
             take = root / "output/sound/vo" / selected["rel_path"]
             take.parent.mkdir(parents=True, exist_ok=True)
             take.write_bytes(b"fixture take")
+            write_take_ledger(root, "scout", selected["line_id"], take, digest)
 
             self.assertEqual(main(["--speakers", "scout", "--count", "1",
                                    "--skip-render", "--root", str(root),
@@ -368,6 +459,8 @@ class UnvalidatedModelAuditionTests(unittest.TestCase):
             take = root / "output/sound/vo" / selected["rel_path"]
             take.parent.mkdir(parents=True, exist_ok=True)
             take.write_bytes(b"fixture take")
+            write_take_ledger(root, "scout", selected["line_id"], take,
+                              preview["rvc_model_hash"])
             with mock.patch("run.generate_dub.run_dub", return_value={
                     "failed_lines": 0, "failed_batches": [],
                     "gate": {"verdicts": [{"line_id": selected["line_id"],

@@ -28,8 +28,20 @@ class SignoffTests(unittest.TestCase):
             f"pyro\tP1\t{MODEL}\npyro\tP2\t{MODEL}\n"
             f"bot_worker\tB1\t{MODEL}\nscout\tS1\t{MODEL}\n",
             encoding="utf-8")
+        self.selection = self.root / "selection.json"
+        self.selection.write_text('{"seed":42}\n', encoding="utf-8")
+        self.bind_page()
         self.path = self.root / "signoff.tsv"
         self.store = signoff.SignoffStore(self.root, self.path)
+
+    def bind_page(self, payload=None):
+        metadata = payload if payload is not None else {
+            "schema": 1,
+            "audition_sha256": hashlib.sha256(self.evidence.read_bytes()).hexdigest(),
+            "selection_sha256": hashlib.sha256(self.selection.read_bytes()).hexdigest(),
+        }
+        self.page.write_text("<html>audition</html>\n<!-- tf2hu-audition-binding: "
+                             + json.dumps(metadata) + " -->\n", encoding="utf-8")
 
     def append(self, **changes):
         values = dict(date="2026-10-27", speaker="pyro", verdict="accept",
@@ -130,7 +142,51 @@ class SignoffTests(unittest.TestCase):
         self.evidence.unlink()
         (self.root / "gate-verdicts.json").write_text(json.dumps({
             "model_sha256": {"pyro": MODEL}, "seed": 42}))
-        self.assertEqual(self.append()["model_sha256"], MODEL)
+        with self.assertRaisesRegex(ValueError, "rebuild"):
+            self.append()
+        self.assertFalse(self.path.exists())
+
+    def test_gate_map_cannot_sign_a_speaker_absent_from_bound_sidecar(self):
+        self.evidence.write_text("speaker\tline_id\tmodel_sha256\nscout\tS1\t" + MODEL + "\n")
+        self.bind_page()
+        (self.root / "gate-verdicts.json").write_text(json.dumps({
+            "model_sha256": {"pyro": MODEL}}))
+        with self.assertRaisesRegex(ValueError, "no audition model hash|sidecar"):
+            self.append()
+        self.assertFalse(self.path.exists())
+
+    def test_old_page_new_sidecar_refuses_append_without_creating_history(self):
+        self.evidence.write_bytes(self.evidence.read_bytes() + b"scout\tS2\t" + MODEL.encode() + b"\n")
+        with self.assertRaisesRegex(ValueError, "rebuild"):
+            self.append()
+        self.assertFalse(self.path.exists())
+
+    def test_new_page_old_sidecar_refuses_append(self):
+        self.bind_page({"schema": 1, "audition_sha256": "b" * 64,
+                        "selection_sha256": hashlib.sha256(self.selection.read_bytes()).hexdigest()})
+        with self.assertRaisesRegex(ValueError, "rebuild"):
+            self.append()
+        self.assertFalse(self.path.exists())
+
+    def test_changed_selection_refuses_append(self):
+        self.selection.write_text('{"seed":43}\n', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "rebuild"):
+            self.append()
+        self.assertFalse(self.path.exists())
+
+    def test_absent_duplicate_malformed_or_incomplete_binding_refuses_append(self):
+        good = self.page.read_text()
+        marker = good[good.index("<!-- tf2hu-audition-binding:"):]
+        for page in ("<html>audition</html>\n", good + marker,
+                     good.replace('"schema": 1', '"schema": "broken"'),
+                     good.replace('"selection_sha256": ', '"not_selection": '),
+                     good.replace('"schema": 1, ', '"schema": 1, "schema": 1, '),
+                     good.replace('"audition_sha256":', '"extra": 1, "audition_sha256":')):
+            with self.subTest(page=page):
+                self.page.write_text(page, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "rebuild"):
+                    self.append()
+                self.assertFalse(self.path.exists())
 
     def test_conflicting_model_evidence_is_refused(self):
         (self.root / "gate-verdicts.json").write_text(json.dumps({
@@ -155,6 +211,16 @@ class SignoffTests(unittest.TestCase):
         self.page.write_bytes(b"<html>re-rendered</html>")
         self.assertTrue(self.store.verdict_for("pyro")["stale"])
         self.assertTrue(signoff.SignoffStore(self.root, self.path).verdict_for("pyro")["stale"])
+
+    def test_historical_rows_still_read_when_page_binding_is_missing(self):
+        self.append()
+        before = self.path.read_bytes()
+        self.page.write_text("<html>legacy page</html>", encoding="utf-8")
+        self.assertEqual(self.store.rows()[0]["model_sha256"], MODEL)
+        self.assertTrue(self.store.verdict_for("pyro")["stale"])
+        with self.assertRaisesRegex(ValueError, "rebuild"):
+            self.append(date="2026-10-28")
+        self.assertEqual(self.path.read_bytes(), before)
 
     def test_missing_page_is_stale_on_read_and_refused_on_write(self):
         self.append()
