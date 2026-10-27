@@ -204,7 +204,7 @@ def _fingerprint_for(step_name: str) -> tuple[str, str, str]:
                   for kind in ("inputs", "parameters", "code"))  # type: ignore[return-value]
 
 
-def _identity_evidence(dataset_root: Path, model_store: Path) -> tuple[tuple[str, str, str], str | None, dict[str, str]]:
+def _identity_evidence(dataset_root: Path, model_store: Path) -> tuple[tuple[str, str, str], str | None, dict[str, str], dict[str, list[str]], tuple[str, ...]]:
     """Read-only, per-speaker identity binding; absence is different from corruption."""
     from run.rvc_train import dataset_hash, file_hash
 
@@ -212,6 +212,8 @@ def _identity_evidence(dataset_root: Path, model_store: Path) -> tuple[tuple[str
     models = {}
     problems = []
     donors = {}
+    speaker_evidence: dict[str, list[str]] = {}
+    adoptable = []
     for speaker in sorted(reference_set.PRODUCTION_SPEAKERS):
         dataset = dataset_root / speaker
         try:
@@ -226,6 +228,7 @@ def _identity_evidence(dataset_root: Path, model_store: Path) -> tuple[tuple[str
         model = model_store / speaker / "model.pth"
         if not provenance.is_file() or not model.is_file():
             records[speaker] = (digest, None, None)
+            speaker_evidence[speaker] = ["stale_by_provenance"]
             problems.append(f"{speaker}: promoted model or provenance missing")
             continue
         try:
@@ -238,12 +241,23 @@ def _identity_evidence(dataset_root: Path, model_store: Path) -> tuple[tuple[str
             # A record that predates the training-identity marker cannot be bound
             # to the dataset it came from, so it must never count as promoted.
             records[speaker] = (digest, None, None)
+            speaker_evidence[speaker] = ["stale_by_provenance"]
             problems.append(f"{speaker}: provenance carries no training identity, dataset "
                             f"digest or model hash in the expected form; retrain required")
             continue
         validation = record.get("validation", {})
         records[speaker] = (digest, identity, promoted)
+        issues = []
+        if record["dataset_hash"] != digest:
+            issues.append("stale_by_dataset")
         if file_hash(model) != promoted:
+            issues.append("stale_by_provenance")
+        if not isinstance(validation, dict) or validation.get("passed") is not True or validation.get("model_hash") != promoted:
+            issues.append("unvalidated")
+        speaker_evidence[speaker] = issues
+        if "stale_by_dataset" not in issues and "stale_by_provenance" not in issues:
+            adoptable.append(speaker)
+        if "stale_by_provenance" in issues:
             problems.append(f"{speaker}: promoted model bytes differ from the recorded model hash")
         elif not isinstance(validation, dict):
             problems.append(f"{speaker}: validation verdict unreadable")
@@ -260,7 +274,7 @@ def _identity_evidence(dataset_root: Path, model_store: Path) -> tuple[tuple[str
         else:
             problems.append(f"{speaker}: validated donor model missing for {donor}")
     return (_json_hash(records), _json_hash({"recipe": "rvc_identity_retrain"}),
-            _json_hash({"code": "identity-evidence-v1"})), "; ".join(problems) or None, models
+            _json_hash({"code": "identity-evidence-v1"})), "; ".join(problems) or None, models, speaker_evidence, tuple(adoptable)
 
 
 def _audition_evidence(audition_root: Path, signoff_path: Path, models: dict[str, str]) -> tuple[str, str]:
@@ -312,8 +326,10 @@ def derive_workflow_plan(conn: sqlite3.Connection, *,
     blockers = blockers or {}
     evidence_status = {}
     models = {}
+    speaker_evidence: dict[str, list[str]] = {}
+    adoptable: tuple[str, ...] = ()
     try:
-        retrain_fp, retrain_problem, models = _identity_evidence(Path(dataset_root), Path(model_store))
+        retrain_fp, retrain_problem, models, speaker_evidence, adoptable = _identity_evidence(Path(dataset_root), Path(model_store))
         if retrain_problem:
             evidence_status["rvc_identity_retrain"] = ("FORCED", retrain_problem)
     except ValueError as error:
@@ -374,8 +390,11 @@ def derive_workflow_plan(conn: sqlite3.Connection, *,
         result.append({"number": number, "step": step.name, "title": step.title,
                        "inputs": step.inputs, "depends_on": step.depends_on,
                        "optional": step.optional, "status": status, "reason": reason,
-                       "togglable": step.optional and status != "BLOCKED",
-                       "input_hash": fp[0], "parameters_hash": fp[1], "code_hash": fp[2]})
+                        "togglable": step.optional and status != "BLOCKED",
+                        "speaker_evidence": speaker_evidence if step.name == "rvc_identity_retrain" else {},
+                        "adoptable_speakers": adoptable if step.name == "rvc_identity_retrain" else (),
+                        "evidence_status": evidence_status.get(step.name, (None, ""))[0],
+                        "input_hash": fp[0], "parameters_hash": fp[1], "code_hash": fp[2]})
     return result
 
 

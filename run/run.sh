@@ -15,7 +15,7 @@ fi
 
 usage() {
     cat <<'EOF'
-Usage: run/run.sh [--help|--preflight|--bootstrap [args...]|--plan|--qwen [mode]|--status|--view|--plain|--detach -- command...|--stop]
+Usage: run/run.sh [--help|--preflight|--bootstrap [args...]|--plan|--plan-steps [args...]|--dry-run-steps [args...]|--execute-steps [args...]|--qwen [mode]|--status|--view|--plain|--detach -- command...|--stop]
 With no arguments, run preflight, bootstrap checks, rebuild/render the workflow plan, and attach the viewer.
 EOF
 }
@@ -46,6 +46,16 @@ case "$1" in
         ;;
     --plan)
         "$PY" "$ROOT/run/catalog_db.py" --rebuild --plan
+        ;;
+    --plan-steps|--dry-run-steps|--execute-steps)
+        mode="${1#--}"
+        shift
+        case "$mode" in
+            plan-steps) mode=plan ;;
+            dry-run-steps) mode=dry-run ;;
+            execute-steps) mode=execute ;;
+        esac
+        "$PY" -m run.step_dispatch "--$mode" "$@"
         ;;
     --qwen)
         "$PY" "$ROOT/run/bootstrap.py" --qwen "${2:-status}"
