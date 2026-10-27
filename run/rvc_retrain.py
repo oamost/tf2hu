@@ -31,6 +31,9 @@ PINNED = {
 PARAMETERS = {"epochs": 40, "batch": 32, "save_every": 10,
               "cache_gpu": 1, "rate": "48k", "version": "v2", "f0": 1}
 GATE_CLIP_MANIFESTS = {"pyro": ROOT / "mapping/rvc_pyro_gate.tsv"}
+LEGACY_MIGRATION_VERSION = 1
+DEFAULT_MIGRATION_PATH = ROOT / "state/rvc_legacy_migration.json"
+SMALL_FILE_LIMIT = 1 << 20
 EVALUATION_ENVIRONMENT = ("CUDA_VISIBLE_DEVICES", "RVC_CUDA_GRAPH",
                           "RVC_CUDA_GRAPH_MAX_CACHE", "PYTORCH_CUDA_ALLOC_CONF",
                           "PYTORCH_ALLOC_CONF")
@@ -75,12 +78,160 @@ def candidate_training_command(speaker: str, dataset: Path, candidate: Path,
             str(PRETRAINED / "f0D48k.pth")]
 
 
+
+
+def recorded_parameters(record: dict) -> dict | None:
+    """The recipe a historical record was actually produced with.
+
+    Older records predate the ``training_parameters`` key entirely, so defaulting
+    to the *current* parameters made a 200-epoch scratch model look like the
+    pretrained 40-epoch recipe and tripped the identity guard. Derive the recipe
+    from the record's own command, and return ``None`` when it cannot be proven
+    rather than guessing.
+    """
+    command = record.get("command")
+    if not isinstance(command, list) or not command:
+        return None
+
+    def value(flag: str):
+        if flag not in command:
+            return None
+        index = command.index(flag) + 1
+        return command[index] if index < len(command) else None
+
+    try:
+        parameters = {"epochs": int(value("--epochs")),
+                      "batch": int(value("--batch")),
+                      "save_every": int(value("--save-every")),
+                      "rate": value("--rate") or "48k",
+                      "version": value("--version") or "v2",
+                      "f0": 1,
+                      "pretrained": "--pretrain-g" in command}
+    except (TypeError, ValueError):
+        return None
+    cache_gpu = value("--cache-gpu")
+    if cache_gpu is not None:
+        try:
+            parameters["cache_gpu"] = int(cache_gpu)
+        except ValueError:
+            return None
+    return parameters
+
+
+def artifact_fingerprint(path: Path) -> dict:
+    """Cheap but honest identity of a historical artifact.
+
+    Small files are hashed by content. Large binaries (checkpoints, exported
+    weights) are recorded by size inside a directory fingerprint so migrating a
+    1.8 GB experiment stays fast; a standalone export file is always hashed in
+    full, because that file is the evidence.
+    """
+    path = Path(path)
+    if path.is_file():
+        stat = path.stat()
+        return {"kind": "file", "sha256": file_hash(path), "size": stat.st_size,
+                "mtime_ns": stat.st_mtime_ns, "files": 1}
+    if not path.is_dir():
+        raise FileNotFoundError(f"artifact not found: {path}")
+    entries, total, newest = [], 0, 0
+    for item in sorted(entry for entry in path.rglob("*") if entry.is_file()):
+        stat = item.stat()
+        relative = item.relative_to(path).as_posix()
+        total += stat.st_size
+        newest = max(newest, stat.st_mtime_ns)
+        if stat.st_size <= SMALL_FILE_LIMIT:
+            entries.append(f"{relative}\t{stat.st_size}\t{file_hash(item)}")
+        else:
+            entries.append(f"{relative}\t{stat.st_size}")
+    return {"kind": "directory", "size": total, "mtime_ns": newest,
+            "files": len(entries),
+            "sha256": hashlib.sha256("\n".join(entries).encode()).hexdigest()}
+
+
+def load_legacy_migration(path: Path) -> dict:
+    path = Path(path)
+    if not path.is_file():
+        return {"migration_version": LEGACY_MIGRATION_VERSION, "artifacts": {}}
+    try:
+        document = json.loads(path.read_text())
+    except (OSError, ValueError) as error:
+        raise ValueError(f"unreadable legacy migration file: {path}") from error
+    if (not isinstance(document, dict)
+            or document.get("migration_version") != LEGACY_MIGRATION_VERSION
+            or not isinstance(document.get("artifacts"), dict)):
+        raise ValueError(f"unknown legacy migration version in {path}")
+    return document
+
+
+def discover_legacy_artifacts(speaker: str, *, experiment_root: Path | None = None,
+                              export_root: Path | None = None) -> list[Path]:
+    """Pre-marker experiments and exports that the guard cannot verify."""
+    experiment_root = (ROOT / "thirdparty/rvc/logs" if experiment_root is None
+                       else Path(experiment_root))
+    export_root = (ROOT / "thirdparty/rvc/assets/weights" if export_root is None
+                   else Path(export_root))
+    prefix = f"tf2hu_{speaker}_ft_"
+    found: list[Path] = []
+    if export_root.is_dir():
+        for export in sorted(export_root.glob(f"{prefix}*.pth")):
+            experiment_name = re.sub(r"_e[0-9]+_s[0-9]+$", "", export.stem)
+            if not (experiment_root / experiment_name / "attempt.json").is_file():
+                found.append(export)
+    if experiment_root.is_dir():
+        for experiment in sorted(entry for entry in experiment_root.iterdir()
+                                 if entry.is_dir() and entry.name.startswith(prefix)):
+            if not (experiment / "attempt.json").is_file() and any(experiment.iterdir()):
+                found.append(experiment)
+    return found
+
+
+def migrate_legacy_artifacts(speaker: str, *, experiment_root: Path | None = None,
+                             export_root: Path | None = None,
+                             migration_path: Path | None = None,
+                             dry_run: bool = False) -> dict:
+    """Record unmarked history as legacy-complete. Never deletes or rewrites it."""
+    path = DEFAULT_MIGRATION_PATH if migration_path is None else Path(migration_path)
+    document = load_legacy_migration(path)
+    pending, recorded = [], {}
+    for artifact in discover_legacy_artifacts(speaker, experiment_root=experiment_root,
+                                              export_root=export_root):
+        key = str(artifact)
+        if key in document["artifacts"]:
+            continue
+        pending.append(artifact)
+        if dry_run:
+            continue
+        recorded[key] = {**artifact_fingerprint(artifact),
+                         "kind": "experiment" if artifact.is_dir() else "export",
+                         "speaker": speaker,
+                         "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    if recorded:
+        document["artifacts"].update(recorded)
+        write_record(path, document)
+    return {"speaker": speaker, "recorded": len(recorded), "would_record": len(pending),
+            "dry_run": dry_run, "artifacts": sorted(recorded)}
+
+
+def _require_migrated(migration: dict, artifact: Path) -> None:
+    entry = migration["artifacts"].get(str(artifact))
+    if entry is None:
+        kind = "experiment" if artifact.is_dir() else "export"
+        raise ValueError(
+            f"unmarked historical RVC {kind}; explicit migration required: {artifact}")
+    if entry.get("sha256") != artifact_fingerprint(artifact)["sha256"]:
+        raise ValueError(
+            f"legacy RVC artifact changed since migration; re-migrate explicitly: {artifact}")
+
+
 def guard_identity_migration(root: Path, speaker: str, identity: str,
                              dataset_digest: str, parameters: dict, *,
                              experiment_root: Path | None = None,
-                             export_root: Path | None = None) -> None:
+                             export_root: Path | None = None,
+                             migration_path: Path | None = None) -> None:
     """Refuse implicit retraining when code-hash migration changes identity."""
     root = Path(root)
+    migration = load_legacy_migration(
+        DEFAULT_MIGRATION_PATH if migration_path is None else Path(migration_path))
     paths = [root / speaker]
     candidate_root = root / "_candidates" / speaker
     if candidate_root.is_dir():
@@ -89,10 +240,18 @@ def guard_identity_migration(root: Path, speaker: str, identity: str,
         if path.name == identity or not (path / "provenance.txt").is_file():
             continue
         record = checked_record(path)
+        recorded = record.get("training_parameters")
+        if not isinstance(recorded, dict):
+            # Records written before training_parameters existed must be judged by
+            # their own command, never by the recipe in force today.
+            recorded = recorded_parameters(record)
+        same_recipe = (recorded is not None
+                       and all(recorded.get(key) == value
+                               for key, value in parameters.items()))
         if (record.get("training_identity") != identity
                 and record.get("dataset_hash") == dataset_digest
                 and record.get("model_hash")
-                and record.get("training_parameters", parameters) == parameters):
+                and same_recipe):
             raise ValueError(
                 f"completed training identity changed for {speaker}; "
                 "explicit migration is required before retraining")
@@ -107,8 +266,7 @@ def guard_identity_migration(root: Path, speaker: str, identity: str,
             experiment_name = re.sub(r"_e[0-9]+_s[0-9]+$", "", export.stem)
             marker_path = experiment_root / experiment_name / "attempt.json"
             if not marker_path.is_file():
-                raise ValueError(
-                    f"unmarked historical RVC export; explicit migration required: {export}")
+                _require_migrated(migration, export)
     if not experiment_root.is_dir():
         return
     for experiment in sorted(path for path in experiment_root.iterdir()
@@ -116,8 +274,7 @@ def guard_identity_migration(root: Path, speaker: str, identity: str,
         marker_path = experiment / "attempt.json"
         if not marker_path.is_file():
             if any(experiment.iterdir()):
-                raise ValueError(
-                    f"unmarked historical RVC experiment; explicit migration required: {experiment}")
+                _require_migrated(migration, experiment)
             continue
         try:
             marker = json.loads(marker_path.read_text())
@@ -427,6 +584,9 @@ def main(argv=None) -> int:
     parser.add_argument("--model-root", type=Path, default=Path("/prod/audiomodels/tf2hu"))
     parser.add_argument("--adopt", action="append", default=[], metavar="SPEAKER=MODEL_DIR")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--migrate-legacy", action="store_true",
+                        help="record unmarked historical experiments/exports as "
+                             "legacy-complete, then exit without training")
     args = parser.parse_args(argv)
     adopted = {}
     for value in args.adopt:
@@ -434,6 +594,12 @@ def main(argv=None) -> int:
         if not separator or name not in args.speakers:
             parser.error("--adopt must be a requested SPEAKER=MODEL_DIR")
         adopted[name] = Path(path).resolve()
+    if args.migrate_legacy:
+        summary = {}
+        for name in args.speakers:
+            summary[name] = migrate_legacy_artifacts(name, dry_run=args.dry_run)
+        print(json.dumps(summary, indent=1, sort_keys=True))
+        return 0
     for name, expected in PINNED.items():
         if file_hash(PRETRAINED / name) != expected:
             raise ValueError(f"pretrained checksum mismatch: {name}")
