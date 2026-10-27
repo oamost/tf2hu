@@ -118,7 +118,9 @@ def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
     if model_hash:
         parts.append(f"model {model_hash[:12]}")
     donor = plan.get("voice_donor")
-    parts.append(_lineage(Path(model_store) / (donor or speaker)))
+    model_dir = plan.get("rvc_model_dir")
+    parts.append(_lineage(Path(model_dir) if model_dir
+                          else Path(model_store) / (donor or speaker)))
     if donor:
         parts.append(f"identity model borrowed from {donor}; lines keep their own voice and DSP")
     scores = [float(verdict["similarity"]) for verdict in verdicts
@@ -196,6 +198,10 @@ def main(argv=None) -> int:
     parser.add_argument("--root", default=str(DEFAULT_ROOT))
     parser.add_argument("--model-store", default=str(DEFAULT_MODEL_STORE),
                         help="trained-model store the summaries describe")
+    parser.add_argument("--candidate-model", action="append", default=[],
+                        metavar="SPEAKER=DIR",
+                        help="audition this checked candidate bundle instead of the "
+                             "installed model for that speaker (preview only)")
     parser.add_argument("--skip-render", action="store_true",
                         help="rebuild the page from takes already on disk")
     parser.add_argument("--identity-json", default=None,
@@ -216,16 +222,34 @@ def main(argv=None) -> int:
     ledger_path = root / "ledger.json"
     model_store = Path(args.model_store)
     speakers = args.speakers or list(PRODUCTION_SPEAKERS)
+    candidates: dict[str, str] = {}
+    for value in args.candidate_model:
+        name, separator, path = value.partition("=")
+        if not separator or not name or not path:
+            parser.error("--candidate-model must be SPEAKER=DIR")
+        if name in candidates:
+            parser.error(f"--candidate-model given twice for {name}")
+        candidates[name] = path
+    unknown = sorted(set(candidates) - set(speakers))
+    if unknown:
+        parser.error("--candidate-model names a speaker not auditioned: "
+                     + ", ".join(unknown))
 
     planned, selected = {}, {}
     shortfalls: dict[str, int] = {}
     for speaker in speakers:
         plan = plan_speaker(speaker, require_rvc=True, ledger={},
-                            model_store=model_store, allow_unvalidated=True)
-        if plan["blocked_reason"] and not plan.get("preview_only", False):
+                            model_store=model_store, allow_unvalidated=True,
+                            candidate_models=candidates or None)
+        if (plan["blocked_reason"] and not plan.get("rvc_ready")
+                and not plan.get("preview_only", False)):
             raise RuntimeError(f"{speaker}: {plan['blocked_reason']}")
         planned[speaker] = plan
-        rows = select_samples(plan["pending_lines"], count=args.count, seed=args.seed)
+        # A line keeps the voice owner it really has. Auditioning another
+        # speaker's line on this card would judge a different model's identity.
+        own_lines = [row for row in plan["pending_lines"]
+                     if row.get("voice_speaker", speaker) == speaker]
+        rows = select_samples(own_lines, count=args.count, seed=args.seed)
         if not rows:
             raise RuntimeError(f"{speaker}: no pending lines to audition")
         if len(rows) < args.count:
@@ -251,7 +275,8 @@ def main(argv=None) -> int:
                          line_ids={speaker: [row["line_id"] for row in rows]
                                    for speaker, rows in selected.items()},
                          gate=_forced_accept(_default_intelligibility_gate),
-                         dry_run=False, allow_unvalidated=True)
+                         dry_run=False, allow_unvalidated=True,
+                         candidate_models=candidates or None)
         if report.get("failed_lines") or report.get("failed_batches"):
             gate_failures = (report.get("gate") or {}).get("failures", [])
             raise RuntimeError(
@@ -279,6 +304,16 @@ def main(argv=None) -> int:
     # Only the run's ledger can prove what rendered these exact take bytes.
     models_now.update(_converted_model_hashes(ledger_path, speakers, selected,
                                              output_root=output_root))
+    if args.skip_render:
+        # Asking for a specific candidate and then reusing older takes would
+        # show the owner one model while naming another.
+        stale_candidates = [speaker for speaker in candidates
+                            if planned[speaker].get("rvc_model_hash") != models_now[speaker]]
+        if stale_candidates:
+            raise RuntimeError(
+                "--skip-render cannot audition the requested candidate; existing "
+                "takes were rendered with a different model for: "
+                + ", ".join(sorted(stale_candidates)) + "; render again")
     if gate.get("verdicts"):
         verdicts_path.write_text(
             json.dumps({"schema": VERDICT_SCHEMA, "seed": args.seed,
@@ -302,17 +337,23 @@ def main(argv=None) -> int:
     verdicts = {verdict["line_id"]: verdict
                 for verdict in gate.get("verdicts", []) if "line_id" in verdict}
     notes = _gate_notes(verdicts)
-    summaries = {
-        speaker: _speaker_summary(speaker, (dict(planned[speaker], rvc_model_hash=models_now[speaker])
-                  if planned[speaker].get("rvc_model_hash") == models_now[speaker]
-                  else dict(planned[speaker], rvc_model_hash=models_now[speaker],
-                            preview_only=True, acceptance_reason=None,
-                            blocked_reason="rendered model different from current plan; "
-                                           "not production-ready; render again")), model_store,
-                                  len(selected[speaker]), args.count,
-                                  [verdicts[row["line_id"]] for row in selected[speaker]
-                                   if row["line_id"] in verdicts])
-        for speaker in speakers}
+    summaries = {}
+    for speaker in speakers:
+        planned_speaker = dict(planned[speaker])
+        planned_speaker["rvc_model_hash"] = models_now[speaker]
+        if planned[speaker].get("rvc_model_hash") != models_now[speaker]:
+            planned_speaker.update(
+                rvc_model_dir=None, preview_only=True, acceptance_reason=None,
+                blocked_reason="rendered model different from current plan; "
+                               "not production-ready; render again")
+        elif planned[speaker].get("rvc_ready"):
+            # Another speaker's line can block the whole plan; this card only
+            # auditions lines this speaker actually voices.
+            planned_speaker.update(preview_only=False, blocked_reason=None)
+        summaries[speaker] = _speaker_summary(
+            speaker, planned_speaker, model_store, len(selected[speaker]), args.count,
+            [verdicts[row["line_id"]] for row in selected[speaker]
+             if row["line_id"] in verdicts])
 
     identity_path = (Path(args.identity_json) if args.identity_json
                      else root / "identity.json")

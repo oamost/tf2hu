@@ -19,9 +19,12 @@ def plan_for(lines, *, model_hash="0" * 64):
 
 
 def line(line_id, rel_path="compmode/example_01.mp3", seconds=2.0,
-         hungarian="Szia barátom", english="Hi friend"):
-    return {"line_id": line_id, "rel_path": rel_path, "variant": "base",
-            "seconds": seconds, "hungarian": hungarian, "english": english}
+         hungarian="Szia barátom", english="Hi friend", voice_speaker=None):
+    row = {"line_id": line_id, "rel_path": rel_path, "variant": "base",
+           "seconds": seconds, "hungarian": hungarian, "english": english}
+    if voice_speaker:
+        row["voice_speaker"] = voice_speaker
+    return row
 
 
 def write_take_ledger(directory, speaker, line_id, take, model_hash):
@@ -387,6 +390,96 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
             record = dict(zip(rows[0].split("\t"), rows[1].split("\t")))
             self.assertEqual(record["voice_donor"], "scout")
             self.assertEqual(record["model_sha256"], "d" * 64)
+
+
+class CandidateAuditionTests(unittest.TestCase):
+    """The owner may audition one checked candidate without promoting it."""
+
+    CANDIDATE = "/store/_candidates/unit/" + "a" * 64
+
+    def test_candidate_override_reaches_both_planning_and_rendering(self):
+        plan = plan_for([line("L1")])
+        report = {"failed_lines": 0, "failed_batches": [], "gate": {}}
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "L1", take, plan["rvc_model_hash"])
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan) as planned, \
+                    mock.patch("run.generate_dub.run_dub", return_value=report) as render, \
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
+                self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root",
+                                       directory, "--candidate-model",
+                                       "unit=" + self.CANDIDATE]), 0)
+            expected = {"unit": self.CANDIDATE}
+            self.assertEqual(planned.call_args.kwargs["candidate_models"], expected)
+            self.assertEqual(render.call_args.kwargs["candidate_models"], expected)
+
+    def test_skip_render_refuses_when_takes_came_from_a_different_model(self):
+        plan = plan_for([line("L1")], model_hash="a" * 64)
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"old-take")
+            write_take_ledger(directory, "unit", "L1", take, "b" * 64)
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan):
+                with self.assertRaisesRegex(RuntimeError, "requested candidate"):
+                    main(["--speakers", "unit", "--count", "1", "--root", directory,
+                          "--skip-render", "--candidate-model", "unit=" + self.CANDIDATE])
+            self.assertFalse((Path(directory) / "listen.html").exists())
+
+    def test_candidate_for_a_speaker_not_auditioned_is_refused(self):
+        with self.assertRaises(SystemExit):
+            main(["--speakers", "unit", "--candidate-model", "other=" + self.CANDIDATE])
+
+    def test_summary_reads_lineage_from_the_selected_model_directory(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            candidate = Path(directory) / "candidate"
+            candidate.mkdir()
+            (candidate / "provenance.txt").write_text(
+                json.dumps({"command": ["train", "--pretrain-g", "x"]}), encoding="utf-8")
+            summary = _speaker_summary("unit", {"rvc_model_hash": "c" * 64,
+                                                "rvc_model_dir": str(candidate)},
+                                       Path("/nonexistent-models"), 1, 1, [])
+        self.assertIn("pretrained base fine-tune", summary)
+        self.assertNotIn("provenance unreadable", summary)
+
+    def test_foreign_owned_lines_are_not_auditioned_under_the_wrong_speaker(self):
+        plan = plan_for([line("OWN1"),
+                         line("FRGN1", voice_speaker="bombinomicon")])
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "OWN1", take, plan["rvc_model_hash"])
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("qa.listening_page.write_page", wraps=write_page) as page:
+                self.assertEqual(main(["--speakers", "unit", "--count", "2", "--root",
+                                       directory, "--skip-render"]), 0)
+            selection = json.loads((Path(directory) / "selection.json").read_text())
+            self.assertEqual([row["line_id"] for row in selection["speakers"]["unit"]],
+                             ["OWN1"])
+            self.assertEqual([item["id"] for item in page.call_args.args[0]], ["unit:OWN1"])
+
+
+class ForeignOwnerAuditionTests(unittest.TestCase):
+    def test_a_ready_speaker_is_not_labelled_preview_for_another_owners_block(self):
+        plan = plan_for([line("OWN1")])
+        plan["rvc_ready"] = True
+        plan["blocked_reason"] = ("bombinomicon: missing validation verdict "
+                                  "(hash-bound PASS or owner-ear acceptance for current model bytes)")
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            take = Path(directory) / "output/sound/vo/compmode/example_01.mp3"
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"fake-take")
+            write_take_ledger(directory, "unit", "OWN1", take, plan["rvc_model_hash"])
+            with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                    mock.patch("qa.listening_page.write_page", wraps=write_page) as page:
+                self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root",
+                                       directory, "--skip-render"]), 0)
+            summary = page.call_args.kwargs["summary"]["unit"]
+        self.assertNotIn("PREVIEW ONLY", summary)
+        self.assertNotIn("bombinomicon", summary)
 
 
 class UnvalidatedModelAuditionTests(unittest.TestCase):
