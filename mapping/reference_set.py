@@ -18,6 +18,8 @@ PRODUCTION_SPEAKERS = (
     "pyro", "redmond", "scout", "sniper", "soldier", "spy", "wheatley",
 )
 CARRY_ONLY_SPEAKERS = ("hhh", "monoculus")
+# Owner-approved identity substitution: Bot Worker's 4.2 s cannot train a model.
+VOICE_DONORS = {"bot_worker": "scout"}
 MAX_REFS_PER_SPEAKER = 5
 DEFAULT_REF_COUNT = 3
 REGISTERS = (
@@ -78,6 +80,16 @@ def _translation_rows(speaker: str) -> dict[str, dict[str, str]]:
 def voice_owner_for_path(rel_path: str, default_speaker: str) -> str:
     """Resolve the Bombinomicon's sf12 lines without rewriting frozen line IDs."""
     return "bombinomicon" if "sf12_bcon" in rel_path.lower() else default_speaker
+
+
+def voice_donor_for(speaker: str) -> str | None:
+    """Return only an explicit, valid donor; never guess an identity substitute."""
+    if speaker not in VOICE_DONORS:
+        return None
+    donor = VOICE_DONORS[speaker]
+    if speaker not in PRODUCTION_SPEAKERS or donor not in PRODUCTION_SPEAKERS or donor == speaker:
+        raise ValueError(f"invalid voice donor for {speaker}: {donor}")
+    return donor
 
 
 def classify_delivery_register(delivery: str, tags: str = "",

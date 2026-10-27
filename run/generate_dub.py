@@ -99,13 +99,39 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     not interchangeable with one that is not, so the recorded model hash must
     match the path requested now. Without this, switching the production path
     would leave previously converted lines looking complete.
+    Keep the line's own voice speaker when borrowing a model so robot DSP is unaffected.
     """
-    from mapping.reference_set import references_for, references_for_line, voice_owner_for_path
+    from mapping.reference_set import (references_for, references_for_line,
+                                       voice_donor_for, voice_owner_for_path)
     from mapping.variant_profiles import resolve_line_dsp_variant
-    model_dir = Path(model_store) / speaker
-    model, provenance = model_dir / "model.pth", model_dir / "provenance.txt"
-    rvc_ready = model.is_file() and provenance.is_file()
-    model_hash = _hash_file(model) if rvc_ready and require_rvc else None
+
+    def resolve_model(owner):
+        donor = voice_donor_for(owner)
+        directory = Path(model_store) / owner
+        model, provenance = directory / "model.pth", directory / "provenance.txt"
+        ready = model.is_file() and provenance.is_file()
+        if donor and ready:
+            # A legacy bundle's presence is not acceptance of this donor-mapped voice.
+            try:
+                record = json.loads(provenance.read_text(encoding="utf-8"))
+                digest = _hash_file(model)
+                validation = record.get("validation", {})
+                ready = (record.get("model_hash") == digest
+                         and validation.get("passed") is True
+                         and validation.get("model_hash") == digest)
+            except (ValueError, AttributeError):
+                ready = False
+        selected_donor = donor if donor and not ready else None
+        model_owner = selected_donor or owner
+        if selected_donor:
+            directory = Path(model_store) / selected_donor
+            model = directory / "model.pth"
+            ready = model.is_file() and (directory / "provenance.txt").is_file()
+        digest = _hash_file(model) if ready and require_rvc else None
+        return directory, digest, ready, selected_donor, model_owner
+
+    models = {speaker: resolve_model(speaker)}
+    model_dir, model_hash, rvc_ready, voice_donor, model_owner = models[speaker]
     references = references_for(speaker, count=ref_count, input_root=input_root)
     refs_hash = _refs_hash(references)
     ledger = ledger or {}
@@ -114,8 +140,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                                ref_count=ref_count, input_root=input_root)
     pending, completed = [], 0
     owner_refs = {speaker: references}
-    model_hashes = {speaker: model_hash}
-    missing_models = []
+    missing_models = [model_owner] if require_rvc and not rvc_ready else []
     for row in lines:
         row = dict(row)
         owner = row.get("voice_speaker") or voice_owner_for_path(row["rel_path"], speaker)
@@ -131,16 +156,14 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
             row_refs = owner_refs[owner]
         row["references"] = row_refs
         row["refs_hash"] = _refs_hash(row_refs)
-        if owner not in model_hashes:
-            owner_model_dir = Path(model_store) / owner
-            owner_model = owner_model_dir / "model.pth"
-            if require_rvc and owner_model.is_file() and (owner_model_dir / "provenance.txt").is_file():
-                model_hashes[owner] = _hash_file(owner_model)
-            else:
-                model_hashes[owner] = None
-                if require_rvc:
-                    missing_models.append(owner)
-        row["rvc_model_hash"] = model_hashes[owner]
+        if owner not in models:
+            models[owner] = resolve_model(owner)
+        directory, digest, ready, donor, model_owner = models[owner]
+        if require_rvc and not ready:
+            missing_models.append(model_owner)
+        row["rvc_model_hash"] = digest
+        row["rvc_model_dir"] = directory
+        row["voice_donor"] = donor
         target = Path(output_root) / "sound/vo" / row["rel_path"]
         old = ledger.get(speaker, {}).get(row["line_id"], {})
         if (not old.get("rejected")
@@ -150,12 +173,11 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
             completed += 1
         else:
             pending.append(row)
-    blocked = ("missing trained RVC model for " + ", ".join(sorted(set(missing_models +
-               ([speaker] if not rvc_ready else [])))) if require_rvc and
-               (missing_models or not rvc_ready) else None)
+    blocked = ("missing trained RVC model for " + ", ".join(sorted(set(missing_models)))
+               if missing_models else None)
     return {"speaker": speaker, "total_lines": len(lines), "completed_lines": completed,
             "pending_lines": pending, "rvc_ready": rvc_ready,
-            "rvc_model_hash": model_hash, "refs_hash": refs_hash,
+            "rvc_model_hash": model_hash, "voice_donor": voice_donor, "refs_hash": refs_hash,
             "references": references, "blocked_reason": blocked}
 
 
@@ -544,6 +566,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                 ledger.setdefault(current["speaker"], {})[row["line_id"]] = {
                     "line_hash": row["line_hash"], "refs_hash": row["refs_hash"],
                     "voice_speaker": row["voice_speaker"],
+                    "voice_donor": row["voice_donor"],
                     "rvc_model_hash": (row["rvc_model_hash"]
                                        if current["use_rvc"] else None),
                     "output_sha256": encoded["sha256"],
@@ -588,7 +611,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                 while matching < len(batch) and (batch[matching]["voice_speaker"] == owner
                                                  and batch[matching]["refs_hash"] == first["refs_hash"]):
                     matching += 1
-                model_dir = Path(model_store) / owner
+                model_dir = first["rvc_model_dir"]
                 with_rvc = bool(use_rvc) and first["rvc_model_hash"] is not None
                 profile = SpeakerVoiceProfile(speaker_id=owner, references=refs,
                                               sampling=Sampling(seed=seed, max_tokens=512),

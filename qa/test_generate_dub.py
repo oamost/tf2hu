@@ -611,6 +611,148 @@ class DubRunnerTests(unittest.TestCase):
             self.assertFalse(plan["rvc_ready"])
             self.assertIn("missing trained RVC model", plan["blocked_reason"])
 
+    def test_bot_worker_plan_uses_donor_hash_and_keeps_robot_voice(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            donor = root / "models/scout"
+            donor.mkdir(parents=True)
+            (donor / "model.pth").write_bytes(b"donor model")
+            (donor / "provenance.txt").write_text("trained")
+            # The historical, unaccepted Bot Worker bundle must not win by presence.
+            own = root / "models/bot_worker"
+            own.mkdir()
+            (own / "model.pth").write_bytes(b"unaccepted model")
+            (own / "provenance.txt").write_text("{}")
+            lines = [{"line_id": "BOTWO-0001", "rel_path": "bot_worker/test.wav",
+                      "line_hash": "line"}]
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                plan = plan_speaker("bot_worker", model_store=root / "models", require_rvc=True)
+            expected = hashlib.sha256(b"donor model").hexdigest()
+            self.assertTrue(plan["rvc_ready"])
+            self.assertIsNone(plan["blocked_reason"])
+            self.assertEqual(plan["rvc_model_hash"], expected)
+            self.assertEqual(plan.get("voice_donor"), "scout")
+            row, = plan["pending_lines"]
+            self.assertEqual(row["rvc_model_hash"], expected)
+            self.assertEqual(row["voice_donor"], "scout")
+            self.assertEqual(row["rvc_model_dir"], donor)
+            self.assertEqual((row["voice_speaker"], row["variant"]),
+                             ("bot_worker", "mvm_normal"))
+
+    def test_normal_speaker_keeps_own_model_without_donor(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            model = root / "scout"
+            model.mkdir()
+            (model / "model.pth").write_bytes(b"own model")
+            (model / "provenance.txt").write_text("trained")
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                plan = plan_speaker("scout", model_store=root, require_rvc=True)
+            self.assertIn("voice_donor", plan)
+            self.assertIsNone(plan.get("voice_donor"))
+            self.assertEqual(plan["rvc_model_hash"], hashlib.sha256(b"own model").hexdigest())
+            self.assertIsNone(plan["blocked_reason"])
+
+    def test_accepted_own_bot_worker_model_takes_precedence_over_donor(self):
+        import json
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            own = root / "bot_worker"
+            own.mkdir()
+            (own / "model.pth").write_bytes(b"accepted model")
+            digest = hashlib.sha256(b"accepted model").hexdigest()
+            (own / "provenance.txt").write_text(json.dumps({
+                "model_hash": digest, "validation": {"passed": True, "model_hash": digest}}))
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()):
+                plan = plan_speaker("bot_worker", model_store=root, require_rvc=True)
+            self.assertIn("voice_donor", plan)
+            self.assertIsNone(plan.get("voice_donor"))
+            self.assertEqual(plan["rvc_model_hash"], digest)
+            self.assertTrue(plan["rvc_ready"])
+            self.assertIsNone(plan["blocked_reason"])
+
+    def test_missing_or_incomplete_donor_model_blocks_and_names_donor(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            donor = root / "scout"
+            donor.mkdir()
+            for present in (None, "model.pth", "provenance.txt"):
+                with self.subTest(present=present):
+                    if present:
+                        (donor / present).write_text("incomplete")
+                    with mock.patch("run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                            "mapping.reference_set.references_for", return_value=()):
+                        plan = plan_speaker("bot_worker", model_store=root, require_rvc=True)
+                    self.assertFalse(plan["rvc_ready"])
+                    self.assertIsNone(plan["rvc_model_hash"])
+                    self.assertEqual(plan.get("voice_donor"), "scout")
+                    self.assertIn("scout", plan["blocked_reason"])
+                    if present:
+                        (donor / present).unlink()
+
+    def test_unknown_donor_fails_closed(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory, mock.patch(
+                "mapping.reference_set.VOICE_DONORS", {"bot_worker": "not_a_speaker"}, create=True), mock.patch(
+                "run.generate_dub.load_speaker_lines", return_value=[]), mock.patch(
+                "mapping.reference_set.references_for", return_value=()):
+            with self.assertRaisesRegex(ValueError, "not_a_speaker"):
+                plan_speaker("bot_worker", model_store=directory, require_rvc=True)
+
+    def test_missing_donor_target_fails_closed(self):
+        from mapping.reference_set import voice_donor_for
+        with mock.patch.dict("mapping.reference_set.VOICE_DONORS", {"bot_worker": None}):
+            with self.assertRaisesRegex(ValueError, "bot_worker"):
+                voice_donor_for("bot_worker")
+
+    def test_bot_worker_donor_model_reaches_synthesis_and_ledger(self):
+        import json
+        from run.generate_dub import run_dub
+        lines = self._gate_lines([("BOTWO-0001", "Ez itt rendben van")])
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            donor = root / "models/scout"
+            donor.mkdir(parents=True)
+            (donor / "model.pth").write_bytes(b"donor model")
+            (donor / "provenance.txt").write_text("trained")
+            profiles, dsp_calls = [], []
+            def batch(profile, specs, **kwargs):
+                profiles.append(profile)
+                take = root / "take.wav"
+                take.write_bytes(b"wav")
+                return {"profile_hash": "profile", "items": [
+                    {"line_id": specs[0].line_id, "final_wav_path": str(take)}]}
+            def dsp(source, target, variant):
+                dsp_calls.append(variant)
+                return source
+            def encode(source, target, **kwargs):
+                target.parent.mkdir(parents=True)
+                target.write_bytes(b"audio")
+                return {"sha256": hashlib.sha256(b"audio").hexdigest()}
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=()), mock.patch(
+                    "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                    "mapping.variant_profiles.apply_variant_dsp", side_effect=dsp), mock.patch(
+                    "run.generate_dub.encode_to_output", side_effect=encode):
+                report = run_dub(speakers=["bot_worker"], model_store=root / "models",
+                                 output_root=root / "out", staging_root=root / "staging",
+                                 input_root=root / "input", ledger_path=root / "ledger.json",
+                                 use_rvc=True, skip_gpu_check=True, gate=self.fake_gate({}))
+            self.assertEqual(report["completed_lines"], 1)
+            profile, = profiles
+            self.assertEqual((profile.speaker_id, profile.rvc_model_dir), ("bot_worker", donor))
+            self.assertEqual(dsp_calls, ["mvm_normal"])
+            entry = json.loads((root / "ledger.json").read_text())["bot_worker"]["BOTWO-0001"]
+            self.assertEqual((entry["voice_speaker"], entry["voice_donor"]), ("bot_worker", "scout"))
+            self.assertEqual(entry["rvc_model_hash"], hashlib.sha256(b"donor model").hexdigest())
+
     def test_incremental_resume_and_changed_translation(self):
         from run.generate_dub import run_dub
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
