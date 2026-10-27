@@ -1,8 +1,11 @@
 """CPU-only take verifier calibrated on the owner's 60 non-dropped review cards.
 
-Badness is the fixed benchmark score, not a probability. The apparent AUC is
-measured on the same voice path used to develop its weights; external validation
-and human listening remain necessary before installing a new production path.
+Badness is a heuristic score, not a probability. The original AUC was measured
+on the same voice path used to develop its weights. Historical benchmark scores
+used an invalid MvM pitch penalty; its legacy computation remains available
+only by explicit version selection for reproducing frozen evaluation reports.
+Live take verification uses source-matched pitch diagnostics and requires human
+review of MvM until recalibrated. Neither version proves production quality.
 """
 
 from __future__ import annotations
@@ -37,14 +40,27 @@ SPEAKER_IDENTITY_FLOORS = {
 
 
 def _normalize(text: str) -> str:
-    text = re.sub(r"<[^>]*>|\[[^\]]*\]", " ", text).lower()
-    text = unicodedata.normalize("NFKD", text)
-    return " ".join("".join(c if c.isalnum() else " " for c in text
-                            if not unicodedata.combining(c)).split())
+    """Compare Hungarian words with accents intact and presentation noise removed."""
+    text = re.sub(r"<[^>]*>|\[[^\]]*\]", " ", text).casefold()
+    # NFC keeps a combining accent equivalent to a precomposed Hungarian letter;
+    # unlike the old NFKD + mark removal, 'kész' and 'kesz' stay distinct.
+    text = unicodedata.normalize("NFC", text)
+    return " ".join("".join(c if c.isalnum() else " " for c in text).split())
+
+
+def _unaccented(text: str) -> str:
+    """Used ONLY to identify accent-only ASR disagreements, not for scoring."""
+    return "".join(c for c in unicodedata.normalize("NFD", text)
+                   if not unicodedata.combining(c))
 
 
 def text_features(expected: str, heard: str) -> dict:
-    """Word/character ASR agreement; tolerate split or compounded Hungarian."""
+    """ASR hypotheses: separate accent, omitted-word and lost-ending evidence.
+
+    Character agreement can hide a final consonant and should never be treated
+    as a phonetic approval. These diagnostic lists are not new calibrated gates:
+    an ASR error can look like a spoken error, so the take still needs listening.
+    """
     lhs, rhs = _normalize(expected).split(), _normalize(heard).split()
     character = SequenceMatcher(None, " ".join(lhs), " ".join(rhs)).ratio()
     token_sequence = SequenceMatcher(None, lhs, rhs).ratio()
@@ -52,27 +68,46 @@ def text_features(expected: str, heard: str) -> dict:
     split = (any(a + b in rhs for a, b in zip(lhs, lhs[1:]))
              or any(a + b in lhs for a, b in zip(rhs, rhs[1:])))
     substituted = False
-    if not (split and similarity >= .85):
-        for op, start, end, other_start, other_end in SequenceMatcher(None, lhs, rhs).get_opcodes():
-            if op != "replace":
-                continue
-            for a, b in zip(lhs[start:end], rhs[other_start:other_end]):
+    omitted_words = []
+    missing_endings = []
+    diacritic_mismatches = []
+    for op, start, end, other_start, other_end in SequenceMatcher(None, lhs, rhs).get_opcodes():
+        if op == "delete":
+            # Only definite token-level deletions; replacements are not proof
+            # that a word was omitted from the audio.
+            omitted_words.extend(lhs[start:end])
+        if op != "replace":
+            continue
+        for a, b in zip(lhs[start:end], rhs[other_start:other_end]):
+            if a != b and _unaccented(a) == _unaccented(b):
+                diacritic_mismatches.append({"expected": a, "heard": b})
+            if len(b) >= 2 and a.startswith(b) and len(a) > len(b):
+                missing_endings.append({"expected": a, "heard": b, "suffix": a[len(b):]})
+            if not (split and similarity >= .85):
                 ca = re.findall(r"[bcdfghjklmnpqrstvwxyz]", a)
                 cb = re.findall(r"[bcdfghjklmnpqrstvwxyz]", b)
                 if len(a) >= 2 and len(b) >= 2 and ca and cb and ca[0] != cb[0]:
                     substituted = True
     return {"token_similarity": similarity, "token_sequence_similarity": token_sequence,
-            "character_similarity": character, "word_substitution": substituted}
+            "character_similarity": character, "word_substitution": substituted,
+            "omitted_words": omitted_words, "missing_endings": missing_endings,
+            "diacritic_mismatches": diacritic_mismatches}
 
 
-def compute_composite_badness(card_or_metrics: dict) -> tuple[float, list[str]]:
-    """Return the exact physically scaled benchmark score and actionable flags.
+def compute_composite_badness(card_or_metrics: dict, *,
+                              score_version: str = "source_matched_v2") -> tuple[float, list[str]]:
+    """Compute the current score, or explicitly reproduce frozen legacy scoring.
 
-    Missing optional diagnostics contribute no penalty. Identity/duration/source
-    routing and paired cosine are mandatory measurements; never silently assume
-    a missing required signal is a clean take. This function does not mutate its
-    input and does not use labels, model files or the benchmark report.
+    ``legacy_mvm_v1`` reproduces the invalid historical +0.12 MvM penalty ONLY
+    to verify archived benchmark scores. It must never be used to judge a new
+    production take. The default ``source_matched_v2`` removes that false
+    penalty, but MvM takes remain review-only until owner recalibration.
+
+    Missing optional diagnostics contribute no penalty. Required measurements
+    must not be silently replaced with clean values. Inputs are not mutated.
     """
+    if score_version not in ("source_matched_v2", "legacy_mvm_v1"):
+        raise ValueError(f"unknown verifier score version: {score_version}")
     f = card_or_metrics
     # NaN defeats both ordinary comparisons (including the final threshold
     # check); infinities can likewise turn a bad signal into negative badness.
@@ -111,9 +146,24 @@ def compute_composite_badness(card_or_metrics: dict) -> tuple[float, list[str]]:
     if ratio >= 2 or ratio < .35:
         score += .13
         reasons.append(f"duration ratio {ratio:.2f} outside [0.35, 2.00)")
-    if f.get("is_mvm") and f.get("f0_ratio") is not None and f["f0_ratio"] > .85:
-        score += .12
-        reasons.append("MvM robot pitch shift missing")
+    if f.get("is_mvm"):
+        if score_version == "legacy_mvm_v1":
+            # Reproduce the *incorrect*, frozen benchmark formula exactly.
+            # The published 60-card scores, AUC and thresholds used this term.
+            # Do not reuse it for live scoring or newly generated audio.
+            if f.get("f0_ratio") is not None and f["f0_ratio"] > .85:
+                score += .12
+                reasons.append("MvM robot pitch shift missing")
+        else:
+            # Both waveforms are ALREADY robot-processed. Ratio ~1 is an
+            # appropriate source match, not a missing human-to-robot shift.
+            # No current MvM pitch mismatch cutoff is owner-calibrated.
+            if f.get("f0_ratio") is None:
+                reasons.append("MvM robot pitch unmeasurable against original; owner review required")
+            elif f["f0_ratio"] <= 0:
+                reasons.append("MvM robot pitch ratio invalid; owner review required")
+            else:
+                reasons.append("MvM source-matched robot pitch requires owner review pending calibration")
     if (f.get("speaker") == "pyro" and f.get("mask_high_frequency_delta_log10") is not None
             and f["mask_high_frequency_delta_log10"] > .15):
         score += .06
@@ -177,12 +227,20 @@ def _default_embedder(path):
     return _unit(_speaker_session().run(None, feeds)[0].reshape(-1))
 
 
-def _pitch(samples):
+def _pitch_analysis(samples) -> dict:
+    """Estimate voiced F0 with a conservative, explainable reliability status.
+
+    A single plausible autocorrelation peak must not certify a robot take. These
+    minima are measurement-sufficiency heuristics, NOT perceptual pitch gates;
+    unsuccessful or unstable measurements explicitly require human review.
+    """
     import numpy as np
 
     frame = 640
     values = []
+    frames = 0
     for start in range(0, len(samples) - frame + 1, max(1, len(samples) // 48)):
+        frames += 1
         window = np.asarray(samples[start:start + frame], dtype=np.float64)
         if np.sqrt(np.mean(window * window)) < .015:
             continue
@@ -192,7 +250,30 @@ def _pitch(samples):
         peak = lower + int(np.argmax(autocorr[lower:upper + 1]))
         if autocorr[peak] / max(autocorr[0], 1e-12) >= .45:
             values.append(16000 / peak)
-    return float(np.median(values)) if values else None
+    f0 = None
+    if len(samples) < 3200:
+        # Overlapping windows do not provide independent evidence on a bark
+        # shorter than 200 ms, even when several autocorrelation peaks exist.
+        status = "insufficient_voicing"
+    elif not values:
+        status = "unvoiced"
+    elif len(values) < 3:
+        status = "insufficient_voicing"
+    else:
+        low, high = np.percentile(values, [25, 75])
+        # Broad or rare voiced windows suggest an unstable estimate. Treat such
+        # audio as unmeasurable, not as evidence of a correct or incorrect shift.
+        if len(values) / max(frames, 1) < .1 or high / low > 1.5:
+            status = "unreliable"
+        else:
+            f0 = float(np.median(values))
+            status = "measured"
+    return {"f0_hz": f0, "f0_status": status,
+            "f0_voiced_frames": len(values), "f0_total_frames": frames}
+
+
+def _pitch(samples):
+    return _pitch_analysis(samples)["f0_hz"]
 
 
 def _high_frequency_ratio(samples):
@@ -225,7 +306,7 @@ def _acoustic(samples):
     rms = max(float(np.sqrt(np.mean(samples.astype(np.float64) ** 2))), 1e-8)
     return {"duration_s": len(samples) / 16000, "leading_silence_s": leading,
             "trailing_silence_s": trailing, "rms_dbfs": 20 * math.log10(rms),
-            "f0_hz": _pitch(samples), "high_frequency_log_ratio": _high_frequency_ratio(samples)}
+            **_pitch_analysis(samples), "high_frequency_log_ratio": _high_frequency_ratio(samples)}
 
 
 @lru_cache(maxsize=1)
@@ -277,8 +358,9 @@ def verify_take(english_audio, hungarian_audio, english_text: str, hungarian_tex
     sequence of >=2 disjoint calibration paths for the target. Inject callable
     embedder(path) / transcriber(path) to run fully offline in tests. Production
     defaults use CPU ECAPA and a locally preinstalled CPU Whisper snapshot.
-    Score threshold reproduces the benchmark; extra explicit safety gates may
-    reject a take whose score alone is low, and must not be called its AUC.
+    Historical score cutoffs were calibrated using legacy MvM scoring. Live
+    source-matched MvM recordings require explicit owner review until the
+    corrected score is recalibrated; thresholds alone cannot approve them.
     """
     from qa import identity_check
     import numpy as np
@@ -324,7 +406,11 @@ def verify_take(english_audio, hungarian_audio, english_text: str, hungarian_tex
                "paired_bombinomicon_en_margin": (en_self - float(np.dot(others["bombinomicon"], en_embedding))
                                                     if speaker == "merasmus" and "bombinomicon" in others else None),
                "duration_ratio": hu["duration_s"] / en["duration_s"],
+               # This is a *source-matched* final-robot / original-robot F0
+               # comparison, never the DSP pitch multiplier (human -> robot).
                "is_mvm": is_mvm, "f0_ratio": f0_hu / f0_en if f0_hu and f0_en else None,
+               "pitch_comparison": ("measured" if f0_hu and f0_en else "unmeasurable"),
+               "pitch_reference": "final_hu_vs_original_en",
                "mask_high_frequency_delta_log10": (high_hu - high_en if high_hu is not None
                                                       and high_en is not None else None),
                "whisper_tag_mismatch": bool(tagged_whisper and hu["rms_dbfs"] - en["rms_dbfs"] < -4
@@ -342,17 +428,21 @@ def verify_take(english_audio, hungarian_audio, english_text: str, hungarian_tex
             "reasons": reasons, "metrics": metrics}
 
 
-def evaluate_benchmark_cards(cards: list[dict], *, threshold: float = BALANCED_BADNESS_THRESHOLD) -> dict:
+def evaluate_benchmark_cards(cards: list[dict], *, threshold: float = BALANCED_BADNESS_THRESHOLD,
+                             score_version: str = "source_matched_v2") -> dict:
     """Score owner labels; bad=positive, strictly above threshold=rejected.
 
-    Returns AUC=None if either class is absent. Tied score pairs get half
-    credit; precision/recall/FPR are None when their denominators are zero.
-    Dropped cards are excluded (also safe when caller already filtered them).
+    Frozen pre-T6.62 reports MUST request ``legacy_mvm_v1`` explicitly; the
+    default always uses current scoring. This prevents old benchmark AUC from
+    being silently presented as validation of the new MvM pitch comparison.
+    Returns AUC=None when either class is absent; ties count for half credit.
     """
+    if score_version not in ("source_matched_v2", "legacy_mvm_v1"):
+        raise ValueError(f"unknown verifier score version: {score_version}")
     rows = [card for card in cards if not card.get("dropped", False)]
     if any(row["verdict"] not in ("bad", "ok") for row in rows):
         raise ValueError("benchmark cards require bad/ok verdicts")
-    scored = [(row["verdict"], compute_composite_badness(row)[0]
+    scored = [(row["verdict"], compute_composite_badness(row, score_version=score_version)[0]
                if "negative_control_margin" in row else float(row["composite_badness"]))
               for row in rows]
     bad = [score for label, score in scored if label == "bad"]

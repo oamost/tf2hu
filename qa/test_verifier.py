@@ -67,12 +67,49 @@ class CompositeTests(unittest.TestCase):
                 self.assertGreater(score, BALANCED_BADNESS_THRESHOLD)
                 self.assertTrue(any("duration" in reason.lower() for reason in reasons))
 
-    def test_mvm_unshifted_pitch_is_rejected(self):
-        score, reasons = compute_composite_badness({**BASE, "is_mvm": True,
-                                                      "f0_ratio": .98,
-                                                      "negative_control_margin": .01})
-        self.assertGreater(score, BALANCED_BADNESS_THRESHOLD)
-        self.assertTrue(any("robot" in reason.lower() for reason in reasons))
+    def test_mvm_matches_original_robot_pitch_without_false_shift_penalty(self):
+        # The EN original is *already* robot-processed: HU_final / EN_robot == 1
+        # is a match, not evidence of a missing robot effect.
+        controls = {**BASE, "negative_control_margin": .01}
+        baseline_score, _ = compute_composite_badness(controls)
+        for ratio in (1.0, .98):
+            with self.subTest(ratio=ratio):
+                score, reasons = compute_composite_badness(
+                    {**controls, "is_mvm": True, "f0_ratio": ratio})
+                self.assertAlmostEqual(score, baseline_score)
+                self.assertFalse(any("robot pitch shift missing" in reason.lower()
+                                     for reason in reasons))
+                self.assertTrue(any("review" in reason.lower() for reason in reasons))
+
+    def test_unmeasurable_mvm_pitch_requires_review_not_automatic_pitch_success(self):
+        score, reasons = compute_composite_badness(
+            {**BASE, "is_mvm": True, "f0_ratio": None})
+        self.assertAlmostEqual(score, -.109)
+        self.assertTrue(any("pitch" in reason.lower() and "review" in reason.lower()
+                            for reason in reasons))
+
+    def test_unreliable_voicing_has_explicit_pitch_status(self):
+        from qa.verifier import _acoustic
+        empty = _acoustic(np.zeros(32000, dtype=np.float32))
+        self.assertIsNone(empty["f0_hz"])
+        self.assertEqual(empty["f0_status"], "unvoiced")
+        self.assertEqual(empty["f0_voiced_frames"], 0)
+        short = _acoustic((.2 * np.sin(2*np.pi*120*np.arange(800)/16000)).astype(np.float32))
+        self.assertIsNone(short["f0_hz"])
+        self.assertIn(short["f0_status"], ("insufficient_voicing", "unreliable"))
+        stable = _acoustic((.2 * np.sin(2*np.pi*120*np.arange(32000)/16000)).astype(np.float32))
+        self.assertAlmostEqual(stable["f0_hz"], 120, delta=8)
+        self.assertEqual(stable["f0_status"], "measured")
+        self.assertGreater(stable["f0_voiced_frames"], 3)
+        # Two disjoint, incompatible voiced registers produce a non-trustworthy
+        # single median F0, even though every frame has a good correlation peak.
+        slow = .2 * np.sin(2*np.pi*100*np.arange(16000)/16000)
+        fast = .2 * np.sin(2*np.pi*330*np.arange(16000)/16000)
+        unstable = _acoustic(np.concatenate([slow, fast]).astype(np.float32))
+        self.assertEqual(unstable["f0_status"], "unreliable")
+        self.assertIsNone(unstable["f0_hz"])
+        self.assertGreater(unstable["f0_voiced_frames"], 3)
+
 
     def test_pyro_mask_missing_is_rejected(self):
         score, reasons = compute_composite_badness({**BASE, "speaker": "pyro",
@@ -106,6 +143,36 @@ class CompositeTests(unittest.TestCase):
         self.assertAlmostEqual(score, .021)
         self.assertTrue(any("silence" in reason.lower() for reason in reasons))
 
+    def test_hungarian_accents_remain_distinguishable_without_punctuation_noise(self):
+        from qa.verifier import _normalize, text_features
+
+        self.assertEqual(_normalize("KÉSZ! [laughs]"), "kész")
+        self.assertEqual(_normalize("ke\u0301sz"), "kész")
+        self.assertNotEqual(_normalize("kész"), _normalize("kesz"))
+        self.assertNotEqual(_normalize("Amerika adta a majmot"),
+                            _normalize("Ámeriká ádtá á májmot"))
+        self.assertEqual(text_features("Kész!", "kész?")["token_similarity"], 1.)
+        accents = text_features("Amerika adta a majmot", "Ámeriká ádtá á májmot")
+        self.assertLess(accents["token_similarity"], 1.)
+        self.assertEqual([item["expected"] for item in accents["diacritic_mismatches"]],
+                         ["amerika", "adta", "a", "majmot"])
+
+    def test_missing_word_and_final_consonant_are_independent_asr_diagnostics(self):
+        from qa.verifier import text_features
+
+        ending = text_features("A futárt!", "a futár")
+        self.assertGreater(ending["token_similarity"], .8)
+        self.assertEqual(ending["missing_endings"],
+                         [{"expected": "futárt", "heard": "futár", "suffix": "t"}])
+        self.assertEqual(ending["omitted_words"], [])
+        omission = text_features("Ezt a fiúk mondták", "ezt fiúk mondták")
+        self.assertEqual(omission["omitted_words"], ["a"])
+        self.assertEqual(omission["missing_endings"], [])
+        clean = text_features("A fiúk!", "a fiúk?")
+        self.assertEqual(clean["missing_endings"], [])
+        self.assertEqual(clean["omitted_words"], [])
+        self.assertEqual(clean["diacritic_mismatches"], [])
+
     def test_fuzzy_compound_is_not_zero_token_overlap_or_substitution(self):
         from qa.verifier import text_features
         features = text_features("Újabb bombát hoznak!", "Új a bombáthoznak!")
@@ -135,7 +202,25 @@ class TakeTests(unittest.TestCase):
         self.assertGreater(result["metrics"]["negative_control_margin"], 0.)
         self.assertEqual(result["metrics"]["token_similarity"], 1.)
 
-    def test_mocked_identity_drift_fails_hard_floor(self):
+    def test_verified_take_exposes_asr_ending_hypothesis_without_automatic_veto(self):
+        wave = (.2 * np.sin(2*np.pi*120*np.arange(32000)/16000)).astype(np.float32)
+        embeddings = {"en.wav": [1., 0.], "hu.wav": [1., 0.],
+                      "ref1.wav": [1., 0.], "ref2.wav": [1., 0.],
+                      "negative.wav": [0., 1.]}
+        with patch("qa.verifier._decode_audio", return_value=wave):
+            result = verify_take("en.wav", "hu.wav", "Find the courier!", "Keresd a futárt!",
+                                 "medic", speaker_references=["ref1.wav", "ref2.wav"],
+                                 negative_references={"spy": ["negative.wav"]},
+                                 embedder=lambda path: embeddings[str(path)],
+                                 transcriber=lambda path: "Keresd a futár!")
+        self.assertEqual(result["metrics"]["missing_endings"],
+                         [{"expected": "futárt", "heard": "futár", "suffix": "t"}])
+        self.assertEqual(result["metrics"]["omitted_words"], [])
+        # One forced-HU Whisper transcript is a hypothesis, not a proof that
+        # the actual recording dropped this letter; no new uncalibrated gate.
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["reasons"], [])
+
         wave = (.2 * np.sin(2*np.pi*120*np.arange(32000)/16000)).astype(np.float32)
         embeddings = {"en.wav": [1., 0.], "hu.wav": [.2, .98],
                       "ref1.wav": [1., 0.], "ref2.wav": [1., 0.],
@@ -211,7 +296,7 @@ class TakeTests(unittest.TestCase):
         self.assertAlmostEqual(result["metrics"]["duration_ratio"], .3)
         self.assertTrue(any("duration" in reason for reason in result["reasons"]))
 
-    def test_mocked_unshifted_mvm_take_is_rejected_despite_strong_identity(self):
+    def test_matched_mvm_pitch_is_reviewed_without_false_shift_error(self):
         signal = (.2 * np.sin(2*np.pi*120*np.arange(32000)/16000)).astype(np.float32)
         embeddings = {"en.wav": [1., 0.], "hu.wav": [1., 0.],
                       "ref1.wav": [1., 0.], "ref2.wav": [1., 0.],
@@ -222,9 +307,31 @@ class TakeTests(unittest.TestCase):
                                  negative_references={"spy": ["negative.wav"]},
                                  is_mvm=True, embedder=lambda path: embeddings[str(path)],
                                  transcriber=lambda path: "Menj!")
+        # A matched pitch is no longer mislabeled as missing robot processing,
+        # but it still cannot become an automatic PASS until this QA feature
+        # and its score cutoffs are recalibrated on human-reviewed robot takes.
         self.assertFalse(result["passed"])
-        self.assertGreater(result["metrics"]["f0_ratio"], .85)
-        self.assertTrue(any("robot" in reason.lower() for reason in result["reasons"]))
+        self.assertAlmostEqual(result["metrics"]["f0_ratio"], 1.)
+        self.assertEqual(result["metrics"]["pitch_comparison"], "measured")
+        self.assertEqual(result["metrics"]["pitch_reference"], "final_hu_vs_original_en")
+        self.assertEqual(result["reasons"],
+                         ["MvM source-matched robot pitch requires owner review pending calibration"])
+
+    def test_unvoiced_mvm_requires_review_and_keeps_missing_ratio(self):
+        embeddings = {"en.wav": [1., 0.], "hu.wav": [1., 0.],
+                      "ref1.wav": [1., 0.], "ref2.wav": [1., 0.],
+                      "negative.wav": [0., 1.]}
+        with patch("qa.verifier._decode_audio", return_value=np.zeros(32000, dtype=np.float32)):
+            result = verify_take("en.wav", "hu.wav", "Go!", "Menj!", "medic",
+                                 speaker_references=["ref1.wav", "ref2.wav"],
+                                 negative_references={"spy": ["negative.wav"]},
+                                 is_mvm=True, embedder=lambda path: embeddings[str(path)],
+                                 transcriber=lambda path: "Menj!")
+        self.assertFalse(result["passed"])
+        self.assertIsNone(result["metrics"]["f0_ratio"])
+        self.assertEqual(result["metrics"]["pitch_comparison"], "unmeasurable")
+        self.assertTrue(any("pitch" in r.lower() and "review" in r.lower()
+                            for r in result["reasons"]))
 
     def test_mocked_unmuffled_pyro_take_is_rejected(self):
         times = np.arange(32000) / 16000
@@ -281,6 +388,38 @@ class TakeTests(unittest.TestCase):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_legacy_mvm_score_requires_explicit_version_and_never_changes_live_scoring(self):
+        mvm = {**BASE, "negative_control_margin": .01, "is_mvm": True, "f0_ratio": 1.0}
+        live, live_reasons = compute_composite_badness(mvm)
+        historical, historical_reasons = compute_composite_badness(
+            mvm, score_version="legacy_mvm_v1")
+        self.assertAlmostEqual(historical - live, .12)
+        self.assertTrue(any("review" in r.lower() for r in live_reasons))
+        self.assertIn("MvM robot pitch shift missing", historical_reasons)
+        self.assertNotIn("MvM robot pitch shift missing", live_reasons)
+
+        no_penalty = {**mvm, "f0_ratio": .85}
+        self.assertAlmostEqual(
+            compute_composite_badness(no_penalty)[0],
+            compute_composite_badness(no_penalty, score_version="legacy_mvm_v1")[0])
+        plain = {**mvm, "is_mvm": False}
+        self.assertAlmostEqual(
+            compute_composite_badness(plain)[0],
+            compute_composite_badness(plain, score_version="legacy_mvm_v1")[0])
+        with self.assertRaisesRegex(ValueError, "unknown verifier score version"):
+            compute_composite_badness(mvm, score_version="legacy")
+
+    def test_benchmark_legacy_switch_is_opt_in(self):
+        cards = [{**BASE, "negative_control_margin": .01, "verdict": "bad",
+                  "is_mvm": True, "f0_ratio": .98},
+                 {**BASE, "negative_control_margin": .01, "verdict": "ok"}]
+        current = evaluate_benchmark_cards(cards, threshold=.05)
+        legacy = evaluate_benchmark_cards(cards, threshold=.05, score_version="legacy_mvm_v1")
+        self.assertEqual(current["confusion"], {"TP": 0, "FP": 0, "TN": 1, "FN": 1})
+        self.assertEqual(legacy["confusion"], {"TP": 1, "FP": 0, "TN": 1, "FN": 0})
+        with self.assertRaisesRegex(ValueError, "unknown verifier score version"):
+            evaluate_benchmark_cards(cards, score_version="legacy")
+
     def test_auc_ties_and_confusion_count_bad_as_positive(self):
         cards = [{"verdict": "bad", "composite_badness": .5},
                  {"verdict": "bad", "composite_badness": .4},
@@ -301,10 +440,16 @@ class BenchmarkTests(unittest.TestCase):
         cards = [card for card in report["graded_cards"] if not card["dropped"]]
         self.assertEqual(len(cards), 60)
         for card in cards:
-            score, _reasons = compute_composite_badness(card)
-            self.assertAlmostEqual(score, card["composite_badness"], places=10)
-        high = evaluate_benchmark_cards(cards, threshold=HIGH_PRECISION_BADNESS_THRESHOLD)
-        balanced = evaluate_benchmark_cards(cards)
+            historical, _reasons = compute_composite_badness(
+                card, score_version="legacy_mvm_v1")
+            self.assertAlmostEqual(historical, card["composite_badness"], places=10)
+            current, _ = compute_composite_badness(card)
+            removed_penalty = (.12 if card.get("is_mvm") and card.get("f0_ratio") is not None
+                               and card["f0_ratio"] > .85 else 0.)
+            self.assertAlmostEqual(current, historical - removed_penalty, places=10)
+        high = evaluate_benchmark_cards(
+            cards, threshold=HIGH_PRECISION_BADNESS_THRESHOLD, score_version="legacy_mvm_v1")
+        balanced = evaluate_benchmark_cards(cards, score_version="legacy_mvm_v1")
         self.assertGreaterEqual(high["auc"], .88)
         self.assertEqual(high["confusion"], {"TP": 36, "FP": 2, "TN": 12, "FN": 10})
         self.assertEqual(balanced["confusion"], {"TP": 34, "FP": 0, "TN": 14, "FN": 12})
