@@ -10,7 +10,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from mapping.reference_set import voice_owner_for_path
+from mapping.train_manifest import identity_exclusion_reason
 from mapping.context import split_annotation
 
 DEFAULT_RATE = 48000
@@ -77,9 +77,9 @@ def build_speech_probes(manifest_rows, catalogue_rows, speaker):
     candidates = []
     for row in manifest_rows:
         path = row["path"]
-        if row["role"] not in ("train", "holdout") or path.lower().startswith("mvm/"):
+        if row["role"] not in ("train", "holdout") or row["speaker"] != speaker:
             continue
-        if voice_owner_for_path(path, row["speaker"]) != speaker:
+        if identity_exclusion_reason(path, row["speaker"]):
             continue
         text = by_path.get(path)
         if not text or text.get("verdict") != "translate":
@@ -159,8 +159,16 @@ def stage(manifest, source_root, output, rate=DEFAULT_RATE, force=False, jobs=8)
             for row in csv.DictReader(f, delimiter="\t"): prior[row["wav_path"]] = row
     with manifest.open(newline="", encoding="utf-8") as f: rows = list(csv.DictReader(f, delimiter="\t"))
     collisions = stem_collisions(rows)
-    todo = [row for row in rows if row["role"] in ("train", "holdout")]
     staged, counts, issues = [], {}, []
+    todo = []
+    for row in rows:
+        if row["role"] not in ("train", "holdout"):
+            continue
+        exclusion = identity_exclusion_reason(row["path"], row["speaker"])
+        if exclusion:
+            issues.append(f"{row['speaker']}/{row['path']}: skipped: {exclusion}")
+        else:
+            todo.append(row)
     def work(row):
         return stage_one(row, source_root, dataset, output, prior, collisions, rate, force)
     if jobs > 1 and len(todo) > 1:
@@ -179,6 +187,7 @@ def stage(manifest, source_root, output, rate=DEFAULT_RATE, force=False, jobs=8)
             for stale in role_dir.glob("*.wav"):
                 if stale.relative_to(output).as_posix() not in kept: stale.unlink()
     fields = ["speaker", "path", "role", "wav_path", "bytes", "sha256", "seconds", "source_sha256", "sample_rate"]
+    output.mkdir(parents=True, exist_ok=True)
     with index_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, delimiter="\t", lineterminator="\n"); w.writeheader(); w.writerows(staged)
     return {"counts": counts, "rows": staged, "issues": issues}

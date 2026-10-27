@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from mapping.build_lines import build
+from mapping.reference_set import voice_owner_for_path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "mapping" / "train_manifest.tsv"
@@ -18,6 +19,16 @@ OWNER_NAMES = {"scout", "soldier", "pyro", "demoman", "heavy", "engineer",
                "medic", "sniper", "spy", "blutarch", "redmond"}
 REPEATED_EVENT = re.compile(r"(pain|laugh|death|attack|idle|alert|taunt|cheer|hurt)\d*$")
 MERASMUS_GHOST_BOO_PATHS = {f"halloween_boo{number}.mp3" for number in range(1, 8)}
+
+
+def identity_exclusion_reason(path: str, speaker: str) -> str:
+    """Return why a clip cannot teach this speaker's clean identity, or empty."""
+    if path.lower().startswith("mvm/"):
+        return "robot-processed MvM variant; identity training uses clean voice"
+    owner = voice_owner_for_path(path, speaker)
+    if owner != speaker:
+        return f"voice owned by {owner}"
+    return ""
 
 
 def _text_key(text: str) -> str:
@@ -97,10 +108,11 @@ def generate() -> list[dict]:
                 reason = "shared recording; not a solo owner"
             elif speaker == "bot_worker":
                 reason = "sparse voice"
-            elif "/mvm/" in f"/{path.lower()}/" or "mvm_" in path.lower():
-                reason = "processed variant; pooled by event/text"
             else:
                 reason = "word-bearing source"
+            exclusion = identity_exclusion_reason(path, speaker)
+            if exclusion:
+                role, reason = "excluded", exclusion
         if path in MERASMUS_GHOST_BOO_PATHS:
             role, reason = "excluded", "Halloween.GhostBoo; not Merasmus voice"
         rows.append({"speaker": speaker, "path": path,

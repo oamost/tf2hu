@@ -7,6 +7,7 @@ from pathlib import Path
 
 from mapping import train_manifest
 from mapping.build_lines import build
+from mapping.reference_set import voice_owner_for_path
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,6 +94,31 @@ class TrainManifestTests(unittest.TestCase):
         self.assertEqual(merasmus_speech["speaker"], "merasmus")
         self.assertEqual(merasmus_speech["role"], "holdout")
         self.assertEqual(merasmus_speech["reason"], "word-bearing source")
+
+    def test_robot_processed_mvm_rows_are_visible_but_excluded(self):
+        verdicts = {row["id"]: row["verdict"] for row in self.catalogue}
+        robots = [row for row in self.manifest if row["path"].startswith("mvm/")]
+        self.assertTrue(robots)
+        for row in robots:
+            self.assertEqual(row["role"], "excluded", row["path"])
+            if verdicts[row["path"]] == "translate":
+                self.assertEqual(row["reason"],
+                                 "robot-processed MvM variant; identity training uses clean voice")
+
+    def test_foreign_owned_rows_are_visible_but_excluded(self):
+        foreign = [row for row in self.manifest
+                   if voice_owner_for_path(row["path"], row["speaker"]) != row["speaker"]]
+        self.assertEqual(len(foreign), 72)
+        for row in foreign:
+            self.assertEqual(row["role"], "excluded", row["path"])
+            self.assertEqual(row["reason"], "voice owned by bombinomicon")
+
+    def test_clean_owned_rows_keep_train_and_holdout_roles(self):
+        by_path = {row["path"]: row for row in self.manifest}
+        for path, role in (("compmode/cm_demo_gamewon_01.mp3", "train"),
+                           ("compmode/cm_demo_matchwon_01.mp3", "holdout")):
+            self.assertEqual(by_path[path]["role"], role)
+            self.assertEqual(by_path[path]["reason"], "word-bearing source")
 
     def test_sparse_shared_and_wordless_feasibility(self):
         by_speaker = defaultdict(list)

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mapping import rvc_dataset
+from mapping import rvc_dataset, train_manifest
 
 
 class DatasetTests(unittest.TestCase):
@@ -109,6 +109,51 @@ class DatasetTests(unittest.TestCase):
         self.assertTrue(rvc_dataset.validate_wav(wav, 48000, 0.5))
         with (self.source / "a/b.wav").open("ab") as f: f.write(b"changed")
         self.stage(); self.assertEqual(rvc_dataset.validate_wav(wav, 32000, 0.5), [])
+
+    def test_stage_rejects_contaminated_manifest_rows_and_reports_reasons(self):
+        import shutil
+        rows = [("alpha", "mvm/norm/robot.wav", 0.5, "robot", "train", ""),
+                ("merasmus", "halloween_merasmus/sf12_bcon_test.wav", 0.5,
+                 "foreign", "holdout", "")]
+        with self.manifest.open("a", newline="") as handle:
+            csv.writer(handle, delimiter="\t").writerows(rows)
+        for _, path, *_ in rows:
+            destination = self.source / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.source / "a/b.wav", destination)
+        result = self.stage()
+        self.assertEqual({row["path"] for row in result["rows"]}, {"a/b.wav", "a/c.wav"})
+        self.assertEqual(result["counts"], {"alpha": {"train": 1, "holdout": 1}})
+        self.assertEqual(result["issues"], [
+            "alpha/mvm/norm/robot.wav: skipped: robot-processed MvM variant; identity training uses clean voice",
+            "merasmus/halloween_merasmus/sf12_bcon_test.wav: skipped: voice owned by bombinomicon",
+        ])
+        self.assertEqual(len(list((self.output / "dataset").rglob("*.wav"))), 2)
+
+    def test_stage_reports_all_contaminated_rows_without_staging_audio(self):
+        with self.manifest.open("w", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t")
+            writer.writerow(train_manifest.COLUMNS)
+            writer.writerow(("alpha", "mvm/mght/robot.wav", 0.5, "robot", "train", ""))
+        result = self.stage()
+        self.assertEqual(result["rows"], [])
+        self.assertEqual(result["counts"], {})
+        self.assertEqual(result["issues"], [
+            "alpha/mvm/mght/robot.wav: skipped: robot-processed MvM variant; identity training uses clean voice",
+        ])
+        self.assertFalse(list(self.output.rglob("*.wav")))
+
+    def test_identity_exclusion_predicate_is_shared_with_manifest(self):
+        self.assertIs(rvc_dataset.identity_exclusion_reason,
+                      train_manifest.identity_exclusion_reason)
+        for path, speaker, reason in (
+            ("mvm/norm/medic.mp3", "medic",
+             "robot-processed MvM variant; identity training uses clean voice"),
+            ("halloween_merasmus/sf12_bcon_test.mp3", "merasmus", "voice owned by bombinomicon"),
+            ("halloween_merasmus/sf12_bcon_test.mp3", "bombinomicon", ""),
+            ("medic_mvm_spoken.mp3", "medic", ""),
+        ):
+            self.assertEqual(train_manifest.identity_exclusion_reason(path, speaker), reason)
 
     def test_same_stem_with_two_suffixes_keeps_both_clips(self):
         rows = [("alpha", "s/hit.mp3", 0.5, "g4", "train", ""),
