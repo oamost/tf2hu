@@ -10,6 +10,14 @@ Single-pair manifest shape (a JSON list):
        "english_audio": "/abs/path.mp3", "hungarian_audio": "/abs/path.wav",
        "english_text": "...", "hungarian_text": "..."}]
 
+Any item may also include optional free-text ``"notes"`` (for example,
+``"model 4c447d - pretrained 40ep"``), shown in small text on its card.
+``build_html`` and ``write_page`` accept an optional ``summary`` mapping such as
+``{"medic": "model 4c447d - pretrained 40ep"}``, rendered in a collapsed
+"Speaker models" header block, sorted by speaker. The JSON manifest remains a
+list; page summaries are supplied through the Python API, not the CLI. All notes
+and summary text are escaped. Without either addition, HTML is unchanged.
+
 Comparison items use ``{"id": "...", "speaker": "...", "kind": "comparison",
 "clips": [{"label": "private arm name", "audio": "/abs/path.wav"}, ...],
 "text": "Hungarian text (optional)", "reference_text": "English (optional)",
@@ -23,6 +31,7 @@ page keeps working when the tree is moved.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 import hashlib
 import html
 import json
@@ -101,6 +110,8 @@ def _row(item: dict, base_dir: Path) -> str:
     line_id = _escaped(item["id"])
     speaker = _escaped(item.get("speaker", ""))
     kind = _escaped(item.get("kind", ""))
+    notes = (f'\n      <p class="item-notes"><small>{_escaped(item["notes"])}</small></p>'
+             if item.get("notes") else "")
     comparison = "clips" in item
     if comparison:
         clips = list(item["clips"])
@@ -139,7 +150,7 @@ def _row(item: dict, base_dir: Path) -> str:
           <button type="button" class="bad" title="flag a problem">&#10007;</button>
           {pref_controls}
         </span>
-      </header>
+      </header>{notes}
       <div class="pair">{players}
       </div>
       {text}
@@ -147,7 +158,8 @@ def _row(item: dict, base_dir: Path) -> str:
     </section>"""
 
 
-def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
+def build_html(items: list[dict], *, title: str, base_dir: str | Path,
+               summary: Mapping[str, str] | None = None) -> str:
     """Return the complete page for the given manifest items."""
     if not items:
         raise ValueError("at least one item is required")
@@ -170,6 +182,27 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
     options = "\n".join(f'          <option value="{_escaped(name)}">{_escaped(name)}</option>'
                         for name in speakers)
     rows = "\n".join(_row(item, base) for item in items)
+    metadata_styles = ""
+    if any(item.get("notes") for item in items):
+        metadata_styles += "  .item-notes { margin: .25rem 0; opacity: .75; }\n"
+    summary_html = ""
+    if summary:
+        entries = "\n".join(f'    <dt>{_escaped(name)}</dt><dd>{_escaped(description)}</dd>'
+                            for name, description in sorted(summary.items()))
+        summary_html = f'''
+<details class="model-summary">
+  <summary>Speaker models</summary>
+  <dl>
+{entries}
+  </dl>
+</details>'''
+        metadata_styles += """  .model-summary { margin: .5rem 0; font-size: .9em; overflow-wrap: anywhere; }
+  .model-summary summary { cursor: pointer; }
+  .model-summary dl { display: grid; grid-template-columns: auto minmax(0, 1fr);
+                      gap: .15rem .75rem; margin: .5rem 0; }
+  .model-summary dt { font-weight: 600; }
+  .model-summary dd { margin: 0; }
+"""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -211,11 +244,11 @@ def build_html(items: list[dict], *, title: str, base_dir: str | Path) -> str:
   .text .en {{ opacity: .65; }}
   .text .hu {{ font-weight: 600; }}
   .note {{ width: 100%; font: inherit; padding: .25rem .4rem; margin-top: .35rem; }}
-  @media (max-width: 760px) {{ .pair {{ grid-template-columns: 1fr; }} }}
+{metadata_styles}  @media (max-width: 760px) {{ .pair {{ grid-template-columns: 1fr; }} }}
 </style>
 </head>
 <body>
-<h1>{_escaped(title)}</h1>
+<h1>{_escaped(title)}</h1>{summary_html}
 <div class="toolbar">
   <button type="button" id="sequence">Play sequence</button>
   <button type="button" id="stop">Stop</button>
@@ -358,11 +391,13 @@ paint();
 """
 
 
-def write_page(items: list[dict], output: str | Path, *, title: str) -> Path:
+def write_page(items: list[dict], output: str | Path, *, title: str,
+               summary: Mapping[str, str] | None = None) -> Path:
     """Write the page next to audio it can reach and return its path."""
     target = Path(output)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(build_html(items, title=title, base_dir=target.parent), encoding="utf-8")
+    target.write_text(build_html(items, title=title, base_dir=target.parent, summary=summary),
+                      encoding="utf-8")
     return target
 
 

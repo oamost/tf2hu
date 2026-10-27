@@ -48,6 +48,57 @@ class ListeningPageTests(unittest.TestCase):
         self.assertEqual(text.count("<audio "), 4)
         self.assertEqual(text.count('class="line"'), 2)
 
+    def test_optional_notes_are_escaped_on_pair_and_comparison_cards(self):
+        notes = 'model <script>alert("x")</script> & pretrained 40ep'
+        items = [sample_item(notes=notes),
+                 {"id": "C1", "clips": [{"audio": "one.wav"}], "notes": notes}]
+        text = listening_page.build_html(items, title="T", base_dir=ROOT)
+        self.assertEqual(text.count('class="item-notes"'), 2)
+        self.assertEqual(text.count('<small>model &lt;script&gt;alert(&quot;x&quot;)'
+                                    '&lt;/script&gt; &amp; pretrained 40ep</small>'), 2)
+        self.assertNotIn(notes, text)
+        self.assertNotIn('class="model-summary"', text)
+        self.assertEqual(text.count('class="note" type="text"'), 2)
+
+    def test_summary_is_collapsible_sorted_and_escapes_speakers_and_models(self):
+        summary = {'spy <img src=x>': 'model "abc" & <script>bad</script>',
+                   'medic': 'model 4c447d - pretrained 40ep'}
+        text = listening_page.build_html([sample_item()], title="T", base_dir=ROOT,
+                                        summary=summary)
+        self.assertIn('<details class="model-summary">', text)
+        self.assertNotIn('<details class="model-summary" open', text)
+        self.assertIn('<summary>Speaker models</summary>', text)
+        self.assertIn('<dt>spy &lt;img src=x&gt;</dt>', text)
+        self.assertIn('<dd>model &quot;abc&quot; &amp; &lt;script&gt;bad&lt;/script&gt;</dd>', text)
+        self.assertLess(text.index('<dt>medic</dt>'), text.index('<dt>spy '))
+        self.assertLess(text.index('<details '), text.index('<div class="toolbar">'))
+        self.assertNotIn('<img src=x>', text)
+        self.assertNotIn('<script>bad</script>', text)
+
+    def test_no_metadata_keeps_repeatable_output_without_summary_markup(self):
+        items = [sample_item()]
+        first = listening_page.build_html(items, title="T", base_dir=ROOT)
+        second = listening_page.build_html(items, title="T", base_dir=ROOT)
+        self.assertEqual(first, second)
+        self.assertEqual(first, listening_page.build_html(
+            items, title="T", base_dir=ROOT, summary=None))
+        self.assertEqual(first, listening_page.build_html(
+            items, title="T", base_dir=ROOT, summary={}))
+        self.assertNotIn('model-summary', first)
+        self.assertNotIn('<summary>', first)
+        self.assertNotIn('item-notes', first)
+
+    def test_write_page_includes_optional_summary_and_item_notes(self):
+        with self.temp_dir() as directory:
+            output = Path(directory) / "listen.html"
+            target = listening_page.write_page(
+                [sample_item(notes="take model 4c447d")], output, title="T",
+                summary={"unit": "pretrained 40ep"})
+            self.assertEqual(target, output)
+            text = output.read_text(encoding="utf-8")
+            self.assertIn('<dt>unit</dt><dd>pretrained 40ep</dd>', text)
+            self.assertIn('<small>take model 4c447d</small>', text)
+
     def test_rejects_empty_manifest_and_missing_fields(self):
         with self.assertRaisesRegex(ValueError, "at least one item"):
             listening_page.build_html([], title="T", base_dir=ROOT)
