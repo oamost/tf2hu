@@ -92,6 +92,10 @@ def profile_fingerprint(profile: SpeakerVoiceProfile) -> str:
 
 def _convert_rvc(profile: SpeakerVoiceProfile, source_dir: Path, target_dir: Path,
                  lines: list[SynthLineSpec], runner) -> dict[str, dict]:
+    # The RVC CLI runs from its own working directory, so every path handed to
+    # it must be absolute or it resolves inside thirdparty/rvc/bin.
+    source_dir = Path(source_dir).resolve()
+    target_dir = Path(target_dir).resolve()
     target_dir.mkdir(parents=True, exist_ok=True)
     sources = sorted(source_dir.glob("*.wav"))
     try:
