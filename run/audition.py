@@ -257,6 +257,8 @@ def main(argv=None) -> int:
         selected[speaker] = rows
 
     root.mkdir(parents=True, exist_ok=True)
+    ledger = (json.loads(ledger_path.read_text(encoding="utf-8"))
+              if ledger_path.is_file() else {})
     selection_path = root / "selection.json"
     selection_draft = root / "selection.json.writing"
     try:
@@ -268,20 +270,35 @@ def main(argv=None) -> int:
         selection_draft.unlink(missing_ok=True)
 
     if not args.skip_render:
-        report = run_dub(speakers=speakers, output_root=output_root,
-                         staging_root=staging_root, ledger_path=ledger_path,
-                         model_store=model_store,
-                         use_rvc=True, seed=args.seed,
-                         line_ids={speaker: [row["line_id"] for row in rows]
-                                   for speaker, rows in selected.items()},
-                         gate=_forced_accept(_default_intelligibility_gate),
-                         dry_run=False, allow_unvalidated=True,
-                         candidate_models=candidates or None)
-        if report.get("failed_lines") or report.get("failed_batches"):
-            gate_failures = (report.get("gate") or {}).get("failures", [])
-            raise RuntimeError(
-                f"audition render failed for {report.get('failed_lines', 0)} lines: "
-                + json.dumps((report.get("failed_batches") or gate_failures)[:3])[:600])
+        # A rerun resumes: the selection is fixed by (speaker, seed), but a take
+        # the ledger already proves complete is not rendered again. ``run_dub``
+        # refuses a requested line that is no longer pending, so the request has
+        # to be narrowed to what is actually missing — otherwise an interrupted
+        # audition could never be finished.
+        wanted = {}
+        for speaker in speakers:
+            current = plan_speaker(speaker, require_rvc=True, model_store=model_store,
+                                   allow_unvalidated=True, ledger=ledger,
+                                   candidate_models=candidates or None)
+            pending = {row["line_id"] for row in current["pending_lines"]}
+            wanted[speaker] = [row["line_id"] for row in selected[speaker]
+                               if row["line_id"] in pending]
+        if any(wanted.values()):
+            report = run_dub(speakers=speakers, output_root=output_root,
+                             staging_root=staging_root, ledger_path=ledger_path,
+                             model_store=model_store,
+                             use_rvc=True, seed=args.seed,
+                             line_ids=wanted,
+                             gate=_forced_accept(_default_intelligibility_gate),
+                             dry_run=False, allow_unvalidated=True,
+                             candidate_models=candidates or None)
+            if report.get("failed_lines") or report.get("failed_batches"):
+                gate_failures = (report.get("gate") or {}).get("failures", [])
+                raise RuntimeError(
+                    f"audition render failed for {report.get('failed_lines', 0)} lines: "
+                    + json.dumps((report.get("failed_batches") or gate_failures)[:3])[:600])
+        else:
+            report = {}
     else:
         report = {}
 

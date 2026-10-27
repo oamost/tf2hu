@@ -68,6 +68,64 @@ class TakePathTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
+    def test_a_second_render_only_fills_in_the_missing_takes(self):
+        """An interrupted audition must resume instead of refusing its own work.
+
+        The selection is fixed by (speaker, seed), while ``run_dub`` refuses a
+        requested line that the ledger already proves complete, so a plain rerun
+        raised "requested lines are not pending" instead of rendering the few
+        takes that failed.
+        """
+        model_hash = "a" * 64
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            first = line("L1")
+            second = line("L2", rel_path="compmode/example_02.mp3")
+            take_one = _take_path(root / "output", first["rel_path"])
+            take_one.parent.mkdir(parents=True)
+            take_one.write_bytes(b"take-one")
+            write_take_ledger(directory, "unit", "L1", take_one, model_hash)
+            selection_plan = plan_for([first, second], model_hash=model_hash)
+            resume_plan = plan_for([second], model_hash=model_hash)
+
+            def fake_run(**kwargs):
+                self.assertEqual(kwargs["line_ids"], {"unit": ["L2"]})
+                take = _take_path(root / "output", second["rel_path"])
+                take.parent.mkdir(parents=True, exist_ok=True)
+                take.write_bytes(b"take-two")
+                ledger = json.loads((root / "ledger.json").read_text())
+                ledger.setdefault("unit", {})["L2"] = {
+                    "rvc_model_hash": model_hash,
+                    "output_sha256": hashlib.sha256(b"take-two").hexdigest()}
+                (root / "ledger.json").write_text(json.dumps(ledger))
+                return {"gate": {}}
+
+            with mock.patch("run.generate_dub.plan_speaker",
+                            side_effect=[selection_plan, resume_plan]), \
+                    mock.patch("run.generate_dub.run_dub", side_effect=fake_run) as run, \
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
+                main(["--speakers", "unit", "--count", "2", "--root", directory])
+            self.assertEqual(run.call_count, 1)
+            rows = (root / "audition.tsv").read_text().splitlines()
+            self.assertEqual(len(rows) - 1, 2)
+
+    def test_a_complete_audition_does_not_render_or_refuse(self):
+        model_hash = "a" * 64
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            only = line("L1")
+            take = _take_path(root / "output", only["rel_path"])
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"take-one")
+            write_take_ledger(directory, "unit", "L1", take, model_hash)
+            with mock.patch("run.generate_dub.plan_speaker",
+                            side_effect=[plan_for([only], model_hash=model_hash),
+                                         plan_for([])]), \
+                    mock.patch("run.generate_dub.run_dub") as run, \
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
+                main(["--speakers", "unit", "--count", "1", "--root", directory])
+            run.assert_not_called()
+
     def test_missing_take_fails_closed_and_names_the_line(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             with mock.patch("run.generate_dub.plan_speaker",
