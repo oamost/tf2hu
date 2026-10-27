@@ -341,6 +341,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         # unvalidated donors never qualify for preview reuse.
         reusable_preview = allow_unvalidated and digest is not None and donor is None
         if ((not require_rvc or ready or reusable_preview) and not old.get("rejected")
+                and (allow_unvalidated or not old.get("audition_only"))
                 and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == row["refs_hash"]
                 and old.get("rvc_model_hash") == row["rvc_model_hash"]
                 and _resume_evidence_matches(old, target)):
@@ -498,7 +499,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             batch_size: int = 100, limit_per_speaker: int | None = None,
             line_ids: dict[str, list[str]] | None = None,
             apply_accents: bool = True, use_rvc: bool = False,
-            allow_unvalidated: bool = False,
+             allow_unvalidated: bool = False,
+             audition_only: bool = False,
             candidate_models: dict[str, str | Path] | None = None,
             candidate_dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset",
             delivery_match_refs: bool = False,
@@ -514,6 +516,11 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     from pipeline.synthesis_request import Sampling
     from pipeline.voice_synth import SpeakerVoiceProfile, SynthLineSpec, synthesize_speaker_batch
 
+    if audition_only:
+        staging = (ROOT / "bin/staging").resolve()
+        if (not allow_unvalidated or any(not Path(path).resolve().is_relative_to(staging)
+                for path in (output_root, staging_root, ledger_path))):
+            raise ValueError("audition-only writes require explicit preview and isolated staging paths")
     if gate is not None and intelligibility_gate is not None:
         raise ValueError("provide only one of gate or intelligibility_gate")
     if verifier_mode not in ("off", "balanced", "high_precision"):
@@ -697,11 +704,11 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                                     and not verifier_results[row["line_id"]]["passed"]))
                     gate_summary["verdicts"].append(
                         {"line_id": row["line_id"], "similarity": similarity,
-                         "passed": not rejected, "written": not rejected,
+                          "passed": not rejected, "written": not rejected or audition_only,
                          "short_line": short_line, "problems": problems,
                          "duration_ratio": duration_ratio,
                          "audition_passed": gate_report.get("audition_passed")})
-                    if rejected:
+                    if rejected and not audition_only:
                         gate_summary["failed_lines"] += 1
                         report["failed_lines"] += 1
                         previous = ledger.setdefault(current["speaker"], {}).get(row["line_id"], {})
@@ -724,9 +731,11 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                         ledger[current["speaker"]][row["line_id"]] = rejection
                         gate_summary["failures"].append(failure)
                     elif short_line:
+                        if rejected:
+                            gate_summary["failed_lines"] += 1
                         accepted.append(row)
                     else:
-                        gate_summary["passed_lines"] += 1
+                        gate_summary["failed_lines" if rejected else "passed_lines"] += 1
                         accepted.append(row)
                     if row in accepted:
                         if duration_ratio is not None:
@@ -762,6 +771,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     "output_sha256": encoded["sha256"],
                     "profile_hash": result["profile_hash"],
                     "attempts": ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0)}
+                if audition_only:
+                    ledger[current["speaker"]][row["line_id"]]["audition_only"] = True
                 if isinstance(dsp_metadata, dict):
                     for key in ("pitch_ratio", "english_f0_hz"):
                         if key in dsp_metadata:

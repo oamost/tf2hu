@@ -674,7 +674,7 @@ class DubRunnerTests(unittest.TestCase):
 
     def _run_gate_case(self, root, lines, gate, *, batch_size=10,
                        take_seconds=None, received_seeds=None, speaker="unit",
-                       input_root=None, identity_gate=None):
+                       input_root=None, identity_gate=None, audition_only=False):
         from run.generate_dub import run_dub
         model = root / "models" / speaker
         model.mkdir(parents=True, exist_ok=True)
@@ -714,7 +714,37 @@ class DubRunnerTests(unittest.TestCase):
                            staging_root=root / "staging", ledger_path=root / "ledger.json",
                            model_store=root / "models", skip_gpu_check=True,
                            batch_size=batch_size, gate=gate, identity_gate=identity_gate,
+                           **({"audition_only": True, "allow_unvalidated": True}
+                              if audition_only else {}),
                            input_root=input_root or root / "input")
+
+    def test_audition_can_show_bad_timing_without_accepting_it_for_production(self):
+        from run.generate_dub import plan_speaker, run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            lines[0]["seconds"] = 1.0
+            try:
+                report = self._run_gate_case(root, lines, self.fake_gate({}),
+                                             take_seconds=4.0, audition_only=True)
+            except TypeError as exc:
+                self.fail(f"isolated audition write missing: {exc}")
+            self.assertEqual(report["failed_lines"], 0)
+            self.assertEqual(report["completed_lines"], 1)
+            verdict = report["gate"]["verdicts"][0]
+            self.assertFalse(verdict["passed"])
+            self.assertTrue(verdict["written"])
+            self.assertIn("duration_runaway", verdict["problems"])
+            ledger = json.loads((root / "ledger.json").read_text())
+            self.assertTrue(ledger["unit"]["L1"]["audition_only"])
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                    "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)):
+                plan = plan_speaker("unit", output_root=root / "out", ledger=ledger,
+                                    model_store=root / "models")
+            self.assertEqual(plan["completed_lines"], 0)
+            with self.assertRaisesRegex(ValueError, "staging|audition"):
+                run_dub(speakers=[], audition_only=True, allow_unvalidated=True,
+                        output_root=ROOT / "output")
 
     def test_duration_runaway_rejected_and_retry_advances_seed(self):
         import json

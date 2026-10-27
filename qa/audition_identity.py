@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -118,8 +119,11 @@ def score_takes(takes, references, *, embedder=None):
         for row in rows:
             path = Path(row["path"])
             item = {"line_id": row["line_id"], "speaker": speaker, "score": None,
+                    "model_sha256": row.get("model_sha256", ""),
+                    "audio_sha256": None,
                     "ceiling": bar, "ratio_to_ceiling": None}
             try:
+                item["audio_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
                 vector = _checked_embedding(path, active)
                 if center is None:
                     item["error"] = report["error"]

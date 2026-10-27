@@ -349,6 +349,40 @@ class NoteTests(unittest.TestCase):
 
 
 class ForcedAcceptVisibilityTests(unittest.TestCase):
+    def test_saved_diagnostic_for_other_take_bytes_is_refused(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            take = _take_path(root / "output", "compmode/example_01.mp3")
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"new take")
+            write_take_ledger(root, "unit", "L1", take, "a" * 64)
+            (root / "gate-verdicts.json").write_text(json.dumps({"schema": 2,
+                "model_sha256": {"unit": "a" * 64}, "verdicts": [{"line_id": "L1",
+                "passed": True, "similarity": 0.99,
+                "audio_sha256": hashlib.sha256(b"old take").hexdigest()}]}))
+            with mock.patch("run.generate_dub.plan_speaker",
+                            return_value=plan_for([line("L1")], model_hash="a" * 64)):
+                with self.assertRaisesRegex(RuntimeError, "different take|measure-takes"):
+                    main(["--speakers", "unit", "--count", "1", "--root", directory,
+                          "--skip-render"])
+
+    def test_identity_report_for_other_take_or_model_is_suppressed(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            path = Path(directory) / "identity.json"
+            path.write_text(json.dumps({"takes": [{"line_id": "L1", "speaker": "unit",
+                "score": 0.99, "ceiling": 0.9, "ratio_to_ceiling": 1.1,
+                "model_sha256": "a" * 64, "audio_sha256": "b" * 64}],
+                "speakers": {"unit": {"median": 0.99, "n": 1}}}))
+            for audio_hash, model_hash in (("c" * 64, "a" * 64), ("b" * 64, "d" * 64)):
+                with self.subTest(audio=audio_hash, model=model_hash):
+                    try:
+                        scores, speakers = _load_identity(path, take_hashes={"L1": audio_hash},
+                                                         model_hashes={"L1": model_hash})
+                    except TypeError as exc:
+                        self.fail(f"identity binding missing: {exc}")
+                    self.assertIsNone(scores["L1"]["score"])
+                    self.assertEqual(_identity_summary(speakers.get("unit")), "")
+
     def test_a_forced_line_shows_its_real_verdict_in_the_sidecar(self):
         plan = plan_for([line("L1")])
         gate = {"verdicts": [{"line_id": "L1", "similarity": 0.61, "passed": True,

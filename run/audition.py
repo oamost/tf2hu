@@ -147,7 +147,8 @@ def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
     return " · ".join(parts)
 
 
-def _load_identity(path: Path) -> tuple[dict[str, dict], dict[str, dict]]:
+def _load_identity(path: Path, *, take_hashes: dict | None = None,
+                   model_hashes: dict | None = None) -> tuple[dict[str, dict], dict[str, dict]]:
     """Read a measured identity report: per-take scores and per-speaker reports.
 
     The report is written by ``qa.audition_identity``. A file that does not
@@ -158,16 +159,24 @@ def _load_identity(path: Path) -> tuple[dict[str, dict], dict[str, dict]]:
     takes = document.get("takes") if isinstance(document, dict) else None
     if not isinstance(takes, list):
         raise ValueError(f"{path}: identity report has no 'takes' list")
-    scores = {}
+    scores, stale_speakers = {}, set()
     for take in takes:
         if not isinstance(take, dict) or "line_id" not in take:
             raise ValueError(f"{path}: identity take without a line_id")
         scores[take["line_id"]] = {key: take.get(key) for key in
                                    ("score", "ceiling", "ratio_to_ceiling")}
+        if (take_hashes is not None and
+                (take["line_id"] not in take_hashes
+                 or take["line_id"] not in (model_hashes or {})
+                 or take.get("audio_sha256") != take_hashes.get(take["line_id"])
+                 or take.get("model_sha256") != (model_hashes or {}).get(take["line_id"]))):
+            scores[take["line_id"]] = {"score": None, "ceiling": None, "ratio_to_ceiling": None}
+            stale_speakers.add(take.get("speaker"))
     speakers = document.get("speakers")
     if not isinstance(speakers, dict):
         raise ValueError(f"{path}: identity report has no per-speaker section")
-    return scores, speakers
+    return scores, {speaker: report for speaker, report in speakers.items()
+                    if speaker not in stale_speakers}
 
 
 def _identity_summary(report: dict | None) -> str:
@@ -204,6 +213,9 @@ def _gate_notes(verdicts: dict[str, dict]) -> dict[str, str]:
             note += " · measurement unavailable"
         if verdict.get("duration_ratio") is not None:
             note += f" · duration {verdict['duration_ratio']:.2f}× English"
+        for problem in verdict.get("problems", []):
+            if str(problem).startswith("duration"):
+                note += f" · {problem}"
         notes[line_id] = note
     return notes
 
@@ -359,6 +371,7 @@ def main(argv=None) -> int:
                              line_ids=wanted,
                              gate=_forced_accept(_default_intelligibility_gate),
                              dry_run=False, allow_unvalidated=True,
+                             audition_only=True,
                              candidate_models=candidates or None)
             if report.get("failed_lines") or report.get("failed_batches"):
                 gate_failures = (report.get("gate") or {}).get("failures", [])
@@ -400,7 +413,8 @@ def main(argv=None) -> int:
                 "--skip-render cannot audition the requested candidate; existing "
                 "takes were rendered with a different model for: "
                 + ", ".join(sorted(stale_candidates)) + "; render again")
-    if not gate.get("verdicts") and verdicts_path.is_file():
+    reused_gate = not gate.get("verdicts") and verdicts_path.is_file()
+    if reused_gate:
         # Rebuilding the page must not lose the measurement it was rendered with,
         # but a verdict from another model must not be shown under this one.
         saved = json.loads(verdicts_path.read_text())
@@ -417,7 +431,17 @@ def main(argv=None) -> int:
                 "mean_similarity": None, "min_similarity": None}
     verdicts = {verdict["line_id"]: verdict
                 for verdict in gate.get("verdicts", []) if "line_id" in verdict}
-    for line_id, verdict in verdicts.items():
+    for line_id, verdict in list(verdicts.items()):
+        if line_id not in rendered:
+            del verdicts[line_id]
+            continue
+        actual_hash = hashlib.sha256(rendered[line_id].read_bytes()).hexdigest()
+        if reused_gate and verdict.get("audio_sha256") != actual_hash:
+            if verdict.get("audio_sha256"):
+                raise RuntimeError("saved gate verdict belongs to a different take; use --measure-takes")
+            del verdicts[line_id]  # Legacy model-only evidence cannot prove this take's score.
+            continue
+        verdict["audio_sha256"] = actual_hash
         original = verdict.get("audition_passed")
         if original is not None:
             verdicts[line_id] = {**verdict,
@@ -452,7 +476,11 @@ def main(argv=None) -> int:
                      else root / "identity.json")
     identity, identity_speakers = ({}, {})
     if identity_path.is_file():
-        identity, identity_speakers = _load_identity(identity_path)
+        identity, identity_speakers = _load_identity(identity_path,
+            take_hashes={key: hashlib.sha256(path.read_bytes()).hexdigest()
+                         for key, path in rendered.items()},
+            model_hashes={row["line_id"]: models_now[speaker]
+                          for speaker, rows in selected.items() for row in rows})
     for speaker in speakers:
         clause = _identity_summary(identity_speakers.get(speaker))
         if clause:

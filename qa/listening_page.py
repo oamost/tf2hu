@@ -158,9 +158,9 @@ def _row(item: dict, base_dir: Path) -> str:
         hungarian_audio = _escaped(_relative(item["hungarian_audio"], base_dir))
         english_text = _escaped(item.get("english_text", ""))
         hungarian_text = _escaped(item.get("hungarian_text", ""))
-        players = f'''        <div class="side"><label>EN</label><audio controls preload="none" src="{english_audio}"></audio></div>
-        <div class="side"><label>HU</label><audio controls preload="none" src="{hungarian_audio}"></audio></div>'''
-        text = f'<p class="text"><span class="en">{english_text}</span><span class="hu">{hungarian_text}</span></p>'
+        players = f'''        <div class="side"><label>HU</label><audio controls preload="none" src="{hungarian_audio}"></audio></div>
+        <div class="side"><label>EN</label><audio controls preload="none" src="{english_audio}"></audio></div>'''
+        text = f'<p class="text"><span class="hu">{hungarian_text}</span><span class="en">{english_text}</span></p>'
         pref_controls = ""
     return f"""    <section class="line" data-id="{line_id}" data-speaker="{speaker}"
              data-kind="{kind}">

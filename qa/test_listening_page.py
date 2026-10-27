@@ -48,6 +48,10 @@ class ListeningPageTests(unittest.TestCase):
         self.assertEqual(text.count("<audio "), 4)
         self.assertEqual(text.count('class="line"'), 2)
 
+    def test_pair_plays_hungarian_before_the_original_english(self):
+        text = listening_page.build_html([sample_item()], title="T", base_dir=ROOT)
+        self.assertLess(text.index('<label>HU</label>'), text.index('<label>EN</label>'))
+
     def test_optional_notes_are_escaped_on_pair_and_comparison_cards(self):
         notes = 'model <script>alert("x")</script> & pretrained 40ep'
         items = [sample_item(notes=notes),
