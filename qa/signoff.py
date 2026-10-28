@@ -20,6 +20,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import sys
 from typing import NamedTuple
 
 
@@ -685,17 +686,60 @@ def evaluate_production_eligibility(store, *, speaker, line_id, line_hash,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audition-dir", type=Path, required=True)
-    parser.add_argument("--record", type=Path, default=DEFAULT_RECORD)
+    parser.add_argument("--record", type=Path,
+                        help="decision TSV (defaults by selected mode)")
     parser.add_argument("--date", required=True, help="Owner judgment date, YYYY-MM-DD")
     parser.add_argument("--speaker", required=True)
     parser.add_argument("--verdict", choices=VERDICTS, required=True)
-    parser.add_argument("--basis", choices=BASES, required=True)
-    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--scope", choices=PRODUCTION_SCOPES,
+                        help="record an explicit production recipe or take decision")
+    parser.add_argument("--line-id", help="required for --scope recipe|take")
+    parser.add_argument("--basis", choices=BASES,
+                        help="legacy model/donor sign-off basis")
+    parser.add_argument("--seed", type=int,
+                        help="legacy model/donor audition seed")
     parser.add_argument("--note", default="")
     args = parser.parse_args(argv)
-    store = SignoffStore(args.audition_dir, args.record)
-    row = store.append(date=args.date, speaker=args.speaker, verdict=args.verdict,
-                       basis=args.basis, seed=args.seed, note=args.note)
+    if args.scope is not None:
+        if args.basis is not None or args.seed is not None:
+            parser.error("--basis and --seed apply only to legacy sign-offs and "
+                         "cannot be used with --scope")
+        if not args.line_id:
+            parser.error("--line-id is required with --scope")
+        try:
+            store = ProductionDecisionStore(
+                args.record if args.record is not None else DEFAULT_PRODUCTION_RECORD)
+            row = store.append(audition_dir=args.audition_dir,
+                               speaker=args.speaker, line_id=args.line_id,
+                               scope=args.scope, date=args.date,
+                               verdict=args.verdict, note=args.note)
+        except (OSError, ValueError, csv.Error) as error:
+            parser.error(str(error))
+        if args.scope == "recipe":
+            implication = ("Recipe decision recorded; this does not accept a "
+                           "production take or model. Take approval is a separate "
+                           "decision.")
+        else:
+            implication = ("Exact take decision recorded; this does not approve "
+                           "the model or any other take.")
+        print(f"Production decision scope={args.scope} speaker={args.speaker} "
+              f"line_id={args.line_id} verdict={args.verdict}: {implication}",
+              file=sys.stderr)
+    else:
+        if args.line_id is not None:
+            parser.error("--line-id is valid only with --scope recipe|take")
+        if args.basis is None or args.seed is None:
+            parser.error("legacy sign-offs require both --basis and --seed; use "
+                         "--scope recipe|take for production decisions")
+        try:
+            store = SignoffStore(
+                args.audition_dir,
+                args.record if args.record is not None else DEFAULT_RECORD)
+            row = store.append(date=args.date, speaker=args.speaker,
+                               verdict=args.verdict, basis=args.basis,
+                               seed=args.seed, note=args.note)
+        except (OSError, ValueError, csv.Error) as error:
+            parser.error(str(error))
     print(json.dumps(row, sort_keys=True))
     return 0
 

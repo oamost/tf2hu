@@ -4,6 +4,8 @@ import csv
 import hashlib
 import io
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -359,6 +361,269 @@ class ProductionDecisionTests(unittest.TestCase):
                                     lineterminator="\n", extrasaction="raise")
             writer.writeheader()
             writer.writerows(rows)
+
+    def run_cli(self, *arguments):
+        environment = os.environ.copy()
+        environment["PYTHONDONTWRITEBYTECODE"] = "1"
+        environment["TMPDIR"] = str(ROOT / "thirdparty/tmp")
+        return subprocess.run(
+            [str(ROOT / "thirdparty/venv/bin/python"), "-m", "qa.signoff",
+             *map(str, arguments)], cwd=ROOT, env=environment,
+            text=True, capture_output=True, check=False)
+
+    def production_cli_args(self, scope, record, *extra, verdict="accept",
+                            audition=None):
+        return ("--scope", scope, "--audition-dir",
+                self.audition if audition is None else audition,
+                "--speaker", "scout", "--line-id", "TEST-0001",
+                "--date", "2026-10-28", "--verdict", verdict,
+                "--note", "Owner decision", "--record", record, *extra)
+
+    def test_cli_recipe_accept_binds_validated_preview_without_take_approval(self):
+        self.rows = [self.sidecar_row(preview="true")]
+        self.write_sidecar()
+        self.bind()
+        result = self.run_cli(*self.production_cli_args(
+            "recipe", self.path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        row = json.loads(result.stdout)
+        self.assertEqual(row["scope"], "recipe")
+        self.assertEqual(row["line_id"], "TEST-0001")
+        self.assertEqual(row["recipe_hash"], RECIPE_HASH)
+        self.assertEqual(row["audio_sha256"], "")
+        stored = signoff.ProductionDecisionStore(self.path).rows()
+        self.assertEqual([item["scope"] for item in stored], ["recipe"])
+        self.assertNotIn("model", [item["scope"] for item in stored])
+        self.assertEqual(
+            result.stderr,
+            "Production decision scope=recipe speaker=scout line_id=TEST-0001 "
+            "verdict=accept: Recipe decision recorded; this does not accept a "
+            "production take or model. Take approval is a separate decision.\n")
+        self.assertNotIn("remains pending", result.stderr)
+        self.assertNotIn("approved", result.stderr.lower())
+        self.assertNotIn("take approval:", result.stderr.lower())
+
+    def test_cli_take_accepts_only_a_validated_nonpreview_take(self):
+        result = self.run_cli(*self.production_cli_args("take", self.path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        row = json.loads(result.stdout)
+        self.assertEqual(row["scope"], "take")
+        self.assertEqual(row["audio_sha256"], self.audio)
+        self.assertEqual([item["scope"] for item in
+                          signoff.ProductionDecisionStore(self.path).rows()],
+                         ["take"])
+        self.assertEqual(
+            result.stderr,
+            "Production decision scope=take speaker=scout line_id=TEST-0001 "
+            "verdict=accept: Exact take decision recorded; this does not approve "
+            "the model or any other take.\n")
+
+    def test_cli_production_rejects_missing_line_id_invalid_scope_and_hash_inputs(self):
+        base = self.production_cli_args("recipe", self.path)
+        cases = (
+            base[:base.index("--line-id")] + base[base.index("--line-id") + 2:],
+            ("--scope", "model", *base[2:]),
+            (*base, "--model-sha256", self.model),
+            (*base, "--recipe-hash", RECIPE_HASH),
+            (*base, "--audio-sha256", self.audio),
+            (*base, "--basis", "owner-ear"),
+        )
+        for arguments in cases:
+            with self.subTest(arguments=arguments):
+                result = self.run_cli(*arguments)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(self.path.exists())
+
+    def test_cli_help_and_invalid_args_do_not_write_any_decision_record(self):
+        help_result = self.run_cli("--help")
+        self.assertEqual(help_result.returncode, 0)
+        invalid = self.run_cli("--scope", "recipe", "--audition-dir",
+                               self.audition)
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertNotIn("Traceback", invalid.stderr)
+        self.assertFalse(self.path.exists())
+
+    def test_cli_refuses_legacy_and_failed_or_forced_write_evidence_cleanly(self):
+        legacy_columns = ("speaker", "line_id", "model_sha256")
+        with (self.audition / "audition.tsv").open(
+                "w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(legacy_columns)
+            writer.writerow(("scout", "TEST-0001", self.model))
+        self.bind()
+        result = self.run_cli(*self.production_cli_args("recipe", self.path))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.path.exists())
+
+        for scope, changes in (("recipe", {"validation": "forced-write-failed"}),
+                               ("take", {"preview": "true"})):
+            with self.subTest(scope=scope, changes=changes):
+                self.rows = [self.sidecar_row(**changes)]
+                self.write_sidecar()
+                self.bind()
+                result = self.run_cli(*self.production_cli_args(scope, self.path))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertFalse(self.path.exists())
+
+    def test_cli_duplicate_append_refuses_without_rewriting_history(self):
+        arguments = self.production_cli_args("recipe", self.path)
+        first = self.run_cli(*arguments)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        before = self.path.read_bytes()
+        duplicate = self.run_cli(*arguments)
+        self.assertNotEqual(duplicate.returncode, 0)
+        self.assertNotIn("Traceback", duplicate.stderr)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_cli_malformed_decision_record_is_controlled_for_both_modes(self):
+        legacy = ("--audition-dir", self.audition, "--record", self.path,
+                  "--date", "2026-10-28", "--speaker", "scout",
+                  "--verdict", "accept", "--basis", "owner-ear",
+                  "--seed", "42", "--note", "legacy path")
+        cases = (
+            (signoff.PRODUCTION_COLUMNS,
+             self.production_cli_args("recipe", self.path)),
+            (signoff.COLUMNS, legacy),
+        )
+        for columns, arguments in cases:
+            with self.subTest(arguments=arguments):
+                self.path.write_text("\t".join(columns) + '\n"unterminated\n',
+                                     encoding="utf-8")
+                before = self.path.read_bytes()
+                result = self.run_cli(*arguments)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("error:", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_cli_hash_bound_malformed_sidecar_is_controlled(self):
+        sidecar = self.audition / "audition.tsv"
+        with sidecar.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=SIDECAR_COLUMNS,
+                                    delimiter="\t", lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(self.rows)
+        with sidecar.open("a", encoding="utf-8", newline="") as handle:
+            handle.write('"unterminated\n')
+        self.bind()
+        result = self.run_cli(*self.production_cli_args("recipe", self.path))
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("error:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(self.path.exists())
+
+    def test_cli_path_and_encoding_failures_are_controlled(self):
+        missing = self.root / "absent"
+        cases = (
+            ("missing-dir", self.production_cli_args(
+                "recipe", self.path, audition=missing)),
+            ("bad-encoding", self.production_cli_args("recipe", self.path)),
+        )
+        for label, arguments in cases:
+            with self.subTest(label=label):
+                if label == "bad-encoding":
+                    (self.audition / "audition.tsv").write_bytes(
+                        b"speaker\tline_id\tmodel_sha256\nscout\t\xff\n")
+                    self.bind()
+                with mock.patch("sys.stderr", new_callable=io.StringIO) as error:
+                    with self.assertRaises(SystemExit) as raised:
+                        signoff.main(tuple(map(str, arguments)))
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn("error:", error.getvalue())
+                self.assertNotIn("Traceback", error.getvalue())
+                self.assertFalse(self.path.exists())
+
+    def test_cli_reject_records_both_scopes_without_rewriting_history(self):
+        for scope in ("recipe", "take"):
+            with self.subTest(scope=scope):
+                record = self.root / f"reject-{scope}.tsv"
+                accepted = self.run_cli(*self.production_cli_args(scope, record))
+                self.assertEqual(accepted.returncode, 0, accepted.stderr)
+                before = record.read_bytes()
+                rejected = self.run_cli(*self.production_cli_args(
+                    scope, record, verdict="reject"))
+                self.assertEqual(rejected.returncode, 0, rejected.stderr)
+                self.assertTrue(record.read_bytes().startswith(before))
+                rows = signoff.ProductionDecisionStore(record).rows()
+                self.assertEqual([row["scope"] for row in rows], [scope, scope])
+                self.assertEqual([row["verdict"] for row in rows],
+                                 ["accept", "reject"])
+                self.assertIn(f"scope={scope}", rejected.stderr)
+                self.assertIn("verdict=reject", rejected.stderr)
+                self.assertNotIn("remains pending", rejected.stderr)
+
+    def test_cli_defaults_production_record_without_touching_legacy_store(self):
+        calls = []
+
+        class RecordingStore:
+            def __init__(self, path):
+                calls.append(("init", Path(path)))
+
+            def append(self, **values):
+                calls.append(("append", values))
+                return {"scope": values["scope"], "speaker": values["speaker"],
+                        "line_id": values["line_id"]}
+
+        with mock.patch.object(signoff, "ProductionDecisionStore", RecordingStore), \
+                mock.patch.object(
+                    signoff, "SignoffStore",
+                    side_effect=AssertionError("legacy store constructed")) as legacy, \
+                mock.patch.object(signoff, "DEFAULT_PRODUCTION_RECORD", self.path), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output, \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as error:
+            signoff.main(tuple(map(
+                str, self.production_cli_args("recipe", self.path)[:-2])))
+        legacy.assert_not_called()
+        self.assertEqual(calls[0], ("init", self.path))
+        self.assertEqual(calls[1][1]["scope"], "recipe")
+        self.assertEqual(json.loads(output.getvalue())["scope"], "recipe")
+        self.assertIn("Take approval is a separate decision", error.getvalue())
+
+    def test_cli_defaults_legacy_record_without_touching_production_store(self):
+        calls = []
+
+        class RecordingLegacyStore:
+            def __init__(self, audition_dir, path):
+                calls.append(("init", Path(audition_dir), Path(path)))
+
+            def append(self, **values):
+                calls.append(("append", values))
+                return {"speaker": values["speaker"],
+                        "verdict": values["verdict"]}
+
+        with mock.patch.object(signoff, "SignoffStore", RecordingLegacyStore), \
+                mock.patch.object(
+                    signoff, "ProductionDecisionStore",
+                    side_effect=AssertionError("production store constructed")) as production, \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output, \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as error:
+            code = signoff.main([
+                "--audition-dir", str(self.audition), "--date", "2026-10-28",
+                "--speaker", "scout", "--verdict", "accept",
+                "--basis", "owner-ear", "--seed", "42", "--note", "legacy path"])
+        production.assert_not_called()
+        self.assertEqual(code, 0)
+        self.assertEqual(calls[0],
+                         ("init", self.audition, signoff.DEFAULT_RECORD))
+        self.assertEqual(calls[1][1]["basis"], "owner-ear")
+        self.assertEqual(json.loads(output.getvalue())["speaker"], "scout")
+        self.assertEqual(error.getvalue(), "")
+
+    def test_legacy_cli_still_requires_legacy_basis_seed_and_record(self):
+        default = signoff.DEFAULT_PRODUCTION_RECORD
+        before = default.read_bytes() if default.exists() else None
+        args = ("--audition-dir", self.audition, "--record", self.path,
+                "--date", "2026-10-28", "--speaker", "scout",
+                "--verdict", "accept", "--basis", "owner-ear",
+                "--seed", "42", "--note", "legacy path")
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(self.path.exists())
+        self.assertEqual(default.read_bytes() if default.exists() else None,
+                         before)
 
     # -- historical adapter -------------------------------------------------
 
