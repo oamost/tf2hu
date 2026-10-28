@@ -322,7 +322,7 @@ caller. Neither may duplicate the other's logic.
 dispatches subagents, collects results, verifies them, and consumes them in the
 next step. Subagents never coordinate, never delegate and never spawn agents.
 
-**Orchestrator model.** Only `opencode/deepseek-v4.1-flash-free#high`,
+**Orchestrator model.** Only `opencode/deepseek-v4.1-flash-free#high`, `openai/gpt-astra#high`,
 `openai/gpt-6.1-sol#high` or `opencode-go/gemini-4-argon#high` (`gemini 4 argon high`). On any other model, stop and tell the owner before
 doing project work.
 
