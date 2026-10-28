@@ -113,7 +113,9 @@ mandatory, not optional:
 - keep notes concise and evidence-backed; no secrets, no guesses.
 
 The only Markdown files we author are `AGENTS.md`, `WORK.md` and `DONE.md` at
-the root. Third-party packages may ship their own docs under `thirdparty/`; do
+the root, plus the owner-authorized root `handoff.md` for temporary execution
+instructions and handoff progress. `handoff.md` does not replace the work trackers
+or Agent Memory. Third-party packages may ship their own docs under `thirdparty/`; do
 not treat or edit those as project knowledge. Serena memories are not a
 knowledge store for this repository; Serena is used for code intelligence only.
 
@@ -323,6 +325,7 @@ dispatches subagents, collects results, verifies them, and consumes them in the
 next step. Subagents never coordinate, never delegate and never spawn agents.
 
 **Orchestrator model.** Only `opencode/deepseek-v4.1-flash-free#high`, `openai/gpt-6-astra#high`,
+`openai/gpt-6-sol#medium`, `openai/gpt-6.1-sol#medium`,
 `openai/gpt-6.1-sol#high` or `opencode-go/gemini-4-argon#high` (`gemini 4 argon high`). On any other model, stop and tell the owner before
 doing project work.
 
