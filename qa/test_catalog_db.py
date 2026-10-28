@@ -25,6 +25,11 @@ class CatalogDatabaseTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(dir=STAGING)
         self.directory = Path(self.temp.name)
         self.db_path = self.directory / "catalog.db"
+        self.production_fixture = patch.object(
+            catalog_db, "_production_evidence",
+            return_value=(("production-fixture", "parameters", "code"), None), create=True)
+        self.production_fixture.start()
+        self.addCleanup(self.production_fixture.stop)
 
     def tearDown(self) -> None:
         self.temp.cleanup()
@@ -313,6 +318,221 @@ class CatalogDatabaseTests(unittest.TestCase):
                     audition_root=self.directory / "audition", signoff_path=self.directory / "signoffs.tsv")}
             self.assertEqual(plan["rvc_identity_retrain"]["status"], "FORCED")
             self.assertEqual(plan["owner_identity_audition"]["status"], "FORCED")
+        finally:
+            conn.close()
+
+    def test_current_recipe_pending_blocks_synthesis_but_not_identity_review(self) -> None:
+        self.production_fixture.stop()
+        planner = patch("run.generate_dub.plan_speaker", return_value={
+            "speaker": "scout", "rvc_ready": True, "production_ready": False,
+            "production_blocked_reason": "SCOUT-0001: production recipe is pending",
+            "pending_lines": [{"line_id": "SCOUT-0001", "line_hash": "a" * 64,
+                               "recipe_hash": "b" * 64,
+                               "production": {"recipe_state": "pending", "take_state": "unknown",
+                                              "generation_permitted": False}}],
+            "pending_review_lines": [],
+        })
+        conn = catalog_db.connect(self.db_path)
+        try:
+            catalog_db.init_schema(conn)
+            with patch.object(catalog_db.reference_set, "PRODUCTION_SPEAKERS", ("scout",)), \
+                    patch.object(catalog_db, "_identity_evidence", return_value=(
+                        ("identity", "parameters", "code"), None, {"scout": "d" * 64}, {}, ("scout",))), \
+                    patch.object(catalog_db, "_audition_evidence", return_value=("ON", "identity review pending")), planner as planner_mock:
+                plan = {row["step"]: row for row in catalog_db.derive_workflow_plan(
+                    conn, dataset_root=self.directory / "missing", model_store=self.directory / "models",
+                    audition_root=self.directory / "audition", signoff_path=self.directory / "audition.tsv")}
+            self.assertEqual(plan["owner_identity_audition"]["status"], "ON")
+            self.assertEqual(plan["synthesize_dub"]["status"], "BLOCKED")
+            self.assertIn("recipe is pending", plan["synthesize_dub"]["reason"])
+            self.assertEqual(plan["qa_gate"]["status"], "BLOCKED")
+            self.assertEqual(plan["install_overlay"]["status"], "BLOCKED")
+        finally:
+            conn.close()
+
+    def test_current_recipe_rejection_overrides_matching_passed_ledger(self) -> None:
+        self.production_fixture.stop()
+        planner = patch("run.generate_dub.plan_speaker", return_value={
+            "speaker": "scout", "rvc_ready": True, "production_ready": False,
+            "production_blocked_reason": "SCOUT-0001: production recipe rejected",
+            "pending_lines": [{"line_id": "SCOUT-0001", "line_hash": "a" * 64,
+                               "recipe_hash": "b" * 64,
+                               "production": {"recipe_state": "rejected", "take_state": "unknown",
+                                              "generation_permitted": False}}],
+            "pending_review_lines": [],
+        })
+        conn = catalog_db.connect(self.db_path)
+        try:
+            catalog_db.init_schema(conn)
+            fingerprints = {step.name: ("i", "p", "c") for step in catalog_db.WORKFLOW_STEPS}
+            conn.execute('INSERT INTO "run" VALUES (?, ?, ?, ?, ?)',
+                         ("run-1", "game", "game-hash", "graph-hash", "passed"))
+            for step in catalog_db.WORKFLOW_STEPS:
+                conn.execute("INSERT INTO step_run VALUES (?, ?, ?, ?, ?, ?, ?)",
+                             ("run-1", step.name, *fingerprints[step.name], "out", "passed"))
+            conn.commit()
+            with patch.object(catalog_db.reference_set, "PRODUCTION_SPEAKERS", ("scout",)), \
+                    patch.object(catalog_db, "_identity_evidence", return_value=(
+                        ("identity", "parameters", "code"), None, {"scout": "d" * 64}, {}, ("scout",))), \
+                    patch.object(catalog_db, "_audition_evidence", return_value=("ON", "identity review pending")), planner as planner_mock:
+                plan = {row["step"]: row for row in catalog_db.derive_workflow_plan(
+                    conn, step_fingerprints=fingerprints, dataset_root=self.directory / "missing",
+                    model_store=self.directory / "models", audition_root=self.directory / "audition",
+                    signoff_path=self.directory / "audition.tsv")}
+            self.assertEqual(plan["synthesize_dub"]["status"], "BLOCKED")
+            self.assertIn("rejected", plan["synthesize_dub"]["reason"])
+        finally:
+            conn.close()
+
+    def test_accepted_recipe_allows_hash_planning_and_recipe_changes_stale_it(self) -> None:
+        self.production_fixture.stop()
+        first_plan = {"speaker": "scout", "rvc_ready": True, "production_ready": True,
+                      "production_blocked_reason": None,
+                      "pending_lines": [{"line_id": "SCOUT-0001", "line_hash": "a" * 64,
+                                         "recipe_hash": "b" * 64,
+                                         "production": {"recipe_state": "accepted", "take_state": "pending",
+                                                        "generation_permitted": True}}],
+                      "pending_review_lines": []}
+        changed_plan = {"speaker": "scout", "rvc_ready": True, "production_ready": True,
+                        "production_blocked_reason": None,
+                        "pending_lines": [{"line_id": "SCOUT-0001", "line_hash": "c" * 64,
+                                           "recipe_hash": "c" * 64,
+                                           "production": {"recipe_state": "accepted", "take_state": "pending",
+                                                          "generation_permitted": True}}],
+                        "pending_review_lines": []}
+        with patch("run.generate_dub.plan_speaker", side_effect=[first_plan, changed_plan]), \
+                patch.object(catalog_db.reference_set, "PRODUCTION_SPEAKERS", ("scout",)):
+            first_fp, first_problem = catalog_db._production_evidence(
+                self.directory / "models", signoff_record=self.directory / "signoff.tsv")
+            changed_fp, changed_problem = catalog_db._production_evidence(
+                self.directory / "models", signoff_record=self.directory / "signoff.tsv")
+        self.assertIsNone(first_problem)
+        self.assertIsNone(changed_problem)
+        self.assertNotEqual(first_fp[0], changed_fp[0])
+
+        planner = patch("run.generate_dub.plan_speaker", side_effect=[first_plan, changed_plan])
+        conn = catalog_db.connect(self.db_path)
+        try:
+            catalog_db.init_schema(conn)
+            fingerprints = {step.name: ("i", "p", "c") for step in catalog_db.WORKFLOW_STEPS}
+            with patch.object(catalog_db.reference_set, "PRODUCTION_SPEAKERS", ("scout",)), \
+                    patch.object(catalog_db, "_identity_evidence", return_value=(
+                        ("identity", "parameters", "code"), None, {"scout": "d" * 64}, {}, ("scout",))), \
+                    patch.object(catalog_db, "_audition_evidence", return_value=("ON", "identity review pending")), planner:
+                first = {row["step"]: row for row in catalog_db.derive_workflow_plan(
+                    conn, step_fingerprints=fingerprints, dataset_root=self.directory / "missing",
+                    model_store=self.directory / "models", audition_root=self.directory / "audition",
+                    signoff_path=self.directory / "audition.tsv")}
+                self.assertEqual(first["synthesize_dub"]["status"], "FORCED")
+                changed = {row["step"]: row for row in catalog_db.derive_workflow_plan(
+                    conn, step_fingerprints=fingerprints, dataset_root=self.directory / "missing",
+                    model_store=self.directory / "models", audition_root=self.directory / "audition",
+                    signoff_path=self.directory / "audition.tsv")}
+                self.assertNotEqual(first["synthesize_dub"]["input_hash"], "i")
+                self.assertNotEqual(first["synthesize_dub"]["input_hash"],
+                                    changed["synthesize_dub"]["input_hash"])
+                self.assertEqual(changed["synthesize_dub"]["status"], "FORCED")
+        finally:
+            conn.close()
+
+    def test_unready_model_and_diagnostic_preview_cannot_open_synthesis(self) -> None:
+        self.production_fixture.stop()
+        planner = patch("run.generate_dub.plan_speaker", return_value={
+            "speaker": "scout", "rvc_ready": False, "production_ready": False,
+            "blocked_reason": "missing current model validation", "production_blocked_reason": None,
+            "pending_lines": [], "pending_review_lines": [],
+        })
+        conn = catalog_db.connect(self.db_path)
+        try:
+            catalog_db.init_schema(conn)
+            with patch.object(catalog_db.reference_set, "PRODUCTION_SPEAKERS", ("scout",)), \
+                    patch.object(catalog_db, "_identity_evidence", return_value=(
+                        ("identity", "parameters", "code"), None, {"scout": "d" * 64}, {}, ("scout",))), \
+                    patch.object(catalog_db, "_audition_evidence", return_value=("OFF", "owner accepted current page")), \
+                    planner as planner_mock:
+                plan = {row["step"]: row for row in catalog_db.derive_workflow_plan(
+                    conn, dataset_root=self.directory / "missing", model_store=self.directory / "models",
+                    audition_root=self.directory / "audition", signoff_path=self.directory / "audition.tsv")}
+            self.assertEqual(plan["owner_identity_audition"]["status"], "FORCED")
+            self.assertEqual(plan["synthesize_dub"]["status"], "BLOCKED")
+            self.assertIn("missing current model validation", plan["synthesize_dub"]["reason"])
+            self.assertFalse(planner_mock.call_args.kwargs["explicit_preview"])
+            self.assertTrue(planner_mock.call_args.kwargs["require_rvc"])
+        finally:
+            conn.close()
+
+    def test_pending_existing_take_blocks_without_relabeling_as_generation_permission(self) -> None:
+        self.production_fixture.stop()
+        planner = patch("run.generate_dub.plan_speaker", return_value={
+            "speaker": "scout", "rvc_ready": True, "production_ready": False,
+            "production_blocked_reason": "existing take is pending production acceptance",
+            "pending_lines": [],
+            "pending_review_lines": [{"line_id": "SCOUT-0001", "line_hash": "a" * 64,
+                                      "recipe_hash": "b" * 64,
+                                      "production": {"recipe_state": "accepted", "take_state": "pending",
+                                                     "generation_permitted": True}}],
+        })
+        conn = catalog_db.connect(self.db_path)
+        try:
+            catalog_db.init_schema(conn)
+            with patch.object(catalog_db.reference_set, "PRODUCTION_SPEAKERS", ("scout",)), planner:
+                plan = {row["step"]: row for row in catalog_db.derive_workflow_plan(
+                    conn, dataset_root=self.directory / "missing", model_store=self.directory / "models",
+                    audition_root=self.directory / "audition", signoff_path=self.directory / "audition.tsv")}
+            self.assertEqual(plan["synthesize_dub"]["status"], "BLOCKED")
+            self.assertIn("pending production acceptance", plan["synthesize_dub"]["reason"])
+        finally:
+            conn.close()
+
+    def test_production_record_and_injected_store_refresh_once_and_reach_planner(self) -> None:
+        self.production_fixture.stop()
+
+        class Store:
+            instances = []
+
+            def __init__(self, path):
+                self.path = path
+                self.refreshes = 0
+                self.instances.append(self)
+                self.refresh()
+
+            def refresh(self):
+                self.refreshes += 1
+
+        store = Store(self.directory / "injected.tsv")
+        record_path = self.directory / "production.tsv"
+        seen = []
+        result = {"speaker": "scout", "rvc_ready": True, "production_ready": True,
+                  "pending_lines": [], "pending_review_lines": []}
+
+        def plan_speaker(speaker, **kwargs):
+            seen.append(kwargs)
+            return result
+
+        conn = catalog_db.connect(self.db_path)
+        try:
+            catalog_db.init_schema(conn)
+            with patch.object(catalog_db.reference_set, "PRODUCTION_SPEAKERS", ("scout",)), \
+                    patch("qa.signoff.ProductionDecisionStore", Store), \
+                    patch("run.generate_dub.plan_speaker", side_effect=plan_speaker):
+                catalog_db.derive_workflow_plan(
+                    conn, dataset_root=self.directory / "missing", model_store=self.directory / "models",
+                    audition_root=self.directory / "audition", signoff_path=self.directory / "audition.tsv",
+                    production_record=record_path)
+                created = Store.instances[-1]
+                self.assertEqual(created.path, record_path)
+                self.assertEqual(created.refreshes, 1)
+                self.assertIs(seen[0]["production_store"], created)
+
+                seen.clear()
+                injected = Store(self.directory / "separate.tsv")
+                injected.refreshes = 0
+                catalog_db.derive_workflow_plan(
+                    conn, dataset_root=self.directory / "missing", model_store=self.directory / "models",
+                    audition_root=self.directory / "audition", signoff_path=self.directory / "audition.tsv",
+                    production_store=injected)
+                self.assertEqual(injected.refreshes, 1)
+                self.assertIs(seen[0]["production_store"], injected)
         finally:
             conn.close()
 

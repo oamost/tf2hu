@@ -313,6 +313,49 @@ def _audition_evidence(audition_root: Path, signoff_path: Path, models: dict[str
     return "OFF", "owner accepted current promoted models on this audition page"
 
 
+def _production_evidence(model_store: Path, *, production_record: Path | None = None,
+                         production_store=None, signoff_record: Path) -> tuple[tuple[str, str, str], str | None]:
+    """Fingerprint current planner eligibility; identity/page evidence is not recipe approval."""
+    from qa.signoff import DEFAULT_PRODUCTION_RECORD, ProductionDecisionStore
+    from run.generate_dub import plan_speaker
+
+    if production_store is not None and production_record is not None:
+        raise ValueError("provide only one of production_record or production_store")
+    if production_store is None:
+        production_store = ProductionDecisionStore(
+            production_record or DEFAULT_PRODUCTION_RECORD)
+    else:
+        production_store.refresh()
+
+    evidence = []
+    blocked = []
+    for speaker in sorted(reference_set.PRODUCTION_SPEAKERS):
+        planned = plan_speaker(
+            speaker, model_store=model_store, require_rvc=True,
+            explicit_preview=False, signoff_record=signoff_record,
+            production_store=production_store)
+        pending = []
+        for key in ("pending_lines", "pending_review_lines"):
+            for line in planned.get(key, ()):
+                decision = line.get("production", {})
+                pending.append((line.get("line_id"), line.get("line_hash"),
+                                line.get("recipe_hash"), decision.get("model_state"),
+                                decision.get("recipe_state"), decision.get("take_state"),
+                                decision.get("generation_permitted"), decision.get("eligible"),
+                                key == "pending_review_lines"))
+        evidence.append((speaker, bool(planned.get("rvc_ready")),
+                         bool(planned.get("production_ready")), tuple(sorted(pending))))
+        if not planned.get("rvc_ready"):
+            blocked.append(f"{speaker}: {planned.get('blocked_reason') or 'RVC model is not production-ready'}")
+        elif not planned.get("production_ready"):
+            why = (planned.get("production_blocked_reason")
+                   or "current production recipe or take is not approved")
+            blocked.append(f"{speaker}: {why}")
+    fingerprint = (_json_hash(evidence), _json_hash({"production": "current-planner-eligibility-v1"}),
+                   _json_hash({"code": "production-graph-evidence-v1"}))
+    return fingerprint, "; ".join(blocked) or None
+
+
 def derive_workflow_plan(conn: sqlite3.Connection, *,
                           step_fingerprints: dict[str, tuple[str, str, str]] | None = None,
                           enabled_optional: set[str] | None = None,
@@ -320,7 +363,10 @@ def derive_workflow_plan(conn: sqlite3.Connection, *,
                           dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset",
                           model_store: str | Path = Path("/prod/audiomodels/tf2hu"),
                           audition_root: str | Path = ROOT / "bin/staging/audition",
-                          signoff_path: str | Path = ROOT / "qa/audition_signoff.tsv") -> list[dict]:
+                          signoff_path: str | Path = ROOT / "qa/audition_signoff.tsv",
+                          production_record: str | Path | None = None,
+                          production_store=None,
+                          signoff_record: str | Path = ROOT / "qa/signoff.tsv") -> list[dict]:
     step_fingerprints = step_fingerprints or {}
     enabled_optional = enabled_optional or set()
     blockers = blockers or {}
@@ -340,6 +386,19 @@ def derive_workflow_plan(conn: sqlite3.Connection, *,
             Path(audition_root), Path(signoff_path), models)
     else:
         evidence_status["owner_identity_audition"] = ("BLOCKED", "validated promoted model set unavailable")
+    try:
+        production_fp, production_problem = _production_evidence(
+            Path(model_store),
+            production_record=Path(production_record) if production_record is not None else None,
+            production_store=production_store, signoff_record=Path(signoff_record))
+        if production_problem:
+            evidence_status["synthesize_dub"] = ("BLOCKED", production_problem)
+    except (OSError, ValueError, UnicodeError, csv.Error) as error:
+        production_fp = (_json_hash({"unavailable": str(error)}),
+                         _json_hash({"production": "unavailable"}),
+                         _json_hash({"code": "production-graph-evidence-v1"}))
+        evidence_status["synthesize_dub"] = (
+            "BLOCKED", f"current production eligibility unavailable: {error}")
     from run.rvc_train import file_hash
     audition_files = ("selection.json", "audition.tsv", "gate-verdicts.json", "listen.html")
     try:
@@ -359,6 +418,9 @@ def derive_workflow_plan(conn: sqlite3.Connection, *,
                    else audition_fp if step.name == "owner_identity_audition" else _fingerprint_for(step.name)))
         if fp is None:
             fp = _fingerprint_for(step.name)
+        if step.name == "synthesize_dub":
+            fp = (_json_hash({"declared_inputs": fp[0], "production_evidence": production_fp[0]}),
+                  fp[1], fp[2])
         match = conn.execute("SELECT 1 FROM step_run WHERE step_name=? AND input_hash=? AND parameters_hash=? AND code_hash=? AND status='passed' LIMIT 1", (step.name, *fp)).fetchone()
         upstream_stale = any(dep in stale_upstream for dep in step.depends_on)
         reason = ""
