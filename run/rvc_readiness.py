@@ -18,6 +18,22 @@ def _reject_nonfinite(value: str):
     raise ValueError(f"non-finite JSON value: {value}")
 
 
+_STATE_SEVERITY = {"accepted": 0, "unknown": 1, "pending": 2, "rejected": 3}
+
+
+def _aggregate_state(states) -> str | None:
+    """Most severe production state, independent of row order.
+
+    ``rejected`` outranks ``pending``, ``unknown`` and ``accepted`` so a later
+    rejected recipe/take can never be hidden by an earlier non-accepted row.
+    ``None`` means no state was evaluated at all.
+    """
+    present = [state for state in states if state is not None]
+    if not present:
+        return None
+    return max(present, key=lambda state: _STATE_SEVERITY.get(state, 1))
+
+
 def _evidence(directory: Path, planned_hash: str | None) -> dict:
     """Describe the selected bundle; never substitute a stored PASS for live bytes."""
     result = {"model_hash": planned_hash, "gate_status": None,
@@ -120,22 +136,36 @@ def _owner_ear_acceptance(speaker: str, model_hash: str | None, record) -> dict 
 
 def readiness(model_store: str | Path = DEFAULT_MODEL_STORE,
               speakers=None, *, current_identity: str | None = None,
-              signoff_record: str | Path | None = None) -> list[dict]:
+              signoff_record: str | Path | None = None,
+              production_record: str | Path | None = None,
+              production_store=None) -> list[dict]:
     """Return sorted production speaker verdicts, using the production planner.
 
-    Two facts are reported per speaker and never conflated. ``ready`` is what
-    production itself enforces (``plan_speaker`` plus a hash-bound PASS under the
-    current gate criteria). ``revalidation_due`` is the stricter retrain-guard
-    view: the stored verdict was produced by different validator code or
-    dependencies, so ``run/rvc_retrain`` would re-validate before adopting it.
-    ``revalidation_due`` is ``None`` when the current validator identity could not
-    be established, which is not the same as "not due".
+    ``model_ready`` is the model/donor decision scope (a hash-bound gate PASS or
+    the owner's ear). ``ready`` additionally requires the current production
+    recipe permission: a model cannot make an unauditioned recipe production-ready.
+    The two are reported separately so Pyro's owner-ear basis is never described
+    as a measured gate PASS. ``revalidation_due`` remains the stricter retrain
+    guard view and is ``None`` when the current validator identity is unknown.
     """
+    from qa.signoff import DEFAULT_PRODUCTION_RECORD, ProductionDecisionStore
+
     store = Path(model_store)
+    if production_store is not None and production_record is not None:
+        raise ValueError("provide only one of production_record or production_store")
+    if production_store is None:
+        production_store = ProductionDecisionStore(
+            production_record or DEFAULT_PRODUCTION_RECORD)
+    # Refresh once for this readiness pass even when the caller injected a
+    # store: an external owner append must become visible on the next call
+    # without a separate caller refresh. Per-line lookups stay O(1).
+    production_store.refresh()
     rows = []
     for speaker in sorted(PRODUCTION_SPEAKERS if speakers is None else speakers):
         plan = plan_speaker(speaker, require_rvc=True, model_store=store,
-                            signoff_record=signoff_record)
+                            signoff_record=signoff_record,
+                            production_store=production_store,
+                            explicit_preview=False)
         donor = plan["voice_donor"]
         identity = donor or speaker
         evidence = _evidence(store / identity, plan["rvc_model_hash"])
@@ -144,16 +174,42 @@ def readiness(model_store: str | Path = DEFAULT_MODEL_STORE,
             due = None
         else:
             due = stored_identity != current_identity
-        reason = evidence.pop("blocked_reason") or plan["blocked_reason"]
-        if reason is None and not plan["rvc_ready"]:
-            reason = f"planner did not accept RVC model for {identity}"
-        basis = "gate" if reason is None else None
-        if reason is not None and donor is None and plan["rvc_ready"]:
+        model_reason = evidence.pop("blocked_reason") or plan["blocked_reason"]
+        if model_reason is None and not plan["rvc_ready"]:
+            model_reason = f"planner did not accept RVC model for {identity}"
+        basis = "gate" if model_reason is None else None
+        if model_reason is not None and donor is None and plan["rvc_ready"]:
             acceptance = _owner_ear_acceptance(speaker, evidence["model_hash"],
                                                signoff_record)
             if acceptance:
-                reason, basis = None, acceptance["basis"]
-        rows.append({"speaker": speaker, "ready": reason is None,
+                model_reason, basis = None, acceptance["basis"]
+        model_ready = model_reason is None
+        pending = plan["pending_lines"]
+        review = plan["pending_review_lines"]
+        denied = [row for row in pending if not row.get("production_permitted")]
+        production_reason = None
+        if review:
+            production_reason = "existing take is pending production acceptance"
+        elif denied:
+            production_reason = (plan.get("production_blocked_reason")
+                                 or denied[0].get("production_reason")
+                                 or "production recipe/take is not approved")
+        production_ready = model_ready and not review and not denied
+        states = [row.get("production", {}) for row in pending + review]
+        recipe_state = _aggregate_state(
+            [state.get("recipe_state") for state in states])
+        take_state = _aggregate_state(
+            [state.get("take_state") for state in states])
+        reason = model_reason
+        if model_ready and not production_ready:
+            reason = production_reason
+        rows.append({"speaker": speaker, "ready": production_ready,
+                     "model_ready": model_ready,
+                     "production_ready": production_ready,
+                     "production_approval": ("ready" if production_ready
+                                             else "blocked"),
+                     "recipe_state": recipe_state, "take_state": take_state,
+                     "production_block_reason": production_reason,
                      "identity_source": donor or "own", "blocked_reason": reason,
                      "revalidation_due": due, "acceptance_basis": basis,
                      **evidence})
@@ -167,9 +223,12 @@ def main(argv=None) -> int:
     parser.add_argument("--require-all", action="store_true", help="exit 1 unless every voice is ready")
     parser.add_argument("--signoff-record", type=Path,
                         help="owner judgement record consulted for the ear basis")
+    parser.add_argument("--production-record", type=Path,
+                        help="append-only production recipe/take decision record")
     args = parser.parse_args(argv)
     rows = readiness(args.model_store, current_identity=_validator_identity(),
-                     signoff_record=args.signoff_record)
+                     signoff_record=args.signoff_record,
+                     production_record=args.production_record)
     passed = sum(row["ready"] for row in rows)
     due = sum(1 for row in rows if row["revalidation_due"])
     unknown = sum(1 for row in rows if row["revalidation_due"] is None)
@@ -189,9 +248,13 @@ def main(argv=None) -> int:
 
         for row in rows:
             print(f"{row['speaker']:<{width}}  {'READY' if row['ready'] else 'BLOCKED':7} "
+                  f"model={'READY' if row['model_ready'] else 'BLOCKED':7} "
+                  f"production={'READY' if row['production_ready'] else 'PENDING':7} "
                   f"identity={row['identity_source']:<11} hash={row['model_hash'] or '-'} "
                   f"gate={row['gate_status'] or '-'} "
                   f"criteria={row['gate_criteria_version'] or '-'} "
+                  f"recipe={row['recipe_state'] or '-':8} "
+                  f"take={row['take_state'] or '-':8} "
                   f"validator={due_tag(row['revalidation_due']):7} "
                   f"basis={row['acceptance_basis'] or '-':9} "
                   f"train={metric(row['train_idx0_mean'])} "

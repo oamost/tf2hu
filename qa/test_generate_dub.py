@@ -17,6 +17,48 @@ from pipeline.voice_synth import (SpeakerVoiceProfile, SynthLineSpec,
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _valid_model(store, speaker, data=None):
+    """Write a model bundle whose own record proves a current gate PASS."""
+    data = data or f"{speaker} production weights".encode()
+    directory = Path(store) / speaker
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "model.pth").write_bytes(data)
+    digest = hashlib.sha256(data).hexdigest()
+    from qa.rvc_roundtrip import CRITERIA_VERSION
+    (directory / "provenance.txt").write_text(json.dumps({
+        "model_hash": digest,
+        "validation": {"passed": True, "model_hash": digest,
+                       "gate": {"status": "PASS",
+                                "criteria_version": CRITERIA_VERSION}}}), encoding="utf-8")
+    return digest
+
+
+def _production_row(*, speaker, line_id, line_hash, model_sha256, recipe_hash,
+                    voice_donor="", audio_sha256="", verdict="accept",
+                    scope="recipe", date="2026-10-28"):
+    return {
+        "version": "1", "date": date, "scope": scope, "speaker": speaker,
+        "line_id": line_id, "line_hash": line_hash, "model_sha256": model_sha256,
+        "voice_donor": voice_donor, "recipe_hash": recipe_hash,
+        "audio_sha256": audio_sha256, "page_sha256": "a" * 64,
+        "verdict": verdict, "note": "focused caller fixture"}
+
+
+def _append_production(path, row):
+    import csv
+    from qa.signoff import PRODUCTION_COLUMNS
+    path = Path(path)
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    with path.open("a", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=PRODUCTION_COLUMNS,
+                                delimiter="\t", lineterminator="\n")
+        if not text:
+            writer.writeheader()
+        writer.writerow(row)
+    return row
+
+
+
 class VoiceSynthesisTests(unittest.TestCase):
     def profile(self, **changes):
         values = dict(speaker_id="unit", references=(Reference("ref.wav", "ref"),),
@@ -248,7 +290,7 @@ class DubRunnerTests(unittest.TestCase):
 
     def test_candidate_preview_reaches_conversion_profile_without_changing_other_speakers(self):
         from run.generate_dub import plan_speaker, run_dub
-        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
             store, datasets, candidate, record = self._candidate_fixture(root)
             normal = store / "soldier"
@@ -599,7 +641,8 @@ class DubRunnerTests(unittest.TestCase):
                                  staging_root=root / "staging", ledger_path=root / "ledger.json",
                                  input_root=root / "input", model_store=root / "models",
                                  gate=self.fake_gate({}), skip_gpu_check=True,
-                                 delivery_match_refs=True, use_rvc=True)
+                                 delivery_match_refs=True, use_rvc=True,
+                                 allow_unvalidated=True)
             self.assertEqual(report["completed_lines"], 2)
             self.assertEqual([entry[0:2] for entry in seen],
                              [("bombinomicon", refs["excited"]),
@@ -664,7 +707,8 @@ class DubRunnerTests(unittest.TestCase):
                                  output_root=root / "out", staging_root=root / "staging",
                                  ledger_path=root / "ledger.json", model_store=root / "models",
                                  gate=self.fake_gate({}), skip_gpu_check=True,
-                                 verifier_mode="high_precision")
+                                 verifier_mode="high_precision",
+                                 allow_unvalidated=True)
             self.assertEqual(verify.call_args.args[0], english)
             self.assertEqual(verify.call_args.args[4], "bombinomicon")
             self.assertEqual(verify.call_args.kwargs["mode"], "high_precision")
@@ -729,8 +773,8 @@ class DubRunnerTests(unittest.TestCase):
                            staging_root=root / "staging", ledger_path=root / "ledger.json",
                            model_store=root / "models", skip_gpu_check=True,
                            batch_size=batch_size, gate=gate, identity_gate=identity_gate,
-                           **({"audition_only": True, "allow_unvalidated": True}
-                              if audition_only else {}),
+                           allow_unvalidated=True,
+                           **({"audition_only": True} if audition_only else {}),
                            input_root=input_root or root / "input")
 
     def test_audition_can_show_bad_timing_without_accepting_it_for_production(self):
@@ -994,6 +1038,7 @@ class DubRunnerTests(unittest.TestCase):
                 root = Path(tmp)
                 lines = self._gate_lines([("L1", "Ez egy mondat")])
                 lines[0]["seconds"] = 1.25
+                _valid_model(root / "models", "unit")
                 captured = []
                 def batch(profile, specs, **kwargs):
                     source = root / "generated.wav"
@@ -1005,17 +1050,30 @@ class DubRunnerTests(unittest.TestCase):
                     Path(target).parent.mkdir(parents=True, exist_ok=True)
                     Path(target).write_bytes(b"encoded")
                     return {"sha256": hashlib.sha256(b"encoded").hexdigest()}
+                options = dict(speakers=["unit"], output_root=root / "output",
+                               staging_root=root / "staging",
+                               ledger_path=root / "ledger.json",
+                               model_store=root / "models", input_root=root / "input",
+                               gate=self.fake_gate({}), skip_gpu_check=True,
+                               use_rvc=True)
+                decisions = root / "production.tsv"
                 with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
                      mock.patch("mapping.reference_set.references_for",
                                 return_value=(Reference("ref.wav", "ref"),)), \
                      mock.patch("pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), \
                      mock.patch("run.generate_dub.encode_to_output", side_effect=encode):
-                    report = run_dub(speakers=["unit"], output_root=root / "output",
-                                     staging_root=root / "staging", ledger_path=root / "ledger.json",
-                                     model_store=root / "models", input_root=root / "input",
-                                     gate=self.fake_gate({}), skip_gpu_check=True,
-                                     audition_only=preview, allow_unvalidated=preview,
-                                     use_rvc=False)
+                    if preview:
+                        report = run_dub(**options, audition_only=True,
+                                         allow_unvalidated=True)
+                    else:
+                        planned = run_dub(**options, production_record=decisions,
+                                          dry_run=True)["plans"][0]["pending_lines"][0]
+                        _append_production(decisions, _production_row(
+                            speaker="unit", line_id="L1",
+                            line_hash=planned["line_hash"],
+                            model_sha256=planned["rvc_model_hash"],
+                            recipe_hash=planned["recipe_hash"]))
+                        report = run_dub(**options, production_record=decisions)
                 self.assertEqual(report["completed_lines"], 1)
                 return captured
         self.assertEqual(attempt(preview=False), [1.25])
@@ -1174,7 +1232,7 @@ class DubRunnerTests(unittest.TestCase):
 
     def test_run_dub_only_renders_unvalidated_model_with_explicit_preview(self):
         from run.generate_dub import run_dub
-        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
             model = root / "models/pyro"
             model.mkdir(parents=True)
@@ -1498,7 +1556,8 @@ class DubRunnerTests(unittest.TestCase):
                 report = run_dub(speakers=["bot_worker"], model_store=root / "models",
                                  output_root=root / "out", staging_root=root / "staging",
                                  input_root=root / "input", ledger_path=root / "ledger.json",
-                                 use_rvc=True, skip_gpu_check=True, gate=self.fake_gate({}))
+                                 use_rvc=True, skip_gpu_check=True, gate=self.fake_gate({}),
+                                 allow_unvalidated=True)
             self.assertEqual(report["completed_lines"], 1)
             profile, = profiles
             self.assertEqual((profile.speaker_id, profile.rvc_model_dir), ("bot_worker", donor))
@@ -1535,14 +1594,17 @@ class DubRunnerTests(unittest.TestCase):
                     "run.generate_dub.encode_to_output", side_effect=encode):
                 first = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
                                 ledger_path=root / "ledger.json", model_store=root / "models",
-                                skip_gpu_check=True, gate=self.fake_gate({}))
+                                skip_gpu_check=True, gate=self.fake_gate({}),
+                                allow_unvalidated=True)
                 second = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
                                  ledger_path=root / "ledger.json", model_store=root / "models",
-                                 skip_gpu_check=True, gate=self.fake_gate({}))
+                                 skip_gpu_check=True, gate=self.fake_gate({}),
+                                 allow_unvalidated=True)
                 lines[0] = {**lines[0], "line_hash": hashlib.sha256(b"changed").hexdigest()}
                 third = run_dub(speakers=["unit"], output_root=root / "out", staging_root=root / "staging",
                                 ledger_path=root / "ledger.json", model_store=root / "models",
-                                skip_gpu_check=True, gate=self.fake_gate({}))
+                                skip_gpu_check=True, gate=self.fake_gate({}),
+                                allow_unvalidated=True)
             self.assertEqual(first["pending_lines"], 1)
             self.assertEqual(second["pending_lines"], 0)
             self.assertEqual(third["pending_lines"], 1)
@@ -1584,7 +1646,8 @@ class DubRunnerTests(unittest.TestCase):
                 report = run_dub(speakers=["unit"], output_root=root / "out",
                                  staging_root=root / "staging",
                                  ledger_path=root / "ledger.json", model_store=root / "models",
-                                 skip_gpu_check=True, batch_size=2, gate=self.fake_gate({}))
+                                 skip_gpu_check=True, batch_size=2, gate=self.fake_gate({}),
+                     allow_unvalidated=True)
             self.assertEqual(seen, ["L1", "L1", "L2"])
             self.assertEqual(report["failed_lines"], 1)
             self.assertEqual(report["completed_lines"], 1)
@@ -1594,7 +1657,7 @@ class DubRunnerTests(unittest.TestCase):
 
     def test_generation_limit_failure_persists_attempts_and_advances_resume_seed(self):
         from run.generate_dub import run_dub
-        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
             rows = [{"line_id": "L1", "rel_path": "line.wav", "hungarian": "Szia!",
                      "tags": "", "style": "", "seconds": 1., "line_hash": "fixed"}]
@@ -1611,7 +1674,8 @@ class DubRunnerTests(unittest.TestCase):
                 raise error
             options = dict(speakers=["unit"], output_root=root / "out",
                            staging_root=root / "staging", ledger_path=root / "ledger.json",
-                           model_store=root / "models", skip_gpu_check=True)
+                           model_store=root / "models", skip_gpu_check=True,
+                           allow_unvalidated=True)
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
                  mock.patch("mapping.reference_set.references_for", return_value=()), \
                  mock.patch("pipeline.voice_synth.synthesize_speaker_batch", side_effect=incomplete):
@@ -1891,7 +1955,7 @@ class DubRunnerTests(unittest.TestCase):
             rows = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "same",
                      "voice_speaker": "unit", "variant": "mvm_normal"}]
             options = dict(output_root=root / "out", model_store=root / "models",
-                           require_rvc=True)
+                           require_rvc=True, explicit_preview=True)
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
                  mock.patch("mapping.reference_set.references_for", return_value=()):
                 initial = plan_speaker("unit", **options)["pending_lines"][0]
@@ -2100,7 +2164,8 @@ class DubRunnerTests(unittest.TestCase):
                 "run.generate_dub._content_token_count", return_value=5):
             return run_dub(speakers=["unit"], output_root=root / "out",
                            staging_root=root / "staging", ledger_path=root / "ledger.json",
-                           model_store=root / "models", skip_gpu_check=True, seed=42, gate=gate)
+                           model_store=root / "models", skip_gpu_check=True, seed=42, gate=gate,
+                           allow_unvalidated=True)
 
     def test_rejection_is_persisted_pending_and_next_success_uses_incremented_seed(self):
         import json
@@ -2147,6 +2212,439 @@ class DubRunnerTests(unittest.TestCase):
         ], out_dir="out")
         self.assertEqual(overridden.sampling, override)
         self.assertEqual(fallback.sampling, profile.sampling)
+
+
+class ProductionApprovalIntegrationTests(unittest.TestCase):
+    """Planner/resume consume the current production decision contract."""
+
+    @staticmethod
+    def lines(*ids):
+        return [{"line_id": line_id, "rel_path": f"{line_id}.wav",
+                 "hungarian": "Ez itt rendben van", "tags": "", "style": "",
+                 "seconds": 1.0, "target_output_path": f"sound/vo/{line_id}.wav",
+                 "line_hash": hashlib.sha256(line_id.encode()).hexdigest()}
+                for line_id in ids]
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=ROOT / "bin/staging")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.model_hash = _valid_model(self.root / "models", "unit")
+        self.decisions = self.root / "production.tsv"
+        self.synth_calls = []
+
+    def _batch(self, profile, specs, **kwargs):
+        self.synth_calls.append([spec.line_id for spec in specs])
+        path = self.root / "take.wav"
+        path.write_bytes(b"wav")
+        return {"profile_hash": "profile",
+                "items": [{"line_id": spec.line_id, "final_wav_path": str(path)}
+                          for spec in specs]}
+
+    @staticmethod
+    def _encode(source, target, **kwargs):
+        target = Path(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"audio")
+        return {"output_path": str(target), "bytes": 5,
+                "sha256": hashlib.sha256(b"audio").hexdigest()}
+
+    def _run(self, lines, **kwargs):
+        from run.generate_dub import run_dub
+        options = dict(speakers=["unit"], output_root=self.root / "out",
+                       staging_root=self.root / "staging",
+                       ledger_path=self.root / "ledger.json",
+                       model_store=self.root / "models", input_root=self.root / "input",
+                       gate=lambda items, **kw: {
+                           "reports": [{"path": path, "similarity": 1.0,
+                                        "passed": True, "problems": [],
+                                        "transcript": text}
+                                       for text, path in items]},
+                       skip_gpu_check=True, use_rvc=True, batch_size=10)
+        options.update(kwargs)
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
+                mock.patch("mapping.reference_set.references_for",
+                           return_value=(Reference("ref.wav", "ref"),)), \
+                mock.patch("pipeline.voice_synth.synthesize_speaker_batch",
+                           side_effect=self._batch), \
+                mock.patch("run.generate_dub.encode_to_output",
+                           side_effect=self._encode):
+            return run_dub(**options)
+
+    def _planned(self, lines, **kwargs):
+        report = self._run(lines, dry_run=True, production_record=self.decisions, **kwargs)
+        return report["plans"][0]["pending_lines"][0]
+
+    def _approve(self, row, verdict="accept", **changes):
+        values = dict(speaker=row["voice_speaker"], line_id=row["line_id"],
+                      line_hash=row["line_hash"],
+                      model_sha256=row["rvc_model_hash"],
+                      recipe_hash=row["recipe_hash"],
+                      voice_donor=row["voice_donor"] or "", verdict=verdict)
+        values.update(changes)
+        return _append_production(self.decisions, _production_row(**values))
+
+    def test_accepted_recipe_permits_a_new_render_and_pending_review_is_not_overwritten(self):
+        lines = self.lines("L1")
+        planned = self._planned(lines)
+        self.assertFalse(planned["production_permitted"])
+        self.assertEqual(planned["production"]["recipe_state"], "pending")
+        self._approve(planned)
+        first = self._run(lines, production_record=self.decisions)
+        self.assertEqual(first["completed_lines"], 1)
+        self.assertEqual(self.synth_calls, [["L1"]])
+        take = self.root / "out/sound/vo/L1.wav"
+        accepted_bytes = take.read_bytes()
+        # Fully generated but no take decision: keep the bytes for owner review
+        # instead of silently accepting or overwriting them.
+        second = self._run(lines, production_record=self.decisions)
+        self.assertEqual((second["completed_lines"], second["pending_lines"]), (0, 0))
+        self.assertEqual(second["pending_review"], 1)
+        self.assertEqual(second["pending_review_lines"],
+                         [{"speaker": "unit", "line_id": "L1"}])
+        self.assertEqual(self.synth_calls, [["L1"]])
+        self.assertEqual(take.read_bytes(), accepted_bytes)
+        ledger = json.loads((self.root / "ledger.json").read_text())
+        audio = ledger["unit"]["L1"]["output_sha256"]
+        self.assertEqual(audio, hashlib.sha256(b"audio").hexdigest())
+        _append_production(self.decisions, _production_row(
+            speaker="unit", line_id="L1", line_hash=planned["line_hash"],
+            model_sha256=planned["rvc_model_hash"],
+            recipe_hash=planned["recipe_hash"], audio_sha256=audio, scope="take"))
+        from run.generate_dub import plan_speaker
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
+                mock.patch("mapping.reference_set.references_for",
+                           return_value=(Reference("ref.wav", "ref"),)):
+            resumed = plan_speaker("unit", output_root=self.root / "out",
+                                   model_store=self.root / "models",
+                                   require_rvc=True,
+                                   production_record=self.decisions,
+                                   ledger=ledger)
+        self.assertEqual(resumed["completed_lines"], 1)
+        self.assertEqual(resumed["pending_lines"], [])
+        self.assertEqual(resumed["pending_review_lines"], [])
+        third = self._run(lines, production_record=self.decisions)
+        self.assertEqual((third["completed_lines"], third["pending_lines"],
+                          third["pending_review"]), (0, 0, 0))
+        self.assertEqual(self.synth_calls, [["L1"]])
+
+    def test_rejected_recipe_blocks_rendering_before_synthesis(self):
+        from run.generate_dub import plan_speaker
+        lines = self.lines("L1")
+        planned = self._planned(lines)
+        self._approve(planned, verdict="reject")
+        with self.assertRaisesRegex(RuntimeError, "production approval required"):
+            self._run(lines, production_record=self.decisions)
+        self.assertEqual(self.synth_calls, [])
+        self.assertFalse((self.root / "out/sound/vo/L1.wav").exists())
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
+                mock.patch("mapping.reference_set.references_for",
+                           return_value=(Reference("ref.wav", "ref"),)):
+            plan = plan_speaker("unit", output_root=self.root / "out",
+                                model_store=self.root / "models",
+                                require_rvc=True,
+                                production_record=self.decisions)
+        self.assertEqual(plan["completed_lines"], 0)
+        self.assertEqual(plan["pending_lines"][0]["production"]["recipe_state"],
+                         "rejected")
+        self.assertFalse(plan["pending_lines"][0]["production_permitted"])
+
+    def test_refresh_discovers_revocation_and_all_context_scopes_are_exact(self):
+        from qa.signoff import ProductionDecisionStore, evaluate_production_eligibility
+        from run.generate_dub import plan_speaker
+        lines = self.lines("L1")
+        planned = self._planned(lines)
+        store = ProductionDecisionStore(self.decisions)
+        store.refresh()
+
+        def permitted():
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
+                    mock.patch("mapping.reference_set.references_for",
+                               return_value=(Reference("ref.wav", "ref"),)):
+                return plan_speaker("unit", output_root=self.root / "out",
+                                    model_store=self.root / "models",
+                                    require_rvc=True, production_store=store)
+
+        self.assertFalse(permitted()["pending_lines"][0]["production_permitted"])
+        self._approve(planned)
+        store.refresh()
+        self.assertTrue(permitted()["pending_lines"][0]["production_permitted"])
+        base = dict(speaker="unit", line_id="L1", line_hash=planned["line_hash"],
+                    model_sha256=planned["rvc_model_hash"], voice_donor="",
+                    recipe_hash=planned["recipe_hash"], model_ready=True)
+        self.assertTrue(evaluate_production_eligibility(
+            store, **base).generation_permitted)
+        for changed in (dict(recipe_hash="b" * 64),
+                        dict(model_sha256="c" * 64),
+                        dict(line_hash="d" * 64),
+                        dict(voice_donor="scout")):
+            with self.subTest(changed=changed):
+                result = evaluate_production_eligibility(store, **{**base, **changed})
+                self.assertFalse(result.generation_permitted)
+                self.assertEqual(result.recipe_state, "pending")
+        _append_production(self.decisions, _production_row(
+            speaker="unit", line_id="L1", line_hash=planned["line_hash"],
+            model_sha256=planned["rvc_model_hash"],
+            recipe_hash=planned["recipe_hash"], verdict="reject",
+            date="2026-10-29"))
+        store.refresh()
+        revoked = permitted()["pending_lines"][0]
+        self.assertFalse(revoked["production_permitted"])
+        self.assertEqual(revoked["production"]["recipe_state"], "rejected")
+
+    def test_historical_bad_bytes_veto_only_the_exact_take(self):
+        from qa.signoff import (HistoricalTakeEvidence, ProductionDecisionStore,
+                                evaluate_production_eligibility)
+        history = HistoricalTakeEvidence()
+        # Explicit frozen id and captured hashes: never "the next bad row",
+        # whose identity would silently drift with the review document.
+        record = next(item for item in history.records
+                      if item["id"] == "administrator:ADMIN-0201")
+        self.assertEqual(record["verdict"], "bad")
+        self.assertEqual(record["model_sha256"],
+                         "5a6d7298821830be7d3a7ad03cbe180517d81d0bba8066b3ad67eeb3b795942b")
+        self.assertEqual(record["audio_sha256"],
+                         "700dca0d988f6e3b892cfce931b4851483c38abd45793d024f16adae51939b22")
+        store = ProductionDecisionStore(self.decisions)
+        _append_production(self.decisions, _production_row(
+            speaker=record["speaker"], line_id=record["line_id"],
+            line_hash="1" * 64, model_sha256=record["model_sha256"],
+            recipe_hash="2" * 64))
+        store.refresh()
+        base = dict(speaker=record["speaker"], line_id=record["line_id"],
+                    line_hash="1" * 64, model_sha256=record["model_sha256"],
+                    voice_donor="", recipe_hash="2" * 64, model_ready=True)
+        exact = evaluate_production_eligibility(
+            store, **base, audio_sha256=record["audio_sha256"])
+        self.assertEqual((exact.take_state, exact.take_source),
+                         ("rejected", "historical"))
+        self.assertTrue(exact.generation_permitted)
+        self.assertFalse(exact.eligible)
+        other_audio = evaluate_production_eligibility(
+            store, **base, audio_sha256="3" * 64)
+        self.assertEqual((other_audio.take_state, other_audio.take_source),
+                         ("pending", "none"))
+        self.assertTrue(other_audio.generation_permitted)
+        # A model hash mismatch is simply a different captured take, never a
+        # blanket model or donor rejection.
+        other_model = evaluate_production_eligibility(
+            store, **{**base, "model_sha256": "4" * 64},
+            audio_sha256=record["audio_sha256"])
+        self.assertEqual(other_model.take_state, "pending")
+
+    def test_explicit_preview_never_counts_as_production(self):
+        from run.generate_dub import plan_speaker
+        lines = self.lines("L1")
+        preview = self._run(lines, allow_unvalidated=True, production_record=self.decisions)
+        self.assertEqual(preview["completed_lines"], 1)
+        ledger = json.loads((self.root / "ledger.json").read_text())
+        self.assertTrue(ledger["unit"]["L1"]["preview"])
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
+                mock.patch("mapping.reference_set.references_for",
+                           return_value=(Reference("ref.wav", "ref"),)):
+            production = plan_speaker("unit", output_root=self.root / "out",
+                                      model_store=self.root / "models",
+                                      require_rvc=True,
+                                      production_record=self.decisions,
+                                      ledger=ledger)
+        self.assertEqual(production["completed_lines"], 0)
+        with self.assertRaisesRegex(RuntimeError, "production approval required"):
+            self._run(lines, production_record=self.decisions)
+
+    def test_drama3_only_cannot_bypass_production_approval(self):
+        from run.generate_dub import run_dub
+        lines = self.lines("L1")
+        options = dict(speakers=["unit"], output_root=self.root / "out",
+                       staging_root=self.root / "staging",
+                       ledger_path=self.root / "ledger.json",
+                       model_store=self.root / "models", use_rvc=False,
+                       skip_gpu_check=True)
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
+                mock.patch("mapping.reference_set.references_for", return_value=()), \
+                mock.patch("pipeline.voice_synth.synthesize_speaker_batch",
+                           side_effect=self._batch):
+            dry = run_dub(**options, dry_run=True,
+                          production_record=self.decisions)
+            self.assertFalse(dry["plans"][0]["pending_lines"][0]["production_permitted"])
+            with self.assertRaisesRegex(RuntimeError, "requires RVC"):
+                run_dub(**options, production_record=self.decisions)
+        self.assertEqual(self.synth_calls, [])
+
+    def test_line_filter_allows_an_explicitly_approved_subset(self):
+        lines = self.lines("L1", "L2")
+        planned = self._run(lines, dry_run=True,
+                            production_record=self.decisions)["plans"][0]["pending_lines"]
+        approved = {row["line_id"]: row for row in planned}["L1"]
+        self._approve(approved)
+        report = self._run(lines, production_record=self.decisions,
+                           line_ids={"unit": ["L1"]})
+        self.assertEqual(report["completed_lines"], 1)
+        self.assertEqual(self.synth_calls, [["L1"]])
+        with self.assertRaisesRegex(RuntimeError, "production approval required"):
+            self._run(lines, production_record=self.decisions,
+                      line_ids={"unit": ["L2"]})
+
+    def _cli(self, *, dry_run=False, **changes):
+        from run.generate_dub import main
+        import contextlib
+        import io
+        report = {"total_lines": 1, "pending_lines": 0, "selected_lines": 0,
+                  "pending_review": 0, "pending_review_lines": [],
+                  "completed_lines": 0, "failed_lines": 0, "failed_batches": [],
+                  "voice_path": "drama3+rvc", "blocked_speakers": [],
+                  "gate": {"gated_lines": 0}}
+        report.update(changes)
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch("run.generate_dub.run_dub", return_value=report), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(["--dry-run"] if dry_run else [])
+        return code, err.getvalue()
+
+    def test_newly_written_take_is_pending_review_not_final_acceptance(self):
+        lines = self.lines("L1")
+        planned = self._planned(lines)
+        self._approve(planned)
+        report = self._run(lines, production_record=self.decisions)
+        self.assertEqual(report["completed_lines"], 1)
+        self.assertEqual(report["pending_review"], 1)
+        self.assertEqual(report["pending_review_lines"],
+                         [{"speaker": "unit", "line_id": "L1"}])
+
+    def test_cli_pending_review_is_not_reported_as_success(self):
+        sole = self._cli(pending_review=1, selected_lines=1,
+                         pending_review_lines=[{"speaker": "unit", "line_id": "L1"}])
+        self.assertEqual(sole[0], 1)
+        self.assertIn("owner review", sole[1])
+        mixed = self._cli(completed_lines=1, pending_review=2, selected_lines=2,
+                          pending_review_lines=[{"speaker": "unit", "line_id": "L1"},
+                                                {"speaker": "unit", "line_id": "L2"}])
+        self.assertEqual(mixed[0], 1)
+        self.assertIn("owner review", mixed[1])
+        # A dry run never claims production success or failure for review work.
+        self.assertEqual(self._cli(dry_run=True, pending_review=1,
+                                   selected_lines=1)[0], 0)
+
+    def test_cli_noop_and_failure_exit_codes(self):
+        noop = self._cli()
+        self.assertEqual(noop[0], 0)
+        self.assertIn("nothing selected", noop[1])
+        self.assertEqual(self._cli(failed_lines=1, selected_lines=1)[0], 1)
+        self.assertEqual(self._cli(
+            failed_batches=[{"speaker": "unit", "offset": 0, "lines": 1,
+                             "error": "boom"}], selected_lines=1)[0], 1)
+
+    def test_selected_review_take_is_reported_without_rendering_or_permission(self):
+        lines = self.lines("L1", "L2")
+        planned = self._run(lines, dry_run=True,
+                            production_record=self.decisions)["plans"][0]["pending_lines"]
+        self._approve({row["line_id"]: row for row in planned}["L2"])
+        first = self._run(lines, production_record=self.decisions,
+                          line_ids={"unit": ["L2"]})
+        self.assertEqual((first["completed_lines"], first["pending_lines"]), (1, 1))
+        self.assertEqual(self.synth_calls, [["L2"]])
+        # L2 is now an unaccepted take. Selecting it alone reports review; it is
+        # not a missing line and is never re-rendered. L1 stays unapproved but is
+        # not selected, so it must not demand render permission.
+        review = self._run(lines, production_record=self.decisions,
+                           line_ids={"unit": ["L2"]})
+        self.assertEqual((review["completed_lines"], review["pending_lines"]), (0, 0))
+        self.assertEqual(review["pending_review"], 1)
+        self.assertEqual(review["pending_review_lines"],
+                         [{"speaker": "unit", "line_id": "L2"}])
+        self.assertEqual(self.synth_calls, [["L2"]])
+
+    def test_accepted_subset_ignores_unselected_pending_review(self):
+        lines = self.lines("L1", "L2")
+        planned = self._run(lines, dry_run=True,
+                            production_record=self.decisions)["plans"][0]["pending_lines"]
+        by_id = {row["line_id"]: row for row in planned}
+        self._approve(by_id["L2"])
+        self._run(lines, production_record=self.decisions,
+                  line_ids={"unit": ["L2"]})
+        self._approve(by_id["L1"])
+        report = self._run(lines, production_record=self.decisions,
+                           line_ids={"unit": ["L1"]})
+        self.assertEqual(report["completed_lines"], 1)
+        self.assertEqual(report["blocked_speakers"], [])
+        self.assertNotIn({"speaker": "unit", "line_id": "L2"},
+                         report["pending_review_lines"])
+
+    def test_blocked_speakers_reflect_only_selected_work(self):
+        lines = self.lines("L1", "L2")
+        lines[1]["voice_speaker"] = "pyro"  # no pyro model: plan-level block
+        planned = self._run(lines, dry_run=True,
+                            production_record=self.decisions)["plans"][0]
+        self.assertIn("pyro", planned["blocked_reason"])
+        by_id = {row["line_id"]: row for row in planned["pending_lines"]}
+        self._approve(by_id["L1"])
+        report = self._run(lines, production_record=self.decisions,
+                           line_ids={"unit": ["L1"]})
+        self.assertEqual(report["completed_lines"], 1)
+        self.assertEqual(report["blocked_speakers"], [])
+        self.assertEqual(self.synth_calls, [["L1"]])
+
+    def test_zero_limit_is_an_explicit_noop_without_permission(self):
+        lines = self.lines("L1")
+        report = self._run(lines, production_record=self.decisions,
+                           limit_per_speaker=0)
+        self.assertEqual((report["pending_lines"], report["pending_review"],
+                          report["completed_lines"], report["selected_lines"]),
+                         (0, 0, 0, 0))
+        self.assertEqual(report["blocked_speakers"], [])
+        self.assertEqual(self.synth_calls, [])
+        self.assertFalse((self.root / "out").exists())
+
+    def test_foreign_owner_recipe_requires_the_actual_owner_key(self):
+        pyro_hash = _valid_model(self.root / "models", "pyro")
+        lines = self.lines("L1")
+        lines[0]["voice_speaker"] = "pyro"
+        planned = self._planned(lines)
+        self.assertEqual((planned["voice_speaker"], planned["rvc_model_hash"]),
+                         ("pyro", pyro_hash))
+        self.assertEqual(planned["production"]["recipe_state"], "pending")
+        # A decision keyed to the nominal speaker is a different context.
+        self._approve(planned, speaker="unit")
+        with self.assertRaisesRegex(RuntimeError, "production approval required"):
+            self._run(lines, production_record=self.decisions)
+        self.assertEqual(self.synth_calls, [])
+        self._approve(planned)
+        report = self._run(lines, production_record=self.decisions)
+        self.assertEqual(report["completed_lines"], 1)
+        self.assertEqual(self.synth_calls, [["L1"]])
+
+    def test_api_and_cli_forward_both_records(self):
+        from run.generate_dub import main, run_dub
+        signoffs = self.root / "signoffs.tsv"
+        plan = {"speaker": "unit", "total_lines": 0, "completed_lines": 0,
+                "pending_lines": [], "pending_review_lines": [],
+                "rvc_ready": True, "preview_only": False,
+                "rvc_model_hash": "0" * 64, "rvc_model_dir": None,
+                "voice_donor": None, "refs_hash": "0" * 64, "references": (),
+                "blocked_reason": None, "production_blocked_reason": None,
+                "production_block_reasons": [], "production_ready": True,
+                "acceptance_reason": None}
+        with mock.patch("run.generate_dub.plan_speaker", return_value=plan) as planned:
+            run_dub(speakers=["unit"], output_root=self.root / "out",
+                    ledger_path=self.root / "ledger.json",
+                    dry_run=True, signoff_record=signoffs,
+                    production_record=self.decisions)
+        kwargs = planned.call_args.kwargs
+        self.assertEqual(kwargs["signoff_record"], signoffs)
+        self.assertEqual(kwargs["production_store"].path, self.decisions)
+        report = {"total_lines": 0, "pending_lines": 0, "pending_review": 0,
+                  "pending_review_lines": [], "completed_lines": 0,
+                  "failed_lines": 0, "failed_batches": [],
+                  "voice_path": "drama3+rvc", "blocked_speakers": [],
+                  "gate": {"gated_lines": 0}}
+        with mock.patch("run.generate_dub.run_dub", return_value=report) as run:
+            import contextlib
+            import io
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["--dry-run", "--signoff-record", str(signoffs),
+                                       "--production-record", str(self.decisions)]), 0)
+        forwarded = run.call_args.kwargs
+        self.assertEqual(forwarded["signoff_record"], signoffs)
+        self.assertEqual(forwarded["production_record"], self.decisions)
 
 
 if __name__ == "__main__":

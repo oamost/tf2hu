@@ -51,6 +51,11 @@ def _line_hash(line_id: str, rel_path: str, text: str, tags: str, style: str) ->
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()
 
 
+def _valid_sha256(value) -> bool:
+    return (isinstance(value, str) and len(value) == 64
+            and all(char in "0123456789abcdef" for char in value))
+
+
 @lru_cache(maxsize=1)
 def _source_by_path() -> dict[str, dict]:
     from mapping.build_lines import build
@@ -282,6 +287,9 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  input_root: str | Path = ROOT / "input",
                  allow_unvalidated: bool = False,
                  signoff_record: str | Path | None = None,
+                 production_record: str | Path | None = None,
+                 production_store=None,
+                 explicit_preview: bool = False,
                  candidate_models: dict[str, str | Path] | None = None,
                  candidate_dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset") -> dict:
     """Plan one speaker's work.
@@ -296,6 +304,24 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                                        voice_donor_for, voice_owner_for_path,
                                        PRODUCTION_SPEAKERS)
     from mapping.variant_profiles import resolve_line_dsp_variant
+    from qa.signoff import (DEFAULT_PRODUCTION_RECORD, ProductionDecisionStore,
+                            ProductionEligibility,
+                            evaluate_production_eligibility)
+
+    if production_store is not None and production_record is not None:
+        raise ValueError("provide only one of production_record or production_store")
+    if production_store is None:
+        # Standalone planning gets one content-validated snapshot for this pass.
+        # The orchestrator may instead pass one refreshed store reused across
+        # speakers; an injected store is never re-read per line.
+        production_store = ProductionDecisionStore(
+            production_record or DEFAULT_PRODUCTION_RECORD)
+        production_store.refresh()
+    if not isinstance(explicit_preview, bool):
+        raise ValueError("explicit_preview must be an explicit bool")
+    # The established preview flag is the same authority: an unvalidated model
+    # may be sampled only as an explicit, isolated preview.
+    explicit_preview = bool(explicit_preview or allow_unvalidated)
 
     candidates = candidate_models or {}
     if candidate_models is not None and not isinstance(candidate_models, dict):
@@ -400,11 +426,20 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     lines = load_speaker_lines(speaker, apply_accents=apply_accents,
                                delivery_match_refs=delivery_match_refs,
                                ref_count=ref_count, input_root=input_root)
-    pending, completed = [], 0
+    pending, pending_review, completed = [], [], 0
+    production_block_reasons = []
     from mapping.reference_set import exclude_target_references
     owner_refs = {speaker: references}
     missing_models = [model_owner] if require_rvc and not rvc_ready else []
     model_reasons = {model_owner: reason} if require_rvc and not rvc_ready else {}
+
+    def blocked_approval(reason, *, model_state="not-ready"):
+        """No fabricated hashes: an unavailable model cannot be evaluated."""
+        return ProductionEligibility(model_state=model_state, recipe_state="unknown",
+                                     take_state="unknown", take_source="none",
+                                     generation_permitted=False, eligible=False,
+                                     reason=reason)
+
     for row in lines:
         row = dict(row)
         owner = row.get("voice_speaker") or voice_owner_for_path(row["rel_path"], speaker)
@@ -463,19 +498,94 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         row["recipe_hash"] = recipe_hashes[recipe_key]
         target = Path(output_root) / "sound/vo" / row["rel_path"]
         old = ledger.get(speaker, {}).get(row["line_id"], {})
-        # Explicit previews can reuse their own proven bytes without making an
-        # unapproved model ready. Production still needs the acceptance above;
-        # unvalidated donors never qualify for preview reuse.
-        reusable_preview = allow_unvalidated and digest is not None and donor is None
-        if ((not require_rvc or ready or reusable_preview) and not old.get("rejected")
-                and (allow_unvalidated or not old.get("audition_only"))
-                and old.get("line_hash") == row["line_hash"] and old.get("refs_hash") == row["refs_hash"]
-                and old.get("rvc_model_hash") == row["rvc_model_hash"]
-                and old.get("recipe_hash") == row["recipe_hash"]
-                and _resume_evidence_matches(old, target)):
+        # Production decisions are keyed to the actual voice owner, not the
+        # nominal translation speaker: a borrowed/foreign line is judged on the
+        # model that really speaks it.
+        audio_sha256 = (old.get("output_sha256")
+                        if _resume_evidence_matches(old, target) else None)
+        if digest is None and require_rvc:
+            approval = blocked_approval(
+                reason or "missing trained RVC model", model_state="not-ready")
+        elif not require_rvc:
+            # drama3-only is a diagnostic path, never a production approval.
+            approval = blocked_approval(
+                "drama3-only path is diagnostic; explicit preview is required",
+                model_state="diagnostic")
+        elif not _valid_sha256(row["line_hash"]) or not _valid_sha256(row["recipe_hash"]):
+            approval = blocked_approval(
+                "line or recipe identity is not a SHA-256; production decisions "
+                "cannot match it", model_state="ready")
+        else:
+            approval = evaluate_production_eligibility(
+                production_store, speaker=owner, line_id=row["line_id"],
+                line_hash=row["line_hash"], model_sha256=digest,
+                voice_donor=donor or "", recipe_hash=row["recipe_hash"],
+                audio_sha256=audio_sha256, model_ready=ready,
+                explicit_preview=explicit_preview)
+        row["production"] = dict(approval._asdict())
+        row["production_permitted"] = approval.generation_permitted
+        row["production_eligible"] = approval.eligible
+        row["production_reason"] = approval.reason
+        # Content identity of the delivered take, independent of whether a
+        # decision accepts it. Only bytes that actually match the ledger count.
+        content_matches = (
+            old.get("line_hash") == row["line_hash"]
+            and old.get("refs_hash") == row["refs_hash"]
+            and old.get("rvc_model_hash") == row["rvc_model_hash"]
+            and old.get("recipe_hash") == row["recipe_hash"]
+            and audio_sha256 is not None)
+        if explicit_preview:
+            # Explicit previews can reuse their own proven bytes without making
+            # an unapproved model or recipe production-ready.
+            reusable_preview = allow_unvalidated and digest is not None and donor is None
+            if ((not require_rvc or ready or reusable_preview) and not old.get("rejected")
+                    and (allow_unvalidated or not old.get("audition_only"))
+                    and content_matches):
+                completed += 1
+            else:
+                pending.append(row)
+        elif (not require_rvc and content_matches
+              and not old.get("rejected") and not old.get("audition_only")):
+            # drama3-only planning remains a diagnostic content-resume view; it
+            # never becomes production permission, which run_dub enforces before
+            # any write.
             completed += 1
+        elif (content_matches and approval.eligible
+              and not old.get("audition_only")):
+            completed += 1
+        elif (content_matches and not old.get("rejected")
+              and not old.get("audition_only")
+              and approval.generation_permitted
+              and approval.recipe_state == "accepted"
+              and approval.take_state == "pending"
+              and not approval.eligible):
+            # The current bytes are complete but no decision accepts this exact
+            # take yet. Keep them for review instead of silently re-rendering or
+            # treating them as accepted.
+            row["pending_review"] = True
+            pending_review.append(row)
         else:
             pending.append(row)
+    for row in pending:
+        production_block_reasons.append({
+            "line_id": row["line_id"], "voice_speaker": row["voice_speaker"],
+            "model_state": row["production"]["model_state"],
+            "recipe_state": row["production"]["recipe_state"],
+            "take_state": row["production"]["take_state"],
+            "reason": row["production_reason"]})
+    for row in pending_review:
+        production_block_reasons.append({
+            "line_id": row["line_id"], "voice_speaker": row["voice_speaker"],
+            "model_state": row["production"]["model_state"],
+            "recipe_state": row["production"]["recipe_state"],
+            "take_state": row["production"]["take_state"],
+            "reason": "existing take is pending production acceptance"})
+    denied = [row for row in pending if not row["production_permitted"]]
+    production_blocked = None
+    if pending_review:
+        production_blocked = "existing take is pending production acceptance"
+    elif denied:
+        production_blocked = denied[0]["production_reason"]
     blocked = ("; ".join(f"{owner}: {model_reasons[owner]}" for owner in sorted(set(missing_models)))
                if missing_models else None)
     preview_only = bool(require_rvc and allow_unvalidated and blocked and all(
@@ -485,10 +595,14 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     if preview_only:
         blocked = "not production-ready (preview only): " + blocked
     return {"speaker": speaker, "total_lines": len(lines), "completed_lines": completed,
-            "pending_lines": pending, "rvc_ready": rvc_ready, "preview_only": preview_only,
+            "pending_lines": pending, "pending_review_lines": pending_review,
+            "rvc_ready": rvc_ready, "preview_only": preview_only,
             "rvc_model_hash": model_hash, "rvc_model_dir": model_dir,
             "voice_donor": voice_donor, "refs_hash": refs_hash,
             "references": references, "blocked_reason": blocked,
+            "production_blocked_reason": production_blocked,
+            "production_block_reasons": production_block_reasons,
+            "production_ready": not denied and not pending_review,
             "acceptance_reason": acceptance_reason}
 
 
@@ -645,6 +759,9 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             apply_accents: bool = True, use_rvc: bool = False,
              allow_unvalidated: bool = False,
              audition_only: bool = False,
+            signoff_record: str | Path | None = None,
+            production_record: str | Path | None = None,
+            production_store=None,
             candidate_models: dict[str, str | Path] | None = None,
             candidate_dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset",
             delivery_match_refs: bool = False,
@@ -660,11 +777,21 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     from pipeline.synthesis_request import Sampling
     from pipeline.voice_synth import SpeakerVoiceProfile, SynthLineSpec, synthesize_speaker_batch
 
-    if audition_only:
+    explicit_preview = bool(audition_only or allow_unvalidated)
+    if explicit_preview:
         staging = (ROOT / "bin/staging").resolve()
         if (not allow_unvalidated or any(not Path(path).resolve().is_relative_to(staging)
                 for path in (output_root, staging_root, ledger_path))):
-            raise ValueError("audition-only writes require explicit preview and isolated staging paths")
+            raise ValueError("preview writes require explicit preview and isolated staging paths")
+    if production_store is not None and production_record is not None:
+        raise ValueError("provide only one of production_record or production_store")
+    if production_store is None:
+        from qa.signoff import DEFAULT_PRODUCTION_RECORD, ProductionDecisionStore
+        production_store = ProductionDecisionStore(
+            production_record or DEFAULT_PRODUCTION_RECORD)
+    # One explicit content reread per planning pass; every speaker reuses this
+    # snapshot instead of re-parsing the decision ledger per line.
+    production_store.refresh()
     if gate is not None and intelligibility_gate is not None:
         raise ValueError("provide only one of gate or intelligibility_gate")
     if verifier_mode not in ("off", "balanced", "high_precision"):
@@ -692,30 +819,66 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                           cpu_expert_layers=cpu_expert_layers, apply_accents=apply_accents,
                           require_rvc=use_rvc, delivery_match_refs=delivery_match_refs,
                           input_root=input_root, allow_unvalidated=allow_unvalidated,
+                          signoff_record=signoff_record,
+                          production_store=production_store,
+                          explicit_preview=explicit_preview,
                           candidate_models=candidate_models,
                           candidate_dataset_root=candidate_dataset_root) for speaker in selected]
-    if limit_per_speaker is not None:
-        for plan in plans:
-            plan["pending_lines"] = plan["pending_lines"][:limit_per_speaker]
-    if line_ids is not None:
-        for plan in plans:
-            wanted = line_ids.get(plan["speaker"])
-            if wanted is None:
-                continue
+    # Selection is applied consistently to both queues. An explicit line list
+    # reaches review takes too (so they are reported, never re-rendered or
+    # mistaken for a missing line); otherwise ``limit`` is one deterministic
+    # per-speaker budget shared by pending and pending-review work.
+    plans_with_work = {id(plan): bool(plan["pending_lines"] or plan["pending_review_lines"])
+                       for plan in plans}
+    for plan in plans:
+        wanted = line_ids.get(plan["speaker"]) if line_ids is not None else None
+        if wanted is not None:
             order = {line_id: index for index, line_id in enumerate(wanted)}
             available = {row["line_id"] for row in plan["pending_lines"]}
+            available.update(row["line_id"] for row in plan["pending_review_lines"])
             missing_lines = [line_id for line_id in wanted if line_id not in available]
             if missing_lines:
                 raise ValueError(
-                    f"{plan['speaker']}: requested lines are not pending: "
-                    + ", ".join(missing_lines[:5]))
+                    f"{plan['speaker']}: requested lines are not pending or awaiting "
+                    "review: " + ", ".join(missing_lines[:5]))
             plan["pending_lines"] = sorted(
                 (row for row in plan["pending_lines"] if row["line_id"] in order),
                 key=lambda row: order[row["line_id"]])
+            plan["pending_review_lines"] = sorted(
+                (row for row in plan["pending_review_lines"] if row["line_id"] in order),
+                key=lambda row: order[row["line_id"]])
+        elif limit_per_speaker is not None:
+            budget = max(int(limit_per_speaker), 0)
+            plan["pending_lines"] = plan["pending_lines"][:budget]
+            plan["pending_review_lines"] = plan["pending_review_lines"][
+                :max(budget - len(plan["pending_lines"]), 0)]
     pending_count = sum(len(plan["pending_lines"]) for plan in plans)
-    blocked = [plan["speaker"] for plan in plans if plan["blocked_reason"]]
+    review_count = sum(len(plan["pending_review_lines"]) for plan in plans)
+    selected_pending = [row for plan in plans for row in plan["pending_lines"]]
+
+    def selected_blocked(plan):
+        """Only the selected rows may name a blocked speaker.
+
+        A plan-level model flag describes the whole speaker catalogue, so an
+        unrelated unapproved or modelless line must not make an explicitly
+        selected, renderable subset look blocked. A plan that had no work at all
+        still reports its model flag: nothing was filtered out.
+        """
+        rows = plan["pending_lines"] + plan["pending_review_lines"]
+        if rows:
+            return use_rvc and any(row.get("rvc_model_hash") is None for row in rows)
+        if plans_with_work[id(plan)]:
+            return False
+        return bool(plan["blocked_reason"])
+
+    blocked = [plan["speaker"] for plan in plans if selected_blocked(plan)]
     report = {"plans": plans, "total_lines": sum(plan["total_lines"] for plan in plans),
               "pending_lines": pending_count, "blocked_speakers": blocked,
+              "selected_lines": pending_count + review_count,
+              "pending_review": review_count,
+              "pending_review_lines": [
+                  {"speaker": plan["speaker"], "line_id": row["line_id"]}
+                  for plan in plans for row in plan["pending_review_lines"]],
               "completed_lines": 0, "failed_batches": [], "failed_lines": 0,
               "voice_path": "drama3+rvc" if use_rvc else "drama3",
               "gate": {"gated_lines": 0, "passed_lines": 0, "failed_lines": 0,
@@ -727,9 +890,37 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                        "duration_review_count": 0, "review_lines": []}}
     if dry_run:
         return report
-    if blocked and use_rvc and not (allow_unvalidated and all(
-            not plan["blocked_reason"] or plan["preview_only"] for plan in plans)):
-        raise RuntimeError("blocked speakers: " + ", ".join(blocked))
+    if not selected_pending:
+        # Nothing to render (a review-only selection or an explicit no-op such as
+        # limit 0). No render permission is needed, no GPU is touched, and no
+        # take is generated or accepted; the report keeps the honest selection.
+        return report
+    if explicit_preview:
+        if blocked and use_rvc and not (allow_unvalidated and all(
+                not plan["blocked_reason"] or plan["preview_only"] for plan in plans)):
+            raise RuntimeError("blocked speakers: " + ", ".join(blocked))
+    else:
+        # Production authority is enforced before the GPU, models or any output
+        # write, and only for the selected lines: an unrelated unapproved line
+        # must not prevent an explicitly approved subset. Disabling RVC is not an
+        # approval bypass either.
+        if not use_rvc:
+            raise RuntimeError(
+                "production dub generation requires RVC; drama3-only is diagnostic "
+                "and needs an explicit isolated preview")
+        model_denied = [row for row in selected_pending
+                        if row.get("rvc_model_hash") is None]
+        if model_denied:
+            names = sorted({row["voice_speaker"] for row in model_denied})
+            raise RuntimeError("blocked speakers: " + ", ".join(names))
+        denied = [row for row in selected_pending
+                  if not row.get("production_permitted")]
+        if denied:
+            first = denied[0]
+            raise RuntimeError(
+                "production approval required for "
+                f"{first['voice_speaker']}/{first['line_id']}: "
+                f"{first.get('production_reason') or 'no production decision for this recipe'}")
     if not skip_gpu_check:
         from run.spike_drama3 import check_gpu_capacity, check_gpu_exclusive
         if allow_shared_gpu:
@@ -764,6 +955,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
 
     _gate_scores = []
     _short_gate_scores = []
+    rendered_review = []
 
     def render_variant(row, item):
         raw = Path(item["final_wav_path"])
@@ -944,7 +1136,20 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     "generation_attempts": (
                         ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("generation_attempts", [])
                         + item.get("attempt_history", [])),
-                    "attempts": ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0)}
+                    "attempts": ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0),
+                    "production": row.get("production"),
+                    "production_permitted": row.get("production_permitted", False),
+                    "production_eligible": row.get("production_eligible", False)}
+                if explicit_preview:
+                    # Even a model-valid, gate-passing preview never becomes a
+                    # production take.
+                    ledger[current["speaker"]][row["line_id"]]["preview"] = True
+                else:
+                    # A production take is not accepted merely because it was
+                    # written: it has no owner take decision yet and must be
+                    # reported as awaiting review, never as final acceptance.
+                    rendered_review.append({"speaker": current["speaker"],
+                                            "line_id": row["line_id"]})
                 if audition_only:
                     ledger[current["speaker"]][row["line_id"]]["audition_only"] = True
                 if isinstance(dsp_metadata, dict):
@@ -1001,6 +1206,11 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     report["gate"]["min_similarity"] = round(min(_gate_scores), 4) if _gate_scores else None
     report["gate"]["mean_short_similarity"] = (
         round(sum(_short_gate_scores) / len(_short_gate_scores), 4) if _short_gate_scores else None)
+    if rendered_review:
+        # Newly written production takes join the existing review queue; they
+        # stay unaccepted until an owner decision binds their exact bytes.
+        report["pending_review"] += len(rendered_review)
+        report["pending_review_lines"].extend(rendered_review)
     return report
 
 
@@ -1042,6 +1252,10 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--allow-shared-gpu", action="store_true",
                         help="require enough free VRAM instead of an otherwise idle GPU")
     parser.add_argument("--gpu-min-free-mib", type=int, default=20000)
+    parser.add_argument("--signoff-record", type=Path,
+                        help="owner model/donor judgement record (never a production approval)")
+    parser.add_argument("--production-record", type=Path,
+                        help="append-only production recipe/take decision record")
     return parser
 
 
@@ -1068,6 +1282,8 @@ def main(argv: list[str] | None = None) -> int:
                          batch_size=args.batch_size, cpu_expert_layers=args.cpu_expert_layers,
                          ref_count=args.ref_count, seed=args.seed,
                          apply_accents=args.apply_accents, use_rvc=args.use_rvc,
+                         signoff_record=args.signoff_record,
+                         production_record=args.production_record,
                          delivery_match_refs=args.delivery_refs, verifier_mode=verifier_mode,
                          min_similarity=args.min_similarity,
                          short_line_tokens=args.short_line_tokens,
@@ -1078,6 +1294,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(json.dumps({"total_lines": report["total_lines"],
                       "pending_lines": report["pending_lines"],
+                      "selected_lines": report.get("selected_lines", report["pending_lines"]),
+                      "pending_review": report["pending_review"],
+                      "pending_review_lines": report["pending_review_lines"],
                       "completed_lines": report["completed_lines"],
                       "failed_lines": report["failed_lines"],
                       "failed_batches": report["failed_batches"],
@@ -1096,6 +1315,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"dub generation rejected {report['failed_lines']} line(s); "
               f"they stay pending and were not written to output/", file=sys.stderr)
         return 1
+    if not args.dry_run and report["pending_review"]:
+        # Rendered work is not accepted work. A run must not report success while
+        # selected takes still await the owner's production decision, whether the
+        # review queue is the whole selection or mixed with fresh renders.
+        print(f"dub generation needs owner review: {report['pending_review']} take(s) "
+              "await production acceptance; no take is accepted automatically",
+              file=sys.stderr)
+        return 1
+    if not args.dry_run and not report["completed_lines"] and not report.get(
+            "selected_lines", report["pending_lines"] + report["pending_review"]):
+        print("nothing selected: no takes were generated or accepted", file=sys.stderr)
     return 0
 
 
