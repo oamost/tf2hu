@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -12,13 +13,23 @@ import inspect
 import json
 import math
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
+import tempfile
 import wave
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Versioned shape of the evidence the encoder must return before a final
+# artifact may be recorded as published. A digest alone is not a verdict.
+FINAL_CHECKS_VERSION = "final_publication/1"
+_FINAL_VERDICTS = ("pass", "review", "fail")
+_FINAL_MEASUREMENT_KEYS = frozenset((
+    "container", "container_ok", "readable", "silent", "duration_s",
+    "sample_rate", "sample_rate_ok", "channels", "channels_ok",
+    "rms_dbfs", "peak_dbfs", "clipping_ratio"))
 
 
 def _hash_file(path: Path) -> str:
@@ -54,6 +65,216 @@ def _line_hash(line_id: str, rel_path: str, text: str, tags: str, style: str) ->
 def _valid_sha256(value) -> bool:
     return (isinstance(value, str) and len(value) == 64
             and all(char in "0123456789abcdef" for char in value))
+
+
+class FinalPublicationError(RuntimeError):
+    """A final encoded artifact failed the publication boundary checks."""
+
+
+def _validate_output_target(target: str | Path, *, output_root: str | Path,
+                            rel_path: str | None = None) -> Path:
+    """Reject escaping or malformed overlay targets before any filesystem write.
+
+    ``output_root`` is the installable output tree. A target must resolve inside
+    it, and when a relative game path is supplied it must be exactly the
+    ``sound/vo/<rel_path>`` mapping used by the runner. Symlinked parents are
+    resolved, so a link pointing outside the output tree is rejected too.
+    """
+    target = Path(target)
+    if "\x00" in str(target):
+        raise ValueError("invalid output target: NUL byte")
+    root = Path(output_root)
+    if rel_path is not None:
+        if not isinstance(rel_path, str) or not rel_path:
+            raise ValueError(f"invalid line path: {rel_path!r}")
+        if "\\" in rel_path:
+            raise ValueError(f"invalid line path with backslash: {rel_path!r}")
+        pure = PurePosixPath(rel_path)
+        if pure.is_absolute() or any(part in ("..", "") for part in pure.parts):
+            raise ValueError(f"invalid line path: {rel_path!r}")
+        expected = root / "sound" / "vo" / Path(*pure.parts)
+        if target.resolve(strict=False) != expected.resolve(strict=False):
+            raise ValueError(
+                f"output target does not match line path {rel_path!r}: {target}")
+    resolved_root = root.resolve(strict=False)
+    resolved_target = target.resolve(strict=False)
+    if resolved_target == resolved_root or not resolved_target.is_relative_to(resolved_root):
+        raise ValueError(f"output target escapes output root: {str(target)!r}")
+    return resolved_target
+
+
+def _grade_final_candidate(candidate: Path, *, target_seconds: float | None,
+                           expected_container: str, sample_rate: int,
+                           runner) -> dict:
+    """Measure the decoded encoded artifact with the existing audio-QA policy.
+
+    These are the existing file-level checks, not a calibrated true-peak or
+    full perceptual gate. They detect unreadable/empty output, silence,
+    channel/rate/container drift, clipping and duration drift in the bytes that
+    would actually be installed.
+    """
+    from qa.audio_qa import QaThresholds, inspect_audio_file, score_take
+    thresholds = replace(QaThresholds(), expected_sample_rate=int(sample_rate),
+                         expected_channels=1)
+    measurements = inspect_audio_file(
+        candidate, target_seconds=target_seconds,
+        expected_container=expected_container, thresholds=thresholds, runner=runner)
+    scored = score_take(measurements, thresholds)
+    return {"passed": scored["verdict"] == "pass", "verdict": scored["verdict"],
+            "score": scored["score"],
+            "problems": list(scored["failures"]) + list(scored["warnings"]),
+            "measurements": measurements}
+
+
+def _require_final_checks(checks, *, sha256: str, require_pass: bool,
+                          output_path=None, rel_path: str | None = None) -> dict:
+    """Reject any encoder result that is not a complete, bound final verdict.
+
+    The runner may not infer publication success from a returned hash: the
+    encoder has to hand back a versioned record with an explicit boolean
+    ``passed``, the grade/validator evidence behind it, and a digest matching
+    the bytes actually written. Production additionally requires ``passed`` to
+    be true; an explicit isolated audition may carry a false verdict so the
+    failure stays visible in the ledger.
+    """
+    def reject(reason):
+        raise FinalPublicationError("final_publication_rejected: " + reason)
+
+    if not isinstance(checks, dict):
+        reject("encoder returned no final verdict")
+    if checks.get("version") != FINAL_CHECKS_VERSION:
+        reject(f"final verdict version is not {FINAL_CHECKS_VERSION!r}")
+    if not _valid_sha256(checks.get("sha256")) or checks["sha256"] != sha256:
+        reject("final verdict is not bound to published bytes")
+    passed = checks.get("passed")
+    if not isinstance(passed, bool):
+        reject("final verdict has no explicit boolean pass/fail")
+    if checks.get("verdict") not in _FINAL_VERDICTS:
+        reject("final verdict label is malformed")
+    if (passed and checks["verdict"] != "pass") or (
+            not passed and checks["verdict"] == "pass"):
+        reject("final verdict label contradicts its pass/fail")
+    if not isinstance(checks.get("problems"), list):
+        reject("final verdict problems are malformed")
+    grade = checks.get("grade")
+    if not isinstance(grade, dict):
+        reject("final grade evidence is missing")
+    if not isinstance(grade.get("passed"), bool):
+        reject("final grade evidence has no explicit boolean pass/fail")
+    if grade.get("verdict") not in _FINAL_VERDICTS:
+        reject("final grade verdict label is malformed")
+    if (grade["passed"] and grade["verdict"] != "pass") or (
+            not grade["passed"] and grade["verdict"] == "pass"):
+        reject("final grade verdict label contradicts its pass/fail")
+    if not isinstance(grade.get("problems"), list):
+        reject("final grade problems are malformed")
+    measurements = grade.get("measurements")
+    if (not isinstance(measurements, dict)
+            or not _FINAL_MEASUREMENT_KEYS <= set(measurements)):
+        reject("final grade measurements are incomplete")
+    validator = checks.get("validator")
+    if not isinstance(validator, dict):
+        reject("final validator evidence is missing")
+    if not isinstance(validator.get("passed"), bool):
+        reject("final validator evidence has no explicit boolean pass/fail")
+    # The production validator currently exposes `passed` plus a gate and an
+    # optional verifier, but no verdict label. If a producer supplies a label,
+    # validate it rather than silently accepting contradictory extra evidence.
+    if "verdict" in validator:
+        if validator["verdict"] not in _FINAL_VERDICTS:
+            reject("final validator verdict label is malformed")
+        if (validator["passed"] and validator["verdict"] != "pass") or (
+                not validator["passed"] and validator["verdict"] == "pass"):
+            reject("final validator verdict label contradicts its pass/fail")
+    if not isinstance(validator.get("problems"), list):
+        reject("final validator problems are malformed")
+    gate = validator.get("gate")
+    if not isinstance(gate, dict):
+        reject("final validator gate evidence is missing")
+    if not isinstance(gate.get("passed"), bool):
+        reject("final validator gate has no explicit boolean pass/fail")
+    if "verdict" in gate:
+        if gate["verdict"] not in _FINAL_VERDICTS:
+            reject("final validator gate verdict label is malformed")
+        if (gate["passed"] and gate["verdict"] != "pass") or (
+                not gate["passed"] and gate["verdict"] == "pass"):
+            reject("final validator gate verdict label contradicts its pass/fail")
+    if not isinstance(gate.get("path"), str) or not gate["path"]:
+        reject("final validator gate path is missing")
+    if "verifier" not in validator:
+        reject("final validator identity evidence is missing")
+    verifier = validator["verifier"]
+    if isinstance(verifier, dict) and "verdict" in verifier:
+        if not isinstance(verifier.get("passed"), bool):
+            reject("final verifier verdict has no explicit boolean pass/fail")
+        if verifier["verdict"] not in _FINAL_VERDICTS:
+            reject("final verifier verdict label is malformed")
+        if (verifier.get("passed") is True and verifier["verdict"] != "pass") or (
+                verifier.get("passed") is False and verifier["verdict"] == "pass"):
+            reject("final verifier verdict label contradicts its pass/fail")
+    if passed != (grade["passed"] and validator["passed"]):
+        reject("final verdict contradicts its own evidence")
+    if passed and checks["verdict"] == "fail":
+        reject("final verdict is labelled fail but marked passed")
+
+    normalized = copy.deepcopy(checks)
+    if output_path is not None:
+        declared = normalized.get("output_path")
+        target = Path(output_path)
+        if declared is not None:
+            if (not isinstance(declared, str)
+                    or Path(declared).resolve(strict=False)
+                    != target.resolve(strict=False)):
+                reject("final verdict describes a different output")
+        normalized["output_path"] = str(target)
+    if rel_path is not None:
+        declared_rel = normalized.get("output_rel_path")
+        if declared_rel is not None and declared_rel != rel_path:
+            reject("final verdict describes a different line path")
+        normalized["output_rel_path"] = rel_path
+    identity = (rel_path or normalized.get("output_rel_path")
+                or (str(output_path) if output_path is not None else None)
+                or normalized.get("output_path"))
+    if not identity:
+        reject("final verdict has no output identity")
+    normalized["version"] = FINAL_CHECKS_VERSION
+    # The staging candidate is deleted after publication, so durable evidence
+    # must identify the installed artifact instead of a dead temporary path.
+    normalized["validator"]["gate"]["path"] = identity
+    if require_pass and not passed:
+        reject("final verdict did not pass: " + "; ".join(
+            checks.get("problems") or ["no reason recorded"]))
+    return normalized
+
+
+def _ledger_final_checks(checks: dict, sha256: str, *, output_path=None,
+                         output_rel_path: str | None = None) -> dict:
+    """Keep a bounded, hash-bound final verdict for the ledger."""
+    grade = checks.get("grade") or {}
+    measurements = grade.get("measurements") or {}
+    validator = checks.get("validator") or {}
+    gate = dict(validator.get("gate") or {})
+    identity = (output_rel_path
+                or (str(output_path) if output_path is not None else None)
+                or gate.get("path"))
+    if identity:
+        gate["path"] = identity
+    return {
+        "version": checks.get("version", FINAL_CHECKS_VERSION),
+        "sha256": sha256,
+        "passed": checks.get("passed"),
+        "verdict": checks.get("verdict"),
+        "problems": list(checks.get("problems") or []),
+        "measurements": {key: measurements.get(key) for key in (
+            "container", "container_ok", "readable", "silent", "duration_s",
+            "duration_ratio", "sample_rate", "sample_rate_ok", "channels",
+            "channels_ok", "rms_dbfs", "peak_dbfs", "clipping_ratio")},
+        "gate": gate,
+        "verifier": validator.get("verifier"),
+        "output_path": (str(output_path) if output_path is not None
+                        else checks.get("output_path")),
+        "output_rel_path": output_rel_path,
+    }
 
 
 @lru_cache(maxsize=1)
@@ -611,59 +832,154 @@ def encode_to_output(source_wav: str | Path, target_output_path: str | Path, *,
                      rel_path: str | None = None, speaker: str | None = None,
                      sample_rate: int = 44100, ffmpeg: str = "ffmpeg",
                      target_seconds: float | None = None,
+                     output_root: str | Path | None = None,
+                     validator=None,
+                     allow_failed_final_checks: bool = False,
                      runner=subprocess.run) -> dict:
+    """Encode, check and only then atomically publish one final artifact.
+
+    The returned digest is measured from the bytes that were actually moved into
+    place, never from an encoder's self-report. ``validator`` runs against the
+    decoded final candidate (for example the existing intelligibility/full
+    verifier) before publication, so a pre-encode verdict cannot stand for the
+    installed file.
+    """
     source, target = Path(source_wav), Path(target_output_path)
-    if reference_audio_path is not None and Path(reference_audio_path).is_file():
-        try:
-            with wave.open(str(source), "rb") as handle:
-                readable_wav = handle.getsampwidth() == 2
-        except (wave.Error, EOFError, OSError):
-            readable_wav = False
-        if readable_wav:
-            from pipeline.audio_mastering import master_audio
-            master_source = source
-            dsp_staging = None
-            if rel_path:
-                from mapping.variant_profiles import apply_variant_dsp, classify_line_variant
-                variant = classify_line_variant(rel_path, speaker=speaker)
-                if variant in ("mvm_normal", "mvm_giant"):
-                    dsp_staging = ROOT / "bin/staging" / f"{source.stem}.{variant}.wav"
-                    master_source = apply_variant_dsp(source, dsp_staging, variant,
-                                                      ffmpeg=ffmpeg, runner=runner)
-            try:
-                return master_audio(master_source, target, reference_audio=reference_audio_path,
-                                    target_seconds=target_seconds,
-                                    reject_unfittable=target_seconds is not None,
-                                    tmp_dir=ROOT / "bin/staging", ffmpeg=ffmpeg, runner=runner)
-            finally:
-                if dsp_staging is not None:
-                    dsp_staging.unlink(missing_ok=True)
-    # Without a decoded PCM mastering pass, no evidence exists that source-slot
-    # timing was respected. Do not silently route timed production through the
-    # legacy fallback encoder.
-    if target_seconds is not None:
-        raise ValueError("timing_review_required: no readable PCM for timed mastering")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    staging = target.with_name(target.stem + ".staging" + target.suffix)
-    if target.suffix.lower() == ".mp3":
-        codec = ["-c:a", "libmp3lame", "-q:a", "2"]
-    elif target.suffix.lower() == ".wav":
-        codec = ["-c:a", "pcm_s16le"]
-    else:
+    root = Path(output_root) if output_root is not None else target.parent
+    _validate_output_target(target, output_root=root, rel_path=rel_path)
+    container = target.suffix.lower().lstrip(".")
+    if container not in ("wav", "mp3"):
         raise ValueError(f"unsupported output extension: {target.suffix}")
+    staging_root = ROOT / "bin/staging/encode"
+    staging_root.mkdir(parents=True, exist_ok=True)
+    workdir = Path(tempfile.mkdtemp(prefix=f"{target.stem or 'line'}.", dir=staging_root))
+    candidate = workdir / target.name
+    mastering_result = {}
     try:
-        result = runner([ffmpeg, "-y", "-v", "error", "-i", str(source), "-ac", "1",
-                         "-ar", str(sample_rate), *codec, str(staging)],
-                        capture_output=True, text=True)
-        if getattr(result, "returncode", 0):
-            raise RuntimeError(f"ffmpeg conversion failed: {getattr(result, 'stderr', '')}")
-        if not staging.is_file() or staging.stat().st_size == 0:
-            raise ValueError("ffmpeg did not create a non-empty staged output")
-        os.replace(staging, target)
+        reference = Path(reference_audio_path) if reference_audio_path is not None else None
+        mastered = False
+        if reference is not None and reference.is_file():
+            try:
+                with wave.open(str(source), "rb") as handle:
+                    readable_wav = handle.getsampwidth() == 2
+            except (wave.Error, EOFError, OSError):
+                readable_wav = False
+            if readable_wav:
+                from pipeline.audio_mastering import MasteringPolicy, master_audio
+                master_source = source
+                dsp_staging = None
+                if rel_path:
+                    from mapping.variant_profiles import apply_variant_dsp, classify_line_variant
+                    variant = classify_line_variant(rel_path, speaker=speaker)
+                    if variant in ("mvm_normal", "mvm_giant"):
+                        dsp_staging = ROOT / "bin/staging" / f"{source.stem}.{variant}.wav"
+                        master_source = apply_variant_dsp(source, dsp_staging, variant,
+                                                          ffmpeg=ffmpeg, runner=runner)
+                try:
+                    mastering_result = master_audio(
+                        master_source, candidate, reference_audio=reference,
+                        target_seconds=target_seconds,
+                        reject_unfittable=target_seconds is not None,
+                        mastering=MasteringPolicy(sample_rate=sample_rate),
+                        tmp_dir=workdir, ffmpeg=ffmpeg, runner=runner)
+                    mastered = True
+                finally:
+                    if dsp_staging is not None:
+                        dsp_staging.unlink(missing_ok=True)
+        if not mastered:
+            # Without a decoded PCM mastering pass, no evidence exists that
+            # source-slot timing was respected. Do not silently route timed
+            # production through the legacy fallback encoder.
+            if target_seconds is not None:
+                raise ValueError("timing_review_required: no readable PCM for timed mastering")
+            if container == "mp3":
+                codec = ["-c:a", "libmp3lame", "-q:a", "2"]
+            else:
+                codec = ["-c:a", "pcm_s16le"]
+            result = runner([ffmpeg, "-y", "-v", "error", "-i", str(source), "-ac", "1",
+                             "-ar", str(sample_rate), *codec, str(candidate)],
+                            capture_output=True, text=True)
+            if getattr(result, "returncode", 0):
+                raise RuntimeError(f"ffmpeg conversion failed: {getattr(result, 'stderr', '')}")
+            if not candidate.is_file() or candidate.stat().st_size == 0:
+                raise FinalPublicationError(
+                    "final_publication_rejected: encoder did not create a non-empty staged output")
+        if not candidate.is_file() or candidate.stat().st_size == 0:
+            raise FinalPublicationError(
+                "final_publication_rejected: final encoded candidate is missing or empty")
+
+        candidate_sha = _hash_file(candidate)
+        grade = _grade_final_candidate(
+            candidate, target_seconds=target_seconds,
+            expected_container=container, sample_rate=sample_rate, runner=runner)
+        if grade["verdict"] == "fail":
+            raise FinalPublicationError(
+                "final_publication_rejected: " + "; ".join(grade["problems"]))
+        if grade["verdict"] == "review" and not allow_failed_final_checks:
+            raise FinalPublicationError(
+                "final_publication_review: " + "; ".join(grade["problems"]))
+
+        validator_result = {"passed": True, "problems": []}
+        if validator is not None:
+            validator_result = validator(candidate)
+            if not isinstance(validator_result, dict) or "passed" not in validator_result:
+                raise FinalPublicationError(
+                    "final_publication_rejected: final validator returned no verdict")
+            if not validator_result.get("passed") and not allow_failed_final_checks:
+                prefix = ("final_publication_review"
+                          if validator_result.get("verdict") == "review"
+                          else "final_publication_rejected")
+                raise FinalPublicationError(
+                    prefix + ": " + "; ".join(validator_result.get("problems") or []))
+        passed = bool(grade["passed"] and validator_result.get("passed"))
+        verdict = ("fail" if grade["verdict"] == "fail" or not validator_result.get("passed")
+                   else grade["verdict"])
+
+        # Publish only now, from the checked candidate, and verify the bytes
+        # that actually landed. A backup lets an anomalous post-replace mismatch
+        # restore the previous accepted file instead of destroying it.
+        target.parent.mkdir(parents=True, exist_ok=True)
+        previous = workdir / ("previous" + target.suffix)
+        had_previous = target.is_file()
+        if had_previous:
+            shutil.copy2(target, previous)
+        os.replace(candidate, target)
+        published_sha = _hash_file(target)
+        if published_sha != candidate_sha:
+            if had_previous:
+                os.replace(previous, target)
+            else:
+                target.unlink(missing_ok=True)
+            raise FinalPublicationError(
+                "final_publication_rejected: published digest changed during atomic replacement")
+
+        # Durable identity is the installed artifact, not the staging candidate
+        # this method is about to delete.
+        durable_gate = dict(validator_result.get("gate") or {})
+        durable_gate["path"] = rel_path or str(target)
+        final_checks = {
+            "version": FINAL_CHECKS_VERSION,
+            "sha256": published_sha,
+            "passed": passed,
+            "verdict": verdict,
+            "problems": grade["problems"] + list(validator_result.get("problems") or []),
+            "grade": grade,
+            "validator": {
+                "passed": bool(validator_result.get("passed")),
+                "problems": list(validator_result.get("problems") or []),
+                "gate": durable_gate,
+                "verifier": validator_result.get("verifier"),
+            },
+            "output_path": str(target),
+            "output_rel_path": rel_path,
+        }
+        published = dict(mastering_result) if isinstance(mastering_result, dict) else {}
+        published.update({"output_path": str(target), "bytes": target.stat().st_size,
+                          "sha256": published_sha, "container": container,
+                          "final_checks": final_checks})
+        return published
     finally:
-        staging.unlink(missing_ok=True)
-    return {"output_path": str(target), "bytes": target.stat().st_size,
-            "sha256": _hash_file(target)}
+        shutil.rmtree(workdir, ignore_errors=True)
 
 
 def _write_ledger(path: Path, ledger: dict) -> None:
@@ -938,16 +1254,33 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
         # A limit-hit attempt is not an accepted take. Preserve its actual seeds
         # across restarts so the next invocation cannot repeat the same failed
         # request indefinitely, or mistake an older delivered take for success.
+        # A final-publication failure is recorded even when synthesis produced no
+        # attempt history: the candidate was never accepted, and the ledger must
+        # not keep a success digest for it.
+        publication_failure = isinstance(exc, FinalPublicationError)
         for row in chunk:
-            if row["line_id"] not in history:
+            if row["line_id"] not in history and not publication_failure:
                 continue
             previous = ledger.setdefault(current["speaker"], {}).get(row["line_id"], {})
-            ledger[current["speaker"]][row["line_id"]] = {
-                **previous, "rejected": True,
+            # A rejected candidate must not inherit the active success identity
+            # of the take it failed to replace. The old evidence is kept, but
+            # behind explicit previous_* keys so no reader mistakes it for this
+            # attempt's verdict.
+            entry = {key: value for key, value in previous.items()
+                     if key not in ("output_sha256", "final_checks")}
+            if "output_sha256" in previous:
+                entry["previous_output_sha256"] = previous["output_sha256"]
+            if "final_checks" in previous:
+                entry["previous_final_checks"] = previous["final_checks"]
+            entry.update({
+                "rejected": True,
                 "attempts": previous.get("attempts", 0) + 1,
                 "last_problems": [str(exc)],
-                "generation_attempts": previous.get("generation_attempts", []) + history[row["line_id"]]}
-        if history:
+                "generation_attempts": (
+                    previous.get("generation_attempts", [])
+                    + history.get(row["line_id"], []))})
+            ledger[current["speaker"]][row["line_id"]] = entry
+        if history or publication_failure:
             _write_ledger(ledger_file, ledger)
         report["failed_lines"] += len(chunk)
         _log("batch-failed", speaker=current["speaker"], offset=offset, lines=len(chunk),
@@ -974,6 +1307,41 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                 kwargs = {"english_reference_path": english, "speaker": current["speaker"]}
         result = apply_variant_dsp(raw, dsp, variant, **kwargs)
         return (Path(result["output_path"]), result) if isinstance(result, dict) else (Path(result), {})
+
+    def final_candidate_check(row, candidate):
+        """Re-run the existing intelligibility/verifier checks on final bytes."""
+        try:
+            gate_result = active_gate([(row["hungarian"], candidate)], language="hu",
+                                      min_similarity=min_similarity,
+                                      short_line_tokens=short_line_tokens)
+        except Exception as exc:
+            raise IntelligibilityGateError(
+                f"final intelligibility gate could not run: {exc}") from exc
+        reports = gate_result.get("reports") if isinstance(gate_result, dict) else None
+        if reports is None or len(reports) != 1:
+            raise IntelligibilityGateError(
+                "final intelligibility gate returned no complete per-line verdict")
+        report = reports[0]
+        problems = list(report.get("problems", []))
+        if any(str(problem).startswith("transcription error:") for problem in problems):
+            raise IntelligibilityGateError(
+                f"final intelligibility gate transcription failed for {row['line_id']}: "
+                f"{'; '.join(problems)}")
+        short_line = _content_token_count(row["hungarian"]) < short_line_tokens
+        passed = bool(report.get("passed")) or short_line
+        verdict = {"passed": passed, "problems": problems,
+                   "gate": {"path": str(candidate),
+                            "similarity": report.get("similarity"),
+                            "passed": bool(report.get("passed")),
+                            "problems": problems}}
+        if identity_gate is not None:
+            check = identity_gate(row, candidate)
+            verdict["verifier"] = {key: check.get(key) for key in (
+                "passed", "reasons", "composite_badness")}
+            if not check.get("passed"):
+                verdict["passed"] = False
+                verdict["problems"] = problems + list(check.get("reasons", []))
+        return verdict
 
     def process(chunk, offset):
         """Synthesize and emit one chunk, halving it on failure to isolate a bad line."""
@@ -1109,6 +1477,11 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                 if source is None:
                     source, dsp_metadata = render_variant(row, item)
                 target = Path(output_root) / "sound/vo" / row["rel_path"]
+                # Validate the installable destination before any write. The
+                # player-relative path is checked even for DSP variants whose
+                # encode call omits it.
+                _validate_output_target(target, output_root=output_root,
+                                        rel_path=row["rel_path"])
                 reference_audio_path = Path(input_root) / "sound/vo" / row["rel_path"]
                 seconds = row.get("seconds")
                 # Only positive, finite durations from the original game source
@@ -1122,14 +1495,33 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                                            reference_audio_path=reference_audio_path,
                                            rel_path=None if row["variant"] in ("mvm_normal", "mvm_giant", "pyro_mask") else row["rel_path"],
                                            speaker=current["speaker"],
+                                           output_root=output_root,
+                                           validator=lambda candidate, row=row: final_candidate_check(row, candidate),
+                                           allow_failed_final_checks=audition_only,
                                            runner=ffmpeg_runner)
+                if not target.is_file():
+                    raise FinalPublicationError(
+                        "final_publication_rejected: encoded target is missing")
+                actual_sha256 = _hash_file(target)
+                returned_sha256 = (encoded.get("sha256")
+                                   if isinstance(encoded, dict) else None)
+                if not _valid_sha256(returned_sha256) or returned_sha256 != actual_sha256:
+                    raise FinalPublicationError(
+                        "final_publication_rejected: encoder digest does not match "
+                        "published bytes")
+                raw_checks = (encoded.get("final_checks")
+                              if isinstance(encoded, dict) else None)
+                final_checks = _require_final_checks(
+                    raw_checks, sha256=actual_sha256,
+                    require_pass=not audition_only,
+                    output_path=target, rel_path=row["rel_path"])
                 ledger.setdefault(current["speaker"], {})[row["line_id"]] = {
                     "line_hash": row["line_hash"], "refs_hash": row["refs_hash"],
                     "voice_speaker": row["voice_speaker"],
                     "voice_donor": row["voice_donor"],
                     "rvc_model_hash": (row["rvc_model_hash"]
                                        if current["use_rvc"] else None),
-                    "output_sha256": encoded["sha256"],
+                    "output_sha256": actual_sha256,
                     "profile_hash": result["profile_hash"],
                     "recipe_hash": row["recipe_hash"],
                     "source_sha256": row["source_sha256"],
@@ -1140,6 +1532,10 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     "production": row.get("production"),
                     "production_permitted": row.get("production_permitted", False),
                     "production_eligible": row.get("production_eligible", False)}
+                entry = ledger[current["speaker"]][row["line_id"]]
+                entry["final_checks"] = _ledger_final_checks(
+                    final_checks, actual_sha256, output_path=target,
+                    output_rel_path=row["rel_path"])
                 if explicit_preview:
                     # Even a model-valid, gate-passing preview never becomes a
                     # production take.

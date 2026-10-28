@@ -17,6 +17,88 @@ from pipeline.voice_synth import (SpeakerVoiceProfile, SynthLineSpec,
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _write_test_wav(path, *, seconds=0.5, sample_rate=44100, level=7000,
+                    channels=1):
+    """Write a small PCM WAV the final-artifact checks can actually decode."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frames = max(1, int(seconds * sample_rate))
+    samples = bytearray()
+    for index in range(frames * channels):
+        value = int(level) if index % 2 == 0 else -int(level)
+        samples.extend(value.to_bytes(2, "little", signed=True))
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(channels)
+        handle.setsampwidth(2)
+        handle.setframerate(sample_rate)
+        handle.writeframes(bytes(samples))
+
+
+def _mock_rvc_model(directory, *, model_bytes=b"model", dataset_hash="dataset"):
+    """Create the model identity files current voice_synth conversion expects."""
+    directory = Path(directory)
+    (directory / "infer").mkdir(parents=True, exist_ok=True)
+    (directory / "model.pth").write_bytes(model_bytes)
+    (directory / "added_IVF.index").touch()
+    (directory / "provenance.txt").write_text(json.dumps({
+        "model_hash": hashlib.sha256(model_bytes).hexdigest(),
+        "dataset_hash": dataset_hash}), encoding="utf-8")
+    return directory
+
+
+def _mock_final_checks(target, *, grade, gate_passed=True, verifier=None,
+                       problems=None):
+    """Build complete, hash-bound final evidence for a fully mocked encoder.
+
+    The grade measurements are measured from the real staged bytes; only the
+    caller-level encoder/validator boundary is mocked in legacy runner tests.
+    """
+    from run.generate_dub import FINAL_CHECKS_VERSION
+    target = Path(target)
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    gate_passed = bool(gate_passed)
+    problems = list(problems or ([] if gate_passed else ["final gate failure"]))
+    grade_passed = bool(grade.get("passed"))
+    passed = bool(grade_passed and gate_passed)
+    if passed:
+        verdict = "pass" if grade.get("verdict") == "pass" else "review"
+    else:
+        verdict = "fail"
+    return {
+        "version": FINAL_CHECKS_VERSION,
+        "sha256": digest,
+        "passed": passed,
+        "verdict": verdict,
+        "problems": list(grade.get("problems") or []) + problems,
+        "grade": grade,
+        "validator": {
+            "passed": gate_passed, "problems": problems,
+            "gate": {"path": str(target),
+                     "similarity": 1.0 if gate_passed else 0.2,
+                     "passed": gate_passed, "problems": problems},
+            "verifier": verifier},
+        "output_path": str(target),
+    }
+
+
+def _mock_encode_target(target, *, seconds=0.5, gate_passed=True, verifier=None,
+                        problems=None):
+    """Write a decodable final WAV and return complete publication evidence."""
+    from run.generate_dub import _grade_final_candidate
+    target = Path(target)
+    _write_test_wav(target, seconds=seconds)
+    grade = _grade_final_candidate(
+        target, target_seconds=None,
+        expected_container=target.suffix.lower().lstrip("."),
+        sample_rate=44100, runner=subprocess.run)
+    data = target.read_bytes()
+    return {"output_path": str(target), "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "final_checks": _mock_final_checks(
+                target, grade=grade, gate_passed=gate_passed,
+                verifier=verifier, problems=problems)}
+
+
 def _valid_model(store, speaker, data=None):
     """Write a model bundle whose own record proves a current gate PASS."""
     data = data or f"{speaker} production weights".encode()
@@ -98,10 +180,7 @@ class VoiceSynthesisTests(unittest.TestCase):
         from pipeline.rvc_seed import derive_line_seed
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
-            rvc = root / "model"
-            (rvc / "infer").mkdir(parents=True)
-            (rvc / "model.pth").touch()
-            (rvc / "added_IVF.index").touch()
+            rvc = _mock_rvc_model(root / "model")
             profile = self.profile(rvc_model_dir=rvc)
             wav = root / "generated.wav"
             def adapter(requests, **kwargs):
@@ -115,8 +194,11 @@ class VoiceSynthesisTests(unittest.TestCase):
                 return mock.Mock(returncode=0, stdout="", stderr="")
             def convert_batch(sources, target_dir, model_dir, **kwargs):
                 source = Path(sources)
+                target = Path(target_dir)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"converted")
                 return {"items": [{"source_path": source.name,
-                                    "output_path": str(target_dir)}]}
+                                    "output_path": str(target)}]}
             with mock.patch("pipeline.drama3_adapter.run_sequence", side_effect=adapter):
                 with mock.patch("pipeline.rvc_convert.convert_batch", create=True, side_effect=convert_batch):
                     result = synthesize_speaker_batch(profile, [SynthLineSpec("l1", "Szia")],
@@ -147,7 +229,7 @@ class VoiceSynthesisTests(unittest.TestCase):
         """
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
-            profile = self.profile(rvc_model_dir=root / "model")
+            profile = self.profile(rvc_model_dir=_mock_rvc_model(root / "model"))
             converted = []
 
             def adapter(requests, **kwargs):
@@ -179,7 +261,7 @@ class VoiceSynthesisTests(unittest.TestCase):
     def test_a_requested_line_without_a_converted_output_is_reported(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
-            profile = self.profile(rvc_model_dir=root / "model")
+            profile = self.profile(rvc_model_dir=_mock_rvc_model(root / "model"))
 
             def adapter(requests, **kwargs):
                 # Synthesis reported success but left no WAV on disk.
@@ -201,7 +283,7 @@ class VoiceSynthesisTests(unittest.TestCase):
         from pipeline.rvc_seed import derive_line_seed
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
-            profile = self.profile(rvc_model_dir=root / "model")
+            profile = self.profile(rvc_model_dir=_mock_rvc_model(root / "model"))
             observed = []
 
             def adapter(requests, **kwargs):
@@ -211,8 +293,11 @@ class VoiceSynthesisTests(unittest.TestCase):
                 return {"items": [{"line_id": "retry", "output_path": str(output)}]}
 
             def convert_batch(source, target, model, *, params, **kwargs):
-                observed.append((source.name, params.seed))
-                return {"items": [{"input_path": source, "output_path": target}]}
+                observed.append((Path(source).name, params.seed))
+                target = Path(target)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"converted")
+                return {"items": [{"input_path": source, "output_path": str(target)}]}
 
             with mock.patch("pipeline.drama3_adapter.run_sequence", side_effect=adapter), \
                     mock.patch("pipeline.rvc_convert.convert_batch", side_effect=convert_batch):
@@ -331,10 +416,7 @@ class DubRunnerTests(unittest.TestCase):
                     items.append({"line_id": spec.line_id, "final_wav_path": str(wav)})
                 return {"profile_hash": "profile", "items": items}
             def encode(source, target, **kwargs):
-                target = Path(target)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(b"audio")
-                return {"sha256": hashlib.sha256(b"audio").hexdigest()}
+                return _mock_encode_target(target)
             with mock.patch("run.generate_dub.load_speaker_lines", side_effect=lambda name, **kw: lines[name]), \
                  mock.patch("mapping.reference_set.references_for", return_value=refs), \
                  mock.patch("pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), \
@@ -616,10 +698,7 @@ class DubRunnerTests(unittest.TestCase):
                 items.append({"line_id": spec.line_id, "final_wav_path": str(path)})
             return {"profile_hash": "profile", "items": items}
         def encode(source, target, **kwargs):
-            target = Path(target)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(b"audio")
-            return {"sha256": hashlib.sha256(b"audio").hexdigest()}
+            return _mock_encode_target(target)
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
             for speaker in ("merasmus", "bombinomicon"):
@@ -733,7 +812,8 @@ class DubRunnerTests(unittest.TestCase):
 
     def _run_gate_case(self, root, lines, gate, *, batch_size=10,
                        take_seconds=None, received_seeds=None, speaker="unit",
-                       input_root=None, identity_gate=None, audition_only=False):
+                       input_root=None, identity_gate=None, audition_only=False,
+                       encode_fn=None, run_options=None):
         from run.generate_dub import run_dub
         model = root / "models" / speaker
         model.mkdir(parents=True, exist_ok=True)
@@ -759,23 +839,21 @@ class DubRunnerTests(unittest.TestCase):
             return {"profile_hash": "profile", "items": items}
 
         def encode(source, target, **kwargs):
-            target = Path(target)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(b"audio")
-            return {"output_path": str(target), "bytes": 5,
-                    "sha256": hashlib.sha256(b"audio").hexdigest()}
+            return _mock_encode_target(target)
 
         with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
                 "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
                 "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
-                "run.generate_dub.encode_to_output", side_effect=encode):
-            return run_dub(speakers=[speaker], output_root=root / "out",
+                "run.generate_dub.encode_to_output", side_effect=encode_fn or encode):
+            options = dict(speakers=[speaker], output_root=root / "out",
                            staging_root=root / "staging", ledger_path=root / "ledger.json",
                            model_store=root / "models", skip_gpu_check=True,
                            batch_size=batch_size, gate=gate, identity_gate=identity_gate,
                            allow_unvalidated=True,
                            **({"audition_only": True} if audition_only else {}),
                            input_root=input_root or root / "input")
+            options.update(run_options or {})
+            return run_dub(**options)
 
     def test_audition_can_show_bad_timing_without_accepting_it_for_production(self):
         from run.generate_dub import plan_speaker, run_dub
@@ -972,31 +1050,84 @@ class DubRunnerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
             source, reference, target = root / "source.wav", root / "reference.wav", root / "target.wav"
-            for path, level in ((source, 7000), (reference, 15000)):
-                with wave.open(str(path), "wb") as handle:
-                    handle.setnchannels(1)
-                    handle.setsampwidth(2)
-                    handle.setframerate(44100)
-                    handle.writeframes((level.to_bytes(2, "little", signed=True) * 44100))
+            _write_test_wav(source, seconds=1.0, level=7000)
+            _write_test_wav(reference, seconds=1.0, level=15000)
             result = encode_to_output(source, target, reference_audio_path=reference)
             self.assertTrue(target.is_file())
             self.assertIn("reference_rms_dbfs", result["mastering"])
 
-    def test_encode_keeps_mocked_non_wav_fallback(self):
+    def test_encode_gates_mocked_non_wav_fallback_and_hashes_real_bytes(self):
         from run.generate_dub import encode_to_output
         with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
             root = Path(directory)
-            source, reference, target = root / "source.wav", root / "reference.wav", root / "target.wav"
-            source.write_bytes(b"wav")
-            reference.write_bytes(b"reference")
+            output = root / "out"
+            source, target = root / "source.raw", output / "sound/vo/line.wav"
+            source.write_bytes(b"not a wav container")
 
             def runner(command, **kwargs):
-                Path(command[-1]).write_bytes(b"encoded")
+                _write_test_wav(command[-1], seconds=0.5)
                 return mock.Mock(returncode=0, stderr="")
 
-            result = encode_to_output(source, target, reference_audio_path=reference, runner=runner)
-            self.assertEqual(target.read_bytes(), b"encoded")
-            self.assertEqual(result["bytes"], 7)
+            result = encode_to_output(source, target, output_root=output,
+                                      rel_path="line.wav", runner=runner)
+            actual = hashlib.sha256(target.read_bytes()).hexdigest()
+            self.assertEqual(result["sha256"], actual)
+            self.assertEqual(result["bytes"], target.stat().st_size)
+            self.assertEqual(result["final_checks"]["sha256"], actual)
+            self.assertEqual(result["final_checks"]["verdict"], "pass")
+            self.assertTrue(result["final_checks"]["grade"]["measurements"]["readable"])
+
+    def test_final_verdict_labels_must_match_their_boolean_evidence(self):
+        from run.generate_dub import FinalPublicationError, _require_final_checks
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            target = Path(directory) / "final.wav"
+            _write_test_wav(target)
+            digest = hashlib.sha256(target.read_bytes()).hexdigest()
+            grade = {
+                "passed": True, "verdict": "pass", "problems": [],
+                "measurements": {key: None for key in (
+                    "container", "container_ok", "readable", "silent", "duration_s",
+                    "sample_rate", "sample_rate_ok", "channels", "channels_ok",
+                    "rms_dbfs", "peak_dbfs", "clipping_ratio")}}
+            valid = {
+                "version": "final_publication/1", "sha256": digest,
+                "passed": True, "verdict": "pass", "problems": [],
+                "grade": grade,
+                "validator": {"passed": True, "problems": [],
+                              "gate": {"passed": True, "path": str(target)},
+                              "verifier": None},
+                "output_path": str(target)}
+            for label_path, label, component_passed in (
+                    ("top", "review", True), ("grade", "fail", True),
+                    ("grade", "review", True), ("validator", "fail", True),
+                    ("validator", "pass", False), ("top", "pending", True),
+                    ("validator", "pending", True)):
+                with self.subTest(label_path=label_path, label=label):
+                    checks = json.loads(json.dumps(valid))
+                    if label_path == "top":
+                        checks["verdict"] = label
+                    elif label_path == "grade":
+                        checks["grade"]["verdict"] = label
+                    else:
+                        checks["validator"]["passed"] = component_passed
+                        checks["validator"]["verdict"] = label
+                        checks["passed"] = component_passed
+                        checks["verdict"] = "fail" if not component_passed else "pass"
+                    for require_pass in (True, False):
+                        with self.subTest(require_pass=require_pass), self.assertRaises(
+                                FinalPublicationError):
+                            _require_final_checks(
+                                checks, sha256=digest, require_pass=require_pass,
+                                output_path=target, rel_path="line.wav")
+
+            review = json.loads(json.dumps(valid))
+            review.update(passed=False, verdict="review")
+            review["grade"].update(passed=False, verdict="review")
+            review["validator"].update(passed=False, verdict="review")
+            normalized = _require_final_checks(review, sha256=digest, require_pass=False,
+                                               output_path=target, rel_path="line.wav")
+            self.assertFalse(normalized["passed"])
+            self.assertEqual(normalized["verdict"], "review")
 
     def test_encode_forwards_original_slot_duration_to_mastering(self):
         from run.generate_dub import encode_to_output
@@ -1010,12 +1141,388 @@ class DubRunnerTests(unittest.TestCase):
                 handle.setframerate(8000)
                 handle.writeframes(b"\0\0" * 8000)
             reference.write_bytes(b"original")
+            def master(source_wav, target_path, **kwargs):
+                _write_test_wav(target_path, seconds=0.9)
+                return {"sha256": "ignored"}
             with mock.patch("pipeline.audio_mastering.master_audio",
-                            return_value={"sha256": "example"}) as mastering:
+                            side_effect=master) as mastering:
                 encode_to_output(source, target, reference_audio_path=reference,
                                  target_seconds=0.9)
             self.assertEqual(mastering.call_args.kwargs["target_seconds"], 0.9)
             self.assertTrue(mastering.call_args.kwargs["reject_unfittable"])
+
+    def test_encode_rejects_malformed_or_empty_encoder_bytes_and_preserves_prior(self):
+        from run.generate_dub import FinalPublicationError, encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "out"
+            source = root / "source.raw"
+            source.write_bytes(b"not a wav container")
+            target = output / "sound/vo/line.wav"
+            for payload in (b"", b"encoded"):
+                with self.subTest(payload=payload):
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(b"previous accepted take")
+
+                    def runner(command, **kwargs):
+                        Path(command[-1]).write_bytes(payload)
+                        return mock.Mock(returncode=0, stderr="")
+
+                    with self.assertRaises(FinalPublicationError):
+                        encode_to_output(source, target, output_root=output,
+                                         rel_path="line.wav", runner=runner)
+                    self.assertEqual(target.read_bytes(), b"previous accepted take")
+
+    def test_encode_rejects_decodable_silent_candidate_and_preserves_prior(self):
+        from run.generate_dub import FinalPublicationError, encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "out"
+            source = root / "source.raw"
+            source.write_bytes(b"not a wav container")
+            target = output / "sound/vo/line.wav"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"previous accepted take")
+
+            def runner(command, **kwargs):
+                _write_test_wav(command[-1], seconds=0.5, level=0)
+                return mock.Mock(returncode=0, stderr="")
+
+            with self.assertRaisesRegex(FinalPublicationError, "silent"):
+                encode_to_output(source, target, output_root=output,
+                                 rel_path="line.wav", runner=runner)
+            self.assertEqual(target.read_bytes(), b"previous accepted take")
+
+    def test_encode_rejects_stereo_final_candidate_even_when_decodable(self):
+        from run.generate_dub import FinalPublicationError, encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "out"
+            source = root / "source.raw"
+            source.write_bytes(b"not a wav container")
+            target = output / "sound/vo/line.wav"
+
+            def runner(command, **kwargs):
+                _write_test_wav(command[-1], seconds=0.5, channels=2)
+                return mock.Mock(returncode=0, stderr="")
+
+            with self.assertRaisesRegex(FinalPublicationError, "channel"):
+                encode_to_output(source, target, output_root=output,
+                                 rel_path="line.wav", runner=runner)
+            self.assertFalse(target.exists())
+
+    def test_encode_validates_final_candidate_before_atomic_replacement(self):
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "out"
+            source = root / "source.raw"
+            source.write_bytes(b"not a wav container")
+            target = output / "sound/vo/line.wav"
+            seen = []
+
+            def runner(command, **kwargs):
+                _write_test_wav(command[-1], seconds=0.5)
+                return mock.Mock(returncode=0, stderr="")
+
+            def validator(candidate):
+                candidate = Path(candidate)
+                seen.append(candidate)
+                self.assertTrue(candidate.is_file())
+                self.assertNotEqual(candidate, target)
+                return {"passed": True, "problems": [], "gate": {"path": str(candidate)}}
+
+            result = encode_to_output(source, target, output_root=output,
+                                      rel_path="line.wav", runner=runner,
+                                      validator=validator)
+            self.assertEqual(len(seen), 1)
+            self.assertTrue(target.is_file())
+            self.assertEqual(result["final_checks"]["sha256"],
+                             hashlib.sha256(target.read_bytes()).hexdigest())
+
+    def test_encode_rejects_unsafe_targets_before_any_write(self):
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output = root / "out"
+            source = root / "source.raw"
+            source.write_bytes(b"not a wav container")
+            target = output / "sound/vo/line.wav"
+
+            def runner(command, **kwargs):
+                raise AssertionError("unsafe target reached the encoder")
+
+            for rel_path in ("/absolute.wav", "../escape.wav", "dir\\line.wav", ""):
+                with self.subTest(rel_path=rel_path):
+                    with self.assertRaises(ValueError):
+                        encode_to_output(source, target, output_root=output,
+                                         rel_path=rel_path, runner=runner)
+                    self.assertFalse(target.exists())
+            with self.assertRaises(ValueError):
+                encode_to_output(source, target, output_root=output,
+                                 rel_path="different.wav", runner=runner)
+            self.assertFalse(target.exists())
+
+    def test_encode_rejects_symlinked_parent_escape_before_write(self):
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            output, outside = root / "out", root / "outside"
+            outside.mkdir()
+            (output / "sound").mkdir(parents=True)
+            (output / "sound/vo").symlink_to(outside, target_is_directory=True)
+            target = output / "sound/vo/line.wav"
+            source = root / "source.raw"
+            source.write_bytes(b"not a wav container")
+
+            def runner(command, **kwargs):
+                raise AssertionError("symlink escape reached the encoder")
+
+            with self.assertRaisesRegex(ValueError, "escape|contain"):
+                encode_to_output(source, target, output_root=output,
+                                 rel_path="line.wav", runner=runner)
+            self.assertFalse((outside / "line.wav").exists())
+
+    def test_run_rejects_damaged_final_candidate_after_pre_gate_passed(self):
+        import json
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+
+            def silent_encoder(command, **kwargs):
+                _write_test_wav(command[-1], seconds=0.5, level=0)
+                return mock.Mock(returncode=0, stderr="")
+
+            report = self._run_gate_case(
+                root, lines, self.fake_gate({}), encode_fn=encode_to_output,
+                audition_only=True,
+                run_options={"ffmpeg_runner": silent_encoder})
+            target = root / "out/sound/vo/L1.wav"
+            entry = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertFalse(target.exists())
+            self.assertEqual((report["completed_lines"], report["failed_lines"]), (0, 1))
+            self.assertTrue(entry["rejected"])
+            self.assertNotIn("output_sha256", entry)
+            self.assertIn("final_publication_rejected", " ".join(entry["last_problems"]))
+
+    def test_run_binds_final_verdict_and_on_disk_hash_after_encoding(self):
+        import json
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            seen = []
+
+            def valid_encoder(command, **kwargs):
+                _write_test_wav(command[-1], seconds=0.9)
+                return mock.Mock(returncode=0, stderr="")
+
+            def gate(items, *, language, min_similarity, short_line_tokens):
+                seen.append(Path(items[0][1]))
+                return self.fake_gate({})(items, language=language,
+                                          min_similarity=min_similarity,
+                                          short_line_tokens=short_line_tokens)
+
+            report = self._run_gate_case(
+                root, lines, gate, encode_fn=encode_to_output,
+                audition_only=True,
+                run_options={"ffmpeg_runner": valid_encoder})
+            target = root / "out/sound/vo/L1.wav"
+            entry = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            actual = hashlib.sha256(target.read_bytes()).hexdigest()
+            self.assertEqual(report["completed_lines"], 1)
+            self.assertEqual(len(seen), 2)
+            self.assertNotEqual(seen[0], seen[1])
+            self.assertEqual(entry["output_sha256"], actual)
+            self.assertEqual(entry["final_checks"]["sha256"], actual)
+            self.assertTrue(entry["final_checks"]["passed"])
+            self.assertEqual(entry["final_checks"]["verdict"], "pass")
+            self.assertEqual(entry["final_checks"]["version"],
+                             "final_publication/1")
+            self.assertEqual(entry["final_checks"]["gate"]["path"], "L1.wav")
+            self.assertEqual(entry["final_checks"]["output_rel_path"], "L1.wav")
+            self.assertEqual(entry["final_checks"]["output_path"], str(target))
+            self.assertFalse(seen[1].exists(),
+                             "durable evidence must not point at a deleted candidate")
+
+    def test_wrong_encoder_return_hash_cannot_bless_published_bytes(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+
+            def lying_encoder(source, target, **kwargs):
+                target = Path(target)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"unbound bytes")
+                return {"output_path": str(target), "bytes": 13,
+                        "sha256": "0" * 64}
+
+            report = self._run_gate_case(root, lines, self.fake_gate({}),
+                                         encode_fn=lying_encoder)
+            entry = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertEqual((report["completed_lines"], report["failed_lines"]), (0, 1))
+            self.assertTrue(entry["rejected"])
+            self.assertNotIn("output_sha256", entry)
+            self.assertNotIn("final_checks", entry)
+            self.assertIn("digest", " ".join(entry["last_problems"]))
+
+    def test_run_rejects_missing_malformed_or_unbound_final_verdicts(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+
+            def mutate(name):
+                def encoder(source, target, **kwargs):
+                    result = _mock_encode_target(target)
+                    checks = result["final_checks"]
+                    if name == "missing":
+                        result.pop("final_checks")
+                    elif name == "wrong_version":
+                        checks["version"] = "final_publication/0"
+                    elif name == "non_bool":
+                        checks["passed"] = "yes"
+                    elif name == "unbound":
+                        checks["sha256"] = "0" * 64
+                    elif name == "incomplete_grade":
+                        checks["grade"]["measurements"].pop("readable")
+                    elif name == "no_gate":
+                        checks["validator"].pop("gate")
+                    elif name == "contradictory":
+                        checks["passed"] = True
+                        checks["validator"]["passed"] = False
+                    return result
+                return encoder
+
+            expected = {
+                "missing": "no final verdict",
+                "wrong_version": "version",
+                "non_bool": "boolean",
+                "unbound": "bound",
+                "incomplete_grade": "measurements",
+                "no_gate": "gate",
+                "contradictory": "contradicts",
+            }
+            for name, fragment in expected.items():
+                with self.subTest(case=name):
+                    case_root = root / name
+                    report = self._run_gate_case(
+                        case_root, lines, self.fake_gate({}),
+                        encode_fn=mutate(name))
+                    entry = json.loads(
+                        (case_root / "ledger.json").read_text())["unit"]["L1"]
+                    self.assertEqual((report["completed_lines"],
+                                      report["failed_lines"]), (0, 1))
+                    self.assertTrue(entry["rejected"])
+                    self.assertNotIn("output_sha256", entry)
+                    self.assertNotIn("final_checks", entry)
+                    self.assertIn(fragment, " ".join(entry["last_problems"]))
+
+    def test_run_rejects_unpassed_final_verdict_outside_an_audition(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+
+            def failing_encoder(source, target, **kwargs):
+                return _mock_encode_target(target, gate_passed=False)
+
+            report = self._run_gate_case(root, lines, self.fake_gate({}),
+                                         encode_fn=failing_encoder)
+            entry = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertEqual((report["completed_lines"], report["failed_lines"]), (0, 1))
+            self.assertTrue(entry["rejected"])
+            self.assertNotIn("output_sha256", entry)
+            self.assertNotIn("final_checks", entry)
+            self.assertIn("did not pass", " ".join(entry["last_problems"]))
+
+    def test_isolated_audition_keeps_false_final_verdict_labelled_and_durable(self):
+        import json
+        from run.generate_dub import encode_to_output
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+
+            def gate(items, **kwargs):
+                final = "staging/encode" in str(Path(items[0][1]))
+                return {"reports": [{
+                    "path": items[0][1],
+                    "similarity": 0.2 if final else 1.0,
+                    "passed": not final,
+                    "problems": (["final similarity below minimum"]
+                                 if final else []),
+                    "transcript": items[0][0]}]}
+
+            def runner(command, **kwargs):
+                _write_test_wav(command[-1], seconds=0.5)
+                return mock.Mock(returncode=0, stderr="")
+
+            report = self._run_gate_case(
+                root, lines, gate, encode_fn=encode_to_output, audition_only=True,
+                run_options={"ffmpeg_runner": runner})
+            target = root / "out/sound/vo/L1.wav"
+            entry = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            actual = hashlib.sha256(target.read_bytes()).hexdigest()
+            self.assertEqual(report["completed_lines"], 1)
+            self.assertTrue(entry["audition_only"])
+            self.assertEqual(entry["output_sha256"], actual)
+            self.assertFalse(entry["final_checks"]["passed"])
+            self.assertEqual(entry["final_checks"]["verdict"], "fail")
+            self.assertEqual(entry["final_checks"]["sha256"], actual)
+            self.assertEqual(entry["final_checks"]["gate"]["path"], "L1.wav")
+            self.assertEqual(entry["final_checks"]["output_rel_path"], "L1.wav")
+            self.assertEqual(entry["final_checks"]["output_path"], str(target))
+            self.assertIn("final similarity below minimum",
+                          " ".join(entry["final_checks"]["problems"]))
+
+    def test_audition_only_refuses_a_production_output_root(self):
+        from run.generate_dub import run_dub
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as outside:
+            staging = ROOT / "bin/staging/audition-containment"
+            ledger = ROOT / "bin/staging/audition-containment.json"
+            with self.assertRaisesRegex(
+                    ValueError, "preview writes require explicit preview and isolated"):
+                run_dub(speakers=["unit"], audition_only=True, allow_unvalidated=True,
+                        output_root=Path(outside), staging_root=staging,
+                        ledger_path=ledger)
+            self.assertFalse((Path(outside) / "sound").exists())
+
+    def test_publication_failure_moves_prior_success_evidence_behind_previous_keys(self):
+        import json
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._gate_lines([("L1", "Ez itt rendben van")])
+            old_checks = {
+                "version": "final_publication/1", "sha256": "a" * 64,
+                "passed": True, "verdict": "pass", "problems": [],
+                "grade": {"passed": True, "verdict": "pass", "problems": [],
+                          "measurements": {"readable": True}},
+                "validator": {"passed": True, "problems": [],
+                              "gate": {"path": "L1.wav", "passed": True},
+                              "verifier": None}}
+            ledger = {"unit": {"L1": {
+                "line_hash": "0" * 64, "refs_hash": "0" * 64,
+                "rvc_model_hash": None, "recipe_hash": "0" * 64,
+                "output_sha256": "a" * 64, "final_checks": old_checks,
+                "attempts": 0}}}
+            (root / "ledger.json").write_text(json.dumps(ledger), encoding="utf-8")
+
+            def broken_encoder(source, target, **kwargs):
+                result = _mock_encode_target(target)
+                result["final_checks"]["passed"] = "not-a-bool"
+                return result
+
+            report = self._run_gate_case(root, lines, self.fake_gate({}),
+                                         encode_fn=broken_encoder)
+            entry = json.loads((root / "ledger.json").read_text())["unit"]["L1"]
+            self.assertEqual((report["completed_lines"], report["failed_lines"]), (0, 1))
+            self.assertTrue(entry["rejected"])
+            self.assertNotIn("output_sha256", entry)
+            self.assertNotIn("final_checks", entry)
+            self.assertEqual(entry["previous_output_sha256"], "a" * 64)
+            self.assertEqual(entry["previous_final_checks"], old_checks)
 
     def test_timed_encode_never_uses_unverified_fallback(self):
         from run.generate_dub import encode_to_output
@@ -1047,9 +1554,7 @@ class DubRunnerTests(unittest.TestCase):
                             "final_wav_path": str(source)}]}
                 def encode(source, target, **kwargs):
                     captured.append(kwargs.get("target_seconds"))
-                    Path(target).parent.mkdir(parents=True, exist_ok=True)
-                    Path(target).write_bytes(b"encoded")
-                    return {"sha256": hashlib.sha256(b"encoded").hexdigest()}
+                    return _mock_encode_target(target)
                 options = dict(speakers=["unit"], output_root=root / "output",
                                staging_root=root / "staging",
                                ledger_path=root / "ledger.json",
@@ -1248,9 +1753,7 @@ class DubRunnerTests(unittest.TestCase):
                 return {"profile_hash": "profile", "items": [
                     {"line_id": specs[0].line_id, "final_wav_path": str(take)}]}
             def encode(source, target, **kwargs):
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(b"audio")
-                return {"sha256": hashlib.sha256(b"audio").hexdigest()}
+                return _mock_encode_target(target)
             options = dict(speakers=["pyro"], model_store=root / "models",
                            output_root=root / "out", staging_root=root / "staging",
                            input_root=root / "input", ledger_path=root / "ledger.json",
@@ -1545,9 +2048,7 @@ class DubRunnerTests(unittest.TestCase):
                 dsp_calls.append(variant)
                 return source
             def encode(source, target, **kwargs):
-                target.parent.mkdir(parents=True)
-                target.write_bytes(b"audio")
-                return {"sha256": hashlib.sha256(b"audio").hexdigest()}
+                return _mock_encode_target(target)
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
                     "mapping.reference_set.references_for", return_value=()), mock.patch(
                     "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
@@ -1585,9 +2086,7 @@ class DubRunnerTests(unittest.TestCase):
                 output.write_bytes(b"wav")
                 return {"profile_hash": "profile", "items": [{"line_id": "L1", "final_wav_path": str(output)}]}
             def encode(source, target, **kwargs):
-                target = Path(target); target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(b"audio")
-                return {"output_path": str(target), "bytes": 5, "sha256": hashlib.sha256(b"audio").hexdigest()}
+                return _mock_encode_target(target)
             with mock.patch("run.generate_dub.load_speaker_lines", side_effect=lambda *a, **k: lines), mock.patch(
                     "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
                     "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
@@ -1635,10 +2134,7 @@ class DubRunnerTests(unittest.TestCase):
                         "items": [{"line_id": row.line_id, "final_wav_path": str(output)}
                                   for row in pending]}
             def encode(source, target, **kwargs):
-                target = Path(target); target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(b"audio")
-                return {"output_path": str(target), "bytes": 5,
-                        "sha256": hashlib.sha256(b"audio").hexdigest()}
+                return _mock_encode_target(target)
             with mock.patch("run.generate_dub.load_speaker_lines", side_effect=lambda *a, **k: lines), mock.patch(
                     "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
                     "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
@@ -2151,11 +2647,7 @@ class DubRunnerTests(unittest.TestCase):
             return {"profile_hash": "profile", "items": items}
 
         def encode(source, target, **kwargs):
-            target = Path(target)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(b"audio")
-            return {"output_path": str(target), "bytes": 5,
-                    "sha256": hashlib.sha256(b"audio").hexdigest()}
+            return _mock_encode_target(target)
 
         with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
                 "mapping.reference_set.references_for", return_value=(Reference("ref.wav", "ref"),)), mock.patch(
@@ -2243,13 +2735,15 @@ class ProductionApprovalIntegrationTests(unittest.TestCase):
 
     @staticmethod
     def _encode(source, target, **kwargs):
-        target = Path(target)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(b"audio")
-        return {"output_path": str(target), "bytes": 5,
-                "sha256": hashlib.sha256(b"audio").hexdigest()}
+        return _mock_encode_target(target)
 
-    def _run(self, lines, **kwargs):
+    @staticmethod
+    def _real_encoder_runner(command, **kwargs):
+        """Stand in for ffmpeg while still producing real decodable bytes."""
+        _write_test_wav(command[-1], seconds=0.5)
+        return mock.Mock(returncode=0, stderr="")
+
+    def _run(self, lines, *, encode_fn=None, run_options=None, **kwargs):
         from run.generate_dub import run_dub
         options = dict(speakers=["unit"], output_root=self.root / "out",
                        staging_root=self.root / "staging",
@@ -2261,6 +2755,7 @@ class ProductionApprovalIntegrationTests(unittest.TestCase):
                                         "transcript": text}
                                        for text, path in items]},
                        skip_gpu_check=True, use_rvc=True, batch_size=10)
+        options.update(run_options or {})
         options.update(kwargs)
         with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), \
                 mock.patch("mapping.reference_set.references_for",
@@ -2268,7 +2763,7 @@ class ProductionApprovalIntegrationTests(unittest.TestCase):
                 mock.patch("pipeline.voice_synth.synthesize_speaker_batch",
                            side_effect=self._batch), \
                 mock.patch("run.generate_dub.encode_to_output",
-                           side_effect=self._encode):
+                           side_effect=encode_fn or self._encode):
             return run_dub(**options)
 
     def _planned(self, lines, **kwargs):
@@ -2306,7 +2801,7 @@ class ProductionApprovalIntegrationTests(unittest.TestCase):
         self.assertEqual(take.read_bytes(), accepted_bytes)
         ledger = json.loads((self.root / "ledger.json").read_text())
         audio = ledger["unit"]["L1"]["output_sha256"]
-        self.assertEqual(audio, hashlib.sha256(b"audio").hexdigest())
+        self.assertEqual(audio, hashlib.sha256(take.read_bytes()).hexdigest())
         _append_production(self.decisions, _production_row(
             speaker="unit", line_id="L1", line_hash=planned["line_hash"],
             model_sha256=planned["rvc_model_hash"],
@@ -2509,6 +3004,67 @@ class ProductionApprovalIntegrationTests(unittest.TestCase):
         self.assertEqual(report["pending_review"], 1)
         self.assertEqual(report["pending_review_lines"],
                          [{"speaker": "unit", "line_id": "L1"}])
+
+    def _approved_prior_take(self):
+        lines = self.lines("L1")
+        lines[0]["seconds"] = 0.0
+        planned = self._planned(lines)
+        self._approve(planned)
+        target = self.root / "out/sound/vo/L1.wav"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        prior = b"prior accepted take"
+        target.write_bytes(prior)
+        return lines, target, prior
+
+    def _assert_rejected_and_prior_preserved(self, report, target, prior):
+        self.assertEqual((report["completed_lines"], report["failed_lines"]), (0, 1))
+        self.assertEqual(target.read_bytes(), prior)
+        entry = json.loads((self.root / "ledger.json").read_text())["unit"]["L1"]
+        self.assertTrue(entry["rejected"])
+        self.assertNotIn("output_sha256", entry)
+        self.assertNotIn("final_checks", entry)
+        return entry
+
+    def test_production_final_intelligibility_failure_preserves_prior_audio(self):
+        from run.generate_dub import encode_to_output
+        lines, target, prior = self._approved_prior_take()
+
+        def gate(items, **kwargs):
+            final = "staging/encode" in str(Path(items[0][1]))
+            return {"reports": [{
+                "path": items[0][1],
+                "similarity": 0.2 if final else 1.0,
+                "passed": not final,
+                "problems": ["final similarity below minimum"] if final else [],
+                "transcript": items[0][0]}]}
+
+        report = self._run(
+            lines, production_record=self.decisions,
+            encode_fn=encode_to_output,
+            run_options={"gate": gate,
+                         "ffmpeg_runner": self._real_encoder_runner})
+        entry = self._assert_rejected_and_prior_preserved(report, target, prior)
+        self.assertIn("final similarity below minimum",
+                      " ".join(entry["last_problems"]))
+
+    def test_production_final_identity_failure_preserves_prior_audio(self):
+        from run.generate_dub import encode_to_output
+        lines, target, prior = self._approved_prior_take()
+
+        def identity(row, take):
+            final = "staging/encode" in str(Path(take))
+            return {"passed": not final,
+                    "reasons": ["final identity mismatch"] if final else [],
+                    "composite_badness": 0.9 if final else 0.1}
+
+        report = self._run(
+            lines, production_record=self.decisions,
+            encode_fn=encode_to_output,
+            run_options={"identity_gate": identity,
+                         "ffmpeg_runner": self._real_encoder_runner})
+        entry = self._assert_rejected_and_prior_preserved(report, target, prior)
+        self.assertIn("final identity mismatch",
+                      " ".join(entry["last_problems"]))
 
     def test_cli_pending_review_is_not_reported_as_success(self):
         sole = self._cli(pending_review=1, selected_lines=1,
