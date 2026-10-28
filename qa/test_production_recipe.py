@@ -1,3 +1,4 @@
+import inspect
 import subprocess
 import tempfile
 import unittest
@@ -143,6 +144,110 @@ class LinkedLibraryResolutionTests(unittest.TestCase):
             with mock.patch.object(production_recipe.subprocess, "run", fake):
                 result = production_recipe.linked_libraries(probe)
         self.assertEqual(result, {"libok.so.1": Path("/lib/fake/libok.so.1")})
+
+
+class LinkedLibraryLoaderEnvironmentTests(unittest.TestCase):
+    """A03 RED contract for A04, ``run/production_recipe.py``.
+
+    Frozen interface: ``linked_libraries(executable, *, env=None)`` with a
+    keyword-only ``env: Mapping[str, str] | None``. The explicit environment
+    must reach the subprocess call; distinct ``LD_LIBRARY_PATH`` environments
+    must each keep their own selected absolute path; resolved paths containing
+    spaces must stay complete; and an ``LD_PRELOAD`` whose loaded dependencies
+    cannot be proven must fail closed with ``ValueError`` even on a zero
+    subprocess exit. No real ``ldd`` runs: ``subprocess.run`` is mocked and
+    the executable is a synthetic file.
+    """
+
+    def _probe(self, directory):
+        probe = Path(directory) / "probe"
+        probe.write_bytes(b"\x7fELFsynthetic-not-real-bytes")
+        return probe
+
+    def test_interface_exposes_keyword_only_env_parameter(self):
+        parameters = inspect.signature(production_recipe.linked_libraries).parameters
+        self.assertIn("env", parameters)
+        self.assertEqual(parameters["env"].kind, inspect.Parameter.KEYWORD_ONLY,
+                         "env must be keyword-only so the legacy positional call stays valid")
+        self.assertIsNone(parameters["env"].default)
+
+    def test_explicit_ld_library_path_environments_resolve_distinct_paths(self):
+        cases = (
+            ("/opt/stack one", Path("/opt/stack one/libvec.so.1")),
+            ("/opt/stack two", Path("/opt/stack two/libvec.so.1")),
+        )
+        for base, expected in cases:
+            with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+                probe = self._probe(directory)
+
+                def fake_run(cmd, *args, **kwargs):
+                    passed = kwargs.get("env")
+                    self.assertIsNotNone(passed, "the explicit env must reach subprocess.run")
+                    line = f"libvec.so.1 => {passed['LD_LIBRARY_PATH']}/libvec.so.1 (0x7f00)\n"
+                    return FakeLddResult(returncode=0, stdout=line)
+
+                with mock.patch.object(production_recipe.subprocess, "run", fake_run):
+                    result = production_recipe.linked_libraries(
+                        probe, env={"LD_LIBRARY_PATH": base}
+                    )
+            self.assertEqual(result, {"libvec.so.1": expected})
+
+    def test_resolved_path_containing_spaces_is_complete(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            probe = self._probe(directory)
+
+            def fake_run(cmd, *args, **kwargs):
+                self.assertIsNotNone(kwargs.get("env"), "the explicit env must reach subprocess.run")
+                line = "libspaced.so.2 => /opt/runtime libs/libspaced.so.2 (0x7f01)\n"
+                return FakeLddResult(returncode=0, stdout=line)
+
+            with mock.patch.object(production_recipe.subprocess, "run", fake_run):
+                result = production_recipe.linked_libraries(
+                    probe, env={"LD_LIBRARY_PATH": "/opt/runtime libs"}
+                )
+        expected = Path("/opt/runtime libs/libspaced.so.2")
+        self.assertEqual(result.get("libspaced.so.2"), expected,
+                         "resolved path with spaces must be a complete Path, never truncated")
+
+    def test_unresolved_ld_preload_dependency_raises_despite_zero_exit(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            probe = self._probe(directory)
+            stdout = (
+                "libhook.so => /opt/loaders/libhook.so (0x7f02)\n"
+                "\tlibhookdep.so => not found\n"
+            )
+
+            def fake_run(cmd, *args, **kwargs):
+                self.assertIsNotNone(kwargs.get("env"), "the explicit env must reach subprocess.run")
+                return FakeLddResult(returncode=0, stdout=stdout)
+
+            with mock.patch.object(production_recipe.subprocess, "run", fake_run):
+                with self.assertRaises(ValueError) as caught:
+                    production_recipe.linked_libraries(
+                        probe, env={"LD_PRELOAD": "libhook.so"}
+                    )
+        message = str(caught.exception)
+        self.assertTrue(message, "ValueError must carry an actionable message")
+        low = message.lower()
+        self.assertTrue(("preload" in low) or ("libhook" in low), message)
+
+    def test_unproven_ld_preload_dependencies_fail_closed(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            probe = self._probe(directory)
+            stdout = "libhook.so => /opt/loaders/libhook.so (0x7f03)\n"
+
+            def fake_run(cmd, *args, **kwargs):
+                self.assertIsNotNone(kwargs.get("env"), "the explicit env must reach subprocess.run")
+                return FakeLddResult(returncode=0, stdout=stdout)
+
+            with mock.patch.object(production_recipe.subprocess, "run", fake_run):
+                with self.assertRaises(ValueError) as caught:
+                    production_recipe.linked_libraries(
+                        probe, env={"LD_PRELOAD": "/opt/loaders/libhook.so"}
+                    )
+        message = str(caught.exception)
+        self.assertTrue(message, "ValueError must carry an actionable message")
+        self.assertIn("preload", message.lower(), message)
 
 
 if __name__ == "__main__":

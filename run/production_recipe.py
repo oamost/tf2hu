@@ -1,27 +1,47 @@
 """Content fingerprints for the effective dubbing production runtime."""
 import hashlib
 import json
+import re
+from collections.abc import Mapping
 from pathlib import Path
 import subprocess
 
 
-def linked_libraries(executable: Path) -> dict[str, Path]:
+def linked_libraries(
+    executable: Path, *, env: Mapping[str, str] | None = None
+) -> dict[str, Path]:
     """Inspect ELF link targets without loading code or probing a GPU.
 
     The resolved soname and bytes both matter: a replacement under the same
     soname must not inherit the previous recipe identity.
 
+    ``env`` is an optional explicit loader environment handed to ``ldd``
+    verbatim (never merged into ``os.environ``). Each distinct
+    ``LD_LIBRARY_PATH`` therefore resolves to its own selected path, and a
+    resolved path containing spaces stays complete. A nonempty explicit
+    ``LD_PRELOAD`` override fails closed: a missing preloaded dependency
+    (``=> not found``) is detected on stdout or stderr even at a zero exit,
+    and preloaded dependencies that cannot be proven are rejected rather than
+    silently dropped from the mapping.
+
     Failures raise ``ValueError``: missing executable, command error, timeout,
-    or any soname that resolves to ``not found`` (never a partial mapping).
-    Only a verified non-dynamic or statically linked file yields ``{}``.
+    any ``=> not found`` soname (never a partial mapping), or an unproven
+    ``LD_PRELOAD`` override. Only a verified non-dynamic or statically linked
+    file yields ``{}``.
     """
     if not executable.is_file():
         raise ValueError(
             f"cannot resolve linked libraries: {executable} is not a file"
         )
     try:
-        result = subprocess.run(["ldd", str(executable)], capture_output=True,
-                                text=True, check=False, timeout=15)
+        result = subprocess.run(
+            ["ldd", str(executable)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=15,
+            env=env,
+        )
     except subprocess.TimeoutExpired:
         raise ValueError(
             f"ldd timed out after 15 seconds resolving linked libraries: {executable}"
@@ -29,27 +49,59 @@ def linked_libraries(executable: Path) -> dict[str, Path]:
     if "not a dynamic executable" in result.stdout or "statically linked" in result.stdout:
         return {}
     if result.returncode:
-        message = f"ldd exited {result.returncode} resolving linked libraries: {executable}"
+        message = (
+            f"ldd exited {result.returncode} resolving linked libraries: "
+            f"{executable}"
+        )
         detail = (result.stderr or result.stdout or "").strip()
         if detail:
             message = f"{message} ({detail})"
         raise ValueError(message)
+    address_suffix = re.compile(r"\s*\(0x[0-9a-fA-F]+\)\s*$")
     paths = {}
-    missing = []
     for line in result.stdout.splitlines():
-        tokens = line.strip().split()
-        if "=>" in tokens:
-            index = tokens.index("=>") + 1
-            if index + 1 < len(tokens) and tokens[index] == "not" and tokens[index + 1] == "found":
-                missing.append(tokens[0])
-            elif index < len(tokens) and tokens[index].startswith("/"):
-                paths[tokens[0]] = Path(tokens[index])
-        elif tokens and tokens[0].startswith("/"):
-            paths[Path(tokens[0]).name] = Path(tokens[0])
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if "=>" not in stripped:
+            resolved = address_suffix.sub("", stripped).strip()
+            if resolved.startswith("/"):
+                paths[Path(resolved).name] = Path(resolved)
+            continue
+        pieces = stripped.split("=>", 1)
+        soname, rest = pieces[0].strip(), pieces[1].strip()
+        if not soname or rest == "not found":
+            continue
+        resolved = address_suffix.sub("", rest).strip()
+        if resolved.startswith("/"):
+            paths[soname] = Path(resolved)
+    missing = []
+    for line in (result.stdout or "").splitlines() + (result.stderr or "").splitlines():
+        stripped = line.strip()
+        if "=>" not in stripped:
+            continue
+        pieces = stripped.split("=>", 1)
+        soname, rest = pieces[0].strip(), pieces[1].strip()
+        if rest == "not found" and soname:
+            missing.append(soname)
+    preloaded = (
+        str(env.get("LD_PRELOAD", "")).strip() if env is not None else ""
+    )
     if missing:
+        names = ", ".join(sorted(set(missing)))
+        if preloaded:
+            raise ValueError(
+                f"ldd could not resolve LD_PRELOAD dependencies: {names} "
+                f"(LD_PRELOAD={env['LD_PRELOAD']!r}, executable: {executable})"
+            )
         raise ValueError(
-            f"ldd could not resolve: {', '.join(sorted(set(missing)))} "
-            f"(executable: {executable})"
+            f"ldd could not resolve: {names} (executable: {executable})"
+        )
+    if preloaded:
+        raise ValueError(
+            "cannot verify LD_PRELOAD dependencies: an explicit nonempty "
+            f"LD_PRELOAD override ({env['LD_PRELOAD']!r}) may not yield a "
+            f"partial mapping (executable: {executable})"
         )
     return paths
 
