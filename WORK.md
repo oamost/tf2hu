@@ -50,6 +50,13 @@ F0 exclusions require current extraction evidence bound to unchanged pre/post
 input hashes; historical skip logs alone are insufficient. Source-to-slice
 ownership and durable training-provenance integration remain outstanding.
 
+T6.79 now gates the decoded encoded candidate before publication and requires a
+consistent final-hash-bound verdict in the generation ledger. Failed production
+checks preserve prior audio; isolated previews retain explicit non-acceptance.
+Final-verdict consumption by review/install paths, calibrated checks and T6.80
+workflow enforcement remain outstanding; no production recipe is accepted by
+this engineering increment.
+
 ## Tier 0 — Foundation and tooling
 
 | # | What | Why |
