@@ -38,6 +38,12 @@ records remain compatible; size-only v1 directories stay blocked with their
 original evidence intact. An explicit history-preserving re-attestation path and
 the representation of symlinked model indexes remain outstanding under T6.48/T6.82.
 
+T6.57/T6.58 now expose content-bound pipeline request/attempt records and raw-Drama
+to RVC stage identities, retaining limit-hit and process-failure artifacts with
+actual seeds. Durable caller persistence, batch-split topology, viewer access and
+the remaining processing stages are still outstanding; historical missing stages
+must remain unknown.
+
 ## Tier 0 — Foundation and tooling
 
 | # | What | Why |
