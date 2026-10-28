@@ -326,7 +326,7 @@ next step. Subagents never coordinate, never delegate and never spawn agents.
 `openai/gpt-6.1-sol#high` or `opencode-go/gemini-4-argon#high` (`gemini 4 argon high`). On any other model, stop and tell the owner before
 doing project work.
 
-**Subagent models.** Only `openai/gpt-6-sol#medium`, `openai/gpt-6-luna#medium`
+**Subagent models.** Only `openai/gpt-6-sol#medium`, `openai/gpt-6-luna#medium`, `openai/gpt-6-luna#high`
 or `opencode/deepseek-v4.1-flash-free#high`. Prefer GPT for code, tests and
 research; DeepSeek when GPT is unavailable. The `glm-atomic` and `glm-readonly`
 presets are forbidden for project work.
