@@ -9,6 +9,13 @@ The gate is measured but not enforced here: every selected line is written so
 the page is complete, and the real intelligibility score is recorded in the
 sidecar TSV. Acceptance still belongs to the production run and to the owner's
 ear; this script only produces something to listen to.
+
+``--production-review`` is the one honest exception to the diagnostic-only
+isolation: it renders through the real production encode path (``audition_only``
+false, still isolated staging and still an explicit preview) and binds every row
+to the ledger entry that produced those exact bytes. That evidence can support a
+recipe decision only; it never approves a take or a model, and this script never
+records a decision itself.
 """
 from __future__ import annotations
 
@@ -26,6 +33,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = ROOT / "bin/staging/audition"
 VERDICT_SCHEMA = 2
 DEFAULT_MODEL_STORE = Path("/prod/audiomodels/tf2hu")
+PRODUCTION_TITLE_SUFFIX = "— production review (benchmark preview)"
+PRODUCTION_NOTE = ("this evidence can support a recipe decision only; it never "
+                   "approves a take or a model")
 
 
 def _forced_accept(gate):
@@ -95,6 +105,97 @@ def _converted_model_hashes(ledger_path: Path, speakers, selected: dict, *,
         elif entries:
             raise RuntimeError(f"{speaker}: the ledger cannot prove which model rendered it")
     return hashes
+
+
+def _take_evidence(ledger_path: Path, speakers, selected: dict, *,
+                   output_root: Path) -> dict[tuple[str, str], dict]:
+    """The ledger entry that really produced each selected take's bytes.
+
+    The entry is evidence only if its recorded output digest matches the bytes on
+    disk, it carries both identities, and both equal the freshly planned row.
+    Anything else is a refusal: an empty or invented column would let a stale
+    render masquerade as current production-review evidence.
+    """
+    try:
+        ledger = json.loads(Path(ledger_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("audition ledger missing; render again") from exc
+    evidence = {}
+    for speaker in speakers:
+        entries = ledger.get(speaker) or {}
+        for row in selected[speaker]:
+            line_id = row["line_id"]
+            entry = entries.get(line_id) if isinstance(entries, dict) else None
+            if not isinstance(entry, dict):
+                raise RuntimeError(
+                    f"{speaker}:{line_id}: no ledger entry proves these take bytes; "
+                    "render again")
+            path = _take_path(output_root, row["rel_path"])
+            try:
+                actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            except OSError as exc:
+                raise RuntimeError(
+                    f"{speaker}:{line_id}: take bytes unreadable; render again") from exc
+            if entry.get("output_sha256") != actual:
+                raise RuntimeError(
+                    f"{speaker}:{line_id}: ledger/take mismatch; render again")
+            for key in ("line_hash", "recipe_hash"):
+                value = entry.get(key)
+                if not isinstance(value, str) or not value:
+                    raise RuntimeError(
+                        f"{speaker}:{line_id}: ledger lacks {key}; render again")
+                if value != row.get(key):
+                    raise RuntimeError(
+                        f"{speaker}:{line_id}: ledger {key} disagrees with the "
+                        "current plan; render again")
+            evidence[(speaker, line_id)] = {
+                "line_hash": entry["line_hash"],
+                "recipe_hash": entry["recipe_hash"],
+                "audition_only": "true" if entry.get("audition_only") else "false",
+                "preview": "true" if entry.get("preview") else "false",
+            }
+    return evidence
+
+
+def _validation_state(verdict: dict | None) -> str:
+    """One of the four states ``qa.signoff`` can read, and never optimistic.
+
+    ``validated`` needs a real finished-audio measurement that passed without
+    being force-written. A force-written take, or a measured take that failed, is
+    a failure; a verdict without that measurement is merely unvalidated; no
+    verdict proves nothing about these bytes.
+    """
+    if not verdict:
+        return "unknown"
+    if verdict.get("audition_forced_write"):
+        return "forced-write-failed"
+    measured = (verdict.get("measurement_status") == "measured"
+                and verdict.get("measurement_scope")
+                == "finished-audition-audio")
+    if measured and verdict.get("passed") is False:
+        return "forced-write-failed"
+    if measured and verdict.get("passed") is True:
+        return "validated"
+    return "unvalidated"
+
+
+def _production_review_problems(speakers, selected: dict, planned: dict,
+                                models_now: dict, verdicts: dict) -> list[str]:
+    """Why a production-review page cannot honestly be published, if anything."""
+    problems = []
+    for speaker in speakers:
+        if planned[speaker].get("rvc_model_hash") != models_now[speaker]:
+            problems.append(f"{speaker}: the ledger cannot prove the planned model")
+        for row in selected[speaker]:
+            verdict = verdicts.get(row["line_id"])
+            if not verdict:
+                problems.append(f"{speaker}:{row['line_id']}: no measured verdict")
+            elif not (verdict.get("measurement_status") == "measured"
+                      and verdict.get("measurement_scope")
+                      == "finished-audition-audio"):
+                problems.append(f"{speaker}:{row['line_id']}: no measured verdict "
+                                "for these take bytes")
+    return problems
 
 
 def _speaker_summary(speaker: str, plan: dict, model_store: Path, lines: int,
@@ -283,10 +384,21 @@ def main(argv=None) -> int:
     parser.add_argument("--measure-takes", action="store_true",
                         help="measure all finished audition takes with offline ASR and timing; "
                              "diagnostic only, never an owner or production approval")
+    parser.add_argument("--production-review", action="store_true",
+                        help="render through the production encode path and publish "
+                             "ledger-bound production-review evidence; this can support a "
+                             "recipe decision only and never approves a take or a model")
     parser.add_argument("--identity-json", default=None,
                         help="measured identity report from qa.audition_identity "
                              "(default: <root>/identity.json when it exists)")
     args = parser.parse_args(argv)
+    if args.production_review and args.skip_render:
+        parser.error("--production-review needs this run to render its own takes; "
+                     "it cannot be combined with --skip-render")
+    if args.production_review:
+        # A production review without a finished-audio measurement would publish
+        # rows nothing can validate, so the measurement is part of the mode.
+        args.measure_takes = True
 
     from mapping.reference_set import PRODUCTION_SPEAKERS
     from mapping.sample_selection import (page_items, select_samples,
@@ -371,7 +483,7 @@ def main(argv=None) -> int:
                              line_ids=wanted,
                              gate=_forced_accept(_default_intelligibility_gate),
                              dry_run=False, allow_unvalidated=True,
-                             audition_only=True,
+                             audition_only=not args.production_review,
                              candidate_models=candidates or None)
             if report.get("failed_lines") or report.get("failed_batches"):
                 gate_failures = (report.get("gate") or {}).get("failures", [])
@@ -448,6 +560,16 @@ def main(argv=None) -> int:
                 "passed": bool(verdict.get("passed")) and
                           (original is True or verdict.get("short_line") is True),
                 "audition_forced_write": original is False}
+    # Ledger identity is evidence for every run, not only review mode: the
+    # columns must describe the bytes that were heard, never the plan's hope.
+    evidence = _take_evidence(ledger_path, speakers, selected,
+                              output_root=output_root)
+    if args.production_review:
+        problems = _production_review_problems(speakers, selected, planned,
+                                               models_now, verdicts)
+        if problems:
+            raise RuntimeError("production review cannot publish: "
+                               + "; ".join(problems[:6]))
     if verdicts:
         verdicts_path.write_text(
             json.dumps({"schema": VERDICT_SCHEMA, "seed": args.seed,
@@ -494,6 +616,8 @@ def main(argv=None) -> int:
     if shortfalls:
         title += " (" + ", ".join(f"{speaker}: {count} available"
                                   for speaker, count in sorted(shortfalls.items())) + ")"
+    if args.production_review:
+        title += " " + PRODUCTION_TITLE_SUFFIX
     sidecar = root / "audition.tsv"
     sidecar_draft = root / "audition.tsv.writing"
     contents = io.StringIO(newline="")
@@ -501,21 +625,30 @@ def main(argv=None) -> int:
     writer.writerow(["speaker", "line_id", "variant", "seconds", "rel_path",
                      "hungarian", "english", "take", "model_sha256", "voice_donor",
                      "gate_similarity", "gate_passed_in_production", "short_line",
-                     "measurement_status", "measurement_scope", "audio_sha256"])
+                     "measurement_status", "measurement_scope", "audio_sha256",
+                     "line_hash", "recipe_hash", "audition_only", "preview",
+                     "validation"])
     for speaker in speakers:
         hash_of_model = models_now[speaker]
         for row in selected[speaker]:
             verdict = verdicts.get(row["line_id"], {})
+            proven = evidence[(speaker, row["line_id"])]
             writer.writerow([speaker, row["line_id"], row.get("variant", "base"),
                              row.get("seconds", ""), row["rel_path"],
                              row.get("hungarian", ""), row.get("english", ""),
-                             str(rendered[row["line_id"]]), hash_of_model,
+                             # Relative to the audition root so a bound page can
+                             # verify exactly these bytes from inside its own tree.
+                             (Path("output/sound/vo") / row["rel_path"]).as_posix(),
+                             hash_of_model,
                              planned[speaker].get("voice_donor") or "",
                              verdict.get("similarity", ""),
                              verdict.get("passed", ""), verdict.get("short_line", ""),
                              verdict.get("measurement_status", "measured" if verdict else "unavailable"),
                              verdict.get("measurement_scope", "render-gate" if verdict else ""),
-                             hashlib.sha256(rendered[row["line_id"]].read_bytes()).hexdigest()])
+                             hashlib.sha256(rendered[row["line_id"]].read_bytes()).hexdigest(),
+                             proven["line_hash"], proven["recipe_hash"],
+                             proven["audition_only"], proven["preview"],
+                             _validation_state(verdict or None)])
     try:
         sidecar_draft.write_text(contents.getvalue(), encoding="utf-8", newline="")
         os.replace(sidecar_draft, sidecar)
@@ -534,11 +667,15 @@ def main(argv=None) -> int:
         os.replace(page_draft, page)
     finally:
         page_draft.unlink(missing_ok=True)
-    print(json.dumps({"page": str(page), "items": len(items),
-                      "selection": str(selection_path), "sidecar": str(sidecar),
-                      "shortfalls": shortfalls,
-                      "speakers": {speaker: len(selected[speaker])
-                                   for speaker in speakers}}, indent=1))
+    result = {"page": str(page), "items": len(items),
+              "selection": str(selection_path), "sidecar": str(sidecar),
+              "shortfalls": shortfalls,
+              "production_review": bool(args.production_review),
+              "speakers": {speaker: len(selected[speaker])
+                           for speaker in speakers}}
+    if args.production_review:
+        result["note"] = PRODUCTION_NOTE
+    print(json.dumps(result, indent=1))
     return 0
 
 

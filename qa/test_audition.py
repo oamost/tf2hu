@@ -1,5 +1,7 @@
 """Tests for the owner-facing identity audition renderer."""
+import contextlib
 import csv
+import io
 import json
 import hashlib
 import tempfile
@@ -19,19 +21,38 @@ def plan_for(lines, *, model_hash="0" * 64):
             "pending_lines": lines}
 
 
+def fixture_line_hash(line_id):
+    return hashlib.sha256(("line:" + line_id).encode("utf-8")).hexdigest()
+
+
+def fixture_recipe_hash(line_id):
+    return hashlib.sha256(("recipe:" + line_id).encode("utf-8")).hexdigest()
+
+
 def line(line_id, rel_path="compmode/example_01.mp3", seconds=2.0,
          hungarian="Szia barátom", english="Hi friend", voice_speaker=None):
     row = {"line_id": line_id, "rel_path": rel_path, "variant": "base",
-           "seconds": seconds, "hungarian": hungarian, "english": english}
+           "seconds": seconds, "hungarian": hungarian, "english": english,
+           "line_hash": fixture_line_hash(line_id),
+           "recipe_hash": fixture_recipe_hash(line_id)}
     if voice_speaker:
         row["voice_speaker"] = voice_speaker
     return row
 
 
-def write_take_ledger(directory, speaker, line_id, take, model_hash):
-    (Path(directory) / "ledger.json").write_text(json.dumps({speaker: {line_id: {
-        "rvc_model_hash": model_hash,
-        "output_sha256": hashlib.sha256(take.read_bytes()).hexdigest()}}}))
+def write_take_ledger(directory, speaker, line_id, take, model_hash, *,
+                      line_hash=None, recipe_hash=None, audition_only=True,
+                      preview=True):
+    entry = {"rvc_model_hash": model_hash,
+             "output_sha256": hashlib.sha256(take.read_bytes()).hexdigest(),
+             "line_hash": fixture_line_hash(line_id) if line_hash is None else line_hash,
+             "recipe_hash": (fixture_recipe_hash(line_id)
+                             if recipe_hash is None else recipe_hash)}
+    if audition_only:
+        entry["audition_only"] = True
+    if preview:
+        entry["preview"] = True
+    (Path(directory) / "ledger.json").write_text(json.dumps({speaker: {line_id: entry}}))
 
 
 class ForcedAcceptTests(unittest.TestCase):
@@ -128,6 +149,9 @@ class MainTests(unittest.TestCase):
                 ledger = json.loads((root / "ledger.json").read_text())
                 ledger.setdefault("unit", {})["L2"] = {
                     "rvc_model_hash": model_hash,
+                    "line_hash": second["line_hash"],
+                    "recipe_hash": second["recipe_hash"],
+                    "audition_only": True, "preview": True,
                     "output_sha256": hashlib.sha256(b"take-two").hexdigest()}
                 (root / "ledger.json").write_text(json.dumps(ledger))
                 return {"gate": {}}
@@ -216,8 +240,7 @@ class MainTests(unittest.TestCase):
             take = root / "output/sound/vo/compmode/example_01.mp3"
             take.parent.mkdir(parents=True)
             take.write_bytes(b"fake-take")
-            (root / "ledger.json").write_text(json.dumps({"unit": {"L1": {
-                "rvc_model_hash": rendered, "output_sha256": hashlib.sha256(take.read_bytes()).hexdigest()}}}))
+            write_take_ledger(directory, "unit", "L1", take, rendered)
             with mock.patch("run.generate_dub.plan_speaker", return_value=plan):
                 self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root",
                                        directory, "--skip-render"]), 0)
@@ -543,9 +566,13 @@ class ForcedAcceptVisibilityTests(unittest.TestCase):
                                        "--root", directory, "--skip-render"]), 0)
 
     def test_saved_verdicts_are_bound_to_the_model_the_ledger_records(self):
-        plan = plan_for([line("L1")])
+        only = line("L1")
+        plan = plan_for([only])
         plan["rvc_model_hash"] = "a" * 64
         ledger = {"unit": {"L1": {"rvc_model_hash": "f" * 64,
+                                  "line_hash": only["line_hash"],
+                                  "recipe_hash": only["recipe_hash"],
+                                  "audition_only": True, "preview": True,
                                   "output_sha256": hashlib.sha256(b"fake-take").hexdigest()}}}
 
         def fake_render(**kwargs):
@@ -740,7 +767,9 @@ class UnvalidatedModelAuditionTests(unittest.TestCase):
             take = root / "output/sound/vo" / selected["rel_path"]
             take.parent.mkdir(parents=True, exist_ok=True)
             take.write_bytes(b"fixture take")
-            write_take_ledger(root, "scout", selected["line_id"], take, digest)
+            write_take_ledger(root, "scout", selected["line_id"], take, digest,
+                              line_hash=selected["line_hash"],
+                              recipe_hash=selected["recipe_hash"])
 
             self.assertEqual(main(["--speakers", "scout", "--count", "1",
                                    "--skip-render", "--root", str(root),
@@ -774,7 +803,9 @@ class UnvalidatedModelAuditionTests(unittest.TestCase):
             take.parent.mkdir(parents=True, exist_ok=True)
             take.write_bytes(b"fixture take")
             write_take_ledger(root, "scout", selected["line_id"], take,
-                              preview["rvc_model_hash"])
+                              preview["rvc_model_hash"],
+                              line_hash=selected["line_hash"],
+                              recipe_hash=selected["recipe_hash"])
             with mock.patch("run.generate_dub.run_dub", return_value={
                     "failed_lines": 0, "failed_batches": [],
                     "gate": {"verdicts": [{"line_id": selected["line_id"],
@@ -860,6 +891,170 @@ class IdentityLoadingTests(unittest.TestCase):
         self.assertIn("no usable reference bar",
                       _identity_summary({"median": 0.2, "ceiling_leave_one_out": 0.0,
                                          "n": 3}))
+
+
+class ProductionReviewProducerTests(unittest.TestCase):
+    """Diagnostic output stays unapprovable; a benchmark preview supports a recipe.
+
+    The producer only writes evidence. Every decision below is taken by the real
+    ``ProductionDecisionStore`` in a temporary record, never the repository's.
+    """
+
+    MODEL = "a" * 64
+    TAKE = b"production-review take"
+
+    def measured(self, *, passed=True, **extra):
+        verdict = {"line_id": "L1", "similarity": 0.92, "passed": passed,
+                   "short_line": False, "measurement_status": "measured",
+                   "measurement_scope": "finished-audition-audio",
+                   "duration_ratio": 1.0}
+        verdict.update(extra)
+        return {"verdicts": [verdict]}
+
+    def sidecar(self, root):
+        with (root / "audition.tsv").open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle, delimiter="\t")
+            return tuple(reader.fieldnames or ()), next(reader)
+
+    def fixture(self, directory, *, extra=None, omit=()):
+        root = Path(directory)
+        only = line("L1")
+        plan = plan_for([only], model_hash=self.MODEL)
+        take = _take_path(root / "output", only["rel_path"])
+        take.parent.mkdir(parents=True)
+
+        def fake_run(**kwargs):
+            take.write_bytes(self.TAKE)
+            entry = {"rvc_model_hash": self.MODEL,
+                     "output_sha256": hashlib.sha256(self.TAKE).hexdigest(),
+                     "line_hash": only["line_hash"],
+                     "recipe_hash": only["recipe_hash"],
+                     "preview": True}
+            entry.update(extra or {})
+            for key in omit:
+                entry.pop(key, None)
+            (root / "ledger.json").write_text(json.dumps({"unit": {"L1": entry}}))
+            return {"failed_lines": 0, "failed_batches": [], "gate": {}}
+
+        return root, only, plan, take, fake_run
+
+    def run_review(self, directory, gate, *, extra_args=(), **fixture_changes):
+        root, only, plan, take, fake_run = self.fixture(directory, **fixture_changes)
+        printed = io.StringIO()
+        with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                mock.patch("run.generate_dub.run_dub", side_effect=fake_run) as render, \
+                mock.patch("run.audition._measure_takes", return_value=gate), \
+                mock.patch("qa.listening_page.write_page", wraps=write_page), \
+                contextlib.redirect_stdout(printed):
+            code = main(["--speakers", "unit", "--count", "1", "--root", str(root),
+                         "--production-review", *extra_args])
+        return root, only, render, code, json.loads(printed.getvalue())
+
+    def test_diagnostic_audition_carries_evidence_and_stays_unapprovable(self):
+        from qa.signoff import ProductionDecisionStore
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            only = line("L1")
+            take = _take_path(root / "output", only["rel_path"])
+            take.parent.mkdir(parents=True)
+            take.write_bytes(b"diagnostic take")
+            write_take_ledger(directory, "unit", "L1", take, self.MODEL)
+            with mock.patch("run.generate_dub.plan_speaker",
+                            return_value=plan_for([only], model_hash=self.MODEL)), \
+                    mock.patch("qa.listening_page.write_page", wraps=write_page):
+                self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root",
+                                       directory, "--skip-render"]), 0)
+            header, record = self.sidecar(root)
+            self.assertEqual(len(header), 21)
+            self.assertEqual(header[16:], ("line_hash", "recipe_hash",
+                                           "audition_only", "preview", "validation"))
+            self.assertEqual(record["line_hash"], only["line_hash"])
+            self.assertEqual(record["recipe_hash"], only["recipe_hash"])
+            self.assertEqual(record["audition_only"], "true")
+            self.assertEqual(record["preview"], "true")
+            self.assertEqual(record["validation"], "unknown")
+            with self.assertRaisesRegex(ValueError, "diagnostic-only"):
+                ProductionDecisionStore(root / "decisions.tsv").append(
+                    audition_dir=root, speaker="unit", line_id="L1", scope="recipe",
+                    date="2026-10-28", verdict="accept", note="")
+
+    def test_production_review_renders_through_the_production_encode_path(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root, only, render, code, printed = self.run_review(
+                directory, self.measured(), extra_args=("--measure-takes",))
+            self.assertEqual(code, 0)
+            self.assertIs(render.call_args.kwargs["audition_only"], False)
+            header, record = self.sidecar(root)
+            self.assertEqual(record["audition_only"], "false")
+            self.assertEqual(record["preview"], "true")
+            self.assertEqual(record["validation"], "validated")
+            self.assertTrue(printed["production_review"])
+            self.assertIn("recipe decision only", printed["note"])
+            self.assertIn("never approves a take or a model", printed["note"])
+            self.assertIn("— production review (benchmark preview)",
+                          (root / "listen.html").read_text(encoding="utf-8"))
+
+    def test_validated_preview_supports_a_recipe_decision_but_not_a_take(self):
+        from qa.signoff import ProductionDecisionStore
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root, only, render, code, printed = self.run_review(
+                directory, self.measured())
+            self.assertEqual(code, 0)
+            record = root / "decisions.tsv"
+            store = ProductionDecisionStore(record)
+            row = store.append(audition_dir=root, speaker="unit", line_id="L1",
+                               scope="recipe", date="2026-10-28", verdict="accept",
+                               note="Recipe review")
+            self.assertEqual(row["scope"], "recipe")
+            self.assertEqual(row["recipe_hash"], only["recipe_hash"])
+            with self.assertRaisesRegex(ValueError, "explicit preview"):
+                store.append(audition_dir=root, speaker="unit", line_id="L1",
+                             scope="take", date="2026-10-28", verdict="accept",
+                             note="Take review")
+            self.assertEqual([item["scope"] for item in
+                              ProductionDecisionStore(record).rows()], ["recipe"])
+
+    def test_forced_write_failure_blocks_a_recipe_decision(self):
+        from qa.signoff import ProductionDecisionStore
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root, only, render, code, printed = self.run_review(
+                directory, self.measured(passed=False))
+            self.assertEqual(code, 0)
+            record = self.sidecar(root)[1]
+            self.assertEqual(record["validation"], "forced-write-failed")
+            with self.assertRaisesRegex(ValueError, "unvalidated or failed"):
+                ProductionDecisionStore(root / "decisions.tsv").append(
+                    audition_dir=root, speaker="unit", line_id="L1",
+                    scope="recipe", date="2026-10-28", verdict="accept", note="")
+
+    def test_production_review_and_skip_render_are_mutually_exclusive(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as raised:
+                    main(["--speakers", "unit", "--production-review",
+                          "--skip-render", "--root", directory])
+        self.assertEqual(raised.exception.code, 2)
+
+    def test_missing_or_disagreeing_ledger_recipe_hash_refuses_to_publish(self):
+        cases = {"missing": {"omit": ("recipe_hash",)},
+                 "disagreeing": {"extra": {"recipe_hash": "b" * 64}}}
+        for label, changes in cases.items():
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+                    root, only, plan, take, fake_run = self.fixture(directory, **changes)
+                    with mock.patch("run.generate_dub.plan_speaker", return_value=plan), \
+                            mock.patch("run.generate_dub.run_dub",
+                                       side_effect=fake_run), \
+                            mock.patch("run.audition._measure_takes",
+                                       return_value=self.measured()), \
+                            mock.patch("qa.listening_page.write_page", wraps=write_page):
+                        with self.assertRaises(RuntimeError) as raised:
+                            main(["--speakers", "unit", "--count", "1", "--root",
+                                  str(root), "--production-review"])
+                    message = str(raised.exception)
+                    self.assertIn("unit:L1", message)
+                    self.assertIn("recipe_hash", message)
+                    self.assertFalse((root / "listen.html").exists())
 
 
 if __name__ == "__main__":
