@@ -44,6 +44,12 @@ actual seeds. Durable caller persistence, batch-split topology, viewer access an
 the remaining processing stages are still outstanding; historical missing stages
 must remain unknown.
 
+T6.50 now reconciles decoded slice audio, feature/F0 products, filelist identities,
+actual-byte sampler inclusion and retrieval-vector counts before training. Missing
+F0 exclusions require current extraction evidence bound to unchanged pre/post
+input hashes; historical skip logs alone are insufficient. Source-to-slice
+ownership and durable training-provenance integration remain outstanding.
+
 ## Tier 0 — Foundation and tooling
 
 | # | What | Why |
