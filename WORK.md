@@ -17,8 +17,13 @@ or targeted, reviewed correction of bad Hungarian.
 
 Implementation checkpoint (2026-10-28): T6.53 is proven in DONE.md: the frozen
 176-judgment selection now has complete note-bound classification and twelve
-diagnostic anchors; the missing/conflicting judgments remain explicit. T6.55 uses the same gate evaluator in planning/readiness, with
-owner-ear acceptance kept separate; independent review remains outstanding.
+diagnostic anchors; the missing/conflicting judgments remain explicit. T6.55 is
+proven in DONE.md: planning and readiness now share one current-criteria model
+evaluator, Pyro keeps an explicit owner-ear basis, and the live Administrator
+planner/readiness contradiction no longer reproduces. T6.54's decision contract,
+CLI, caller enforcement and graph integration are committed; only the producer
+(strict production-review audition evidence) and final-take publication, which
+depends on output containment plus T6.79, remain.
 T6.56 now compares content-bound production recipes on resume, including audition
 seeds; complete runtime/dependency coverage still needs review. T6.58 rejects
 limit-hit/unknown-completion WAVs and persists exhausted per-line attempt seeds;
@@ -61,7 +66,6 @@ increments, not acceptance of a production recipe.
 | # | What | Why |
 |---|---|---|
 | T6.54 | Connect the 2026-10-27 rejected take/configuration evidence to production eligibility and resume; preserve distinct take, model and donor decision scopes and prove a diagnostic preview cannot become production-approved | The feedback exists, but the formal sign-off TSV is empty and Bot Worker still resolves as ready through its rejected Scout-donor path; a bad card must neither be ignored nor silently converted into a blanket model rejection |
-| T6.55 | Make generation planning and readiness consume one current model-evidence evaluator, preserving Pyro's explicit owner-ear basis; test stale criteria, mismatched bytes, failed validation and donor cases | Administrator is currently accepted by plan_speaker while readiness rejects its missing current gate criteria, so a stricter inventory does not reliably protect actual production |
 | T6.56 | Define and enforce a versioned effective production-recipe fingerprint on resume, including reference audio content, model/index identities, synthesis/conversion/DSP/mastering/encoding parameters and relevant code; invalidate affected outputs without deleting history | The planner ignores stored profile_hash and reference hashes contain paths/text rather than audio bytes, so improved settings can silently reuse old bad takes |
 | T6.57 | Expose a supported per-take stage trace with actual request/reference hashes, effective attempt seeds, raw Drama, post-RVC, post-DSP, mastered and final-encoded identities; preserve unknown historical stages explicitly | Echo, wrong language, phoneme loss and repetition cannot be assigned a cause from final audio alone; generated intermediates must remain runner-owned rather than becoming source truth |
 | T6.58 | Propagate Drama generation-limit status through synthesis and QA so a valid but limit-hit WAV remains incomplete; retain failure metadata and bounded retry provenance | The adapter currently returns reached_limit while accepting the WAV, allowing unfinished speech to look like successful generation |
