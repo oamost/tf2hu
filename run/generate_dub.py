@@ -342,23 +342,31 @@ def _refs_hash(references) -> str:
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-@lru_cache(maxsize=1)
 def _recipe_code_hash() -> str:
     """Fingerprint the pinned local stages used to produce final dub bytes.
 
     This is calculated per planning process, not stored as a mutable global
     config. Editing a quality-relevant stage invalidates old production takes.
     """
-    sources = ("run/generate_dub.py", "pipeline/voice_synth.py",
+    from run.production_recipe import fingerprint_paths
+    sources = ("run/generate_dub.py", "run/production_recipe.py", "pipeline/voice_synth.py",
                "pipeline/synthesis_request.py", "pipeline/drama3_binding.py",
-               "pipeline/drama3_adapter.py", "pipeline/rvc_convert.py",
-               "pipeline/audio_mastering.py", "mapping/variant_profiles.py")
-    return hashlib.sha256(json.dumps({name: _hash_file(ROOT / name) for name in sources},
-                                     sort_keys=True).encode("utf-8")).hexdigest()
+               "pipeline/drama3_adapter.py",
+               "pipeline/audio_mastering.py", "pipeline/take_lineage.py",
+               "mapping/variant_profiles.py", "mapping/reference_set.py",
+               "qa/audio_qa.py")
+    return fingerprint_paths({name: ROOT / name for name in sources})
+
+
+def _rvc_code_hash() -> str:
+    """The seeded RVC wrapper is not executed by Drama-only takes."""
+    from run.production_recipe import fingerprint_paths
+    return fingerprint_paths({"pipeline/rvc_seed.py": ROOT / "pipeline/rvc_seed.py",
+                              "pipeline/rvc_convert.py": ROOT / "pipeline/rvc_convert.py"})
 
 
 def _external_tool_fingerprint(*, root: Path = ROOT, ffmpeg: str = "ffmpeg",
-                               with_rvc: bool = True) -> str:
+                                with_rvc: bool = True) -> str:
     """Hash the *installed* native tools selected by the production adapters.
 
     The Drama model weights have an independently pinned identity in the adapter;
@@ -367,28 +375,56 @@ def _external_tool_fingerprint(*, root: Path = ROOT, ffmpeg: str = "ffmpeg",
     FFmpeg is resolved from the same process PATH used by the normal encoder.
     """
     from pipeline.drama3_adapter import REQUIRED_RUNTIME_LIBS
+    from run.production_recipe import fingerprint_paths, linked_libraries
 
     files = {
         "drama3_cli": root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli",
         "drama3_spec": root / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json",
     }
+    # Exact imports are discovered structurally; do not import configs.config:
+    # its module initialization probes CUDA and can mutate runtime state.
     if with_rvc:
-        files.update({
-            "rvc_cli": root / "thirdparty/rvc/infer/cli.py",
-            "rvc_pipeline": root / "thirdparty/rvc/infer/vc/pipeline.py",
-            "rvc_modules": root / "thirdparty/rvc/infer/vc/modules.py",
-            "rvc_config": root / "thirdparty/rvc/config.py",
-        })
+        rvc = root / "thirdparty/rvc"
+        for name in ("infer/cli.py", "infer/audio.py", "infer/hubert.py",
+                     "infer/rmvpe.py", "infer/fcpe.py", "infer/vc/pipeline.py",
+                     "infer/vc/modules.py", "infer/vc/utils.py", "infer/module/models.py",
+                     "infer/module/modules.py", "infer/module/commons.py",
+                     "infer/module/attentions.py", "infer/module/transforms.py",
+                     "configs/config.py", "tools/file_io.py", "tools/cuda_graph.py",
+                     "tools/progress.py", "i18n/i18n.py", "configs/config.json",
+                     "configs/v1/32k.json", "configs/v1/40k.json", "configs/v1/48k.json",
+                     "configs/v2/32k.json", "configs/v2/48k.json",
+                     "i18n/locale/en_US.json", "assets/hubert_base/config.json",
+                     "assets/hubert_base/preprocessor_config.json",
+                     "assets/hubert_base/pytorch_model.bin", "assets/rmvpe/rmvpe.pt"):
+            files[f"rvc/{name}"] = rvc / name
+        files["rvc_python"] = root / "thirdparty/rvc_env/bin/python"
+        site = next(iter(sorted((root / "thirdparty/rvc_env/lib").glob("python*/site-packages"))),
+                    root / "thirdparty/rvc_env/lib/missing/site-packages")
+        for package in ("torch", "torchaudio", "nvidia", "numpy", "numpy.libs",
+                        "scipy", "scipy.libs", "librosa", "faiss", "faiss_cpu.libs",
+                        "soundfile.py", "_soundfile.py", "soundfile.libs",
+                        "av", "av.libs", "transformers", "ffmpeg", "numba", "llvmlite",
+                        "sklearn", "safetensors", "tokenizers", "huggingface_hub",
+                        "packaging", "requests", "pydub", "decorator"):
+            files[f"rvc_package/{package}"] = site / package
+        for native in sorted(site.glob("parselmouth*.so")):
+            files[f"rvc_package/{native.name}"] = native
+        for native in sorted(site.glob("_soundfile*.so")):
+            files[f"rvc_package/{native.name}"] = native
+        for name, path in linked_libraries(files["rvc_python"]).items():
+            files[f"rvc_python_link/{name}"] = path
     for name in REQUIRED_RUNTIME_LIBS:
         files[f"drama3_runtime/{name}"] = root / "thirdparty/audio.cpp-bin/runtime" / name
     resolved_ffmpeg = shutil.which(ffmpeg)
     files["ffmpeg"] = Path(resolved_ffmpeg) if resolved_ffmpeg else None
-    values = {
-        name: _hash_file(path) if path is not None and path.is_file() else None
-        for name, path in sorted(files.items())
-    }
-    return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":"))
-                          .encode("utf-8")).hexdigest()
+    files["planner_python"] = (root / "thirdparty/venv/bin/python"
+                               if root != ROOT else Path(sys.executable))
+    for prefix in ("drama3_cli", "ffmpeg", "planner_python"):
+        if files[prefix] is not None:
+            for name, path in linked_libraries(files[prefix]).items():
+                files[f"{prefix}_link/{name}"] = path
+    return fingerprint_paths(files)
 
 
 def _production_recipe_hash(*, owner: str, references, refs_hash: str,
@@ -397,7 +433,8 @@ def _production_recipe_hash(*, owner: str, references, refs_hash: str,
                             cpu_expert_layers: int, index_sha256: str | None,
                             source_sha256: str | None,
                             source_seconds: float | None,
-                            external_tools_sha256: str) -> str:
+                             external_tools_sha256: str,
+                             code_sha256: str | None = None) -> str:
     """Stable, versioned resume identity distinct from the historical profile hash.
 
     Profile hashing describes synthesis inputs; this record additionally binds
@@ -412,12 +449,12 @@ def _production_recipe_hash(*, owner: str, references, refs_hash: str,
                                   rvc_model_dir=model_dir if model_hash else None)
     # The per-line original is used for English-matched DSP, loudness and
     # duration QA, independently of the speaker's TTS reference pack.
-    payload = {"version": "production-recipe-v3", "profile": profile_fingerprint(profile),
+    payload = {"version": "production-recipe-v4", "profile": profile_fingerprint(profile),
                "references_sha256": refs_hash, "source_sha256": source_sha256,
                "source_seconds": source_seconds, "model_sha256": model_hash,
                "index_sha256": index_sha256 if model_hash else None,
                "variant": variant, "cpu_expert_layers": cpu_expert_layers,
-               "context_length": 2048, "code_sha256": _recipe_code_hash(),
+                "context_length": 2048, "code_sha256": code_sha256 or _recipe_code_hash(),
                "external_tools_sha256": external_tools_sha256}
     canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -641,6 +678,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     }
     recipe_hashes = {}
     tool_hashes = {}
+    code_hashes = {}
     index_hashes = {}
     source_hashes = {}
     ledger = ledger or {}
@@ -709,13 +747,18 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                                                if index_path.is_file() else None)
             if bool(digest) not in tool_hashes:
                 tool_hashes[bool(digest)] = _external_tool_fingerprint(with_rvc=bool(digest))
+            if bool(digest) not in code_hashes:
+                code_hashes[bool(digest)] = _recipe_code_hash()
+                if digest:
+                    code_hashes[True] += _rvc_code_hash()
             recipe_hashes[recipe_key] = _production_recipe_hash(
                 owner=owner, references=row_refs, refs_hash=row["refs_hash"],
                 variant=row["variant"], model_dir=directory if digest else None,
                 model_hash=digest, seed=seed, cpu_expert_layers=cpu_expert_layers,
                 index_sha256=index_hashes.get(str(directory)) if digest else None,
                 source_sha256=row["source_sha256"], source_seconds=row.get("seconds"),
-                external_tools_sha256=tool_hashes[bool(digest)])
+                external_tools_sha256=tool_hashes[bool(digest)],
+                code_sha256=code_hashes[bool(digest)])
         row["recipe_hash"] = recipe_hashes[recipe_key]
         target = Path(output_root) / "sound/vo" / row["rel_path"]
         old = ledger.get(speaker, {}).get(row["line_id"], {})

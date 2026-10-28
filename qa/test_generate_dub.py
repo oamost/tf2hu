@@ -2383,6 +2383,161 @@ class DubRunnerTests(unittest.TestCase):
                 library.write_bytes(b"new runtime")
                 self.assertNotEqual(first, _external_tool_fingerprint(root=root))
 
+    def test_effective_rvc_runtime_package_config_and_auxiliary_identity(self):
+        from run.generate_dub import _external_tool_fingerprint
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            encoder = root / "ffmpeg"
+            encoder.write_bytes(b"encode")
+            targets = ("thirdparty/rvc/configs/config.py",
+                       "thirdparty/rvc/configs/v2/48k.json",
+                       "thirdparty/rvc/infer/hubert.py",
+                       "thirdparty/rvc/assets/hubert_base/pytorch_model.bin",
+                       "thirdparty/rvc/assets/rmvpe/rmvpe.pt",
+                       "thirdparty/rvc_env/lib/python9/site-packages/torch/core.py",
+                       "thirdparty/rvc_env/lib/python9/site-packages/torch/native.so",
+                       "thirdparty/rvc_env/lib/python9/site-packages/nvidia/cuda/libcuda.so.12",
+                       "thirdparty/rvc_env/lib/python9/site-packages/av.libs/libavcodec.so.61",
+                       "thirdparty/rvc_env/bin/python")
+            for name in targets:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"old")
+            with mock.patch("run.generate_dub.shutil.which", return_value=str(encoder)):
+                baseline = _external_tool_fingerprint(root=root)
+                drama = _external_tool_fingerprint(root=root, with_rvc=False)
+                for name in targets:
+                    target = root / name
+                    target.write_bytes(b"new")
+                    self.assertNotEqual(baseline, _external_tool_fingerprint(root=root), name)
+                    self.assertEqual(drama, _external_tool_fingerprint(root=root, with_rvc=False), name)
+                    target.write_bytes(b"old")
+                self.assertEqual(baseline, _external_tool_fingerprint(root=root))
+
+    def test_ffmpeg_linked_codec_replacement_invalidates_drama_and_rvc(self):
+        from run.generate_dub import _external_tool_fingerprint
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            encoder, codec = root / "ffmpeg", root / "libcodec.so"
+            encoder.write_bytes(b"encode")
+            codec.write_bytes(b"first")
+            with mock.patch("run.generate_dub.shutil.which", return_value=str(encoder)), \
+                 mock.patch("run.production_recipe.linked_libraries",
+                            side_effect=lambda executable: {"codec": codec}
+                            if executable == encoder else {}):
+                both = _external_tool_fingerprint(root=root)
+                drama = _external_tool_fingerprint(root=root, with_rvc=False)
+                codec.write_bytes(b"other")
+                self.assertNotEqual(both, _external_tool_fingerprint(root=root))
+                self.assertNotEqual(drama, _external_tool_fingerprint(root=root, with_rvc=False))
+
+    def test_planning_boundary_rehashes_stage_code_without_erasing_history(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            code = root / "pipeline/audio_mastering.py"
+            code.parent.mkdir(parents=True)
+            code.write_bytes(b"old")
+            output = root / "out/sound/vo/a.wav"
+            output.parent.mkdir(parents=True)
+            output.write_bytes(b"accepted audio")
+            rows = [{"line_id": "L1", "rel_path": "a.wav", "line_hash": "fixed",
+                     "voice_speaker": "unit", "variant": "base"}]
+            options = dict(output_root=root / "out", input_root=root / "input",
+                           model_store=root / "models", require_rvc=False)
+            with mock.patch("run.generate_dub.ROOT", root), \
+                 mock.patch("run.generate_dub._external_tool_fingerprint", return_value="runtime"), \
+                 mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                 mock.patch("mapping.reference_set.references_for", return_value=()):
+                initial = plan_speaker("unit", **options)["pending_lines"][0]
+                ledger = {"unit": {"L1": {"line_hash": "fixed", "refs_hash": initial["refs_hash"],
+                          "rvc_model_hash": None, "recipe_hash": initial["recipe_hash"],
+                          "output_sha256": hashlib.sha256(b"accepted audio").hexdigest(),
+                          "history": ["prior rejection"]}}}
+                self.assertEqual(plan_speaker("unit", ledger=ledger, **options)["completed_lines"], 1)
+                code.write_bytes(b"new")
+                changed = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(changed["completed_lines"], 0)
+                self.assertNotEqual(changed["pending_lines"][0]["recipe_hash"], initial["recipe_hash"])
+                self.assertEqual(ledger["unit"]["L1"]["history"], ["prior rejection"])
+
+    def test_only_changed_reference_or_original_invalidates_its_take(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            input_vo = root / "input/sound/vo"
+            input_vo.mkdir(parents=True)
+            output_vo = root / "out/sound/vo"
+            output_vo.mkdir(parents=True)
+            rows = []
+            for name in ("a", "b"):
+                (input_vo / f"{name}.wav").write_bytes(b"english")
+                (input_vo / f"{name}_ref.wav").write_bytes(b"voice")
+                (output_vo / f"{name}.wav").write_bytes(b"finished")
+                rows.append({"line_id": name, "rel_path": f"{name}.wav", "line_hash": name,
+                             "voice_speaker": "unit", "variant": "base",
+                             "references": (Reference(str(input_vo / f"{name}_ref.wav"), name),)})
+            options = dict(output_root=root / "out", input_root=root / "input",
+                           model_store=root / "models", require_rvc=False,
+                           delivery_match_refs=True)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                 mock.patch("mapping.reference_set.references_for", return_value=()), \
+                 mock.patch("run.generate_dub._external_tool_fingerprint", return_value="runtime"):
+                initial = plan_speaker("unit", **options)["pending_lines"]
+                ledger = {"unit": {row["line_id"]: {
+                    "line_hash": row["line_hash"], "refs_hash": row["refs_hash"],
+                    "recipe_hash": row["recipe_hash"], "rvc_model_hash": None,
+                    "output_sha256": hashlib.sha256(b"finished").hexdigest()}
+                    for row in initial}}
+                self.assertEqual(plan_speaker("unit", ledger=ledger, **options)["completed_lines"], 2)
+                (input_vo / "a_ref.wav").write_bytes(b"other")
+                changed_ref = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(changed_ref["completed_lines"], 1)
+                self.assertEqual([row["line_id"] for row in changed_ref["pending_lines"]], ["a"])
+                (input_vo / "a_ref.wav").write_bytes(b"voice")
+                (input_vo / "b.wav").write_bytes(b"changed")
+                changed_source = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(changed_source["completed_lines"], 1)
+                self.assertEqual([row["line_id"] for row in changed_source["pending_lines"]], ["b"])
+
+    def test_changed_model_only_stales_lines_using_that_voice(self):
+        from run.generate_dub import plan_speaker
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            rows = [{"line_id": name, "rel_path": f"{name}.wav", "line_hash": name,
+                     "voice_speaker": owner, "variant": "base"}
+                    for name, owner in (("a", "unit"), ("b", "scout"))]
+            for name in ("unit", "scout"):
+                model = root / "models" / name / "model.pth"
+                model.parent.mkdir(parents=True)
+                model.write_bytes(b"model A")
+            out = root / "out/sound/vo"
+            out.mkdir(parents=True)
+            for row in rows:
+                (out / row["rel_path"]).write_bytes(b"finished")
+
+            def validated(directory, _):
+                return {"model_hash": hashlib.sha256((directory / "model.pth").read_bytes()).hexdigest(),
+                        "blocked_reason": None}
+
+            options = dict(output_root=root / "out", input_root=root / "input",
+                           model_store=root / "models", require_rvc=True, explicit_preview=True)
+            with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                 mock.patch("mapping.reference_set.references_for", return_value=()), \
+                 mock.patch("run.rvc_readiness._evidence", side_effect=validated), \
+                 mock.patch("run.generate_dub._external_tool_fingerprint", return_value="runtime"):
+                initial = plan_speaker("unit", **options)["pending_lines"]
+                ledger = {"unit": {row["line_id"]: {
+                    "line_hash": row["line_hash"], "refs_hash": row["refs_hash"],
+                    "recipe_hash": row["recipe_hash"], "rvc_model_hash": row["rvc_model_hash"],
+                    "output_sha256": hashlib.sha256(b"finished").hexdigest()}
+                    for row in initial}}
+                self.assertEqual(plan_speaker("unit", ledger=ledger, **options)["completed_lines"], 2)
+                (root / "models/scout/model.pth").write_bytes(b"model B")
+                changed = plan_speaker("unit", ledger=ledger, **options)
+                self.assertEqual(changed["completed_lines"], 1)
+                self.assertEqual([row["line_id"] for row in changed["pending_lines"]], ["b"])
+
     def test_resume_invalidates_changed_native_tool_fingerprint(self):
         from run.generate_dub import plan_speaker
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
