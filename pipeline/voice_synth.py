@@ -8,7 +8,12 @@ import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from pipeline import take_lineage
 from pipeline.synthesis_request import Reference, Request, Sampling
+
+VOICE_SYNTH_VERSION = "voice_synth/1"
+RAW_STAGE = "drama3.raw"
+RVC_STAGE = "rvc.converted"
 
 
 @dataclass(frozen=True)
@@ -90,6 +95,52 @@ def profile_fingerprint(profile: SpeakerVoiceProfile) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _rvc_identity(model_dir: str | Path) -> dict:
+    """Measure the actual RVC model/index bytes once per batch."""
+    from pipeline.rvc_convert import verify_rvc_model
+
+    info = verify_rvc_model(model_dir)
+    model = take_lineage.artifact_evidence(info["model_path"])
+    if model is None:
+        raise FileNotFoundError(info["model_path"])
+    if model.sha256 != info["model_hash"]:
+        # A provenance record that disagrees with the bytes is not an identity
+        # we may copy into a stage record and pretend was verified.
+        raise ValueError("RVC model hash does not match provenance")
+    index = (take_lineage.artifact_evidence(info["index_path"])
+             if info["index_path"] is not None else None)
+    return {"model_sha256": model.sha256, "model_bytes": model.bytes,
+            "model_sha256_declared": info["model_hash"],
+            "dataset_hash": info["dataset_hash"],
+            "index_sha256": index.sha256 if index else None,
+            "index_bytes": index.bytes if index else None,
+            "index_present": index is not None,
+            "model_dir": str(info["model_dir"])}
+
+
+def _skipped_rvc_stage(raw_stage: take_lineage.StageRecord,
+                       reason: str) -> take_lineage.StageRecord:
+    return take_lineage.stage_record(
+        stage=RVC_STAGE, component="voice_synth",
+        component_version=VOICE_SYNTH_VERSION, status="skipped",
+        input_sha256=raw_stage.output_sha256,
+        detail={"reason": reason})
+
+
+def _adapter_raw_stage(item: dict) -> take_lineage.StageRecord:
+    stages = item.get("stages")
+    if stages:
+        try:
+            record = take_lineage.record_from_dict(stages[0])
+        except (ValueError, KeyError, TypeError):
+            record = None
+        if isinstance(record, take_lineage.StageRecord):
+            return record
+    return take_lineage.unknown_stage(
+        stage=RAW_STAGE, component="drama3_adapter", component_version="unknown",
+        detail={"reason": "adapter raw stage evidence unavailable"})
+
+
 def _convert_rvc(profile: SpeakerVoiceProfile, source_dir: Path, target_dir: Path,
                  lines: list[SynthLineSpec], runner) -> dict[str, dict]:
     # The RVC CLI runs from its own working directory, so every path handed to
@@ -99,13 +150,13 @@ def _convert_rvc(profile: SpeakerVoiceProfile, source_dir: Path, target_dir: Pat
     target_dir.mkdir(parents=True, exist_ok=True)
     sources = sorted(source_dir.glob("*.wav"))
     try:
-        from pipeline.rvc_convert import convert_batch
+        from pipeline.rvc_convert import RvcParams, convert_batch
     except ImportError:
         convert_batch = None
     if convert_batch is None:
         raise RuntimeError("seeded RVC conversion component is unavailable")
-    from pipeline.rvc_convert import RvcParams
     from pipeline.rvc_seed import derive_line_seed
+    identity = _rvc_identity(profile.rvc_model_dir)
     mapped = {}
     by_source = {Path(line.output_path).name if line.output_path else f"{line.line_id}.wav": line
                  for line in lines}
@@ -119,18 +170,50 @@ def _convert_rvc(profile: SpeakerVoiceProfile, source_dir: Path, target_dir: Pat
             continue
         sampling = line.sampling if line.sampling is not None else profile.sampling
         seed = derive_line_seed(line.line_id, sampling.seed)
+        params = RvcParams(pitch=profile.rvc_pitch,
+                           index_rate=profile.rvc_index_rate,
+                           protect=profile.rvc_protect, seed=seed)
+        # build_rvc_command sends index_rate 0.0 when no index file exists, so
+        # the recorded effective option must say the same.
+        effective_index_rate = (profile.rvc_index_rate
+                                if identity["index_present"] else 0.0)
         result = convert_batch(source, target_dir / source.name, profile.rvc_model_dir,
-                               params=RvcParams(pitch=profile.rvc_pitch,
-                                                index_rate=profile.rvc_index_rate,
-                                                protect=profile.rvc_protect,
-                                                seed=seed),
-                               runner=runner)
+                               params=params, runner=runner)
         rows = result.get("items", result) if isinstance(result, dict) else result
+        source_evidence = take_lineage.artifact_evidence(source)
         for item in rows:
-            if isinstance(item, dict):
-                dest = item.get("output_path", item.get("final_wav_path"))
-                if dest:
-                    mapped[source.name] = {"path": Path(dest), "seed": seed}
+            if not isinstance(item, dict):
+                continue
+            dest = item.get("output_path", item.get("final_wav_path"))
+            if not dest:
+                continue
+            dest = Path(dest)
+            converted_evidence = take_lineage.artifact_evidence(dest)
+            if converted_evidence is None:
+                continue
+            preservation = {key: item[key] for key in
+                            ("source_duration_s", "converted_duration_s",
+                             "duration_delta_s", "envelope_correlation",
+                             "voiced_ratio_delta", "clipping_ratio", "problems")
+                            if key in item} or None
+            stage = take_lineage.stage_record(
+                stage=RVC_STAGE, component="voice_synth",
+                component_version=VOICE_SYNTH_VERSION, status="complete",
+                options={"pitch": params.pitch, "f0_method": params.f0_method,
+                         "index_rate": effective_index_rate,
+                         "resample_sr": params.resample_sr,
+                         "rms_mix_rate": params.rms_mix_rate,
+                         "protect": params.protect,
+                         "output_format": params.output_format},
+                seed=seed,
+                input_sha256=(source_evidence.sha256 if source_evidence else None),
+                input_bytes=(source_evidence.bytes if source_evidence else None),
+                output_sha256=converted_evidence.sha256,
+                output_bytes=converted_evidence.bytes, artifact=str(dest),
+                detail={**identity, "preservation": preservation,
+                        "line_seed_basis": {"line_id": line.line_id,
+                                            "synthesis_seed": sampling.seed}})
+            mapped[source.name] = {"path": dest, "seed": seed, "stage": stage}
     missing = sorted(set(by_source) - set(mapped))
     if missing:
         raise ValueError(
@@ -160,10 +243,18 @@ def synthesize_speaker_batch(profile: SpeakerVoiceProfile, lines: list[SynthLine
         line_id = copy.get("line_id", "")
         drama_path = Path(copy.get("output_path", staging / "drama3" / f"{line_id}.wav"))
         conversion = converted.get(drama_path.name)
+        raw_stage = _adapter_raw_stage(copy)
         final_path = conversion["path"] if conversion else drama_path
         copy["final_wav_path"] = str(final_path)
         if conversion:
             copy["rvc_seed"] = conversion["seed"]
+            rvc_stage = conversion["stage"]
+        else:
+            rvc_stage = _skipped_rvc_stage(
+                raw_stage, "rvc model directory not configured"
+                if profile.rvc_model_dir is None else "conversion unavailable")
+        copy["stages"] = [take_lineage.record_to_dict(raw_stage),
+                          take_lineage.record_to_dict(rvc_stage)]
         items.append(copy)
     if len(items) != len(lines):
         found = {item.get("line_id") for item in items}
@@ -173,8 +264,20 @@ def synthesize_speaker_batch(profile: SpeakerVoiceProfile, lines: list[SynthLine
                 conversion = converted.get(path.name)
                 item = {"line_id": line.line_id,
                         "final_wav_path": str(conversion["path"] if conversion else path)}
+                raw_stage = take_lineage.unknown_stage(
+                    stage=RAW_STAGE, component="drama3_adapter",
+                    component_version="unknown",
+                    detail={"reason": "line absent from adapter session"})
                 if conversion:
                     item["rvc_seed"] = conversion["seed"]
+                    rvc_stage = conversion["stage"]
+                else:
+                    rvc_stage = _skipped_rvc_stage(
+                        raw_stage, "rvc model directory not configured"
+                        if profile.rvc_model_dir is None else "conversion unavailable")
+                item["stages"] = [take_lineage.record_to_dict(raw_stage),
+                                  take_lineage.record_to_dict(rvc_stage)]
                 items.append(item)
     return {"speaker_id": profile.speaker_id, "profile_hash": profile_fingerprint(profile),
-            "items": items, "drama3_session": session}
+            "items": items, "drama3_session": session,
+            "lineage_version": take_lineage.LINEAGE_VERSION}

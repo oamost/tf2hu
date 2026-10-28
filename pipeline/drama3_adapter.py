@@ -7,11 +7,13 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import wave
+from dataclasses import replace as dataclass_replace
 from pathlib import Path
 
-from pipeline import drama3_binding
+from pipeline import drama3_binding, take_lineage
 from pipeline.synthesis_request import Request
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +29,8 @@ DEFAULT_TMP_DIR = ROOT / "thirdparty/tmp"
 REQUIRED_RUNTIME_LIBS = ("libcudart.so.12", "libcublas.so.12", "libcublasLt.so.12", "libcufft.so.11")
 CPU_EXPERT_LAYERS_BF16_24GB = 14
 DEFAULT_MAX_TOKENS = 512
+ADAPTER_VERSION = "drama3_adapter/1"
+RAW_STAGE = "drama3.raw"
 
 
 def _sha256(path: Path) -> str:
@@ -63,13 +67,26 @@ def verify_pinned_assets(*, model_path: str | Path = DEFAULT_MODEL_PATH,
         raise ValueError(f"CLI SHA-256 mismatch: expected {expected_cli_sha256}, got {cli_hash}")
     if spec_hash != expected_spec_sha256:
         raise ValueError(f"spec SHA-256 mismatch: expected {expected_spec_sha256}, got {spec_hash}")
-    model_hash = _sha256(model) if check_model_hash else expected_model_sha256
+    # Hashing a 25 GB checkpoint is expensive, so it is opt-in.  When it was not
+    # measured the actual hash is None and the declared identity is reported
+    # separately; returning the expected hash as if it were measured would make
+    # an unverified model indistinguishable from a verified one.
+    model_hash = _sha256(model) if check_model_hash else None
     if check_model_hash and model_hash != expected_model_sha256:
         raise ValueError(f"model SHA-256 mismatch: expected {expected_model_sha256}, got {model_hash}")
+    verified = model_hash is not None and model_hash == expected_model_sha256
     return {"model_path": model.resolve(), "cli_path": cli.resolve(),
             "spec_path": spec.resolve(), "runtime_dir": runtime.resolve(),
-            "model_bytes": model_bytes, "cli_sha256": cli_hash,
-            "spec_sha256": spec_hash, "model_sha256": model_hash}
+            "model_bytes": model_bytes, "model_bytes_expected": expected_model_bytes,
+            "cli_sha256": cli_hash, "spec_sha256": spec_hash,
+            "model_sha256": model_hash,
+            "model_sha256_expected": expected_model_sha256,
+            "model_hash_verified": verified,
+            "model_identity": {"expected_sha256": expected_model_sha256,
+                               "verified_sha256": model_hash,
+                               "verified": verified,
+                               "bytes": model_bytes,
+                               "bytes_expected": expected_model_bytes}}
 
 
 def prepare_reference_wav(audio_path: str | Path, cache_dir: str | Path, *,
@@ -375,6 +392,61 @@ def _write_sequence(path: Path, sequence: list[dict]) -> None:
                     encoding="utf-8")
 
 
+def _new_attempt_run_dir(staging: Path) -> Path:
+    """A unique runner-owned directory for preserved attempt artifacts."""
+    base = staging / "attempts"
+    counter = 1
+    while True:
+        candidate = base / f"run_{counter:04d}"
+        try:
+            candidate.mkdir(parents=True, exist_ok=False)
+            return candidate
+        except FileExistsError:
+            counter += 1
+
+
+def _reference_evidence(entry: dict) -> tuple[take_lineage.ReferenceEvidence, ...]:
+    raw = entry.get("multi_reference_cond")
+    references = []
+    if raw:
+        for index, reference in enumerate(json.loads(raw)):
+            path = Path(reference["audio_path"])
+            if not path.is_file():
+                raise FileNotFoundError(path)
+            references.append(take_lineage.reference_evidence(
+                index, reference.get("text", ""), path.read_bytes()))
+    return tuple(references)
+
+
+def _request_evidence(entry: dict) -> take_lineage.RequestEvidence:
+    options = {key: value for key, value in entry.get("options", {}).items()
+               if key != "multi_reference_cond"}
+    return take_lineage.request_evidence(
+        task=entry.get("task", ""), text=entry.get("text", ""), options=options,
+        references=_reference_evidence(entry), serialized=entry)
+
+
+def _part_position(entry: dict, req: Request) -> tuple[int, int]:
+    match = re.search(r"\.part(\d+)\.", entry.get("output_path", ""))
+    part = int(match.group(1)) if match else 1
+    return max(1, part), max(1, len(req.chunks()))
+
+
+def _preserve_artifact(source: Path, attempt_dir: Path, name: str, *,
+                       move: bool) -> tuple[str | None, int | None, str | None]:
+    """Hash before any cleanup, then keep the bytes at a unique owned path."""
+    measured = take_lineage.artifact_evidence(source)
+    if measured is None:
+        return None, None, None
+    attempt_dir.mkdir(parents=True, exist_ok=True)
+    target = attempt_dir / name
+    if move:
+        os.replace(source, target)
+    else:
+        shutil.copyfile(source, target)
+    return measured.sha256, measured.bytes, str(target)
+
+
 def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                  model_path: str | Path = DEFAULT_MODEL_PATH,
                  cli_path: str | Path = DEFAULT_CLI_PATH,
@@ -396,6 +468,7 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                                   check_model_hash=check_model_hash)
     staging = Path(staging_dir)
     staging.mkdir(parents=True, exist_ok=True)
+    run_attempt_dir = _new_attempt_run_dir(staging)
     cache_dir = staging / "references"
     env = build_env(runtime_dir=runtime_dir, tmp_dir=tmp_dir)
     all_items = []
@@ -409,7 +482,9 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
             continue
         sequence, item_map = build_cli_sequence(group, cache_dir, extra=extra_request,
                                                 ffmpeg=ffmpeg, runner=runner)
-        sequence_path = staging / f"sequence_{group_index}.json"
+        # The serialized request artifact is runner-owned and unique per run so
+        # a later invocation can never overwrite failed-request evidence.
+        sequence_path = run_attempt_dir / f"sequence_{group_index}.json"
         out_dir = staging / f"raw_{group_index}"
         out_dir.mkdir(parents=True, exist_ok=True)
         _write_sequence(sequence_path, sequence)
@@ -423,6 +498,7 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
         outputs = {}
         accepted_metrics = {}
         attempt_history = {req: [] for req in group}
+        attempt_records = {req: [] for req in group}
         for attempt in range(retries + 1):
             if not pending:
                 break
@@ -436,6 +512,13 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                     for event in attempt_history[req]:
                         if event["status"] == "accepted":
                             event["status"] = "superseded_by_retry"
+                    for index, record in enumerate(attempt_records[req]):
+                        if record.selected:
+                            attempt_records[req][index] = dataclass_replace(
+                                record, selected=False,
+                                outcome="superseded_by_retry",
+                                detail={**record.detail,
+                                        "superseded_by_attempt": attempt})
                 retry_sequence, retry_map = build_cli_sequence(
                     retry_requests, cache_dir, extra=extra_request, ffmpeg=ffmpeg,
                     runner=runner)
@@ -444,7 +527,7 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                     if "seed" in entry:
                         entry["seed"] += 1000 * attempt
                         entry["options"]["seed"] = entry["seed"]
-                sequence_path = staging / f"sequence_{group_index}_retry{attempt}.json"
+                sequence_path = run_attempt_dir / f"sequence_{group_index}_retry{attempt}.json"
                 _write_sequence(sequence_path, retry_sequence)
                 item_map = retry_map
                 sequence = retry_sequence
@@ -456,18 +539,99 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                                         disk_experts=disk_experts,
                                         expert_cache_size=expert_cache_size,
                                         threads=threads, extra_session=extra_session)
+            entries_by_id = {entry["id"]: entry for entry in sequence}
+            pending_evidence = {
+                index: _request_evidence(entries_by_id[item_map[index][0]])
+                for index in pending}
+            pending_parts = {
+                index: _part_position(entries_by_id[item_map[index][0]],
+                                      item_map[index][2])
+                for index in pending}
+            attempt_dir = run_attempt_dir / f"attempt_{attempt}"
             # Reused request IDs and out_dir must never turn an earlier attempt's
             # leftover WAV into success when the CLI omits its current output.
+            # Stale bytes are preserved as evidence instead of silently deleted.
             for index in pending:
-                (out_dir / f"{item_map[index][0]}.wav").unlink(missing_ok=True)
+                stale = out_dir / f"{item_map[index][0]}.wav"
+                if stale.is_file():
+                    _preserve_artifact(stale, attempt_dir / "stale",
+                                       f"{item_map[index][0]}.wav", move=False)
+                    stale.unlink()
             seeds = {entry["id"]: entry.get("seed") for entry in sequence}
+
+            def record_process_failure(exc, *, reason: str,
+                                       returncode: int | None = None,
+                                       timeout_s: int | None = None,
+                                       error: str | None = None):
+                """Preserve pending bytes after a crashed invocation.
+
+                A crashed batch yields no per-request completion evidence, so
+                every pending record stays failed with completion unknown; a
+                leftover WAV is hashed and moved to the owned attempt directory
+                before the original exception is re-raised.
+                """
+                for index in pending:
+                    req_id, _output_path, req = item_map[index]
+                    produced_sha, produced_bytes, artifact = _preserve_artifact(
+                        out_dir / f"{req_id}.wav", attempt_dir,
+                        f"{req_id}.wav", move=True)
+                    seed = seeds.get(req_id)
+                    evidence = {"attempt": attempt, "request_id": req_id,
+                                "seed": seed, "reached_limit": None,
+                                "status": reason, "failure": reason,
+                                "request_sha256": pending_evidence[index].identity_sha256,
+                                "output_sha256": produced_sha,
+                                "artifact": artifact, "stage_status": "failed"}
+                    attempt_history[req].append(evidence)
+                    part, part_count = pending_parts[index]
+                    attempt_records[req].append(take_lineage.attempt_record(
+                        component="drama3_adapter",
+                        component_version=ADAPTER_VERSION, stage=RAW_STAGE,
+                        status="failed", outcome=reason, attempt=attempt,
+                        seed=seed, part=part, part_count=part_count,
+                        request=pending_evidence[index],
+                        output_sha256=produced_sha, output_bytes=produced_bytes,
+                        artifact=artifact, selected=False, failure=reason,
+                        options=entries_by_id[req_id].get("options"),
+                        detail={"request_id": req_id, "reason": reason,
+                                "completion": "unknown",
+                                "returncode": returncode, "timeout_s": timeout_s,
+                                "error": error,
+                                "sequence_path": str(sequence_path)}))
+                exc.attempt_history = {
+                    req.line_id: entries for req, entries in attempt_history.items()}
+                exc.attempt_records = {
+                    req.line_id: [take_lineage.record_to_dict(record)
+                                  for record in attempt_records[req]]
+                    for req in group}
+                exc.lineage_version = take_lineage.LINEAGE_VERSION
+                return exc
+
             last_command = command
-            completed = runner(command, env=env, capture_output=True, text=True,
-                               timeout=timeout)
+            try:
+                completed = runner(command, env=env, capture_output=True, text=True,
+                                   timeout=timeout)
+            except subprocess.TimeoutExpired as exc:
+                record_process_failure(
+                    exc, reason="runner_timeout",
+                    timeout_s=getattr(exc, "timeout", timeout))
+                raise
+            except subprocess.CalledProcessError as exc:
+                record_process_failure(exc, reason="runner_nonzero_exit",
+                                       returncode=exc.returncode)
+                raise
+            except OSError as exc:
+                record_process_failure(exc, reason="runner_execution_error",
+                                       error=str(exc)[:200])
+                raise
             if getattr(completed, "returncode", 0) != 0:
-                raise subprocess.CalledProcessError(completed.returncode, command,
-                                                    output=getattr(completed, "stdout", None),
-                                                    stderr=getattr(completed, "stderr", None))
+                crashed = subprocess.CalledProcessError(
+                    completed.returncode, command,
+                    output=getattr(completed, "stdout", None),
+                    stderr=getattr(completed, "stderr", None))
+                record_process_failure(crashed, reason="runner_nonzero_exit",
+                                       returncode=completed.returncode)
+                raise crashed
             parsed = parse_cli_output(getattr(completed, "stdout", "") or "")
             session.update({key: value for key, value in parsed["session"].items()
                             if value is not None})
@@ -479,32 +643,55 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                 limit = req_metrics.get("reached_limit")
                 evidence = {"attempt": attempt, "request_id": req_id,
                             "seed": seeds.get(req_id), "reached_limit": limit}
+                produced_sha = produced_bytes = artifact = None
                 # The pinned native runtime emits completion information per
                 # chunk. A valid RIFF header does not establish a completed
                 # sentence, and absent/malformed completion evidence is not PASS.
                 if limit is not False:
                     evidence["status"] = ("generation_limit_reached" if limit is True
                                           else "generation_limit_unknown")
-                    generated.unlink(missing_ok=True)
+                    produced_sha, produced_bytes, artifact = _preserve_artifact(
+                        generated, attempt_dir, f"{req_id}.wav", move=True)
                     failed.append(index)
                 elif not generated.is_file():
                     evidence["status"] = "missing_wav"
                     failed.append(index)
                 else:
-                    output_path = Path(output_path)
                     part_target = staging / f"{req_id}.wav"
                     os.replace(generated, part_target)
                     try:
                         verify_wav_output(part_target)
                     except (ValueError, wave.Error, OSError):
-                        part_target.unlink(missing_ok=True)
+                        produced_sha, produced_bytes, artifact = _preserve_artifact(
+                            part_target, attempt_dir, f"{req_id}.wav", move=True)
                         evidence["status"] = "invalid_wav"
                         failed.append(index)
                     else:
+                        produced_sha, produced_bytes, artifact = _preserve_artifact(
+                            part_target, attempt_dir, f"{req_id}.wav", move=False)
                         evidence["status"] = "accepted"
-                        outputs.setdefault(req, []).append((output_path, part_target))
+                        outputs.setdefault(req, []).append((Path(output_path), part_target))
                         accepted_metrics.setdefault(req, []).append((req_id, req_metrics, attempt))
                 attempt_history[req].append(evidence)
+                request_record = pending_evidence[index]
+                part, part_count = pending_parts[index]
+                status = ("complete" if evidence["status"] == "accepted" else "failed")
+                record = take_lineage.attempt_record(
+                    component="drama3_adapter", component_version=ADAPTER_VERSION,
+                    stage=RAW_STAGE, status=status, outcome=evidence["status"],
+                    attempt=attempt, seed=evidence["seed"], part=part,
+                    part_count=part_count, request=request_record,
+                    output_sha256=produced_sha, output_bytes=produced_bytes,
+                    artifact=artifact, selected=status == "complete",
+                    failure=None if status == "complete" else evidence["status"],
+                    options=entries_by_id[req_id].get("options"),
+                    detail={"request_id": req_id, "reached_limit": limit,
+                            "sequence_path": str(sequence_path)})
+                attempt_records[req].append(record)
+                evidence["request_sha256"] = request_record.identity_sha256
+                evidence["output_sha256"] = produced_sha
+                evidence["artifact"] = artifact
+                evidence["stage_status"] = status
             pending = failed
         if pending:
             # Retain the attempts and actual seeds when a caller catches the
@@ -516,6 +703,11 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
             exc = ValueError("incomplete Drama 3 generation after retries: "
                              + ", ".join(f"{line_id}: {reason}" for line_id, reason in last))
             exc.attempt_history = {req.line_id: entries for req, entries in attempt_history.items()}
+            exc.attempt_records = {
+                req.line_id: [take_lineage.record_to_dict(record)
+                              for record in attempt_records[req]]
+                for req in group}
+            exc.lineage_version = take_lineage.LINEAGE_VERSION
             raise exc
         for req in group:
             parts = outputs.get(req, [])
@@ -533,6 +725,39 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
             successful = accepted_metrics[req]
             primary_id, req_metrics, _ = successful[0]
             related_ids = [req_id for req_id, _, _ in successful]
+            selected_records = [record for record in attempt_records[req]
+                                if record.selected]
+            if not selected_records:
+                raise ValueError(f"no lineage-bound accepted attempt for {req.line_id}")
+            input_identity = take_lineage.aggregate_request_identity(
+                [record.request.identity_sha256 for record in selected_records])
+            output_evidence = take_lineage.artifact_evidence(target)
+            if output_evidence is None:
+                raise ValueError(f"installed WAV disappeared before hashing: {target}")
+            seeds_used = {record.seed for record in selected_records}
+            raw_stage = take_lineage.stage_record(
+                stage=RAW_STAGE, component="drama3_adapter",
+                component_version=ADAPTER_VERSION, status="complete",
+                options=selected_records[0].options,
+                seed=next(iter(seeds_used)) if len(seeds_used) == 1 else None,
+                input_sha256=input_identity, output_sha256=output_evidence.sha256,
+                output_bytes=output_evidence.bytes, artifact=str(target),
+                request_sha256=input_identity,
+                detail={"request_ids": related_ids,
+                        "parts": [record.part for record in selected_records],
+                        "attempts": [record.attempt for record in selected_records],
+                        "seeds": [record.seed for record in selected_records],
+                        "model": assets.get("model_identity"),
+                        "cli_sha256": assets.get("cli_sha256"),
+                        "spec_sha256": assets.get("spec_sha256"),
+                        "session": {"task": task, "backend": backend,
+                                    "device": device,
+                                    "cpu_expert_layers": cpu_expert_layers,
+                                    "context_length": context_length,
+                                    "disk_experts": disk_experts,
+                                    "expert_cache_size": expert_cache_size,
+                                    "threads": threads}})
+
             all_items.append({
                 "line_id": req.line_id,
                 "request_id": primary_id,
@@ -549,6 +774,10 @@ def run_sequence(requests: list[Request], *, staging_dir: str | Path,
                 "requests": related_ids,
                 "attempt": max(attempt for _, _, attempt in successful),
                 "attempt_history": attempt_history[req],
+                "attempt_records": [take_lineage.record_to_dict(record)
+                                    for record in attempt_records[req]],
+                "stages": [take_lineage.record_to_dict(raw_stage)],
             })
     return {"items": all_items, "session": session, "assets": assets,
-            "command": last_command, "returncode": 0}
+            "command": last_command, "returncode": 0,
+            "lineage_version": take_lineage.LINEAGE_VERSION}

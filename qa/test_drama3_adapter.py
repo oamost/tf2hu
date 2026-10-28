@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 import wave
@@ -12,6 +13,7 @@ from unittest.mock import patch
 
 from pipeline import drama3_adapter as adapter
 from pipeline import synthesis_request as sr
+from pipeline import take_lineage
 
 
 def wav_bytes(*, frames=4410, value=1000):
@@ -349,6 +351,276 @@ class RunSequenceTests(unittest.TestCase):
             self.assertEqual([item["status"] for item in history],
                              ["superseded_by_retry", "generation_limit_reached", "accepted", "accepted"])
             self.assertEqual(info["items"][0]["attempt"], 1)
+            selected = [record["request"]["identity_sha256"]
+                        for record in info["items"][0]["attempt_records"]
+                        if record["selected"]]
+            self.assertEqual(info["items"][0]["stages"][0]["input_sha256"],
+                             take_lineage.aggregate_request_identity(selected))
+
+    def test_limit_hit_then_accepted_preserves_both_attempts_and_artifact(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            target = root / "accepted.wav"
+            calls = []
+
+            def fake_runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                calls.append(sequence)
+                limit = len(calls) == 1
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(
+                        wav_bytes(value=700 if limit else 1800))
+                return SimpleNamespace(returncode=0, stderr="", stdout="\n".join(
+                    f"request id={item['id']} reached_limit={'true' if limit else 'false'}"
+                    for item in sequence))
+
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                info = adapter.run_sequence(
+                    [request(line_id="lineage", output_path=str(target),
+                             sampling=sr.Sampling(seed=42))],
+                    staging_dir=root / "stage", runner=fake_runner)
+            item = info["items"][0]
+            first, second = item["attempt_records"]
+            self.assertEqual([first["status"], second["status"]],
+                             ["failed", "complete"])
+            self.assertEqual([first["seed"], second["seed"]], [42, 1042])
+            self.assertNotEqual(first["request"]["identity_sha256"],
+                                second["request"]["identity_sha256"])
+            self.assertFalse(first["selected"])
+            self.assertTrue(second["selected"])
+            failed_bytes = Path(first["artifact"]).read_bytes()
+            self.assertEqual(failed_bytes, wav_bytes(value=700))
+            self.assertEqual(first["output_sha256"],
+                             hashlib.sha256(failed_bytes).hexdigest())
+            self.assertEqual(first["output_bytes"], len(failed_bytes))
+            self.assertEqual(item["attempt_history"][0]["artifact"],
+                             first["artifact"])
+            stage = item["stages"][0]
+            self.assertEqual(stage["status"], "complete")
+            self.assertEqual(stage["output_sha256"],
+                             hashlib.sha256(target.read_bytes()).hexdigest())
+
+    def test_exhaustion_exception_carries_full_records_and_artifacts(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            output = root / "never.wav"
+
+            def runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes(value=500))
+                return SimpleNamespace(returncode=0, stderr="", stdout="\n".join(
+                    f"request id={item['id']} reached_limit=true" for item in sequence))
+
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                with self.assertRaisesRegex(ValueError, "generation_limit_reached") as caught:
+                    adapter.run_sequence(
+                        [request(line_id="exhausted", output_path=str(output),
+                                 sampling=sr.Sampling(seed=12))],
+                        staging_dir=root / "stage", runner=runner, retries=1)
+            records = caught.exception.attempt_records["exhausted"]
+            self.assertEqual(len(records), 2)
+            self.assertEqual([record["status"] for record in records],
+                             ["failed", "failed"])
+            self.assertEqual([record["seed"] for record in records], [12, 1012])
+            for record in records:
+                artifact = Path(record["artifact"])
+                self.assertTrue(artifact.is_file())
+                self.assertEqual(record["output_sha256"],
+                                 hashlib.sha256(artifact.read_bytes()).hexdigest())
+            self.assertFalse(output.exists())
+
+    def test_reference_paths_do_not_change_request_identity_but_bytes_do(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            first_ref, second_ref = root / "first.wav", root / "second.wav"
+            first_ref.write_bytes(wav_bytes(frames=100))
+            second_ref.write_bytes(first_ref.read_bytes())
+
+            def fake_runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes())
+                return SimpleNamespace(returncode=0, stderr="", stdout="\n".join(
+                    f"request id={item['id']} reached_limit=false" for item in sequence))
+
+            def identity(ref, tag, content=None):
+                if content is not None:
+                    ref.write_bytes(content)
+                req = request(line_id="ref-line", text="Szia.",
+                              output_path=str(root / f"{tag}.wav"),
+                              references=(sr.Reference(str(ref), "szia"),),
+                              sampling=sr.Sampling(seed=42))
+                with patch.object(adapter, "verify_pinned_assets",
+                                  return_value={"verified": True}):
+                    info = adapter.run_sequence([req], staging_dir=root / tag,
+                                                runner=fake_runner)
+                return info["items"][0]["attempt_records"][0]["request"]["identity_sha256"]
+
+            same = identity(first_ref, "one")
+            other_path = identity(second_ref, "two")
+            self.assertEqual(same, other_path)
+            changed = identity(second_ref, "three",
+                               content=wav_bytes(frames=101))
+            self.assertNotEqual(same, changed)
+
+    def test_asset_identity_reports_only_measured_model_hash(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            model, cli, spec, runtime = (root / name for name in
+                                         ("model", "cli", "spec", "runtime"))
+            model.write_bytes(b"m")
+            cli.write_bytes(b"cli")
+            spec.write_bytes(b"spec")
+            runtime.mkdir()
+            for name in adapter.REQUIRED_RUNTIME_LIBS:
+                (runtime / name).touch()
+            common = dict(model_path=model, cli_path=cli, spec_path=spec,
+                          runtime_dir=runtime, expected_model_bytes=1,
+                          expected_cli_sha256=hashlib.sha256(b"cli").hexdigest(),
+                          expected_spec_sha256=hashlib.sha256(b"spec").hexdigest())
+            unverified = adapter.verify_pinned_assets(**common)
+            self.assertIsNone(unverified["model_sha256"])
+            self.assertFalse(unverified["model_hash_verified"])
+            self.assertEqual(unverified["model_sha256_expected"],
+                             adapter.EXPECTED_MODEL_SHA256)
+            measured = adapter.verify_pinned_assets(
+                **common, check_model_hash=True,
+                expected_model_sha256=hashlib.sha256(b"m").hexdigest())
+            self.assertEqual(measured["model_sha256"],
+                             hashlib.sha256(b"m").hexdigest())
+            self.assertTrue(measured["model_hash_verified"])
+            self.assertTrue(measured["model_identity"]["verified"])
+
+    def test_nonzero_exit_preserves_pending_bytes_without_completing_attempt(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            output = root / "should_not_exist.wav"
+
+            def runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes(value=900))
+                return SimpleNamespace(returncode=1, stdout="", stderr="crashed")
+
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                with self.assertRaises(subprocess.CalledProcessError) as caught:
+                    adapter.run_sequence(
+                        [request(line_id="crash", output_path=str(output),
+                                 sampling=sr.Sampling(seed=42)),
+                         request(line_id="crash2", output_path=str(root / "second.wav"),
+                                 sampling=sr.Sampling(seed=43))],
+                        staging_dir=root / "stage", runner=runner)
+            exc = caught.exception
+            self.assertEqual(exc.returncode, 1)
+            self.assertFalse(output.exists())
+            self.assertEqual(set(exc.attempt_records), {"crash", "crash2"})
+            second = exc.attempt_records["crash2"][0]
+            self.assertEqual(second["seed"], 43)
+            self.assertEqual(Path(second["artifact"]).read_bytes(), wav_bytes(value=900))
+            records = exc.attempt_records["crash"]
+            self.assertEqual(len(records), 1)
+            record = records[0]
+            self.assertEqual(record["status"], "failed")
+            self.assertEqual(record["outcome"], "runner_nonzero_exit")
+            self.assertFalse(record["selected"])
+            self.assertEqual(record["seed"], 42)
+            self.assertEqual(record["detail"]["returncode"], 1)
+            self.assertEqual(record["detail"]["completion"], "unknown")
+            artifact = Path(record["artifact"])
+            self.assertTrue(artifact.is_file())
+            self.assertEqual(artifact.read_bytes(), wav_bytes(value=900))
+            self.assertEqual(record["output_sha256"],
+                             hashlib.sha256(artifact.read_bytes()).hexdigest())
+            self.assertEqual(exc.attempt_history["crash"][0]["status"],
+                             "runner_nonzero_exit")
+            self.assertIsNone(exc.attempt_history["crash"][0]["reached_limit"])
+            self.assertEqual(exc.attempt_history["crash"][0]["seed"], 42)
+
+    def test_timeout_preserves_partial_bytes_and_reports_timeout(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            output = root / "timeout.wav"
+
+            def runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes(value=400))
+                raise subprocess.TimeoutExpired(command, 7, output="partial")
+
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                with self.assertRaises(subprocess.TimeoutExpired) as caught:
+                    adapter.run_sequence(
+                        [request(line_id="timeout", output_path=str(output),
+                                 sampling=sr.Sampling(seed=7))],
+                        staging_dir=root / "stage", runner=runner)
+            record = caught.exception.attempt_records["timeout"][0]
+            self.assertEqual(record["status"], "failed")
+            self.assertEqual(record["outcome"], "runner_timeout")
+            self.assertEqual(record["detail"]["timeout_s"], 7)
+            self.assertEqual(record["detail"]["completion"], "unknown")
+            self.assertEqual(record["seed"], 7)
+            self.assertEqual(Path(record["artifact"]).read_bytes(),
+                             wav_bytes(value=400))
+
+    def test_execution_error_preserves_partial_bytes(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+
+            def runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(wav_bytes(value=600))
+                raise OSError("exec failed")
+
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                with self.assertRaises(OSError) as caught:
+                    adapter.run_sequence(
+                        [request(line_id="exec", output_path=str(root / "exec.wav"))],
+                        staging_dir=root / "stage", runner=runner)
+            record = caught.exception.attempt_records["exec"][0]
+            self.assertEqual(record["outcome"], "runner_execution_error")
+            self.assertEqual(record["detail"]["error"], "exec failed")
+            self.assertEqual(Path(record["artifact"]).read_bytes(),
+                             wav_bytes(value=600))
+
+    def test_process_failure_keeps_prior_attempt_records(self):
+        with tempfile.TemporaryDirectory(dir=adapter.ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            calls = []
+
+            def runner(command, **kwargs):
+                sequence = json.loads(Path(command[command.index("--request-sequence") + 1]).read_text())
+                out_dir = Path(command[command.index("--out-dir") + 1])
+                calls.append(sequence)
+                for item in sequence:
+                    (out_dir / f"{item['id']}.wav").write_bytes(
+                        wav_bytes(value=500 if len(calls) == 1 else 800))
+                if len(calls) == 1:
+                    return SimpleNamespace(returncode=0, stderr="", stdout="\n".join(
+                        f"request id={item['id']} reached_limit=true" for item in sequence))
+                return SimpleNamespace(returncode=2, stdout="", stderr="second crashed")
+
+            with patch.object(adapter, "verify_pinned_assets", return_value={"verified": True}):
+                with self.assertRaises(subprocess.CalledProcessError) as caught:
+                    adapter.run_sequence(
+                        [request(line_id="prior", output_path=str(root / "prior.wav"),
+                                 sampling=sr.Sampling(seed=12))],
+                        staging_dir=root / "stage", runner=runner)
+            records = caught.exception.attempt_records["prior"]
+            self.assertEqual([record["outcome"] for record in records],
+                             ["generation_limit_reached", "runner_nonzero_exit"])
+            self.assertEqual([record["seed"] for record in records], [12, 1012])
+            self.assertEqual([Path(record["artifact"]).read_bytes() for record in records],
+                             [wav_bytes(value=500), wav_bytes(value=800)])
+            self.assertEqual([record["status"] for record in records],
+                             ["failed", "failed"])
 
     def test_missing_completion_status_must_not_silently_approve_wav(self):
         with tempfile.TemporaryDirectory(dir=adapter.ROOT / "bin/staging") as directory:
