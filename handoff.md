@@ -170,7 +170,7 @@ code; record any interface adjustment in the journal, not in a new framework.
 |---|---|---|
 | A01 | `qa/test_production_recipe.py` | Add RED tests for linked-library command failure, timeout and `=> not found`; none may become a verified empty mapping. Keep legitimate non-ELF classification distinct. Run these named tests. |
 | A02 | `run/production_recipe.py` | Implement A01's explicit resolution outcome/error contract; preserve resolved sonames and path identities. Pass A01 plus existing helper tests. |
-| A03 | `qa/test_production_recipe.py` | Add RED tests that an explicit loader environment reaches discovery, two LD_LIBRARY_PATH selections produce different resolved dependencies, and unresolved/preload overrides cannot be silently omitted. Fake the subprocess, not real installed libraries. |
+| A03 | `qa/test_production_recipe.py` | Add RED tests that an explicit loader environment reaches discovery, two LD_LIBRARY_PATH selections produce different resolved dependencies, resolved paths containing spaces remain intact, and unresolved/preload overrides cannot be silently omitted. Fake the subprocess, not real installed libraries. |
 | A04 | `run/production_recipe.py` | Implement environment-aware discovery using the interface fixed by the orchestrator; reject unsupported ambiguity honestly. Pass A03. No execution of GPU probes. |
 | A05 | `qa/test_production_recipe.py` | Add RED content tests for explicitly selected `.bin`/`.safetensors` weights, config changes, required missing paths and same-size replacements. Specify supported directory traversal and symlink behavior explicitly; reject ambiguous cycles/escapes rather than silently dropping members. |
 | A06 | `run/production_recipe.py` | Implement selected-asset coverage and deterministic traversal from A05. Use mature hashing/path APIs. No generic extension blacklist pretending to cover executable dependencies. |
@@ -297,3 +297,14 @@ Append one row per reviewed pair/gate. Use `RED recorded`, `implemented`,
 
 Append concrete signatures/choices here before workers consume them. Do not
 silently change a paired test's contract to make an implementation pass.
+
+Handoff review note: Qwen's final helper review confirmed the already-listed
+silent `ldd` failure concern and identified whitespace-sensitive parsing for A03.
+Its claim that present and missing file fingerprints are identical is incorrect:
+the existing missing-to-installed test passes. The real A05 requirement is to
+distinguish **required missing** from **deliberately optional absent**, not redo
+already-working change detection. Symlink-directory fixtures must place the
+target outside the selected tree (but inside repository temporary space), or a
+normal traversal of the target can mask the alias omission. Qwen supplied no
+reproducible command/output for its claimed tests; treat these as review findings,
+not independently executed proof.
