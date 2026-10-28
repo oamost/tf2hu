@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -16,6 +17,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import time
 
@@ -34,6 +36,18 @@ GATE_CLIP_MANIFESTS = {"pyro": ROOT / "mapping/rvc_pyro_gate.tsv"}
 LEGACY_MIGRATION_VERSION = 1
 DEFAULT_MIGRATION_PATH = ROOT / "state/rvc_legacy_migration.json"
 SMALL_FILE_LIMIT = 1 << 20
+# The document version above is the file format and stays 1 so existing records
+# remain readable. The per-entry fingerprint scheme is versioned separately: v1
+# entries were written before member-level content hashing existed, v2 entries
+# hash every regular member byte and are the only ones treated as content proof.
+FINGERPRINT_SCHEME = "tf2hu-rvc-artifact"
+FINGERPRINT_VERSION = 2
+FINGERPRINT_HEADER = b"rvc-artifact-v2\0"
+READ_CHUNK = 1 << 20
+ARTIFACT_KINDS = frozenset({"experiment", "export", "installed-model", "candidate"})
+SPEAKER_PATTERN = re.compile(r"[a-z][a-z0-9_-]*\Z")
+DEFAULT_EXPERIMENT_ROOT = ROOT / "thirdparty/rvc/logs"
+DEFAULT_EXPORT_ROOT = ROOT / "thirdparty/rvc/assets/weights"
 EVALUATION_ENVIRONMENT = ("CUDA_VISIBLE_DEVICES", "RVC_CUDA_GRAPH",
                           "RVC_CUDA_GRAPH_MAX_CACHE", "PYTORCH_CUDA_ALLOC_CONF",
                           "PYTORCH_ALLOC_CONF")
@@ -137,31 +151,223 @@ def recorded_parameters(record: dict) -> dict | None:
     return parameters
 
 
-def artifact_fingerprint(path: Path) -> dict:
-    """Cheap but honest identity of a historical artifact.
+def validated_speaker(speaker: str) -> str:
+    """Reject traversal, separators and anything that is not a speaker slug."""
+    if not isinstance(speaker, str) or not SPEAKER_PATTERN.fullmatch(speaker):
+        raise ValueError(
+            f"invalid RVC speaker name {speaker!r}; traversal and path separators "
+            "are not speaker identities")
+    return speaker
 
-    Small files are hashed by content. Large binaries (checkpoints, exported
-    weights) are recorded by size inside a directory fingerprint so migrating a
-    1.8 GB experiment stays fast; a standalone export file is always hashed in
-    full, because that file is the evidence.
+
+def _is_within(path: Path, root: Path) -> bool:
+    return path == root or root in path.parents
+
+
+def _assert_no_symlink(path: Path, *, label: str) -> Path:
+    """Normalize without resolving, and refuse any symlink on the path.
+
+    ``Path.resolve`` is deliberately never used here: resolving would follow the
+    link and hide the very escape this guard exists to catch.
     """
     path = Path(path)
-    if path.is_file():
-        stat = path.stat()
-        return {"kind": "file", "sha256": file_hash(path), "size": stat.st_size,
-                "mtime_ns": stat.st_mtime_ns, "files": 1}
-    if not path.is_dir():
-        raise FileNotFoundError(f"artifact not found: {path}")
-    entries, total, newest = [], 0, 0
-    for item in sorted(entry for entry in path.rglob("*") if entry.is_file()):
-        stat = item.stat()
-        relative = item.relative_to(path).as_posix()
-        total += stat.st_size
-        newest = max(newest, stat.st_mtime_ns)
-        if stat.st_size <= SMALL_FILE_LIMIT:
-            entries.append(f"{relative}\t{stat.st_size}\t{file_hash(item)}")
+    absolute = path if path.is_absolute() else ROOT / path
+    normalized = Path(os.path.normpath(str(absolute)))
+    current = Path(normalized.anchor)
+    for part in normalized.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError(f"{label} traverses a symlink; refusing: {current}")
+    return normalized
+
+
+def normalized_root(path: Path, *, role: str) -> Path:
+    """Absolute, ``..``-free root; relative roots are anchored at the repository."""
+    raw = Path(path)
+    if not raw.is_absolute():
+        normalized = _assert_no_symlink(ROOT / raw, label=f"{role} root")
+        if normalized != ROOT and ROOT not in normalized.parents:
+            raise ValueError(
+                f"relative {role} root escapes the repository; refusing: {path}")
+    else:
+        normalized = _assert_no_symlink(raw, label=f"{role} root")
+    if normalized.exists() and not normalized.is_dir():
+        raise ValueError(f"{role} root is not a directory: {normalized}")
+    return normalized
+
+
+def _assert_unambiguous_roots(roots: dict, *, speaker: str) -> None:
+    """Refuse roots whose discovery namespaces could attribute one artifact twice."""
+    namespaces = {"experiments": [roots["experiments"]],
+                  "exports": [roots["exports"]]}
+    if roots["models"] is not None:
+        namespaces["models"] = [roots["models"] / speaker,
+                                roots["models"] / "_candidates" / speaker]
+    roles = list(namespaces)
+    for index, first in enumerate(roles):
+        for second in roles[index + 1:]:
+            for left in namespaces[first]:
+                for right in namespaces[second]:
+                    if _is_within(left, right) or _is_within(right, left):
+                        raise ValueError(
+                            "ambiguous overlapping RVC roots; "
+                            f"{first}={roots[first]} overlaps {second}={roots[second]}")
+
+
+def _role_roots(*, experiment_root: Path | None, export_root: Path | None,
+                model_root: Path | None, speaker: str) -> dict:
+    roots = {
+        "experiments": normalized_root(
+            DEFAULT_EXPERIMENT_ROOT if experiment_root is None else experiment_root,
+            role="experiment"),
+        "exports": normalized_root(
+            DEFAULT_EXPORT_ROOT if export_root is None else export_root,
+            role="export"),
+        "models": (None if model_root is None
+                   else normalized_root(model_root, role="model")),
+    }
+    _assert_unambiguous_roots(roots, speaker=speaker)
+    return roots
+
+
+@dataclass(frozen=True)
+class ObservedArtifact:
+    """One artifact with the speaker, kind and role root it was discovered under.
+
+    Writer and guard share this single derivation so a recorded entry cannot
+    claim a speaker or kind that discovery did not observe.
+    """
+
+    path: Path
+    speaker: str
+    kind: str
+    role: str
+    root: Path
+
+
+def _observed_artifact(path: Path, *, root: Path, kind: str, speaker: str,
+                       role: str) -> ObservedArtifact:
+    if kind not in ARTIFACT_KINDS:
+        raise ValueError(f"unknown RVC artifact kind {kind!r}: {path}")
+    path = _assert_no_symlink(path, label=f"RVC {kind} artifact")
+    if not _is_within(path, root):
+        raise ValueError(
+            f"RVC {kind} artifact escapes its {role} root {root}; refusing: {path}")
+    prefix = f"tf2hu_{speaker}_ft_"
+    if role in ("experiments", "exports") and not path.name.startswith(prefix):
+        raise ValueError(
+            f"RVC {kind} artifact name is not bound to speaker {speaker!r}: {path}")
+    if kind == "installed-model" and path.name != speaker:
+        raise ValueError(f"installed RVC model is not speaker {speaker!r}: {path}")
+    if kind == "candidate" and path.parent.name != speaker:
+        raise ValueError(f"RVC candidate is not under speaker {speaker!r}: {path}")
+    return ObservedArtifact(path=path, speaker=speaker, kind=kind, role=role,
+                            root=root)
+
+
+def _artifact_stat(path: Path):
+    info = os.lstat(path)
+    if stat.S_ISLNK(info.st_mode):
+        raise ValueError(f"RVC artifact is a symlink; refusing: {path}")
+    if not (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)):
+        raise ValueError(f"RVC artifact is not a regular file or directory: {path}")
+    return info
+
+
+def _sha256_file(path: Path) -> tuple[str, int]:
+    digest = hashlib.sha256()
+    total = 0
+    with open(path, "rb") as stream:
+        while True:
+            chunk = stream.read(READ_CHUNK)
+            if not chunk:
+                break
+            digest.update(chunk)
+            total += len(chunk)
+    return digest.hexdigest(), total
+
+
+def _directory_members(path: Path) -> list[tuple[str, Path, os.stat_result]]:
+    """Every regular member, sorted, refusing symlinks and special files."""
+    members = []
+
+    def walk(directory: Path, prefix: str) -> None:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                item = Path(entry.path)
+                if entry.is_symlink():
+                    raise ValueError(
+                        f"RVC artifact contains a symlink member; refusing: {item}")
+                if entry.is_dir(follow_symlinks=False):
+                    walk(item, prefix + entry.name + "/")
+                elif entry.is_file(follow_symlinks=False):
+                    members.append((prefix + entry.name, item,
+                                    entry.stat(follow_symlinks=False)))
+                else:
+                    raise ValueError(
+                        f"RVC artifact contains a non-regular member; refusing: {item}")
+
+    walk(path, "")
+    members.sort(key=lambda member: member[0])
+    return members
+
+
+def artifact_fingerprint(path: Path) -> dict:
+    """Full-content identity, scheme version 2.
+
+    Every regular member byte is hashed, streamed, with a deterministic
+    length-framed ``relative path / size / sha256`` record. There is no size-only
+    shortcut: a same-size edit of a large checkpoint changes the fingerprint.
+    """
+    path = Path(path)
+    info = _artifact_stat(path)
+    scheme = {"scheme": FINGERPRINT_SCHEME, "version": FINGERPRINT_VERSION}
+    if stat.S_ISREG(info.st_mode):
+        sha256, size = _sha256_file(path)
+        return {"kind": "file", "sha256": sha256, "size": size,
+                "mtime_ns": info.st_mtime_ns, "files": 1, "fingerprint": scheme}
+    digest = hashlib.sha256()
+    digest.update(FINGERPRINT_HEADER)
+    total = 0
+    members = _directory_members(path)
+    for relative, item, _ in members:
+        sha256, size = _sha256_file(item)
+        total += size
+        frame = f"{relative}\0{size}\0{sha256}\n".encode("utf-8")
+        digest.update(str(len(frame)).encode("ascii") + b"\0" + frame)
+    digest.update(f"members\0{len(members)}\0{total}\n".encode("ascii"))
+    newest = max((member[2].st_mtime_ns for member in members),
+                 default=info.st_mtime_ns)
+    return {"kind": "directory", "size": total, "mtime_ns": newest,
+            "files": len(members), "sha256": digest.hexdigest(),
+            "fingerprint": scheme}
+
+
+def legacy_artifact_fingerprint(path: Path) -> dict:
+    """The pre-v2 (v1) algorithm, reproduced exactly for compatibility checks.
+
+    v1 hashed standalone files in full and directory members only up to
+    ``SMALL_FILE_LIMIT``; larger members contributed their size alone.
+    """
+    path = Path(path)
+    info = _artifact_stat(path)
+    if stat.S_ISREG(info.st_mode):
+        return {"kind": "file", "sha256": file_hash(path), "size": info.st_size,
+                "mtime_ns": info.st_mtime_ns, "files": 1}
+    entries, total, newest = [], 0, info.st_mtime_ns
+    # HEAD sorted ``Path.rglob`` results by path parts, which differs from
+    # sorting their relative-name strings (``sub/a`` after ``sub.txt``) as soon
+    # as a sibling and a directory share a prefix. Historical digests depend on
+    # this exact order, so legacy verification must reproduce it.
+    members = sorted(_directory_members(path),
+                     key=lambda member: Path(member[0]).parts)
+    for relative, item, member_info in members:
+        total += member_info.st_size
+        newest = max(newest, member_info.st_mtime_ns)
+        if member_info.st_size <= SMALL_FILE_LIMIT:
+            entries.append(f"{relative}\t{member_info.st_size}\t{file_hash(item)}")
         else:
-            entries.append(f"{relative}\t{stat.st_size}")
+            entries.append(f"{relative}\t{member_info.st_size}")
     return {"kind": "directory", "size": total, "mtime_ns": newest,
             "files": len(entries),
             "sha256": hashlib.sha256("\n".join(entries).encode()).hexdigest()}
@@ -175,8 +381,10 @@ def load_legacy_migration(path: Path) -> dict:
         document = json.loads(path.read_text())
     except (OSError, ValueError) as error:
         raise ValueError(f"unreadable legacy migration file: {path}") from error
+    version = document.get("migration_version") if isinstance(document, dict) else None
     if (not isinstance(document, dict)
-            or document.get("migration_version") != LEGACY_MIGRATION_VERSION
+            or not isinstance(version, int) or isinstance(version, bool)
+            or version != LEGACY_MIGRATION_VERSION
             or not isinstance(document.get("artifacts"), dict)):
         raise ValueError(f"unknown legacy migration version in {path}")
     return document
@@ -208,6 +416,65 @@ def identity_migration_needed(path: Path, identity: str, dataset_digest: str,
                 and same_recipe)
 
 
+def _observe_legacy(speaker: str, roots: dict, *, identity: str | None,
+                    dataset_digest: str | None,
+                    parameters: dict | None) -> list[ObservedArtifact]:
+    prefix = f"tf2hu_{speaker}_ft_"
+    found: list[ObservedArtifact] = []
+    model_root = roots["models"]
+    if (model_root is not None and identity and dataset_digest and parameters):
+        # Installed models and candidates whose identity moved under unchanged
+        # data and recipe. Without this the guard refuses retraining forever.
+        candidate_root = model_root / "_candidates" / speaker
+        _assert_no_symlink(candidate_root, label="RVC candidate root")
+        scan = [model_root / speaker]
+        if candidate_root.is_dir():
+            scan.extend(sorted(path for path in candidate_root.iterdir()
+                               if path.is_dir()))
+        for path in scan:
+            _assert_no_symlink(path, label="RVC model artifact")
+            if identity_migration_needed(path, identity, dataset_digest, parameters):
+                kind = ("installed-model" if path.parent == model_root
+                        else "candidate")
+                found.append(_observed_artifact(path, root=model_root, kind=kind,
+                                                speaker=speaker, role="models"))
+    export_root = roots["exports"]
+    if export_root.is_dir():
+        for export in sorted(export_root.glob(f"{prefix}*.pth")):
+            experiment_name = re.sub(r"_e[0-9]+_s[0-9]+$", "", export.stem)
+            if not (roots["experiments"] / experiment_name / "attempt.json").is_file():
+                found.append(_observed_artifact(export, root=export_root,
+                                                kind="export", speaker=speaker,
+                                                role="exports"))
+    experiment_root = roots["experiments"]
+    if experiment_root.is_dir():
+        for experiment in sorted(entry for entry in experiment_root.iterdir()
+                                 if entry.is_dir() and entry.name.startswith(prefix)):
+            _assert_no_symlink(experiment, label="RVC experiment artifact")
+            if (experiment / "attempt.json").is_file():
+                continue
+            if not any(experiment.iterdir()):
+                continue
+            found.append(_observed_artifact(experiment, root=experiment_root,
+                                            kind="experiment", speaker=speaker,
+                                            role="experiments"))
+    return found
+
+
+def observe_legacy_artifacts(speaker: str, *, experiment_root: Path | None = None,
+                             export_root: Path | None = None,
+                             model_root: Path | None = None,
+                             identity: str | None = None,
+                             dataset_digest: str | None = None,
+                             parameters: dict | None = None) -> list[ObservedArtifact]:
+    """Unmarked history as observed descriptors: the one derivation for writer and guard."""
+    speaker = validated_speaker(speaker)
+    roots = _role_roots(experiment_root=experiment_root, export_root=export_root,
+                        model_root=model_root, speaker=speaker)
+    return _observe_legacy(speaker, roots, identity=identity,
+                           dataset_digest=dataset_digest, parameters=parameters)
+
+
 def discover_legacy_artifacts(speaker: str, *, experiment_root: Path | None = None,
                               export_root: Path | None = None,
                               model_root: Path | None = None,
@@ -215,33 +482,10 @@ def discover_legacy_artifacts(speaker: str, *, experiment_root: Path | None = No
                               dataset_digest: str | None = None,
                               parameters: dict | None = None) -> list[Path]:
     """Pre-marker experiments, exports and stale installed bundles the guard cannot verify."""
-    experiment_root = (ROOT / "thirdparty/rvc/logs" if experiment_root is None
-                       else Path(experiment_root))
-    export_root = (ROOT / "thirdparty/rvc/assets/weights" if export_root is None
-                   else Path(export_root))
-    prefix = f"tf2hu_{speaker}_ft_"
-    found: list[Path] = []
-    if model_root is not None and identity and dataset_digest and parameters:
-        # Installed models and candidates whose identity moved under unchanged
-        # data and recipe. Without this the guard refuses retraining forever.
-        roots = [Path(model_root) / speaker]
-        candidate_root = Path(model_root) / "_candidates" / speaker
-        if candidate_root.is_dir():
-            roots.extend(sorted(path for path in candidate_root.iterdir() if path.is_dir()))
-        for path in roots:
-            if identity_migration_needed(path, identity, dataset_digest, parameters):
-                found.append(path)
-    if export_root.is_dir():
-        for export in sorted(export_root.glob(f"{prefix}*.pth")):
-            experiment_name = re.sub(r"_e[0-9]+_s[0-9]+$", "", export.stem)
-            if not (experiment_root / experiment_name / "attempt.json").is_file():
-                found.append(export)
-    if experiment_root.is_dir():
-        for experiment in sorted(entry for entry in experiment_root.iterdir()
-                                 if entry.is_dir() and entry.name.startswith(prefix)):
-            if not (experiment / "attempt.json").is_file() and any(experiment.iterdir()):
-                found.append(experiment)
-    return found
+    return [observed.path for observed in observe_legacy_artifacts(
+        speaker, experiment_root=experiment_root, export_root=export_root,
+        model_root=model_root, identity=identity, dataset_digest=dataset_digest,
+        parameters=parameters)]
 
 
 def migrate_legacy_artifacts(speaker: str, *, experiment_root: Path | None = None,
@@ -255,25 +499,27 @@ def migrate_legacy_artifacts(speaker: str, *, experiment_root: Path | None = Non
     """Record unmarked history as legacy-complete. Never deletes or rewrites it."""
     path = DEFAULT_MIGRATION_PATH if migration_path is None else Path(migration_path)
     document = load_legacy_migration(path)
+    observed = observe_legacy_artifacts(
+        speaker, experiment_root=experiment_root, export_root=export_root,
+        model_root=model_root, identity=identity, dataset_digest=dataset_digest,
+        parameters=parameters)
     pending, recorded = [], {}
-    for artifact in discover_legacy_artifacts(speaker, experiment_root=experiment_root,
-                                              export_root=export_root,
-                                              model_root=model_root, identity=identity,
-                                              dataset_digest=dataset_digest,
-                                              parameters=parameters):
-        key = str(artifact)
+    for item in observed:
+        key = str(item.path)
         if key in document["artifacts"]:
+            # Existing evidence is history: never rebaselined, never rewritten.
             continue
-        pending.append(artifact)
+        pending.append(item.path)
         if dry_run:
             continue
-        if model_root is not None and Path(model_root) in artifact.parents:
-            kind = "installed-model" if artifact.parent == Path(model_root) else "candidate"
-        else:
-            kind = "experiment" if artifact.is_dir() else "export"
-        recorded[key] = {**artifact_fingerprint(artifact), "kind": kind,
-                         "speaker": speaker,
-                         "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        fingerprint = artifact_fingerprint(item.path)
+        recorded[key] = {
+            "sha256": fingerprint["sha256"], "size": fingerprint["size"],
+            "mtime_ns": fingerprint["mtime_ns"], "files": fingerprint["files"],
+            "shape": fingerprint["kind"], "fingerprint": fingerprint["fingerprint"],
+            "kind": item.kind, "speaker": item.speaker, "role": item.role,
+            "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
     if recorded:
         document["artifacts"].update(recorded)
         write_record(path, document)
@@ -281,15 +527,151 @@ def migrate_legacy_artifacts(speaker: str, *, experiment_root: Path | None = Non
             "dry_run": dry_run, "artifacts": sorted(recorded)}
 
 
-def _require_migrated(migration: dict, artifact: Path, *, kind: str | None = None) -> None:
-    entry = migration["artifacts"].get(str(artifact))
+def _validated_entry(entry, observed: ObservedArtifact) -> tuple[dict, int]:
+    """Shape, speaker, kind and role must describe the artifact actually observed."""
+    path = observed.path
+
+    def malformed(reason: str) -> ValueError:
+        return ValueError(
+            f"malformed RVC migration entry ({reason}); explicit migration required: {path}")
+
+    if not isinstance(entry, dict):
+        raise malformed("not an object")
+    kind = entry.get("kind")
+    if kind not in ARTIFACT_KINDS:
+        raise malformed(f"unknown kind {kind!r}")
+    if kind != observed.kind:
+        raise ValueError(
+            f"RVC migration entry kind {kind!r} does not match discovered "
+            f"{observed.kind!r}; refusing stale or forged evidence: {path}")
+    speaker = entry.get("speaker")
+    if (not isinstance(speaker, str) or not SPEAKER_PATTERN.fullmatch(speaker)
+            or speaker != observed.speaker):
+        raise ValueError(
+            f"RVC migration entry speaker {speaker!r} does not match discovered "
+            f"{observed.speaker!r}; refusing stale or forged evidence: {path}")
+    sha256 = entry.get("sha256")
+    if not isinstance(sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", sha256):
+        raise malformed("sha256")
+    for field in ("files", "size"):
+        value = entry.get(field)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            raise malformed(field)
+    if entry.get("recorded_at") is not None and not isinstance(entry["recorded_at"], str):
+        raise malformed("recorded_at")
+    fingerprint = entry.get("fingerprint")
+    if fingerprint is not None and not isinstance(fingerprint, dict):
+        raise malformed("fingerprint")
+    role = entry.get("role")
+    if fingerprint is None:
+        # v1 evidence predates the role field; absent is valid, wrong is forged.
+        if role is not None and role != observed.role:
+            raise ValueError(
+                f"RVC migration entry role {role!r} does not match discovered "
+                f"{observed.role!r}; refusing stale or forged evidence: {path}")
+        return entry, 1
+    # v2 entries must name the role root they were observed under.
+    if role not in ("experiments", "exports", "models"):
+        raise malformed("role")
+    if role != observed.role:
+        raise ValueError(
+            f"RVC migration entry role {role!r} does not match discovered "
+            f"{observed.role!r}; refusing stale or forged evidence: {path}")
+    if fingerprint.get("scheme") != FINGERPRINT_SCHEME:
+        raise ValueError(
+            f"unknown RVC migration fingerprint scheme "
+            f"{fingerprint.get('scheme')!r}; refusing: {path}")
+    if fingerprint.get("version") != FINGERPRINT_VERSION:
+        raise ValueError(
+            f"unknown RVC migration fingerprint version "
+            f"{fingerprint.get('version')!r}; refusing: {path}")
+    if entry.get("shape") not in ("file", "directory"):
+        raise malformed("shape")
+    return entry, FINGERPRINT_VERSION
+
+
+def _compare_recorded(entry: dict, current: dict, path: Path) -> None:
+    if (entry["sha256"] != current["sha256"]
+            or entry["files"] != current["files"]
+            or entry["size"] != current["size"]):
+        raise ValueError(
+            f"legacy RVC artifact changed since migration; re-migrate explicitly: {path}")
+
+
+def _legacy_members(path: Path) -> tuple[list, list, list, int]:
+    """Non-following enumeration that reports what the v1 walk could not prove."""
+    files, links, special, total = [], [], [], 0
+
+    def walk(directory: Path, prefix: str) -> None:
+        nonlocal total
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                item = Path(entry.path)
+                relative = prefix + entry.name
+                if entry.is_symlink():
+                    links.append(item)
+                elif entry.is_dir(follow_symlinks=False):
+                    walk(item, relative + "/")
+                elif entry.is_file(follow_symlinks=False):
+                    info = entry.stat(follow_symlinks=False)
+                    files.append((relative, item, info))
+                    total += info.st_size
+                else:
+                    special.append(item)
+
+    walk(path, "")
+    files.sort(key=lambda member: member[0])
+    return files, links, special, total
+
+
+def _verify_legacy_entry(entry: dict, observed: ObservedArtifact) -> None:
+    """Verify a v1 entry under the algorithm it was actually written with.
+
+    Old size-only directory evidence is never promoted to a content proof: if any
+    recorded member was above the v1 hashing limit, identity is unproven and the
+    caller must produce explicit new attestation.
+    """
+    path = observed.path
+    info = _artifact_stat(path)
+    if stat.S_ISREG(info.st_mode):
+        _compare_recorded(entry, legacy_artifact_fingerprint(path), path)
+        return
+    files, links, special, total = _legacy_members(path)
+    if links or special:
+        raise ValueError(
+            f"legacy RVC migration entry cannot attest content identity: artifact "
+            f"contains symlink or non-regular members; original content identity "
+            f"is unproven and explicit new attestation is required: {path}")
+    if len(files) != entry["files"] or total != entry["size"]:
+        raise ValueError(
+            f"legacy RVC artifact changed since migration; re-migrate explicitly: {path}")
+    large = [relative for relative, _, info in files
+             if info.st_size > SMALL_FILE_LIMIT]
+    if large:
+        raise ValueError(
+            f"legacy RVC migration entry used size-only evidence for {len(large)} "
+            f"member(s) over {SMALL_FILE_LIMIT} bytes; original content identity is "
+            f"unproven and explicit new attestation is required: {path}")
+    _compare_recorded(entry, legacy_artifact_fingerprint(path), path)
+
+
+def _require_migrated(migration: dict, observed: ObservedArtifact) -> None:
+    entry = migration["artifacts"].get(str(observed.path))
     if entry is None:
-        kind = kind or ("experiment" if artifact.is_dir() else "export")
         raise ValueError(
-            f"unmarked historical RVC {kind}; explicit migration required: {artifact}")
-    if entry.get("sha256") != artifact_fingerprint(artifact)["sha256"]:
+            f"unmarked historical RVC {observed.kind}; explicit migration "
+            f"required: {observed.path}")
+    entry, version = _validated_entry(entry, observed)
+    if version == 1:
+        _verify_legacy_entry(entry, observed)
+        return
+    current = artifact_fingerprint(observed.path)
+    if entry["shape"] != current["kind"]:
         raise ValueError(
-            f"legacy RVC artifact changed since migration; re-migrate explicitly: {artifact}")
+            f"RVC migration entry shape {entry['shape']!r} differs from observed "
+            f"{current['kind']!r}; refusing stale or forged evidence: {observed.path}")
+    _compare_recorded(entry, current, observed.path)
+
 
 
 def guard_identity_migration(root: Path, speaker: str, identity: str,
@@ -298,36 +680,27 @@ def guard_identity_migration(root: Path, speaker: str, identity: str,
                              export_root: Path | None = None,
                              migration_path: Path | None = None) -> None:
     """Refuse implicit retraining when code-hash migration changes identity."""
-    root = Path(root)
+    speaker = validated_speaker(speaker)
     migration = load_legacy_migration(
         DEFAULT_MIGRATION_PATH if migration_path is None else Path(migration_path))
-    paths = [root / speaker]
-    candidate_root = root / "_candidates" / speaker
-    if candidate_root.is_dir():
-        paths.extend(sorted(path for path in candidate_root.iterdir() if path.is_dir()))
-    for path in paths:
-        if identity_migration_needed(path, identity, dataset_digest, parameters):
-            _require_migrated(migration, path, kind="installed model")
+    roots = _role_roots(experiment_root=experiment_root, export_root=export_root,
+                        model_root=root, speaker=speaker)
+    # Unmarked experiments, exports and stale bundles: exactly the descriptors the
+    # writer records, so speaker/kind/role can never be forged in an entry.
+    for observed in _observe_legacy(speaker, roots, identity=identity,
+                                    dataset_digest=dataset_digest,
+                                    parameters=parameters):
+        _require_migrated(migration, observed)
 
-    experiment_root = (ROOT / "thirdparty/rvc/logs" if experiment_root is None
-                       else Path(experiment_root))
-    export_root = (ROOT / "thirdparty/rvc/assets/weights" if export_root is None
-                   else Path(export_root))
+    experiment_root = roots["experiments"]
+    export_root = roots["exports"]
     prefix = f"tf2hu_{speaker}_ft_"
-    if export_root.is_dir():
-        for export in sorted(export_root.glob(f"{prefix}*.pth")):
-            experiment_name = re.sub(r"_e[0-9]+_s[0-9]+$", "", export.stem)
-            marker_path = experiment_root / experiment_name / "attempt.json"
-            if not marker_path.is_file():
-                _require_migrated(migration, export)
     if not experiment_root.is_dir():
         return
     for experiment in sorted(path for path in experiment_root.iterdir()
                              if path.is_dir() and path.name.startswith(prefix)):
         marker_path = experiment / "attempt.json"
         if not marker_path.is_file():
-            if any(experiment.iterdir()):
-                _require_migrated(migration, experiment)
             continue
         try:
             marker = json.loads(marker_path.read_text())
@@ -656,6 +1029,12 @@ def main(argv=None) -> int:
     parser.add_argument("--model-root", type=Path, default=Path("/prod/audiomodels/tf2hu"))
     parser.add_argument("--adopt", action="append", default=[], metavar="SPEAKER=MODEL_DIR")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--experiment-root", type=Path, default=None,
+                        help="legacy experiment root (defaults to thirdparty/rvc/logs)")
+    parser.add_argument("--export-root", type=Path, default=None,
+                        help="legacy export root (defaults to thirdparty/rvc/assets/weights)")
+    parser.add_argument("--migration-path", type=Path, default=None,
+                        help="legacy migration record (defaults to state/rvc_legacy_migration.json)")
     parser.add_argument("--migrate-legacy", action="store_true",
                         help="record unmarked historical experiments/exports as "
                              "legacy-complete, then exit without training")
@@ -669,6 +1048,7 @@ def main(argv=None) -> int:
     if args.migrate_legacy:
         summary = {}
         for name in args.speakers:
+            name = validated_speaker(name)
             dataset = (args.dataset_root / name).resolve()
             digest = dataset_hash(dataset)
             identity = training_identity(
@@ -677,7 +1057,10 @@ def main(argv=None) -> int:
                  PRETRAINED / "f0G48k.pth", PRETRAINED / "f0D48k.pth"])
             summary[name] = migrate_legacy_artifacts(
                 name, model_root=args.model_root, identity=identity,
-                dataset_digest=digest, parameters=PARAMETERS, dry_run=args.dry_run)
+                dataset_digest=digest, parameters=PARAMETERS,
+                experiment_root=args.experiment_root,
+                export_root=args.export_root,
+                migration_path=args.migration_path, dry_run=args.dry_run)
         print(json.dumps(summary, indent=1, sort_keys=True))
         return 0
     for name, expected in PINNED.items():
@@ -753,7 +1136,11 @@ def main(argv=None) -> int:
 
             log("START", "speaker", speaker=speaker, identity=identity)
             if speaker not in adopted:
-                guard_identity_migration(root, speaker, identity, digest, PARAMETERS)
+                guard_identity_migration(
+                    root, speaker, identity, digest, PARAMETERS,
+                    experiment_root=args.experiment_root,
+                    export_root=args.export_root,
+                    migration_path=args.migration_path)
             verdict = process_candidate(speaker, root, identity, train, validate,
                                         adopt=adopted.get(speaker),
                                         validation_identity=evaluation_identity)
