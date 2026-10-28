@@ -32,6 +32,12 @@ duration into bounded mastering and rejects unfittable production takes; spoken
 slot-fit and length-contrast listening remain required. These are engineering
 increments, not acceptance of a production recipe.
 
+T6.48 migration hardening now validates speaker/kind/root identity, rejects
+symlink escapes and hashes every member for new attestations. Fully hashed v1
+records remain compatible; size-only v1 directories stay blocked with their
+original evidence intact. An explicit history-preserving re-attestation path and
+the representation of symlinked model indexes remain outstanding under T6.48/T6.82.
+
 ## Tier 0 — Foundation and tooling
 
 | # | What | Why |
