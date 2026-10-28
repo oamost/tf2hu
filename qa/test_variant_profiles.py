@@ -5,6 +5,7 @@ import struct
 import tempfile
 import unittest
 import wave
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +21,7 @@ from mapping.variant_profiles import (
     estimate_voiced_f0_hz,
     resolve_line_dsp_variant,
 )
-from mapping.path_map import ROOT
+from mapping.path_map import ROOT, build_path_map, by_line_id
 
 
 class VariantProfilesTests(unittest.TestCase):
@@ -57,6 +58,52 @@ class VariantProfilesTests(unittest.TestCase):
         self.assertEqual(classify_line_variant("bot_worker/attack.mp3", speaker="bot_worker"),
                          "mvm_normal")
         self.assertEqual(classify_line_variant("scout/attack.mp3"), "base")
+
+    def test_source_verified_mvm_callouts_keep_the_ordinary_speaker_profile(self) -> None:
+        # Exact game soundscript waves: 15 Announcer.MVM_* waves plus the 14
+        # class giant-callout waves (ConceptMvMGiantCallout).  Their files are
+        # spoken by the named ordinary class/Administrator voice, not robots.
+        expected_ids = {
+            *(f"ADMIN-{number:04d}" for number in range(197, 212)),
+            *(f"ENGIN-{number:04d}" for number in range(344, 347)),
+            *(f"HEAVY-{number:04d}" for number in range(361, 365)),
+            *(f"MEDIC-{number:04d}" for number in range(189, 192)),
+            *(f"SOLDI-{number:04d}" for number in range(961, 965)),
+        }
+        entries = by_line_id()
+        self.assertEqual(len(expected_ids), 29)
+        self.assertTrue(expected_ids <= entries.keys())
+        for line_id in expected_ids:
+            entry = entries[line_id]
+            self.assertEqual(classify_line_variant(entry.rel_path, speaker=entry.speaker), "base",
+                             line_id)
+
+        # Fixed active-census totals detect any unreviewed routing changes.
+        active = [entry for entry in build_path_map() if entry.verdict == "translate"]
+        self.assertEqual(len(active), 11933)
+        counts = Counter(classify_line_variant(entry.rel_path, speaker=entry.speaker)
+                         for entry in active)
+        self.assertEqual(counts, {"base": 6897, "mvm_normal": 2816,
+                                  "mvm_giant": 1294, "compmode": 926})
+
+        controls = {
+            "ADMIN-0212": "mvm_normal", "ADMIN-0217": "mvm_normal",
+            "MEDIC-0129": "mvm_normal", "MEDIC-0196": "mvm_normal",
+            "SNIPE-0920": "mvm_normal",
+        }
+        for line_id, variant in controls.items():
+            entry = entries[line_id]
+            self.assertEqual(classify_line_variant(entry.rel_path, speaker=entry.speaker), variant,
+                             line_id)
+        self.assertEqual(classify_line_variant("mvm/norm/engineer_mvm_robot01.mp3", speaker="engineer"),
+                         "mvm_normal")
+        self.assertEqual(classify_line_variant("mvm/mght/scout_mvm_giant_robot01.mp3", speaker="scout"),
+                         "mvm_giant")
+        self.assertEqual(resolve_line_dsp_variant("pyro/taunt.mp3", speaker="pyro"), "pyro_mask")
+        self.assertEqual(classify_line_variant("bot_worker/attack.mp3", speaker="bot_worker"),
+                         "mvm_normal")
+        self.assertEqual(classify_line_variant("compmode/cm_scout_ready.mp3", speaker="scout"),
+                         "compmode")
 
     def test_census_accounts_for_catalogue_and_speaker_variant_pairs(self) -> None:
         counts = census_variants()

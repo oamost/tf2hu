@@ -49,6 +49,42 @@ _PYRO_MASK_FILTER = (
     "acompressor=threshold=0.16:ratio=2:attack=5:release=80,asoftclip=type=tanh"
 )
 
+# Exact root-relative soundscript waves adjudicated for T6.59.  The fifteen
+# Announcer.MVM_* events and fourteen class ConceptMvMGiantCallout waves are
+# ordinary speaker performances despite their MvM filenames; do not generalize
+# this ownership exception to other MvM events or filename patterns.
+_SOURCE_VERIFIED_ORDINARY_MVM_PATHS = frozenset({
+    "announcer_mvm_eng_tele_activated01.mp3",
+    "announcer_mvm_eng_tele_activated02.mp3",
+    "announcer_mvm_eng_tele_activated03.mp3",
+    "announcer_mvm_eng_tele_activated04.mp3",
+    "announcer_mvm_eng_tele_activated05.mp3",
+    "announcer_mvm_engbot_another01.mp3",
+    "announcer_mvm_engbot_another02.mp3",
+    "announcer_mvm_engbot_arrive01.mp3",
+    "announcer_mvm_engbot_arrive02.mp3",
+    "announcer_mvm_engbot_arrive03.mp3",
+    "announcer_mvm_engbot_dead_notele01.mp3",
+    "announcer_mvm_engbot_dead_notele02.mp3",
+    "announcer_mvm_engbot_dead_notele03.mp3",
+    "announcer_mvm_engbot_dead_tele01.mp3",
+    "announcer_mvm_engbot_dead_tele02.mp3",
+    "engineer_mvm_giant_robot01.mp3",
+    "engineer_mvm_giant_robot02.mp3",
+    "engineer_mvm_giant_robot03.mp3",
+    "heavy_mvm_giant_robot01.mp3",
+    "heavy_mvm_giant_robot02.mp3",
+    "heavy_mvm_giant_robot03.mp3",
+    "heavy_mvm_giant_robot04.mp3",
+    "medic_mvm_giant_robot01.mp3",
+    "medic_mvm_giant_robot02.mp3",
+    "medic_mvm_giant_robot03.mp3",
+    "soldier_mvm_giant_robot01.mp3",
+    "soldier_mvm_giant_robot02.mp3",
+    "soldier_mvm_giant_robot03.mp3",
+    "soldier_mvm_giant_robot04.mp3",
+})
+
 
 def estimate_voiced_f0_hz(audio_path: str | Path) -> float | None:
     """Median voiced F0 via the benchmark's 16 kHz, 80-ms FFT/YIN tracker.
@@ -174,6 +210,8 @@ def classify_line_variant(rel_path: str | Path, *, speaker: str | None = None) -
 
     if "compmode" in parts or normalized.startswith("cm_"):
         return "compmode"
+    if normalized in _SOURCE_VERIFIED_ORDINARY_MVM_PATHS:
+        return "base"
     if "_mvm_m_" in normalized or any(
             parts[index:index + 2] == ("mvm", "mght")
             for index in range(max(0, len(parts) - 1))):
