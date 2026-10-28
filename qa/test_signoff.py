@@ -1,4 +1,5 @@
 """Durable audition judgments are append-only and bound to page evidence."""
+from collections import Counter
 import csv
 import hashlib
 import io
@@ -9,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from qa import signoff
+from qa.diagnostic_selection import OWNER_REVIEW, OWNER_REVIEW_SHA256
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -272,6 +274,611 @@ class SignoffTests(unittest.TestCase):
                 "--basis", "owner-ear", "--seed", "42", "--note", "Approved in chat"])
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(output.getvalue())["model_sha256"], MODEL)
+
+
+SIDECAR_COLUMNS = ("speaker", "line_id", "line_hash", "recipe_hash",
+                   "model_sha256", "voice_donor", "audio_sha256", "take",
+                   "audition_only", "preview", "validation")
+LINE_HASH = "1" * 64
+RECIPE_HASH = "2" * 64
+OTHER_HASH = "3" * 64
+
+
+def _file_sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+class ProductionDecisionTests(unittest.TestCase):
+    """Unit 1: exact historical takes, recipe/take decisions, no auto-signoff."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.audition = self.root / "audition"
+        (self.audition / "takes").mkdir(parents=True)
+        self.take = self.audition / "takes" / "TEST-0001.wav"
+        self.take.write_bytes(b"scout TEST-0001 production take\n")
+        self.audio = _file_sha(self.take)
+        self.model = "a" * 64
+        self.rows = [self.sidecar_row()]
+        self.write_sidecar()
+        (self.audition / "selection.json").write_text('{"seed": 42}\n', encoding="utf-8")
+        self.bind()
+        self.path = self.root / "production.tsv"
+        self.store = signoff.ProductionDecisionStore(self.path)
+
+    def sidecar_row(self, **changes):
+        row = dict(speaker="scout", line_id="TEST-0001", line_hash=LINE_HASH,
+                   recipe_hash=RECIPE_HASH, model_sha256=self.model,
+                   voice_donor="", audio_sha256=self.audio,
+                   take="takes/TEST-0001.wav", audition_only="false",
+                   preview="false", validation="validated")
+        row.update(changes)
+        return row
+
+    def write_sidecar(self, rows=None):
+        rows = self.rows if rows is None else rows
+        with (self.audition / "audition.tsv").open("w", encoding="utf-8",
+                                                    newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=SIDECAR_COLUMNS,
+                                    delimiter="\t", lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def bind(self):
+        metadata = {
+            "schema": 1,
+            "audition_sha256": _file_sha(self.audition / "audition.tsv"),
+            "selection_sha256": _file_sha(self.audition / "selection.json"),
+        }
+        (self.audition / "listen.html").write_text(
+            "<html>audition</html>\n<!-- tf2hu-audition-binding: "
+            + json.dumps(metadata) + " -->\n", encoding="utf-8")
+
+    def append(self, **changes):
+        values = dict(audition_dir=self.audition, speaker="scout",
+                      line_id="TEST-0001", scope="take", date="2026-10-28",
+                      verdict="accept", note="Owner accepted this exact take.")
+        values.update(changes)
+        return self.store.append(**values)
+
+    def eligibility(self, **changes):
+        values = dict(store=self.store, speaker="scout", line_id="TEST-0001",
+                      line_hash=LINE_HASH, model_sha256=self.model,
+                      voice_donor="", recipe_hash=RECIPE_HASH,
+                      audio_sha256=self.audio, model_ready=True,
+                      explicit_preview=False)
+        values.update(changes)
+        return signoff.evaluate_production_eligibility(**values)
+
+    def write_production(self, rows, columns=None):
+        columns = list(signoff.PRODUCTION_COLUMNS) if columns is None else list(columns)
+        with self.path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=columns, delimiter="\t",
+                                    lineterminator="\n", extrasaction="raise")
+            writer.writeheader()
+            writer.writerows(rows)
+
+    # -- historical adapter -------------------------------------------------
+
+    def test_frozen_176_parse_without_writing_and_keep_ok_bad_counts(self):
+        before = _file_sha(OWNER_REVIEW)
+        adapter = signoff.HistoricalTakeEvidence()
+        self.assertEqual(len(adapter.records), 176)
+        self.assertEqual(Counter(row["verdict"] for row in adapter.records),
+                         {"ok": 34, "bad": 142})
+        self.assertEqual(len(adapter.unjudged), 2)
+        self.assertEqual([conflict["id"] for conflict in adapter.conflicts],
+                         ["spy:SPY-0571"])
+        self.assertEqual(_file_sha(OWNER_REVIEW), before)
+        self.assertEqual(before, OWNER_REVIEW_SHA256)
+
+    def test_historical_records_capture_identity_but_never_a_recipe(self):
+        adapter = signoff.HistoricalTakeEvidence()
+        for record in adapter.records:
+            self.assertTrue(record["captured"])
+            self.assertIsNone(record["recipe_hash"])
+            self.assertFalse(record["recipe_known"])
+            self.assertIn(":", record["id"])
+
+    def test_owner_spy_conflict_is_preserved_not_resolved(self):
+        adapter = signoff.HistoricalTakeEvidence()
+        captured = next(row for row in adapter.records
+                        if row["id"] == "spy:SPY-0571")
+        record = adapter.record_for("spy", "SPY-0571",
+                                    captured["model_sha256"],
+                                    captured["audio_sha256"])
+        self.assertEqual(record["verdict"], "bad")
+        self.assertEqual(record["note"].strip(), "perfect")
+        result = self.eligibility(speaker="spy", line_id="SPY-0571",
+                                  model_sha256=record["model_sha256"],
+                                  audio_sha256=record["audio_sha256"])
+        self.assertEqual(result.take_state, "rejected")
+
+    def test_eight_bad_worker_takes_do_not_become_a_scout_model_veto(self):
+        adapter = signoff.HistoricalTakeEvidence()
+        worker = [row for row in adapter.records if row["speaker"] == "bot_worker"]
+        self.assertEqual(len(worker), 8)
+        self.assertEqual({row["verdict"] for row in worker}, {"bad"})
+        self.assertEqual({row["model_sha256"] for row in worker},
+                         {row["model_sha256"] for row in adapter.records
+                          if row["speaker"] == "scout"})
+        record = next(row for row in worker if row["line_id"] == "BW-0001")
+        self.assertTrue(adapter.rejected_exact("bot_worker", "BW-0001",
+                                               record["model_sha256"],
+                                               record["audio_sha256"]))
+        self.assertIsNone(adapter.record_for("scout", "BW-0001",
+                                             record["model_sha256"],
+                                             record["audio_sha256"]))
+        # A brand-new Scout take on the shared model still reaches eligibility.
+        self.rows[0]["model_sha256"] = record["model_sha256"]
+        self.write_sidecar()
+        self.bind()
+        self.append(scope="recipe")
+        self.append(scope="take")
+        result = self.eligibility(model_sha256=record["model_sha256"])
+        self.assertTrue(result.eligible)
+        self.assertEqual(result.model_state, "ready")
+
+    def test_historical_rejection_requires_exact_speaker_line_model_and_audio(self):
+        adapter = signoff.HistoricalTakeEvidence()
+        record = next(row for row in adapter.records if row["id"] == "bot_worker:BW-0001")
+        args = ("bot_worker", "BW-0001", record["model_sha256"],
+                record["audio_sha256"])
+        self.assertTrue(adapter.rejected_exact(*args))
+        self.assertIsNone(adapter.take_verdict_for("bot_worker", "BW-0002", *args[2:]))
+        self.assertIsNone(adapter.take_verdict_for("scout", "BW-0001", *args[2:]))
+        self.assertIsNone(adapter.take_verdict_for("bot_worker", "BW-0001",
+                                                   "b" * 64, args[3]))
+        self.assertIsNone(adapter.take_verdict_for("bot_worker", "BW-0001",
+                                                   args[2], "b" * 64))
+
+    def test_bad_historical_audio_does_not_veto_new_bytes_or_future_recipes(self):
+        adapter = signoff.HistoricalTakeEvidence()
+        record = next(row for row in adapter.records if row["id"] == "bot_worker:BW-0001")
+        self.rows = [self.sidecar_row(speaker="bot_worker", line_id="BW-0001",
+                                      model_sha256=record["model_sha256"])]
+        self.write_sidecar()
+        self.bind()
+        self.append(scope="recipe", speaker="bot_worker", line_id="BW-0001")
+        new_bytes = self.eligibility(speaker="bot_worker", line_id="BW-0001",
+                                     model_sha256=record["model_sha256"])
+        self.assertEqual(new_bytes.recipe_state, "accepted")
+        self.assertEqual(new_bytes.take_state, "pending")
+        captured = self.eligibility(speaker="bot_worker", line_id="BW-0001",
+                                    model_sha256=record["model_sha256"],
+                                    audio_sha256=record["audio_sha256"])
+        self.assertEqual(captured.take_state, "rejected")
+        self.assertEqual(captured.take_source, "historical")
+        other_recipe = self.eligibility(speaker="bot_worker", line_id="BW-0001",
+                                        model_sha256=record["model_sha256"],
+                                        recipe_hash=OTHER_HASH)
+        self.assertEqual(other_recipe.recipe_state, "pending")
+
+    # -- recipe / take decisions -------------------------------------------
+
+    def test_no_record_leaves_recipe_and_take_pending(self):
+        result = self.eligibility()
+        self.assertEqual(result.model_state, "ready")
+        self.assertEqual(result.recipe_state, "pending")
+        self.assertEqual(result.take_state, "pending")
+        self.assertFalse(result.eligible)
+
+    def test_recipe_acceptance_binds_line_hash_model_donor_and_recipe(self):
+        self.append(scope="recipe")
+        accepted = self.eligibility()
+        self.assertEqual(accepted.recipe_state, "accepted")
+        self.assertFalse(accepted.eligible)  # no take decision yet
+        for changes in ({"line_hash": OTHER_HASH}, {"model_sha256": OTHER_HASH},
+                        {"voice_donor": "soldier"}, {"recipe_hash": OTHER_HASH},
+                        {"line_id": "TEST-0002"}):
+            with self.subTest(changes=changes):
+                self.assertEqual(self.eligibility(**changes).recipe_state, "pending")
+
+    def test_donor_recipe_is_separate_from_the_owner_recipe(self):
+        donor_take = self.audition / "takes" / "TEST-0002.wav"
+        donor_take.write_bytes(b"soldier donor recipe take\n")
+        self.rows.append(self.sidecar_row(line_id="TEST-0002", voice_donor="soldier",
+                                          audio_sha256=_file_sha(donor_take),
+                                          take="takes/TEST-0002.wav"))
+        self.write_sidecar()
+        self.bind()
+        self.append(scope="recipe", line_id="TEST-0002")
+        self.assertEqual(self.eligibility(line_id="TEST-0002",
+                                          voice_donor="soldier",
+                                          audio_sha256=_file_sha(donor_take)).recipe_state,
+                         "accepted")
+        self.assertEqual(self.eligibility(line_id="TEST-0002",
+                                          voice_donor="").recipe_state, "pending")
+
+    def test_recipe_uses_latest_date_then_append_order(self):
+        self.append(scope="recipe", date="2026-10-27", verdict="reject")
+        self.append(scope="recipe", date="2026-10-29", verdict="accept")
+        self.append(scope="recipe", date="2026-10-28", verdict="reject")
+        self.assertEqual(self.eligibility().recipe_state, "accepted")
+        self.append(scope="recipe", date="2026-10-29", verdict="reject",
+                    note="Same-day later decision")
+        self.assertEqual(self.eligibility().recipe_state, "rejected")
+
+    def test_exact_take_rejection_never_resumes_through_recipe_acceptance(self):
+        self.append(scope="recipe")
+        self.append(scope="take", verdict="reject")
+        rejected = self.eligibility()
+        self.assertEqual(rejected.recipe_state, "accepted")
+        self.assertEqual(rejected.take_state, "rejected")
+        self.assertFalse(rejected.eligible)
+        self.append(scope="recipe", date="2026-10-30", verdict="accept",
+                    note="Recipe re-accepted later")
+        self.assertEqual(self.eligibility().take_state, "rejected")
+        self.assertEqual(self.eligibility(audio_sha256=OTHER_HASH).take_state, "pending")
+
+    def test_take_acceptance_alone_does_not_approve_recipe_or_model(self):
+        self.append(scope="take")
+        alone = self.eligibility()
+        self.assertEqual(alone.take_state, "accepted")
+        self.assertEqual(alone.recipe_state, "pending")
+        self.assertFalse(alone.generation_permitted)
+        self.assertFalse(alone.eligible)
+        self.append(scope="recipe")
+        self.assertTrue(self.eligibility().generation_permitted)
+        self.assertTrue(self.eligibility().eligible)
+        not_ready = self.eligibility(model_ready=False)
+        self.assertEqual(not_ready.model_state, "not-ready")
+        self.assertFalse(not_ready.generation_permitted)
+        self.assertFalse(not_ready.eligible)
+        preview = self.eligibility(explicit_preview=True)
+        self.assertEqual(preview.take_state, "accepted")
+        self.assertEqual(preview.recipe_state, "accepted")
+        self.assertFalse(preview.generation_permitted)
+        self.assertFalse(preview.eligible)
+        self.assertIn("preview", preview.reason)
+
+    def test_generation_permission_is_separate_from_final_take_acceptance(self):
+        pending = self.eligibility(audio_sha256=None)
+        self.assertEqual(pending.recipe_state, "pending")
+        self.assertFalse(pending.generation_permitted)
+        self.assertFalse(pending.eligible)
+        self.append(scope="recipe", verdict="reject")
+        rejected = self.eligibility(audio_sha256=None)
+        self.assertEqual(rejected.recipe_state, "rejected")
+        self.assertFalse(rejected.generation_permitted)
+        self.assertFalse(rejected.eligible)
+        self.append(scope="recipe", date="2026-10-29", verdict="accept")
+        accepted = self.eligibility(audio_sha256=None)
+        self.assertEqual(accepted.recipe_state, "accepted")
+        self.assertTrue(accepted.generation_permitted)
+        self.assertFalse(accepted.eligible)  # no exact take acceptance yet
+        self.assertEqual(accepted.take_state, "pending")
+        not_ready_pending = self.eligibility(audio_sha256=None,
+                                             model_ready=False)
+        self.assertFalse(not_ready_pending.generation_permitted)
+        self.assertFalse(not_ready_pending.eligible)
+        self.assertIn("model is not ready", not_ready_pending.reason)
+        self.assertNotIn("generation permitted", not_ready_pending.reason)
+        self.assertFalse(self.eligibility(audio_sha256=None,
+                                          explicit_preview=True).generation_permitted)
+        self.append(scope="take")
+        self.assertTrue(self.eligibility().eligible)
+        # A rejected take blocks only those bytes; new bytes may be generated.
+        self.append(scope="take", date="2026-10-30", verdict="reject")
+        rejected_take = self.eligibility()
+        self.assertTrue(rejected_take.generation_permitted)
+        self.assertFalse(rejected_take.eligible)
+        fresh_bytes = self.eligibility(audio_sha256=OTHER_HASH)
+        self.assertTrue(fresh_bytes.generation_permitted)
+        self.assertFalse(fresh_bytes.eligible)
+
+    # -- writer evidence gates ---------------------------------------------
+
+    def test_legacy_sidecar_without_production_evidence_cannot_approve(self):
+        legacy_columns = ("speaker", "line_id", "variant", "seconds", "rel_path",
+                          "hungarian", "english", "take", "model_sha256",
+                          "voice_donor", "gate_similarity",
+                          "gate_passed_in_production", "short_line",
+                          "measurement_status", "measurement_scope", "audio_sha256")
+        with (self.audition / "audition.tsv").open("w", encoding="utf-8",
+                                                    newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(legacy_columns)
+            writer.writerow(["scout", "TEST-0001", "base", "1.0", "x.vsnd",
+                             "szia", "hi", "takes/TEST-0001.wav", self.model, "",
+                             "", "False", "False", "measured",
+                             "finished-audition-audio", self.audio])
+        self.bind()
+        for verdict in ("accept", "reject"):
+            with self.subTest(verdict=verdict), self.assertRaisesRegex(
+                    ValueError, "production evidence"):
+                self.append(verdict=verdict)
+        self.assertFalse(self.path.exists())
+
+    def test_each_missing_sidecar_evidence_field_refuses_append(self):
+        for column in SIDECAR_COLUMNS:
+            with self.subTest(column=column):
+                columns = [name for name in SIDECAR_COLUMNS if name != column]
+                with (self.audition / "audition.tsv").open("w", encoding="utf-8",
+                                                            newline="") as handle:
+                    writer = csv.DictWriter(handle, fieldnames=columns,
+                                            delimiter="\t", lineterminator="\n")
+                    writer.writeheader()
+                    writer.writerows([{key: row[key] for key in columns}
+                                      for row in self.rows])
+                self.bind()
+                with self.assertRaises(ValueError):
+                    self.append()
+                self.assertFalse(self.path.exists())
+
+    def test_take_bytes_and_bound_page_must_match_at_append(self):
+        self.take.write_bytes(b"tampered take bytes\n")
+        with self.assertRaisesRegex(ValueError, "differ"):
+            self.append()
+        self.take.write_bytes(b"scout TEST-0001 production take\n")
+        self.rows[0]["audio_sha256"] = OTHER_HASH
+        self.write_sidecar()
+        self.bind()
+        with self.assertRaisesRegex(ValueError, "differ"):
+            self.append()
+
+    def test_changed_page_after_binding_refuses_append(self):
+        (self.audition / "listen.html").write_text("<html>rerendered</html>",
+                                                   encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "rebuild"):
+            self.append()
+        self.assertFalse(self.path.exists())
+
+    def test_evidence_changed_between_read_and_append_refuses(self):
+        real = signoff._production_evidence
+        calls = []
+
+        def changing(*args, **kwargs):
+            evidence = real(*args, **kwargs)
+            if not calls:
+                self.take.write_bytes(b"changed during append\n")
+            calls.append(evidence)
+            return evidence
+
+        with mock.patch.object(signoff, "_production_evidence", side_effect=changing):
+            with self.assertRaises(ValueError):
+                self.append()
+        self.assertEqual(self.store.rows(), [])
+
+    def test_accept_refuses_diagnostic_unvalidated_and_forced_write_failed_samples(self):
+        for changes in ({"audition_only": "true"},
+                        {"validation": "unvalidated"},
+                        {"validation": "forced-write-failed"},
+                        {"validation": "unknown"}):
+            for scope in ("recipe", "take"):
+                with self.subTest(changes=changes, scope=scope):
+                    self.rows = [self.sidecar_row(**changes)]
+                    self.write_sidecar()
+                    self.bind()
+                    with self.assertRaises(ValueError):
+                        self.append(scope=scope)
+                    row = self.append(scope=scope, verdict="reject",
+                                     note="Rejected captured context.")
+                    self.assertEqual(row["verdict"], "reject")
+
+    def test_recipe_accept_may_use_validated_preview_but_take_accept_may_not(self):
+        self.rows = [self.sidecar_row(preview="true")]
+        self.write_sidecar()
+        self.bind()
+        self.assertEqual(self.store.rows(), [])
+        with self.assertRaisesRegex(ValueError, "preview"):
+            self.append(scope="take")
+        recipe = self.append(scope="recipe")
+        self.assertEqual(recipe["verdict"], "accept")
+        permitted = self.eligibility(audio_sha256=None)
+        self.assertEqual(permitted.recipe_state, "accepted")
+        self.assertTrue(permitted.generation_permitted)
+        self.assertFalse(permitted.eligible)
+        self.assertEqual(len(self.store.rows()), 1)
+        self.assertEqual(self.store.rows()[0]["scope"], "recipe")
+        preview_generation = self.eligibility(audio_sha256=None,
+                                              explicit_preview=True)
+        self.assertFalse(preview_generation.generation_permitted)
+        self.assertFalse(self.eligibility(audio_sha256=None,
+                                          model_ready=False).generation_permitted)
+
+    def test_unknown_status_values_refuse_even_a_rejection(self):
+        for changes in ({"audition_only": "yes"}, {"preview": ""},
+                        {"validation": "probably"}):
+            with self.subTest(changes=changes):
+                self.rows = [self.sidecar_row(**changes)]
+                self.write_sidecar()
+                self.bind()
+                with self.assertRaises(ValueError):
+                    self.append(verdict="reject")
+                self.assertFalse(self.path.exists())
+
+    def test_take_accept_for_captured_historical_bad_bytes_is_refused(self):
+        adapter = signoff.HistoricalTakeEvidence()
+        captured = next(row for row in adapter.records
+                        if row["id"] == "spy:SPY-0571")
+        self.append(scope="recipe")
+        before = self.path.read_bytes()
+        frozen_before = _file_sha(OWNER_REVIEW)
+        evidence = {
+            "line_id": "SPY-0571", "line_hash": LINE_HASH,
+            "recipe_hash": RECIPE_HASH, "model_sha256": captured["model_sha256"],
+            "voice_donor": "", "audio_sha256": captured["audio_sha256"],
+            "take": "takes/TEST-0001.wav", "audition_only": False,
+            "preview": False, "validation": "validated",
+        }
+        with mock.patch.object(signoff, "_production_evidence",
+                               return_value=evidence):
+            with self.assertRaisesRegex(ValueError,
+                                        "historical judgment revision"):
+                self.append(scope="take", speaker="spy", line_id="SPY-0571")
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(_file_sha(OWNER_REVIEW), frozen_before)
+        record = adapter.record_for("spy", "SPY-0571",
+                                    captured["model_sha256"],
+                                    captured["audio_sha256"])
+        self.assertEqual(record["verdict"], "bad")
+        self.assertEqual(record["note"].strip(), "perfect")
+
+    def test_latest_uses_explicit_snapshot_refresh_and_returns_copies(self):
+        self.append(scope="recipe", date="2026-10-27", verdict="reject")
+        external = signoff.ProductionDecisionStore(self.path)
+        external.append(audition_dir=self.audition, speaker="scout",
+                        line_id="TEST-0001", scope="recipe", date="2026-10-28",
+                        verdict="accept", note="External owner update.")
+        self.assertEqual(len(self.store.rows()), 1)
+        self.assertEqual(self.eligibility(audio_sha256=None).recipe_state,
+                         "rejected")
+        self.assertEqual(self.store.refresh(), 2)
+        self.assertEqual(self.eligibility(audio_sha256=None).recipe_state,
+                         "accepted")
+        self.store.append(audition_dir=self.audition, speaker="scout",
+                          line_id="TEST-0001", scope="recipe",
+                          date="2026-10-28", verdict="reject",
+                          note="Same-day later decision")
+        self.assertEqual(self.eligibility(audio_sha256=None).recipe_state,
+                         "rejected")
+        rows = self.store.rows()
+        rows[0]["verdict"] = "accept"
+        self.assertEqual(self.store.rows()[0]["verdict"], "reject")
+        result = self.eligibility(audio_sha256=None)
+        self.assertEqual(result.recipe_state, "rejected")
+
+    def test_latest_does_not_reparse_the_record_per_query(self):
+        self.append(scope="recipe")
+        real = signoff._read_production
+        with mock.patch.object(signoff, "_read_production",
+                               wraps=real) as parse:
+            for _ in range(20):
+                self.store.latest("recipe", speaker="scout",
+                                  line_id="TEST-0001", line_hash=LINE_HASH,
+                                  model_sha256=self.model,
+                                  voice_donor="", recipe_hash=RECIPE_HASH)
+            self.assertEqual(parse.call_count, 0)
+            self.store.refresh()
+            self.assertEqual(parse.call_count, 1)
+
+    def test_take_path_refuses_symlinked_file_and_directory(self):
+        real = self.audition / "takes" / "real.wav"
+        real.write_bytes(b"symlink target take bytes\n")
+        link = self.audition / "takes" / "link.wav"
+        link.symlink_to(real.name)
+        self.rows = [self.sidecar_row(take="takes/link.wav",
+                                      audio_sha256=_file_sha(real))]
+        self.write_sidecar()
+        self.bind()
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.append()
+        directory = self.audition / "linked"
+        directory.symlink_to(self.audition / "takes", target_is_directory=True)
+        self.rows = [self.sidecar_row(take="linked/TEST-0001.wav")]
+        self.write_sidecar()
+        self.bind()
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.append()
+        self.assertFalse(self.path.exists())
+
+    def test_sidecar_duplicate_columns_or_extra_cells_are_refused(self):
+        sidecar = self.audition / "audition.tsv"
+        with sidecar.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(list(SIDECAR_COLUMNS) + ["line_id"])
+            writer.writerow([self.rows[0][column]
+                             for column in SIDECAR_COLUMNS] + ["TEST-0001"])
+        self.bind()
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            self.append()
+        self.assertFalse(self.path.exists())
+        with sidecar.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(SIDECAR_COLUMNS)
+            writer.writerow([self.rows[0][column]
+                             for column in SIDECAR_COLUMNS] + ["extra cell"])
+        self.bind()
+        with self.assertRaises(ValueError):
+            self.append()
+        self.assertFalse(self.path.exists())
+
+    # -- record integrity ---------------------------------------------------
+
+    def test_tracked_production_record_is_header_only_and_versioned(self):
+        data = signoff.DEFAULT_PRODUCTION_RECORD.read_bytes()
+        self.assertEqual(data.decode("utf-8"),
+                         "\t".join(signoff.PRODUCTION_COLUMNS) + "\n")
+        self.assertNotEqual(signoff.DEFAULT_PRODUCTION_RECORD,
+                            signoff.DEFAULT_RECORD)
+        self.assertEqual(signoff.PRODUCTION_VERSION, "1")
+
+    def test_existing_model_ledger_header_is_never_migrated(self):
+        self.path.write_text("\t".join(signoff.COLUMNS) + "\n", encoding="utf-8")
+        before = self.path.read_bytes()
+        with self.assertRaises(ValueError):
+            self.store.refresh()
+        with self.assertRaises(ValueError):
+            self.append(scope="recipe")
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_malformed_records_are_refused_without_overwriting_history(self):
+        self.append(scope="recipe")
+        base = self.store.rows()[0]
+        for field, value in (("version", "2"), ("scope", "model"),
+                             ("speaker", "Scout"), ("voice_donor", "Scout"),
+                             ("line_hash", "short"), ("audio_sha256", self.audio),
+                             ("date", "2026-13-01"), ("verdict", "PASS"),
+                             ("note", "two\tcells")):
+            with self.subTest(field=field):
+                row = dict(base)
+                row[field] = value
+                self.write_production([row])
+                before = self.path.read_bytes()
+                with self.assertRaises(ValueError):
+                    self.store.refresh()
+                with self.assertRaises(ValueError):
+                    self.append(scope="recipe")
+                self.assertEqual(self.path.read_bytes(), before)
+
+    def test_extra_or_missing_record_columns_are_refused(self):
+        self.append(scope="recipe")
+        base = self.store.rows()[0]
+        with self.path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(list(signoff.PRODUCTION_COLUMNS) + ["extra"])
+            writer.writerow([base[column] for column in signoff.PRODUCTION_COLUMNS]
+                            + ["x"])
+        with self.assertRaises(ValueError):
+            self.store.refresh()
+        with self.path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+            writer.writerow(list(signoff.PRODUCTION_COLUMNS)[:-1])
+            writer.writerow([base[column]
+                             for column in signoff.PRODUCTION_COLUMNS[:-1]])
+        with self.assertRaises(ValueError):
+            self.store.refresh()
+
+    def test_append_only_preserves_bytes_and_refuses_exact_duplicates(self):
+        self.append(scope="recipe")
+        first = self.path.read_bytes()
+        self.append(scope="take")
+        self.assertTrue(self.path.read_bytes().startswith(first))
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            self.append(scope="recipe")
+        self.assertEqual(len(self.store.rows()), 2)
+
+    def test_historical_evidence_is_parsed_once_per_store(self):
+        from qa import diagnostic_selection
+        real = diagnostic_selection.frozen_selection
+        calls = []
+
+        def counted(*args, **kwargs):
+            calls.append(1)
+            return real(*args, **kwargs)
+
+        with mock.patch.object(diagnostic_selection, "frozen_selection",
+                               side_effect=counted):
+            store = signoff.ProductionDecisionStore(self.path)
+            store.rows()
+            store.historical.records
+            store.historical.record_for("scout", "SCOUT-0046",
+                                        "07e62cb2f2ada97c29c7c9ddda14eae003fc9a84ca555d890218423fa5b58230",
+                                        "0707c0ff4c1c" + "0" * 52)
+        self.assertEqual(len(calls), 1)
 
 
 if __name__ == "__main__":

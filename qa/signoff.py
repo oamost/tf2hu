@@ -2,6 +2,13 @@
 
 Only record an owner-ear judgment after the owner explicitly gives it. This
 module preserves that judgment, not evidence of a mechanical gate passing.
+
+Two independent decision scopes live here. ``SignoffStore`` keeps the legacy
+owner-ear model/donor judgments unchanged. ``ProductionDecisionStore`` records
+explicit recipe and take decisions keyed to exact text/model/donor/recipe and,
+for takes, exact audio bytes. ``HistoricalTakeEvidence`` exposes the frozen
+2026-10-27 captured takes read-only; its historical recipe is unknown and it can
+only veto the exact captured speaker, line, model and audio bytes.
 """
 import argparse
 import csv
@@ -11,8 +18,9 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
+from typing import NamedTuple
 
 
 COLUMNS = ("date", "speaker", "verdict", "basis", "model_sha256",
@@ -20,6 +28,20 @@ COLUMNS = ("date", "speaker", "verdict", "basis", "model_sha256",
 VERDICTS = ("accept", "reject")
 BASES = ("owner-ear", "owner-ear-veto-donor", "gate")
 DEFAULT_RECORD = Path(__file__).with_name("audition_signoff.tsv")
+
+PRODUCTION_COLUMNS = ("version", "date", "scope", "speaker", "line_id",
+                      "line_hash", "model_sha256", "voice_donor", "recipe_hash",
+                      "audio_sha256", "page_sha256", "verdict", "note")
+PRODUCTION_VERSION = "1"
+PRODUCTION_SCOPES = ("recipe", "take")
+PRODUCTION_VALIDATION_STATES = ("validated", "unvalidated",
+                                "forced-write-failed", "unknown")
+PRODUCTION_STATUSES = ("true", "false")
+PRODUCTION_SIDECAR_COLUMNS = ("speaker", "line_id", "line_hash", "recipe_hash",
+                              "model_sha256", "voice_donor", "audio_sha256",
+                              "take", "audition_only", "preview", "validation")
+DEFAULT_PRODUCTION_RECORD = Path(__file__).with_name("production_decisions.tsv")
+
 
 
 def _sha256(value):
@@ -210,6 +232,454 @@ class SignoffStore:
             handle.flush()
             os.fsync(handle.fileno())
         return row
+
+
+class HistoricalTakeEvidence:
+    """Read-only adapter over the frozen 2026-10-27 captured owner review.
+
+    The source is parsed once per instance. Every record keeps the originally
+    captured speaker, line, model, audio and page bytes plus the owner's verdict
+    and verbatim note (including the unresolved SPY-0571 bad/"perfect" conflict).
+    The recipe and text identity were never captured, so they stay unknown. This
+    adapter never reads installed models, never writes, and never becomes a
+    sign-off by itself.
+    """
+
+    def __init__(self, path=None):
+        from qa import diagnostic_selection
+        source = diagnostic_selection.OWNER_REVIEW if path is None else path
+        self.path = Path(source)
+        document = diagnostic_selection.frozen_selection(self.path)
+        records = []
+        index = {}
+        for row in document["judgments"]:
+            captured_speaker, _, line_id = row["id"].partition(":")
+            if captured_speaker != row["speaker"] or not line_id:
+                raise ValueError("historical take ID does not match its speaker")
+            record = {
+                "id": row["id"],
+                "speaker": row["speaker"],
+                "line_id": line_id,
+                "model_sha256": row["model_sha256"],
+                "audio_sha256": row["audio_sha256"],
+                "english_audio_sha256": row["english_audio_sha256"],
+                "page_sha256": row["page_sha256"],
+                "verdict": row["verdict"],
+                "note": row["note"],
+                "captured": True,
+                "recipe_hash": None,
+                "recipe_known": False,
+            }
+            key = (record["speaker"], line_id, record["model_sha256"],
+                   record["audio_sha256"])
+            if key in index:
+                raise ValueError("duplicate captured take evidence")
+            index[key] = record
+            records.append(record)
+        self._records = tuple(records)
+        self._index = index
+        self.unjudged = tuple(document["unjudged"])
+        self.conflicts = tuple(document["conflicts"])
+
+    @property
+    def records(self):
+        return tuple(dict(record) for record in self._records)
+
+    def record_for(self, speaker, line_id, model_sha256, audio_sha256):
+        """Exact captured-take lookup; any mismatch is simply not this take."""
+        _speaker(speaker)
+        _line_id(line_id)
+        _sha256(model_sha256)
+        _sha256(audio_sha256)
+        record = self._index.get((speaker, line_id, model_sha256, audio_sha256))
+        return None if record is None else dict(record)
+
+    def take_verdict_for(self, speaker, line_id, model_sha256, audio_sha256):
+        record = self.record_for(speaker, line_id, model_sha256, audio_sha256)
+        return None if record is None else record["verdict"]
+
+    def rejected_exact(self, speaker, line_id, model_sha256, audio_sha256):
+        return self.take_verdict_for(speaker, line_id, model_sha256,
+                                     audio_sha256) == "bad"
+
+
+def _speaker(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", value):
+        raise ValueError("invalid speaker identity")
+    return value
+
+
+def _line_id(value):
+    if (not isinstance(value, str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", value)):
+        raise ValueError("invalid line identity")
+    return value
+
+
+def _donor(value):
+    if value == "":
+        return value
+    return _speaker(value)
+
+
+def _plain(value):
+    if not isinstance(value, str):
+        raise ValueError("expected a plain text field")
+    if any(ord(char) < 32 or ord(char) == 127 for char in value):
+        raise ValueError("field must be a single TSV-safe plain line")
+    return value
+
+
+def _validate_production(row):
+    if set(row) != set(PRODUCTION_COLUMNS) or any(not isinstance(value, str)
+                                                  for value in row.values()):
+        raise ValueError("production decision must contain exactly the declared "
+                         "text columns")
+    if row["version"] != PRODUCTION_VERSION:
+        raise ValueError("unknown production decision version: " + row["version"])
+    if Date.fromisoformat(row["date"]).isoformat() != row["date"]:
+        raise ValueError("date must be YYYY-MM-DD")
+    if row["scope"] not in PRODUCTION_SCOPES:
+        raise ValueError("unknown production decision scope: " + row["scope"])
+    _speaker(row["speaker"])
+    _line_id(row["line_id"])
+    for key in ("line_hash", "model_sha256", "recipe_hash", "page_sha256"):
+        _sha256(row[key])
+    _donor(row["voice_donor"])
+    if row["scope"] == "take":
+        _sha256(row["audio_sha256"])
+    elif row["audio_sha256"] != "":
+        raise ValueError("recipe decisions must not bind take audio bytes")
+    if row["verdict"] not in VERDICTS:
+        raise ValueError("unknown verdict: " + row["verdict"])
+    _plain(row["note"])
+
+
+def _read_production(text):
+    if not text:
+        return []
+    if not text.endswith("\n"):
+        raise ValueError("production decision record must end in a newline")
+    reader = csv.DictReader(io.StringIO(text), delimiter="\t", strict=True)
+    if tuple(reader.fieldnames or ()) != PRODUCTION_COLUMNS:
+        raise ValueError("production decision header does not match the declared "
+                         "version; refusing to migrate an existing ledger")
+    rows = list(reader)
+    for row in rows:
+        _validate_production(row)
+    return rows
+
+
+def _status(row, key):
+    value = row[key]
+    if value not in PRODUCTION_STATUSES:
+        raise ValueError(f"audition {key} status is missing or unknown")
+    return value == "true"
+
+
+def _take_path(audition_dir, value):
+    if not isinstance(value, str) or not value or "\\" in value:
+        raise ValueError("take must be a relative POSIX path")
+    relative = PurePosixPath(value)
+    if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+        raise ValueError("take must stay inside the audition directory")
+    candidate = audition_dir
+    for part in relative.parts:
+        candidate = candidate / part
+        if candidate.is_symlink():
+            raise ValueError("take path must not contain symlinks")
+    resolved = candidate.resolve()
+    root = audition_dir.resolve()
+    if resolved != root and root not in resolved.parents:
+        raise ValueError("take must stay inside the audition directory")
+    if not resolved.is_file():
+        raise ValueError("take bytes are missing from the audition directory")
+    return resolved
+
+
+def _production_evidence(audition_dir, speaker, line_id):
+    """Derive identities from the bound sidecar and the actual take bytes."""
+    audition_dir = Path(audition_dir)
+    _speaker(speaker)
+    _line_id(line_id)
+    sidecar = audition_dir / "audition.tsv"
+    with sidecar.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t", strict=True)
+        fieldnames = tuple(reader.fieldnames or ())
+        if len(fieldnames) != len(set(fieldnames)):
+            raise ValueError("audition.tsv has duplicate column names")
+        missing = [name for name in PRODUCTION_SIDECAR_COLUMNS
+                   if name not in fieldnames]
+        if missing:
+            raise ValueError("audition.tsv lacks production evidence columns: "
+                             + ", ".join(missing))
+        rows = list(reader)
+    for row in rows:
+        if None in row:
+            raise ValueError("audition.tsv row has more cells than its header")
+        if any(value is None for value in row.values()):
+            raise ValueError("audition.tsv row has fewer cells than its header")
+    matches = [row for row in rows
+               if row["speaker"] == speaker and row["line_id"] == line_id]
+    if len(matches) != 1:
+        raise ValueError("audition.tsv must contain exactly one row for "
+                         f"{speaker}/{line_id}")
+    row = matches[0]
+    declared_audio = _sha256(row["audio_sha256"])
+    take = _take_path(audition_dir, row["take"])
+    actual_audio = hashlib.sha256(take.read_bytes()).hexdigest()
+    if actual_audio != declared_audio:
+        raise ValueError("take bytes differ from the bound audition sidecar")
+    validation = row["validation"]
+    if validation not in PRODUCTION_VALIDATION_STATES:
+        raise ValueError("audition validation status is missing or unknown")
+    return {
+        "line_id": line_id,
+        "line_hash": _sha256(row["line_hash"]),
+        "recipe_hash": _sha256(row["recipe_hash"]),
+        "model_sha256": _sha256(row["model_sha256"]),
+        "voice_donor": _donor(row["voice_donor"]),
+        "audio_sha256": actual_audio,
+        "take": row["take"],
+        "audition_only": _status(row, "audition_only"),
+        "preview": _status(row, "preview"),
+        "validation": validation,
+    }
+
+
+class ProductionDecisionStore:
+    """Append-only recipe/take decisions, separate from model/donor sign-offs.
+
+    The historical adapter is parsed once here so every eligibility evaluation
+    sees the same frozen captured evidence. Model and donor decisions stay in
+    ``SignoffStore``; this store refuses those scopes.
+
+    Production rows are held in an indexed per-instance snapshot: ``latest`` is
+    an exact-context lookup and never reparses the TSV. The snapshot is built by
+    the constructor and ``refresh()``; callers must call ``refresh()`` before a
+    planning pass or batch after an external owner update. There is no mtime or
+    stat shortcut and no global frozen-history cache. ``rows()`` returns copies
+    of the current snapshot and never leaks mutable internal rows.
+    """
+
+    def __init__(self, path=DEFAULT_PRODUCTION_RECORD, *, historical_path=None):
+        self.path = Path(path)
+        self.historical = HistoricalTakeEvidence(historical_path)
+        self._rows = ()
+        self._index = {}
+        self.refresh()
+
+    def refresh(self):
+        """Re-read and content-validate the source, rebuilding the index.
+
+        Explicit only: external edits stay invisible until this call so a
+        planning or batch pass has one consistent decision snapshot.
+        """
+        rows = []
+        if self.path.exists():
+            with self.path.open(encoding="utf-8", newline="") as handle:
+                fcntl.flock(handle, fcntl.LOCK_SH)
+                rows = _read_production(handle.read())
+        self._install(rows)
+        return len(self._rows)
+
+    def _install(self, rows):
+        index = {}
+        for row in rows:
+            key = (row["scope"], row["speaker"], row["line_id"],
+                   row["line_hash"], row["model_sha256"], row["voice_donor"],
+                   row["recipe_hash"], row["audio_sha256"])
+            current = index.get(key)
+            # File order is append order, so a same-date later row wins.
+            if current is None or row["date"] >= current["date"]:
+                index[key] = dict(row)
+        self._rows = tuple(dict(row) for row in rows)
+        self._index = index
+
+    def rows(self):
+        """Copy of the current snapshot; call ``refresh`` for external edits."""
+        return [dict(row) for row in self._rows]
+
+    def latest(self, scope, *, speaker, line_id, line_hash, model_sha256,
+               voice_donor="", recipe_hash, audio_sha256=None):
+        """Latest dated matching record from the snapshot; order breaks ties."""
+        if scope not in PRODUCTION_SCOPES:
+            raise ValueError("unknown production decision scope: " + str(scope))
+        _speaker(speaker)
+        _line_id(line_id)
+        _sha256(line_hash)
+        _sha256(model_sha256)
+        _donor(voice_donor)
+        _sha256(recipe_hash)
+        if scope == "take":
+            if audio_sha256 is None:
+                raise ValueError("take decisions require exact audio bytes")
+            _sha256(audio_sha256)
+        else:
+            if audio_sha256 is not None:
+                raise ValueError("recipe decisions do not bind take audio bytes")
+            audio_sha256 = ""
+        row = self._index.get((scope, speaker, line_id, line_hash,
+                               model_sha256, voice_donor, recipe_hash,
+                               audio_sha256))
+        return None if row is None else dict(row)
+
+    def append(self, *, audition_dir, speaker, line_id, scope, date, verdict,
+               note=""):
+        """Record one decision; identities never come from the caller."""
+        audition_dir = Path(audition_dir)
+        _speaker(speaker)
+        _line_id(line_id)
+        if scope not in PRODUCTION_SCOPES:
+            raise ValueError("unknown production decision scope: " + str(scope))
+        if verdict not in VERDICTS:
+            raise ValueError("unknown verdict: " + str(verdict))
+        page_sha256 = _bound_page(audition_dir)
+        evidence = _production_evidence(audition_dir, speaker, line_id)
+        if verdict == "accept":
+            if evidence["audition_only"]:
+                raise ValueError("diagnostic-only audition cannot be "
+                                 "production-approved")
+            if evidence["validation"] != "validated":
+                raise ValueError("unvalidated or failed sample cannot be "
+                                 "production-approved")
+            if scope == "take" and evidence["preview"]:
+                raise ValueError("explicit preview sample cannot be approved as "
+                                 "a production take")
+        row = dict(version=PRODUCTION_VERSION, date=date, scope=scope,
+                   speaker=speaker, line_id=line_id,
+                   line_hash=evidence["line_hash"],
+                   model_sha256=evidence["model_sha256"],
+                   voice_donor=evidence["voice_donor"],
+                   recipe_hash=evidence["recipe_hash"],
+                   audio_sha256=(evidence["audio_sha256"]
+                                 if scope == "take" else ""),
+                   page_sha256=page_sha256, verdict=verdict, note=note)
+        _validate_production(row)
+        if (verdict == "accept" and scope == "take"
+                and self.historical.rejected_exact(
+                    speaker, line_id, evidence["model_sha256"],
+                    evidence["audio_sha256"])):
+            raise ValueError("captured take was historically rejected; an "
+                             "explicit historical judgment revision is required")
+        # a+ never truncates or replaces an existing byte of decision history.
+        with self.path.open("a+", encoding="utf-8", newline="") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            handle.seek(0)
+            text = handle.read()
+            existing = _read_production(text)
+            if _bound_page(audition_dir) != page_sha256:
+                raise ValueError("audition evidence changed; rebuild audition page")
+            if _production_evidence(audition_dir, speaker, line_id) != evidence:
+                raise ValueError("audition evidence changed; rebuild audition page")
+            if row in existing:
+                raise ValueError(f"duplicate production decision: "
+                                 f"{scope}/{speaker}/{line_id}")
+            writer = csv.DictWriter(handle, fieldnames=PRODUCTION_COLUMNS,
+                                    delimiter="\t", lineterminator="\n")
+            if not text:
+                writer.writeheader()
+            writer.writerow(row)
+            handle.flush()
+            os.fsync(handle.fileno())
+            self._install(existing + [row])
+        return row
+
+
+class ProductionEligibility(NamedTuple):
+    """Two distinct permissions; neither replaces the caller's model verdict.
+
+    ``generation_permitted`` is the production render permission: a new render
+    under an accepted recipe and a ready model, but not under a pending/rejected
+    recipe or an explicit preview. Isolated previews use their separate caller
+    path and never appear here as permitted. ``eligible`` is the final-artifact
+    permission and additionally requires an accepted exact take. A recipe
+    acceptance never approves a model or a take.
+    """
+
+    model_state: str
+    recipe_state: str
+    take_state: str
+    take_source: str
+    generation_permitted: bool
+    eligible: bool
+    reason: str
+
+
+def evaluate_production_eligibility(store, *, speaker, line_id, line_hash,
+                                    model_sha256, voice_donor="", recipe_hash,
+                                    audio_sha256=None, model_ready,
+                                    explicit_preview=False):
+    """Pure read of production decisions plus exact captured-take evidence.
+
+    Model readiness stays the caller's verdict (including donor vetoes). A recipe
+    acceptance never approves a model or a preview, a take acceptance never
+    approves a recipe, and a rejected take never resumes through recipe
+    acceptance. Historical bad bytes veto only their exact capture and never
+    become a model, donor or future-recipe rejection.
+    """
+    _speaker(speaker)
+    _line_id(line_id)
+    _sha256(line_hash)
+    _sha256(model_sha256)
+    _donor(voice_donor)
+    _sha256(recipe_hash)
+    if audio_sha256 is not None:
+        _sha256(audio_sha256)
+    if not isinstance(model_ready, bool):
+        raise TypeError("model_ready must be an explicit bool")
+    if not isinstance(explicit_preview, bool):
+        raise TypeError("explicit_preview must be an explicit bool")
+    key = dict(speaker=speaker, line_id=line_id, line_hash=line_hash,
+               model_sha256=model_sha256, voice_donor=voice_donor,
+               recipe_hash=recipe_hash)
+    recipe_row = store.latest("recipe", **key)
+    recipe_state = ("pending" if recipe_row is None
+                    else "rejected" if recipe_row["verdict"] == "reject"
+                    else "accepted")
+    take_row = (store.latest("take", **key, audio_sha256=audio_sha256)
+                if audio_sha256 is not None else None)
+    captured_bad = (audio_sha256 is not None
+                    and store.historical.rejected_exact(
+                        speaker, line_id, model_sha256, audio_sha256))
+    if captured_bad:
+        take_state, take_source = "rejected", "historical"
+    elif take_row is not None:
+        take_state = "rejected" if take_row["verdict"] == "reject" else "accepted"
+        take_source = "record"
+    else:
+        take_state, take_source = "pending", "none"
+    model_state = "ready" if model_ready else "not-ready"
+    generation_permitted = (model_state == "ready"
+                            and recipe_state == "accepted"
+                            and not explicit_preview)
+    eligible = generation_permitted and take_state == "accepted"
+    if explicit_preview:
+        reason = "explicit preview never becomes production approval"
+    elif captured_bad:
+        reason = ("captured take was rejected for exactly these speaker, line, "
+                  "model and audio bytes")
+    elif take_state == "rejected":
+        reason = "exact take was explicitly rejected"
+    elif recipe_state == "rejected":
+        reason = "recipe was explicitly rejected for this context"
+    elif recipe_state == "pending":
+        reason = "no production decision for this recipe"
+    elif (take_state == "pending" and audio_sha256 is None
+          and generation_permitted):
+        reason = "generation permitted; no take bytes evaluated for acceptance"
+    elif take_state == "pending" and audio_sha256 is not None:
+        reason = "no production decision for these exact take bytes"
+    elif model_state != "ready":
+        reason = "model is not ready for production"
+    else:
+        reason = "recipe, take and model are production-eligible"
+    return ProductionEligibility(model_state=model_state,
+                                 recipe_state=recipe_state,
+                                 take_state=take_state,
+                                 take_source=take_source,
+                                 generation_permitted=generation_permitted,
+                                 eligible=eligible, reason=reason)
 
 
 def main(argv=None):
