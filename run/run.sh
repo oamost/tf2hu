@@ -15,8 +15,9 @@ fi
 
 usage() {
     cat <<'EOF'
-Usage: run/run.sh [--help|--preflight|--bootstrap [args...]|--plan|--plan-steps [args...]|--dry-run-steps [args...]|--execute-steps [args...]|--qwen [mode]|--status|--view|--plain|--detach -- command...|--stop]
+Usage: run/run.sh [--help|--preflight|--bootstrap [args...]|--plan|--plan-steps [args...]|--dry-run-steps [args...]|--execute-steps [args...]|--qwen [mode]|--dev [args...]|--status|--view|--plain|--detach -- command...|--stop]
 With no arguments, run preflight, bootstrap checks, rebuild/render the workflow plan, and attach the viewer.
+--dev drives the development queue (run.dev_supervisor); with no extra arguments it prints queue status.
 EOF
 }
 
@@ -59,6 +60,13 @@ case "$1" in
         ;;
     --qwen)
         "$PY" "$ROOT/run/bootstrap.py" --qwen "${2:-status}"
+        ;;
+    --dev)
+        shift
+        if (($# == 0)); then
+            set -- --status
+        fi
+        "$PY" -m run.dev_supervisor "$@"
         ;;
     --status|--view|--plain|--detach|--stop)
         "$PY" "$ROOT/run/runner_viewer.py" "$@"

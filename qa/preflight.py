@@ -208,6 +208,30 @@ def _done_ids(text: str) -> set[str]:
     return {row[0] for row in _queue_rows(text) if pattern.fullmatch(row[0])}
 
 
+def check_development_contract() -> None:
+    """The universal session prompt and the development queue entrypoint exist."""
+
+    prompt = ROOT / "PROMPT.md"
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    exists = prompt.is_file() and bool(prompt.read_text(encoding="utf-8").strip())
+    record("PASS" if exists else "FAIL", "PROMPT.md universal session entry",
+           "PROMPT.md" if exists else "PROMPT.md missing or empty")
+    mentioned = "PROMPT.md" in agents
+    record("PASS" if mentioned else "FAIL", "AGENTS.md references PROMPT.md",
+           "contract names the entry prompt" if mentioned
+           else "AGENTS.md does not mention PROMPT.md")
+
+    run_sh = (ROOT / "run/run.sh").read_text(encoding="utf-8")
+    wired = "--dev" in run_sh and "run.dev_supervisor" in run_sh
+    record("PASS" if wired else "FAIL", "development queue entrypoint",
+           "run/run.sh --dev" if wired else "run/run.sh has no --dev supervisor mode")
+
+    config = (ROOT / "opencode.jsonc").read_text(encoding="utf-8")
+    model = "qwen3.8:27b-64k-mtp3" in config and "65536" in config
+    record("PASS" if model else "FAIL", "local MTP3 worker declared",
+           "opencode.jsonc" if model else "exact MTP3 model or context limit missing")
+
+
 def check_trackers() -> None:
     work = (ROOT / "WORK.md").read_text(encoding="utf-8")
     done = (ROOT / "DONE.md").read_text(encoding="utf-8")
@@ -455,6 +479,7 @@ def main() -> int:
     check_log_files()
     check_artifacts()
     check_trackers()
+    check_development_contract()
     check_opencode()
     check_serena()
     check_memory()
