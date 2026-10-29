@@ -866,3 +866,144 @@ class SessionCheckpointTests(unittest.TestCase):
                                 repo.root / "DONE.md")[0]
         self.assertTrue(repo.store.claim(task, repo.head()))
         self.assertIsNone(supervisor.checkpoint("T1.1"))
+
+
+class SessionResumeTests(unittest.TestCase):
+    """A restarted supervisor reopens the persisted ledger state after a
+    clean exit or a crash: an active task is reconciled, never
+    double-dispatched, and only a verified task is recoverable as complete;
+    every tool excerpt forwarded into a prompt stays capped."""
+
+    def make(self, cards):
+        repo = Repo(cards)
+        self.addCleanup(repo.close)
+        return repo
+
+    def _seed(self, repo, task_id, phase, session_id="", **detail_extra):
+        """Persist one claimed task in *phase*, as a clean exit would leave it."""
+
+        tasks = queue.load_tasks(repo.root / "WORK.md",
+                                 repo.root / "DONE.md")
+        task = next(t for t in tasks if t.id == task_id)
+        baseline = {"head": repo.head(), "dirty": []}
+        self.assertTrue(repo.store.claim(task, baseline["head"]))
+        detail = {"baseline": baseline}
+        detail.update(detail_extra)
+        repo.store.update(task_id, phase=phase, session_id=session_id,
+                          detail=dev_supervisor.json.dumps(detail))
+        return baseline
+
+    def test_clean_exit_at_verifying_reopens_without_redispatch(self):
+        repo = self.make([card()])
+        self._seed(repo, "T1.1", "verifying",
+                   proof={"command": "unit", "exit_code": 0,
+                          "output": "ok", "ok": True})
+        (repo.root / "src/a.py").write_text("clean exit work\n")
+        dispatch = Worker()
+        result = repo.supervisor(dispatch=dispatch, verify=proven(),
+                                 review=Reviewer()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(dispatch.calls, [])
+        self.assertIn("| T1.1 |", (repo.root / "DONE.md").read_text())
+
+    def test_clean_exit_at_reviewing_reopens_without_redispatch(self):
+        repo = self.make([card()])
+        self._seed(repo, "T1.1", "reviewing",
+                   proof={"command": "unit", "exit_code": 0,
+                          "output": "ok", "ok": True})
+        (repo.root / "src/a.py").write_text("review pending\n")
+        dispatch = Worker()
+        result = repo.supervisor(dispatch=dispatch, verify=proven(),
+                                 review=Reviewer()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(dispatch.calls, [])
+
+    def test_clean_exit_at_working_without_changes_dispatches_exactly_once(self):
+        repo = self.make([card()])
+        self._seed(repo, "T1.1", "working", session_id="ses_clean")
+        dispatch = Worker()
+        result = repo.supervisor(
+            dispatch=dispatch, verify=proven(), review=Reviewer(),
+            cancel=lambda root, sid: runtime.CancelResult("confirmed",
+                                                          "stopped")
+        ).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(len(dispatch.calls), 1)
+        self.assertEqual(repo.store.get("T1.1")["attempts"], 2)
+
+    def test_unverified_task_is_never_reported_complete(self):
+        repo = self.make([card()])
+        self._seed(repo, "T1.1", "verifying",
+                   proof={"command": "unit", "exit_code": 1,
+                          "output": "boom", "ok": False})
+        (repo.root / "src/a.py").write_text("failed verify\n")
+        dispatch = Worker()
+        results = repo.supervisor(dispatch=dispatch, verify=proven(False),
+                                  review=Reviewer()).run_until_idle()
+        self.assertNotIn("done", [item["outcome"] for item in results])
+        self.assertEqual(repo.store.get("T1.1")["phase"], "blocked")
+        self.assertNotIn("| T1.1 |", (repo.root / "DONE.md").read_text())
+        self.assertIsNone(repo.supervisor().checkpoint("T1.1"))
+
+    def test_verified_task_is_reported_complete_through_its_checkpoint(self):
+        repo = self.make([card()])
+        result = repo.supervisor(dispatch=Worker(), review=Reviewer(),
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        checkpoint = repo.supervisor().checkpoint("T1.1")
+        self.assertIsNotNone(checkpoint)
+        self.assertEqual(checkpoint["task_id"], "T1.1")
+        self.assertTrue(checkpoint["verification"]["ok"])
+        self.assertEqual(checkpoint["commit"],
+                         repo.git("rev-parse", "HEAD~1").stdout.strip())
+        self.assertEqual(repo.store.get("T1.1")["phase"], "complete")
+        self.assertIn("| T1.1 |", (repo.root / "DONE.md").read_text())
+
+    def test_forwarded_verification_excerpt_is_capped(self):
+        repo = self.make([card()])
+        worker = Worker()
+
+        def failing_verify(root, command):
+            return {"command": command, "exit_code": 1,
+                    "output": "F" * (dev_supervisor.FORWARD_CAP + 500),
+                    "ok": False}
+
+        result = repo.supervisor(dispatch=worker, review=Reviewer(),
+                                 verify=failing_verify).run_once()
+        self.assertEqual(result["outcome"], "blocked")
+        prompts = [call["prompt"] for call in worker.calls]
+        self.assertEqual(len(prompts), 3)
+        for prompt in prompts[1:]:
+            self.assertIn("F" * dev_supervisor.FORWARD_CAP, prompt)
+            self.assertNotIn("F" * (dev_supervisor.FORWARD_CAP + 1), prompt)
+
+    def test_forwarded_review_findings_excerpt_is_capped(self):
+        repo = self.make([card()])
+        worker = Worker()
+        findings = "R" * (dev_supervisor.FORWARD_CAP + 500)
+        reviewer = Reviewer(findings + "\nREVIEW_CHANGES_REQUIRED")
+        result = repo.supervisor(dispatch=worker, review=reviewer,
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "blocked")
+        self.assertEqual(len(worker.calls), 3)
+        for prompt in (call["prompt"] for call in worker.calls[1:]):
+            self.assertIn("R" * dev_supervisor.FORWARD_CAP, prompt)
+            self.assertNotIn("R" * (dev_supervisor.FORWARD_CAP + 1), prompt)
+
+    def test_review_prompt_diff_excerpt_is_capped(self):
+        repo = self.make([card(scope="src/seed.py")])
+        worker = Worker(writes={"src/seed.py":
+                                "X" * (dev_supervisor.FORWARD_CAP + 800) + "\n"})
+        captured = []
+
+        def review(root, model, prompt, on_session):
+            captured.append(prompt)
+            return runtime.AgentResult("ses_rev", "ok", "REVIEW_APPROVED", "")
+
+        result = repo.supervisor(dispatch=worker, review=review,
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(len(captured), 1)
+        prompt = captured[0]
+        self.assertNotIn("X" * (dev_supervisor.FORWARD_CAP + 1), prompt)
+        self.assertIn("excerpt capped", prompt)

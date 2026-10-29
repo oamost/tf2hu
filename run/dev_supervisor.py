@@ -28,6 +28,14 @@ row: the exact task ID, the run/session ID, the verification result and the
 commit.  The checkpoint is durable in ``state/tf2hu.db`` and readable through
 ``Supervisor.checkpoint`` by a restarted supervisor, so completed work is
 never lost between cards.
+
+Session resume (D0.7.session.resume): a restarted supervisor reopens the
+persisted ledger state after a clean exit or a crash.  A task in an active
+phase is reconciled against its recorded baseline and session, never
+double-dispatched, and a task is only recoverable as complete through its
+ledger checkpoint and its DONE row, never from an unverified phase.  Every
+tool excerpt forwarded into a repair or review prompt is capped
+(``FORWARD_CAP``), so a forwarded dump can never dominate a worker context.
 """
 
 from __future__ import annotations
@@ -59,6 +67,10 @@ PROOF_RULE = "|---|---|---|---|---|---|---|---|---|---|"
 # dominate a 64K worker context, so each tool's contribution is bounded.
 SERENA_CAP = 4000
 MEMORY_CAP = 4000
+# Cap for tool excerpts forwarded into repair/review prompts (verification
+# output, review findings, the scope diff): a forwarded dump is evidence for
+# one bounded repair, never a second copy of the project history.
+FORWARD_CAP = 1200
 
 
 class SupervisorError(RuntimeError):
@@ -629,7 +641,7 @@ class Supervisor:
                                    exit_code=proof.get("exit_code"))
             evidence = ("\nThe controller ran the verification command and it "
                         f"failed (exit {proof.get('exit_code')}):\n"
-                        + str(proof.get("output", ""))[-1200:])
+                        + str(proof.get("output", ""))[-FORWARD_CAP:])
             self._update(task.id, phase="working", session_id="")
             return self._dispatch_implementer(task, row, attempt + 1, evidence)
         self._update(task.id, phase="reviewing")
@@ -649,7 +661,9 @@ class Supervisor:
         prompt = (
             f"Read-only review of task {task.id} in {self.root}.\n"
             f"What: {task.what}\nScope: {', '.join(task.scope)}\n"
-            f"Verification evidence: {row.get('detail')}\nDiff:\n{self._diff(task, row)}\n"
+            f"Verification evidence: {row.get('detail')}\n"
+            f"Diff (bounded excerpt):\n"
+            f"{_cap_excerpt(self._diff(task, row), FORWARD_CAP)}\n"
             "Report blocking correctness or scope findings. End with a final "
             "line that is exactly REVIEW_APPROVED or REVIEW_CHANGES_REQUIRED."
         )
@@ -676,7 +690,7 @@ class Supervisor:
             self._merge_detail(task.id, review=(result.text or "")[:1500])
             self._update(task.id, phase="working", session_id="")
             evidence = ("\nThe independent reviewer requested changes:\n"
-                        + (result.text or "")[:1200])
+                        + (result.text or "")[:FORWARD_CAP])
             return self._dispatch_implementer(task, row, attempt + 1, evidence)
         self._update(task.id, phase="committing")
         return None
