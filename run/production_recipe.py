@@ -106,31 +106,108 @@ def linked_libraries(
     return paths
 
 
-def fingerprint_paths(paths: dict[str, Path | None]) -> str:
-    """Hash file/directory content and explicit missing markers in stable order."""
+def _sha256_file(path: Path) -> str:
+    """SHA-256 of a file's actual bytes in stable 1 MiB blocks."""
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _selected_directory_files(root: Path) -> dict[str, str]:
+    """Bind every regular-file member of a selected directory, deterministically.
+
+    Traversal is sorted per directory and keyed by relative POSIX path, so the
+    result never depends on filesystem enumeration order. Members are bound
+    regardless of suffix. A symlink must resolve inside the selected tree and
+    binds its target's bytes; a symlink escaping the tree, one creating an
+    ancestor/cycle (or re-entering an already walked directory, which would
+    duplicate bytes under a second path), or one that does not resolve to a
+    regular file or directory is rejected with ``ValueError``.
+    """
+    tree_root = root.resolve()
+    files: dict[str, str] = {}
+    walked: set[Path] = {tree_root}
+
+    def fail(relative: str, reason: str) -> ValueError:
+        return ValueError(
+            f"selected tree {root}: member {relative!r} {reason}"
+        )
+
+    def walk(directory: Path, prefix: str) -> None:
+        for entry in sorted(directory.iterdir(), key=lambda item: item.name):
+            relative = f"{prefix}/{entry.name}" if prefix else entry.name
+            if entry.is_symlink():
+                target = entry.resolve()
+                try:
+                    target.relative_to(tree_root)
+                except ValueError:
+                    raise fail(
+                        relative,
+                        f"escapes the selected tree (target: {target})",
+                    ) from None
+                if entry.is_file():
+                    files[relative] = _sha256_file(entry)
+                elif entry.is_dir():
+                    if target in walked:
+                        raise fail(
+                            relative,
+                            "creates a cycle or revisits an already walked "
+                            f"directory (target: {target})",
+                        ) from None
+                    walked.add(target)
+                    walk(target, relative)
+                else:
+                    raise fail(
+                        relative,
+                        "does not resolve to a regular file or directory "
+                        f"(target: {target})",
+                    ) from None
+            elif entry.is_dir():
+                walked.add(entry.resolve())
+                walk(entry, relative)
+            elif entry.is_file():
+                files[relative] = _sha256_file(entry)
+            # Non-regular entries (sockets, FIFOs, devices) carry no bytes.
+
+    walk(tree_root, "")
+    return dict(sorted(files.items()))
+
+
+def fingerprint_paths(
+    paths: dict[str, Path | None],
+    *,
+    required: frozenset[str] = frozenset(),
+) -> str:
+    """Hash selected assets and explicit missing markers in stable order.
+
+    An explicitly selected file binds its exact bytes and a selected directory
+    binds the bytes of every regular-file member, regardless of suffix, so a
+    same-size replacement of any selected file changes the identity. ``None``
+    (or a nonexistent path) records an explicit absence marker whose identity
+    is distinct from the present asset. A name in ``required`` whose asset is
+    missing raises ``ValueError`` naming that entry; a present required asset
+    fingerprints identically to a non-required one.
+    """
     values = {}
     for name, path in sorted(paths.items()):
-        if path is None:
-            values[name] = None
+        if path is not None:
+            path = Path(path)
+        if path is not None and path.is_file():
+            values[name] = {
+                "path": str(path.resolve()),
+                "files": {".": _sha256_file(path)},
+            }
             continue
-        path = Path(path)
-        if path.is_file():
-            members = ((path, "."),)
-        elif path.is_dir():
-            members = ((item, item.relative_to(path).as_posix())
-                       for item in sorted(path.rglob("*"))
-                       if item.is_file() and (item.suffix in (".py", ".so", ".json",
-                                                              ".dll", ".dylib")
-                                              or ".so." in item.name))
-        else:
-            values[name] = None
+        if path is not None and path.is_dir():
+            values[name] = {
+                "path": str(path.resolve()),
+                "files": _selected_directory_files(path),
+            }
             continue
-        files = {}
-        for member, relative in members:
-            digest = hashlib.sha256()
-            with member.open("rb") as stream:
-                for block in iter(lambda: stream.read(1024 * 1024), b""):
-                    digest.update(block)
-            files[relative] = digest.hexdigest()
-        values[name] = {"path": str(path.resolve()), "files": files}
+        if name in required:
+            detail = "(explicit None marker)" if path is None else f"(path: {path})"
+            raise ValueError(f"required asset {name!r} is missing {detail}")
+        values[name] = None
     return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

@@ -250,5 +250,155 @@ class LinkedLibraryLoaderEnvironmentTests(unittest.TestCase):
         self.assertIn("preload", message.lower(), message)
 
 
+class SelectedAssetFingerprintTests(unittest.TestCase):
+    """A05 RED contract for A06, ``run/production_recipe.py::fingerprint_paths``.
+
+    Frozen interface: ``fingerprint_paths(paths: dict[str, Path | None],
+    *, required: frozenset[str] = frozenset()) -> str``.
+
+    - An explicitly selected asset (file or directory) binds the actual bytes
+      of its regular-file members: ``.bin`` and ``.safetensors`` model weights
+      and configuration files regardless of suffix, including same-size byte
+      replacement while the rest of the tree stays unchanged.
+    - A name listed in ``required`` whose asset is missing (a nonexistent
+      path or an explicit ``None`` marker) must raise ``ValueError`` naming
+      that entry; a present required asset fingerprints normally.
+    - An entry not in ``required`` keeps the existing explicit ``None``
+      absence-marker semantics: no exception, and an identity distinct from a
+      present asset.
+    - Traversal of a selected directory must be deterministic regardless of
+      filesystem enumeration order.
+    - Symlinks: a link whose resolved target escapes the selected tree and a
+      link introducing an ancestor or cycle must be rejected with
+      ``ValueError``; a selected member visible through an in-tree symlink is
+      never silently omitted (it binds the target's bytes).
+    """
+
+    def test_selected_model_weights_bind_their_actual_bytes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            model = Path(directory) / "model"
+            model.mkdir()
+            config = model / "config.json"
+            config.write_bytes(b'{"fixed": true}')
+            bin_weight = model / "weights.bin"
+            bin_weight.write_bytes(b"\x00" * 16)
+            safetensors = model / "model.safetensors"
+            safetensors.write_bytes(b"W" * 16)
+            first = production_recipe.fingerprint_paths({"model": model})
+            safetensors.write_bytes(b"X" * 16)  # same size, metadata unchanged
+            self.assertNotEqual(
+                first, production_recipe.fingerprint_paths({"model": model}),
+                "a selected .safetensors weight must bind its actual bytes")
+            safetensors.write_bytes(b"W" * 16)
+            self.assertEqual(first, production_recipe.fingerprint_paths({"model": model}))
+            bin_weight.write_bytes(b"\x01" * 16)  # same size
+            self.assertNotEqual(
+                first, production_recipe.fingerprint_paths({"model": model}),
+                "a selected .bin weight must bind its actual bytes")
+
+    def test_selected_configuration_file_change_changes_identity(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            package = Path(directory) / "runtime"
+            package.mkdir()
+            (package / "module.py").write_bytes(b"unchanged")
+            config = package / "loader.conf"
+            config.write_bytes(b"key=one\n")
+            first = production_recipe.fingerprint_paths({"runtime": package})
+            config.write_bytes(b"key=two\n")
+            self.assertNotEqual(
+                first, production_recipe.fingerprint_paths({"runtime": package}))
+            config.write_bytes(b"kxy=one\n")  # same size replacement
+            self.assertNotEqual(
+                first, production_recipe.fingerprint_paths({"runtime": package}),
+                "a changed selected configuration file must change the fingerprint")
+
+    def test_missing_required_asset_fails_explicitly(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            missing = root / "weights.safetensors"  # intentionally absent
+            with self.assertRaises(ValueError) as caught:
+                production_recipe.fingerprint_paths({"weights": missing}, required={"weights"})
+            self.assertIn("weights", str(caught.exception))
+            with self.assertRaises(ValueError):
+                production_recipe.fingerprint_paths({"weights": None}, required={"weights"})
+            present = root / "present.safetensors"
+            present.write_bytes(b"payload")
+            self.assertEqual(
+                production_recipe.fingerprint_paths({"weights": present}, required={"weights"}),
+                production_recipe.fingerprint_paths({"weights": present}),
+                "a present required asset must fingerprint normally")
+
+    def test_optional_absent_entry_is_not_a_required_failure(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            present = Path(directory) / "model.safetensors"
+            present.write_bytes(b"payload")
+            absent = production_recipe.fingerprint_paths({"optional": None})
+            self.assertNotEqual(
+                absent,
+                production_recipe.fingerprint_paths({"optional": present}),
+                "an intentionally absent asset must keep an identity distinct from a present one")
+
+    def test_directory_traversal_is_order_deterministic(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory) / "package"
+            sub = root / "sub"
+            root.mkdir()
+            sub.mkdir()
+            members = {
+                root / "head.py": b"head-bytes",
+                sub / "tail.py": b"tail-bytes",
+                root / "middle.json": b"{}",
+            }
+
+            def load(creation_order):
+                for path, payload in creation_order:
+                    path.write_bytes(payload)
+                return production_recipe.fingerprint_paths({"package": root})
+
+            first = load(list(members.items()))
+            for path in members:
+                path.unlink()
+            sub.rmdir()
+            sub.mkdir()
+            second = load(list(reversed(list(members.items()))))
+            self.assertEqual(
+                first, second,
+                "the fingerprint must not depend on filesystem enumeration order")
+
+    def test_symlink_escaping_selected_tree_is_rejected(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            outside = root / "vendor"
+            outside.mkdir()
+            (outside / "model.safetensors").write_bytes(b"outside-bytes")
+            selected = root / "selected"
+            selected.mkdir()
+            (selected / "weights.safetensors").symlink_to(outside / "model.safetensors")
+            with self.assertRaises(ValueError):
+                production_recipe.fingerprint_paths({"selected": selected})
+
+    def test_symlink_cycle_is_rejected(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            selected = Path(directory) / "selected"
+            selected.mkdir()
+            (selected / "core.py").write_bytes(b"core")
+            (selected / "self").symlink_to(selected, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                production_recipe.fingerprint_paths({"selected": selected})
+
+    def test_symlinked_selected_member_contributes_bytes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            selected = Path(directory) / "selected"
+            selected.mkdir()
+            real = selected / "model.safetensors"
+            real.write_bytes(b"payload-one")
+            (selected / "weights.safetensors").symlink_to(real)
+            first = production_recipe.fingerprint_paths({"selected": selected})
+            real.write_bytes(b"payload-two")
+            self.assertNotEqual(
+                first, production_recipe.fingerprint_paths({"selected": selected}),
+                "a selected member visible through an in-tree symlink must not be silently omitted")
+
+
 if __name__ == "__main__":
     unittest.main()
