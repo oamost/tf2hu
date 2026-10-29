@@ -12,6 +12,13 @@ interrupts the reported session through ``opencode api post
 reports a reusable result.  Uncertainty is never reported as safety.  The same
 cancel-and-verify path is used for KeyboardInterrupt and SIGTERM.
 
+When the CLI stream exits cleanly but lacks a terminal ``step_finish`` (measured
+on OpenCode v2.1.4), completion is confirmed through the server's ``GET
+/api/session/{id}`` outcome: only ``succeeded`` becomes ``ok``,
+``failed``/``interrupted`` keep their mapped status, and anything unconfirmed
+or unreadable stays an error.  A stream that does carry a terminal
+``step_finish`` is decided authoritatively by that event without any API call.
+
 The stdout reader never calls user code: ``on_session`` is delivered on the
 calling thread, because persistence objects (SQLite connections) belong to that
 thread.  A checkpoint failure aborts the run and cancels the service session,
@@ -208,7 +215,9 @@ def interrupt_session(root: Path, session_id: str, *, api: _Api | None = None) -
 def run_agent(root: Path, model: str, prompt: str, *, agent: str = "tf2hu-worker",
               timeout: float = 1800, runner: _ProcessRunner | None = None,
               on_session: Callable[[str], None] | None = None,
-              cancel_session: _CancelSession | None = None) -> AgentResult:
+              cancel_session: _CancelSession | None = None,
+              session_outcome: Callable[[Path, str], str | None] | None = None
+              ) -> AgentResult:
     """Run one fresh OpenCode session rooted at *root* and classify its outcome.
 
     ``runner`` is an optional subprocess boundary with the signature
@@ -227,6 +236,13 @@ def run_agent(root: Path, model: str, prompt: str, *, agent: str = "tf2hu-worker
     SIGTERM all take that path, and ``AgentResult.retain_lease`` states whether
     the lease must be kept.  SIGTERM is intercepted when the call runs on the
     main thread; a non-main-thread caller keeps the process default.
+
+    ``session_outcome`` is an optional ``(root, session_id) -> outcome | None``
+    seam used only when the stream exits cleanly without a terminal
+    ``step_finish``; the default resolves the server's terminal outcome through
+    ``opencode api get /api/session/{id}``.  Injected ``runner`` boundaries
+    suppress the default probe so injected runs stay hermetic; the seam still
+    runs when provided explicitly.
     """
 
     root = Path(root)
@@ -344,7 +360,12 @@ def run_agent(root: Path, model: str, prompt: str, *, agent: str = "tf2hu-worker
         stdout = _as_text(completed.stdout)
         stderr = _as_text(completed.stderr)
         _log_streams(root, stdout, stderr)
-        result = _classify(stdout, stderr, completed.returncode)
+        server_outcome = _resolve_server_outcome(
+            root, stdout,
+            probe=(session_outcome is not None) or (runner is None),
+            resolver=session_outcome)
+        result = _classify(stdout, stderr, completed.returncode,
+                           server_outcome=server_outcome)
         failure = checkpoint(result.session_id)
         if failure is not None:
             return failure
@@ -568,7 +589,60 @@ def _parse(stdout: str) -> _Parsed:
     return parsed
 
 
-def _classify(stdout: str, stderr: str, returncode: int | None) -> AgentResult:
+def _default_session_outcome(root: Path, session_id: str) -> str | None:
+    """Read the session outcome the server reports for *session_id*.
+
+    Returns the raw outcome string (terminal or not) as reported by
+    ``GET /api/session/{id}`` (inside ``data`` or at the top level); any
+    probe failure or unreadable body resolves to ``None`` so the caller can
+    state that completion was not confirmed.
+    """
+
+    quoted = quote(session_id, safe="")
+    body, _error = _api_request(root, "get", f"/api/session/{quoted}")
+    if body is None:
+        return None
+    try:
+        payload = json.loads(body)
+    except json.JSONDecodeError:
+        return None
+    info = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(info, dict):
+        info = payload if isinstance(payload, dict) else {}
+    outcome = info.get("outcome")
+    return outcome if isinstance(outcome, str) else None
+
+
+def _resolve_server_outcome(root: Path, stdout: str, *, probe: bool,
+                            resolver: Callable[[Path, str], str | None] | None
+                            ) -> str | None:
+    """Resolve a server session outcome for a stream lacking a terminal event.
+
+    The stream alone decides every run that carries a terminal
+    ``step_finish``: the probe never fires for such output, so no API request
+    is made.  When the probe does fire, any resolver failure resolves to
+    ``None``; uncertainty is never reported as success.
+    """
+
+    parsed = _parse(stdout)
+    if not (probe and not parsed.terminal and parsed.session_id):
+        return None
+    look_up = resolver or _default_session_outcome
+    try:
+        outcome = look_up(root, parsed.session_id)
+    except Exception as exc:
+        _log(root, "WARN", "server-outcome", detail=f"probe failed: {exc}")
+        return None
+    if outcome is None:
+        _log(root, "WARN", "server-outcome",
+             detail="no terminal outcome reported")
+    else:
+        _log(root, "INFO", "server-outcome", outcome=outcome)
+    return outcome
+
+
+def _classify(stdout: str, stderr: str, returncode: int | None,
+              *, server_outcome: str | None = None) -> AgentResult:
     parsed = _parse(stdout)
     if parsed.events == 0:
         return AgentResult("", "error", "", "opencode produced no structured output")
@@ -594,8 +668,28 @@ def _classify(stdout: str, stderr: str, returncode: int | None) -> AgentResult:
         return AgentResult(parsed.session_id, "error", parsed.text,
                            f"opencode exited with status {returncode}")
     if not parsed.terminal:
+        # The stream carries no terminal step_finish: the server's session
+        # outcome is the completion evidence.  Every stream-level failure above
+        # already returned, so only a clean-exit stream reaches this branch.
+        if server_outcome == "succeeded":
+            if not parsed.session_id:
+                return AgentResult("", "error", parsed.text,
+                                   "no sessionID in structured agent output")
+            if not parsed.text:
+                return AgentResult(parsed.session_id, "error", "",
+                                   "agent output contained no assistant text")
+            return AgentResult(parsed.session_id, "ok", parsed.text, "")
+        if server_outcome == "failed":
+            return AgentResult(parsed.session_id, "error", parsed.text,
+                               "no final terminal step_finish in agent output "
+                               "and the server reported outcome=failed")
+        if server_outcome == "interrupted":
+            return AgentResult(parsed.session_id, "interrupted", parsed.text,
+                               "no final terminal step_finish in agent output "
+                               "and the server reported outcome=interrupted")
         return AgentResult(parsed.session_id, "error", parsed.text,
-                           "no final terminal step_finish in agent output")
+                           "no final terminal step_finish in agent output and "
+                           "the server could not confirm completion")
     if not parsed.session_id:
         return AgentResult("", "error", parsed.text,
                            "no sessionID in structured agent output")

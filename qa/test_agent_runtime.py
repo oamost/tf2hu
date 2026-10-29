@@ -93,6 +93,19 @@ class ApiFake:
         return self.responses.pop(0)
 
 
+class SessionOutcomeFake:
+    def __init__(self, outcome=None, error=None):
+        self.outcome = outcome
+        self.error = error
+        self.calls = []
+
+    def __call__(self, root, session_id):
+        self.calls.append((root, session_id))
+        if self.error:
+            raise self.error
+        return self.outcome
+
+
 class RuntimeTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp")
@@ -101,12 +114,13 @@ class RuntimeTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def run_events(self, events, *, returncode=0, stderr="", runner=None):
+    def run_events(self, events, *, returncode=0, stderr="", runner=None,
+                   session_outcome=None):
         stdout = "\n".join(json.dumps(event) for event in events)
         runner = runner or FakeRunner(stdout, stderr, returncode)
         result = agent_runtime.run_agent(
             self.root, agent_runtime.DEEPSEEK, "do the task",
-            timeout=30, runner=runner)
+            timeout=30, runner=runner, session_outcome=session_outcome)
         return result, runner
 
     # -- structured parsing -------------------------------------------------
@@ -140,10 +154,125 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result.text, "answer")
 
     def test_missing_terminal_event_fails(self):
-        result, _ = self.run_events([step_start(), text("partial")])
+        probe = SessionOutcomeFake(outcome=None)
+        result, _ = self.run_events([step_start(), text("partial")],
+                                    session_outcome=probe)
+        self.assertEqual(result.status, "error")
+        self.assertIn("final terminal", result.error.lower())
+        self.assertIn("confirm", result.error.lower())
+        self.assertEqual(result.text, "partial")
+        self.assertEqual(probe.calls, [(self.root, SID)])
+
+    # -- server session-outcome confirmation -------------------------------
+
+    def test_measured_v2_shape_succeeds_via_server(self):
+        probe = SessionOutcomeFake(outcome="succeeded")
+        result, _ = self.run_events([
+            step_start(),
+            {"type": "tool_use", "timestamp": 5, "sessionID": SID,
+             "part": {"id": "prt_t", "sessionID": SID, "messageID": "msg_1",
+                      "type": "tool", "tool": "read", "state": {}}},
+            step_finish("tool-calls"),
+            text("measured v2 answer"),
+        ], session_outcome=probe)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.session_id, SID)
+        self.assertEqual(result.text, "measured v2 answer")
+        self.assertEqual(result.error, "")
+        self.assertEqual(probe.calls, [(self.root, SID)])
+
+    def test_server_outcome_failed_is_error(self):
+        probe = SessionOutcomeFake(outcome="failed")
+        result, _ = self.run_events([step_start(), text("partial")],
+                                    session_outcome=probe)
+        self.assertEqual(result.status, "error")
+        self.assertIn("failed", result.error.lower())
+        self.assertIn("terminal", result.error.lower())
+        self.assertEqual(probe.calls, [(self.root, SID)])
+
+    def test_server_outcome_interrupted(self):
+        probe = SessionOutcomeFake(outcome="interrupted")
+        result, _ = self.run_events([step_start(), text("partial")],
+                                    session_outcome=probe)
+        self.assertEqual(result.status, "interrupted")
+        self.assertIn("terminal", result.error.lower())
+        self.assertIn("interrupted", result.error.lower())
+        self.assertEqual(probe.calls, [(self.root, SID)])
+
+    def test_server_outcome_none_is_error(self):
+        probe = SessionOutcomeFake(outcome=None)
+        result, _ = self.run_events([step_start(), text("partial")],
+                                    session_outcome=probe)
         self.assertEqual(result.status, "error")
         self.assertIn("terminal", result.error.lower())
-        self.assertEqual(result.text, "partial")
+        self.assertIn("confirm", result.error.lower())
+        self.assertEqual(probe.calls, [(self.root, SID)])
+
+    def test_probe_failure_never_reports_ok(self):
+        probe = SessionOutcomeFake(error=RuntimeError("api unreachable"))
+        result, _ = self.run_events([step_start(), text("partial")],
+                                    session_outcome=probe)
+        self.assertEqual(result.status, "error")
+        self.assertIn("terminal", result.error.lower())
+        self.assertIn("confirm", result.error.lower())
+        self.assertEqual(probe.calls, [(self.root, SID)])
+
+    def test_terminal_step_finish_never_probes_the_api(self):
+        # A resolver that would flip the verdict must never be consulted
+        # when the stream itself carries a terminal step_finish.
+        probe = SessionOutcomeFake(outcome="failed")
+        result, _ = self.run_events([
+            step_start(), text("answer"), step_finish("stop"),
+        ], session_outcome=probe)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.text, "answer")
+        self.assertEqual(probe.calls, [])
+
+    def test_transport_error_wins_over_server_succeeded(self):
+        probe = SessionOutcomeFake(outcome="succeeded")
+        result, _ = self.run_events([
+            step_start(), text("partial"),
+            error_event({"type": "provider.transport",
+                         "message": "socket closed"}),
+        ], session_outcome=probe)
+        self.assertEqual(result.status, "unavailable")
+        self.assertEqual(probe.calls, [(self.root, SID)])
+
+    def test_default_session_outcome_unwraps_data_outcome(self):
+        with patch.object(
+                agent_runtime, "_api_request",
+                return_value=(json.dumps(
+                    {"data": {"id": SID, "outcome": "succeeded"}}), "")):
+            self.assertEqual(
+                agent_runtime._default_session_outcome(self.root, SID),
+                "succeeded")
+
+    def test_default_session_outcome_falls_back_to_top_level(self):
+        with patch.object(agent_runtime, "_api_request",
+                          return_value=(json.dumps({"outcome": "failed"}),
+                                       "")):
+            self.assertEqual(
+                agent_runtime._default_session_outcome(self.root, SID),
+                "failed")
+
+    def test_default_session_outcome_is_none_when_probe_failed(self):
+        with patch.object(agent_runtime, "_api_request",
+                          return_value=(None, "opencode api exited 1: boom")):
+            self.assertIsNone(
+                agent_runtime._default_session_outcome(self.root, SID))
+
+    def test_default_session_outcome_is_none_on_bad_json(self):
+        with patch.object(agent_runtime, "_api_request",
+                          return_value=("not json at all", "")):
+            self.assertIsNone(
+                agent_runtime._default_session_outcome(self.root, SID))
+
+    def test_default_session_outcome_is_none_when_outcome_not_a_string(self):
+        with patch.object(
+                agent_runtime, "_api_request",
+                return_value=(json.dumps({"data": {"outcome": 5}}), "")):
+            self.assertIsNone(
+                agent_runtime._default_session_outcome(self.root, SID))
 
     def test_stop_followed_by_new_work_cycle_fails(self):
         result, _ = self.run_events([
