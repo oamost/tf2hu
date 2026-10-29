@@ -18,6 +18,11 @@ nonempty regular active outputs. The frozen October 27 judgments remain
 142 bad / 34 ok, bound to those captured takes. Current quality obligations remain
 in the atomic WORK queue; no old What/Why/proof is rewritten by this clarification.
 
+2026-10-29 tracker repair: `D0.7.packet.read/deps/size/gate` and a duplicate integration row
+`D0.7.packet` were retired from WORK as redundant. The proven `D0.7.packet` row below is
+unchanged and already covers their behavior (`TaskPacketTests`, 39 tests). Their ID overlap made
+`load_tasks` fail closed (`WORK/DONE overlap: D0.7.packet`) and disabled every packet build.
+
 ---
 
 ## Tier 0 — Foundation and tooling
