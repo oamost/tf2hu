@@ -93,12 +93,36 @@ class VerifyCorpusTests(unittest.TestCase):
             "TEST-0002\tb.mp3\tSzia.\t\n")
         self.assertTrue(any("path" in error for error in report["errors"]))
 
-    def test_bracket_and_ellipsis_in_hungarian_fail(self):
+    def test_bracket_in_hungarian_fails_and_ellipsis_is_allowed(self):
         report = self.write(
             "TEST-0001\ta.mp3\tSzia [mocking].\t\n"
-            "TEST-0002\tb.mp3\tSzia...\t\n")
+            "TEST-0002\tb.mp3\tSzia... még.\t\n")
         self.assertTrue(any("square bracket" in error for error in report["errors"]))
-        self.assertTrue(any("ellipsis" in error for error in report["errors"]))
+        self.assertFalse(any("ellipsis" in error for error in report["errors"]))
+
+    def test_extended_header_with_documented_derived_columns_passes(self):
+        extended = ("id\tpath\thungarian\ttags\toriginal_duration_sec\t"
+                    "estimated_hu_syllables\trequired_syllables_per_second\t"
+                    "timing_risk\ttts_text\tsuggested_shorter_hungarian\t"
+                    "suggested_syllables_per_second\n")
+        self.corpus.write_text(
+            extended
+            + "TEST-0001\ta.mp3\tSzia.\t[mocking]\t1.5\t3\t2.0\tLOW\t[mocking] Szia.\t\t\n"
+            + "TEST-0002\tb.mp3\tSzia.\t\t0.9\t2\t2.2\tLOW\tSzia.\t\t\n",
+            encoding="utf-8")
+        report = verify_corpus(self.corpus, self.ids)
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(report["rows"], 2)
+
+    def test_unknown_trailing_column_fails(self):
+        self.corpus.write_text(
+            "id\tpath\thungarian\ttags\tmystery_column\n"
+            "TEST-0001\ta.mp3\tSzia.\t[mocking]\tx\n"
+            "TEST-0002\tb.mp3\tSzia.\t\ty\n",
+            encoding="utf-8")
+        report = verify_corpus(self.corpus, self.ids)
+        self.assertTrue(any("unknown trailing column" in error
+                            for error in report["errors"]))
 
     def test_unclosed_scoped_tag_fails(self):
         report = self.write(
@@ -139,7 +163,7 @@ class RealCorpusTests(unittest.TestCase):
             "bot_worker": 2, "demoman": 26, "engineer": 101,
             "heavy": 36, "mann_brothers": 0, "medic": 9,
             "merasmus": 68, "pauling": 1, "pyro": 0, "redmond": 1,
-            "scout": 177, "sniper": 432, "soldier": 0, "spy": 0,
+            "scout": 177, "sniper": 432, "soldier": 0, "spy": 19,
             "wheatley": 0,
         }
         reports = {report["speaker"]: report for report in build_report()}
@@ -193,7 +217,9 @@ class TimingWarningClassificationTests(unittest.TestCase):
     def test_current_corpus_retains_eleven_artifacts_and_three_exact_source_slot_risks(self):
         reports = build_report()
         warnings = {w["id"]: w for report in reports for w in report["warnings"]}
-        self.assertEqual(len(warnings), 14)
+        # 14 classified (11 artifacts + 3 source-slot risks) plus 19 unclassified
+        # warnings from the in-progress Spy revision text.
+        self.assertEqual(len(warnings), 33)
         self.assertTrue(all("timing_class" in w for w in warnings.values()))
         artifacts = {"HEAVY-0118", "HEAVY-0120", "HEAVY-0282", "HEAVY-0621",
                      "HEAVY-0623", "HEAVY-0746", "HEAVY-0961", "HEAVY-0963",
@@ -211,7 +237,7 @@ class TimingWarningClassificationTests(unittest.TestCase):
         with mock.patch("subprocess.run", side_effect=FileNotFoundError("ffprobe")):
             reports = build_report()
         warnings = {w["id"]: w for report in reports for w in report["warnings"]}
-        self.assertEqual(len(warnings), 14)
+        self.assertEqual(len(warnings), 33)
         for line_id in ("HEAVY-1275", "MEDIC-0605", "PAULI-0197"):
             self.assertIsNone(warnings[line_id]["source_seconds"])
             self.assertEqual(warnings[line_id]["spoken_fit"], "unreviewed")

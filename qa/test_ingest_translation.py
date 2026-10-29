@@ -89,6 +89,27 @@ class IngestIsolationTests(unittest.TestCase):
             "id\tpath\thungarian\ttags\nSCOUT-0001\tscout.mp3\tFutás!\t[panicked, speaking fast]\n",
         )
 
+    def test_reingest_preserves_derived_enrichment_columns(self):
+        # Seed a corpus that already carries derived timing/enrichment columns.
+        target = self.corpus / "scout.tsv"
+        target.write_text(
+            "id\tpath\thungarian\ttags\toriginal_duration_sec\t"
+            "estimated_hu_syllables\trequired_syllables_per_second\t"
+            "timing_risk\ttts_text\tsuggested_shorter_hungarian\t"
+            "suggested_syllables_per_second\n"
+            "SCOUT-0001\tscout.mp3\tFutás!\t[panicked, speaking fast]\t2.0\t4"
+            "\t2.0\tLOW\t[panicked, speaking fast] Futás!\t\t\n",
+            encoding="utf-8")
+        # Re-ingesting the identical line must keep the derived cells intact.
+        status, _ = self.ingest("scout", "SCOUT-0001|Futás!|[panicked, speaking fast]\n")
+        self.assertEqual(status, 0)
+        content = target.read_text(encoding="utf-8")
+        self.assertIn("original_duration_sec", content)
+        self.assertIn(
+            "SCOUT-0001\tscout.mp3\tFutás!\t[panicked, speaking fast]\t2.0\t4"
+            "\t2.0\tLOW\t[panicked, speaking fast] Futás!",
+            content)
+
     def test_mixed_block_accepts_requested_rows_only_and_reports_failure(self):
         status, output = self.ingest(
             "scout", "SCOUT-0001|Szia!|[excited]\nSNIPE-0001|Viszlát!|[excited]\n"

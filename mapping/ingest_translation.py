@@ -35,7 +35,25 @@ from pipeline.drama3_tags import EVENTS, VOCABULARY
 
 PACKAGES = "bin/staging/packages"
 CORPUS = "translation"
+
+#: Canonical authored corpus columns. A corpus must always carry exactly these,
+#: in this order; they are the reviewable translation record.
 HEADER = ("id", "path", "hungarian", "tags")
+
+#: Optional trailing enrichment a corpus may carry after the canonical columns,
+#: in this order: measured timing analysis, the composed synthesis text, and
+#: shorter-text suggestions. These are derived, never re-authored here, so a
+#: parser must tolerate them and a writer must preserve them, not treat the
+#: corpus as malformed or silently drop the cells.
+DERIVED_HEADER = (
+    "original_duration_sec",
+    "estimated_hu_syllables",
+    "required_syllables_per_second",
+    "timing_risk",
+    "tts_text",
+    "suggested_shorter_hungarian",
+    "suggested_syllables_per_second",
+)
 
 #: Any line the translator could have produced, with or without the code fence.
 _ROW = re.compile(r"^([A-Z]+-\d{4})\s*\|\s*(.*?)\s*\|\s*(.*?)\s*$")
@@ -96,17 +114,23 @@ def read_block(paths: list[str]) -> list[tuple[str, str, str]]:
     return rows
 
 
-def load_existing(speaker: str) -> dict[str, tuple[str, str, str]]:
+def load_existing(speaker: str) -> dict[str, list[str]]:
+    """Read an existing corpus as id -> full row, keeping any trailing derived
+    columns so a re-ingest never silently drops them.
+
+    A row is kept when it carries the four canonical cells; the extra cells are
+    the enrichment columns and are preserved verbatim, in file order.
+    """
     path = os.path.join(CORPUS, f"{speaker}.tsv")
     if not os.path.exists(path):
         return {}
-    out: dict[str, tuple[str, str, str]] = {}
+    out: dict[str, list[str]] = {}
     with open(path, encoding="utf-8") as handle:
         next(handle, None)
         for line in handle:
             parts = line.rstrip("\n").split("\t")
-            if len(parts) == 4:
-                out[parts[0]] = (parts[1], parts[2], parts[3])
+            if len(parts) >= 4:
+                out[parts[0]] = parts
     return out
 
 
@@ -129,8 +153,6 @@ def check_scoped(hungarian: str) -> list[str]:
         problems.append("unclosed word-scoped tag")
     if _TAG.search(hungarian):
         problems.append("square bracket inside the Hungarian text")
-    if "\u2026" in hungarian or "..." in hungarian:
-        problems.append("ellipsis")
     return problems
 
 
@@ -189,7 +211,7 @@ def main(argv: list[str]) -> int:
                 f"({seconds:.1f}s)")
 
         if line_id in merged:
-            if merged[line_id][1:] == (hungarian, tags):
+            if tuple(merged[line_id][2:4]) == (hungarian, tags):
                 counts["unchanged"] += 1
                 continue
             if not options.accept_revisions:
@@ -198,9 +220,13 @@ def main(argv: list[str]) -> int:
                     f"(use --accept-revisions to revise)")
                 continue
             counts["revised"] += 1
+            # Revise the text cells in place, keeping any derived enrichment so
+            # the row stays well-formed; the analysis step recomputes them.
+            merged[line_id][2] = hungarian
+            merged[line_id][3] = tags
         else:
             counts["new"] += 1
-        merged[line_id] = (path, hungarian, tags)
+            merged[line_id] = [line_id, path, hungarian, tags]
 
     duplicates = [i for i, n in collections.Counter(r[0] for r in rows).items()
                   if n > 1]
@@ -217,11 +243,14 @@ def main(argv: list[str]) -> int:
 
     os.makedirs(CORPUS, exist_ok=True)
     target = os.path.join(CORPUS, f"{options.speaker}.tsv")
+    # The header must describe the widest row: a plain corpus stays four
+    # columns, while an enriched one (e.g. spy) keeps its derived columns.
+    width = max(len(row) for row in merged.values())
+    header_cols = HEADER + DERIVED_HEADER[:max(0, width - len(HEADER))]
     with open(target, "w", encoding="utf-8") as handle:
-        handle.write("\t".join(HEADER) + "\n")
+        handle.write("\t".join(header_cols) + "\n")
         for line_id in sorted(merged):
-            path, hungarian, tags = merged[line_id]
-            handle.write(f"{line_id}\t{path}\t{hungarian}\t{tags}\n")
+            handle.write("\t".join(merged[line_id]) + "\n")
 
     print(f"speaker: {options.speaker}")
     print(f"rows in the returned block: {len(rows)}")

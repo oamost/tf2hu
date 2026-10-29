@@ -290,7 +290,19 @@ class ManifestTests(unittest.TestCase):
             trials = [trial for trial in first if trial.speaker == speaker]
             with self.subTest(speaker=speaker):
                 self.assertEqual(len(trials), 10)
-                self.assertEqual(sum(1 for t in trials if t.tags.strip()), 5)
+                # Mixed corpora keep the 5 tagged / 5 plain split; a fully
+                # tagged corpus (the revised spy) has no plain lines, so its
+                # whole sample is tagged.
+                plain = self._plain_line_count(speaker)
+                expected_tagged = 5 if plain >= 5 else len(trials)
+                self.assertEqual(sum(1 for t in trials if t.tags.strip()),
+                                 expected_tagged)
+
+    def _plain_line_count(self, speaker: str) -> int:
+        path = Path("translation") / f"{speaker}.tsv"
+        with path.open(encoding="utf-8", newline="") as handle:
+            return sum(1 for row in csv.DictReader(handle, delimiter="\t")
+                       if not row["tags"].strip())
 
     def test_manifest_arms_differ_only_by_the_prefix(self):
         for trial in accents.experiment_manifest():

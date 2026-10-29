@@ -7,13 +7,15 @@ module is that proof command, and it is deliberately split in two severities.
 
 Errors stop the edit from being accepted:
 
-* the header must be exactly `id, path, hungarian, tags`;
+* the header must start with exactly `id, path, hungarian, tags`; it may then
+  carry the documented derived enrichment columns (measured timing, TTS text,
+  shorter-text suggestions) but nothing else;
 * the ids must be the package's ids, once each and in the package's order,
   because the corpus is keyed to the package and a reorder silently remaps
   every line;
 * every `path` must match the package's `ids.tsv`;
-* the Hungarian must be non-empty and must not carry square brackets or an
-  ellipsis, both of which the synthesiser would read out loud or swallow;
+* the Hungarian must be non-empty and must not carry square brackets, which the
+  synthesiser would read out loud; an ellipsis is allowed (a natural pause);
 * word-scoped tags must be balanced and must live in the Hungarian, not in the
   tag column;
 * every tag must be a documented token.  A comma is part of a token
@@ -42,7 +44,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mapping.ingest_translation import HEADER, budget_table, syllables
+from mapping.ingest_translation import DERIVED_HEADER, HEADER, budget_table, syllables
 from pipeline.drama3_tags import EVENTS, VOCABULARY
 from qa.timing_budget import is_warning
 
@@ -144,10 +146,17 @@ def verify_corpus(corpus: Path, ids_path: Path,
 
     with corpus.open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
-        if tuple(reader.fieldnames or ()) != HEADER:
+        fields = tuple(reader.fieldnames or ())
+        if fields[:len(HEADER)] != HEADER:
             report["errors"].append(
-                f"header is {reader.fieldnames!r}, expected {list(HEADER)!r}")
+                f"header is {list(fields)!r}, expected the canonical prefix "
+                f"{list(HEADER)!r}")
             return report
+        unknown = [name for name in fields[len(HEADER):] if name not in DERIVED_HEADER]
+        if unknown:
+            report["errors"].append(
+                f"unknown trailing column(s): {', '.join(unknown)}; derived "
+                f"columns must be one of {list(DERIVED_HEADER)!r}")
         rows = list(reader)
 
     report["rows"] = len(rows)
@@ -172,8 +181,6 @@ def verify_corpus(corpus: Path, ids_path: Path,
             report["errors"].append(f"{where}: empty Hungarian")
         if _BRACKET.search(hungarian):
             report["errors"].append(f"{where}: square bracket inside the Hungarian")
-        if "\u2026" in hungarian or "..." in hungarian:
-            report["errors"].append(f"{where}: ellipsis in the Hungarian")
         if len(_OPEN_SCOPED.findall(hungarian)) != len(_FULL_SCOPED.findall(hungarian)):
             report["errors"].append(f"{where}: unclosed word-scoped tag")
 

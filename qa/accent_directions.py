@@ -431,8 +431,15 @@ def experiment_manifest(per_speaker: int = 10) -> list[Trial]:
         tagged.sort(key=lambda row: (budgets[row["id"]][1], row["id"]))
         plain.sort(key=lambda row: (budgets[row["id"]][1], row["id"]))
         take_tagged = per_speaker - per_speaker // 2
-        for row in _evenly(tagged, take_tagged) + _evenly(
-                plain, per_speaker - take_tagged):
+        selected = _evenly(tagged, take_tagged) + _evenly(
+            plain, per_speaker - take_tagged)
+        # A fully-tagged corpus (the revised spy) has no plain lines, so top the
+        # sample up from the tagged pool to keep the per-speaker count stable.
+        if len(selected) < per_speaker:
+            chosen = {row["id"] for row in selected}
+            remaining = [row for row in tagged if row["id"] not in chosen]
+            selected += _evenly(remaining, per_speaker - len(selected))
+        for row in selected:
             _path, budget, seconds = budgets[row["id"]]
             trials.append(Trial(
                 speaker=speaker,
