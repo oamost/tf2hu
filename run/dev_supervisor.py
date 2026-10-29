@@ -89,6 +89,7 @@ class Supervisor:
     """One task at a time, with durable phases and conflict-free Git commits."""
 
     def __init__(self, root: str | Path, *, orchestrator: str, store=None,
+                 cpu_only: bool = False,
                  clock: Callable[[], float] | None = None,
                  dispatch: Callable[..., runtime.AgentResult] | None = None,
                  verify: Callable[[Path, str], dict] | None = None,
@@ -97,6 +98,7 @@ class Supervisor:
                  job: Callable[[Path, str], runtime.JobResult] | None = None,
                  cancel: Callable[[Path, str], runtime.CancelResult] | None = None):
         self.root = Path(root).resolve()
+        self.cpu_only = cpu_only
         if orchestrator == "local":
             # No cloud orchestrator is available: the deterministic controller
             # runs the queue and Qwen is the only worker.
@@ -210,7 +212,7 @@ class Supervisor:
     def _worker_model(self) -> str:
         cloud = self._cloud_model
         provider = self._provider(cloud)
-        if provider == "ollama":
+        if self.orchestrator == "local" or provider == self._provider(runtime.QWEN):
             return runtime.QWEN
         if self.store.provider_available(provider, self.clock()):
             return cloud
@@ -228,11 +230,13 @@ class Supervisor:
             row = self.store.get(task.id)
             if row and row["phase"] not in {"complete", "blocked"}:
                 return task, row
-        for task in queue.ready_tasks(tasks, completed, allow_gpu=True):
+        for task in queue.ready_tasks(tasks, completed, allow_gpu=not self.cpu_only):
             row = self.store.get(task.id)
             if row and row["phase"] == "blocked":
                 continue
             return task, row
+        if self.cpu_only:
+            return None, None
         # A GPU card without a command is never "ready"; surface it explicitly
         # instead of silently idling so the missing job is visible.
         for task in tasks:
@@ -263,7 +267,7 @@ class Supervisor:
         return {"active": active, "blocked": blocked,
                 "completed": len(completed), "ready": [
                     task.id for task in queue.ready_tasks(tasks, completed,
-                                                          allow_gpu=True)]}
+                                                          allow_gpu=not self.cpu_only)]}
 
     def launch_qwen(self, task_id: str, *, approved: bool = False,
                     on_session: Callable[[str], None] | None = None
@@ -348,6 +352,9 @@ class Supervisor:
         if task is None:
             return {"task_id": None, "outcome": "idle",
                     "detail": "no ready dependency-satisfied task"}
+        if self.cpu_only and task.kind != "CPU":
+            return {"task_id": task.id, "outcome": "stopped",
+                    "detail": "unresolved non-CPU claim; inspect before starting CPU tasks"}
         if row is None:
             baseline = self._snapshot()
             if not self.store.claim(task, baseline["head"]):
@@ -367,6 +374,10 @@ class Supervisor:
         for _ in range(limit):
             result = self.run_once()
             results.append(result)
+            if self.cpu_only:
+                print(f"[CPU] {result.get('task_id') or '-'}: "
+                      f"{result['outcome']} {str(result.get('detail', ''))[:250]}",
+                      file=sys.stderr, flush=True)
             if result["outcome"] in {"idle", "stopped"}:
                 break
         return results
@@ -440,7 +451,8 @@ class Supervisor:
         result = self.dispatch(self.root, model, self._prompt(task, extra),
                                "tf2hu-worker",
                                self._session_callback(task.id, attempt))
-        if result.status in {"quota", "unavailable"} and provider != "ollama":
+        if (result.status in {"quota", "unavailable"}
+                and provider != self._provider(runtime.QWEN)):
             # A cloud provider outage is not a failed attempt: cool the
             # provider down and re-dispatch the same task on the same attempt,
             # falling back to Qwen.  Ollama never cools down (it is the
@@ -537,7 +549,8 @@ class Supervisor:
         )
         result = self.review(self.root, model, prompt, None)
         provider = self._provider(model)
-        if result.status in {"quota", "unavailable"} and provider != "ollama":
+        if (result.status in {"quota", "unavailable"}
+                and provider != self._provider(runtime.QWEN)):
             # A cloud provider outage is not a review finding: cool the
             # provider down and re-review on Qwen instead of spending one of
             # the card's repair attempts.
@@ -712,11 +725,20 @@ def main(argv: list[str] | None = None) -> int:
     modes.add_argument("--once", action="store_true")
     modes.add_argument("--until-idle", action="store_true")
     parser.add_argument("--max-tasks", type=int, default=None)
+    parser.add_argument("--cpu-only", action="store_true",
+                        help="only dispatch ready CPU cards; never run GPU/HUMAN cards")
+    parser.add_argument("--approve-local", action="store_true",
+                        help="owner authorizes unattended local-model work for this invocation")
     parser.add_argument("--orchestrator", required=True,
                         help="exact orchestrator model ID, or 'local' for Qwen-only")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
     args = parser.parse_args(argv)
-    supervisor = Supervisor(args.root, orchestrator=args.orchestrator)
+    if args.orchestrator == "local" and not args.status and not args.approve_local:
+        parser.error("local autonomous work requires --approve-local")
+    if args.cpu_only and args.orchestrator != "local":
+        parser.error("--cpu-only unattended mode currently requires --orchestrator local")
+    supervisor = Supervisor(args.root, orchestrator=args.orchestrator,
+                            cpu_only=args.cpu_only)
 
     def stop(signum, frame):  # owner stop wins; phases stay reconcilable
         supervisor.stopped = True

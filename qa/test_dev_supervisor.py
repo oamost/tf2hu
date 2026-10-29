@@ -598,3 +598,42 @@ class LocalOnlyTests(unittest.TestCase):
                 self.assertEqual(worker.calls[0]["model"], runtime.QWEN)
             finally:
                 repo.close()
+
+
+class CpuAutopilotTests(unittest.TestCase):
+    """CPU-only queue selection must never claim or execute a GPU/HUMAN card."""
+
+    def test_cpu_mode_skips_gpu_and_human_without_stalling_ready_cpu(self):
+        repo = Repo([
+            card("T1.1", scope="src/gpu.py", kind="GPU", command="echo run"),
+            card("T1.2", scope="src/a.py", kind="CPU"),
+            card("T1.3", scope="src/human.py", kind="HUMAN"),
+        ])
+        try:
+            worker = Worker()
+            ctrl = repo.supervisor(orchestrator="local", cpu_only=True,
+                                   dispatch=worker, verify=proven(), review=Reviewer())
+            results = ctrl.run_until_idle()
+            self.assertEqual([r["outcome"] for r in results], ["done", "idle"])
+            self.assertEqual(worker.calls[0]["model"], runtime.QWEN)
+            self.assertEqual(len(worker.calls), 1)
+            self.assertEqual(repo.store.get("T1.1"), None)
+            self.assertEqual(repo.store.get("T1.3"), None)
+            self.assertIsNotNone(repo.store.get("T1.2"))
+        finally:
+            repo.close()
+
+    def test_cpu_mode_stops_on_previously_claimed_gpu(self):
+        repo = Repo([card("T1.1", scope="src/gpu.py", kind="GPU", command="echo run"),
+                     card("T1.2", scope="src/a.py", kind="CPU")])
+        try:
+            tasks = queue.load_tasks(repo.root / "WORK.md", repo.root / "DONE.md")
+            assert repo.store.claim(tasks[0], repo.head())
+            ctrl = repo.supervisor(orchestrator="local", cpu_only=True,
+                                   dispatch=lambda *a: self.fail("must not dispatch"))
+            result = ctrl.run_once()
+            self.assertEqual(result["outcome"], "stopped")
+            self.assertEqual(result["task_id"], "T1.1")
+            self.assertEqual(repo.store.get("T1.2"), None)
+        finally:
+            repo.close()

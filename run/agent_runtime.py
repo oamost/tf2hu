@@ -49,7 +49,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import quote
 
-QWEN = "ollama/qwen3.8:27b-64k-mtp3"
+QWEN = os.environ.get("TF2HU_LOCAL_MODEL", "ollama/qwen3.8:27b-64k-mtp3")
 DEEPSEEK = "opencode/deepseek-v4.1-flash-free#high"
 DEFAULT_GPT = "openai/gpt-6-luna#medium"
 
@@ -254,6 +254,8 @@ def run_agent(root: Path, model: str, prompt: str, *, agent: str = "tf2hu-worker
         "--format", "json",
         prompt,
     ]
+    if os.environ.get("TF2HU_CPU_AUTOPILOT") == "1":
+        cmd.insert(-1, "--auto")  # explicit owner-authorized unattended run
     notified: set[str] = set()
     observed = {"session": ""}
     pending: queue.SimpleQueue[str] = queue.SimpleQueue()
