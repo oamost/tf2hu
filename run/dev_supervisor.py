@@ -265,10 +265,84 @@ class Supervisor:
                     task.id for task in queue.ready_tasks(tasks, completed,
                                                           allow_gpu=True)]}
 
+    def launch_qwen(self, task_id: str, *, approved: bool = False,
+                    on_session: Callable[[str], None] | None = None
+                    ) -> runtime.AgentResult:
+        """Opt-in single-session launch; never invoked by the queue phase loop.
+
+        The caller owns approval and the session callback.  Every dispatch keeps
+        a pending claim until independent proof/recovery in later cards.
+        """
+        if approved is not True:
+            raise SupervisorError("Qwen launch requires explicit approval")
+        lock = self.root / "state/dev_qwen.lock"
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        with lock.open("a+") as lease:
+            try:
+                fcntl.flock(lease.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise SupervisorError("concurrent Qwen launch refused") from exc
+            try:
+                tasks = self._tasks()
+                completed = queue.completed_ids(self.done_path)
+                rows = {task.id: self.store.get(task.id) for task in tasks}
+                if any(row is not None and row["phase"] not in {"blocked", "complete"}
+                       for row in rows.values()):
+                    raise SupervisorError("active development job blocks Qwen launch")
+                if task_id not in {task.id for task in queue.ready_tasks(tasks, completed)
+                                   if task.kind == "CPU" and rows[task.id] is None}:
+                    raise SupervisorError(f"task {task_id!r} is not an approved ready CPU card")
+                packet = queue.build_task_packet(self.work_path, self.done_path, task_id)
+                prompt = (packet + "\nImplement only this approved task. "
+                          "Do not delegate, invoke subagents or use other models. "
+                          "Do not edit WORK.md or DONE.md or commit.\n")
+                baseline = self._snapshot()
+                task = next(task for task in tasks if task.id == task_id)
+                if not self.store.claim(task, baseline["head"]):
+                    raise SupervisorError("cannot claim approved Qwen task")
+                self._update(task_id, phase="working",
+                             detail=json.dumps({"baseline": baseline,
+                                                "qwen_launch_pending": True,
+                                                "launch_status": "unknown"}))
+
+                def record_session(session_id: str) -> None:
+                    if session_id:
+                        self._update(task_id, session_id=session_id)
+                    if on_session is not None:
+                        on_session(session_id)
+
+                result = self.dispatch(self.root, runtime.QWEN, prompt,
+                                       "tf2hu-worker", record_session)
+                if result.session_id and not self.store.get(task_id)["session_id"]:
+                    self._update(task_id, session_id=result.session_id)
+                self._merge_detail(task_id, launch_status=result.status,
+                                   cancel=result.cancel)
+                return result
+            finally:
+                fcntl.flock(lease.fileno(), fcntl.LOCK_UN)
+
     def run_once(self) -> dict[str, Any]:
         if self.stopped:
             return {"task_id": None, "outcome": "stopped", "detail": "owner stop"}
+        lock = self.root / "state/dev_qwen.lock"
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        with lock.open("a+") as lease:
+            try:
+                fcntl.flock(lease.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return {"task_id": None, "outcome": "stopped",
+                        "detail": "concurrent development launch holds the lease"}
+            try:
+                return self._run_once_locked()
+            finally:
+                fcntl.flock(lease.fileno(), fcntl.LOCK_UN)
+
+    def _run_once_locked(self) -> dict[str, Any]:
         tasks = self._tasks()
+        if any(self._detail(row).get("qwen_launch_pending")
+               for task in tasks if (row := self.store.get(task.id))):
+            return {"task_id": None, "outcome": "stopped",
+                    "detail": "Qwen launch awaits independent verification"}
         completed = queue.completed_ids(self.done_path)
         task, row = self._select(tasks, completed)
         if task is None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import shutil
 import sqlite3
 import tempfile
@@ -158,6 +159,157 @@ class SupervisorTests(unittest.TestCase):
         repo = Repo(cards, done)
         self.addCleanup(repo.close)
         return repo
+
+    def test_explicit_qwen_launch_uses_exact_packet_without_running_controller(self):
+        repo = self.make([card("T1.1", scope="src/a.py", what="target"),
+                          card("T1.2", scope="src/b.py", what="other")])
+        worker = Worker(writes={})
+        supervisor = repo.supervisor(dispatch=worker)
+        sessions = []
+        result = supervisor.launch_qwen("T1.1", approved=True,
+                                        on_session=sessions.append)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(sessions, ["ses_test_1"])
+        self.assertEqual(len(worker.calls), 1)
+        self.assertEqual(worker.calls[0]["model"], runtime.QWEN)
+        self.assertEqual(worker.calls[0]["agent"], "tf2hu-worker")
+        prompt = worker.calls[0]["prompt"]
+        self.assertIn("task: T1.1\nwhat: target\n", prompt)
+        self.assertIn("scope: src/a.py\nverify: unit\n", prompt)
+        self.assertNotIn("T1.2", prompt)
+        self.assertNotIn("what: other", prompt)
+        self.assertIn("Do not delegate", prompt)
+        self.assertIn("subagent", prompt)
+        self.assertEqual(repo.store.get("T1.1")["phase"], "working")
+        self.assertEqual(repo.store.get("T1.1")["session_id"], "ses_test_1")
+        self.assertEqual(dev_supervisor.json.loads(repo.store.get("T1.1")["detail"])
+                         ["launch_status"], "ok")
+        with self.assertRaisesRegex(dev_supervisor.SupervisorError, "active"):
+            supervisor.launch_qwen("T1.1", approved=True)
+        with contextlib.closing(sqlite3.connect(repo.root / "state/tf2hu.db")) as conn:
+            other = dev_supervisor.Supervisor(
+                repo.root, orchestrator=runtime.DEEPSEEK, store=queue.QueueStore(conn),
+                dispatch=lambda *args: self.fail("duplicate launch"))
+            with self.assertRaisesRegex(dev_supervisor.SupervisorError, "active"):
+                other.launch_qwen("T1.2", approved=True)
+        self.assertEqual(len(worker.calls), 1)
+        self.assertEqual(repo.commits(), 1)
+
+    def test_qwen_claim_is_durable_before_fake_dispatch(self):
+        repo = self.make([card("T1.1"), card("T1.2", scope="src/b.py")])
+        task = queue.load_tasks(repo.root / "WORK.md", repo.root / "DONE.md")[0]
+        seen = []
+
+        def dispatch(root, model, prompt, agent, on_session):
+            with contextlib.closing(sqlite3.connect(repo.root / "state/tf2hu.db")) as conn:
+                row = queue.QueueStore(conn).get("T1.1")
+            seen.append(row)
+            return runtime.AgentResult("ses_one", "ok", "done", "")
+
+        supervisor = repo.supervisor(dispatch=dispatch)
+        supervisor.launch_qwen("T1.1", approved=True)
+        self.assertEqual(seen[0]["task_hash"], queue.task_hash(task))
+        self.assertEqual(seen[0]["phase"], "working")
+        self.assertEqual(seen[0]["base_commit"], repo.head())
+        self.assertEqual(supervisor.run_once()["outcome"], "stopped")
+
+    def test_qwen_callback_failure_preserves_claim_and_session_id(self):
+        repo = self.make([card("T1.1")])
+        calls = []
+
+        def dispatch(root, model, prompt, agent, on_session):
+            on_session("ses_observed")
+            return runtime.AgentResult("ses_observed", "ok", "done", "")
+
+        def fail(session_id):
+            calls.append(session_id)
+            raise RuntimeError("callback failed")
+
+        supervisor = repo.supervisor(dispatch=dispatch)
+        with self.assertRaisesRegex(RuntimeError, "callback failed"):
+            supervisor.launch_qwen("T1.1", approved=True, on_session=fail)
+        self.assertEqual(calls, ["ses_observed"])
+        self.assertEqual(repo.store.get("T1.1")["session_id"], "ses_observed")
+        self.assertEqual(dev_supervisor.json.loads(repo.store.get("T1.1")["detail"])
+                         ["launch_status"], "unknown")
+        with self.assertRaisesRegex(dev_supervisor.SupervisorError, "active"):
+            supervisor.launch_qwen("T1.1", approved=True)
+        self.assertEqual(supervisor.run_once()["outcome"], "stopped")
+
+    def test_qwen_launch_rejects_unapproved_unknown_or_unready_tasks(self):
+        repo = self.make([card("T1.1"), card("T1.2", needs="T1.1",
+                                        scope="src/b.py"),
+                          card("T1.3", kind="HUMAN", scope="src/c.py")])
+        worker = Worker(writes={})
+        supervisor = repo.supervisor(dispatch=worker)
+        for task_id, approved in (("T1.1", False), ("T9.9", True),
+                                  ("T1.2", True), ("T1.3", True)):
+            with self.subTest(task_id=task_id, approved=approved):
+                with self.assertRaises(dev_supervisor.SupervisorError):
+                    supervisor.launch_qwen(task_id, approved=approved)
+        self.assertEqual(worker.calls, [])
+
+    def test_qwen_launch_rejects_concurrent_invocation_and_existing_claim(self):
+        repo = self.make([card("T1.1"), card("T1.2", scope="src/b.py")])
+        attempts = []
+        supervisor = None
+
+        def dispatch(root, model, prompt, agent, on_session):
+            try:
+                supervisor.launch_qwen("T1.2", approved=True)
+            except dev_supervisor.SupervisorError as exc:
+                attempts.append(str(exc))
+            return runtime.AgentResult("ses_one", "ok", "done", "")
+
+        supervisor = repo.supervisor(dispatch=dispatch)
+        supervisor.launch_qwen("T1.1", approved=True)
+        self.assertEqual(len(attempts), 1)
+        self.assertIn("concurrent", attempts[0])
+        with self.assertRaisesRegex(dev_supervisor.SupervisorError, "active"):
+            supervisor.launch_qwen("T1.2", approved=True)
+
+    def test_qwen_launch_does_not_revive_blocked_card(self):
+        repo = self.make([card("T1.1")])
+        task = queue.load_tasks(repo.root / "WORK.md", repo.root / "DONE.md")[0]
+        self.assertTrue(repo.store.claim(task, repo.head()))
+        repo.store.update(task.id, phase="blocked")
+        worker = Worker(writes={})
+        with self.assertRaisesRegex(dev_supervisor.SupervisorError, "ready"):
+            repo.supervisor(dispatch=worker).launch_qwen("T1.1", approved=True)
+        self.assertEqual(worker.calls, [])
+
+    def test_run_once_refuses_dispatch_while_another_supervisor_launches(self):
+        repo = self.make([card("T1.1"), card("T1.2", scope="src/b.py")])
+        other_worker = Worker(writes={})
+        other = repo.supervisor(dispatch=other_worker)
+        outcomes = []
+
+        def dispatch(root, model, prompt, agent, on_session):
+            outcomes.append(other.run_once())
+            return runtime.AgentResult("ses_one", "ok", "done", "")
+
+        first = repo.supervisor(dispatch=dispatch)
+        first.launch_qwen("T1.2", approved=True)
+        self.assertEqual(outcomes[0]["outcome"], "stopped")
+        self.assertEqual(other_worker.calls, [])
+        self.assertIsNone(repo.store.get("T1.1"))
+
+    def test_unconfirmed_session_retains_lease_across_supervisor_instances(self):
+        repo = self.make([card("T1.1"), card("T1.2", scope="src/b.py")])
+        first = repo.supervisor(dispatch=lambda *args: runtime.AgentResult(
+            "ses_unconfirmed", "timeout", "", "still active", cancel="unconfirmed"))
+        result = first.launch_qwen("T1.1", approved=True)
+        self.assertTrue(result.retain_lease)
+        conn = sqlite3.connect(repo.root / "state/tf2hu.db")
+        self.addCleanup(conn.close)
+        worker = Worker(writes={})
+        other = dev_supervisor.Supervisor(
+            repo.root, orchestrator=runtime.DEEPSEEK, store=queue.QueueStore(conn),
+            dispatch=worker, cancel=lambda *args: self.fail("must not cancel implicitly"))
+        with self.assertRaisesRegex(dev_supervisor.SupervisorError, "active"):
+            other.launch_qwen("T1.2", approved=True)
+        self.assertEqual(other.run_once()["outcome"], "stopped")
+        self.assertEqual(worker.calls, [])
 
     def test_happy_path_commits_scope_and_moves_one_card(self):
         repo = self.make([card()])
