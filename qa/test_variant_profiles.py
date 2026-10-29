@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import math
 import re
@@ -85,9 +86,9 @@ class VariantOwnershipCardsTests(unittest.TestCase):
         self.assertEqual(Counter(entry.verdict for entry in self.targets.values()),
                          {"translate": 429})
         self.assertEqual(Counter(row["disposition"] for row in rows),
-                         {"unresolved_source_owner_review": 396,
-                          "preserved_verified_ordinary": 29,
-                          "source_verified_owner_pending_adoption": 4})
+                         {"unresolved_source_owner_review": 395,
+                           "preserved_verified_ordinary": 29,
+                           "source_verified_owner_pending_adoption": 5})
 
     def test_groups_are_stable_source_families_of_at_most_ten_exact_paths(self) -> None:
         rows = self._cards()
@@ -128,7 +129,8 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                     self.assertEqual((row["disposition"], row["performer"], variant),
                                      ("preserved_verified_ordinary", entry.speaker, "base"))
                     self.assertNotEqual(row["ownership_evidence"], "unknown")
-                elif entry.line_id in {"DEMOM-0243", "DEMOM-0244", "DEMOM-0245", "DEMOM-0246"}:
+                elif entry.line_id in {"DEMOM-0243", "DEMOM-0244", "DEMOM-0245", "DEMOM-0246",
+                                       "DEMOM-0247"}:
                     self.assertEqual((row["disposition"], row["performer"], variant),
                                      ("source_verified_owner_pending_adoption", "demoman", "mvm_normal"))
                     self.assertNotEqual(row["ownership_evidence"], "unknown")
@@ -261,6 +263,56 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                           row["ownership_evidence"])
             self.assertIn("f7242ec8987cff9324801ada45c23f651b5b1605", row["ownership_evidence"])
             self.assertIn("#L15337-L15354", row["ownership_evidence"])
+
+    def test_demoman_godlike_loot_has_exact_class_scene_sound_wave_chain(self) -> None:
+        from run.bootstrap import discover_game_installation
+        from srctools.choreo import Entry, parse_scenes_image
+        from srctools.vpk import VPK
+
+        selected = [r for r in self._cards()
+                    if r["group_id"] == "T6.59.demoman_mvm_loot_godlike.01"]
+        self.assertEqual([r["id"] for r in selected], ["DEMOM-0247"])
+        row = selected[0]
+        self.assertEqual((row["disposition"], row["performer"], row["current_variant"]),
+                         ("source_verified_owner_pending_adoption", "demoman", "mvm_normal"))
+        scene_path = "scenes/player/demoman/low/7797.vcd"
+        event_name = "demoman_mvm_loot_godlike01"
+        talker_bytes = (ROOT / "input/scripts/talker/events.txt").read_bytes()
+        self.assertEqual(f"{zlib.crc32(talker_bytes):08x}", "13b65df2")
+        talker = talker_bytes.decode("utf-8")
+        rule = re.search(r"\bRule DemomanMvMLootUltraRare\s*\{([^}]+)\}", talker)
+        response = re.search(r"\bResponse DemomanMvMLootUltraRare\s*\{([^}]+)\}", talker)
+        self.assertIsNotNone(rule)
+        self.assertIsNotNone(response)
+        self.assertRegex(rule.group(1), r"criteria\s+ConceptMvMLootUltraRare\s+IsDemoman\b")
+        self.assertIn("Response DemomanMvMLootUltraRare", rule.group(1))
+        self.assertIn(f'"{scene_path}"', response.group(1))
+        game = discover_game_installation()
+        with VPK(Path(game["game_root"]) / "tf/tf2_misc_dir.vpk") as archive:
+            image = archive["scenes/scenes.image"]
+            self.assertEqual(f"{image.crc:08x}", "ddc08fe3")
+            scenes = parse_scenes_image(io.BytesIO(image.read()))
+        scene_crc = Entry(scene_path, 0, 0, 0, [], None).checksum
+        self.assertEqual(scene_crc, 0xb7406345)
+        self.assertEqual(scenes[scene_crc].sounds, [event_name])
+        sound_bytes = (ROOT / "input/scripts/game_sounds_vo.txt").read_bytes()
+        self.assertEqual(f"{zlib.crc32(sound_bytes):08x}", "5a5df3eb")
+        event = Keyvalues.parse(sound_bytes.decode("utf-8")).find_key(event_name)
+        self.assertEqual(event["wave"], "vo/demoman_mvm_loot_godlike01.mp3")
+        self.assertEqual(event["channel"], "CHAN_VOICE")
+        self.assertEqual(event["pitch"], "PITCH_NORM")
+        self.assertEqual(row["path"], "sound/" + event["wave"])
+        wave_bytes = (ROOT / "input" / row["path"]).read_bytes()
+        self.assertEqual(len(wave_bytes), 59666)
+        self.assertEqual(f"{zlib.crc32(wave_bytes):08x}", "2c527d25")
+        self.assertEqual(hashlib.sha256(wave_bytes).hexdigest(),
+                         "bf1d54e73f043948498d302e1cc5817baf76470b6b8cfe9dd92e46cb13784bcd")
+        self.assertEqual(row["source_wave_evidence"],
+                         "input/scripts/game_sounds_vo.txt#demoman_mvm_loot_godlike01")
+        self.assertIn("input/scripts/talker/events.txt#Rule DemomanMvMLootUltraRare",
+                      row["ownership_evidence"])
+        self.assertIn(f"tf2_misc_dir.vpk#scenes/scenes.image@crc32=ddc08fe3#{scene_path}",
+                      row["ownership_evidence"])
 
 
 class VariantProfilesTests(unittest.TestCase):
