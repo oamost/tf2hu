@@ -146,9 +146,33 @@ class IdentityAndOrderTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     load(turns=[turn(bad, 0, "redmond", 0, 6, 0.0, 4.5)])
 
+    def test_turn_id_requires_stable_identifier_even_with_evidence(self):
+        for bad in ("!!!", "MB--0027", "MB-0027!", "mb0027", "2MB0027"):
+            with self.subTest(bad=bad):
+                turns = base_turns()
+                turns[0] = turn(bad, 0, "redmond", 0, 6, 0.0, 2.0)
+                with self.assertRaisesRegex(ValueError, "stable"):
+                    load(turns=turns, evidence={bad: "attribution evidence", "MB0028": EVIDENCE["MB0028"]})
+
+    def test_uppercase_turn_id_with_underscore_is_valid(self):
+        turns = base_turns()
+        turns[0] = turn("MB_0027", 0, "redmond", 0, 6, 0.0, 2.0)
+        self.assertTrue(load(turns=turns, evidence={"MB_0027": "attribution evidence",
+                                                   "MB0028": EVIDENCE["MB0028"]}).render_ready)
+
+    def test_real_catalogue_scene_id_with_derived_turn_id(self):
+        scene = dt.load_scene("MB-0027", **ctx_kwargs(
+            turns=[turn("MB-0027-T01", 0, "", 0, len(HU_TEXT), 0.0, 4.5)],
+            evidence=None,
+        ))
+        self.assertEqual(scene.scene_id, "MB-0027")
+        self.assertEqual(scene.pending_turn_ids, ("MB-0027-T01",))
+
     def test_scene_id_must_be_stable(self):
-        with self.assertRaisesRegex(ValueError, "stable"):
-            dt.load_scene("BAD SCENE", **ctx_kwargs())
+        for bad in ("BAD SCENE", "!!!", "MB--0027", "MB-0027!"):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, "stable"):
+                    dt.load_scene(bad, **ctx_kwargs())
 
 
 class ActorAttributionTests(unittest.TestCase):
@@ -452,6 +476,21 @@ class TsvTests(unittest.TestCase):
             with self.subTest(row=row):
                 with self.assertRaises(ValueError):
                     dt.read_turns_tsv(self.HEADER + "\n" + row + "\n")
+
+    def test_invalid_turn_ids_rejected_through_tsv(self):
+        for bad in ("!!!", "MB--0027", "MB-0027!", "mb0027", "2MB0027"):
+            with self.subTest(bad=bad):
+                tsv = EXPECTED_TSV.replace("MB0027\t", bad + "\t", 1)
+                with self.assertRaisesRegex(ValueError, "stable"):
+                    dt.load_scene_tsv(tsv, SCENE_ID, **ctx_kwargs(
+                        evidence={bad: "attribution evidence", "MB0028": EVIDENCE["MB0028"]}))
+
+    def test_real_catalogue_scene_and_derived_turn_id_through_tsv(self):
+        row = "MB-0027-T01\t0\t\t0\t12\t0.0\t4.5\t\t-1\n"
+        scene = dt.load_scene_tsv(self.HEADER + "\n" + row, "MB-0027", **ctx_kwargs(
+            evidence=None))
+        self.assertEqual(scene.scene_id, "MB-0027")
+        self.assertEqual(scene.pending_turn_ids, ("MB-0027-T01",))
 
     def test_canonical_serialization(self):
         self.assertEqual(dt.to_tsv(load()), EXPECTED_TSV)

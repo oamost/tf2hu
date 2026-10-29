@@ -17,7 +17,7 @@ from dataclasses import dataclass
 DIGEST_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 INT_RE = re.compile(r"^-?\d+$")
 SPACE_RE = re.compile(r"\s")
-STABLE_ID_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+STABLE_ID_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)*$")
 
 PAUSE_NONE = -1
 PAUSE_TOLERANCE_MS = 100.0
@@ -70,7 +70,7 @@ class SceneMap:
 
 def _validate_scene_id(scene_id):
     if not isinstance(scene_id, str) or not STABLE_ID_RE.fullmatch(scene_id):
-        raise ValueError("scene id must be a stable identifier like SCENE_DEMO_01")
+        raise ValueError("scene id must be a stable identifier like MB-0027")
 
 
 def _validate_digest(value, what):
@@ -131,9 +131,8 @@ def _evidence_for(evidence, turn_id):
 
 
 def _validate_turn_id_style(turn_id, where):
-    if not isinstance(turn_id, str) or not turn_id or turn_id != turn_id.strip() \
-            or SPACE_RE.search(turn_id):
-        raise ValueError(f"{where} must be a stable non-blank token")
+    if not isinstance(turn_id, str) or not STABLE_ID_RE.fullmatch(turn_id):
+        raise ValueError(f"{where} must be a stable identifier like MB-0027-T01")
 
 
 def _validate_turns_structural(turns, allowed_actors):
