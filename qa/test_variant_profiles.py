@@ -86,9 +86,9 @@ class VariantOwnershipCardsTests(unittest.TestCase):
         self.assertEqual(Counter(entry.verdict for entry in self.targets.values()),
                          {"translate": 429})
         self.assertEqual(Counter(row["disposition"] for row in rows),
-                         {"unresolved_source_owner_review": 390,
+                         {"unresolved_source_owner_review": 388,
                            "preserved_verified_ordinary": 29,
-                           "source_verified_owner_pending_adoption": 10})
+                           "source_verified_owner_pending_adoption": 12})
 
     def test_groups_are_stable_source_families_of_at_most_ten_exact_paths(self) -> None:
         rows = self._cards()
@@ -131,7 +131,8 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                     self.assertNotEqual(row["ownership_evidence"], "unknown")
                 elif entry.line_id in {"DEMOM-0243", "DEMOM-0244", "DEMOM-0245", "DEMOM-0246",
                                        "DEMOM-0247", "DEMOM-0248", "DEMOM-0249",
-                                       "DEMOM-0250", "DEMOM-0251", "DEMOM-0252"}:
+                                       "DEMOM-0250", "DEMOM-0251", "DEMOM-0252",
+                                       "DEMOM-0253", "DEMOM-0254"}:
                     self.assertEqual((row["disposition"], row["performer"], variant),
                                      ("source_verified_owner_pending_adoption", "demoman", "mvm_normal"))
                     self.assertNotEqual(row["ownership_evidence"], "unknown")
@@ -450,6 +451,73 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                 self.assertEqual(row["source_wave_evidence"],
                                  f"input/scripts/game_sounds_vo.txt#{event_name}")
                 self.assertIn("input/scripts/talker/events.txt#Rule DemomanMannhattanGateAttack",
+                              row["ownership_evidence"])
+                self.assertIn(f"tf2_misc_dir.vpk#scenes/scenes.image@crc32=ddc08fe3#{scene_path}",
+                              row["ownership_evidence"])
+
+    def test_demoman_mannhattan_gate_take_has_exact_class_scene_sound_wave_chain(self) -> None:
+        from run.bootstrap import discover_game_installation
+        from srctools.choreo import Entry, parse_scenes_image
+        from srctools.vpk import VPK
+
+        selected = {r["id"]: r for r in self._cards()
+                    if r["group_id"] == "T6.59.demoman_mvm_mannhattan_gate_take.01"}
+        # The response scene order (7801, 7802) is crossed against the take
+        # numbers: 7802.vcd plays take01, 7801.vcd plays take02.
+        expected = {"DEMOM-0253": (7802, "demoman_mvm_mannhattan_gate_take01"),
+                    "DEMOM-0254": (7801, "demoman_mvm_mannhattan_gate_take02")}
+        self.assertEqual(set(selected), set(expected))
+        for row in selected.values():
+            self.assertEqual((row["disposition"], row["performer"], row["current_variant"]),
+                             ("source_verified_owner_pending_adoption", "demoman", "mvm_normal"))
+        talker_bytes = (ROOT / "input/scripts/talker/events.txt").read_bytes()
+        self.assertEqual(f"{zlib.crc32(talker_bytes):08x}", "13b65df2")
+        talker = talker_bytes.decode("utf-8")
+        rule = re.search(r"\bRule DemomanMannhattanGateTake\s*\{([^}]+)\}", talker)
+        response = re.search(r"\bResponse DemomanMannhattanGateTake\s*\{([^}]+)\}", talker)
+        self.assertIsNotNone(rule)
+        self.assertIsNotNone(response)
+        self.assertRegex(rule.group(1), r"criteria\s+ConceptMannhattanGateTake\s+IsDemoman\b")
+        self.assertIn("Response DemomanMannhattanGateTake", rule.group(1))
+        # The response is the complete scene set for this class callout.
+        self.assertEqual(re.findall(r'scene\s+"([^"]+)"', response.group(1)),
+                         ["scenes/player/demoman/low/7801.vcd",
+                          "scenes/player/demoman/low/7802.vcd"])
+        game = discover_game_installation()
+        with VPK(Path(game["game_root"]) / "tf/tf2_misc_dir.vpk") as archive:
+            image = archive["scenes/scenes.image"]
+            self.assertEqual(f"{image.crc:08x}", "ddc08fe3")
+            scenes = parse_scenes_image(io.BytesIO(image.read()))
+        sound_bytes = (ROOT / "input/scripts/game_sounds_vo.txt").read_bytes()
+        self.assertEqual(f"{zlib.crc32(sound_bytes):08x}", "5a5df3eb")
+        sounds = Keyvalues.parse(sound_bytes.decode("utf-8"))
+        wave_bytes = {
+            "DEMOM-0253": (45037, "15a53df8",
+                           "c9b7f7d8476656c2a63656b00638157bd98d566eadcb68ed4d0a7c72beba6274"),
+            "DEMOM-0254": (41694, "a4d003f8",
+                           "edc818401ee7a710089677c6fe54889d2277e0d0e0d408577ee7b90c129181d6"),
+        }
+        scene_crcs = {7801: 0xe947b7c4, 7802: 0xaee7cd14}
+        for line_id, (number, event_name) in expected.items():
+            row = selected[line_id]
+            with self.subTest(line_id=line_id):
+                scene_path = f"scenes/player/demoman/low/{number}.vcd"
+                self.assertIn(f'"{scene_path}"', response.group(1))
+                scene_crc = Entry(scene_path, 0, 0, 0, [], None).checksum
+                self.assertEqual(scene_crc, scene_crcs[number])
+                self.assertEqual(scenes[scene_crc].sounds, [event_name])
+                event = sounds.find_key(event_name)
+                self.assertEqual(event["wave"], row["path"].removeprefix("sound/"))
+                self.assertEqual(event["channel"], "CHAN_VOICE")
+                self.assertEqual(event["pitch"], "PITCH_NORM")
+                raw = (ROOT / "input" / row["path"]).read_bytes()
+                length, crc, sha = wave_bytes[line_id]
+                self.assertEqual(len(raw), length)
+                self.assertEqual(f"{zlib.crc32(raw):08x}", crc)
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), sha)
+                self.assertEqual(row["source_wave_evidence"],
+                                 f"input/scripts/game_sounds_vo.txt#{event_name}")
+                self.assertIn("input/scripts/talker/events.txt#Rule DemomanMannhattanGateTake",
                               row["ownership_evidence"])
                 self.assertIn(f"tf2_misc_dir.vpk#scenes/scenes.image@crc32=ddc08fe3#{scene_path}",
                               row["ownership_evidence"])
