@@ -66,7 +66,9 @@ Keep authored code flat, one file per domain; no versioned duplicate files.
 - Durable knowledge belongs in project Agent Memory: search before nontrivial
   work, save concise verified evidence, explicitly supersede stale notes. No
   secrets/guesses. Serena is code intelligence, never a knowledge store.
-- Authored Markdown is limited to root AGENTS, WORK and DONE. No knowledge
+- Authored Markdown is limited to root AGENTS, WORK, DONE and the owner-authorized
+  `PROMPT.md` universal session entry prompt. PROMPT references the contract/queue;
+  it is not another task registry or knowledge store. No knowledge
   READMEs or duplicate handoffs; upstream docs under thirdparty are untouched.
 
 ## Session start and efficient tools
