@@ -1,8 +1,12 @@
+import contextlib
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from qa.verify_translation import build_report, tag_groups, verify_corpus
+from qa.verify_translation import build_report, main, tag_groups, verify_corpus
 
 HEADER = "id\tpath\thungarian\ttags\n"
 
@@ -142,6 +146,104 @@ class RealCorpusTests(unittest.TestCase):
         for speaker, report in reports.items():
             with self.subTest(speaker=speaker):
                 self.assertLessEqual(len(report["warnings"]), baseline[speaker])
+
+
+class TimingWarningClassificationTests(unittest.TestCase):
+    def _warning(self, line_id, path, text, budget=1):
+        with tempfile.TemporaryDirectory(dir="thirdparty/tmp") as directory:
+            root = Path(directory)
+            (root / "ids.tsv").write_text(f"id\tpath\n{line_id}\t{path}\n", encoding="utf-8")
+            (root / "text.tsv").write_text(
+                HEADER + f"{line_id}\t{path}\t{text}\t\n", encoding="utf-8")
+            report = verify_corpus(root / "text.tsv", root / "ids.tsv",
+                                   {line_id: (path, budget, 0.4)})
+            self.assertEqual(report["errors"], [])
+            return report["warnings"]
+
+    def test_exact_stretched_text_is_explained_not_suppressed(self):
+        warnings = self._warning("HEAVY-0118", "heavy_battlecry03.mp3", "Raaaaaaaaagh!", 6)
+        self.assertEqual(len(warnings), 1)
+        warning = warnings[0]
+        self.assertIn("timing_class", warning)
+        self.assertEqual(warning["timing_class"], "stretched_text_counter_artifact")
+        self.assertEqual((warning["used"], warning["budget"]), (9, 6))
+        self.assertEqual(warning["spoken_fit"], "unreviewed")
+
+    def test_changed_text_or_path_cannot_inherit_a_counter_artifact_disposition(self):
+        for path, text in (("heavy_battlecry03.mp3", "koordináta"),
+                           ("different.mp3", "Raaaaaaaaagh!")):
+            with self.subTest(path=path, text=text):
+                warnings = self._warning("HEAVY-0118", path, text)
+                self.assertEqual(len(warnings), 1)
+                self.assertIn("timing_class", warnings[0])
+                self.assertEqual(warnings[0]["timing_class"], "unclassified_timing_warning")
+
+    def test_repeated_vowels_are_not_globally_collapsed_or_exempted(self):
+        warnings = self._warning("TEST-0001", "test.mp3", "koordináta")
+        self.assertEqual(warnings[0]["used"], 5)
+        self.assertIn("timing_class", warnings[0])
+        self.assertEqual(warnings[0]["timing_class"], "unclassified_timing_warning")
+
+    def test_annotation_does_not_relax_the_strict_warning_threshold(self):
+        self.assertEqual(self._warning("TEST-0001", "a.mp3", "a e i o u á", 5), [])
+        warnings = self._warning("TEST-0001", "a.mp3", "a e i o u á é", 5)
+        self.assertEqual(len(warnings), 1)
+        self.assertEqual(warnings[0]["used"], 7)
+
+    def test_current_corpus_retains_eleven_artifacts_and_three_exact_source_slot_risks(self):
+        reports = build_report()
+        warnings = {w["id"]: w for report in reports for w in report["warnings"]}
+        self.assertEqual(len(warnings), 14)
+        self.assertTrue(all("timing_class" in w for w in warnings.values()))
+        artifacts = {"HEAVY-0118", "HEAVY-0120", "HEAVY-0282", "HEAVY-0621",
+                     "HEAVY-0623", "HEAVY-0746", "HEAVY-0961", "HEAVY-0963",
+                     "HEAVY-1086", "MEDIC-0146", "MEDIC-0438"}
+        self.assertEqual({i for i, w in warnings.items()
+                          if w["timing_class"] == "stretched_text_counter_artifact"}, artifacts)
+        risks = {"HEAVY-1275": 0.399813, "MEDIC-0605": 0.321438, "PAULI-0197": 0.896188}
+        self.assertEqual({i for i, w in warnings.items()
+                          if w["timing_class"] == "short_spoken_slot_risk"}, set(risks))
+        for line_id, seconds in risks.items():
+            self.assertEqual(warnings[line_id]["source_seconds"], seconds)
+        self.assertTrue(all(w["spoken_fit"] == "unreviewed" for w in warnings.values()))
+
+    def test_missing_duration_probe_does_not_fabricate_source_slot_or_spoken_fit(self):
+        with mock.patch("subprocess.run", side_effect=FileNotFoundError("ffprobe")):
+            reports = build_report()
+        warnings = {w["id"]: w for report in reports for w in report["warnings"]}
+        self.assertEqual(len(warnings), 14)
+        for line_id in ("HEAVY-1275", "MEDIC-0605", "PAULI-0197"):
+            self.assertIsNone(warnings[line_id]["source_seconds"])
+            self.assertEqual(warnings[line_id]["spoken_fit"], "unreviewed")
+
+    def test_verbose_cli_exposes_precise_short_slot_measurement_and_pending_status(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = main(["heavy", "--verbose"])
+        self.assertEqual(status, 0)
+        risk = next(line for line in output.getvalue().splitlines() if "HEAVY-1275" in line)
+        self.assertIn("source=0.399813s", risk)
+        self.assertIn("spoken-fit=unreviewed", risk)
+
+    def test_verbose_cli_renders_missing_source_probe_as_unknown_not_zero(self):
+        output = io.StringIO()
+        with mock.patch("subprocess.run", side_effect=FileNotFoundError("ffprobe")), \
+                contextlib.redirect_stdout(output):
+            status = main(["heavy", "--verbose"])
+        self.assertEqual(status, 0)
+        risk = next(line for line in output.getvalue().splitlines() if "HEAVY-1275" in line)
+        self.assertIn("source=unknown", risk)
+        self.assertIn("spoken-fit=unreviewed", risk)
+
+    def test_invalid_probe_duration_never_becomes_a_numeric_source_slot(self):
+        for duration in (True, "NaN", "Infinity", "-0.5", "0", "invalid", None):
+            with self.subTest(duration=duration):
+                response = mock.Mock(stdout=json.dumps({"format": {"duration": duration}}))
+                with mock.patch("subprocess.run", return_value=response):
+                    reports = build_report(["heavy"])
+                risk = next(w for w in reports[0]["warnings"] if w["id"] == "HEAVY-1275")
+                self.assertIsNone(risk["source_seconds"])
+                self.assertEqual(risk["spoken_fit"], "unreviewed")
 
 
 if __name__ == "__main__":

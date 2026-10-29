@@ -36,7 +36,9 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -58,6 +60,52 @@ _BRACKET = re.compile(r"\[[^\]]*\]")
 _SCOPED_NAMES = ("emphasis", "whisper", "slow", "fast")
 _OPEN_SCOPED = re.compile(r"<(emphasis|whisper|slow|fast)>")
 _FULL_SCOPED = re.compile(r"<(emphasis|whisper|slow|fast)>(.*?)</\1>", re.S)
+
+# Frozen diagnostic dispositions, bound to exact authored text AND source path.
+# These explain counter warnings; they neither rewrite spelling nor accept audio.
+_STRETCHED_WARNINGS = {
+    "HEAVY-0118": ("heavy_battlecry03.mp3", "Raaaaaaaaagh!"),
+    "HEAVY-0120": ("heavy_battlecry05.mp3", "Yaaaaaaaaaaaagh!"),
+    "HEAVY-0282": ("heavy_jeers02.mp3", "Aaaaaaagh!"),
+    "HEAVY-0621": ("mvm/mght/heavy_mvm_m_battlecry03.mp3", "Raaaaaaaaagh!"),
+    "HEAVY-0623": ("mvm/mght/heavy_mvm_m_battlecry05.mp3", "Yaaaaaaaaaaaagh!"),
+    "HEAVY-0746": ("mvm/mght/heavy_mvm_m_jeers02.mp3", "Aaaaaaagh!"),
+    "HEAVY-0961": ("mvm/norm/heavy_mvm_battlecry03.mp3", "Raaaaaaaaagh!"),
+    "HEAVY-0963": ("mvm/norm/heavy_mvm_battlecry05.mp3", "Yaaaaaaaaaaaagh!"),
+    "HEAVY-1086": ("mvm/norm/heavy_mvm_jeers02.mp3", "Aaaaaaagh!"),
+    "MEDIC-0146": ("medic_jeers07.mp3", "Csapaaaat, csapaaaat!"),
+    "MEDIC-0438": ("mvm/norm/medic_mvm_jeers07.mp3", "Csapaaaat, csapaaaat!"),
+}
+_SHORT_SLOT_WARNINGS = {
+    "HEAVY-1275": ("taunts/heavy/heavy_taunt_chest_hit3.mp3", "Három"),
+    "MEDIC-0605": ("taunts/medic/medic_taunt_rps_exert_24.mp3", "Három!"),
+    "PAULI-0197": ("pauling/plng_give_contract_pyro_03.mp3", "Piró? Pauling."),
+}
+
+
+def _timing_class(row: dict[str, str]) -> str:
+    identity = (row["path"], row["hungarian"])
+    if _STRETCHED_WARNINGS.get(row["id"]) == identity:
+        return "stretched_text_counter_artifact"
+    if _SHORT_SLOT_WARNINGS.get(row["id"]) == identity:
+        return "short_spoken_slot_risk"
+    return "unclassified_timing_warning"
+
+
+def _source_slot_seconds(path: str) -> float | None:
+    """Measure an original short-slot budget; unavailable evidence stays unknown."""
+    try:
+        result = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json",
+             str(ROOT / "input/sound/vo" / path)],
+            check=True, capture_output=True, text=True, timeout=10)
+        duration = json.loads(result.stdout)["format"]["duration"]
+        if isinstance(duration, bool):
+            return None
+        seconds = float(duration)
+        return seconds if math.isfinite(seconds) and seconds > 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        return None
 
 
 def tag_groups(tags: str) -> list[str]:
@@ -155,8 +203,11 @@ def verify_corpus(corpus: Path, ids_path: Path,
             used = syllables(row["hungarian"])
             if is_warning(used, budget):
                 report["warnings"].append(
-                    {"id": row["id"], "used": used, "budget": budget,
-                     "ratio": round(used / budget, 2) if budget else None})
+                     {"id": row["id"], "used": used, "budget": budget,
+                      "ratio": round(used / budget, 2) if budget else None,
+                      "timing_class": _timing_class(row),
+                      "source_seconds": None,
+                      "spoken_fit": "unreviewed"})
     return report
 
 
@@ -168,6 +219,13 @@ def build_report(speakers: list[str] | None = None) -> list[dict]:
             continue
         reports.append(verify_corpus(
             corpus, PACKAGES / corpus.stem / "ids.tsv", budgets))
+    # Package and manifest durations are rounded. Probe only the three known
+    # current short-slot risks, without treating any duration as spoken fit.
+    for report in reports:
+        for warning in report["warnings"]:
+            if warning["timing_class"] == "short_spoken_slot_risk":
+                path = _SHORT_SLOT_WARNINGS[warning["id"]][0]
+                warning["source_seconds"] = _source_slot_seconds(path)
     return reports
 
 
@@ -195,8 +253,12 @@ def main(argv: list[str]) -> int:
                     print(f"  FAIL {problem}")
             if options.verbose:
                 for warning in report["warnings"]:
+                    seconds = warning["source_seconds"]
+                    source = "unknown" if seconds is None else f"{seconds:.6f}s"
                     print(f"  warn {warning['id']} {warning['used']}"
-                          f"/{warning['budget']} syllables")
+                          f"/{warning['budget']} syllables "
+                          f"[{warning['timing_class']}; source={source}; "
+                          f"spoken-fit={warning['spoken_fit']}]")
         total_errors = sum(len(report["errors"]) for report in reports)
         total_warnings = sum(len(report["warnings"]) for report in reports)
         print(f"total: {len(reports)} corpora, {total_errors} errors, "
