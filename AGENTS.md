@@ -7,9 +7,11 @@ authorized 2026-10-29. The owner directs priorities; do not invent scope.
 
 Produce the complete, studio-quality Hungarian TF2 dub: natural Hungarian,
 character identity, humour, acting, expression, timing and in-game consistency
-comparable to the English original. This is a private, single-person,
-non-commercial, undistributed hobby; legal/distribution discussion is out of scope.
-Communicate in English; Hungarian is for dub content and performance direction.
+comparable to the English original. Favour natural, in-character Hungarian over
+literal fidelity; jokes, timing and tone outrank word-for-word accuracy. This is a
+private, single-person, non-commercial, undistributed hobby; legal/distribution
+discussion is out of scope. Communicate in English; Hungarian is for dub content
+and performance direction.
 
 Quality choices require compared alternatives, measured results and recorded
 decisions. Drama 3 → RVC → source-verified DSP → mastering → encoding is the
