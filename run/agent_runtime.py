@@ -62,6 +62,14 @@ _QUOTA_TYPES = frozenset({
 # Never treat a transient transport or timeout failure as quota exhaustion,
 # even if its structured message happens to mention a quota code.
 _NON_QUOTA_TYPES = frozenset({"provider.transport", "provider.timeout"})
+# Conservative connectivity-failure detection: a structured provider.transport
+# error, or an anchored "Transport: <code>" message.  Bare timeouts, 5xx,
+# quota codes, truncated output and mixed sessionIDs never match and stay
+# "error".
+_TRANSPORT_RE = re.compile(
+    r"^transport:\s*(?:ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|"
+    r"ENETUNREACH|EHOSTUNREACH|ETIMEDOUT)(?=$|[\s:])",
+    re.IGNORECASE)
 _QUOTA_CODES = (
     "subscription_sharing_usage_limit_exceeded",
     "subscription_sharing_usage_unavailable",
@@ -100,7 +108,8 @@ class AgentResult:
     ``cancel`` is ``not_required`` for a completed run, ``confirmed`` when a
     timed-out or aborted server session was interrupted and verified inactive,
     and ``unconfirmed``/``unsafe`` when the controller must retain the lease.
-    ``status`` is ``ok``, ``quota``, ``timeout``, ``interrupted`` or ``error``.
+    ``status`` is ``ok``, ``quota``, ``unavailable``, ``timeout``,
+    ``interrupted`` or ``error``.
     """
 
     session_id: str
@@ -568,6 +577,10 @@ def _classify(stdout: str, stderr: str, returncode: int | None) -> AgentResult:
                            "mixed sessionIDs in structured agent output: "
                            + ", ".join(sorted(parsed.session_ids)))
     for error in parsed.errors:
+        if _is_unavailable(error):
+            return AgentResult(parsed.session_id, "unavailable", parsed.text,
+                               _error_text(error))
+    for error in parsed.errors:
         if _is_quota(error):
             return AgentResult(parsed.session_id, "quota", parsed.text,
                                _error_text(error))
@@ -590,6 +603,18 @@ def _classify(stdout: str, stderr: str, returncode: int | None) -> AgentResult:
         return AgentResult(parsed.session_id, "error", "",
                            "agent output contained no assistant text")
     return AgentResult(parsed.session_id, "ok", parsed.text, "")
+
+
+def _is_unavailable(error: dict[str, Any]) -> bool:
+    """True only for a provider connectivity failure, never quota or timeout."""
+    kind = str(error.get("type") or "").strip().lower()
+    if kind in _QUOTA_TYPES or kind == "provider.timeout":
+        # A structured quota/timeout event keeps its own status whatever its
+        # message claims.
+        return False
+    if kind == "provider.transport":
+        return True
+    return bool(_TRANSPORT_RE.search(str(error.get("message") or "").strip()))
 
 
 def _is_quota(error: dict[str, Any]) -> bool:

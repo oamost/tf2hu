@@ -88,19 +88,28 @@ class Worker:
 
     def __init__(self, writes: dict[str, str] | None = None,
                  status: str = "ok", quota_for: str = "",
-                 follow_scope: bool = False, quota_times: int = 1):
+                 follow_scope: bool = False, quota_times: int = 1,
+                 unavailable_for: str = "", unavailable_times: int = 1):
         self.writes = writes if writes is not None else {"src/a.py": "value = 2\n"}
         self.status = status
         self.quota_for = quota_for
         self.quota_times = quota_times
         self.quota_hits = 0
         self.follow_scope = follow_scope
+        self.unavailable_for = unavailable_for
+        self.unavailable_times = unavailable_times
+        self.unavailable_hits = 0
         self.calls: list[dict] = []
 
     def __call__(self, root, model, prompt, agent, on_session):
         self.calls.append({"model": model, "agent": agent, "prompt": prompt})
         if on_session:
             on_session(f"ses_test_{len(self.calls)}")
+        if (self.unavailable_for and model.startswith(self.unavailable_for)
+                and self.unavailable_hits < self.unavailable_times):
+            self.unavailable_hits += 1
+            return runtime.AgentResult(
+                "", "unavailable", "", "Transport: ECONNREFUSED: Unable to connect.")
         if (self.quota_for and model.startswith(self.quota_for)
                 and self.quota_hits < self.quota_times):
             self.quota_hits += 1
@@ -120,12 +129,20 @@ class Worker:
 
 
 class Reviewer:
-    def __init__(self, text="Review looks correct.\nREVIEW_APPROVED"):
+    def __init__(self, text="Review looks correct.\nREVIEW_APPROVED",
+                 unavailable_for: str = ""):
         self.text = text
         self.calls = 0
+        self.models: list[str] = []
+        self.unavailable_for = unavailable_for
 
     def __call__(self, root, model, prompt, on_session):
         self.calls += 1
+        self.models.append(model)
+        if self.unavailable_for and model.startswith(self.unavailable_for):
+            return runtime.AgentResult(
+                "ses_rev", "unavailable", "",
+                "Transport: ECONNREFUSED: Unable to connect.")
         return runtime.AgentResult("ses_rev", "ok", self.text, "")
 
 
@@ -299,6 +316,51 @@ class SupervisorTests(unittest.TestCase):
         second = supervisor.run_once()
         self.assertEqual(second["outcome"], "done", second)
         self.assertTrue(worker.calls[-1]["model"].startswith("openai/"))
+
+    def test_unavailable_provider_falls_back_to_qwen_for_the_same_attempt(self):
+        repo = self.make([card()])
+        worker = Worker(unavailable_for="openai/")
+        result = repo.supervisor(dispatch=worker, review=Reviewer(),
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertTrue(worker.calls[0]["model"].startswith("openai/"))
+        self.assertEqual(worker.calls[1]["model"], runtime.QWEN)
+        self.assertFalse(repo.store.provider_available("openai", repo.clock))
+        # The persisted attempt counter proves the fallback reused the card's
+        # first attempt: a fallback that burned an attempt would record 2.
+        self.assertEqual(repo.store.get("T1.1")["attempts"], 1)
+        self.assertNotIn("| T1.1 |", (repo.root / "WORK.md").read_text())
+        self.assertIn("| T1.1 |", (repo.root / "DONE.md").read_text())
+
+    def test_unavailable_cooldown_expires_and_recovers_the_cloud_role(self):
+        repo = self.make([card("T1.1"), card("T1.2", scope="src/b.py")])
+        worker = Worker(unavailable_for="openai/", follow_scope=True)
+        supervisor = repo.supervisor(dispatch=worker, review=Reviewer(),
+                                     verify=proven())
+        first = supervisor.run_once()
+        self.assertEqual(first["outcome"], "done", first)
+        self.assertTrue(worker.calls[0]["model"].startswith("openai/"))
+        self.assertEqual(worker.calls[1]["model"], runtime.QWEN)
+        self.assertFalse(repo.store.provider_available("openai", repo.clock))
+        repo.clock = dev_supervisor.COOLDOWN_SECONDS + 1
+        second = supervisor.run_once()
+        self.assertEqual(second["outcome"], "done", second)
+        self.assertTrue(worker.calls[-1]["model"].startswith("openai/"))
+
+    def test_unavailable_review_falls_back_to_qwen_without_a_repair(self):
+        repo = self.make([card()])
+        worker = Worker()
+        reviewer = Reviewer(unavailable_for="openai/")
+        result = repo.supervisor(dispatch=worker, review=reviewer,
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(len(worker.calls), 1)
+        self.assertEqual(reviewer.calls, 2)
+        self.assertTrue(reviewer.models[0].startswith("openai/"))
+        self.assertEqual(reviewer.models[1], runtime.QWEN)
+        self.assertFalse(repo.store.provider_available("openai", repo.clock))
+        self.assertNotIn("| T1.1 |", (repo.root / "WORK.md").read_text())
+        self.assertIn("| T1.1 |", (repo.root / "DONE.md").read_text())
 
     def test_gpu_card_runs_through_the_job_seam_without_an_agent(self):
         repo = self.make([card("T7.1", scope="-", kind="GPU",

@@ -366,10 +366,14 @@ class Supervisor:
         result = self.dispatch(self.root, model, self._prompt(task, extra),
                                "tf2hu-worker",
                                self._session_callback(task.id, attempt))
-        if result.status == "quota" and provider != "ollama":
+        if result.status in {"quota", "unavailable"} and provider != "ollama":
+            # A cloud provider outage is not a failed attempt: cool the
+            # provider down and re-dispatch the same task on the same attempt,
+            # falling back to Qwen.  Ollama never cools down (it is the
+            # fallback, so cooling it would deadlock).
             self.store.provider_failure(provider,
                                         self.clock() + COOLDOWN_SECONDS,
-                                        result.error or "quota")
+                                        result.error or result.status)
             return self._dispatch_implementer(task, row, attempt, extra)
         if result.status != "ok":
             if attempt >= MAX_SESSIONS:
@@ -458,6 +462,15 @@ class Supervisor:
             "line that is exactly REVIEW_APPROVED or REVIEW_CHANGES_REQUIRED."
         )
         result = self.review(self.root, model, prompt, None)
+        provider = self._provider(model)
+        if result.status in {"quota", "unavailable"} and provider != "ollama":
+            # A cloud provider outage is not a review finding: cool the
+            # provider down and re-review on Qwen instead of spending one of
+            # the card's repair attempts.
+            self.store.provider_failure(provider,
+                                        self.clock() + COOLDOWN_SECONDS,
+                                        result.error or result.status)
+            return self._review(task, row)
         lines = [line.strip() for line in (result.text or "").splitlines()
                  if line.strip()]
         approved = (result.status == "ok" and bool(lines)

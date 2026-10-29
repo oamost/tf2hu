@@ -199,7 +199,7 @@ class RuntimeTests(unittest.TestCase):
             error_event({"type": "provider.transport", "message": "socket closed"}),
             step_finish("stop"),
         ])
-        self.assertEqual(result.status, "error")
+        self.assertEqual(result.status, "unavailable")
         self.assertIn("socket closed", result.error)
 
     def test_nonzero_exit_with_terminal_fails(self):
@@ -241,7 +241,7 @@ class RuntimeTests(unittest.TestCase):
             error_event({"type": "provider.transport",
                          "message": "quota check unavailable while socket closed"}),
         ], returncode=1)
-        self.assertEqual(result.status, "error")
+        self.assertEqual(result.status, "unavailable")
 
     def test_assistant_text_and_stderr_mentioning_quota_are_not_quota(self):
         result, _ = self.run_events([
@@ -249,6 +249,51 @@ class RuntimeTests(unittest.TestCase):
             step_finish("stop"),
         ], stderr="usage_limit_exceeded is just a word here\n")
         self.assertEqual(result.status, "ok")
+
+    # -- transport unavailability -------------------------------------------
+
+    def test_measured_econnrefused_error_is_unavailable(self):
+        # Measured provider failure: exit 0, empty sessionID, structured type
+        # "unknown" and an anchored "Transport: ECONNREFUSED" message.
+        result, _ = self.run_events([
+            error_event(
+                {"type": "unknown",
+                 "message": ("Transport: ECONNREFUSED: Unable to connect. "
+                             "Is the computer able to access the url?")},
+                session=""),
+        ])
+        self.assertEqual(result.status, "unavailable")
+        self.assertIn("Transport: ECONNREFUSED", result.error)
+
+    def test_transport_timeout_code_message_is_unavailable(self):
+        result, _ = self.run_events([
+            error_event({"type": "unknown",
+                         "message": "Transport: ETIMEDOUT: read timeout"}),
+        ])
+        self.assertEqual(result.status, "unavailable")
+
+    def test_socket_error_without_the_transport_prefix_stays_an_error(self):
+        result, _ = self.run_events([
+            step_start(),
+            error_event({"type": "unknown", "message": "socket closed"}),
+        ])
+        self.assertEqual(result.status, "error")
+
+    def test_transport_code_without_the_transport_prefix_stays_an_error(self):
+        result, _ = self.run_events([
+            step_start(),
+            error_event({"type": "unknown",
+                         "message": "ECONNREFUSED: Unable to connect."}),
+        ])
+        self.assertEqual(result.status, "error")
+
+    def test_structured_timeout_event_stays_an_error(self):
+        result, _ = self.run_events([
+            step_start(),
+            error_event({"type": "provider.timeout",
+                         "message": "Transport: ETIMEDOUT after retry"}),
+        ], returncode=1)
+        self.assertEqual(result.status, "error")
 
     # -- invocation contract -------------------------------------------------
 
