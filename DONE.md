@@ -1,13 +1,22 @@
 # DONE.md — proven work
 
-`DONE.md` contains work that is finished **and proven**. Its tier structure is
-identical to `WORK.md`; rows are moved here unchanged, with the Proof cell filled.
+`DONE.md` contains work that is finished **and proven**. Historical tiered rows
+are retained unchanged. New atomic WORK cards move here with every field preserved
+and an added Proof cell; WORK no longer mirrors the historical tier headings.
 
 Rules:
 
 - A row only appears here with reproducible evidence.
 - Never delete history. Never rewrite a proven row's What/Why.
 - Unproven or in-progress work stays in `WORK.md`.
+
+2026-10-29 clarification: historical corpus “zero errors”, engine selection,
+model readiness and mastering measurements prove their recorded scopes, not
+universal semantic approval or current studio-quality audio. Fresh census is
+12,006 translation rows, 11,933 active targets, 795 drops, zero carry and zero
+nonempty regular active outputs. The frozen October 27 judgments remain
+142 bad / 34 ok, bound to those captured takes. Current quality obligations remain
+in the atomic WORK queue; no old What/Why/proof is rewritten by this clarification.
 
 ---
 
