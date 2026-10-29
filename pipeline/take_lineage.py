@@ -334,6 +334,94 @@ def _stage_from_dict(data: dict) -> StageRecord:
 
 
 @dataclass(frozen=True)
+class BatchRecord:
+    """One generation batch and its parentage in a retry split tree.
+
+    A batch is the caller's durable claim about *why* a group of attempts
+    exists: a whole take (part 1 of 1) or one part of a parent batch split into
+    several retries. ``parent_batch_id`` is the only lineage edge, so a failed
+    parent can be reopened and its children listed without guessing from names
+    or timestamps.
+    """
+
+    batch_id: str
+    take_id: str
+    status: str
+    part: int = 1
+    part_count: int = 1
+    parent_batch_id: str | None = None
+    request_sha256: str | None = None
+    detail: dict = field(default_factory=dict)
+
+    def problems(self) -> list[str]:
+        issues = []
+        for name in ("batch_id", "take_id"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                issues.append(f"{name} must not be empty")
+        if self.status not in STATUSES:
+            issues.append(f"status must be one of {', '.join(STATUSES)}")
+        if type(self.part) is not int or self.part < 1:
+            issues.append("part must be a positive integer")
+        if type(self.part_count) is not int or self.part_count < 1:
+            issues.append("part_count must be a positive integer")
+        elif type(self.part) is int and self.part > self.part_count:
+            issues.append("part may not exceed part_count")
+        if self.parent_batch_id is not None:
+            if not isinstance(self.parent_batch_id, str) or not self.parent_batch_id.strip():
+                issues.append("parent_batch_id must be a non-empty string or None")
+            elif self.parent_batch_id == self.batch_id:
+                issues.append("a batch cannot be its own parent")
+        try:
+            _check_hash("request_sha256", self.request_sha256)
+        except ValueError as exc:
+            issues.append(str(exc))
+        try:
+            _jsonable("detail", self.detail)
+        except ValueError as exc:
+            issues.append(str(exc))
+        if self.status == "unknown" and self.request_sha256 is not None:
+            issues.append("an unknown batch may not claim a request identity")
+        return issues
+
+
+def batch_record(**values: Any) -> BatchRecord:
+    record = BatchRecord(**values)
+    issues = record.problems()
+    if issues:
+        raise ValueError("; ".join(issues))
+    return record
+
+
+def batch_to_dict(record: BatchRecord) -> dict:
+    """Serialise a batch record together with the contract schema version."""
+    if not isinstance(record, BatchRecord):
+        raise TypeError("record must be a BatchRecord")
+    data = _plain(record)
+    data["schema"] = SCHEMA
+    return data
+
+
+def batch_from_dict(data: dict) -> BatchRecord:
+    """Rebuild and validate a batch record; raises ``ValueError`` when it lies."""
+    if not isinstance(data, dict):
+        raise ValueError("record must be a mapping")
+    if data.get("schema", SCHEMA) != SCHEMA:
+        raise ValueError(f"unsupported lineage schema: {data.get('schema')}")
+    record = BatchRecord(
+        batch_id=str(data["batch_id"]), take_id=str(data["take_id"]),
+        status=str(data["status"]), part=int(data.get("part", 1)),
+        part_count=int(data.get("part_count", 1)),
+        parent_batch_id=data.get("parent_batch_id"),
+        request_sha256=data.get("request_sha256"),
+        detail=dict(data.get("detail") or {}))
+    issues = record.problems()
+    if issues:
+        raise ValueError("; ".join(issues))
+    return record
+
+
+@dataclass(frozen=True)
 class AttemptRecord:
     """One actual generation attempt, including its failed artifact if any."""
 

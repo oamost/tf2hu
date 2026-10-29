@@ -118,6 +118,46 @@ class ContractTests(unittest.TestCase):
         self.assertIsNone(unknown.output_sha256)
 
 
+class BatchRecordTests(unittest.TestCase):
+    def test_part_split_is_bounded_and_parentage_is_explicit(self):
+        batch = lineage.batch_record(batch_id="b1.p2", take_id="take-1",
+                                     status="complete", part=2, part_count=3,
+                                     parent_batch_id="b1", request_sha256="a" * 64)
+        self.assertEqual(lineage.batch_from_dict(lineage.batch_to_dict(batch)), batch)
+        with self.assertRaises(ValueError):
+            lineage.batch_record(batch_id="b1", take_id="take-1", status="complete",
+                                 part=4, part_count=3)
+        with self.assertRaises(ValueError):
+            lineage.batch_record(batch_id="b1", take_id="take-1", status="complete",
+                                 parent_batch_id="b1")
+        with self.assertRaises(ValueError):
+            lineage.batch_record(batch_id="b1", take_id="", status="complete")
+
+    def test_unknown_batch_cannot_claim_a_request_identity(self):
+        with self.assertRaises(ValueError):
+            lineage.batch_record(batch_id="b1", take_id="take-1", status="unknown",
+                                 request_sha256="a" * 64)
+        unknown = lineage.batch_record(batch_id="b1", take_id="take-1", status="unknown")
+        self.assertIsNone(unknown.request_sha256)
+        self.assertEqual(unknown.detail, {})
+
+    def test_batch_serialisation_is_deterministic_and_versioned(self):
+        first = lineage.batch_to_dict(lineage.batch_record(
+            batch_id="b1", take_id="take-1", status="failed",
+            detail={"x": [1, 2]}))
+        second = lineage.batch_to_dict(lineage.batch_record(
+            batch_id="b1", take_id="take-1", status="failed",
+            detail={"x": [1, 2]}))
+        self.assertEqual(first, second)
+        self.assertEqual(first["schema"], lineage.SCHEMA)
+        with self.assertRaises(ValueError):
+            lineage.batch_from_dict({**first, "schema": "take_lineage/999"})
+
+    def test_status_must_be_a_known_lifecycle_value(self):
+        with self.assertRaises(ValueError):
+            lineage.batch_record(batch_id="b1", take_id="take-1", status="finished")
+
+
 class RequestIdentityTests(unittest.TestCase):
     def test_reference_paths_do_not_change_identity_but_bytes_do(self):
         with temp_dir() as directory:

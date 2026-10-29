@@ -181,3 +181,99 @@ CREATE TABLE IF NOT EXISTS dev_provider (
     retry_after REAL,
     error TEXT
 ) WITHOUT ROWID;
+
+-- TAKE_LINEAGE_BEGIN
+-- Typed take lineage (T6.57). Additive and idempotent so an existing
+-- state/tf2hu.db gains these tables without rebuilding production history;
+-- run/take_trace.py executes exactly this section on every connection.
+-- Every measured column is nullable: a historical value that was never
+-- measured stays NULL/unknown and is never inferred. Rows carry identities,
+-- hashes and byte counts only - never audio bytes, model weights or logs.
+CREATE TABLE IF NOT EXISTS lineage_batch (
+    batch_id TEXT PRIMARY KEY NOT NULL,
+    take_id TEXT NOT NULL REFERENCES take(take_id) ON DELETE RESTRICT,
+    parent_batch_id TEXT REFERENCES lineage_batch(batch_id) ON DELETE RESTRICT,
+    part INTEGER NOT NULL DEFAULT 1 CHECK (part >= 1),
+    part_count INTEGER NOT NULL DEFAULT 1 CHECK (part_count >= 1),
+    status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'complete', 'failed', 'blocked', 'skipped', 'unknown')),
+    request_sha256 TEXT,
+    detail_json TEXT CHECK (detail_json IS NULL OR json_valid(detail_json)),
+    CHECK (part <= part_count),
+    CHECK (parent_batch_id IS NULL OR parent_batch_id <> batch_id),
+    CHECK (status <> 'unknown' OR request_sha256 IS NULL)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS lineage_batch_take_idx ON lineage_batch(take_id, batch_id);
+CREATE INDEX IF NOT EXISTS lineage_batch_parent_idx ON lineage_batch(parent_batch_id);
+
+CREATE TABLE IF NOT EXISTS lineage_stage (
+    stage_id TEXT PRIMARY KEY NOT NULL,
+    take_id TEXT NOT NULL REFERENCES take(take_id) ON DELETE RESTRICT,
+    stage TEXT NOT NULL,
+    component TEXT NOT NULL,
+    component_version TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'complete', 'failed', 'blocked', 'skipped', 'unknown')),
+    options_json TEXT CHECK (options_json IS NULL OR json_valid(options_json)),
+    seed INTEGER,
+    input_sha256 TEXT,
+    input_bytes INTEGER CHECK (input_bytes IS NULL OR input_bytes >= 0),
+    output_sha256 TEXT,
+    output_bytes INTEGER CHECK (output_bytes IS NULL OR output_bytes >= 0),
+    artifact TEXT,
+    request_sha256 TEXT,
+    detail_json TEXT CHECK (detail_json IS NULL OR json_valid(detail_json)),
+    CHECK (output_bytes IS NULL OR output_sha256 IS NOT NULL),
+    CHECK (status <> 'complete' OR (input_sha256 IS NOT NULL AND output_sha256 IS NOT NULL
+           AND output_bytes IS NOT NULL AND artifact IS NOT NULL)),
+    CHECK (status <> 'unknown' OR (options_json IS NULL AND seed IS NULL
+           AND output_sha256 IS NULL AND output_bytes IS NULL AND artifact IS NULL)),
+    CHECK (status <> 'skipped' OR (output_sha256 IS NULL AND output_bytes IS NULL)),
+    UNIQUE (take_id, stage)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS lineage_stage_take_idx ON lineage_stage(take_id, stage);
+
+CREATE TABLE IF NOT EXISTS lineage_attempt (
+    attempt_id TEXT PRIMARY KEY NOT NULL,
+    batch_id TEXT NOT NULL REFERENCES lineage_batch(batch_id) ON DELETE RESTRICT,
+    attempt INTEGER NOT NULL CHECK (attempt >= 0),
+    component TEXT NOT NULL,
+    component_version TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'complete', 'failed', 'blocked', 'skipped', 'unknown')),
+    outcome TEXT NOT NULL,
+    seed INTEGER,
+    part INTEGER NOT NULL CHECK (part >= 1),
+    part_count INTEGER NOT NULL CHECK (part_count >= 1),
+    request_task TEXT,
+    request_text TEXT,
+    request_options_json TEXT CHECK (request_options_json IS NULL OR json_valid(request_options_json)),
+    request_identity_sha256 TEXT,
+    request_serialized_sha256 TEXT,
+    options_json TEXT CHECK (options_json IS NULL OR json_valid(options_json)),
+    output_sha256 TEXT,
+    output_bytes INTEGER CHECK (output_bytes IS NULL OR output_bytes >= 0),
+    artifact TEXT,
+    selected INTEGER NOT NULL DEFAULT 0 CHECK (selected IN (0, 1)),
+    failure TEXT,
+    detail_json TEXT CHECK (detail_json IS NULL OR json_valid(detail_json)),
+    CHECK (part <= part_count),
+    CHECK (output_bytes IS NULL OR output_sha256 IS NOT NULL),
+    CHECK (status <> 'complete' OR (output_sha256 IS NOT NULL AND output_bytes IS NOT NULL
+           AND artifact IS NOT NULL AND request_identity_sha256 IS NOT NULL)),
+    CHECK (status <> 'unknown' OR (output_sha256 IS NULL AND output_bytes IS NULL)),
+    CHECK (selected = 0 OR status = 'complete'),
+    CHECK (status <> 'failed' OR failure IS NOT NULL),
+    UNIQUE (batch_id, attempt, part)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS lineage_attempt_batch_idx ON lineage_attempt(batch_id, attempt, part);
+
+CREATE TABLE IF NOT EXISTS lineage_attempt_reference (
+    attempt_id TEXT NOT NULL REFERENCES lineage_attempt(attempt_id) ON DELETE RESTRICT,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    text_sha256 TEXT NOT NULL,
+    audio_sha256 TEXT NOT NULL,
+    audio_bytes INTEGER NOT NULL CHECK (audio_bytes >= 0),
+    PRIMARY KEY (attempt_id, position)
+) WITHOUT ROWID;
