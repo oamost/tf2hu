@@ -7,7 +7,8 @@ from pathlib import Path
 
 from mapping import train_manifest
 from mapping.build_lines import build
-from mapping.reference_set import voice_owner_for_path
+from mapping.reference_set import select_reference_clips, voice_owner_for_path
+from mapping.path_map import by_line_id
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,7 +148,110 @@ class TrainManifestTests(unittest.TestCase):
         for speaker in ("hhh", "monoculus"):
             self.assertTrue(by_speaker[speaker])
             self.assertTrue(all(r["role"] == "excluded" and r["reason"] == "wordless"
-                                for r in by_speaker[speaker]))
+                                 for r in by_speaker[speaker]))
+
+
+class SourceQualityCardsTests(unittest.TestCase):
+    """Audit inventory links claims to source groups without diagnosing audio."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = by_line_id()
+        cls.manifest = {row["path"]: row for row in rows()}
+        with (ROOT / "qa/owner_feedback_2026-10-27.tsv").open(newline="", encoding="utf-8") as handle:
+            feedback = list(csv.DictReader(handle, delimiter="\t"))
+        cls.anchors = {row["id"].split(":")[-1]: row for row in feedback
+                       if "echo" in row["note"].lower()
+                       or row["id"].split(":")[-1] in {"WHEAT-0127", "WHEAT-0128"}}
+        cls.groups = defaultdict(list)
+        for line_id in cls.anchors:
+            group = cls.manifest[cls.entries[line_id].rel_path]["group"]
+            cls.groups[group].append(line_id)
+
+    def cards(self):
+        path = ROOT / "mapping/source_quality.tsv"
+        self.assertTrue(path.is_file(), "source-group contamination audit inventory is missing")
+        with path.open(newline="", encoding="utf-8") as handle:
+            data = list(csv.DictReader(handle, delimiter="\t"))
+        self.assertTrue(data)
+        self.assertTrue(all(all(row.values()) for row in data))
+        return data
+
+    def test_exact_source_group_coverage_in_bounded_stable_cards(self):
+        data = self.cards()
+        expected = {r["path"] for r in self.manifest.values() if r["group"] in self.groups}
+        self.assertEqual(len(self.anchors), 51)
+        self.assertEqual(len(self.groups), 50)
+        self.assertEqual(len(expected), 91)
+        self.assertEqual({row["path"] for row in data}, expected)
+        self.assertEqual(len(data), len(expected))
+        paths_by_card = defaultdict(list)
+        groups_by_card = defaultdict(set)
+        for row in data:
+            paths_by_card[row["card_id"]].append(row["path"])
+            groups_by_card[row["card_id"]].add(row["source_group"])
+            self.assertEqual(row["source_group"], self.manifest[row["path"]]["group"])
+        self.assertEqual(len(paths_by_card), 53)
+        self.assertTrue(all(1 <= len(paths) <= 10 for paths in paths_by_card.values()))
+        self.assertTrue(all(len(groups) == 1 for groups in groups_by_card.values()))
+        for group in self.groups:
+            group_paths = sorted(r["path"] for r in self.manifest.values() if r["group"] == group)
+            for index, path in enumerate(group_paths):
+                row = next(r for r in data if r["path"] == path)
+                self.assertEqual(row["card_id"], f"T6.68.{group}.{index // 10 + 1:02d}")
+
+    def test_original_bytes_roles_and_default_reference_membership_are_explicit(self):
+        data = self.cards()
+        ref_paths = {}
+        by_path = {entry.rel_path: entry for entry in self.entries.values()}
+        for row in data:
+            entry = by_path[row["path"]]
+            self.assertEqual(row["id"], entry.line_id)
+            self.assertEqual(row["source_sha256"], hashlib.sha256(entry.input_path.read_bytes()).hexdigest())
+            self.assertEqual(row["manifest_role"], self.manifest[row["path"]]["role"])
+            speaker = self.manifest[row["path"]]["speaker"]
+            if speaker not in ref_paths:
+                ref_paths[speaker] = {c.clip_id for c in select_reference_clips(speaker, count=3)}
+            self.assertEqual(row["default_tts_reference"],
+                             "yes" if row["path"] in ref_paths[speaker] else "no")
+        wheatley = {row["id"]: row for row in data if row["id"] in {"WHEAT-0127", "WHEAT-0128"}}
+        self.assertEqual(set(wheatley), {"WHEAT-0127", "WHEAT-0128"})
+        for row in wheatley.values():
+            self.assertEqual(row["manifest_role"], "train")
+            self.assertEqual(row["default_tts_reference"], "no")
+
+    def test_feedback_claims_preserve_exact_note_and_audio_identity(self):
+        for row in self.cards():
+            anchor_ids = sorted(self.groups[row["source_group"]])
+            self.assertEqual(row["feedback_ids"].split(";"), anchor_ids)
+            evidence = []
+            for line_id in anchor_ids:
+                feedback = self.anchors[line_id]
+                digest = hashlib.sha256(feedback["note"].encode()).hexdigest()
+                evidence.append(f"qa/owner_feedback_2026-10-27.tsv#{feedback['id']}@{digest}")
+            self.assertEqual(row["feedback_evidence"].split(";"), evidence)
+            self.assertEqual(row["feedback_audio_sha256"].split(";"),
+                             [self.anchors[i]["audio_sha256"] for i in anchor_ids])
+            self.assertEqual(row["feedback_claims"],
+                             "source_contamination_claim" if "WHEAT-0127" in anchor_ids
+                             else "output_echo_claim")
+
+    def test_manifest_or_claim_does_not_invent_actual_membership_or_stage_verdicts(self):
+        for row in self.cards():
+            for column in ("actual_tts_selection", "training_membership", "index_membership",
+                           "source_diagnosis", "raw_stage", "rvc_stage", "dsp_stage",
+                           "master_stage", "final_stage"):
+                self.assertEqual(row[column], "unknown", (row["id"], column))
+            self.assertEqual(row["status"], "pending_source_and_stage_audit")
+            self.assertEqual(row["membership_basis"], "manifest_role_is_not_actual_membership")
+            evidence = row["membership_evidence"]
+            if evidence == "unknown":
+                self.assertEqual(row["membership_evidence_sha256"], "unknown")
+            else:
+                path = Path(evidence)
+                self.assertTrue(path.is_relative_to(Path("/prod/audiomodels/tf2hu")))
+                self.assertEqual(row["membership_evidence_sha256"],
+                                 hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":
