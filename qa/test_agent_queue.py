@@ -247,6 +247,29 @@ class CompletedIdsTests(unittest.TestCase):
             ids = completed_ids(done)
             self.assertEqual(ids, {"T9.1", "T9.2", "D9.3"})
 
+    def test_bounded_batch_id_with_underscores_is_proven_work(self):
+        """Real card ids such as T6.59.demoman_mvm_loot_common.01 must complete.
+
+        Without this, DONE can never retire a bounded batch card and every card
+        that depends on it stays permanently unresolved in WORK.
+        """
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as tmp:
+            directory = Path(tmp)
+            done = directory / "done.md"
+            done.write_text(
+                WORK_HEADER.replace("| Blocker |", "| Blocker | Proof |") + "\n"
+                + WORK_SEPARATION + "---|\n"
+                + "| T6.59.demoman_mvm_loot_common.01 | proven | reason | - | x | CPU | - | y | - | proof |\n",
+                encoding="utf-8")
+            self.assertEqual(completed_ids(done),
+                             {"T6.59.demoman_mvm_loot_common.01"})
+            work = write_work(directory, rows_from([
+                "| T6.59 | adopt verified rows | routing | T6.59.demoman_mvm_loot_common.01 "
+                "| mapping/variant_profiles.py | CPU | - | unit tests | - |"]))
+            self.assertEqual([task.id for task in load_tasks(work, done)], ["T6.59"])
+            self.assertEqual(ready_tasks(load_tasks(work, done),
+                                         completed_ids(done))[0].id, "T6.59")
+
 
 def open_store(db_path: Path):
     conn = sqlite3.connect(str(db_path))

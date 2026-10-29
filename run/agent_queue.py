@@ -33,7 +33,7 @@ _HASH_FIELDS = ("id", "what", "why", "command", "verify", "blocker")
 _CELL_SPLIT = re.compile(r"(?<!\\)\|")
 _SEPARATION_CELL = re.compile(r":?-{1,}:?")
 _WINDOWS_ABSOLUTE = re.compile(r"^[A-Za-z]:[\\/]")
-_ID_CELL = re.compile(r"^[A-Za-z][A-Za-z0-9.\-]*[0-9][A-Za-z0-9.\-]*$")
+_ID_CELL = re.compile(r"^[A-Za-z][A-Za-z0-9._\-]*[0-9][A-Za-z0-9._\-]*$")
 
 
 class QueueError(ValueError):
