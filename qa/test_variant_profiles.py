@@ -1,14 +1,18 @@
 from __future__ import annotations
 
+import csv
 import math
+import re
 import struct
 import tempfile
 import unittest
 import wave
-from collections import Counter
+import zlib
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
+from srctools import Keyvalues
 
 from mapping.variant_profiles import (
     SPEAKER_NORMAL_F0_HZ,
@@ -22,6 +26,189 @@ from mapping.variant_profiles import (
     resolve_line_dsp_variant,
 )
 from mapping.path_map import ROOT, build_path_map, by_line_id
+
+
+class VariantOwnershipCardsTests(unittest.TestCase):
+    """Audit cards are evidence pointers, never a new production routing policy.
+
+    ``source_family`` removes only the trailing take number from the source
+    path.  This is an organizational key, NOT evidence of who performed it.
+    Source-wave locators use ``input/path#exact soundscript event``; a direct
+    wave reference establishes event membership, not performer ownership.
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.catalogue = build_path_map()
+        # Recalculate independently of the cards and their dispositions.  All
+        # non-robot-tree MvM marker paths belong, including preserved exceptions
+        # and drops if the underlying catalogue ever gains any.
+        cls.targets = {
+            entry.line_id: entry for entry in cls.catalogue
+            if "_mvm_" in entry.rel_path.casefold()
+            and "mvm" not in Path(entry.rel_path.casefold()).parts[:-1]
+        }
+        cls.exceptions = {
+            *(f"ADMIN-{number:04d}" for number in range(197, 212)),
+            *(f"ENGIN-{number:04d}" for number in range(344, 347)),
+            *(f"HEAVY-{number:04d}" for number in range(361, 365)),
+            *(f"MEDIC-{number:04d}" for number in range(189, 192)),
+            *(f"SOLDI-{number:04d}" for number in range(961, 965)),
+        }
+
+    def _cards(self) -> list[dict[str, str]]:
+        path = ROOT / "mapping/variant_ownership.tsv"
+        self.assertTrue(path.is_file(), "exact-path ownership audit cards are missing")
+        with path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle, delimiter="\t")
+            self.assertEqual(reader.fieldnames, [
+                "group_id", "source_family", "id", "path", "source_bytes",
+                "source_crc32", "catalogue_speaker", "verdict", "current_variant",
+                "disposition", "performer", "source_wave_evidence", "ownership_evidence",
+            ])
+            rows = list(reader)
+        self.assertTrue(all(set(row) == set(reader.fieldnames) and all(row.values())
+                            for row in rows), "malformed/empty audit fields")
+        return rows
+
+    def test_cards_cover_every_exact_target_once_and_recount_drops(self) -> None:
+        rows = self._cards()
+        self.assertEqual(Counter(row["id"] for row in rows),
+                         Counter({line_id: 1 for line_id in self.targets}))
+        self.assertEqual(Counter(row["path"] for row in rows),
+                         Counter({entry.sound_rel_path: 1 for entry in self.targets.values()}))
+        self.assertEqual(len(self.catalogue), 12728)
+        self.assertEqual(Counter(entry.verdict for entry in self.catalogue),
+                         {"translate": 11933, "drop": 795})
+        self.assertEqual(len(self.targets), 429)
+        self.assertEqual(Counter(entry.verdict for entry in self.targets.values()),
+                         {"translate": 429})
+        self.assertEqual(Counter(row["disposition"] for row in rows),
+                         {"unresolved_source_owner_review": 400,
+                          "preserved_verified_ordinary": 29})
+
+    def test_groups_are_stable_source_families_of_at_most_ten_exact_paths(self) -> None:
+        rows = self._cards()
+        families = defaultdict(list)
+        for entry in self.targets.values():
+            # No speaker/subject inference: strip a take suffix only.
+            family = re.sub(r"\d+$", "", Path(entry.rel_path).stem).rstrip("_")
+            families[family].append(entry)
+        expected = []
+        for family, entries in sorted(families.items()):
+            for index, entry in enumerate(sorted(entries, key=lambda item: item.sound_rel_path)):
+                group = f"T6.59.{family}.{index // 10 + 1:02d}"
+                expected.append((group, family, entry.line_id, entry.sound_rel_path))
+        self.assertEqual([(row["group_id"], row["source_family"], row["id"], row["path"])
+                          for row in rows], expected)
+        groups = Counter(row["group_id"] for row in rows)
+        self.assertTrue(all(1 <= count <= 10 for count in groups.values()))
+        # An eleven-take source family must be split, not silently truncated.
+        self.assertEqual(groups["T6.59.demoman_mvm_resurrect.01"], 10)
+        self.assertEqual(groups["T6.59.demoman_mvm_resurrect.02"], 1)
+
+    def test_cards_bind_pristine_audio_identity_and_leave_routing_unchanged(self) -> None:
+        rows = self._cards()
+        for row in rows:
+            entry = self.targets[row["id"]]
+            with self.subTest(line_id=entry.line_id):
+                self.assertEqual(row["path"], entry.sound_rel_path)
+                self.assertEqual(row["source_bytes"], str(entry.source_bytes))
+                self.assertEqual(row["source_crc32"], entry.source_crc32)
+                raw = entry.input_path.read_bytes()
+                self.assertEqual(len(raw), entry.source_bytes)
+                self.assertEqual(f"{zlib.crc32(raw):08x}", entry.source_crc32)
+                self.assertEqual(row["catalogue_speaker"], entry.speaker)
+                self.assertEqual(row["verdict"], entry.verdict)
+                variant = classify_line_variant(entry.rel_path, speaker=entry.speaker)
+                self.assertEqual(row["current_variant"], variant)
+                if entry.line_id in self.exceptions:
+                    self.assertEqual((row["disposition"], row["performer"], variant),
+                                     ("preserved_verified_ordinary", entry.speaker, "base"))
+                    self.assertNotEqual(row["ownership_evidence"], "unknown")
+                else:
+                    self.assertEqual((row["disposition"], row["performer"],
+                                      row["ownership_evidence"], variant),
+                                     ("unresolved_source_owner_review", "unknown", "unknown",
+                                      "mvm_normal"))
+        self.assertEqual({row["id"] for row in rows
+                          if row["disposition"] == "preserved_verified_ordinary"},
+                         self.exceptions)
+        counts = Counter(classify_line_variant(entry.rel_path, speaker=entry.speaker)
+                         for entry in self.catalogue if entry.verdict == "translate")
+        self.assertEqual(counts, {"base": 6897, "mvm_normal": 2816,
+                                  "mvm_giant": 1294, "compmode": 926})
+
+    def test_wave_evidence_resolves_exact_events_and_missing_evidence_stays_unknown(self) -> None:
+        rows = self._cards()
+        evidence = defaultdict(set)
+        used_sources = set()
+        for source in sorted((ROOT / "input/scripts").glob("game_sounds*.txt")):
+            # The phoneme file is binary/phonetic transcript data, not an event
+            # soundscript.  Do not decode it as KeyValues or invent wave links.
+            if source.name == "game_sounds_vo_phonemes.txt":
+                continue
+            tree = Keyvalues.parse(source.read_text(encoding="utf-8"), filename=str(source))
+            for event in tree:
+                if not event.has_children():
+                    continue
+                for leaf in event.iter_tree():
+                    if leaf.name == "wave":
+                        path = "sound/" + leaf.value.replace("\\", "/").casefold()
+                        evidence[path].add(f"{source.relative_to(ROOT).as_posix()}#{event.real_name}")
+        missing = set()
+        for row in rows:
+            want = evidence[row["path"].casefold()]
+            if want:
+                self.assertEqual(row["source_wave_evidence"].split(";"), sorted(want), row["id"])
+                used_sources.update(ref.split("#")[0] for ref in want)
+            else:
+                self.assertEqual(row["source_wave_evidence"], "unknown", row["id"])
+                missing.add(row["id"])
+        self.assertEqual(missing, {
+            *(f"ADMIN-{number:04d}" for number in range(212, 218)),
+            *(f"HEAVY-{number:04d}" for number in range(379, 383)),
+        })
+        # Asserted source locators must still resolve to pristine manifest bytes.
+        with (ROOT / "mapping/manifest_text.tsv").open(encoding="utf-8", newline="") as handle:
+            manifest = {"input/" + row["path"]: row for row in csv.DictReader(handle, delimiter="\t")}
+        for source in used_sources:
+            raw = (ROOT / source).read_bytes()
+            self.assertEqual(len(raw), int(manifest[source]["bytes"]), source)
+            self.assertEqual(f"{zlib.crc32(raw):08x}", manifest[source]["crc32"], source)
+
+    def test_preserved_ownership_evidence_uses_existing_announcer_and_defender_rules(self) -> None:
+        rows = self._cards()
+        with (ROOT / "mapping/manifest_text.tsv").open(encoding="utf-8", newline="") as handle:
+            manifest = {"input/" + row["path"]: row for row in csv.DictReader(handle, delimiter="\t")}
+        for row in rows:
+            if row["id"] not in self.exceptions:
+                continue
+            with self.subTest(line_id=row["id"]):
+                source, anchor = row["ownership_evidence"].split("#")
+                raw = (ROOT / source).read_bytes()
+                self.assertEqual(len(raw), int(manifest[source]["bytes"]), source)
+                self.assertEqual(f"{zlib.crc32(raw):08x}", manifest[source]["crc32"], source)
+                if row["id"].startswith("ADMIN-"):
+                    self.assertEqual(source, "input/scripts/game_sounds_vo_mvm.txt")
+                    self.assertIn(row["ownership_evidence"], row["source_wave_evidence"].split(";"))
+                    tree = Keyvalues.parse((ROOT / source).read_text(encoding="utf-8"))
+                    event = tree.find_key(anchor)
+                    self.assertTrue(event.real_name.startswith("Announcer.MVM_"))
+                    self.assertEqual(event["channel"], "CHAN_VOICE2")
+                else:
+                    speaker = row["catalogue_speaker"]
+                    self.assertEqual(source, f"input/scripts/talker/{speaker}.txt")
+                    self.assertEqual(anchor, f"Rule MvMGiantCallout{speaker.title()}")
+                    text = (ROOT / source).read_text(encoding="utf-8")
+                    # Talker is a response-rules language, not KeyValues.  Read
+                    # this exact simple rule only; don't implement a new parser.
+                    rule = re.search(r"\b" + re.escape(anchor) + r"\s*\{([^}]+)\}", text)
+                    self.assertIsNotNone(rule)
+                    criteria = re.search(r"\bcriteria\s+([^\n]+)", rule.group(1)).group(1).split()
+                    self.assertIn("ConceptMvMGiantCallout", criteria)
+                    self.assertIn("IsMvMDefender", criteria)
+                    self.assertIn(f"Is{speaker.title()}", criteria)
 
 
 class VariantProfilesTests(unittest.TestCase):
