@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from qa.listening_page import write_page
+from qa.test_generate_dub import _SyntheticRuntimeTests
 from run.audition import (DEFAULT_ROOT, ROOT, _forced_accept, _gate_notes,
                           _identity_summary, _load_identity, _speaker_summary,
                           _take_path, main)
@@ -89,7 +90,7 @@ class TakePathTests(unittest.TestCase):
         self.assertNotEqual(DEFAULT_ROOT, ROOT / "output")
 
 
-class MainTests(unittest.TestCase):
+class MainTests(_SyntheticRuntimeTests):
     def test_resume_checks_the_audition_output_with_the_real_planner(self):
         from run.generate_dub import plan_speaker
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
@@ -108,7 +109,7 @@ class MainTests(unittest.TestCase):
             with mock.patch("run.generate_dub.load_speaker_lines", return_value=[row]), \
                     mock.patch("mapping.reference_set.references_for", return_value=()), \
                     mock.patch("run.generate_dub.run_dub",
-                               side_effect=AssertionError("completed take requested again")):
+                               side_effect=AssertionError("take requires a fresh render")) as render:
                 planned = plan_speaker("unit", require_rvc=True, model_store=root / "models",
                                        output_root=root / "output", seed=73)["pending_lines"][0]
                 (root / "ledger.json").write_text(json.dumps({"unit": {"L1": {
@@ -117,8 +118,20 @@ class MainTests(unittest.TestCase):
                     "rvc_model_hash": digest,
                     "output_sha256": hashlib.sha256(b"completed audition").hexdigest()}}}))
                 self.assertEqual(main(["--speakers", "unit", "--count", "1", "--root",
-                                       directory, "--seed", "73", "--model-store", str(root / "models")]), 0)
-            self.assertEqual(take.read_bytes(), b"completed audition")
+                                        directory, "--seed", "73", "--model-store", str(root / "models")]), 0)
+                render.assert_not_called()
+                self.assertEqual(take.read_bytes(), b"completed audition")
+                # A reused planning snapshot must never cache delivered bytes.
+                # Same-size tampering is pending again, without rewriting the
+                # prior ledger or silently approving the changed preview.
+                before = (root / "ledger.json").read_bytes()
+                take.write_bytes(b"corrupted audition")
+                with self.assertRaisesRegex(AssertionError, "fresh render"):
+                    main(["--speakers", "unit", "--count", "1", "--root", directory,
+                          "--seed", "73", "--model-store", str(root / "models")])
+                self.assertEqual(render.call_args.kwargs["line_ids"], {"unit": ["L1"]})
+                self.assertEqual((root / "ledger.json").read_bytes(), before)
+            self.assertEqual(take.read_bytes(), b"corrupted audition")
             self.assertTrue((root / "listen.html").is_file())
 
     def test_a_second_render_only_fills_in_the_missing_takes(self):
@@ -730,7 +743,7 @@ class ForeignOwnerAuditionTests(unittest.TestCase):
         self.assertNotIn("bombinomicon", summary)
 
 
-class UnvalidatedModelAuditionTests(unittest.TestCase):
+class UnvalidatedModelAuditionTests(_SyntheticRuntimeTests):
     """Exercise the real planner/page; only the GPU-bound renderer is replaced."""
 
     def test_preview_page_names_the_unvalidated_model_without_a_fabricated_pass(self):
