@@ -182,24 +182,62 @@ def check_artifacts() -> None:
 # --------------------------------------------------------------------------- #
 
 TIER_RE = re.compile(r"^## (Tier \d+ — .+)$", re.MULTILINE)
+QUEUE_HEADER = ("| ID | What | Why | Needs | Scope | Kind | Command | Verify | "
+                "Blocker |")
+QUEUE_COLUMNS = 9
+
+
+def _queue_rows(text: str) -> list[list[str]]:
+    """Return cells of atomic queue rows, excluding the separator line."""
+
+    rows = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            continue
+        if set(stripped) <= set("|-: "):
+            continue
+        rows.append([cell.strip() for cell in stripped.strip("|").split("|")])
+    return rows
+
+
+def _done_ids(text: str) -> set[str]:
+    """Return proven task IDs from DONE.md's historical and flat tables."""
+
+    pattern = re.compile(r"[A-Z]+[0-9]+(?:\.[0-9A-Za-z]+)+")
+    return {row[0] for row in _queue_rows(text) if pattern.fullmatch(row[0])}
 
 
 def check_trackers() -> None:
     work = (ROOT / "WORK.md").read_text(encoding="utf-8")
     done = (ROOT / "DONE.md").read_text(encoding="utf-8")
-    work_tiers = TIER_RE.findall(work)
-    done_tiers = TIER_RE.findall(done)
-    record("PASS" if work_tiers and work_tiers == done_tiers else "FAIL",
-           "WORK.md / DONE.md tier symmetry",
-           f"{len(work_tiers)} tiers" if work_tiers == done_tiers else
-           f"work={work_tiers} done={done_tiers}")
-    theorem = "| # | What | Why |" in work and "| # | What | Why | Proof |" not in work
-    record("PASS" if theorem else "FAIL", "tracker matrix columns",
-           "WORK: What | Why; DONE: What | Why | Proof" if theorem
-           else "WORK.md must use What | Why without a Proof column")
+
+    header = QUEUE_HEADER in work.splitlines()
+    record("PASS" if header else "FAIL", "WORK.md flat atomic queue header",
+           "ID/What/Why/Needs/Scope/Kind/Command/Verify/Blocker" if header
+           else f"header line missing or changed: {QUEUE_HEADER}")
+
+    rows = _queue_rows(work)
+    malformed = [row[0] or "<empty id>" for row in rows
+                 if len(row) != QUEUE_COLUMNS or not row[0]]
+    record("PASS" if not malformed else "FAIL", "WORK.md atomic task rows",
+           f"{len(rows)} cards" if not malformed else
+           f"malformed rows: {', '.join(malformed[:8])}")
+
+    ids = [row[0] for row in rows if row and row[0]]
+    duplicates = sorted({task_id for task_id in ids if ids.count(task_id) > 1})
+    record("PASS" if not duplicates else "FAIL", "WORK.md unique task IDs",
+           f"{len(ids)} IDs" if not duplicates else
+           f"duplicates: {', '.join(duplicates[:8])}")
+
     proven = "| # | What | Why | Proof |" in done
     record("PASS" if proven else "FAIL", "DONE.md keeps the Proof column",
            "What | Why | Proof" if proven else "Proof column missing from DONE.md")
+
+    overlap = sorted(set(ids) & _done_ids(done))
+    record("PASS" if not overlap else "FAIL", "WORK.md excludes proven work",
+           f"{len(_done_ids(done))} DONE IDs" if not overlap else
+           f"also in DONE.md: {', '.join(overlap[:8])}")
 
 
 # --------------------------------------------------------------------------- #
