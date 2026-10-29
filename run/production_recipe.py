@@ -107,12 +107,9 @@ def linked_libraries(
 
 
 def _sha256_file(path: Path) -> str:
-    """SHA-256 of a file's actual bytes in stable 1 MiB blocks."""
-    digest = hashlib.sha256()
+    """SHA-256 of a file's actual bytes using bounded-memory streaming."""
     with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 class PlanningSnapshot:

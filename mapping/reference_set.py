@@ -110,11 +110,8 @@ def _source_aliases() -> dict[str, frozenset[str]]:
 
 
 def _audio_digest(path: Path) -> str:
-    digest = hashlib.sha256()
     with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def _matches_target(candidate_id: str, target_id: str,

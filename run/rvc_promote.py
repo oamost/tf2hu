@@ -34,11 +34,8 @@ SPEAKER = re.compile(r"[a-z][a-z0-9_]*")
 def _hash_file(path: Path) -> str:
     import hashlib
 
-    digest = hashlib.sha256()
     with Path(path).open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def checked_candidate(speaker: str, candidate, *, model_store) -> tuple[Path, str, dict]:
