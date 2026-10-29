@@ -159,3 +159,25 @@ CREATE TABLE install_map (
     game_path TEXT NOT NULL UNIQUE, -- relative path inside the tf/custom overlay
     output_hash TEXT NOT NULL
 ) WITHOUT ROWID;
+
+-- DEVELOPMENT_QUEUE_BEGIN
+-- Development-queue progress state (D0.1). Idempotent, executed by
+-- run/agent_queue.py QueueStore on a live state/tf2hu.db connection; the main
+-- schema above is not re-run. Progress only: DONE.md remains the sole proof;
+-- no audio bytes, model weights or log lines.
+CREATE TABLE IF NOT EXISTS dev_task (
+    task_id TEXT PRIMARY KEY NOT NULL,
+    task_hash TEXT NOT NULL,
+    phase TEXT NOT NULL CHECK (phase IN ('claimed', 'working', 'verifying', 'reviewing', 'committing', 'tracking', 'complete', 'blocked')),
+    base_commit TEXT,
+    session_id TEXT,
+    commit_id TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    detail TEXT
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS dev_provider (
+    provider TEXT PRIMARY KEY NOT NULL,
+    retry_after REAL,
+    error TEXT
+) WITHOUT ROWID;
