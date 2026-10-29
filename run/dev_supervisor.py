@@ -14,6 +14,13 @@ being repeated by a second writer.
 Scope discipline: a task may only create or change files listed in its own
 ``Scope`` cells.  Dirty files that already existed before the task was claimed
 (other workers, owner edits) are recorded, ignored and never staged.
+
+Session context (D0.7.session.context): every dispatch builds minimal session
+instructions from the bounded exact-ID packet plus targeted Serena symbols and
+relevant Agent Memory notes, with each tool's excerpt capped independently
+(``SERENA_CAP`` / ``MEMORY_CAP``).  Complete trackers, AGENTS and logs are
+never concatenated into a prompt, so a fresh 64K worker keeps its context for
+code reasoning rather than repeated project history.
 """
 
 from __future__ import annotations
@@ -41,6 +48,10 @@ PROOF_SECTION = "## Proven atomic tasks"
 PROOF_HEADER = ("| ID | What | Why | Needs | Scope | Kind | Command | Verify | "
                 "Blocker | Proof |")
 PROOF_RULE = "|---|---|---|---|---|---|---|---|---|---|"
+# Per-tool excerpt caps for session instructions: no single source may
+# dominate a 64K worker context, so each tool's contribution is bounded.
+SERENA_CAP = 4000
+MEMORY_CAP = 4000
 
 
 class SupervisorError(RuntimeError):
@@ -85,6 +96,49 @@ def _run_command(root: Path, command: str) -> dict[str, Any]:
             "output": output, "ok": result.returncode == 0}
 
 
+def _cap_excerpt(text: str, cap: int) -> str:
+    """Cap one tool's excerpt; a marker records the truncation honestly."""
+
+    text = text.strip()
+    if len(text) <= cap:
+        return text
+    return text[:cap].rstrip() + f"\n...[excerpt capped at {cap} chars]"
+
+
+def build_session_instructions(task: queue.Task, root: Path, *,
+                               serena: str = "", memory: str = "",
+                               extra: str = "") -> str:
+    """Build minimal session instructions for one fresh worker session.
+
+    Combines the bounded exact-ID task packet with targeted Serena symbols and
+    relevant Agent Memory notes.  Each tool's excerpt is capped independently
+    (``SERENA_CAP`` / ``MEMORY_CAP``) so no single source can dominate a 64K
+    worker context, and complete trackers, AGENTS and logs are never
+    concatenated into the prompt.
+    """
+
+    parts = [
+        f"Implement exactly task {task.id} in {root}.\n",
+        f"What: {task.what}\n",
+        f"Why: {task.why}\n",
+        f"Writable paths (never touch anything else): {', '.join(task.scope)}\n",
+        f"Independent verification the controller will run: {task.verify}\n",
+    ]
+    if serena.strip():
+        parts.append("Targeted Serena symbols (bounded excerpt):\n")
+        parts.append(_cap_excerpt(serena, SERENA_CAP))
+        parts.append("\n")
+    if memory.strip():
+        parts.append("Relevant Agent Memory (bounded excerpt):\n")
+        parts.append(_cap_excerpt(memory, MEMORY_CAP))
+        parts.append("\n")
+    parts.append("Work from this bounded packet and the targeted excerpts only; "
+                 "do not read complete trackers, AGENTS or logs into context.\n")
+    parts.append("Do not run qa/preflight.py, do not commit, do not edit WORK.md "
+                 f"or DONE.md, do not delegate.{extra}")
+    return "".join(parts)
+
+
 class Supervisor:
     """One task at a time, with durable phases and conflict-free Git commits."""
 
@@ -96,7 +150,9 @@ class Supervisor:
                  review: Callable[..., runtime.AgentResult] | None = None,
                  git: Callable[[Path, list[str]], subprocess.CompletedProcess] | None = None,
                  job: Callable[[Path, str], runtime.JobResult] | None = None,
-                 cancel: Callable[[Path, str], runtime.CancelResult] | None = None):
+                 cancel: Callable[[Path, str], runtime.CancelResult] | None = None,
+                 serena: Callable[[queue.Task], str] | None = None,
+                 memory: Callable[[queue.Task], str] | None = None):
         self.root = Path(root).resolve()
         self.cpu_only = cpu_only
         if orchestrator == "local":
@@ -117,6 +173,12 @@ class Supervisor:
         self.job = job or (lambda root, command: runtime.run_gpu_job(root, command))
         self.cancel = cancel or (
             lambda root, session_id: runtime.interrupt_session(root, session_id))
+        # Session-context providers: targeted Serena symbols and relevant
+        # Agent Memory notes.  Both are capped per tool in
+        # build_session_instructions; the defaults contribute nothing so a
+        # session stays a minimal bounded packet.
+        self.serena = serena or (lambda task: "")
+        self.memory = memory or (lambda task: "")
         self.work_path = self.root / "WORK.md"
         self.done_path = self.root / "DONE.md"
         self._conn = None
@@ -415,14 +477,9 @@ class Supervisor:
     # -- implementation -----------------------------------------------------
 
     def _prompt(self, task: queue.Task, extra: str = "") -> str:
-        return (
-            f"Implement exactly task {task.id} in {self.root}.\n"
-            f"What: {task.what}\nWhy: {task.why}\n"
-            f"Writable paths (never touch anything else): {', '.join(task.scope)}\n"
-            f"Independent verification the controller will run: {task.verify}\n"
-            f"Do not run qa/preflight.py, do not commit, do not edit WORK.md or "
-            f"DONE.md, do not delegate.{extra}"
-        )
+        return build_session_instructions(
+            task, self.root,
+            serena=self.serena(task), memory=self.memory(task), extra=extra)
 
     def _session_callback(self, task_id: str, attempt: int):
         def record(session_id: str) -> None:

@@ -637,3 +637,93 @@ class CpuAutopilotTests(unittest.TestCase):
             self.assertEqual(repo.store.get("T1.2"), None)
         finally:
             repo.close()
+
+
+class SessionContextTests(unittest.TestCase):
+    """Session instructions are minimal: the bounded packet plus capped,
+    targeted Serena and Agent Memory excerpts; never whole trackers, AGENTS
+    or logs concatenated into the prompt."""
+
+    def make(self, cards):
+        repo = Repo(cards)
+        self.addCleanup(repo.close)
+        return repo
+
+    def _dispatch_capture(self, writes):
+        captured = []
+
+        def dispatch(root, model, prompt, agent, on_session):
+            captured.append(prompt)
+            for name, text in (writes or {}).items():
+                path = Path(root) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+            return runtime.AgentResult("ses_one", "ok", "done", "")
+
+        return dispatch, captured
+
+    def test_prompt_carries_targeted_serena_and_relevant_memory(self):
+        repo = self.make([card()])
+        serena = "def foo(): ...\n"
+        memory = "Qwen is the only worker when no cloud quota is available.\n"
+        dispatch, captured = self._dispatch_capture({"src/a.py": "value = 2\n"})
+        repo.supervisor(dispatch=dispatch, verify=proven(), review=Reviewer(),
+                        serena=lambda task: serena,
+                        memory=lambda task: memory).run_once()
+        self.assertEqual(len(captured), 1)
+        prompt = captured[0]
+        self.assertIn(serena.strip(), prompt)
+        self.assertIn(memory.strip(), prompt)
+        self.assertIn("Targeted Serena", prompt)
+        self.assertIn("Relevant Agent Memory", prompt)
+
+    def test_per_tool_excerpts_are_capped_independently(self):
+        repo = self.make([card()])
+        serena = "S" * (dev_supervisor.SERENA_CAP + 500)
+        memory = "M" * (dev_supervisor.MEMORY_CAP + 500)
+        dispatch, captured = self._dispatch_capture({"src/a.py": "value = 2\n"})
+        repo.supervisor(dispatch=dispatch, verify=proven(), review=Reviewer(),
+                        serena=lambda task: serena,
+                        memory=lambda task: memory).run_once()
+        prompt = captured[0]
+        self.assertIn("S" * dev_supervisor.SERENA_CAP, prompt)
+        self.assertNotIn("S" * (dev_supervisor.SERENA_CAP + 1), prompt)
+        self.assertIn("M" * dev_supervisor.MEMORY_CAP, prompt)
+        self.assertNotIn("M" * (dev_supervisor.MEMORY_CAP + 1), prompt)
+        self.assertIn("excerpt capped", prompt)
+
+    def test_prompt_never_concatenates_trackers_agents_or_logs(self):
+        repo = self.make([card("T1.1", scope="src/a.py", what="target change"),
+                          card("T1.2", scope="src/b.py", what="other card")])
+        (repo.root / "AGENTS.md").write_text("AGENTS_CONTRACT_ONLY\n")
+        (repo.root / "log.txt").write_text("LOG_STREAM_ONLY\n")
+        dispatch, captured = self._dispatch_capture({"src/a.py": "value = 2\n"})
+        repo.supervisor(dispatch=dispatch, verify=proven(),
+                        review=Reviewer()).run_once()
+        prompt = captured[0]
+        self.assertIn("target change", prompt)
+        self.assertNotIn("other card", prompt)
+        self.assertNotIn("AGENTS_CONTRACT_ONLY", prompt)
+        self.assertNotIn("LOG_STREAM_ONLY", prompt)
+
+    def test_builder_caps_each_tool_excerpt_without_a_supervisor(self):
+        task = queue.Task("T1.1", "change", "because", (), ("src/a.py",), "CPU",
+                          "", "unit", "", "| T1.1 |")
+        prompt = dev_supervisor.build_session_instructions(
+            task, Path("/repo"),
+            serena="S" * (dev_supervisor.SERENA_CAP + 100),
+            memory="M" * (dev_supervisor.MEMORY_CAP + 100))
+        self.assertIn("S" * dev_supervisor.SERENA_CAP, prompt)
+        self.assertNotIn("S" * (dev_supervisor.SERENA_CAP + 1), prompt)
+        self.assertIn("M" * dev_supervisor.MEMORY_CAP, prompt)
+        self.assertNotIn("M" * (dev_supervisor.MEMORY_CAP + 1), prompt)
+
+    def test_builder_omits_absent_tool_excerpts(self):
+        task = queue.Task("T1.1", "change", "because", (), ("src/a.py",), "CPU",
+                          "", "unit", "", "| T1.1 |")
+        prompt = dev_supervisor.build_session_instructions(task, Path("/repo"))
+        self.assertIn("Implement exactly task T1.1", prompt)
+        self.assertIn("Writable paths (never touch anything else): src/a.py", prompt)
+        self.assertNotIn("Targeted Serena", prompt)
+        self.assertNotIn("Relevant Agent Memory", prompt)
+        self.assertIn("do not read complete trackers", prompt)
