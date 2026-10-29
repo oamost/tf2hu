@@ -86,9 +86,9 @@ class VariantOwnershipCardsTests(unittest.TestCase):
         self.assertEqual(Counter(entry.verdict for entry in self.targets.values()),
                          {"translate": 429})
         self.assertEqual(Counter(row["disposition"] for row in rows),
-                         {"unresolved_source_owner_review": 377,
+                         {"unresolved_source_owner_review": 375,
                            "preserved_verified_ordinary": 29,
-                           "source_verified_owner_pending_adoption": 23})
+                           "source_verified_owner_pending_adoption": 25})
 
     def test_groups_are_stable_source_families_of_at_most_ten_exact_paths(self) -> None:
         rows = self._cards()
@@ -136,9 +136,12 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                                        "DEMOM-0255", "DEMOM-0256", "DEMOM-0257",
                                        "DEMOM-0258", "DEMOM-0259", "DEMOM-0260",
                                        "DEMOM-0261", "DEMOM-0262", "DEMOM-0263",
-                                       "DEMOM-0264", "DEMOM-0265"}:
+                                       "DEMOM-0264", "DEMOM-0265",
+                                       "ENGIN-0319", "ENGIN-0320"}:
+                    performer = ("engineer" if entry.line_id.startswith("ENGIN-")
+                                 else "demoman")
                     self.assertEqual((row["disposition"], row["performer"], variant),
-                                     ("source_verified_owner_pending_adoption", "demoman", "mvm_normal"))
+                                     ("source_verified_owner_pending_adoption", performer, "mvm_normal"))
                     self.assertNotEqual(row["ownership_evidence"], "unknown")
                 else:
                     self.assertEqual((row["disposition"], row["performer"],
@@ -681,6 +684,76 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                               row["ownership_evidence"])
                 self.assertIn("f7242ec8987cff9324801ada45c23f651b5b1605", row["ownership_evidence"])
                 self.assertIn("#L366-L420", row["ownership_evidence"])
+
+    def test_engineer_mvm_ask_ready_has_exact_class_scene_sound_wave_chain(self) -> None:
+        from run.bootstrap import discover_game_installation
+        from srctools.choreo import Entry, parse_scenes_image
+        from srctools.vpk import VPK
+
+        selected = {r["id"]: r for r in self._cards()
+                    if r["group_id"] == "T6.59.engineer_mvm_ask_ready.01"}
+        expected = {"ENGIN-0319": (4103, "engineer_mvm_ask_ready01"),
+                    "ENGIN-0320": (4104, "engineer_mvm_ask_ready02")}
+        self.assertEqual(set(selected), set(expected))
+        for row in selected.values():
+            self.assertEqual(row["disposition"], "source_verified_owner_pending_adoption")
+            self.assertEqual(row["performer"], "engineer")
+            # Source adjudication cannot silently adopt a production DSP recipe.
+            self.assertEqual(row["current_variant"], "mvm_normal")
+        # No talker rule plays this callout: CTFPlayer::PlayReadySound emits
+        # "<class>.ReadyMvM" from the readying player's own entity in Mann vs.
+        # Machine, so the line is the player's engineer voice, not a robot's.
+        player_bytes = (ROOT / "input/scripts/game_sounds_player.txt").read_bytes()
+        self.assertEqual(f"{zlib.crc32(player_bytes):08x}", "e2e3b64a")
+        player = Keyvalues.parse(player_bytes.decode("utf-8"))
+        ready_mvm = player.find_key("Engineer.ReadyMvM")
+        ready_waves = [leaf.value for leaf in ready_mvm.iter_tree() if leaf.name == "wave"]
+        self.assertIn("vo/engineer_mvm_ask_ready01.mp3", ready_waves)
+        self.assertIn("vo/engineer_mvm_ask_ready02.mp3", ready_waves)
+        sound_bytes = (ROOT / "input/scripts/game_sounds_vo.txt").read_bytes()
+        self.assertEqual(f"{zlib.crc32(sound_bytes):08x}", "5a5df3eb")
+        sounds = Keyvalues.parse(sound_bytes.decode("utf-8"))
+        game = discover_game_installation()
+        with VPK(Path(game["game_root"]) / "tf/tf2_misc_dir.vpk") as archive:
+            image = archive["scenes/scenes.image"]
+            self.assertEqual(f"{image.crc:08x}", "ddc08fe3")
+            scenes = parse_scenes_image(io.BytesIO(image.read()))
+        wave_bytes = {
+            "ENGIN-0319": (23721, "7de4d4a3",
+                           "5deb3664ffce0426312d394a48a2b25dba0815a7d3b6335713f30da376518be2"),
+            "ENGIN-0320": (17870, "4e55027e",
+                           "678aadb878b0fc7e150419ba308a6a81d943c4b5c2480172dca812ca8ed69668"),
+        }
+        for line_id, (number, event_name) in expected.items():
+            row = selected[line_id]
+            with self.subTest(line_id=line_id):
+                for lod in ("low", "high"):
+                    scene_path = f"scenes/player/engineer/{lod}/{number}.vcd"
+                    scene_crc = Entry(scene_path, 0, 0, 0, [], None).checksum
+                    self.assertEqual(scenes[scene_crc].sounds, [event_name])
+                event = sounds.find_key(event_name)
+                self.assertEqual(event["wave"], row["path"].removeprefix("sound/"))
+                self.assertEqual(event["channel"], "CHAN_VOICE")
+                self.assertEqual(event["pitch"], "PITCH_NORM")
+                raw = (ROOT / "input" / row["path"]).read_bytes()
+                length, crc, sha = wave_bytes[line_id]
+                self.assertEqual(len(raw), length)
+                self.assertEqual(f"{zlib.crc32(raw):08x}", crc)
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), sha)
+                self.assertEqual(row["source_wave_evidence"],
+                                 "input/scripts/game_sounds_player.txt#Engineer.Ready;"
+                                 "input/scripts/game_sounds_player.txt#Engineer.ReadyComp;"
+                                 "input/scripts/game_sounds_player.txt#Engineer.ReadyMvM;"
+                                 f"input/scripts/game_sounds_vo.txt#{event_name}")
+                self.assertIn("input/scripts/game_sounds_player.txt#Engineer.ReadyMvM",
+                              row["ownership_evidence"])
+                self.assertIn(f"tf2_misc_dir.vpk#scenes/scenes.image@crc32=ddc08fe3#"
+                              f"scenes/player/engineer/low/{number}.vcd", row["ownership_evidence"])
+                self.assertIn("f7242ec8987cff9324801ada45c23f651b5b1605", row["ownership_evidence"])
+                self.assertIn("src/game/server/tf/tf_player.cpp#L22398-L22423",
+                              row["ownership_evidence"])
+                self.assertIn("src/game/shared/tf/tf_gamerules.cpp#L7886-L7910",
+                              row["ownership_evidence"])
 
 
 class VariantProfilesTests(unittest.TestCase):
