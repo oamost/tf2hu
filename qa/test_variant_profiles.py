@@ -86,9 +86,9 @@ class VariantOwnershipCardsTests(unittest.TestCase):
         self.assertEqual(Counter(entry.verdict for entry in self.targets.values()),
                          {"translate": 429})
         self.assertEqual(Counter(row["disposition"] for row in rows),
-                         {"unresolved_source_owner_review": 370,
+                         {"unresolved_source_owner_review": 368,
                            "preserved_verified_ordinary": 29,
-                           "source_verified_owner_pending_adoption": 30})
+                           "source_verified_owner_pending_adoption": 32})
 
     def test_groups_are_stable_source_families_of_at_most_ten_exact_paths(self) -> None:
         rows = self._cards()
@@ -140,7 +140,8 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                                        "ENGIN-0319", "ENGIN-0320",
                                        "ENGIN-0321", "ENGIN-0322",
                                        "ENGIN-0323", "ENGIN-0324",
-                                       "ENGIN-0325"}:
+                                       "ENGIN-0325",
+                                       "ENGIN-0326", "ENGIN-0327"}:
                     performer = ("engineer" if entry.line_id.startswith("ENGIN-")
                                  else "demoman")
                     self.assertEqual((row["disposition"], row["performer"], variant),
@@ -930,6 +931,93 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                               f"scenes/Player/Engineer/low/{number}.vcd", row["ownership_evidence"])
                 self.assertIn("f7242ec8987cff9324801ada45c23f651b5b1605", row["ownership_evidence"])
                 self.assertIn("#L1461-L1485", row["ownership_evidence"])
+
+    def test_engineer_mvm_bomb_upgrade_has_exact_class_scene_sound_wave_chain(self) -> None:
+        from run.bootstrap import discover_game_installation
+        from srctools.choreo import Entry, parse_scenes_image
+        from srctools.vpk import VPK
+
+        selected = {r["id"]: r for r in self._cards()
+                    if r["group_id"] == "T6.59.engineer_mvm_bomb_upgrade.01"}
+        # The MvM bomb is a bot-carried capture flag: when the carrier's
+        # upgrade timer fires, the deliver-flag bot behavior applies
+        # ConceptMvMBombCarrierUpgrade1/2 to TF_TEAM_PVE_DEFENDERS, and the
+        # talker rules below restrict the responses to an Engineer defender.
+        # The lines are therefore the player's engineer voice, not a robot's.
+        expected = {"ENGIN-0326": (4140, "engineer_mvm_bomb_upgrade01",
+                                   "MvMBombCarrierUpgrade1Engineer"),
+                    "ENGIN-0327": (4141, "engineer_mvm_bomb_upgrade02",
+                                   "MvMBombCarrierUpgrade2Engineer")}
+        self.assertEqual(set(selected), set(expected))
+        for row in selected.values():
+            self.assertEqual(row["disposition"], "source_verified_owner_pending_adoption")
+            self.assertEqual(row["performer"], "engineer")
+            # Source adjudication cannot silently adopt a production DSP recipe.
+            self.assertEqual(row["current_variant"], "mvm_normal")
+        talker_bytes = (ROOT / "input/scripts/talker/engineer.txt").read_bytes()
+        self.assertEqual(f"{zlib.crc32(talker_bytes):08x}", "249a7aee")
+        talker = talker_bytes.decode("utf-8")
+        rule = re.search(r"\bRule MvMBombCarrierUpgrade1Engineer\s*\{([^}]+)\}", talker)
+        response = re.search(r"\bResponse MvMBombCarrierUpgrade1Engineer\s*\{([^}]+)\}", talker)
+        second_rule = re.search(r"\bRule MvMBombCarrierUpgrade2Engineer\s*\{([^}]+)\}", talker)
+        second_response = re.search(r"\bResponse MvMBombCarrierUpgrade2Engineer\s*\{([^}]+)\}", talker)
+        for part in (rule, response, second_rule, second_response):
+            self.assertIsNotNone(part)
+        self.assertRegex(rule.group(1),
+                         r"criteria\s+ConceptMvMBombCarrierUpgrade1\s+5PercentChance\s+"
+                         r"IsMvMDefender\s+IsEngineer\b")
+        self.assertIn("Response MvMBombCarrierUpgrade1Engineer", rule.group(1))
+        self.assertRegex(second_rule.group(1),
+                         r"criteria\s+ConceptMvMBombCarrierUpgrade2\s+5PercentChance\s+"
+                         r"IsMvMDefender\s+IsEngineer\b")
+        self.assertIn("Response MvMBombCarrierUpgrade2Engineer", second_rule.group(1))
+        # The responses are the complete scene sets for these class callouts.
+        self.assertEqual(re.findall(r'scene\s+"([^"]+)"', response.group(1)),
+                         ["scenes/Player/Engineer/low/4140.vcd"])
+        self.assertEqual(re.findall(r'scene\s+"([^"]+)"', second_response.group(1)),
+                         ["scenes/Player/Engineer/low/4141.vcd"])
+        game = discover_game_installation()
+        with VPK(Path(game["game_root"]) / "tf/tf2_misc_dir.vpk") as archive:
+            image = archive["scenes/scenes.image"]
+            self.assertEqual(f"{image.crc:08x}", "ddc08fe3")
+            scenes = parse_scenes_image(io.BytesIO(image.read()))
+        sound_bytes = (ROOT / "input/scripts/game_sounds_vo.txt").read_bytes()
+        self.assertEqual(f"{zlib.crc32(sound_bytes):08x}", "5a5df3eb")
+        sounds = Keyvalues.parse(sound_bytes.decode("utf-8"))
+        wave_bytes = {
+            "ENGIN-0326": (35842, "10d5d9a1",
+                           "cbab5e14a19f518b789571003fe641eb446ff322cf66afb21dac75261c15db79"),
+            "ENGIN-0327": (40440, "2ae55792",
+                           "5a8c929603204016192c8ef9d628ee12aa5ae187a0d24980ce9fc6af5a63aec7"),
+        }
+        scene_crcs = {(4140, "low"): 0xadd5a3d5, (4140, "high"): 0x6c942950,
+                      (4141, "low"): 0x90b58a65, (4141, "high"): 0x51f400e0}
+        for line_id, (number, event_name, rule_name) in expected.items():
+            row = selected[line_id]
+            with self.subTest(line_id=line_id):
+                for lod in ("low", "high"):
+                    scene_path = f"scenes/Player/Engineer/{lod}/{number}.vcd"
+                    scene_crc = Entry(scene_path, 0, 0, 0, [], None).checksum
+                    self.assertEqual(scene_crc, scene_crcs[(number, lod)])
+                    self.assertEqual(scenes[scene_crc].sounds, [event_name])
+                event = sounds.find_key(event_name)
+                self.assertEqual(event["wave"], row["path"].removeprefix("sound/"))
+                self.assertEqual(event["channel"], "CHAN_VOICE")
+                self.assertEqual(event["pitch"], "PITCH_NORM")
+                raw = (ROOT / "input" / row["path"]).read_bytes()
+                length, crc, sha = wave_bytes[line_id]
+                self.assertEqual(len(raw), length)
+                self.assertEqual(f"{zlib.crc32(raw):08x}", crc)
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), sha)
+                self.assertEqual(row["source_wave_evidence"],
+                                 f"input/scripts/game_sounds_vo.txt#{event_name}")
+                self.assertIn(f"input/scripts/talker/engineer.txt#Rule {rule_name}",
+                              row["ownership_evidence"])
+                self.assertIn(f"tf2_misc_dir.vpk#scenes/scenes.image@crc32=ddc08fe3#"
+                              f"scenes/Player/Engineer/low/{number}.vcd", row["ownership_evidence"])
+                self.assertIn("f7242ec8987cff9324801ada45c23f651b5b1605", row["ownership_evidence"])
+                self.assertIn("#L124-L138" if line_id == "ENGIN-0326" else "#L141-L170",
+                              row["ownership_evidence"])
 
 
 class VariantProfilesTests(unittest.TestCase):
