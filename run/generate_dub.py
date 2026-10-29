@@ -40,6 +40,32 @@ def _hash_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _drama_model_identity() -> dict:
+    """Measure the main GGUF and enforce the adapter's declared model pin.
+
+    Match ``verify_pinned_assets``' model identity semantics, but do not repeat
+    unrelated CLI/runtime validation here. The caller owns the planning-scope
+    cache: neither an adapter size check nor a prior plan proves current bytes.
+    """
+    from pipeline.drama3_adapter import (DEFAULT_MODEL_PATH, EXPECTED_MODEL_BYTES,
+                                         EXPECTED_MODEL_SHA256)
+
+    model = Path(DEFAULT_MODEL_PATH)
+    if not model.is_file():
+        raise FileNotFoundError(model)
+    size = model.stat().st_size
+    if size != EXPECTED_MODEL_BYTES:
+        raise ValueError(
+            f"model size mismatch: expected {EXPECTED_MODEL_BYTES}, got {size}")
+    measured = _hash_file(model)
+    if measured != EXPECTED_MODEL_SHA256:
+        raise ValueError(
+            f"model SHA-256 mismatch: expected {EXPECTED_MODEL_SHA256}, got {measured}")
+    return {"expected_sha256": EXPECTED_MODEL_SHA256,
+            "verified_sha256": measured, "verified": True,
+            "bytes": size, "bytes_expected": EXPECTED_MODEL_BYTES}
+
+
 def _resume_evidence_matches(old: dict, target: Path) -> bool:
     """Whether the delivered take is still the take the ledger recorded.
 
@@ -369,8 +395,8 @@ def _external_tool_fingerprint(*, root: Path = ROOT, ffmpeg: str = "ffmpeg",
                                 with_rvc: bool = True) -> str:
     """Hash the *installed* native tools selected by the production adapters.
 
-    The Drama model weights have an independently pinned identity in the adapter;
-    do not re-read a 25 GB model at planning time. Missing files are represented
+    Main GGUF bytes and their declared pin are measured separately once per
+    planning scope, not once per tool/RVC selection. Missing files are represented
     explicitly so installing or replacing a runtime cannot match its old recipe.
     FFmpeg is resolved from the same process PATH used by the normal encoder.
     """
@@ -434,6 +460,7 @@ def _production_recipe_hash(*, owner: str, references, refs_hash: str,
                             source_sha256: str | None,
                             source_seconds: float | None,
                              external_tools_sha256: str,
+                             drama_model_identity: dict,
                              code_sha256: str | None = None) -> str:
     """Stable, versioned resume identity distinct from the historical profile hash.
 
@@ -449,7 +476,8 @@ def _production_recipe_hash(*, owner: str, references, refs_hash: str,
                                   rvc_model_dir=model_dir if model_hash else None)
     # The per-line original is used for English-matched DSP, loudness and
     # duration QA, independently of the speaker's TTS reference pack.
-    payload = {"version": "production-recipe-v4", "profile": profile_fingerprint(profile),
+    payload = {"version": "production-recipe-v5", "profile": profile_fingerprint(profile),
+               "drama_model_identity": drama_model_identity,
                "references_sha256": refs_hash, "source_sha256": source_sha256,
                "source_seconds": source_seconds, "model_sha256": model_hash,
                "index_sha256": index_sha256 if model_hash else None,
@@ -549,7 +577,8 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  production_store=None,
                  explicit_preview: bool = False,
                  candidate_models: dict[str, str | Path] | None = None,
-                 candidate_dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset") -> dict:
+                 candidate_dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset",
+                 _model_identity_cache: dict | None = None) -> dict:
     """Plan one speaker's work.
 
     The voice path is part of a line's identity: a take produced through RVC is
@@ -677,6 +706,9 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         tuple((ref.audio_path, ref.text) for ref in references): refs_hash
     }
     recipe_hashes = {}
+    # Standalone planning owns a fresh cache; run_dub shares one only across
+    # speakers in this invocation. Keep GGUF hashing independent of RVC mode.
+    model_identity_cache = {} if _model_identity_cache is None else _model_identity_cache
     tool_hashes = {}
     code_hashes = {}
     index_hashes = {}
@@ -741,6 +773,8 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                       str(directory) if digest else None, digest,
                       row["source_sha256"], row.get("seconds"))
         if recipe_key not in recipe_hashes:
+            if "drama3" not in model_identity_cache:
+                model_identity_cache["drama3"] = _drama_model_identity()
             if digest and str(directory) not in index_hashes:
                 index_path = Path(directory) / "index.faiss"
                 index_hashes[str(directory)] = (_hash_file(index_path)
@@ -758,6 +792,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                 index_sha256=index_hashes.get(str(directory)) if digest else None,
                 source_sha256=row["source_sha256"], source_seconds=row.get("seconds"),
                 external_tools_sha256=tool_hashes[bool(digest)],
+                drama_model_identity=model_identity_cache["drama3"],
                 code_sha256=code_hashes[bool(digest)])
         row["recipe_hash"] = recipe_hashes[recipe_key]
         target = Path(output_root) / "sound/vo" / row["rel_path"]
@@ -1173,6 +1208,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     selected = list(PRODUCTION_SPEAKERS) if speakers is None else speakers
     ledger_file = Path(ledger_path)
     ledger = json.loads(ledger_file.read_text(encoding="utf-8")) if ledger_file.is_file() else {}
+    model_identity_cache = {}
     plans = [plan_speaker(speaker, output_root=output_root, model_store=model_store,
                           ledger=ledger, ref_count=ref_count, seed=seed,
                           cpu_expert_layers=cpu_expert_layers, apply_accents=apply_accents,
@@ -1182,7 +1218,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                           production_store=production_store,
                           explicit_preview=explicit_preview,
                           candidate_models=candidate_models,
-                          candidate_dataset_root=candidate_dataset_root) for speaker in selected]
+                          candidate_dataset_root=candidate_dataset_root,
+                          _model_identity_cache=model_identity_cache) for speaker in selected]
     # Selection is applied consistently to both queues. An explicit line list
     # reaches review takes too (so they are reported, never re-rendered or
     # mistaken for a missing line); otherwise ``limit`` is one deterministic

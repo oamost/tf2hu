@@ -140,6 +140,168 @@ def _append_production(path, row):
     return row
 
 
+class _SyntheticRuntimeTests(unittest.TestCase):
+    """Keep planner tests independent of installed multi-GB/GPU runtimes.
+
+    The fake executable inventory has no ELF dependencies. Only its ldd boundary
+    is substituted; the planner still hashes all selected files and libraries.
+    Unknown executables retain the real fail-closed dependency resolver.
+    """
+
+    def setUp(self):
+        super().setUp()
+        from pipeline import drama3_adapter
+        from run import generate_dub, production_recipe
+
+        temporary = tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp")
+        self.addCleanup(temporary.cleanup)
+        self.runtime_root = Path(temporary.name)
+        self.synthetic_executables = set()
+        self._runtime_fixture(self.runtime_root)
+        self.drama_model = self.runtime_root / "drama.gguf"
+        self.drama_model.write_bytes(b"synthetic GGUF")
+        patches = (
+            mock.patch.object(drama3_adapter, "DEFAULT_MODEL_PATH", self.drama_model),
+            mock.patch.object(drama3_adapter, "EXPECTED_MODEL_BYTES", 14),
+            mock.patch.object(drama3_adapter, "EXPECTED_MODEL_SHA256",
+                              hashlib.sha256(b"synthetic GGUF").hexdigest()),
+        )
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+        real_links = production_recipe.linked_libraries
+        real_fingerprint = generate_dub._external_tool_fingerprint
+
+        def links(executable, **kwargs):
+            if Path(executable) not in self.synthetic_executables:
+                return real_links(executable, **kwargs)
+            if not Path(executable).is_file():
+                raise ValueError(f"synthetic executable is missing: {executable}")
+            return {}
+
+        def fingerprint(**kwargs):
+            kwargs.setdefault("root", self.runtime_root)
+            kwargs.setdefault("ffmpeg", str(self.runtime_root / "ffmpeg"))
+            return real_fingerprint(**kwargs)
+
+        for patch in (
+            mock.patch.object(production_recipe, "linked_libraries", side_effect=links),
+            mock.patch.object(generate_dub, "_external_tool_fingerprint",
+                              side_effect=fingerprint),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def _runtime_fixture(self, root):
+        for relative in ("thirdparty/audio.cpp-drama3/app/audiocpp_cli",
+                         "thirdparty/rvc_env/bin/python",
+                         "thirdparty/venv/bin/python", "ffmpeg"):
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"synthetic executable")
+            path.chmod(0o755)
+            self.synthetic_executables.add(path)
+
+
+class DramaModelIdentityTests(_SyntheticRuntimeTests):
+    def _plan(self, *, ledger=None):
+        from run.generate_dub import plan_speaker
+        rows = [{"line_id": name, "rel_path": f"{name}.wav", "line_hash": name,
+                 "voice_speaker": "unit", "variant": "base"}
+                for name in ("a", "b")]
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=rows), \
+                mock.patch("mapping.reference_set.references_for", return_value=()):
+            return plan_speaker("unit", output_root=self.runtime_root / "out",
+                                model_store=self.runtime_root / "models", ledger=ledger)
+
+    def test_same_size_gguf_corruption_fails_before_a_recipe_is_reused(self):
+        self._plan()
+        self.drama_model.write_bytes(b"corrupted GGUF")
+        with self.assertRaisesRegex(ValueError, "model SHA-256 mismatch"):
+            self._plan()
+
+    def test_missing_gguf_fails_explicitly(self):
+        self.drama_model.unlink()
+        with self.assertRaisesRegex(FileNotFoundError, "drama.gguf"):
+            self._plan()
+
+    def test_wrong_size_gguf_fails_explicitly(self):
+        self.drama_model.write_bytes(b"short")
+        with self.assertRaisesRegex(ValueError, "model size mismatch"):
+            self._plan()
+
+    def test_new_verified_model_pin_invalidates_prior_takes_and_keeps_history(self):
+        first = self._plan()["pending_lines"]
+        out = self.runtime_root / "out/sound/vo"
+        out.mkdir(parents=True)
+        ledger = {"unit": {}}
+        for row in first:
+            (out / row["rel_path"]).write_bytes(b"finished")
+            ledger["unit"][row["line_id"]] = {
+                "line_hash": row["line_hash"], "refs_hash": row["refs_hash"],
+                "recipe_hash": row["recipe_hash"], "rvc_model_hash": None,
+                "output_sha256": hashlib.sha256(b"finished").hexdigest(),
+                "history": ["prior rejection"],
+            }
+        self.assertEqual(self._plan(ledger=ledger)["completed_lines"], 2)
+        self.drama_model.write_bytes(b"different GGUF")
+        with mock.patch("pipeline.drama3_adapter.EXPECTED_MODEL_SHA256",
+                        hashlib.sha256(b"different GGUF").hexdigest()):
+            changed = self._plan(ledger=ledger)
+        self.assertEqual(changed["completed_lines"], 0)
+        self.assertTrue(all(new["recipe_hash"] != old["recipe_hash"]
+                            for new, old in zip(changed["pending_lines"], first)))
+        self.assertEqual(ledger["unit"]["a"]["history"], ["prior rejection"])
+
+    def test_changed_declared_pin_does_not_bless_unchanged_model(self):
+        self._plan()
+        with mock.patch("pipeline.drama3_adapter.EXPECTED_MODEL_SHA256", "a" * 64):
+            with self.assertRaisesRegex(ValueError, "model SHA-256 mismatch"):
+                self._plan()
+
+    def test_gguf_is_measured_once_per_standalone_plan_not_per_line(self):
+        from run import generate_dub
+        real_hash = generate_dub._hash_file
+        reads = []
+
+        def measure(path):
+            if Path(path) == self.drama_model:
+                reads.append(path)
+            return real_hash(path)
+
+        with mock.patch.object(generate_dub, "_hash_file", side_effect=measure):
+            self._plan()
+            self.assertEqual(len(reads), 1)
+            self._plan()
+            self.assertEqual(len(reads), 2)
+
+    def test_run_shares_one_model_measurement_across_speakers_and_remeasures_next_run(self):
+        from run import generate_dub
+        real_hash = generate_dub._hash_file
+        reads = []
+
+        def measure(path):
+            if Path(path) == self.drama_model:
+                reads.append(path)
+            return real_hash(path)
+
+        def rows(speaker, **kwargs):
+            return [{"line_id": speaker, "rel_path": f"{speaker}.wav", "line_hash": speaker,
+                     "voice_speaker": speaker, "variant": "base"}]
+
+        with mock.patch.object(generate_dub, "_hash_file", side_effect=measure), \
+                mock.patch.object(generate_dub, "load_speaker_lines", side_effect=rows), \
+                mock.patch("mapping.reference_set.references_for", return_value=()):
+            options = dict(speakers=["unit", "scout"], dry_run=True,
+                           model_store=self.runtime_root / "models",
+                           ledger_path=self.runtime_root / "ledger.json",
+                           output_root=self.runtime_root / "out")
+            generate_dub.run_dub(**options)
+            self.assertEqual(len(reads), 1)
+            generate_dub.run_dub(**options)
+            self.assertEqual(len(reads), 2)
+
 
 class VoiceSynthesisTests(unittest.TestCase):
     def profile(self, **changes):
@@ -314,7 +476,7 @@ class VoiceSynthesisTests(unittest.TestCase):
             self.assertEqual(first, derive_line_seed("retry", 42))
 
 
-class DubRunnerTests(unittest.TestCase):
+class DubRunnerTests(_SyntheticRuntimeTests):
     @staticmethod
     def _candidate_fixture(root, owner="pyro", code_overrides=None):
         from run.rvc_retrain import PARAMETERS, PINNED, PRETRAINED
@@ -2356,6 +2518,7 @@ class DubRunnerTests(unittest.TestCase):
         from run.generate_dub import _external_tool_fingerprint
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
             root = Path(directory)
+            self._runtime_fixture(root)
             cli = root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli"
             spec = root / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json"
             rvc = root / "thirdparty/rvc/infer/cli.py"
@@ -2387,6 +2550,7 @@ class DubRunnerTests(unittest.TestCase):
         from run.generate_dub import _external_tool_fingerprint
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
             root = Path(directory)
+            self._runtime_fixture(root)
             encoder = root / "ffmpeg"
             encoder.write_bytes(b"encode")
             targets = ("thirdparty/rvc/configs/config.py",
@@ -2418,6 +2582,7 @@ class DubRunnerTests(unittest.TestCase):
         from run.generate_dub import _external_tool_fingerprint
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
             root = Path(directory)
+            self._runtime_fixture(root)
             encoder, codec = root / "ffmpeg", root / "libcodec.so"
             encoder.write_bytes(b"encode")
             codec.write_bytes(b"first")
@@ -2861,7 +3026,7 @@ class DubRunnerTests(unittest.TestCase):
         self.assertEqual(fallback.sampling, profile.sampling)
 
 
-class ProductionApprovalIntegrationTests(unittest.TestCase):
+class ProductionApprovalIntegrationTests(_SyntheticRuntimeTests):
     """Planner/resume consume the current production decision contract."""
 
     @staticmethod
@@ -2873,6 +3038,7 @@ class ProductionApprovalIntegrationTests(unittest.TestCase):
                 for line_id in ids]
 
     def setUp(self):
+        super().setUp()
         self.temp = tempfile.TemporaryDirectory(dir=ROOT / "bin/staging")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
