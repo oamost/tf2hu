@@ -1,0 +1,386 @@
+"""Behavioral tests for the deterministic development supervisor."""
+
+from __future__ import annotations
+
+import shutil
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from run import agent_queue as queue
+from run import agent_runtime as runtime
+from run import dev_supervisor
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATES = ROOT / "thirdparty/tmp"
+
+DONE_TEXT = f"""# DONE.md — proven work
+
+| ID | What | Why | Needs | Scope | Kind | Command | Verify | Blocker | Proof |
+|---|---|---|---|---|---|---|---|---|---|
+| OLD.1 | earlier | history | - | src/old.py | CPU | - | unit | - | commit abc |
+
+---
+
+{dev_supervisor.PROOF_SECTION}
+
+{dev_supervisor.PROOF_HEADER}
+{dev_supervisor.PROOF_RULE}
+"""
+
+
+def card(task_id="T1.1", scope="src/a.py", kind="CPU", verify="unit",
+         command="-", needs="-", what="change", why="because"):
+    return (f"| {task_id} | {what} | {why} | {needs} | {scope} | {kind} | "
+            f"{command} | {verify} | - |")
+
+
+class Repo:
+    """A throwaway git repository with a WORK/DONE queue and a real ledger."""
+
+    def __init__(self, cards: list[str], done: str = DONE_TEXT):
+        TEMPLATES.mkdir(parents=True, exist_ok=True)
+        self._tmp = tempfile.TemporaryDirectory(dir=TEMPLATES)
+        self.root = Path(self._tmp.name)
+        self.git("init", "-q")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("config", "user.name", "Supervisor Test")
+        (self.root / ".gitignore").write_text("/state/\n/thirdparty/\n")
+        (self.root / "src").mkdir()
+        (self.root / "src/seed.py").write_text("seed = 1\n")
+        work = [queue.WORK_HEADER, "|---|---|---|---|---|---|---|---|---|", *cards]
+        (self.root / "WORK.md").write_text("\n".join(work) + "\n")
+        (self.root / "DONE.md").write_text(done)
+        self.git("add", "--", ".")
+        self.git("commit", "-q", "-m", "seed")
+        (self.root / "state").mkdir(exist_ok=True)
+        self.conn = sqlite3.connect(self.root / "state/tf2hu.db")
+        self.store = queue.QueueStore(self.conn)
+        self.clock = 0.0
+
+    def git(self, *args: str):
+        import subprocess
+        result = subprocess.run(["git", *args], cwd=self.root, text=True,
+                                capture_output=True, check=False)
+        if args[0] in {"init", "config", "add", "commit"} and result.returncode:
+            raise AssertionError(f"git {args}: {result.stderr}")
+        return result
+
+    def head(self) -> str:
+        return self.git("rev-parse", "HEAD").stdout.strip()
+
+    def commits(self) -> int:
+        return int(self.git("rev-list", "--count", "HEAD").stdout.strip())
+
+    def supervisor(self, **kwargs):
+        kwargs.setdefault("orchestrator", runtime.DEEPSEEK)
+        return dev_supervisor.Supervisor(
+            self.root, store=self.store, clock=lambda: self.clock, **kwargs)
+
+    def close(self):
+        self.conn.close()
+        self._tmp.cleanup()
+
+
+class Worker:
+    """Fake implementer that writes files and reports success."""
+
+    def __init__(self, writes: dict[str, str] | None = None,
+                 status: str = "ok", quota_for: str = "",
+                 follow_scope: bool = False, quota_times: int = 1):
+        self.writes = writes if writes is not None else {"src/a.py": "value = 2\n"}
+        self.status = status
+        self.quota_for = quota_for
+        self.quota_times = quota_times
+        self.quota_hits = 0
+        self.follow_scope = follow_scope
+        self.calls: list[dict] = []
+
+    def __call__(self, root, model, prompt, agent, on_session):
+        self.calls.append({"model": model, "agent": agent, "prompt": prompt})
+        if on_session:
+            on_session(f"ses_test_{len(self.calls)}")
+        if (self.quota_for and model.startswith(self.quota_for)
+                and self.quota_hits < self.quota_times):
+            self.quota_hits += 1
+            return runtime.AgentResult("", "quota", "", "usage limit exceeded")
+        if self.status != "ok":
+            return runtime.AgentResult("", self.status, "", "session failed")
+        writes = self.writes
+        if self.follow_scope:
+            scope = prompt.split("Writable paths (never touch anything else): ", 1)[1]
+            scope = scope.splitlines()[0].split(",")[0].strip()
+            writes = {scope: f"value for {scope}\n"}
+        for name, text in writes.items():
+            path = Path(root) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        return runtime.AgentResult(f"ses_test_{len(self.calls)}", "ok", "done", "")
+
+
+class Reviewer:
+    def __init__(self, text="Review looks correct.\nREVIEW_APPROVED"):
+        self.text = text
+        self.calls = 0
+
+    def __call__(self, root, model, prompt, on_session):
+        self.calls += 1
+        return runtime.AgentResult("ses_rev", "ok", self.text, "")
+
+
+def proven(ok: bool = True):
+    def verify(root, command):
+        return {"command": command, "exit_code": 0 if ok else 1,
+                "output": "ok" if ok else "boom", "ok": ok}
+    return verify
+
+
+class SupervisorTests(unittest.TestCase):
+    def make(self, cards, done=DONE_TEXT):
+        repo = Repo(cards, done)
+        self.addCleanup(repo.close)
+        return repo
+
+    def test_happy_path_commits_scope_and_moves_one_card(self):
+        repo = self.make([card()])
+        worker, reviewer = Worker(), Reviewer()
+        result = repo.supervisor(dispatch=worker, review=reviewer,
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        work = (repo.root / "WORK.md").read_text()
+        done = (repo.root / "DONE.md").read_text()
+        self.assertNotIn("| T1.1 |", work)
+        self.assertIn("| T1.1 |", done)
+        self.assertIn("unit -> exit 0", done)
+        self.assertEqual(worker.calls[0]["agent"], "tf2hu-worker")
+        files = repo.git("show", "--name-only", "--format=", "HEAD~1").stdout.split()
+        self.assertEqual(files, ["src/a.py"])
+        trackers = repo.git("show", "--name-only", "--format=", "HEAD").stdout.split()
+        self.assertEqual(sorted(trackers), ["DONE.md", "WORK.md"])
+        self.assertIn("record verified completion",
+                      repo.git("log", "-1", "--format=%s").stdout)
+
+    def test_preexisting_dirty_file_is_preserved_and_not_blocking(self):
+        repo = self.make([card()])
+        (repo.root / "notes.txt").write_text("owner edit\n")
+        worker = Worker()
+        result = repo.supervisor(dispatch=worker, review=Reviewer(),
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertTrue((repo.root / "notes.txt").exists())
+        files = repo.git("show", "--name-only", "--format=", "HEAD~1").stdout.split()
+        self.assertEqual(files, ["src/a.py"])
+
+    def test_out_of_scope_change_blocks_and_keeps_the_work(self):
+        repo = self.make([card()])
+        before = repo.commits()
+        worker = Worker({"src/a.py": "ok\n", "src/evil.py": "bad\n"})
+        result = repo.supervisor(dispatch=worker, review=Reviewer(),
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "blocked")
+        self.assertIn("scope violation", result["detail"])
+        self.assertTrue((repo.root / "src/evil.py").exists())
+        self.assertEqual(repo.commits(), before)
+        self.assertIn("| T1.1 |", (repo.root / "WORK.md").read_text())
+
+    def test_verification_failure_allows_two_repairs_then_blocks(self):
+        repo = self.make([card()])
+        worker = Worker()
+        result = repo.supervisor(dispatch=worker, review=Reviewer(),
+                                 verify=proven(False)).run_once()
+        self.assertEqual(result["outcome"], "blocked")
+        self.assertEqual(len(worker.calls), 3)
+        self.assertIn("verification", result["detail"])
+        self.assertEqual(repo.commits(), 1)
+        self.assertIn("| T1.1 |", (repo.root / "WORK.md").read_text())
+
+    def test_reviewer_requires_exact_terminal_approval(self):
+        repo = self.make([card()])
+        worker = Worker()
+        result = repo.supervisor(dispatch=worker, verify=proven(),
+                                 review=Reviewer("looks fine\nNOT_APPROVED")
+                                 ).run_once()
+        self.assertEqual(result["outcome"], "blocked")
+        self.assertEqual(len(worker.calls), 3)
+
+    def test_resume_after_crash_in_working_does_not_duplicate_a_writer(self):
+        repo = self.make([card()])
+        task = queue.load_tasks(repo.root / "WORK.md",
+                                repo.root / "DONE.md")[0]
+        baseline = {"head": repo.head(), "dirty": []}
+        self.assertTrue(repo.store.claim(task, baseline["head"]))
+        repo.store.update(task.id, phase="working", session_id="ses_live",
+                          detail=dev_supervisor.json.dumps({"baseline": baseline}))
+        (repo.root / "src/a.py").write_text("partial\n")
+        dispatch = Worker()
+        result = repo.supervisor(
+            dispatch=dispatch, verify=proven(), review=Reviewer(),
+            cancel=lambda root, sid: runtime.CancelResult("unconfirmed", "active")
+        ).run_once()
+        self.assertEqual(result["outcome"], "blocked")
+        self.assertIn("not confirmed stopped", result["detail"])
+        self.assertEqual(dispatch.calls, [])
+
+    def test_resume_after_crash_recovers_scoped_changes_without_redispatch(self):
+        repo = self.make([card()])
+        task = queue.load_tasks(repo.root / "WORK.md", repo.root / "DONE.md")[0]
+        baseline = {"head": repo.head(), "dirty": []}
+        self.assertTrue(repo.store.claim(task, baseline["head"]))
+        repo.store.update(task.id, phase="working", session_id="ses_dead",
+                          detail=dev_supervisor.json.dumps({"baseline": baseline}))
+        (repo.root / "src/a.py").write_text("recovered\n")
+        dispatch = Worker()
+        result = repo.supervisor(
+            dispatch=dispatch, verify=proven(), review=Reviewer(),
+            cancel=lambda root, sid: runtime.CancelResult("confirmed", "terminal")
+        ).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(dispatch.calls, [])
+
+    def test_resume_after_crash_in_committing_only_commits(self):
+        repo = self.make([card()])
+        task = queue.load_tasks(repo.root / "WORK.md", repo.root / "DONE.md")[0]
+        baseline = {"head": repo.head(), "dirty": []}
+        self.assertTrue(repo.store.claim(task, baseline["head"]))
+        repo.store.update(task.id, phase="committing",
+                          detail=dev_supervisor.json.dumps(
+                              {"baseline": baseline,
+                               "proof": {"command": "unit", "exit_code": 0,
+                                         "output": "ok", "ok": True}}))
+        (repo.root / "src/a.py").write_text("committed after crash\n")
+        dispatch = Worker()
+        result = repo.supervisor(dispatch=dispatch, verify=proven(),
+                                 review=Reviewer()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(dispatch.calls, [])
+        self.assertIn("| T1.1 |", (repo.root / "DONE.md").read_text())
+
+    def test_resume_after_crash_in_tracking_only_moves_the_card(self):
+        repo = self.make([card()])
+        task = queue.load_tasks(repo.root / "WORK.md", repo.root / "DONE.md")[0]
+        baseline = {"head": repo.head(), "dirty": []}
+        self.assertTrue(repo.store.claim(task, baseline["head"]))
+        (repo.root / "src/a.py").write_text("done earlier\n")
+        repo.git("add", "--", "src/a.py")
+        repo.git("commit", "-q", "-m", "earlier task commit")
+        commit = repo.head()
+        repo.store.update(task.id, phase="tracking", commit_id=commit,
+                          detail=dev_supervisor.json.dumps(
+                              {"baseline": baseline,
+                               "proof": {"command": "unit", "exit_code": 0,
+                                         "output": "ok", "ok": True}}))
+        dispatch = Worker()
+        result = repo.supervisor(dispatch=dispatch, verify=proven(),
+                                 review=Reviewer()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(dispatch.calls, [])
+        self.assertEqual(repo.commits(), 3)
+
+    def test_task_already_in_done_is_never_redispatched(self):
+        repo = self.make([])
+        dispatch = Worker()
+        result = repo.supervisor(dispatch=dispatch, verify=proven(),
+                                 review=Reviewer()).run_once()
+        self.assertEqual(result["outcome"], "idle")
+        self.assertEqual(dispatch.calls, [])
+
+    def test_quota_uses_qwen_then_recovers_the_cloud_role(self):
+        repo = self.make([card("T1.1"), card("T1.2", scope="src/b.py")])
+        worker = Worker(quota_for="openai/", follow_scope=True)
+        supervisor = repo.supervisor(dispatch=worker, review=Reviewer(),
+                                     verify=proven())
+        first = supervisor.run_once()
+        self.assertEqual(first["outcome"], "done", first)
+        self.assertTrue(worker.calls[0]["model"].startswith("openai/"))
+        self.assertEqual(worker.calls[1]["model"], runtime.QWEN)
+        self.assertFalse(repo.store.provider_available("openai", repo.clock))
+        repo.clock = dev_supervisor.COOLDOWN_SECONDS + 1
+        second = supervisor.run_once()
+        self.assertEqual(second["outcome"], "done", second)
+        self.assertTrue(worker.calls[-1]["model"].startswith("openai/"))
+
+    def test_gpu_card_runs_through_the_job_seam_without_an_agent(self):
+        repo = self.make([card("T7.1", scope="-", kind="GPU",
+                               command="python3 -c 'pass'")])
+        dispatch = Worker()
+        jobs = []
+
+        def job(root, command):
+            jobs.append(command)
+            return runtime.JobResult("ok", 0, "")
+
+        result = repo.supervisor(dispatch=dispatch, verify=proven(),
+                                 review=Reviewer(), job=job).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(jobs, ["python3 -c 'pass'"])
+        self.assertEqual(dispatch.calls, [])
+
+    def test_gpu_card_without_a_command_stays_blocked(self):
+        repo = self.make([card("T7.2", scope="-", kind="GPU", command="-")])
+        result = repo.supervisor(dispatch=Worker(), verify=proven(),
+                                 review=Reviewer()).run_once()
+        self.assertEqual(result["outcome"], "blocked")
+        self.assertIn("no executable command", result["detail"])
+
+    def test_git_lease_contention_stops_without_corruption(self):
+        repo = self.make([card()])
+        lock = repo.root / "state/dev_git.lock"
+        import fcntl
+        handle = lock.open("a+")
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            result = repo.supervisor(dispatch=Worker(), verify=proven(),
+                                     review=Reviewer()).run_once()
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            handle.close()
+        self.assertEqual(result["outcome"], "stopped")
+        self.assertEqual(repo.commits(), 1)
+        self.assertIn("| T1.1 |", (repo.root / "WORK.md").read_text())
+
+    def test_run_until_idle_terminates_across_blocked_and_done(self):
+        repo = self.make([card("T1.1"), card("T1.2", scope="src/b.py")])
+        calls = {"n": 0}
+
+        def verify(root, command):
+            calls["n"] += 1
+            ok = calls["n"] > 3
+            return {"command": command, "exit_code": 0 if ok else 1,
+                    "output": "ok" if ok else "boom", "ok": ok}
+
+        results = repo.supervisor(dispatch=Worker(follow_scope=True),
+                                  review=Reviewer(), verify=verify).run_until_idle()
+        outcomes = [item["outcome"] for item in results]
+        self.assertIn("blocked", outcomes)
+        self.assertIn("done", outcomes)
+        self.assertEqual(outcomes[-1], "idle")
+        self.assertLessEqual(len(results), 8)
+
+    def test_status_reports_active_and_completed(self):
+        repo = self.make([card()])
+        repo.supervisor(dispatch=Worker(), verify=proven(),
+                        review=Reviewer()).run_once()
+        status = repo.supervisor(dispatch=Worker(), verify=proven(),
+                                 review=Reviewer()).status()
+        self.assertEqual(status["active"], [])
+        self.assertEqual(status["ready"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class LocalOnlyTests(unittest.TestCase):
+    def test_local_orchestrator_keeps_qwen_as_the_only_worker(self):
+        TEMPLATES.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=TEMPLATES) as tmp:
+            repo = Repo([card()])
+            try:
+                worker = Worker()
+                result = repo.supervisor(orchestrator="local", dispatch=worker,
+                                         verify=proven(), review=Reviewer()).run_once()
+                self.assertEqual(result["outcome"], "done", result)
+                self.assertEqual(worker.calls[0]["model"], runtime.QWEN)
+            finally:
+                repo.close()
