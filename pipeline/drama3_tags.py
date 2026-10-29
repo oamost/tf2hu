@@ -115,6 +115,8 @@ VOCABULARY: tuple[tuple[str, str, str], ...] = (
      "[jealous] Szóval őt kedveled többet?"),
     ("[in a hurry tone]", "rushed, pressing for time",
      "[in a hurry tone] Gyere, nincs időnk!"),
+    ("[relaxed]", "at ease, unstrained, comfortable",
+     "[relaxed] Jó, most már pihenhetek."),
 )
 
 #: Point events.  They mark a moment, not a mood.
@@ -129,6 +131,7 @@ EVENTS: tuple[tuple[str, str], ...] = (
     ("[groaning]", "a low complaint sound, pain or exasperation"),
     ("[sobbing]", "broken, teary breathing, strong emotion"),
     ("[clear throat]", "an audible throat-clear before speaking"),
+    ("[panting]", "heavy, labored breathing after exertion"),
 )
 
 #: Word-scoped tags.  They must be closed, and they sit inside the Hungarian
