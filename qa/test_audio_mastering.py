@@ -41,6 +41,32 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(len(trimmed), 120)
         self.assertEqual(trimmed[10:110], array("h", [12000] * 100))
 
+    def test_explicit_intervals_keep_quiet_onset_final_consonant_breath_and_beat(self):
+        # Quiet speech and breathing lie below the existing -45 dBFS gate;
+        # the silent beat at the end is intentional, not trim padding.
+        samples = array("h", [0] * 20 + [80] * 20 + [0] * 10
+                        + [12000] * 40 + [70] * 10 + [0] * 10
+                        + [60] * 10 + [0] * 20)
+        trimmed = audio_mastering.trim_silence_pcm16(
+            samples, 1000, pad_s=0,
+            preserve_intervals_s=((0.02, 0.04), (0.09, 0.10),
+                                  (0.11, 0.12), (0.12, 0.14)))
+        self.assertEqual(trimmed, samples[20:140])
+
+    def test_explicit_intervals_keep_entire_silent_beat_without_detected_speech(self):
+        samples = array("h", [0] * 40 + [50] * 10 + [0] * 50)
+        self.assertEqual(audio_mastering.trim_silence_pcm16(
+            samples, 1000, pad_s=0, preserve_intervals_s=((0.04, 0.07),)),
+            samples[40:70])
+
+    def test_invalid_preservation_interval_rejected(self):
+        samples = array("h", [0] * 100)
+        for invalid in (((-0.01, 0.01),), ((0.07, 0.06),),
+                        ((0, 0.101),), ((0, float("nan")),)):
+            with self.subTest(interval=invalid), self.assertRaises(ValueError):
+                audio_mastering.trim_silence_pcm16(
+                    samples, 1000, preserve_intervals_s=invalid)
+
     def test_tempo_budget_and_clamp(self):
         policy = audio_mastering.TimingPolicy()
         self.assertEqual(audio_mastering.compute_tempo_adjustment(10, 9.5, policy)["atempo"], 1.0)
@@ -60,6 +86,25 @@ class TimingTests(unittest.TestCase):
 
 
 class MasteringIOTests(unittest.TestCase):
+    def test_mastering_forwards_explicit_trim_intervals_to_pcm_result(self):
+        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+            root = Path(tmp)
+            source, target = root / "source.wav", root / "master.wav"
+            samples = array("h", [0] * 200 + [80] * 100 + [10000, -10000] * 50
+                            + [70] * 100 + [0] * 200)
+            with wave.open(str(source), "wb") as handle:
+                handle.setnchannels(1)
+                handle.setsampwidth(2)
+                handle.setframerate(1000)
+                handle.writeframes(samples.tobytes())
+            result = audio_mastering.master_audio(
+                source, target, tmp_dir=root,
+                mastering=audio_mastering.MasteringPolicy(sample_rate=1000),
+                preserve_intervals_s=((0.2, 0.3), (0.4, 0.5)))
+            self.assertEqual(result["trimmed_seconds"], 0.3)
+            with wave.open(str(target), "rb") as handle:
+                self.assertEqual(handle.getnframes(), 300)
+
     def test_master_wav_and_mp3_are_valid_outputs(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1] / "bin/staging") as tmp:
             root = Path(tmp)

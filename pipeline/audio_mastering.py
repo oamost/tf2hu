@@ -42,16 +42,34 @@ class EmitItem:
 
 
 def trim_silence_pcm16(samples: list[int] | array, sample_rate: int, *,
-                       threshold_db: float = -45.0, pad_s: float = 0.03) -> array:
+                       threshold_db: float = -45.0, pad_s: float = 0.03,
+                       preserve_intervals_s: tuple[tuple[float, float], ...] = ()) -> array:
+    """Trim only outside active audio and explicitly protected time intervals.
+
+    Intervals are half-open seconds in the original PCM; callers identify quiet
+    speech, breaths or intentional edge beats rather than changing the gate.
+    """
     data = array("h", samples)
+    protected = []
+    for start_s, end_s in preserve_intervals_s:
+        if (not math.isfinite(start_s) or not math.isfinite(end_s)
+                or start_s < 0 or end_s <= start_s or end_s * sample_rate > len(data)):
+            raise ValueError("invalid trim preservation interval")
+        protected.append((math.floor(start_s * sample_rate),
+                          math.ceil(end_s * sample_rate)))
     if not data:
         return data
     threshold = 10 ** (threshold_db / 20.0) * 32767
     active = [i for i, value in enumerate(data) if abs(value) > threshold]
-    if not active:
+    if not active and not protected:
         return data[:1]
     pad = max(0, int(pad_s * sample_rate))
-    return data[max(0, active[0] - pad):min(len(data), active[-1] + pad + 1)]
+    start = max(0, active[0] - pad) if active else len(data)
+    end = min(len(data), active[-1] + pad + 1) if active else 0
+    if protected:
+        start = min(start, *(left for left, _ in protected))
+        end = max(end, *(right for _, right in protected))
+    return data[start:end]
 
 
 def compute_tempo_adjustment(current_seconds: float, target_seconds: float,
@@ -171,12 +189,13 @@ def _write_wav(path: Path, samples: array, sample_rate: int, channels: int = 1) 
 
 
 def master_audio(source_wav: str | Path, target_path: str | Path, *,
-                 reference_audio: str | Path | None = None,
-                 target_seconds: float | None = None,
-                 reject_unfittable: bool = False,
-                 timing: TimingPolicy = TimingPolicy(),
-                 mastering: MasteringPolicy = MasteringPolicy(),
-                 tmp_dir: str | Path | None = None, ffmpeg: str = "ffmpeg",
+                  reference_audio: str | Path | None = None,
+                  target_seconds: float | None = None,
+                  reject_unfittable: bool = False,
+                  timing: TimingPolicy = TimingPolicy(),
+                  mastering: MasteringPolicy = MasteringPolicy(),
+                  preserve_intervals_s: tuple[tuple[float, float], ...] = (),
+                  tmp_dir: str | Path | None = None, ffmpeg: str = "ffmpeg",
                  runner=subprocess.run) -> dict:
     source, target = Path(source_wav), Path(target_path)
     try:
@@ -202,8 +221,9 @@ def master_audio(source_wav: str | Path, target_path: str | Path, *,
             max_gain_db=mastering.max_gain_db, mp3_quality=mastering.mp3_quality,
             soft_clip=mastering.soft_clip)
     trimmed = trim_silence_pcm16(samples, sample_rate,
-                                 threshold_db=timing.silence_threshold_db,
-                                 pad_s=timing.pad_silence_s)
+                                  threshold_db=timing.silence_threshold_db,
+                                  pad_s=timing.pad_silence_s,
+                                  preserve_intervals_s=preserve_intervals_s)
     trimmed_seconds = len(trimmed) / sample_rate
     timing_result = compute_tempo_adjustment(
         trimmed_seconds, target_seconds if target_seconds is not None else 0, timing)
