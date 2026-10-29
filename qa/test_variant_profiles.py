@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import math
 import re
 import struct
@@ -84,8 +85,9 @@ class VariantOwnershipCardsTests(unittest.TestCase):
         self.assertEqual(Counter(entry.verdict for entry in self.targets.values()),
                          {"translate": 429})
         self.assertEqual(Counter(row["disposition"] for row in rows),
-                         {"unresolved_source_owner_review": 400,
-                          "preserved_verified_ordinary": 29})
+                         {"unresolved_source_owner_review": 396,
+                          "preserved_verified_ordinary": 29,
+                          "source_verified_owner_pending_adoption": 4})
 
     def test_groups_are_stable_source_families_of_at_most_ten_exact_paths(self) -> None:
         rows = self._cards()
@@ -125,6 +127,10 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                 if entry.line_id in self.exceptions:
                     self.assertEqual((row["disposition"], row["performer"], variant),
                                      ("preserved_verified_ordinary", entry.speaker, "base"))
+                    self.assertNotEqual(row["ownership_evidence"], "unknown")
+                elif entry.line_id in {"DEMOM-0243", "DEMOM-0244", "DEMOM-0245", "DEMOM-0246"}:
+                    self.assertEqual((row["disposition"], row["performer"], variant),
+                                     ("source_verified_owner_pending_adoption", "demoman", "mvm_normal"))
                     self.assertNotEqual(row["ownership_evidence"], "unknown")
                 else:
                     self.assertEqual((row["disposition"], row["performer"],
@@ -209,6 +215,52 @@ class VariantOwnershipCardsTests(unittest.TestCase):
                     self.assertIn("ConceptMvMGiantCallout", criteria)
                     self.assertIn("IsMvMDefender", criteria)
                     self.assertIn(f"Is{speaker.title()}", criteria)
+
+    def test_demoman_common_loot_has_exact_class_scene_sound_wave_chain(self) -> None:
+        from run.bootstrap import discover_game_installation
+        from srctools.choreo import Entry, parse_scenes_image
+        from srctools.vpk import VPK
+
+        selected = {r["id"]: r for r in self._cards()
+                    if r["group_id"] == "T6.59.demoman_mvm_loot_common.01"}
+        expected = {"DEMOM-0243": (7791, "demoman_mvm_loot_common01"),
+                    "DEMOM-0244": (7794, "demoman_mvm_loot_common02"),
+                    "DEMOM-0245": (7792, "demoman_mvm_loot_common03"),
+                    "DEMOM-0246": (7793, "demoman_mvm_loot_common04")}
+        self.assertEqual(set(selected), set(expected))
+        for row in selected.values():
+            self.assertEqual(row["disposition"], "source_verified_owner_pending_adoption")
+            self.assertEqual(row["performer"], "demoman")
+            # Source adjudication cannot silently adopt a production DSP recipe.
+            self.assertEqual(row["current_variant"], "mvm_normal")
+        talker = (ROOT / "input/scripts/talker/events.txt").read_text(encoding="utf-8")
+        rule = re.search(r"\bRule DemomanMvMLootCommon\s*\{([^}]+)\}", talker)
+        response = re.search(r"\bResponse DemomanMvMLootCommon\s*\{([^}]+)\}", talker)
+        self.assertIsNotNone(rule)
+        self.assertIsNotNone(response)
+        self.assertRegex(rule.group(1), r"criteria\s+ConceptMvMLootCommon\s+IsDemoman\b")
+        self.assertIn("Response DemomanMvMLootCommon", rule.group(1))
+        game = discover_game_installation()
+        with VPK(Path(game["game_root"]) / "tf/tf2_misc_dir.vpk") as archive:
+            image = archive["scenes/scenes.image"]
+            scenes = parse_scenes_image(io.BytesIO(image.read()))
+            image_crc = f"{image.crc:08x}"
+        sounds = Keyvalues.parse((ROOT / "input/scripts/game_sounds_vo.txt").read_text(encoding="utf-8"))
+        for line_id, (number, event_name) in expected.items():
+            row = selected[line_id]
+            scene_path = f"scenes/player/demoman/low/{number}.vcd"
+            self.assertIn(f'"{scene_path}"', response.group(1))
+            scene_crc = Entry(scene_path, 0, 0, 0, [], None).checksum
+            self.assertEqual(scenes[scene_crc].sounds, [event_name])
+            event = sounds.find_key(event_name)
+            self.assertEqual(event["wave"], row["path"].removeprefix("sound/"))
+            self.assertEqual(event["channel"], "CHAN_VOICE")
+            self.assertEqual(event["pitch"], "PITCH_NORM")
+            self.assertIn("input/scripts/talker/events.txt#Rule DemomanMvMLootCommon", row["ownership_evidence"])
+            self.assertIn(f"tf2_misc_dir.vpk#scenes/scenes.image@crc32={image_crc}#{scene_path}",
+                          row["ownership_evidence"])
+            self.assertIn("f7242ec8987cff9324801ada45c23f651b5b1605", row["ownership_evidence"])
+            self.assertIn("#L15337-L15354", row["ownership_evidence"])
 
 
 class VariantProfilesTests(unittest.TestCase):
