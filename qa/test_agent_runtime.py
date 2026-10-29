@@ -9,6 +9,7 @@ import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from run import agent_runtime
 
@@ -55,6 +56,32 @@ class FakeRunner:
                                             stderr=self.stderr)
         return SimpleNamespace(returncode=self.returncode, stdout=self.stdout,
                                stderr=self.stderr)
+
+
+class CancelFake:
+    def __init__(self, outcome=None, error=None):
+        self.outcome = outcome or agent_runtime.CancelResult(
+            "confirmed", "session terminal outcome=interrupted")
+        self.error = error
+        self.calls = []
+
+    def __call__(self, root, session_id):
+        self.calls.append((root, session_id))
+        if self.error:
+            raise self.error
+        return self.outcome
+
+
+class ApiFake:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = []
+
+    def __call__(self, root, method, path):
+        self.calls.append((method, path))
+        if not self.responses:
+            return None, "no scripted response"
+        return self.responses.pop(0)
 
 
 class RuntimeTests(unittest.TestCase):
@@ -108,6 +135,39 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result.status, "error")
         self.assertIn("terminal", result.error.lower())
         self.assertEqual(result.text, "partial")
+
+    def test_stop_followed_by_new_work_cycle_fails(self):
+        result, _ = self.run_events([
+            step_start(), text("first step"), step_finish("stop"),
+            step_start(), text("unfinished second step"),
+        ])
+        self.assertEqual(result.status, "error")
+        self.assertIn("final terminal", result.error.lower())
+
+    def test_stop_followed_by_tool_use_fails(self):
+        result, _ = self.run_events([
+            step_start(), text("first step"), step_finish("stop"),
+            {"type": "tool_use", "timestamp": 5, "sessionID": SID,
+             "part": {"type": "tool", "tool": "read", "state": {}}},
+        ])
+        self.assertEqual(result.status, "error")
+        self.assertIn("final terminal", result.error.lower())
+
+    def test_stop_followed_by_final_text_remains_successful(self):
+        result, _ = self.run_events([
+            step_start(), text("answer"), step_finish("stop"),
+            text("final projected note"),
+        ])
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.text, "answer\nfinal projected note")
+
+    def test_mixed_session_ids_fail(self):
+        result, _ = self.run_events([
+            step_start(), text("one"), step_start("ses_2"),
+            step_finish("stop", "ses_2"),
+        ])
+        self.assertEqual(result.status, "error")
+        self.assertIn("mixed sessionids", result.error.lower())
 
     def test_empty_and_non_json_output_fail(self):
         result, _ = self.run_events([])
@@ -215,13 +275,118 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(call["cmd"][3], agent_runtime.QWEN)
         self.assertEqual(call["timeout"], 7)
 
+    def test_live_session_callback_fires_before_process_completes(self):
+        marker = self.root / "done"
+        script = "\n".join([
+            "import json, time",
+            f"print(json.dumps({{'type': 'step_start', 'sessionID': '{SID}', 'part': {{}}}}), flush=True)",
+            "time.sleep(0.4)",
+            f"open({str(marker)!r}, 'w').write('done')",
+            f"print(json.dumps({{'type': 'text', 'sessionID': '{SID}', 'part': {{'type': 'text', 'text': 'ok'}}}}), flush=True)",
+            f"print(json.dumps({{'type': 'step_finish', 'sessionID': '{SID}', 'part': {{'type': 'step-finish', 'reason': 'stop'}}}}), flush=True)",
+        ])
+        original = agent_runtime._run_group
+        seen = []
+        calls = []
+
+        def wrapper(cmd, *, cwd, env, timeout, on_line=None):
+            calls.append(timeout)
+            return original([sys.executable, "-c", script], cwd=cwd,
+                            env=env, timeout=timeout, on_line=on_line)
+
+        def observe(session_id):
+            seen.append((session_id, marker.exists()))
+
+        with patch.object(agent_runtime, "_run_group", wrapper):
+            result = agent_runtime.run_agent(
+                self.root, agent_runtime.DEEPSEEK, "x", timeout=10,
+                on_session=observe)
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(seen, [(SID, False)])
+        self.assertEqual(calls, [10])
+
     # -- timeout and cleanup -------------------------------------------------
 
-    def test_timeout_maps_to_timeout_status(self):
-        runner = FakeRunner("", "", timeout=True)
+    def test_timeout_cancels_and_confirms_active_server_session(self):
+        stdout = "\n".join(json.dumps(event) for event in [
+            step_start(), text("partial answer")])
+        cancel = CancelFake()
         result = agent_runtime.run_agent(
-            self.root, agent_runtime.DEEPSEEK, "x", timeout=1, runner=runner)
+            self.root, agent_runtime.DEEPSEEK, "x", timeout=1,
+            runner=FakeRunner(stdout, timeout=True), cancel_session=cancel)
+        self.assertEqual(result.session_id, SID)
         self.assertEqual(result.status, "timeout")
+        self.assertEqual(result.cancel, "confirmed")
+        self.assertEqual(result.text, "partial answer")
+        self.assertEqual(cancel.calls, [(self.root, SID)])
+        self.assertIn("confirmed inactive", result.error)
+
+    def test_timeout_without_session_is_unsafe_and_not_cancelled(self):
+        cancel = CancelFake()
+        result = agent_runtime.run_agent(
+            self.root, agent_runtime.DEEPSEEK, "x", timeout=1,
+            runner=FakeRunner("", timeout=True), cancel_session=cancel)
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.cancel, "unsafe")
+        self.assertEqual(cancel.calls, [])
+        self.assertIn("UNSAFE", result.error)
+        self.assertIn("retain the lease", result.error.lower())
+
+    def test_timeout_with_unconfirmed_cancel_retains_lease(self):
+        stdout = json.dumps(step_start())
+        cancel = CancelFake(agent_runtime.CancelResult(
+            "unconfirmed", "session still active (no terminal outcome)"))
+        result = agent_runtime.run_agent(
+            self.root, agent_runtime.DEEPSEEK, "x", timeout=1,
+            runner=FakeRunner(stdout, timeout=True), cancel_session=cancel)
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.cancel, "unconfirmed")
+        self.assertIn("UNCONFIRMED", result.error)
+        self.assertIn("retain the lease", result.error.lower())
+
+    def test_timeout_with_mixed_session_ids_is_unsafe(self):
+        stdout = "\n".join(json.dumps(event) for event in [
+            step_start(), step_start("ses_2")])
+        cancel = CancelFake()
+        result = agent_runtime.run_agent(
+            self.root, agent_runtime.DEEPSEEK, "x", timeout=1,
+            runner=FakeRunner(stdout, timeout=True), cancel_session=cancel)
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.cancel, "unsafe")
+        self.assertEqual(cancel.calls, [])
+        self.assertIn("mixed", result.error.lower())
+
+    def test_interrupt_and_verify_confirms_terminal_session(self):
+        api = ApiFake([
+            (json.dumps({"interrupted": True}), ""),
+            (json.dumps({"data": {"id": SID, "outcome": "interrupted",
+                                  "time": {"idle": 123}}}), ""),
+        ])
+        outcome = agent_runtime.interrupt_session(self.root, SID, api=api)
+        self.assertEqual(outcome.state, "confirmed")
+        self.assertEqual(api.calls, [
+            ("post", f"/api/session/{SID}/interrupt"),
+            ("get", f"/api/session/{SID}"),
+        ])
+
+    def test_interrupt_and_verify_rejects_still_active_session(self):
+        api = ApiFake(
+            [(json.dumps({"interrupted": True}), "")]
+            + [(json.dumps({"data": {"id": SID}}), "")] * 5)
+        with patch.object(agent_runtime, "_CANCEL_POLL_INTERVAL", 0):
+            outcome = agent_runtime._interrupt_and_verify(self.root, SID, api=api)
+        self.assertEqual(outcome.state, "unconfirmed")
+        self.assertIn("still active", outcome.detail)
+        self.assertEqual(api.calls[0],
+                         ("post", f"/api/session/{SID}/interrupt"))
+
+    def test_interrupt_failure_can_still_be_confirmed_inactive(self):
+        api = ApiFake([
+            (None, "opencode api exited 1"),
+            (json.dumps({"data": {"id": SID, "outcome": "succeeded"}}), ""),
+        ])
+        outcome = agent_runtime._interrupt_and_verify(self.root, SID, api=api)
+        self.assertEqual(outcome.state, "confirmed")
 
     def test_default_runner_terminates_whole_process_group(self):
         marker = self.root / "pids.json"
