@@ -316,10 +316,6 @@ def _source_by_path() -> dict[str, dict]:
     return {row["id"]: row for row in build()}
 
 
-def _seconds_by_path() -> dict[str, float]:
-    return {path: float(row["seconds"]) for path, row in _source_by_path().items()}
-
-
 def load_speaker_lines(speaker: str, *, apply_accents: bool = True,
                        delivery_match_refs: bool = False, ref_count: int = 3,
                        input_root: str | Path = ROOT / "input") -> list[dict]:
