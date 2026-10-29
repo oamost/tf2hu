@@ -2,7 +2,9 @@ import hashlib
 import importlib
 import inspect
 import json
+import os
 import subprocess
+import sys
 import tempfile
 import unittest
 import wave
@@ -157,7 +159,12 @@ class _SyntheticRuntimeTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.runtime_root = Path(temporary.name)
         self.synthetic_executables = set()
+        self.runtime_inventories = {}
         self._runtime_fixture(self.runtime_root)
+        environment = mock.patch.dict(os.environ, {
+            "PATH": str(self.runtime_root) + os.pathsep + os.environ.get("PATH", "")})
+        environment.start()
+        self.addCleanup(environment.stop)
         self.drama_model = self.runtime_root / "drama.gguf"
         self.drama_model.write_bytes(b"synthetic GGUF")
         patches = (
@@ -172,6 +179,7 @@ class _SyntheticRuntimeTests(unittest.TestCase):
 
         real_links = production_recipe.linked_libraries
         real_fingerprint = generate_dub._external_tool_fingerprint
+        self.real_fingerprint = real_fingerprint
 
         def links(executable, **kwargs):
             if Path(executable) not in self.synthetic_executables:
@@ -181,14 +189,33 @@ class _SyntheticRuntimeTests(unittest.TestCase):
             return {}
 
         def fingerprint(**kwargs):
-            kwargs.setdefault("root", self.runtime_root)
-            kwargs.setdefault("ffmpeg", str(self.runtime_root / "ffmpeg"))
-            return real_fingerprint(**kwargs)
+            root = kwargs.pop("root", self.runtime_root)
+            kwargs.setdefault("ffmpeg", str(root / "ffmpeg"))
+            kwargs.setdefault("cli_path", root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli")
+            kwargs.setdefault("spec_path", root / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json")
+            kwargs.setdefault("runtime_dir", root / "thirdparty/audio.cpp-bin/runtime")
+            kwargs.setdefault("host_python", root / "thirdparty/venv/bin/python")
+            kwargs.setdefault("rvc_python", root / "thirdparty/rvc_env/bin/python")
+            kwargs.setdefault("rvc_root", root / "thirdparty/rvc")
+            path = os.environ.get("PATH", "")
+            if path.split(os.pathsep)[0] != str(root):
+                path = str(root) + os.pathsep + path
+            with mock.patch.dict(os.environ, {"PATH": path}):
+                return real_fingerprint(**kwargs)
+
+        def inventory(executable, *, packages, **kwargs):
+            # Model the query boundary: unrequested packages must not sneak into
+            # fingerprints merely because the fixture knows where they live.
+            return {name: path for name, path in self.runtime_inventories[Path(executable)].items()
+                    if not name.startswith("package/")
+                    or name.split("/", 1)[1].split(".", 1)[0] in packages}
 
         for patch in (
             mock.patch.object(production_recipe, "linked_libraries", side_effect=links),
             mock.patch.object(generate_dub, "_external_tool_fingerprint",
                               side_effect=fingerprint),
+            mock.patch.object(generate_dub, "_python_runtime_inventory", create=True,
+                              side_effect=inventory),
         ):
             patch.start()
             self.addCleanup(patch.stop)
@@ -196,12 +223,531 @@ class _SyntheticRuntimeTests(unittest.TestCase):
     def _runtime_fixture(self, root):
         for relative in ("thirdparty/audio.cpp-drama3/app/audiocpp_cli",
                          "thirdparty/rvc_env/bin/python",
-                         "thirdparty/venv/bin/python", "ffmpeg"):
+                         "thirdparty/venv/bin/python", "ffmpeg", "ffprobe"):
             path = root / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"synthetic executable")
             path.chmod(0o755)
             self.synthetic_executables.add(path)
+        for name in ("fish_drama3.json",):
+            path = root / "thirdparty/audio.cpp-drama3/model_specs" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"spec")
+        from pipeline.drama3_adapter import REQUIRED_RUNTIME_LIBS
+        for name in REQUIRED_RUNTIME_LIBS:
+            path = root / "thirdparty/audio.cpp-bin/runtime" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"lib")
+        for name in ("config.json", "preprocessor_config.json", "pytorch_model.bin"):
+            path = root / "thirdparty/rvc/assets/hubert_base" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"asset")
+        path = root / "thirdparty/rvc/assets/rmvpe/rmvpe.pt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"asset")
+        (root / "thirdparty/rvc/infer").mkdir(parents=True, exist_ok=True)
+        (root / "thirdparty/rvc/infer/cli.py").write_bytes(b"cli")
+        for name in ("infer/audio.py", "infer/hubert.py", "infer/rmvpe.py",
+                     "infer/vc/pipeline.py", "infer/vc/modules.py", "infer/vc/utils.py",
+                     "infer/module/models.py", "infer/module/modules.py", "infer/module/commons.py",
+                     "infer/module/attentions.py", "infer/module/transforms.py", "configs/config.py",
+                     "tools/file_io.py", "tools/cuda_graph.py", "tools/progress.py", "i18n/i18n.py",
+                     "configs/v1/32k.json", "configs/v1/40k.json", "configs/v1/48k.json",
+                     "configs/v2/32k.json", "configs/v2/48k.json", "i18n/locale/en_US.json"):
+            path = root / "thirdparty/rvc" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"code")
+        for environment in ("venv", "rvc_env"):
+            site = root / f"thirdparty/{environment}/lib/python9/site-packages"
+            inventory = {}
+            for package in (("numpy",) if environment == "venv" else
+                            ("torch", "torchaudio", "nvidia", "numpy", "scipy", "librosa",
+                             "faiss", "soundfile", "av", "transformers", "parselmouth",
+                             "past", "future")):
+                path = site / package
+                path.mkdir(parents=True, exist_ok=True)
+                (path / "core.py").write_bytes(b"code")
+                inventory[f"package/{package}"] = path
+            if environment == "rvc_env":
+                path = site / "typing_extensions.py"
+                path.write_bytes(b"code")
+                inventory["package/typing_extensions"] = path
+            for package in ("numpy.libs", "av.libs"):
+                path = site / package
+                path.mkdir(parents=True, exist_ok=True)
+                inventory[f"package/{package}"] = path
+            stdlib = root / f"thirdparty/{environment}/stdlib.py"
+            stdlib.write_bytes(b"stdlib")
+            inventory["stdlib/code.py"] = stdlib
+            self.runtime_inventories[root / f"thirdparty/{environment}/bin/python"] = inventory
+
+
+class RuntimeDependencyIdentityTests(_SyntheticRuntimeTests):
+    def fingerprint(self, **kwargs):
+        from run.generate_dub import _external_tool_fingerprint
+        return _external_tool_fingerprint(**kwargs)
+
+    def test_pure_drama_does_not_import_the_rvc_adapter(self):
+        import builtins
+        original = builtins.__import__
+        def without_rvc(name, globals=None, locals=None, fromlist=(), level=0):
+            if name == "pipeline.rvc_convert" or (name == "pipeline" and "rvc_convert" in fromlist):
+                raise ImportError("RVC adapter unavailable to pure Drama")
+            return original(name, globals, locals, fromlist, level)
+        with mock.patch("builtins.__import__", side_effect=without_rvc):
+            self.assertEqual(len(self.fingerprint(with_rvc=False)), 64)
+
+    def test_required_rvc_transitive_package_bytes_are_bound_only_for_rvc(self):
+        inventory = self.runtime_inventories[self.runtime_root / "thirdparty/rvc_env/bin/python"]
+        for package in ("typing_extensions", "past", "future"):
+            with self.subTest(package=package):
+                path = inventory[f"package/{package}"]
+                if path.is_dir():
+                    path = path / "core.py"
+                before = self.fingerprint()
+                pure = self.fingerprint(with_rvc=False)
+                original = path.read_bytes()
+                path.write_bytes(b"x" * len(original))
+                self.assertNotEqual(before, self.fingerprint())
+                self.assertEqual(pure, self.fingerprint(with_rvc=False))
+                path.write_bytes(original)
+
+    def test_required_rvc_transitive_package_absence_fails_explicitly(self):
+        inventory = self.runtime_inventories[self.runtime_root / "thirdparty/rvc_env/bin/python"]
+        for package in ("typing_extensions", "past", "future"):
+            with self.subTest(package=package):
+                original = inventory[f"package/{package}"]
+                inventory[f"package/{package}"] = None
+                pure = self.fingerprint(with_rvc=False)
+                with self.assertRaisesRegex(ValueError, f"required.*{package}"):
+                    self.fingerprint()
+                self.assertEqual(pure, self.fingerprint(with_rvc=False))
+                inventory[f"package/{package}"] = original
+
+    def test_hubert_indices_bind_nonstandard_referenced_shard_bytes(self):
+        hubert = self.runtime_root / "thirdparty/rvc/assets/hubert_base"
+        shard = hubert / "weights/encoder-00001.safetensors"
+        shard.parent.mkdir()
+        shard.write_bytes(b"first")
+        second = hubert / "weights/nonstandard-second-shard.data"
+        second.write_bytes(b"first")
+        for name in ("model.safetensors.index.json", "pytorch_model.bin.index.json"):
+            with self.subTest(index=name):
+                index = hubert / name
+                index.write_text(json.dumps({"metadata": {}, "weight_map": {
+                    "encoder.weight": "weights/encoder-00001.safetensors",
+                    "encoder.bias": "weights/nonstandard-second-shard.data"}}))
+                before = self.fingerprint()
+                pure = self.fingerprint(with_rvc=False)
+                for target in (shard, second):
+                    target.write_bytes(b"other")
+                    self.assertNotEqual(before, self.fingerprint())
+                    self.assertEqual(pure, self.fingerprint(with_rvc=False))
+                    target.write_bytes(b"first")
+                # The original index bytes remain bound, even if targets agree.
+                index.write_text(index.read_text() + "\n")
+                self.assertNotEqual(before, self.fingerprint())
+                index.unlink()
+
+    def test_hubert_indices_reject_malformed_weight_maps(self):
+        hubert = self.runtime_root / "thirdparty/rvc/assets/hubert_base"
+        invalid = ("not JSON", "[]", "{}", '{"weight_map": {}}', '{"weight_map": []}',
+                   '{"weight_map": {"encoder": null}}', '{"weight_map": {"encoder": 1}}',
+                   '{"weight_map": {"encoder": ""}}', '{"weight_map": {"encoder": " "}}')
+        for name in ("model.safetensors.index.json", "pytorch_model.bin.index.json"):
+            index = hubert / name
+            for text in invalid:
+                with self.subTest(index=name, text=text):
+                    index.write_text(text)
+                    pure = self.fingerprint(with_rvc=False)
+                    with self.assertRaisesRegex(ValueError, "HuBERT.*index|weight_map"):
+                        self.fingerprint()
+                    self.assertEqual(pure, self.fingerprint(with_rvc=False))
+            index.unlink()
+
+    def test_hubert_index_only_representation_binds_its_required_shards(self):
+        hubert = self.runtime_root / "thirdparty/rvc/assets/hubert_base"
+        (hubert / "pytorch_model.bin").unlink()
+        shard = hubert / "encoder-00001.safetensors"
+        shard.write_bytes(b"first")
+        (hubert / "model.safetensors.index.json").write_text(json.dumps({
+            "metadata": {}, "weight_map": {"encoder.weight": shard.name}}))
+        before = self.fingerprint()
+        pure = self.fingerprint(with_rvc=False)
+        shard.write_bytes(b"other")
+        self.assertNotEqual(before, self.fingerprint())
+        self.assertEqual(pure, self.fingerprint(with_rvc=False))
+
+    def test_hubert_indices_reject_missing_directory_absolute_and_escaping_shards(self):
+        hubert = self.runtime_root / "thirdparty/rvc/assets/hubert_base"
+        outside = self.runtime_root / "outside.safetensors"
+        outside.write_bytes(b"outside")
+        directory = hubert / "not-a-file.safetensors"
+        directory.mkdir()
+        (hubert / "escape.safetensors").symlink_to(outside)
+        (hubert / "escape-dir").symlink_to(self.runtime_root, target_is_directory=True)
+        (hubert / "cycle-a").symlink_to("cycle-b")
+        (hubert / "cycle-b").symlink_to("cycle-a")
+        invalid = ("missing.safetensors", "not-a-file.safetensors", str(outside),
+                   "../outside.safetensors", "escape.safetensors", "escape-dir/outside.safetensors",
+                   "cycle-a")
+        for name in ("model.safetensors.index.json", "pytorch_model.bin.index.json"):
+            index = hubert / name
+            for target in invalid:
+                with self.subTest(index=name, target=target):
+                    index.write_text(json.dumps({"metadata": {}, "weight_map": {"encoder": target}}))
+                    pure = self.fingerprint(with_rvc=False)
+                    with self.assertRaisesRegex(ValueError, "HuBERT.*(shard|index)"):
+                        self.fingerprint()
+                    self.assertEqual(pure, self.fingerprint(with_rvc=False))
+            index.unlink()
+
+    def test_host_numpy_and_python_runtime_same_size_changes_invalidate_both_modes(self):
+        inventory = self.runtime_inventories[self.runtime_root / "thirdparty/venv/bin/python"]
+        for path in (inventory["package/numpy"] / "core.py", inventory["stdlib/code.py"]):
+            with self.subTest(path=path):
+                before = [self.fingerprint(with_rvc=value) for value in (False, True)]
+                original = path.read_bytes()
+                path.write_bytes(b"x" * len(original))
+                self.assertTrue(all(old != self.fingerprint(with_rvc=value)
+                                    for old, value in zip(before, (False, True))))
+                path.write_bytes(original)
+
+    def test_selected_rvc_interpreter_inventory_not_first_site_packages_directory(self):
+        python = self.runtime_root / "selected-python"
+        python.write_bytes(b"selected executable")
+        self.synthetic_executables.add(python)
+        selected = self.runtime_root / "selected-site/torch"
+        selected.mkdir(parents=True)
+        code = selected / "core.py"
+        code.write_bytes(b"first")
+        self.runtime_inventories[python] = {
+            **self.runtime_inventories[self.runtime_root / "thirdparty/rvc_env/bin/python"],
+            "package/torch": selected}
+        before = self.fingerprint(rvc_python=python)
+        pure = self.fingerprint(with_rvc=False)
+        code.write_bytes(b"other")
+        self.assertNotEqual(before, self.fingerprint(rvc_python=python))
+        self.assertEqual(pure, self.fingerprint(with_rvc=False, rvc_python=python))
+        ignored = self.runtime_root / "thirdparty/rvc_env/lib/python0/site-packages/torch"
+        ignored.mkdir(parents=True)
+        (ignored / "core.py").write_bytes(b"unselected")
+        current = self.fingerprint(rvc_python=python)
+        (ignored / "core.py").write_bytes(b"irrelevant")
+        self.assertEqual(current, self.fingerprint(rvc_python=python))
+
+    def test_auxiliary_assets_are_required_regular_files_and_select_rmvpe_override(self):
+        root = self.runtime_root
+        for relative in ("hubert_base/config.json", "hubert_base/preprocessor_config.json",
+                         "hubert_base/pytorch_model.bin", "rmvpe/rmvpe.pt"):
+            path = root / "thirdparty/rvc/assets" / relative
+            with self.subTest(asset=relative):
+                original = path.read_bytes()
+                pure = self.fingerprint(with_rvc=False)
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, "required|regular file"):
+                    self.fingerprint()
+                path.mkdir()
+                with self.assertRaisesRegex(ValueError, "regular file"):
+                    self.fingerprint()
+                self.assertEqual(pure, self.fingerprint(with_rvc=False))
+                path.rmdir()
+                path.write_bytes(original)
+        override = root / "selected-rmvpe"
+        override.mkdir()
+        asset = override / "rmvpe.pt"
+        asset.write_bytes(b"first")
+        with mock.patch.dict(os.environ, {"rmvpe_root": str(override)}):
+            before = self.fingerprint()
+            pure = self.fingerprint(with_rvc=False)
+            asset.write_bytes(b"other")
+            self.assertNotEqual(before, self.fingerprint())
+            self.assertEqual(pure, self.fingerprint(with_rvc=False))
+
+    def test_link_resolution_uses_stage_loader_environments_and_effective_executables(self):
+        root = self.runtime_root
+        codec = root / "selected-codec.so"
+        codec.write_bytes(b"first")
+        cli = root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli"
+        runtime = root / "thirdparty/audio.cpp-bin/runtime"
+        encoder = root / "ffmpeg"
+        from pipeline.drama3_adapter import build_env
+        from pipeline.rvc_convert import build_rvc_env
+        drama_env = build_env(runtime_dir=runtime)
+        rvc_env = build_rvc_env(rvc_root=root / "thirdparty/rvc")
+
+        def links(executable, *, env=None):
+            if executable == cli:
+                if env != drama_env:
+                    raise ValueError("wrong Drama loader environment")
+                return {"codec": codec}
+            if executable == root / "thirdparty/rvc_env/bin/python":
+                self.assertEqual(env, rvc_env)
+            elif executable == encoder:
+                self.assertIn(env, (dict(os.environ), rvc_env))
+            return {}
+
+        with mock.patch("run.production_recipe.linked_libraries", side_effect=links):
+            before = self.fingerprint()
+            pure = self.fingerprint(with_rvc=False)
+            codec.write_bytes(b"other")
+            self.assertNotEqual(before, self.fingerprint())
+            self.assertNotEqual(pure, self.fingerprint(with_rvc=False))
+
+    def test_missing_required_runtime_tools_fail_and_optional_package_absence_is_bound(self):
+        inventory = self.runtime_inventories[self.runtime_root / "thirdparty/rvc_env/bin/python"]
+        inventory["package/torchaudio"] = None
+        before = self.fingerprint()
+        path = self.runtime_root / "optional-torchaudio"
+        path.mkdir()
+        (path / "core.py").write_bytes(b"code")
+        inventory["package/torchaudio"] = path
+        self.assertNotEqual(before, self.fingerprint())
+        inventory["package/torch"] = None
+        with self.assertRaisesRegex(ValueError, "required.*torch"):
+            self.fingerprint()
+        for name in ("ffmpeg", "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json"):
+            path = self.runtime_root / name
+            original = path.read_bytes()
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "required|missing|executable"):
+                self.fingerprint(with_rvc=False)
+            path.write_bytes(original)
+            path.chmod(0o755)
+
+    def test_missing_required_rvc_inference_code_fails_without_affecting_pure_drama(self):
+        path = self.runtime_root / "thirdparty/rvc/infer/hubert.py"
+        path.write_bytes(b"code")
+        pure = self.fingerprint(with_rvc=False)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "required.*hubert"):
+            self.fingerprint()
+        self.assertEqual(pure, self.fingerprint(with_rvc=False))
+
+    def test_adapter_bound_defaults_and_current_host_executable_are_selected(self):
+        from pipeline import drama3_adapter, rvc_convert
+        root = self.runtime_root
+        alternate = root / "actual-cli"
+        alternate.write_bytes(b"first")
+        self.synthetic_executables.add(alternate)
+        drama_options = {"cli_path": alternate,
+                         "spec_path": root / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json",
+                         "runtime_dir": root / "thirdparty/audio.cpp-bin/runtime"}
+        rvc_options = {"rvc_python": root / "thirdparty/rvc_env/bin/python",
+                       "rvc_root": root / "thirdparty/rvc"}
+        with mock.patch.dict(drama3_adapter.run_sequence.__kwdefaults__, drama_options), \
+             mock.patch.dict(rvc_convert.convert_batch.__kwdefaults__, rvc_options), \
+             mock.patch("run.generate_dub.sys.executable", str(root / "thirdparty/venv/bin/python")), \
+             mock.patch.dict(sys.modules, {"numpy": mock.Mock(__file__=str(
+                 root / "thirdparty/venv/lib/python9/site-packages/numpy/core.py"))}):
+            before = self.real_fingerprint()
+            alternate.write_bytes(b"other")
+            self.assertNotEqual(before, self.real_fingerprint())
+            selected = self.real_fingerprint()
+            (root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli").write_bytes(b"unselected")
+            self.assertEqual(selected, self.real_fingerprint())
+
+    def test_host_binds_already_loaded_numpy_not_a_shadow_on_the_current_search_path(self):
+        root = self.runtime_root
+        loaded = root / "loaded-numpy"
+        loaded.mkdir()
+        module = loaded / "__init__.py"
+        module.write_bytes(b"first")
+        options = dict(cli_path=root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli",
+                       spec_path=root / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json",
+                       runtime_dir=root / "thirdparty/audio.cpp-bin/runtime", with_rvc=False)
+        with mock.patch("run.generate_dub.sys.executable", str(root / "thirdparty/venv/bin/python")), \
+             mock.patch.dict(sys.modules, {"numpy": mock.Mock(__file__=str(module))}):
+            before = self.real_fingerprint(**options)
+            module.write_bytes(b"other")
+            self.assertNotEqual(before, self.real_fingerprint(**options))
+
+    def test_rvc_codec_is_resolved_in_rvc_env_not_drama_loader_env(self):
+        from pipeline import rvc_convert
+        root = self.runtime_root
+        selected = root / "rvc-codec.so"
+        selected.write_bytes(b"first")
+        rvc_env = rvc_convert.build_rvc_env(rvc_root=root / "thirdparty/rvc")
+        rvc_env["LD_LIBRARY_PATH"] = str(root / "rvc-libraries")
+        rvc_env["PATH"] = str(root)
+        def links(executable, *, env=None):
+            if executable == root / "ffmpeg" and env == rvc_env:
+                return {"codec": selected}
+            return {}
+        with mock.patch.object(rvc_convert, "build_rvc_env", return_value=rvc_env), \
+             mock.patch("run.production_recipe.linked_libraries", side_effect=links):
+            before = self.fingerprint()
+            pure = self.fingerprint(with_rvc=False)
+            selected.write_bytes(b"other")
+            self.assertNotEqual(before, self.fingerprint())
+            self.assertEqual(pure, self.fingerprint(with_rvc=False))
+
+    def test_host_encoder_argument_and_rvc_path_encoder_have_distinct_identities(self):
+        host = self.runtime_root / "host-encoder"
+        host.write_bytes(b"first")
+        host.chmod(0o755)
+        self.synthetic_executables.add(host)
+        before = self.fingerprint(ffmpeg=str(host))
+        pure = self.fingerprint(ffmpeg=str(host), with_rvc=False)
+        rvc = self.runtime_root / "ffmpeg"
+        rvc.write_bytes(b"other")
+        self.assertNotEqual(before, self.fingerprint(ffmpeg=str(host)))
+        self.assertEqual(pure, self.fingerprint(ffmpeg=str(host), with_rvc=False))
+        both = self.fingerprint(ffmpeg=str(host))
+        host.write_bytes(b"other")
+        self.assertNotEqual(both, self.fingerprint(ffmpeg=str(host)))
+        self.assertNotEqual(pure, self.fingerprint(ffmpeg=str(host), with_rvc=False))
+
+    def test_rvc_relative_path_tools_resolve_after_cli_changes_working_directory(self):
+        from pipeline import rvc_convert
+        root = self.runtime_root
+        rvc_root = root / "thirdparty/rvc"
+        selected = rvc_root / "relative-bin"
+        selected.mkdir()
+        for name in ("ffmpeg", "ffprobe"):
+            path = selected / name
+            path.write_bytes(b"first")
+            path.chmod(0o755)
+            self.synthetic_executables.add(path)
+        env = rvc_convert.build_rvc_env(rvc_root=rvc_root)
+        env["PATH"] = "relative-bin"
+        with mock.patch.object(rvc_convert, "build_rvc_env", return_value=env):
+            before = self.fingerprint()
+            pure = self.fingerprint(with_rvc=False)
+            (selected / "ffmpeg").write_bytes(b"other")
+            self.assertNotEqual(before, self.fingerprint())
+            self.assertEqual(pure, self.fingerprint(with_rvc=False))
+
+    def test_rvc_codec_relative_loader_path_is_interpreted_from_cli_directory(self):
+        from pipeline import rvc_convert
+        root = self.runtime_root
+        rvc_root = root / "thirdparty/rvc"
+        selected = rvc_root / "relative-libs/libcodec.so"
+        selected.parent.mkdir()
+        selected.write_bytes(b"first")
+        env = rvc_convert.build_rvc_env(rvc_root=rvc_root)
+        env["LD_LIBRARY_PATH"] = "relative-libs"
+        def links(executable, *, env=None):
+            if executable == root / "ffmpeg":
+                path = (env or {}).get("LD_LIBRARY_PATH")
+                if path == str(rvc_root / "relative-libs"):
+                    return {"codec": selected}
+                if path == "relative-libs":
+                    raise ValueError("RVC codec resolved from planner cwd, not CLI cwd")
+            return {}
+        with mock.patch.object(rvc_convert, "build_rvc_env", return_value=env), \
+             mock.patch("run.production_recipe.linked_libraries", side_effect=links):
+            before = self.fingerprint()
+            pure = self.fingerprint(with_rvc=False)
+            selected.write_bytes(b"other")
+            self.assertNotEqual(before, self.fingerprint())
+            self.assertEqual(pure, self.fingerprint(with_rvc=False))
+
+    def test_hubert_alternate_weight_presence_and_bytes_are_bound(self):
+        path = self.runtime_root / "thirdparty/rvc/assets/hubert_base/model.safetensors"
+        before = self.fingerprint()
+        pure = self.fingerprint(with_rvc=False)
+        path.write_bytes(b"first")
+        self.assertNotEqual(before, self.fingerprint())
+        installed = self.fingerprint()
+        path.write_bytes(b"other")
+        self.assertNotEqual(installed, self.fingerprint())
+        self.assertEqual(pure, self.fingerprint(with_rvc=False))
+        path.unlink()
+        path.mkdir()
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            self.fingerprint()
+
+    def test_rvc_package_initialization_code_is_bound(self):
+        path = self.runtime_root / "thirdparty/rvc/infer/vc/__init__.py"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"first")
+        before = self.fingerprint()
+        pure = self.fingerprint(with_rvc=False)
+        path.write_bytes(b"other")
+        self.assertNotEqual(before, self.fingerprint())
+        self.assertEqual(pure, self.fingerprint(with_rvc=False))
+
+    def test_numpy_native_external_library_replacement_invalidates_its_runtime(self):
+        root = self.runtime_root
+        library = root / "external-blas.so"
+        library.write_bytes(b"first")
+        inventory = self.runtime_inventories[root / "thirdparty/venv/bin/python"]
+        extension = inventory["package/numpy"] / "_core/_multiarray_umath.fixture.so"
+        extension.parent.mkdir()
+        extension.write_bytes(b"native")
+        def links(executable, *, env=None):
+            return {"blas": library} if executable == extension else {}
+        with mock.patch("run.production_recipe.linked_libraries", side_effect=links):
+            before = self.fingerprint()
+            pure = self.fingerprint(with_rvc=False)
+            library.write_bytes(b"other")
+            self.assertNotEqual(before, self.fingerprint())
+            self.assertNotEqual(pure, self.fingerprint(with_rvc=False))
+
+
+class PythonRuntimeInventoryTests(unittest.TestCase):
+    def test_probe_uses_selected_python_environment_without_importing_packages(self):
+        from run.generate_dub import _python_runtime_inventory
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            package = root / "never_import_me"
+            package.mkdir()
+            (package / "__init__.py").write_text("raise RuntimeError('ML import forbidden')")
+            env = {**os.environ, "PYTHONPATH": str(root)}
+            inventory = _python_runtime_inventory(Path(sys.executable),
+                packages=("never_import_me", "absent_runtime_package"), env=env,
+                script_dir=ROOT / "pipeline")
+            self.assertEqual(inventory["package/never_import_me"], package)
+            self.assertIsNone(inventory["package/absent_runtime_package"])
+            self.assertTrue(inventory["stdlib"].is_dir())
+
+    def test_package_code_and_data_are_bound_but_bytecode_is_not(self):
+        from run.generate_dub import _runtime_code_paths
+        from run.production_recipe import fingerprint_paths
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            (root / "code.py").write_bytes(b"first")
+            (root / "kernel.so").write_bytes(b"first")
+            (root / "config.json").write_bytes(b"first")
+            cache = root / "__pycache__"
+            cache.mkdir()
+            (cache / "code.pyc").write_bytes(b"first")
+            def fingerprint():
+                return fingerprint_paths(_runtime_code_paths({"package/selected": root}))
+            before = fingerprint()
+            (cache / "code.pyc").write_bytes(b"other")
+            self.assertEqual(before, fingerprint())
+            for name in ("code.py", "kernel.so", "config.json"):
+                (root / name).write_bytes(b"other")
+                self.assertNotEqual(before, fingerprint(), name)
+                (root / name).write_bytes(b"first")
+
+    def test_selected_package_symlink_escape_fails_closed(self):
+        from run.generate_dub import _runtime_code_paths
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            package = root / "package"
+            package.mkdir()
+            outside = root / "outside.py"
+            outside.write_bytes(b"code")
+            (package / "escape.py").symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "escape|outside"):
+                _runtime_code_paths({"package/selected": package})
+
+    def test_empty_installed_namespace_is_distinct_from_absent_optional_package(self):
+        from run.generate_dub import _runtime_code_paths
+        from run.production_recipe import fingerprint_paths
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            absent = fingerprint_paths(_runtime_code_paths({"package/optional": None}))
+            installed = fingerprint_paths(_runtime_code_paths({"package/optional": Path(directory)}))
+            self.assertNotEqual(absent, installed)
+
+    def test_probe_failure_is_not_a_missing_optional_package(self):
+        from run.generate_dub import _python_runtime_inventory
+        with self.assertRaisesRegex(ValueError, "cannot inspect selected Python"):
+            _python_runtime_inventory(Path("/nonexistent/tf2hu-python"), packages=(),
+                                      env=dict(os.environ))
 
 
 class DramaModelIdentityTests(_SyntheticRuntimeTests):
@@ -2588,7 +3134,7 @@ class DubRunnerTests(_SyntheticRuntimeTests):
             codec.write_bytes(b"first")
             with mock.patch("run.generate_dub.shutil.which", return_value=str(encoder)), \
                  mock.patch("run.production_recipe.linked_libraries",
-                            side_effect=lambda executable: {"codec": codec}
+                             side_effect=lambda executable, **kwargs: {"codec": codec}
                             if executable == encoder else {}):
                 both = _external_tool_fingerprint(root=root)
                 drama = _external_tool_fingerprint(root=root, with_rvc=False)

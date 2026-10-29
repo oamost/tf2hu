@@ -391,26 +391,222 @@ def _rvc_code_hash() -> str:
                               "pipeline/rvc_convert.py": ROOT / "pipeline/rvc_convert.py"})
 
 
-def _external_tool_fingerprint(*, root: Path = ROOT, ffmpeg: str = "ffmpeg",
-                                with_rvc: bool = True) -> str:
+def _python_runtime_inventory(executable: Path, *, packages: tuple[str, ...],
+                              env: dict[str, str], script_dir: Path | None = None,
+                              search_path: list[str] | None = None) -> dict[str, Path | None]:
+    """Locate code using the selected interpreter, without importing ML packages.
+
+    A seeded RVC process starts at pipeline/rvc_seed.py, not at its venv's
+    lexically first site-packages directory. PathFinder respects that process's
+    PYTHONPATH, .pth files and namespace packages without initializing Torch/CUDA.
+    The host uses its current sys.path, including any explicit caller additions.
+    """
+    probe = '''
+import importlib.machinery, json, pathlib, sys, sysconfig
+options = json.loads(sys.argv[1])
+if options["search_path"] is not None:
+    sys.path[:] = options["search_path"]
+elif options["script_dir"] is not None:
+    sys.path[0] = options["script_dir"]
+paths = {"stdlib": sysconfig.get_path("stdlib"),
+         "python_environment": str(pathlib.Path(sys.prefix) / "pyvenv.cfg")}
+for entry in sys.path:
+    path = pathlib.Path(entry)
+    if path.is_file() and path.suffix == ".zip":
+        paths["stdlib_zip/" + str(path)] = str(path)
+    if path.name in ("site-packages", "dist-packages") and path.is_dir():
+        for startup in path.glob("*.pth"):
+            paths["startup/" + str(startup)] = str(startup)
+for name in options["packages"] + ["sitecustomize", "usercustomize"]:
+    spec = importlib.machinery.PathFinder.find_spec(name, sys.path)
+    key = "package/" + name
+    paths[key] = None
+    if spec is None:
+        continue
+    locations = list(spec.submodule_search_locations or ())
+    if locations:
+        paths[key] = locations[0]
+        for index, location in enumerate(locations[1:], 1):
+            paths[key + "/namespace/" + str(index)] = location
+    elif spec.origin and pathlib.Path(spec.origin).is_file():
+        paths[key] = spec.origin
+    if paths[key]:
+        parent = pathlib.Path(paths[key]).parent
+        for library_name in (name + ".libs", name + "_cpu.libs", "_" + name + "_data"):
+            library = parent / library_name
+            paths["package/" + library_name] = str(library) if library.is_dir() else None
+print(json.dumps(paths))
+'''
+    try:
+        result = subprocess.run(
+            [str(executable), "-c", probe, json.dumps({"packages": list(packages),
+                "script_dir": str(script_dir) if script_dir else None,
+                "search_path": search_path})],
+            env=env, capture_output=True, text=True, check=True, timeout=30)
+        payload = json.loads(result.stdout)
+        if not isinstance(payload, dict) or not payload.get("stdlib"):
+            raise ValueError("missing stdlib inventory")
+        if any(not isinstance(name, str) or (path is not None and not isinstance(path, str))
+               for name, path in payload.items()):
+            raise ValueError("malformed runtime paths")
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        raise ValueError(f"cannot inspect selected Python runtime {executable}: {exc}") from exc
+    return {name: Path(path) if path is not None else None for name, path in payload.items()}
+
+
+def _runtime_code_paths(inventory: dict[str, Path | None]) -> dict[str, Path | None]:
+    """Exclude disposable bytecode/caches, not package code, native libs or data."""
+    files = {}
+    for name, path in inventory.items():
+        if path is None or not path.is_dir():
+            files[name] = path
+            continue
+        # Bind installed empty namespaces too, without hashing disposable caches.
+        files[f"{name}/directory:{path.resolve()}"] = None
+        walked = set()
+        tree = path.resolve()
+        for directory, subdirs, members in os.walk(path, followlinks=True):
+            resolved = Path(directory).resolve()
+            if not resolved.is_relative_to(tree):
+                raise ValueError(f"selected runtime directory escapes its tree: {directory}")
+            if resolved in walked:
+                raise ValueError(f"selected runtime directory has a cycle/alias: {directory}")
+            walked.add(resolved)
+            subdirs[:] = sorted(item for item in subdirs if item not in (
+                "__pycache__", ".cache", "site-packages", "dist-packages"))
+            for member in sorted(members):
+                selected = Path(directory) / member
+                if selected.suffix in (".pyc", ".pyo"):
+                    continue
+                if name == "stdlib" and not (selected.suffix == ".py" or ".so" in member):
+                    continue
+                if selected.is_symlink() and (not selected.resolve().is_relative_to(tree)
+                                              or not selected.is_file()):
+                    raise ValueError(f"selected runtime member escapes/is missing: {selected}")
+                files[f"{name}/{selected.relative_to(path).as_posix()}"] = selected
+    return files
+
+
+def _hubert_index_shards(index_path: Path) -> dict[str, Path]:
+    """Bind local Transformers weight_map targets, never filename guesses."""
+    try:
+        root = index_path.parent.resolve(strict=True)
+        if not index_path.resolve(strict=True).is_relative_to(root):
+            raise ValueError("index symlink escapes the HuBERT asset directory")
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        weight_map = index.get("weight_map") if isinstance(index, dict) else None
+        if not isinstance(weight_map, dict) or not weight_map:
+            raise ValueError("weight_map must be a nonempty object")
+        if any(not isinstance(value, str) or not value.strip() for value in weight_map.values()):
+            raise ValueError("weight_map targets must be nonempty strings")
+        shards = {}
+        for filename in sorted(set(weight_map.values())):
+            relative = Path(filename)
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValueError(f"shard target must be relative and cannot escape: {filename!r}")
+            shard = index_path.parent / relative
+            resolved = shard.resolve(strict=True)
+            if not resolved.is_relative_to(root):
+                raise ValueError(f"shard symlink escapes the HuBERT asset directory: {filename!r}")
+            if not resolved.is_file():
+                raise ValueError(f"shard target must be a regular file: {filename!r}")
+            shards[f"hubert/shard/{relative.as_posix()}"] = shard
+        return shards
+    except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
+        raise ValueError(f"invalid HuBERT weight index {index_path}: {exc}") from exc
+
+
+def _external_tool_fingerprint(*, ffmpeg: str = "ffmpeg", with_rvc: bool = True,
+                                cli_path: Path | None = None, spec_path: Path | None = None,
+                                runtime_dir: Path | None = None, host_python: Path | None = None,
+                                rvc_python: Path | None = None, rvc_root: Path | None = None) -> str:
     """Hash the *installed* native tools selected by the production adapters.
 
     Main GGUF bytes and their declared pin are measured separately once per
-    planning scope, not once per tool/RVC selection. Missing files are represented
-    explicitly so installing or replacing a runtime cannot match its old recipe.
-    FFmpeg is resolved from the same process PATH used by the normal encoder.
+    planning scope, not once per tool/RVC selection. Required files fail closed;
+    optional packages carry explicit absence. Defaults come from the executed
+    adapters' bound arguments, never a guessed root-relative Python installation.
     """
-    from pipeline.drama3_adapter import REQUIRED_RUNTIME_LIBS
+    from pipeline import drama3_adapter
     from run.production_recipe import fingerprint_paths, linked_libraries
-
+    drama_defaults = inspect.signature(drama3_adapter.run_sequence).parameters
+    cli_path = Path(cli_path or drama_defaults["cli_path"].default)
+    spec_path = Path(spec_path or drama_defaults["spec_path"].default)
+    runtime_dir = Path(runtime_dir or drama_defaults["runtime_dir"].default)
+    current_host = host_python is None
+    host_python = Path(host_python or sys.executable)
+    host_env = dict(os.environ)
+    drama_env = drama3_adapter.build_env(runtime_dir=runtime_dir)
     files = {
-        "drama3_cli": root / "thirdparty/audio.cpp-drama3/app/audiocpp_cli",
-        "drama3_spec": root / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json",
+        "drama3_cli": cli_path, "drama3_spec": spec_path, "planner_python": host_python,
     }
+    required = set(files)
+
+    def bind_python(prefix, executable, env, packages, required_packages, **options):
+        inventory = _python_runtime_inventory(executable, packages=packages, env=env, **options)
+        if prefix == "host_runtime" and current_host:
+            # Python reuses an imported module even after sys.path is changed.
+            # Bind the NumPy the DSP will actually use, not a newly discovered shadow.
+            import numpy
+            numpy_dir = Path(numpy.__file__).parent
+            inventory["package/numpy"] = numpy_dir
+            libraries = numpy_dir.parent / "numpy.libs"
+            inventory["package/numpy.libs"] = libraries if libraries.is_dir() else None
+        for package in required_packages:
+            path = inventory.get(f"package/{package}")
+            if path is None or not path.exists():
+                raise ValueError(f"required {prefix} package {package!r} is missing")
+        for name, path in _runtime_code_paths(inventory).items():
+            files[f"{prefix}/{name}"] = path
+        # NumPy's extensions can select BLAS/Fortran/system libraries outside
+        # numpy.libs. Inspect their ELF dependencies in this Python's loader env.
+        numpy_dir = inventory.get("package/numpy")
+        if numpy_dir is not None and numpy_dir.is_dir():
+            for extension in sorted(numpy_dir.rglob("*.so")):
+                relative = extension.relative_to(numpy_dir).as_posix()
+                bind_links(f"{prefix}/numpy_native/{relative}", extension, env)
+
+    def bind_links(prefix, executable, env):
+        for name, path in linked_libraries(executable, env=env).items():
+            files[f"{prefix}_link/{name}"] = path
+
+    def bind_tool(prefix, command, env, *, cwd=None):
+        search = env.get("PATH", os.defpath)
+        if cwd is not None:
+            search = os.pathsep.join(str(Path(item) if Path(item).is_absolute() else cwd / item)
+                                     for item in search.split(os.pathsep))
+        resolved = shutil.which(str(command), path=search)
+        if resolved is None:
+            raise ValueError(f"required executable {prefix!r} is missing: {command}")
+        files[prefix] = Path(resolved)
+        required.add(prefix)
+        loader_env = dict(env)
+        if cwd is not None and "LD_LIBRARY_PATH" in loader_env:
+            # ldd runs in the planner's cwd; the RVC codec subprocess starts
+            # after infer/cli.py chdirs. Preserve $ORIGIN expansion by ld.so.
+            loader_env["LD_LIBRARY_PATH"] = os.pathsep.join(
+                item if Path(item).is_absolute() or item.startswith(("$ORIGIN", "${ORIGIN}"))
+                else str(cwd / item)
+                for item in loader_env["LD_LIBRARY_PATH"].replace(";", os.pathsep).split(os.pathsep))
+        bind_links(prefix, files[prefix], loader_env)
+
+    bind_python("host_runtime", host_python, host_env, ("numpy",), ("numpy",),
+                search_path=list(sys.path))
+    bind_tool("ffmpeg", ffmpeg, host_env)
+    bind_links("drama3_cli", cli_path, drama_env)
+    bind_links("planner_python", host_python, host_env)
+    for name in drama3_adapter.REQUIRED_RUNTIME_LIBS:
+        key = f"drama3_runtime/{name}"
+        files[key] = runtime_dir / name
+        required.add(key)
     # Exact imports are discovered structurally; do not import configs.config:
     # its module initialization probes CUDA and can mutate runtime state.
     if with_rvc:
-        rvc = root / "thirdparty/rvc"
+        from pipeline import rvc_convert
+        rvc_defaults = inspect.signature(rvc_convert.convert_batch).parameters
+        rvc = Path(rvc_root or rvc_defaults["rvc_root"].default)
+        rvc_python = Path(rvc_python or rvc_defaults["rvc_python"].default)
+        rvc_env = rvc_convert.build_rvc_env(rvc_root=rvc)
         for name in ("infer/cli.py", "infer/audio.py", "infer/hubert.py",
                      "infer/rmvpe.py", "infer/fcpe.py", "infer/vc/pipeline.py",
                      "infer/vc/modules.py", "infer/vc/utils.py", "infer/module/models.py",
@@ -420,37 +616,68 @@ def _external_tool_fingerprint(*, root: Path = ROOT, ffmpeg: str = "ffmpeg",
                      "tools/progress.py", "i18n/i18n.py", "configs/config.json",
                      "configs/v1/32k.json", "configs/v1/40k.json", "configs/v1/48k.json",
                      "configs/v2/32k.json", "configs/v2/48k.json",
-                     "i18n/locale/en_US.json", "assets/hubert_base/config.json",
-                     "assets/hubert_base/preprocessor_config.json",
-                     "assets/hubert_base/pytorch_model.bin", "assets/rmvpe/rmvpe.pt"):
+                     "i18n/locale/en_US.json"):
             files[f"rvc/{name}"] = rvc / name
-        files["rvc_python"] = root / "thirdparty/rvc_env/bin/python"
-        site = next(iter(sorted((root / "thirdparty/rvc_env/lib").glob("python*/site-packages"))),
-                    root / "thirdparty/rvc_env/lib/missing/site-packages")
-        for package in ("torch", "torchaudio", "nvidia", "numpy", "numpy.libs",
-                        "scipy", "scipy.libs", "librosa", "faiss", "faiss_cpu.libs",
-                        "soundfile.py", "_soundfile.py", "soundfile.libs",
-                        "av", "av.libs", "transformers", "ffmpeg", "numba", "llvmlite",
-                        "sklearn", "safetensors", "tokenizers", "huggingface_hub",
-                        "packaging", "requests", "pydub", "decorator"):
-            files[f"rvc_package/{package}"] = site / package
-        for native in sorted(site.glob("parselmouth*.so")):
-            files[f"rvc_package/{native.name}"] = native
-        for native in sorted(site.glob("_soundfile*.so")):
-            files[f"rvc_package/{native.name}"] = native
-        for name, path in linked_libraries(files["rvc_python"]).items():
-            files[f"rvc_python_link/{name}"] = path
-    for name in REQUIRED_RUNTIME_LIBS:
-        files[f"drama3_runtime/{name}"] = root / "thirdparty/audio.cpp-bin/runtime" / name
-    resolved_ffmpeg = shutil.which(ffmpeg)
-    files["ffmpeg"] = Path(resolved_ffmpeg) if resolved_ffmpeg else None
-    files["planner_python"] = (root / "thirdparty/venv/bin/python"
-                               if root != ROOT else Path(sys.executable))
-    for prefix in ("drama3_cli", "ffmpeg", "planner_python"):
-        if files[prefix] is not None:
-            for name, path in linked_libraries(files[prefix]).items():
-                files[f"{prefix}_link/{name}"] = path
-    return fingerprint_paths(files)
+            if name not in ("infer/fcpe.py", "configs/config.json"):
+                required.add(f"rvc/{name}")
+        for package in ("infer", "infer/vc", "infer/module", "configs", "tools", "i18n"):
+            files[f"rvc/{package}/__init__.py"] = rvc / package / "__init__.py"
+        auxiliary = {f"hubert/{name}": rvc / "assets/hubert_base" / name
+                     for name in ("config.json", "preprocessor_config.json")}
+        # infer/cli.py uses setdefault, preserving an inherited override. Relative
+        # overrides resolve after the CLI chdirs to PROJECT_ROOT.
+        rmvpe = Path(rvc_env.get("rmvpe_root", str(rvc / "assets/rmvpe")))
+        if not rmvpe.is_absolute():
+            rmvpe = rvc / rmvpe
+        auxiliary["rmvpe/rmvpe.pt"] = rmvpe / "rmvpe.pt"
+        for name, path in auxiliary.items():
+            if not path.is_file():
+                raise ValueError(f"required RVC auxiliary asset {name!r} must be a regular file: {path}")
+        files.update(auxiliary)
+        required.update(auxiliary)
+        # Transformers prefers safetensors when present. Bind those optional
+        # representations (and sharded inventories) as well as today's .bin.
+        hubert = rvc / "assets/hubert_base"
+        representations = ("pytorch_model.bin", "model.safetensors", "model.safetensors.index.json",
+                           "pytorch_model.bin.index.json")
+        for name in representations:
+            path = hubert / name
+            if (path.exists() or path.is_symlink()) and not path.is_file():
+                raise ValueError(f"HuBERT representation must be a regular file: {path}")
+            files[f"hubert/{name}"] = path
+            if name.endswith(".index.json") and path.is_file():
+                shards = _hubert_index_shards(path)
+                files.update(shards)
+                required.update(shards)
+        if not any((hubert / name).is_file() for name in representations):
+            raise ValueError(f"required HuBERT weights are missing: {hubert}")
+        for pattern in ("model-*.safetensors", "pytorch_model-*.bin"):
+            for shard in sorted(hubert.glob(pattern)):
+                if not shard.is_file():
+                    raise ValueError(f"required HuBERT weight shard must be a regular file: {shard}")
+                files[f"hubert/{shard.name}"] = shard
+        files["rvc_python"] = rvc_python
+        required.update(("rvc_python", "rvc/infer/cli.py"))
+        bind_python("rvc_runtime", rvc_python, rvc_env,
+                    ("torch", "torchaudio", "nvidia", "numpy", "scipy", "librosa", "faiss",
+                     "soundfile", "_soundfile", "av", "transformers", "ffmpeg", "numba",
+                     "llvmlite", "sklearn", "safetensors", "tokenizers", "huggingface_hub",
+                     "packaging", "requests", "pydub", "decorator", "parselmouth",
+                     "cffi", "_cffi_backend", "soxr", "joblib", "threadpoolctl", "tqdm",
+                     "yaml", "regex", "filelock", "fsspec", "networkx", "sympy", "jinja2",
+                     "mpmath", "markupsafe", "audioread", "lazy_loader", "pooch", "msgpack",
+                     "typing_extensions", "past", "future"),
+                     ("torch", "numpy", "scipy", "librosa", "faiss", "soundfile", "av",
+                     "transformers", "parselmouth", "typing_extensions", "past", "future"),
+                    script_dir=ROOT / "pipeline")
+        bind_links("rvc_python", rvc_python, rvc_env)
+        # RVC's ffmpeg-python uses PATH in its own subprocess environment.
+        bind_tool("rvc_ffmpeg", "ffmpeg", rvc_env, cwd=rvc.resolve())
+        bind_tool("rvc_ffprobe", "ffprobe", rvc_env, cwd=rvc.resolve())
+    for name in required:
+        if files[name] is None or not files[name].is_file():
+            raise ValueError(f"required runtime asset {name!r} must be a regular file: {files[name]}")
+    return fingerprint_paths(files, required=frozenset(required))
 
 
 def _production_recipe_hash(*, owner: str, references, refs_hash: str,
