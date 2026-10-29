@@ -21,6 +21,13 @@ relevant Agent Memory notes, with each tool's excerpt capped independently
 (``SERENA_CAP`` / ``MEMORY_CAP``).  Complete trackers, AGENTS and logs are
 never concatenated into a prompt, so a fresh 64K worker keeps its context for
 code reasoning rather than repeated project history.
+
+Session checkpoint (D0.7.session.checkpoint): before the supervisor attempts
+the next task, a finished task leaves a recoverable checkpoint in its ledger
+row: the exact task ID, the run/session ID, the verification result and the
+commit.  The checkpoint is durable in ``state/tf2hu.db`` and readable through
+``Supervisor.checkpoint`` by a restarted supervisor, so completed work is
+never lost between cards.
 """
 
 from __future__ import annotations
@@ -263,6 +270,34 @@ class Supervisor:
                           detail=json.dumps(detail)[:3500])
         return {"task_id": task_id, "outcome": "blocked", "detail": reason}
 
+    def _checkpoint(self, task_id: str, commit: str) -> dict:
+        """Build the recoverable checkpoint payload for one finished task.
+
+        Records the exact task ID, the run/session ID, the verification
+        result and the commit so a restarted supervisor can recover the
+        finished work from the ledger before it attempts the next task.
+        Unknown fields stay empty/None; nothing is invented.
+        """
+        row = self.store.get(task_id) or {}
+        detail = self._detail(row)
+        proof = detail.get("proof")
+        if isinstance(proof, dict):
+            verification = dict(proof)
+            verification["output"] = str(verification.get("output", ""))[-500:]
+        elif detail.get("verify") == "not applicable":
+            verification = {"status": "not applicable"}
+        else:
+            verification = None
+        baseline = detail.get("baseline")
+        base = baseline.get("head") if isinstance(baseline, dict) else None
+        return {
+            "task_id": task_id,
+            "session_id": row.get("session_id") or "",
+            "verification": verification,
+            "commit": commit or "",
+            "base_commit": base or "",
+        }
+
     # -- provider routing ---------------------------------------------------
 
     @staticmethod
@@ -330,6 +365,20 @@ class Supervisor:
                 "completed": len(completed), "ready": [
                     task.id for task in queue.ready_tasks(tasks, completed,
                                                           allow_gpu=not self.cpu_only)]}
+
+    def checkpoint(self, task_id: str) -> dict | None:
+        """Recover the persisted checkpoint of a finished task, if any.
+
+        Reads the ledger row of a (re)started supervisor: the exact task ID,
+        run/session ID, verification result and commit recorded before the
+        next task was attempted.  Returns None when the task is unknown or
+        has not reached a finished state.
+        """
+        row = self.store.get(task_id)
+        if not row:
+            return None
+        value = self._detail(row).get("checkpoint")
+        return value if isinstance(value, dict) else None
 
     def launch_qwen(self, task_id: str, *, approved: bool = False,
                     on_session: Callable[[str], None] | None = None
@@ -714,7 +763,11 @@ class Supervisor:
 
     def _track(self, task: queue.Task, row: dict) -> dict:
         if task.id in queue.completed_ids(self.done_path):
-            self._update(task.id, phase="complete", detail="already tracked")
+            # The tracker commit already landed: persist the recoverable
+            # checkpoint before the task is marked complete.
+            checkpoint = self._checkpoint(task.id, row.get("commit_id") or "")
+            self._merge_detail(task.id, checkpoint=checkpoint)
+            self._update(task.id, phase="complete")
             return {"task_id": task.id, "outcome": "recovered",
                     "detail": "already in DONE"}
         work = self.work_path.read_text(encoding="utf-8")
@@ -750,8 +803,12 @@ class Supervisor:
                 return self._block(task.id, f"tracker commit failed: "
                                    f"{committed.stderr.strip()}")
             tracker = self._text(["rev-parse", "HEAD"]).strip()
-            self._update(task.id, phase="complete", commit_id=tracker,
-                         detail="tracker committed")
+            # Persist the recoverable checkpoint (task ID, session ID,
+            # verification result, code commit) before the row is marked
+            # complete, so it is durable before the next task is attempted.
+            checkpoint = self._checkpoint(task.id, commit)
+            self._merge_detail(task.id, checkpoint=checkpoint)
+            self._update(task.id, phase="complete", commit_id=tracker)
         finally:
             fcntl.flock(lease.fileno(), fcntl.LOCK_UN)
             lease.close()
@@ -770,7 +827,7 @@ class Supervisor:
         if job.status != "ok":
             return self._block(task.id, f"GPU job {job.status}: {job.error}",
                                job=record)
-        self._merge_detail(task.id, job=record)
+        self._merge_detail(task.id, job=record, verify="not applicable")
         self._update(task.id, phase="committing")
         return None
 

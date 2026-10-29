@@ -727,3 +727,142 @@ class SessionContextTests(unittest.TestCase):
         self.assertNotIn("Targeted Serena", prompt)
         self.assertNotIn("Relevant Agent Memory", prompt)
         self.assertIn("do not read complete trackers", prompt)
+
+
+class SessionCheckpointTests(unittest.TestCase):
+    """A finished task leaves a recoverable checkpoint in the ledger before
+    the supervisor attempts the next task: exact task ID, run/session ID,
+    verification result and commit, readable by a restarted supervisor."""
+
+    def make(self, cards):
+        repo = Repo(cards)
+        self.addCleanup(repo.close)
+        return repo
+
+    def _fresh_supervisor(self, repo, **kwargs):
+        conn = sqlite3.connect(repo.root / "state/tf2hu.db")
+        self.addCleanup(conn.close)
+        return dev_supervisor.Supervisor(
+            repo.root, orchestrator=runtime.DEEPSEEK,
+            store=queue.QueueStore(conn), **kwargs)
+
+    def test_completed_task_persists_recoverable_checkpoint(self):
+        repo = self.make([card()])
+        result = repo.supervisor(dispatch=Worker(), review=Reviewer(),
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        code_commit = repo.git("rev-parse", "HEAD~1").stdout.strip()
+        base_commit = repo.git("rev-parse", "HEAD~2").stdout.strip()
+        checkpoint = self._fresh_supervisor(repo).checkpoint("T1.1")
+        self.assertIsNotNone(checkpoint)
+        self.assertEqual(checkpoint["task_id"], "T1.1")
+        self.assertEqual(checkpoint["session_id"], "ses_test_1")
+        self.assertEqual(checkpoint["commit"], code_commit)
+        self.assertEqual(checkpoint["base_commit"], base_commit)
+        self.assertEqual(checkpoint["verification"]["command"], "unit")
+        self.assertEqual(checkpoint["verification"]["exit_code"], 0)
+        self.assertTrue(checkpoint["verification"]["ok"])
+        row = repo.store.get("T1.1")
+        self.assertEqual(row["phase"], "complete")
+        self.assertEqual(row["commit_id"], repo.head())
+
+    def test_checkpoint_is_persisted_before_the_next_task_is_attempted(self):
+        repo = self.make([card("T1.1"), card("T1.2", scope="src/b.py")])
+        seen = []
+        calls = []
+
+        def dispatch(root, model, prompt, agent, on_session):
+            calls.append(prompt)
+            on_session(f"ses_cp_{len(calls)}")
+            if "task T1.2" in prompt:
+                # While the second task is being dispatched, the first
+                # task's checkpoint must already be recoverable.
+                with contextlib.closing(
+                        sqlite3.connect(repo.root / "state/tf2hu.db")) as conn:
+                    row = queue.QueueStore(conn).get("T1.1")
+                seen.append(dev_supervisor.json.loads(row["detail"])
+                            ["checkpoint"])
+                (root / "src/b.py").write_text("b = 2\n")
+            else:
+                (root / "src/a.py").write_text("a = 2\n")
+            return runtime.AgentResult(f"ses_cp_{len(calls)}", "ok", "done", "")
+
+        results = repo.supervisor(dispatch=dispatch, review=Reviewer(),
+                                  verify=proven()).run_until_idle()
+        self.assertEqual([item["outcome"] for item in results],
+                         ["done", "done", "idle"], results)
+        self.assertEqual(len(seen), 1)
+        checkpoint = seen[0]
+        self.assertEqual(checkpoint["task_id"], "T1.1")
+        self.assertEqual(checkpoint["session_id"], "ses_cp_1")
+        self.assertTrue(checkpoint["verification"]["ok"])
+        # Five commits now: seed, T1.1 code, T1.1 tracker, T1.2 code,
+        # T1.2 tracker, so T1.1's code commit is HEAD~3.
+        self.assertEqual(checkpoint["commit"],
+                         repo.git("rev-parse", "HEAD~3").stdout.strip())
+
+    def test_restart_between_tasks_recovers_checkpoint_without_redispatch(self):
+        repo = self.make([card()])
+        repo.supervisor(dispatch=Worker(), review=Reviewer(),
+                        verify=proven()).run_once()
+        restarted = self._fresh_supervisor(
+            repo, dispatch=lambda *args: self.fail("must not redispatch"))
+        checkpoint = restarted.checkpoint("T1.1")
+        self.assertIsNotNone(checkpoint)
+        self.assertEqual(checkpoint["task_id"], "T1.1")
+        self.assertEqual(checkpoint["session_id"], "ses_test_1")
+        self.assertTrue(checkpoint["verification"]["ok"])
+        result = restarted.run_once()
+        self.assertEqual(result["outcome"], "idle", result)
+        self.assertEqual(repo.store.get("T1.1")["phase"], "complete")
+
+    def test_checkpoint_survives_crash_after_the_tracker_commit(self):
+        repo = self.make([card()])
+        task = queue.load_tasks(repo.root / "WORK.md",
+                                repo.root / "DONE.md")[0]
+        baseline = {"head": repo.head(), "dirty": []}
+        self.assertTrue(repo.store.claim(task, baseline["head"]))
+        (repo.root / "src/a.py").write_text("done earlier\n")
+        repo.git("add", "--", "src/a.py")
+        repo.git("commit", "-q", "-m", "earlier task commit")
+        code_commit = repo.head()
+        repo.store.update(task.id, phase="tracking", commit_id=code_commit,
+                          detail=dev_supervisor.json.dumps(
+                              {"baseline": baseline,
+                               "proof": {"command": "unit", "exit_code": 0,
+                                         "output": "ok", "ok": True}}))
+        result = repo.supervisor(dispatch=Worker(), verify=proven(),
+                                 review=Reviewer()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        checkpoint = self._fresh_supervisor(repo).checkpoint("T1.1")
+        self.assertIsNotNone(checkpoint)
+        self.assertEqual(checkpoint["task_id"], "T1.1")
+        self.assertEqual(checkpoint["commit"], code_commit)
+        self.assertEqual(checkpoint["verification"]["exit_code"], 0)
+        self.assertTrue(checkpoint["verification"]["ok"])
+
+    def test_gpu_checkpoint_records_not_applicable_verification(self):
+        repo = self.make([card("T7.1", scope="-", kind="GPU",
+                               command="python3 -c 'pass'")])
+        result = repo.supervisor(
+            dispatch=Worker(), verify=proven(), review=Reviewer(),
+            job=lambda root, command: runtime.JobResult("ok", 0, "")
+        ).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        checkpoint = self._fresh_supervisor(repo).checkpoint("T7.1")
+        self.assertIsNotNone(checkpoint)
+        self.assertEqual(checkpoint["verification"],
+                         {"status": "not applicable"})
+        # A GPU card with no changed files makes no code commit: the
+        # checkpoint records the base HEAD, and the tracker commit is HEAD.
+        self.assertEqual(checkpoint["commit"],
+                         repo.git("rev-parse", "HEAD~1").stdout.strip())
+
+    def test_checkpoint_is_absent_for_unknown_and_unfinished_tasks(self):
+        repo = self.make([card()])
+        supervisor = repo.supervisor(dispatch=Worker())
+        self.assertIsNone(supervisor.checkpoint("T9.9"))
+        task = queue.load_tasks(repo.root / "WORK.md",
+                                repo.root / "DONE.md")[0]
+        self.assertTrue(repo.store.claim(task, repo.head()))
+        self.assertIsNone(supervisor.checkpoint("T1.1"))
