@@ -162,7 +162,7 @@ class Supervisor:
     """One task at a time, with durable phases and conflict-free Git commits."""
 
     def __init__(self, root: str | Path, *, orchestrator: str, store=None,
-                 cpu_only: bool = False,
+                 cpu_only: bool = False, approved: bool = False,
                  clock: Callable[[], float] | None = None,
                  dispatch: Callable[..., runtime.AgentResult] | None = None,
                  verify: Callable[[Path, str], dict] | None = None,
@@ -174,6 +174,10 @@ class Supervisor:
                  memory: Callable[[queue.Task], str] | None = None):
         self.root = Path(root).resolve()
         self.cpu_only = cpu_only
+        # Owner Qwen activation: local (Qwen-only) queue work is only
+        # dispatched when the owner explicitly approved it.  A silent
+        # activation is refused, matching the CLI's --approve-local gate.
+        self.approved = bool(approved)
         if orchestrator == "local":
             # No cloud orchestrator is available: the deterministic controller
             # runs the queue and Qwen is the only worker.
@@ -318,6 +322,20 @@ class Supervisor:
             return "deepseek"
         return model.split("/", 1)[0]
 
+    @staticmethod
+    def _token_usage(result: runtime.AgentResult) -> str:
+        """Honest token usage for one session: the reported count when the
+        result carries one, else ``"unknown"``.  An unreadable count is never
+        recorded as ``0``, so a session with unknown usage is not mistaken
+        for a free one.
+        """
+        value = getattr(result, "token_usage", None)
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            return str(value)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+        return "unknown"
+
     def _worker_model(self) -> str:
         cloud = self._cloud_model
         provider = self._provider(cloud)
@@ -443,7 +461,8 @@ class Supervisor:
                 if result.session_id and not self.store.get(task_id)["session_id"]:
                     self._update(task_id, session_id=result.session_id)
                 self._merge_detail(task_id, launch_status=result.status,
-                                   cancel=result.cancel)
+                                   cancel=result.cancel,
+                                   token_usage=self._token_usage(result))
                 return result
             finally:
                 fcntl.flock(lease.fileno(), fcntl.LOCK_UN)
@@ -451,6 +470,11 @@ class Supervisor:
     def run_once(self) -> dict[str, Any]:
         if self.stopped:
             return {"task_id": None, "outcome": "stopped", "detail": "owner stop"}
+        if self.orchestrator == "local" and not self.approved:
+            # No silent Qwen activation: the Qwen-only queue loop dispatches
+            # the local model, which the owner must have explicitly approved.
+            return {"task_id": None, "outcome": "stopped",
+                    "detail": "local Qwen work requires explicit owner approval"}
         lock = self.root / "state/dev_qwen.lock"
         lock.parent.mkdir(parents=True, exist_ok=True)
         with lock.open("a+") as lease:
@@ -569,6 +593,7 @@ class Supervisor:
         result = self.dispatch(self.root, model, self._prompt(task, extra),
                                "tf2hu-worker",
                                self._session_callback(task.id, attempt))
+        self._merge_detail(task.id, token_usage=self._token_usage(result))
         if (result.status in {"quota", "unavailable"}
                 and provider != self._provider(runtime.QWEN)):
             # A cloud provider outage is not a failed attempt: cool the
@@ -866,7 +891,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cpu_only and args.orchestrator != "local":
         parser.error("--cpu-only unattended mode currently requires --orchestrator local")
     supervisor = Supervisor(args.root, orchestrator=args.orchestrator,
-                            cpu_only=args.cpu_only)
+                            cpu_only=args.cpu_only, approved=args.approve_local)
 
     def stop(signum, frame):  # owner stop wins; phases stay reconcilable
         supervisor.stopped = True

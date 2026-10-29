@@ -592,7 +592,8 @@ class LocalOnlyTests(unittest.TestCase):
             repo = Repo([card()])
             try:
                 worker = Worker()
-                result = repo.supervisor(orchestrator="local", dispatch=worker,
+                result = repo.supervisor(orchestrator="local", approved=True,
+                                         dispatch=worker,
                                          verify=proven(), review=Reviewer()).run_once()
                 self.assertEqual(result["outcome"], "done", result)
                 self.assertEqual(worker.calls[0]["model"], runtime.QWEN)
@@ -612,6 +613,7 @@ class CpuAutopilotTests(unittest.TestCase):
         try:
             worker = Worker()
             ctrl = repo.supervisor(orchestrator="local", cpu_only=True,
+                                   approved=True,
                                    dispatch=worker, verify=proven(), review=Reviewer())
             results = ctrl.run_until_idle()
             self.assertEqual([r["outcome"] for r in results], ["done", "idle"])
@@ -630,6 +632,7 @@ class CpuAutopilotTests(unittest.TestCase):
             tasks = queue.load_tasks(repo.root / "WORK.md", repo.root / "DONE.md")
             assert repo.store.claim(tasks[0], repo.head())
             ctrl = repo.supervisor(orchestrator="local", cpu_only=True,
+                                   approved=True,
                                    dispatch=lambda *a: self.fail("must not dispatch"))
             result = ctrl.run_once()
             self.assertEqual(result["outcome"], "stopped")
@@ -1007,3 +1010,85 @@ class SessionResumeTests(unittest.TestCase):
         prompt = captured[0]
         self.assertNotIn("X" * (dev_supervisor.FORWARD_CAP + 1), prompt)
         self.assertIn("excerpt capped", prompt)
+
+
+class SessionSafetyTests(unittest.TestCase):
+    """Safety slice of D0.7.session: no silent Qwen activation, the GPU
+    lease stays mandatory, preflight is never started directly or
+    indirectly, and unknown token usage is recorded honestly (never 0)."""
+
+    def make(self, cards):
+        repo = Repo(cards)
+        self.addCleanup(repo.close)
+        return repo
+
+    def test_local_queue_work_requires_explicit_owner_approval(self):
+        repo = self.make([card()])
+        worker = Worker()
+        result = repo.supervisor(orchestrator="local",
+                                 dispatch=worker).run_once()
+        self.assertEqual(result["outcome"], "stopped")
+        self.assertIn("approval", result["detail"])
+        self.assertEqual(worker.calls, [])
+        self.assertIsNone(repo.store.get("T1.1"))
+
+    def test_local_queue_work_dispatches_when_owner_approved(self):
+        repo = self.make([card()])
+        worker = Worker()
+        result = repo.supervisor(orchestrator="local", approved=True,
+                                 dispatch=worker, verify=proven(),
+                                 review=Reviewer()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        self.assertEqual(worker.calls[0]["model"], runtime.QWEN)
+
+    def test_gpu_lease_busy_blocks_without_forcing_the_job(self):
+        repo = self.make([card("T7.1", scope="-", kind="GPU",
+                               command="python3 -c 'pass'")])
+        jobs = []
+
+        def job(root, command):
+            jobs.append(command)
+            return runtime.JobResult("busy", None,
+                                     "GPU lease is held by another job")
+
+        result = repo.supervisor(dispatch=Worker(), verify=proven(),
+                                 review=Reviewer(), job=job).run_once()
+        self.assertEqual(result["outcome"], "blocked")
+        self.assertIn("busy", result["detail"])
+        self.assertEqual(jobs, ["python3 -c 'pass'"])
+        self.assertNotIn("| T7.1 |", (repo.root / "DONE.md").read_text())
+
+    def test_unknown_token_usage_is_recorded_not_zero(self):
+        repo = self.make([card()])
+        worker = Worker()
+        result = repo.supervisor(dispatch=worker, review=Reviewer(),
+                                 verify=proven()).run_once()
+        self.assertEqual(result["outcome"], "done", result)
+        detail = dev_supervisor.json.loads(repo.store.get("T1.1")["detail"])
+        self.assertEqual(detail["token_usage"], "unknown")
+        self.assertNotEqual(detail["token_usage"], "0")
+
+    def test_launch_qwen_records_unknown_token_usage(self):
+        repo = self.make([card()])
+        worker = Worker(writes={})
+        repo.supervisor(dispatch=worker).launch_qwen("T1.1", approved=True)
+        detail = dev_supervisor.json.loads(repo.store.get("T1.1")["detail"])
+        self.assertEqual(detail["token_usage"], "unknown")
+
+    def test_supervisor_module_never_pulls_in_preflight(self):
+        import importlib
+        import sys
+        removed = sys.modules.pop("qa.preflight", None)
+        try:
+            import run.dev_supervisor as ds
+            importlib.reload(ds)
+            self.assertNotIn("qa.preflight", sys.modules)
+        finally:
+            if removed is not None:
+                sys.modules["qa.preflight"] = removed
+
+    def test_worker_prompt_forbids_running_preflight(self):
+        task = queue.Task("T1.1", "change", "because", (), ("src/a.py",), "CPU",
+                          "", "unit", "", "| T1.1 |")
+        prompt = dev_supervisor.build_session_instructions(task, Path("/repo"))
+        self.assertIn("Do not run qa/preflight.py", prompt)
