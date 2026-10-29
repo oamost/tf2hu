@@ -6,9 +6,7 @@ import csv
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
-import zlib
 
-from mapping import roster
 from mapping.build_lines import build
 
 ROOT = Path(__file__).resolve().parent.parent

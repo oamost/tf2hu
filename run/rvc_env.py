@@ -13,12 +13,10 @@ to pretrained training without separately pinning and verifying those weights.
 import argparse
 import base64
 import hashlib
-import importlib.metadata
 import os
 from pathlib import Path
 import re
 import subprocess
-import sys
 import urllib.request
 import zlib
 

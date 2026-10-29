@@ -14,12 +14,11 @@ repeating directory names the translator does not need.
 
 from __future__ import annotations
 
-import collections
 import os
 import sys
 
 from mapping import glossary, roster
-from mapping.glossary import GLOSSARY, NEVER_TRANSLATE
+from mapping.glossary import NEVER_TRANSLATE
 from pipeline import drama3_tags
 from pipeline.package_writer import Line, Package, render_data, render_prompt
 

@@ -272,10 +272,6 @@ def _pitch_analysis(samples) -> dict:
             "f0_voiced_frames": len(values), "f0_total_frames": frames}
 
 
-def _pitch(samples):
-    return _pitch_analysis(samples)["f0_hz"]
-
-
 def _high_frequency_ratio(samples):
     import numpy as np
 

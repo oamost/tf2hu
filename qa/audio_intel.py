@@ -7,7 +7,7 @@ import csv
 import json
 from pathlib import Path
 import sys
-from typing import Callable, Iterable
+from typing import Iterable
 
 from qa.audio_qa import normalize_hu_for_asr, token_similarity
 
