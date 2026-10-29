@@ -115,7 +115,37 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _selected_directory_files(root: Path) -> dict[str, str]:
+class PlanningSnapshot:
+    """Caller-owned measurements for ONE immutable planning scope.
+
+    Never retain this across execution, publication, final QA or a new plan.
+    Paths are deduplicated by resolved spelling, not metadata: the first read
+    always hashes actual bytes. ``values`` holds selection-keyed inventories and
+    identities, not a process-lifetime cache. Callers must key all effective
+    settings (including loader environments) when reusing derived values.
+    """
+
+    def __init__(self):
+        self._digests: dict[Path, str] = {}
+        self.values: dict[tuple, object] = {}
+
+    def sha256(self, path: Path, *, measure=None) -> str:
+        path = Path(path).resolve()
+        if path not in self._digests:
+            self._digests[path] = (measure or _sha256_file)(path)
+        return self._digests[path]
+
+    def record_sha256(self, path: Path, digest: str) -> None:
+        """Share a live byte measurement returned by an external validator."""
+        self._digests.setdefault(Path(path).resolve(), digest)
+
+    def memoize(self, key: tuple, measure):
+        if key not in self.values:
+            self.values[key] = measure()
+        return self.values[key]
+
+
+def _selected_directory_files(root: Path, *, snapshot: PlanningSnapshot | None = None) -> dict[str, str]:
     """Bind every regular-file member of a selected directory, deterministically.
 
     Traversal is sorted per directory and keyed by relative POSIX path, so the
@@ -148,7 +178,7 @@ def _selected_directory_files(root: Path) -> dict[str, str]:
                         f"escapes the selected tree (target: {target})",
                     ) from None
                 if entry.is_file():
-                    files[relative] = _sha256_file(entry)
+                    files[relative] = snapshot.sha256(entry) if snapshot is not None else _sha256_file(entry)
                 elif entry.is_dir():
                     if target in walked:
                         raise fail(
@@ -168,7 +198,7 @@ def _selected_directory_files(root: Path) -> dict[str, str]:
                 walked.add(entry.resolve())
                 walk(entry, relative)
             elif entry.is_file():
-                files[relative] = _sha256_file(entry)
+                files[relative] = snapshot.sha256(entry) if snapshot is not None else _sha256_file(entry)
             # Non-regular entries (sockets, FIFOs, devices) carry no bytes.
 
     walk(tree_root, "")
@@ -179,6 +209,7 @@ def fingerprint_paths(
     paths: dict[str, Path | None],
     *,
     required: frozenset[str] = frozenset(),
+    snapshot: PlanningSnapshot | None = None,
 ) -> str:
     """Hash selected assets and explicit missing markers in stable order.
 
@@ -189,6 +220,8 @@ def fingerprint_paths(
     is distinct from the present asset. A name in ``required`` whose asset is
     missing raises ``ValueError`` naming that entry; a present required asset
     fingerprints identically to a non-required one.
+    An optional caller-owned ``snapshot`` shares byte reads within one plan;
+    omitted snapshots always measure fresh. Validation is never memoized here.
     """
     values = {}
     for name, path in sorted(paths.items()):
@@ -197,13 +230,13 @@ def fingerprint_paths(
         if path is not None and path.is_file():
             values[name] = {
                 "path": str(path.resolve()),
-                "files": {".": _sha256_file(path)},
+                "files": {".": snapshot.sha256(path) if snapshot is not None else _sha256_file(path)},
             }
             continue
         if path is not None and path.is_dir():
             values[name] = {
                 "path": str(path.resolve()),
-                "files": _selected_directory_files(path),
+                "files": _selected_directory_files(path, snapshot=snapshot),
             }
             continue
         if name in required:

@@ -849,6 +849,150 @@ class DramaModelIdentityTests(_SyntheticRuntimeTests):
             self.assertEqual(len(reads), 2)
 
 
+class PlanningSnapshotTests(_SyntheticRuntimeTests):
+    def _rows(self, speaker, **kwargs):
+        return [{"line_id": f"{speaker}-{i}", "rel_path": "shared.wav",
+                 "line_hash": f"{speaker}-{i}", "voice_speaker": speaker,
+                 "variant": "base"} for i in range(2)]
+
+    def test_run_hashes_shared_inputs_once_and_refreshes_next_invocation(self):
+        from run import generate_dub
+        shared = self.runtime_root / "input/sound/vo/shared.wav"
+        shared.parent.mkdir(parents=True)
+        shared.write_bytes(b"first")
+        host = self.runtime_root / "thirdparty/venv/bin/python"
+        self.runtime_inventories[host]["stdlib/shared.py"] = shared
+        # This selected stage is also a runtime entry and a reference. Byte
+        # deduplication must cross inventories, not just identical ref packs.
+        code = ROOT / "qa/audio_qa.py"
+        self.runtime_inventories[host]["stdlib/stage.py"] = code
+        reads = {}
+        real_open = Path.open
+
+        def opened(path, mode="r", *args, **kwargs):
+            if mode == "rb":
+                key = path.resolve()
+                reads[key] = reads.get(key, 0) + 1
+            return real_open(path, mode, *args, **kwargs)
+
+        def references(speaker, **kwargs):
+            return (Reference(str(shared), speaker), Reference(str(code), "stage"))
+
+        options = dict(speakers=["scout", "soldier"], dry_run=True,
+                       model_store=self.runtime_root / "models",
+                       ledger_path=self.runtime_root / "ledger.json",
+                       output_root=self.runtime_root / "out",
+                       input_root=self.runtime_root / "input")
+        with mock.patch.object(Path, "open", opened), \
+                mock.patch.object(generate_dub, "load_speaker_lines", side_effect=self._rows), \
+                mock.patch("mapping.reference_set.references_for", side_effect=references), \
+                mock.patch("mapping.reference_set.exclude_target_references",
+                           side_effect=lambda owner, **kw: kw["references"]), \
+                mock.patch.object(generate_dub, "_runtime_code_paths",
+                                  wraps=generate_dub._runtime_code_paths) as inventories:
+            generate_dub.run_dub(**options)
+            self.assertEqual(reads[shared.resolve()], 1)
+            self.assertEqual(reads[code.resolve()], 1)
+            self.assertTrue(all(count == 1 for count in reads.values()), reads)
+            self.assertEqual(inventories.call_count, 1)
+            shared.write_bytes(b"other")
+            generate_dub.run_dub(**options)
+            self.assertEqual(reads[shared.resolve()], 2)
+            self.assertEqual(reads[code.resolve()], 2)
+            self.assertEqual(inventories.call_count, 2)
+
+    def test_snapshot_keeps_tool_and_rvc_selections_distinct(self):
+        from run.generate_dub import _external_tool_fingerprint
+        from run.production_recipe import PlanningSnapshot
+        snapshot = PlanningSnapshot()
+        pure = _external_tool_fingerprint(with_rvc=False, snapshot=snapshot)
+        rvc = _external_tool_fingerprint(with_rvc=True, snapshot=snapshot)
+        self.assertNotEqual(pure, rvc)
+        other = self.runtime_root / "alternate-ffmpeg"
+        other.write_bytes(b"different executable")
+        other.chmod(0o755)
+        self.synthetic_executables.add(other)
+        self.assertNotEqual(pure, _external_tool_fingerprint(
+            with_rvc=False, ffmpeg=str(other), snapshot=snapshot))
+        self.assertEqual(pure, _external_tool_fingerprint(with_rvc=False, snapshot=snapshot))
+
+    def test_mixed_rvc_modes_share_host_inventory_and_all_selected_byte_reads(self):
+        from run import generate_dub
+        from run.production_recipe import PlanningSnapshot
+        reads = {}
+        real_open = Path.open
+
+        def opened(path, mode="r", *args, **kwargs):
+            if mode == "rb":
+                key = path.resolve()
+                reads[key] = reads.get(key, 0) + 1
+            return real_open(path, mode, *args, **kwargs)
+
+        with mock.patch.object(Path, "open", opened), \
+                mock.patch.object(generate_dub, "_runtime_code_paths",
+                                  wraps=generate_dub._runtime_code_paths) as inventories:
+            snapshot = PlanningSnapshot()
+            pure = generate_dub._external_tool_fingerprint(with_rvc=False, snapshot=snapshot)
+            rvc = generate_dub._external_tool_fingerprint(with_rvc=True, snapshot=snapshot)
+            self.assertNotEqual(pure, rvc)
+            self.assertTrue(all(count == 1 for count in reads.values()), reads)
+            self.assertEqual(inventories.call_count, 2)  # one host, one RVC
+
+    def test_shared_speaker_model_is_measured_once_and_next_standalone_plan_refreshes(self):
+        from run import generate_dub
+        from run.production_recipe import PlanningSnapshot
+        store = self.runtime_root / "models"
+        _valid_model(store, "scout", b"first model")
+        model = store / "scout/model.pth"
+        rows = [{"line_id": "a", "rel_path": "a.wav", "line_hash": "fixed",
+                 "voice_speaker": "scout", "variant": "base"}]
+        real_hash = generate_dub._hash_file
+        reads = []
+
+        def measure(path):
+            if Path(path) == model:
+                reads.append(path)
+            return real_hash(path)
+
+        # rvc_readiness intentionally owns its own live-byte check outside the
+        # planner; instrument that boundary too, without replacing validation.
+        import run.rvc_readiness as readiness
+        with mock.patch.object(generate_dub, "_hash_file", side_effect=measure), \
+                mock.patch.object(readiness, "_hash_file", side_effect=measure), \
+                mock.patch.object(generate_dub, "load_speaker_lines", return_value=rows), \
+                mock.patch("mapping.reference_set.references_for", return_value=()):
+            options = dict(model_store=store, require_rvc=True, explicit_preview=True)
+            snapshot = PlanningSnapshot()
+            first = generate_dub.plan_speaker("scout", snapshot=snapshot, **options)
+            second = generate_dub.plan_speaker("soldier", snapshot=snapshot, **options)
+            self.assertEqual(first["pending_lines"][0]["recipe_hash"],
+                             second["pending_lines"][0]["recipe_hash"])
+            self.assertEqual(len(reads), 1)
+            _valid_model(store, "scout", b"other model")
+            changed = generate_dub.plan_speaker("scout", **options)
+            self.assertEqual(len(reads), 2)
+            self.assertNotEqual(first["pending_lines"][0]["recipe_hash"],
+                                changed["pending_lines"][0]["recipe_hash"])
+
+    def test_shared_snapshot_does_not_reuse_a_different_gguf_selection(self):
+        from run import generate_dub
+        from run.production_recipe import PlanningSnapshot
+        from pipeline import drama3_adapter
+        rows = self._rows("scout")
+        options = dict(model_store=self.runtime_root / "models", snapshot=PlanningSnapshot())
+        other = self.runtime_root / "other.gguf"
+        other.write_bytes(b"different GGUF")
+        with mock.patch.object(generate_dub, "load_speaker_lines", return_value=rows), \
+                mock.patch("mapping.reference_set.references_for", return_value=()):
+            first = generate_dub.plan_speaker("scout", **options)
+            with mock.patch.object(drama3_adapter, "DEFAULT_MODEL_PATH", other), \
+                    mock.patch.object(drama3_adapter, "EXPECTED_MODEL_SHA256",
+                                      hashlib.sha256(b"different GGUF").hexdigest()):
+                second = generate_dub.plan_speaker("scout", **options)
+            self.assertNotEqual(first["pending_lines"][0]["recipe_hash"],
+                                second["pending_lines"][0]["recipe_hash"])
+
+
 class VoiceSynthesisTests(unittest.TestCase):
     def profile(self, **changes):
         values = dict(speaker_id="unit", references=(Reference("ref.wav", "ref"),),

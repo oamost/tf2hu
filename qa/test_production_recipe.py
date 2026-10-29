@@ -11,6 +11,45 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ProductionRecipeTests(unittest.TestCase):
+    def test_snapshot_hashes_shared_tree_file_and_symlink_bytes_once(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            target = root / "code.py"
+            target.write_bytes(b"first")
+            alias = root / "alias.py"
+            alias.symlink_to(target)
+            snapshot = production_recipe.PlanningSnapshot()
+            real_hash = production_recipe._sha256_file
+            with mock.patch.object(production_recipe, "_sha256_file", wraps=real_hash) as reads:
+                first = production_recipe.fingerprint_paths(
+                    {"tree": root, "file": target, "alias": alias}, snapshot=snapshot)
+                repeated = production_recipe.fingerprint_paths(
+                    {"tree": root, "file": target, "alias": alias}, snapshot=snapshot)
+            self.assertEqual(first, repeated)
+            self.assertEqual(reads.call_count, 1)
+            target.write_bytes(b"other")
+            self.assertNotEqual(first, production_recipe.fingerprint_paths(
+                {"tree": root, "file": target, "alias": alias},
+                snapshot=production_recipe.PlanningSnapshot()))
+
+    def test_snapshot_does_not_weaken_required_or_tree_symlink_checks(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
+            root = Path(directory)
+            snapshot = production_recipe.PlanningSnapshot()
+            production_recipe.fingerprint_paths({"optional": None}, snapshot=snapshot)
+            with self.assertRaisesRegex(ValueError, "required asset"):
+                production_recipe.fingerprint_paths(
+                    {"optional": None}, required=frozenset({"optional"}), snapshot=snapshot)
+            tree = root / "tree"
+            tree.mkdir()
+            outside = root / "outside"
+            outside.write_bytes(b"bytes")
+            # Prior selection of the target must not bless an escaping member.
+            production_recipe.fingerprint_paths({"file": outside}, snapshot=snapshot)
+            (tree / "escape").symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "escapes"):
+                production_recipe.fingerprint_paths({"tree": tree}, snapshot=snapshot)
+
     def test_tree_fingerprint_detects_same_size_dependency_replacement(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as directory:
             root = Path(directory)

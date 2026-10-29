@@ -20,6 +20,8 @@ import sys
 import tempfile
 import wave
 
+from run.production_recipe import PlanningSnapshot
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # Versioned shape of the evidence the encoder must return before a final
@@ -40,7 +42,12 @@ def _hash_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _drama_model_identity() -> dict:
+def _input_hash_file(path: Path, snapshot: PlanningSnapshot | None = None) -> str:
+    """Only planning inputs may share measurements; outputs always hash fresh."""
+    return snapshot.sha256(path, measure=_hash_file) if snapshot is not None else _hash_file(path)
+
+
+def _drama_model_identity(snapshot: PlanningSnapshot | None = None) -> dict:
     """Measure the main GGUF and enforce the adapter's declared model pin.
 
     Match ``verify_pinned_assets``' model identity semantics, but do not repeat
@@ -57,7 +64,7 @@ def _drama_model_identity() -> dict:
     if size != EXPECTED_MODEL_BYTES:
         raise ValueError(
             f"model size mismatch: expected {EXPECTED_MODEL_BYTES}, got {size}")
-    measured = _hash_file(model)
+    measured = _input_hash_file(model, snapshot)
     if measured != EXPECTED_MODEL_SHA256:
         raise ValueError(
             f"model SHA-256 mismatch: expected {EXPECTED_MODEL_SHA256}, got {measured}")
@@ -352,7 +359,7 @@ def load_speaker_lines(speaker: str, *, apply_accents: bool = True,
     return sorted(result, key=lambda row: (row["line_id"], row["rel_path"]))
 
 
-def _refs_hash(references) -> str:
+def _refs_hash(references, *, snapshot: PlanningSnapshot | None = None) -> str:
     """Bind a reference pack to audio bytes, not just filenames/transcripts.
 
     Older ledgers hashed only path and text, so their entries intentionally cannot
@@ -363,12 +370,12 @@ def _refs_hash(references) -> str:
     for ref in references:
         path = Path(ref.audio_path)
         value.append({"audio_path": ref.audio_path, "text": ref.text,
-                      "audio_sha256": _hash_file(path) if path.is_file() else None})
+                      "audio_sha256": _input_hash_file(path, snapshot) if path.is_file() else None})
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def _recipe_code_hash() -> str:
+def _recipe_code_hash(*, snapshot: PlanningSnapshot | None = None) -> str:
     """Fingerprint the pinned local stages used to produce final dub bytes.
 
     This is calculated per planning process, not stored as a mutable global
@@ -381,14 +388,14 @@ def _recipe_code_hash() -> str:
                "pipeline/audio_mastering.py", "pipeline/take_lineage.py",
                "mapping/variant_profiles.py", "mapping/reference_set.py",
                "qa/audio_qa.py")
-    return fingerprint_paths({name: ROOT / name for name in sources})
+    return fingerprint_paths({name: ROOT / name for name in sources}, snapshot=snapshot)
 
 
-def _rvc_code_hash() -> str:
+def _rvc_code_hash(*, snapshot: PlanningSnapshot | None = None) -> str:
     """The seeded RVC wrapper is not executed by Drama-only takes."""
     from run.production_recipe import fingerprint_paths
     return fingerprint_paths({"pipeline/rvc_seed.py": ROOT / "pipeline/rvc_seed.py",
-                              "pipeline/rvc_convert.py": ROOT / "pipeline/rvc_convert.py"})
+                              "pipeline/rvc_convert.py": ROOT / "pipeline/rvc_convert.py"}, snapshot=snapshot)
 
 
 def _python_runtime_inventory(executable: Path, *, packages: tuple[str, ...],
@@ -518,8 +525,9 @@ def _hubert_index_shards(index_path: Path) -> dict[str, Path]:
 
 def _external_tool_fingerprint(*, ffmpeg: str = "ffmpeg", with_rvc: bool = True,
                                 cli_path: Path | None = None, spec_path: Path | None = None,
-                                runtime_dir: Path | None = None, host_python: Path | None = None,
-                                rvc_python: Path | None = None, rvc_root: Path | None = None) -> str:
+                                 runtime_dir: Path | None = None, host_python: Path | None = None,
+                                 rvc_python: Path | None = None, rvc_root: Path | None = None,
+                                 snapshot: PlanningSnapshot | None = None) -> str:
     """Hash the *installed* native tools selected by the production adapters.
 
     Main GGUF bytes and their declared pin are measured separately once per
@@ -537,13 +545,36 @@ def _external_tool_fingerprint(*, ffmpeg: str = "ffmpeg", with_rvc: bool = True,
     host_python = Path(host_python or sys.executable)
     host_env = dict(os.environ)
     drama_env = drama3_adapter.build_env(runtime_dir=runtime_dir)
+    if with_rvc:
+        from pipeline import rvc_convert
+        rvc_defaults = inspect.signature(rvc_convert.convert_batch).parameters
+        rvc_root = Path(rvc_root or rvc_defaults["rvc_root"].default)
+        rvc_python = Path(rvc_python or rvc_defaults["rvc_python"].default)
+        rvc_env = rvc_convert.build_rvc_env(rvc_root=rvc_root)
+    else:
+        rvc_env = {}
+    selection = ("external-tools", ffmpeg, with_rvc, str(cli_path), str(spec_path),
+                 str(runtime_dir), str(host_python), current_host,
+                 str(rvc_python) if with_rvc else None, str(rvc_root) if with_rvc else None,
+                 tuple(sorted(host_env.items())), tuple(sorted(drama_env.items())),
+                 tuple(sorted(rvc_env.items())), tuple(sys.path), str(Path.cwd()), str(ROOT),
+                 tuple(drama3_adapter.REQUIRED_RUNTIME_LIBS))
+    if snapshot is not None and selection in snapshot.values:
+        return snapshot.values[selection]
+
+    def memoize(key, measure):
+        return snapshot.memoize(key, measure) if snapshot is not None else measure()
+
     files = {
         "drama3_cli": cli_path, "drama3_spec": spec_path, "planner_python": host_python,
     }
     required = set(files)
 
     def bind_python(prefix, executable, env, packages, required_packages, **options):
-        inventory = _python_runtime_inventory(executable, packages=packages, env=env, **options)
+        key = ("python-inventory", str(executable.resolve()), packages, tuple(sorted(env.items())),
+               str(options.get("script_dir")), tuple(options.get("search_path") or ()))
+        inventory = dict(memoize(key, lambda: _python_runtime_inventory(
+            executable, packages=packages, env=env, **options)))
         if prefix == "host_runtime" and current_host:
             # Python reuses an imported module even after sys.path is changed.
             # Bind the NumPy the DSP will actually use, not a newly discovered shadow.
@@ -556,7 +587,9 @@ def _external_tool_fingerprint(*, ffmpeg: str = "ffmpeg", with_rvc: bool = True,
             path = inventory.get(f"package/{package}")
             if path is None or not path.exists():
                 raise ValueError(f"required {prefix} package {package!r} is missing")
-        for name, path in _runtime_code_paths(inventory).items():
+        key = ("runtime-code-paths", tuple(sorted((name, str(path) if path is not None else None)
+                                                 for name, path in inventory.items())))
+        for name, path in memoize(key, lambda: _runtime_code_paths(inventory)).items():
             files[f"{prefix}/{name}"] = path
         # NumPy's extensions can select BLAS/Fortran/system libraries outside
         # numpy.libs. Inspect their ELF dependencies in this Python's loader env.
@@ -567,7 +600,8 @@ def _external_tool_fingerprint(*, ffmpeg: str = "ffmpeg", with_rvc: bool = True,
                 bind_links(f"{prefix}/numpy_native/{relative}", extension, env)
 
     def bind_links(prefix, executable, env):
-        for name, path in linked_libraries(executable, env=env).items():
+        key = ("linked-libraries", str(executable.resolve()), tuple(sorted(env.items())))
+        for name, path in memoize(key, lambda: linked_libraries(executable, env=env)).items():
             files[f"{prefix}_link/{name}"] = path
 
     def bind_tool(prefix, command, env, *, cwd=None):
@@ -602,11 +636,7 @@ def _external_tool_fingerprint(*, ffmpeg: str = "ffmpeg", with_rvc: bool = True,
     # Exact imports are discovered structurally; do not import configs.config:
     # its module initialization probes CUDA and can mutate runtime state.
     if with_rvc:
-        from pipeline import rvc_convert
-        rvc_defaults = inspect.signature(rvc_convert.convert_batch).parameters
-        rvc = Path(rvc_root or rvc_defaults["rvc_root"].default)
-        rvc_python = Path(rvc_python or rvc_defaults["rvc_python"].default)
-        rvc_env = rvc_convert.build_rvc_env(rvc_root=rvc)
+        rvc = rvc_root
         for name in ("infer/cli.py", "infer/audio.py", "infer/hubert.py",
                      "infer/rmvpe.py", "infer/fcpe.py", "infer/vc/pipeline.py",
                      "infer/vc/modules.py", "infer/vc/utils.py", "infer/module/models.py",
@@ -677,7 +707,10 @@ def _external_tool_fingerprint(*, ffmpeg: str = "ffmpeg", with_rvc: bool = True,
     for name in required:
         if files[name] is None or not files[name].is_file():
             raise ValueError(f"required runtime asset {name!r} must be a regular file: {files[name]}")
-    return fingerprint_paths(files, required=frozenset(required))
+    result = fingerprint_paths(files, required=frozenset(required), snapshot=snapshot)
+    if snapshot is not None:
+        snapshot.values[selection] = result
+    return result
 
 
 def _production_recipe_hash(*, owner: str, references, refs_hash: str,
@@ -805,7 +838,8 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                  explicit_preview: bool = False,
                  candidate_models: dict[str, str | Path] | None = None,
                  candidate_dataset_root: str | Path = ROOT / "bin/staging/rvc/dataset",
-                 _model_identity_cache: dict | None = None) -> dict:
+                 _model_identity_cache: dict | None = None,
+                 snapshot: PlanningSnapshot | None = None) -> dict:
     """Plan one speaker's work.
 
     The voice path is part of a line's identity: a take produced through RVC is
@@ -813,6 +847,8 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     match the path requested now. Without this, switching the production path
     would leave previously converted lines looking complete.
     Keep the line's own voice speaker when borrowing a model so robot DSP is unaffected.
+    An omitted snapshot starts a fresh scope. An injected snapshot is exclusively
+    for this immutable planning pass, never rendering or final/output QA.
     """
     from mapping.reference_set import (references_for, references_for_line,
                                        voice_donor_for, voice_owner_for_path,
@@ -821,6 +857,18 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     from qa.signoff import (DEFAULT_PRODUCTION_RECORD, ProductionDecisionStore,
                             ProductionEligibility,
                             evaluate_production_eligibility)
+
+    snapshot = snapshot if snapshot is not None else PlanningSnapshot()
+
+    def model_evidence(directory):
+        from run.rvc_readiness import _evidence
+        key = ("model-evidence", str(directory.resolve()))
+        if key not in snapshot.values:
+            evidence = _evidence(directory, None)
+            if evidence["model_hash"] is not None:
+                snapshot.record_sha256(directory / "model.pth", evidence["model_hash"])
+            snapshot.values[key] = evidence
+        return snapshot.values[key]
 
     if production_store is not None and production_record is not None:
         raise ValueError("provide only one of production_record or production_store")
@@ -852,9 +900,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         so the donor has to meet the same bar as an own model instead of relying
         on a verdict some other run recorded for different bytes.
         """
-        from run.rvc_readiness import _evidence
-
-        evidence = _evidence(directory, None)
+        evidence = model_evidence(directory)
         return evidence["model_hash"] if evidence["blocked_reason"] is None else None
 
     def own_evidence(owner, directory):
@@ -863,7 +909,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         if not model.is_file() or not provenance.is_file():
             return None, "missing trained RVC model"
         try:
-            digest = _hash_file(model)
+            digest = _input_hash_file(model, snapshot)
             record = json.loads(provenance.read_text(encoding="utf-8"))
             if not isinstance(record, dict):
                 raise ValueError("provenance is not a record")
@@ -916,8 +962,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
             explanation = (f"{acceptance['basis']} acceptance signed {acceptance['date']} "
                            f"for model {digest[:12]}…")
             return directory, digest if require_rvc else None, True, None, owner, None, explanation
-        from run.rvc_readiness import _evidence
-        reason = _evidence(directory, digest)["blocked_reason"]
+        reason = model_evidence(directory)["blocked_reason"]
         if allow_unvalidated:
             return directory, digest if require_rvc else None, False, None, owner, reason, None
         return directory, None, False, None, owner, reason, None
@@ -925,7 +970,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     models = {speaker: resolve_model(speaker)}
     model_dir, model_hash, rvc_ready, voice_donor, model_owner, reason, acceptance_reason = models[speaker]
     references = references_for(speaker, count=ref_count, input_root=input_root)
-    refs_hash = _refs_hash(references)
+    refs_hash = _refs_hash(references, snapshot=snapshot)
     # The same default pack may be used by thousands of lines. Hash each distinct
     # pack only once within this planning pass, without persisting a stale cache
     # across invocations or relying on mtimes for content identity.
@@ -935,7 +980,12 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
     recipe_hashes = {}
     # Standalone planning owns a fresh cache; run_dub shares one only across
     # speakers in this invocation. Keep GGUF hashing independent of RVC mode.
-    model_identity_cache = {} if _model_identity_cache is None else _model_identity_cache
+    model_identity_cache = (snapshot.values if _model_identity_cache is None
+                            else _model_identity_cache)
+    from pipeline.drama3_adapter import (DEFAULT_MODEL_PATH, EXPECTED_MODEL_BYTES,
+                                         EXPECTED_MODEL_SHA256)
+    model_identity_key = ("drama3", str(Path(DEFAULT_MODEL_PATH).resolve()),
+                          EXPECTED_MODEL_BYTES, EXPECTED_MODEL_SHA256)
     tool_hashes = {}
     code_hashes = {}
     index_hashes = {}
@@ -976,7 +1026,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         row["references"] = row_refs
         pack_key = tuple((ref.audio_path, ref.text) for ref in row_refs)
         if pack_key not in reference_hashes:
-            reference_hashes[pack_key] = _refs_hash(row_refs)
+            reference_hashes[pack_key] = _refs_hash(row_refs, snapshot=snapshot)
         row["refs_hash"] = reference_hashes[pack_key]
         if owner not in models:
             models[owner] = resolve_model(owner)
@@ -991,7 +1041,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
         if source_path not in source_hashes:
             # A missing source has its own recipe identity, not the identity of
             # the last audio that happened to occupy that filename.
-            source_hashes[source_path] = (_hash_file(source_path)
+            source_hashes[source_path] = (_input_hash_file(source_path, snapshot)
                                           if source_path.is_file() else None)
         row["source_sha256"] = source_hashes[source_path]
         # Distinct profiles may occur inside one nominal speaker (donors, variant
@@ -1000,18 +1050,18 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                       str(directory) if digest else None, digest,
                       row["source_sha256"], row.get("seconds"))
         if recipe_key not in recipe_hashes:
-            if "drama3" not in model_identity_cache:
-                model_identity_cache["drama3"] = _drama_model_identity()
+            if model_identity_key not in model_identity_cache:
+                model_identity_cache[model_identity_key] = _drama_model_identity(snapshot)
             if digest and str(directory) not in index_hashes:
                 index_path = Path(directory) / "index.faiss"
-                index_hashes[str(directory)] = (_hash_file(index_path)
+                index_hashes[str(directory)] = (_input_hash_file(index_path, snapshot)
                                                if index_path.is_file() else None)
             if bool(digest) not in tool_hashes:
-                tool_hashes[bool(digest)] = _external_tool_fingerprint(with_rvc=bool(digest))
+                tool_hashes[bool(digest)] = _external_tool_fingerprint(with_rvc=bool(digest), snapshot=snapshot)
             if bool(digest) not in code_hashes:
-                code_hashes[bool(digest)] = _recipe_code_hash()
+                code_hashes[bool(digest)] = _recipe_code_hash(snapshot=snapshot)
                 if digest:
-                    code_hashes[True] += _rvc_code_hash()
+                    code_hashes[True] += _rvc_code_hash(snapshot=snapshot)
             recipe_hashes[recipe_key] = _production_recipe_hash(
                 owner=owner, references=row_refs, refs_hash=row["refs_hash"],
                 variant=row["variant"], model_dir=directory if digest else None,
@@ -1019,7 +1069,7 @@ def plan_speaker(speaker: str, *, output_root: str | Path = ROOT / "output",
                 index_sha256=index_hashes.get(str(directory)) if digest else None,
                 source_sha256=row["source_sha256"], source_seconds=row.get("seconds"),
                 external_tools_sha256=tool_hashes[bool(digest)],
-                drama_model_identity=model_identity_cache["drama3"],
+                drama_model_identity=model_identity_cache[model_identity_key],
                 code_sha256=code_hashes[bool(digest)])
         row["recipe_hash"] = recipe_hashes[recipe_key]
         target = Path(output_root) / "sound/vo" / row["rel_path"]
@@ -1435,7 +1485,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
     selected = list(PRODUCTION_SPEAKERS) if speakers is None else speakers
     ledger_file = Path(ledger_path)
     ledger = json.loads(ledger_file.read_text(encoding="utf-8")) if ledger_file.is_file() else {}
-    model_identity_cache = {}
+    snapshot = PlanningSnapshot()
     plans = [plan_speaker(speaker, output_root=output_root, model_store=model_store,
                           ledger=ledger, ref_count=ref_count, seed=seed,
                           cpu_expert_layers=cpu_expert_layers, apply_accents=apply_accents,
@@ -1446,7 +1496,10 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                           explicit_preview=explicit_preview,
                           candidate_models=candidate_models,
                           candidate_dataset_root=candidate_dataset_root,
-                          _model_identity_cache=model_identity_cache) for speaker in selected]
+                          snapshot=snapshot) for speaker in selected]
+    # No planning measurements may reach execution/publication/final QA. Those
+    # paths continue to read the current candidate and published output bytes.
+    del snapshot
     # Selection is applied consistently to both queues. An explicit line list
     # reaches review takes too (so they are reported, never re-rendered or
     # mistaken for a missing line); otherwise ``limit`` is one deterministic
