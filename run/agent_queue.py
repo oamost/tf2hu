@@ -9,6 +9,11 @@ State is progress, never acceptance: ``DONE.md`` remains the only proof via
 ``completed_ids``; claims survive crashes (an unresolved active phase refuses
 every re-claim), provider cooldowns are explicit, and no queue state is ever
 cleared by this module.
+
+D0.7.packet adds the bounded exact-ID dispatch packet: one What/Why/Needs/
+Scope/Verify with per-dependency proven/pending states, never whole trackers,
+other cards or DONE proof, with a ``PACKET_BUDGET`` byte ceiling and fail-closed
+unknown IDs/needs (aggregation cards must be decomposed, not dispatched).
 """
 
 from __future__ import annotations
@@ -20,10 +25,13 @@ import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
-__all__ = ["KINDS", "PHASES", "QueueError", "QueueStore", "Task", "completed_ids", "load_tasks", "ready_tasks", "task_hash"]
+__all__ = ["KINDS", "PACKET_BUDGET", "PHASES", "PacketError", "QueueError", "QueueStore",
+           "Task", "build_task_packet", "completed_ids", "load_tasks", "ready_tasks",
+           "render_task_packet", "task_hash"]
 
 WORK_HEADER = "| ID | What | Why | Needs | Scope | Kind | Command | Verify | Blocker |"
 KINDS = ("CPU", "GPU", "HUMAN")
+PACKET_BUDGET = 6 * 1024
 PHASES = ("claimed", "working", "verifying", "reviewing", "committing", "tracking", "complete", "blocked")
 _RESOLVED_PHASES = ("complete", "blocked")
 _UPDATABLE = ("phase", "base_commit", "session_id", "commit_id", "attempts", "detail")
@@ -38,6 +46,10 @@ _ID_CELL = re.compile(r"^[A-Za-z][A-Za-z0-9._\-]*[0-9][A-Za-z0-9._\-]*$")
 
 class QueueError(ValueError):
     """Raised when a tracker or queue-state mutation violates the queue contract."""
+
+
+class PacketError(QueueError):
+    """Raised when a dispatch packet violates the bounded exact-ID contract."""
 
 
 @dataclass(frozen=True)
@@ -212,6 +224,56 @@ def ready_tasks(tasks: tuple[Task, ...], completed: set[str], *, allow_gpu: bool
              and not any(dep not in completed for dep in task.needs)
              and (task.kind != "GPU" or (allow_gpu and task.command))]
     return tuple(ready)
+
+
+def render_task_packet(task: Task, proven: set[str]) -> str:
+    """Deterministic briefing of exactly one card, in declared field order.
+
+    Carries only the card's What/Why/Needs/Scope/Verify and each declared
+    dependency's proven/pending state.  ``raw_row``, command, blocker,
+    other cards, and DONE proof never enter the packet.
+    """
+    if task.needs:
+        needs = ", ".join(f"{dep} {'proven' if dep in proven else 'pending'}" for dep in task.needs)
+    else:
+        needs = "none"
+    scope = ", ".join(task.scope) if task.scope else "none"
+    return (
+        f"task: {task.id}\n"
+        f"what: {task.what}\n"
+        f"why: {task.why}\n"
+        f"needs: {needs}\n"
+        f"scope: {scope}\n"
+        f"verify: {task.verify}\n"
+    )
+
+
+def build_task_packet(work_path: Path, done_path: Path, task_id: str,
+                      *, budget: int = PACKET_BUDGET) -> str:
+    """Build the bounded exact-ID packet for ``task_id`` from the live queue.
+
+    Parsing goes through ``load_tasks``, so unknown Needs fail closed at load
+    time.  The budget is the UTF-8 byte ceiling of the base packet, before any
+    user-specific extras the dispatcher appends.  Unknown IDs (aggregation or
+    parent ids included) and oversize packets are rejected: decompose the card
+    into exact queue ids instead of enlarging the packet.
+    """
+    tasks = load_tasks(work_path, done_path)
+    proven = completed_ids(done_path)
+    for task in tasks:
+        if task.id == task_id:
+            packet = render_task_packet(task, proven)
+            size = len(packet.encode("utf-8"))
+            if size > budget:
+                raise PacketError(
+                    f"oversize packet for {task_id!r}: {size} UTF-8 bytes exceeds "
+                    f"budget {budget}; decompose the card rather than enlarging the budget"
+                )
+            return packet
+    raise PacketError(
+        f"unknown task id {task_id!r}: not in WORK; if it is an aggregation or "
+        "parent id, decompose it into exact queue ids before dispatch"
+    )
 
 
 class QueueStore:

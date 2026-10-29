@@ -1,7 +1,8 @@
-"""D0.1 queue-contract tests: strict flat WORK parsing and the persisted core.
+"""Queue-contract tests: strict flat WORK parsing, the persisted core, and
+D0.7.packet bounded exact-ID dispatch packets.
 
 Fixtures are synthetic files under ``thirdparty/tmp``.  The real ``WORK.md``
-and ``DONE.md`` are read by one integration assertion and never modified.
+and ``DONE.md`` are read by integration assertions and never modified.
 """
 
 import sqlite3
@@ -11,12 +12,16 @@ from pathlib import Path
 
 from run import agent_queue
 from run.agent_queue import (
+    PACKET_BUDGET,
+    PacketError,
     QueueError,
     QueueStore,
     Task,
+    build_task_packet,
     completed_ids,
     load_tasks,
     ready_tasks,
+    render_task_packet,
     task_hash,
 )
 
@@ -400,6 +405,111 @@ class TaskHashTests(unittest.TestCase):
         self.assertEqual(task_hash(loose), task_hash(tight))
         different = Task("T1", "fix the parser", "different why", (), (), "CPU", "", "v", "", "raw-2")
         self.assertNotEqual(task_hash(loose), task_hash(different))
+
+
+class TaskPacketTests(unittest.TestCase):
+    """D0.7.packet: deterministic, bounded, exact-ID dispatch packets."""
+
+    TARGET = ("A1", "parse the flat queue", "determinism", "T9.1, A2",
+              "run/a.py,run/b.py", "CPU", "CMD-MARKER-7", "unit tests", "BLOCK-MARKER-9")
+    PENDING = ("A2", "second ready card", "reason", "-", "run/d.py", "CPU", "-", "unit tests", "-")
+    FILLER = ("A9", "filler card FILLER-WHAT-MARKER", "filler why FILLER-WHY-MARKER",
+              "-", "run/z.py", "CPU", "-", "FILLER-VERIFY-MARKER", "-")
+
+    @staticmethod
+    def _files(directory: Path, rows: list[tuple[str, ...]]) -> tuple[Path, Path]:
+        return write_work(directory, list(rows)), write_done(Path(directory))
+
+    def test_render_pins_exactly_the_five_fields_and_dependency_states(self):
+        task = Task("R1", "render the briefing", "why", ("P1", "W1"),
+                    ("run/a.py", "run/b.py"), "CPU", "CMD-MARKER-1", "v tests", "BLOCK-MARKER-2",
+                    "| R1 | raw row |")
+        packet = render_task_packet(task, {"P1"})
+        self.assertEqual(
+            packet,
+            "task: R1\n"
+            "what: render the briefing\n"
+            "why: why\n"
+            "needs: P1 proven, W1 pending\n"
+            "scope: run/a.py, run/b.py\n"
+            "verify: v tests\n",
+        )
+        # raw_row, command and blocker are outside the packet contract.
+        self.assertNotIn("raw row", packet)
+        self.assertNotIn("CMD-MARKER-1", packet)
+        self.assertNotIn("BLOCK-MARKER-2", packet)
+        self.assertEqual(render_task_packet(task, {"P1"}), packet)
+
+    def test_packet_is_deterministic_and_row_order_insensitive(self):
+        rows = [self.TARGET, self.PENDING, self.FILLER]
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as tmp:
+            directory = Path(tmp)
+            work, done = self._files(directory, rows)
+            first = build_task_packet(work, done, "A1")
+            self.assertEqual(build_task_packet(work, done, "A1"), first)
+            shuffled = write_work(directory, [rows[2], rows[0], rows[1]], name="work_shuffled.md")
+            self.assertEqual(build_task_packet(shuffled, done, "A1"), first)
+
+    def test_packet_carries_only_the_card_and_dependency_states(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as tmp:
+            directory = Path(tmp)
+            work, done = self._files(directory, [self.TARGET, self.PENDING, self.FILLER])
+            packet = build_task_packet(work, done, "A1")
+        for fragment in ("A1", "parse the flat queue", "determinism",
+                         "T9.1 proven", "A2 pending", "run/a.py", "run/b.py", "unit tests"):
+            self.assertIn(fragment, packet)
+        # Declared dependency order is preserved; no set iteration.
+        self.assertLess(packet.index("T9.1 proven"), packet.index("A2 pending"))
+        for marker in ("CMD-MARKER-7", "BLOCK-MARKER-9",
+                       "FILLER-WHAT-MARKER", "FILLER-WHY-MARKER", "FILLER-VERIFY-MARKER",
+                       "second ready card", "second proven row", "migrated row"):
+            self.assertNotIn(marker, packet)
+
+    def test_packet_reports_needs_none_when_unresolved(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as tmp:
+            directory = Path(tmp)
+            work, done = self._files(directory, [self.TARGET, self.PENDING])
+            packet = build_task_packet(work, done, "A2")
+        self.assertIn("needs: none", packet)
+
+    def test_default_budget_is_six_kibibytes(self):
+        self.assertEqual(PACKET_BUDGET, 6 * 1024)
+
+    def test_oversize_packets_are_rejected_at_the_exact_budget_boundary(self):
+        long_row = ("L1", "x" * 2000, "why", "-", "run/a.py", "CPU", "-", "unit tests", "-")
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as tmp:
+            directory = Path(tmp)
+            work, done = self._files(directory, [long_row])
+            packet = build_task_packet(work, done, "L1", budget=1_000_000)
+            size = len(packet.encode("utf-8"))
+            self.assertGreater(size, 0)
+            self.assertLess(size, 1_000_000)
+            # Exactly the budget is still acceptable; one byte over is not.
+            self.assertEqual(build_task_packet(work, done, "L1", budget=size), packet)
+            with self.assertRaises(PacketError):
+                build_task_packet(work, done, "L1", budget=size - 1)
+
+    def test_unknown_task_id_is_rejected_with_the_decompose_hint(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as tmp:
+            directory = Path(tmp)
+            work, done = self._files(directory, [self.TARGET, self.PENDING])
+            with self.assertRaises(PacketError) as caught:
+                build_task_packet(work, done, "A99")
+        self.assertIn("A99", str(caught.exception))
+        self.assertIn("decompose", str(caught.exception))
+        # A proven (DONE-only) id is retired; packets come from the active queue.
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as tmp2:
+            work2, done2 = self._files(Path(tmp2), [self.TARGET, self.PENDING])
+            with self.assertRaises(PacketError):
+                build_task_packet(work2, done2, "T9.1")
+
+    def test_unknown_needs_fail_closed_during_packet_build(self):
+        orphan = ("C1", "what", "why", "GHOST.1", "run/a.py", "CPU", "-", "unit tests", "-")
+        with tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp") as tmp:
+            directory = Path(tmp)
+            work, done = self._files(directory, [orphan])
+            with self.assertRaises(QueueError):
+                build_task_packet(work, done, "C1")
 
 
 if __name__ == "__main__":
