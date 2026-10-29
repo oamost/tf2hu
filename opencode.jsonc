@@ -3,6 +3,7 @@
   "instructions": ["AGENTS.md"],
   "plugins": ["superpowers@git+https://github.com/obra/superpowers.git"],
   "providers": {
+    "llamampere": {"name": "LlamAmpere Local", "env": ["LLAMAMPERE_API_KEY"], "package": "@opencode/ai/providers/openai-compatible", "settings": {"baseURL": "http://127.0.0.1:8088/v1", "apiKey": "local"}, "models": {"qwen27b-256k": {"modelID": "qwen27b-256k", "name": "ATX Swift Qwen 27B 256K", "limit": {"context": 262144, "output": 16384}, "capabilities": {"tools": true, "input": ["text"], "output": ["text"]}}}},
     "ollama": {
       "models": {
         "qwen3.8:27b-64k-mtp3": {
