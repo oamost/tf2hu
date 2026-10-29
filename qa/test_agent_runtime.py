@@ -1,10 +1,15 @@
 """Fresh-session OpenCode runtime tests with a fake subprocess boundary."""
 
+import dataclasses
+import fcntl
+import inspect
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -15,6 +20,10 @@ from run import agent_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 SID = "ses_1"
+QWEN_TAG = "qwen3.8:27b-64k-mtp3"
+UNLOAD_OK = (200, json.dumps({"model": QWEN_TAG, "done": True,
+                              "done_reason": "unload"}))
+PS_EMPTY = (200, json.dumps({"models": []}))
 
 
 def step_start(session=SID):
@@ -289,21 +298,137 @@ class RuntimeTests(unittest.TestCase):
         seen = []
         calls = []
 
-        def wrapper(cmd, *, cwd, env, timeout, on_line=None):
+        def wrapper(cmd, *, cwd, env, timeout, **boundaries):
             calls.append(timeout)
             return original([sys.executable, "-c", script], cwd=cwd,
-                            env=env, timeout=timeout, on_line=on_line)
+                            env=env, timeout=timeout, **boundaries)
 
         def observe(session_id):
-            seen.append((session_id, marker.exists()))
+            seen.append((session_id, marker.exists(),
+                         threading.current_thread() is threading.main_thread()))
 
         with patch.object(agent_runtime, "_run_group", wrapper):
             result = agent_runtime.run_agent(
                 self.root, agent_runtime.DEEPSEEK, "x", timeout=10,
                 on_session=observe)
         self.assertEqual(result.status, "ok")
-        self.assertEqual(seen, [(SID, False)])
+        # Delivered on the caller thread, before the CLI completed.
+        self.assertEqual(seen, [(SID, False, True)])
         self.assertEqual(calls, [10])
+
+    def test_checkpoint_failure_aborts_and_cancels_service_session(self):
+        script = "\n".join([
+            "import json, time",
+            f"print(json.dumps({{'type': 'step_start', 'sessionID': '{SID}', 'part': {{}}}}), flush=True)",
+            "time.sleep(30)",
+        ])
+        original = agent_runtime._run_group
+        cancel = CancelFake()
+
+        def wrapper(cmd, *, cwd, env, timeout, **boundaries):
+            return original([sys.executable, "-c", script], cwd=cwd,
+                            env=env, timeout=timeout, **boundaries)
+
+        def failing(session_id):
+            raise RuntimeError("database is locked")
+
+        started = time.monotonic()
+        with patch.object(agent_runtime, "_run_group", wrapper):
+            result = agent_runtime.run_agent(
+                self.root, agent_runtime.DEEPSEEK, "x", timeout=20,
+                on_session=failing, cancel_session=cancel)
+        self.assertLess(time.monotonic() - started, 10)
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.session_id, SID)
+        self.assertEqual(result.cancel, "confirmed")
+        self.assertFalse(result.retain_lease)
+        self.assertIn("database is locked", result.error)
+        self.assertIn("checkpoint callback failed", result.error)
+        self.assertEqual(cancel.calls, [(self.root, SID)])
+
+    def test_checkpoint_failure_without_confirmation_retains_lease(self):
+        script = "\n".join([
+            "import json, time",
+            f"print(json.dumps({{'type': 'step_start', 'sessionID': '{SID}', 'part': {{}}}}), flush=True)",
+            "time.sleep(30)",
+        ])
+        original = agent_runtime._run_group
+        cancel = CancelFake(agent_runtime.CancelResult(
+            "unconfirmed", "session still active (no terminal outcome)"))
+
+        def wrapper(cmd, *, cwd, env, timeout, **boundaries):
+            return original([sys.executable, "-c", script], cwd=cwd,
+                            env=env, timeout=timeout, **boundaries)
+
+        def failing(session_id):
+            raise OSError("disk full")
+
+        with patch.object(agent_runtime, "_run_group", wrapper):
+            result = agent_runtime.run_agent(
+                self.root, agent_runtime.DEEPSEEK, "x", timeout=20,
+                on_session=failing, cancel_session=cancel)
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.cancel, "unconfirmed")
+        self.assertTrue(result.retain_lease)
+        self.assertIn("Retain the lease", result.error)
+
+    def test_sigterm_cancels_service_session_and_states_lease(self):
+        script = "\n".join([
+            "import json, time",
+            f"print(json.dumps({{'type': 'step_start', 'sessionID': '{SID}', 'part': {{}}}}), flush=True)",
+            "time.sleep(30)",
+        ])
+        original = agent_runtime._run_group
+        cancel = CancelFake()
+        timers = []
+
+        def wrapper(cmd, *, cwd, env, timeout, **boundaries):
+            return original([sys.executable, "-c", script], cwd=cwd,
+                            env=env, timeout=timeout, **boundaries)
+
+        def observe(session_id):
+            timers.append(threading.Timer(
+                0.2, lambda: os.kill(os.getpid(), signal.SIGTERM)))
+            timers[-1].start()
+
+        fallback = signal.signal(signal.SIGTERM, lambda *_: None)
+        started = time.monotonic()
+        try:
+            with patch.object(agent_runtime, "_run_group", wrapper):
+                result = agent_runtime.run_agent(
+                    self.root, agent_runtime.DEEPSEEK, "x", timeout=20,
+                    on_session=observe, cancel_session=cancel)
+        finally:
+            for handle in timers:
+                handle.join(5)
+            signal.signal(signal.SIGTERM, fallback)
+        self.assertLess(time.monotonic() - started, 10)
+        self.assertEqual(result.status, "interrupted")
+        self.assertEqual(result.cancel, "confirmed")
+        self.assertFalse(result.retain_lease)
+        self.assertEqual(cancel.calls, [(self.root, SID)])
+
+    def test_keyboard_interrupt_without_session_is_unsafe(self):
+        cancel = CancelFake()
+
+        class InterruptRunner:
+            def __call__(self, cmd, *, cwd, env, timeout):
+                raise KeyboardInterrupt
+
+        result = agent_runtime.run_agent(
+            self.root, agent_runtime.QWEN, "x", timeout=5,
+            runner=InterruptRunner(), cancel_session=cancel)
+        self.assertEqual(result.status, "error")
+        self.assertEqual(result.cancel, "unsafe")
+        self.assertTrue(result.retain_lease)
+        self.assertIn("Retain the lease", result.error)
+        self.assertEqual(cancel.calls, [])
+
+    def test_retain_lease_is_explicit_for_each_cancel_state(self):
+        for cancel, expected in (("not_required", False), ("confirmed", False),
+                                 ("unconfirmed", True), ("unsafe", True)):
+            result = agent_runtime.AgentResult("", "error", "", "", cancel)
+            self.assertIs(result.retain_lease, expected)
 
     # -- timeout and cleanup -------------------------------------------------
 
@@ -473,6 +598,229 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn(agent_runtime.DEEPSEEK, log)
         self.assertEqual(sorted(p.name for p in self.root.iterdir()),
                          ["log.txt", "thirdparty"])
+
+
+class OllamaFake:
+    def __init__(self, *responses):
+        self.responses = list(responses)
+        self.calls = []
+
+    def __call__(self, method, path, payload):
+        self.calls.append((method, path, payload))
+        if not self.responses:
+            return None, "no scripted response"
+        return self.responses.pop(0)
+
+
+class GpuRunner:
+    """Subprocess boundary handling both nvidia-smi queries and the job."""
+
+    def __init__(self, *, job_rc=0, job_out="trained\n", job_err="",
+                 smi="", smi_rc=0, job_timeout=False):
+        self.job_rc = job_rc
+        self.job_out = job_out
+        self.job_err = job_err
+        self.smi = smi
+        self.smi_rc = smi_rc
+        self.job_timeout = job_timeout
+        self.calls = []
+        self.jobs = []
+
+    def __call__(self, argv, *, cwd, env, timeout):
+        self.calls.append({"argv": list(argv), "cwd": cwd, "env": env,
+                           "timeout": timeout})
+        if argv[0] == "nvidia-smi":
+            return SimpleNamespace(returncode=self.smi_rc, stdout=self.smi,
+                                   stderr="")
+        self.jobs.append(list(argv))
+        if self.job_timeout:
+            raise subprocess.TimeoutExpired(argv, timeout, output="partial\n",
+                                            stderr="")
+        return SimpleNamespace(returncode=self.job_rc, stdout=self.job_out,
+                               stderr=self.job_err)
+
+
+class GpuJobTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=ROOT / "thirdparty/tmp")
+        self.root = Path(self.temp.name)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def run_job(self, command="python3 -m job --flag", *, runner=None, api=None,
+                timeout=60):
+        runner = runner or GpuRunner()
+        api = api or OllamaFake(UNLOAD_OK, PS_EMPTY)
+        result = agent_runtime.run_gpu_job(
+            self.root, command, timeout=timeout, runner=runner, ollama_api=api)
+        return result, runner, api
+
+    def assert_lease_free(self):
+        lock = self.root / agent_runtime.GPU_LOCK
+        if not lock.exists():
+            return  # Rejected before acquisition: no lease was ever taken.
+        with lock.open("a+") as handle:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+    def log(self):
+        return (self.root / "log.txt").read_text()
+
+    def test_success_unloads_exact_tag_executes_argv_and_releases(self):
+        result, runner, api = self.run_job("python3 -m training --run 'a b'")
+        self.assertEqual(result, agent_runtime.JobResult("ok", 0, ""))
+        self.assertEqual(api.calls, [
+            ("post", "/api/generate", {"model": QWEN_TAG, "keep_alive": 0}),
+            ("get", "/api/ps", None),
+        ])
+        self.assertEqual([call["argv"] for call in runner.calls], [
+            list(agent_runtime._GPU_QUERY),
+            ["python3", "-m", "training", "--run", "a b"],
+        ])
+        job = runner.calls[-1]
+        self.assertEqual(Path(job["cwd"]), self.root)
+        self.assertEqual(job["env"]["PYTHONPATH"], str(self.root))
+        self.assertEqual(job["env"]["TMPDIR"],
+                         str(self.root / "thirdparty/tmp"))
+        self.assertIn("trained", self.log())
+        self.assert_lease_free()
+
+    def test_empty_or_shell_composed_command_is_rejected(self):
+        api = OllamaFake()
+        runner = GpuRunner()
+        for command in ("", "   ", "echo hi; rm -rf input",
+                        "echo hi && rm -rf input", "echo `id`"):
+            result = agent_runtime.run_gpu_job(
+                self.root, command, runner=runner, ollama_api=api)
+            self.assertEqual(result.status, "error", command)
+        self.assertIn("shell", result.error)
+        self.assertEqual(api.calls, [])
+        self.assertEqual(runner.calls, [])
+        self.assert_lease_free()
+
+    def test_failed_unload_never_starts_the_job(self):
+        result, runner, _ = self.run_job(
+            api=OllamaFake((500, '{"error":"boom"}')))
+        self.assertEqual(result.status, "error")
+        self.assertIn("boom", result.error)
+        self.assertEqual(runner.calls, [])
+        self.assert_lease_free()
+
+    def test_unknown_or_timed_out_unload_response_never_starts_the_job(self):
+        for response, fragment in (
+                ((None, "timed out"), "could not unload"),
+                ((200, '{"status":"weird"}'), "unrecognised"),
+                ((200, "not json"), "unrecognised"),
+                ((200, "[]"), "unrecognised")):
+            result, runner, _ = self.run_job(api=OllamaFake(response))
+            self.assertEqual(result.status, "error", response)
+            self.assertIn(fragment, result.error)
+            self.assertEqual(runner.jobs, [])
+            self.assert_lease_free()
+
+    def test_still_loaded_model_refuses_the_job(self):
+        ps = (200, json.dumps({"models": [{"name": QWEN_TAG,
+                                           "model": QWEN_TAG}]}))
+        result, runner, _ = self.run_job(api=OllamaFake(UNLOAD_OK, ps))
+        self.assertEqual(result.status, "error")
+        self.assertIn("still loaded", result.error)
+        self.assertEqual(runner.jobs, [])
+        self.assert_lease_free()
+
+    def test_existing_lease_is_busy_and_preserved(self):
+        lock = self.root / agent_runtime.GPU_LOCK
+        lock.parent.mkdir(parents=True)
+        api = OllamaFake()
+        runner = GpuRunner()
+        with lock.open("a+") as handle:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            handle.seek(0)
+            handle.truncate()
+            handle.write("pid=1 command=other-job\n")
+            handle.flush()
+            try:
+                result = agent_runtime.run_gpu_job(
+                    self.root, "python3 job", runner=runner, ollama_api=api)
+                self.assertEqual(result.status, "busy")
+                self.assertIn("pid=1", result.error)
+                self.assertEqual(api.calls, [])
+                self.assertEqual(runner.calls, [])
+                handle.seek(0)
+                self.assertIn("pid=1", handle.read())
+            finally:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        self.assert_lease_free()
+
+    def test_failed_job_reports_returncode_and_releases(self):
+        result, runner, _ = self.run_job(
+            runner=GpuRunner(job_rc=3, job_err="traceback line\n"))
+        self.assertEqual(result.status, "failed")
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("3", result.error)
+        self.assertIn("traceback line", self.log())
+        self.assert_lease_free()
+
+    def test_timeout_terminates_and_releases(self):
+        result, runner, _ = self.run_job(
+            runner=GpuRunner(job_timeout=True), timeout=5)
+        self.assertEqual(result.status, "timeout")
+        self.assertIsNone(result.returncode)
+        self.assertIn("terminated", result.error)
+        self.assertIn("partial", self.log())
+        self.assert_lease_free()
+
+    def test_unaccounted_gpu_compute_is_refused_not_killed(self):
+        result, runner, _ = self.run_job(
+            runner=GpuRunner(smi="4242, 900, python3\n"))
+        self.assertEqual(result.status, "contended")
+        self.assertIn("4242", result.error)
+        self.assertIn("not killed", result.error)
+        self.assertEqual(runner.jobs, [])
+        self.assert_lease_free()
+
+        result, runner, _ = self.run_job(runner=GpuRunner(smi_rc=127))
+        self.assertEqual(result.status, "error")
+        self.assertIn("nvidia-smi", result.error)
+        self.assertEqual(runner.jobs, [])
+        self.assert_lease_free()
+
+    def test_no_implicit_qwen_reload(self):
+        result, _, api = self.run_job()
+        self.assertEqual(result.status, "ok")
+        self.assertEqual([path for _, path, _ in api.calls],
+                         ["/api/generate", "/api/ps"])
+        for _, path, payload in api.calls:
+            if payload is not None:
+                self.assertEqual(payload.get("keep_alive"), 0)
+                self.assertNotIn("prompt", payload)
+        self.assertNotIn("generate", [path for _, path, _ in api.calls[1:]])
+
+    def test_unexpected_job_error_still_releases_lease(self):
+        class BrokenRunner:
+            def __call__(self, argv, *, cwd, env, timeout):
+                if argv[0] == "nvidia-smi":
+                    return SimpleNamespace(returncode=0, stdout="", stderr="")
+                raise RuntimeError("driver crashed")
+
+        with self.assertRaises(RuntimeError):
+            agent_runtime.run_gpu_job(
+                self.root, "python3 job", runner=BrokenRunner(),
+                ollama_api=OllamaFake(UNLOAD_OK, PS_EMPTY))
+        self.assert_lease_free()
+
+    def test_api_shape_and_shell_free_argv(self):
+        fields = [field.name for field in dataclasses.fields(
+            agent_runtime.JobResult)]
+        self.assertEqual(fields, ["status", "returncode", "error"])
+        with self.assertRaises(dataclasses.FrozenInstanceError):
+            agent_runtime.JobResult("ok", 0, "").status = "failed"
+        parameters = inspect.signature(agent_runtime.run_gpu_job).parameters
+        self.assertEqual(list(parameters),
+                         ["root", "command", "timeout", "runner", "ollama_api"])
+        self.assertEqual(parameters["timeout"].default, 3600)
+        self.assertEqual(agent_runtime._job_argv("a 'b c'"), ["a", "b c"])
+        self.assertEqual(agent_runtime._qwen_tag(), QWEN_TAG)
 
 
 if __name__ == "__main__":
