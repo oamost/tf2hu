@@ -6,7 +6,9 @@ against the model spec that ships with the engine, so a rename in the engine
 shows up as a failing test instead of a silently ignored request option.
 """
 
+import hashlib
 import json
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
 
@@ -62,6 +64,51 @@ class OptionNameTests(unittest.TestCase):
 
 
 class EngineRequestTests(unittest.TestCase):
+    def test_documented_positioned_cues_reach_actual_request_text(self):
+        self.assertTrue(hasattr(sr, "PerformanceCue"), "position/span cue metadata is missing")
+        text = "Árvíz jön."
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        cue = sr.PerformanceCue("quiet", "span", "whisper", 6, digest, 9)
+        request = sample(text=text, cues=(cue,))
+        self.assertEqual(d3.to_engine_request(request)["text"], "Árvíz <whisper>jön</whisper>.")
+        self.assertNotIn("cues", d3.to_engine_request(request))
+
+    def test_unsupported_scoped_or_point_syntax_is_rejected_by_engine_binding(self):
+        self.assertTrue(hasattr(sr, "PerformanceCue"), "position/span cue metadata is missing")
+        text = "Árvíz jön."
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        for kind, tag, end in (("point", "break", None), ("span", "singing", 9),
+                               ("span", "phoneme", 9), ("point", "ipa", None)):
+            with self.subTest(kind=kind, tag=tag):
+                cue = sr.PerformanceCue("unknown", kind, tag, 6, digest, end)
+                request = sample(text=text, cues=(cue,))
+                with self.assertRaisesRegex(ValueError, "unsupported"):
+                    d3.to_engine_request(request)
+                with self.assertRaisesRegex(ValueError, "unsupported"):
+                    d3.to_sequence([request])
+
+    def test_positioned_cues_keep_sequences_balanced_across_sentence_chunks(self):
+        self.assertTrue(hasattr(sr, "PerformanceCue"), "position/span cue metadata is missing")
+        text = "Első mondat. Második mondat. Vége."
+        cue = sr.PerformanceCue("quiet", "span", "whisper", 0,
+                                hashlib.sha256(text.encode()).hexdigest(), text.index(" Vége"))
+        request = sample(text=text, cues=(cue,), chunk_chars=10)
+        sequence = d3.to_sequence([request])
+        self.assertEqual(len(sequence), 2)
+        self.assertEqual(sequence[0]["text"], "<whisper>Első mondat. Második mondat.</whisper>")
+        self.assertEqual(sequence[1]["text"], "Vége.")
+
+    def test_malformed_cue_tag_is_a_validation_error_not_an_unhashable_crash(self):
+        text = "Árvíz jön."
+        cue = sr.PerformanceCue("bad", "point", {"ssml": "break"}, 6,
+                                hashlib.sha256(text.encode()).hexdigest())
+        with self.assertRaises(ValueError):
+            d3.to_engine_request(sample(text=text, cues=(cue,)))
+
+    def test_foreign_cue_object_cannot_bypass_structured_metadata_validation(self):
+        with self.assertRaises(ValueError):
+            d3.to_engine_request(sample(cues=(SimpleNamespace(kind="point"),)))
+
     def test_the_engine_receives_the_composed_prompt(self):
         request = sample(style="[mocking]", tags="[angry]", language="hu")
         self.assertEqual(d3.to_engine_request(request)["text"], request.prompt)

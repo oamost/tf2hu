@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from pipeline.synthesis_request import Request
+from pipeline.synthesis_request import PerformanceCue, Request
 
 #: From the model spec.
 FAMILY = "fish_drama3"
@@ -42,6 +42,15 @@ CLI_TASK = {TASK_TTS: "tts", TASK_CLONE: "clon"}
 
 #: The model spec's advice for this card: "use 4 for a 24 GB profile".
 CPU_EXPERT_LAYERS_24GB = 4
+
+# Text-channel syntax from arXiv:2610.18010v1 Appendix C/Table 10.
+# The pinned port documents point tags in its text channel (fish_drama3.md
+# 321-322); no extra request option or SSML parser is implied. This is syntax
+# support, NOT measured acoustic compliance. New scoped singing/IPA/SSML forms
+# stay unsupported until separately source-verified and audibly evaluated.
+CUE_SYNTAX_VERSION = "drama3-report-v1-positioned-cues-1"
+POINT_CUES = frozenset({"laughs", "sighs", "pause", "gasps", "clears throat", "hesitates"})
+SPAN_CUES = frozenset({"whisper", "slow", "emphasis"})
 
 
 def task_for(request: Request) -> str:
@@ -92,6 +101,12 @@ def session_options(cpu_expert_layers: int = CPU_EXPERT_LAYERS_24GB,
 def to_engine_request(request: Request, extra: dict | None = None) -> dict:
     """One request object, in the engine's own field names."""
     problems = request.problems()
+    for cue in request.cues:
+        if not isinstance(cue, PerformanceCue):
+            continue  # Structural validation already describes this failure.
+        supported = POINT_CUES if cue.kind == "point" else SPAN_CUES
+        if not isinstance(cue.tag, str) or cue.tag not in supported:
+            problems.append(f"cue {cue.cue_id}: unsupported {cue.kind} tag {cue.tag!r}")
     if problems:
         raise ValueError(f"{request.line_id}: {'; '.join(problems)}")
     payload: dict = {

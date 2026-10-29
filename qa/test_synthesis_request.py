@@ -8,6 +8,7 @@ deterministic serialisation, and the refusals.
 """
 
 import csv
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -48,6 +49,86 @@ class PromptTests(unittest.TestCase):
         request = sample(text="  Ez itt a képviselőm.  ", style=" [mocking] ",
                          tags="  ")
         self.assertEqual(request.prompt, "[mocking] Ez itt a képviselőm.")
+
+
+class PositionedCueTests(unittest.TestCase):
+    def cue(self, text, *, cue_id="cue1", kind="point", tag="sighs", start=5, end=None,
+            text_sha256=None):
+        self.assertTrue(hasattr(sr, "PerformanceCue"), "position/span cue metadata is missing")
+        return sr.PerformanceCue(cue_id, kind, tag, start,
+                                 text_sha256 or hashlib.sha256(text.encode("utf-8")).hexdigest(), end)
+
+    def test_points_and_spans_use_original_unicode_offsets_without_editing_text(self):
+        text = "Árvíz jön."
+        cues = (self.cue(text), self.cue(text, cue_id="quiet", kind="span",
+                                       tag="whisper", start=6, end=9))
+        request = sample(text=text, cues=cues, language="hu")
+        self.assertEqual(request.text, text)
+        self.assertEqual(request.problems(), [])
+        self.assertEqual(request.prompt, "Árvíz[sighs] <whisper>jön</whisper>. [language: hu]")
+
+    def test_stale_text_hash_and_invalid_unicode_offsets_fail_closed(self):
+        text = "Árvíz jön."
+        invalid = [self.cue(text, text_sha256="0" * 64), self.cue(text, start=-1),
+                   self.cue(text, start=True), self.cue(text, start=50),
+                   self.cue(text, kind="span", tag="whisper", start=6, end=6),
+                   self.cue(text, kind="span", tag="whisper", start=6, end=20),
+                   self.cue(text, kind="span", tag="whisper", start=6, end=8.5),
+                   self.cue(text, end=8), self.cue(text, tag="<break time='5s'>")]
+        for cue in invalid:
+            with self.subTest(cue=cue):
+                request = sample(text=text, cues=(cue,))
+                self.assertTrue(request.problems())
+                with self.assertRaises(ValueError):
+                    _ = request.prompt
+
+    def test_duplicate_ids_positions_and_crossing_scopes_are_rejected(self):
+        text = "Árvíz jön."
+        cases = [
+            (self.cue(text), self.cue(text, start=6)),
+            (self.cue(text), self.cue(text, cue_id="another")),
+            (self.cue(text, kind="span", tag="slow", start=0, end=8),
+             self.cue(text, cue_id="second", kind="span", tag="whisper", start=6, end=9)),
+        ]
+        for cues in cases:
+            with self.subTest(cues=cues):
+                self.assertTrue(sample(text=text, cues=cues).problems())
+
+    def test_canonical_request_binds_exact_text_and_full_cue_metadata(self):
+        text = " Árvíz jön. "
+        cue = self.cue(text, start=6)
+        request = sample(text=text, cues=(cue,))
+        canonical = json.loads(sr.to_canonical_json(request))
+        self.assertEqual(canonical["text"], text)
+        self.assertEqual(canonical["cues"], [{"cue_id": "cue1", "kind": "point", "tag": "sighs",
+                                             "start": 6, "end": None,
+                                             "text_sha256": hashlib.sha256(text.encode()).hexdigest()}])
+        changed = sample(text=text, cues=(self.cue(text, start=1),))
+        self.assertNotEqual(sr.to_canonical_json(request), sr.to_canonical_json(changed))
+
+    def test_span_crossing_sentence_boundary_is_never_split_across_requests(self):
+        text = "Első mondat. Második mondat. Vége."
+        end = text.index(" Vége")
+        cue = self.cue(text, kind="span", tag="whisper", start=0, end=end)
+        request = sample(text=text, cues=(cue,), chunk_chars=10, language="hu")
+        self.assertEqual(request.chunks(),
+                         ("<whisper>Első mondat. Második mondat.</whisper> [language: hu]",
+                          "Vége. [language: hu]"))
+
+    def test_multiword_event_and_style_survive_application_chunking(self):
+        text = "Első. Második."
+        cue = self.cue(text, tag="clears throat", start=6)
+        request = sample(text=text, cues=(cue,), chunk_chars=6,
+                         style="[calm]", language="hu")
+        chunks = request.chunks()
+        self.assertEqual(sum(chunk.count("[clears throat]") for chunk in chunks), 1)
+        self.assertTrue(all(chunk.startswith("[calm] ") and chunk.endswith("[language: hu]")
+                            for chunk in chunks))
+        self.assertFalse(any("[clears " in chunk and "[clears throat]" not in chunk for chunk in chunks))
+
+    def test_structured_cues_cannot_anchor_inside_existing_inline_control_markup(self):
+        text = "<whisper>Árvíz</whisper> jön."
+        self.assertTrue(sample(text=text, cues=(self.cue(text),)).problems())
 
 
 class ProblemTests(unittest.TestCase):

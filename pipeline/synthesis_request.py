@@ -30,9 +30,10 @@ in half.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 #: The model spec says speaker tags 0..15 select voices.
 MAX_REFERENCES = 16
@@ -77,6 +78,83 @@ class Sampling:
 
 
 @dataclass(frozen=True)
+class PerformanceCue:
+    """Text-hash-bound direction at a Unicode codepoint offset or [start,end).
+
+    The source text stays lexical and unchanged. Engine bindings decide which
+    point/scoped tag names they support; this layer validates identity/geometry.
+    """
+
+    cue_id: str
+    kind: str
+    tag: str
+    start: int
+    text_sha256: str
+    end: int | None = None
+
+
+def _cue_problems(text: str, cues: tuple[PerformanceCue, ...]) -> list[str]:
+    problems = []
+    if cues and any(char in text for char in "<>[]"):
+        problems.append("structured cues cannot mix with inline control markup")
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    ids, points, spans = set(), set(), []
+    for cue in cues:
+        if not isinstance(cue, PerformanceCue):
+            problems.append("cue must be PerformanceCue metadata")
+            continue
+        if not isinstance(cue.cue_id, str) or not cue.cue_id.strip() or cue.cue_id in ids:
+            problems.append("empty or duplicate cue id")
+        else:
+            ids.add(cue.cue_id)
+        if cue.text_sha256 != digest:
+            problems.append(f"cue {cue.cue_id}: stale text SHA-256")
+        if not isinstance(cue.tag, str) or not re.fullmatch(r"[a-z]+(?: [a-z]+)*", cue.tag):
+            problems.append(f"cue {cue.cue_id}: malformed tag name")
+        if type(cue.start) is not int or not 0 <= cue.start <= len(text):
+            problems.append(f"cue {cue.cue_id}: invalid start offset")
+            continue
+        if cue.kind == "point":
+            if cue.end is not None:
+                problems.append(f"cue {cue.cue_id}: point cannot have end offset")
+            if cue.start in points:
+                problems.append("ambiguous point cues at the same offset")
+            points.add(cue.start)
+        elif cue.kind == "span":
+            if type(cue.end) is not int or not cue.start < cue.end <= len(text):
+                problems.append(f"cue {cue.cue_id}: invalid end offset")
+                continue
+            if not text[cue.start:cue.end].strip():
+                problems.append(f"cue {cue.cue_id}: empty spoken span")
+            spans.append((cue.start, cue.end))
+        else:
+            problems.append(f"cue {cue.cue_id}: unsupported cue kind")
+    ordered = sorted(spans)
+    if any(start < previous_end for (_, previous_end), (start, _) in zip(ordered, ordered[1:])):
+        problems.append("overlapping scoped cues are unsupported")
+    return problems
+
+
+def _render_cues(text: str, cues: tuple[PerformanceCue, ...]) -> str:
+    problems = _cue_problems(text, cues)
+    if problems:
+        raise ValueError("; ".join(problems))
+    boundaries: dict[int, list[tuple[int, str]]] = {}
+    for cue in cues:
+        if cue.kind == "point":
+            boundaries.setdefault(cue.start, []).append((0, f"[{cue.tag}]"))
+        else:
+            boundaries.setdefault(cue.start, []).append((1, f"<{cue.tag}>"))
+            boundaries.setdefault(cue.end, []).append((-1, f"</{cue.tag}>"))
+    output = []
+    for index in range(len(text) + 1):
+        output.extend(token for _, token in sorted(boundaries.get(index, ())))
+        if index < len(text):
+            output.append(text[index])
+    return "".join(output)
+
+
+@dataclass(frozen=True)
 class Request:
     """One line of dialogue, ready to become one or more engine requests."""
 
@@ -90,12 +168,14 @@ class Request:
     sampling: Sampling = Sampling()
     speaker_tag: int = 0
     chunk_chars: int = 0
+    cues: tuple[PerformanceCue, ...] = ()
 
     @property
     def prompt(self) -> str:
         """The exact string the engine reads for this line."""
         head = [part for part in (self.style.strip(), self.tags.strip()) if part]
-        body = " ".join(head + [self.text.strip()])
+        text = _render_cues(self.text, self.cues) if self.cues else self.text
+        body = " ".join(head + [text.strip()])
         hint = self._language_hint
         return f"{body} {hint}" if hint else body
 
@@ -113,18 +193,18 @@ class Request:
         """
         if self.chunk_chars <= 0:
             return (self.prompt,)
-        body = self.text.strip()
+        body = (_render_cues(self.text, self.cues) if self.cues else self.text).strip()
         if len(body) <= self.chunk_chars:
             return (self.prompt,)
         head = [part for part in (self.style.strip(), self.tags.strip()) if part]
         prefix = "".join(part + " " for part in head)
         hint = f" {self._language_hint}" if self._language_hint else ""
-        return tuple(f"{prefix}{span}{hint}"
-                     for span in _split(body, self.chunk_chars))
+        spans = _split_cued(body, self.chunk_chars) if self.cues else _split(body, self.chunk_chars)
+        return tuple(f"{prefix}{span}{hint}" for span in spans)
 
     def problems(self) -> list[str]:
         """Every way this request is wrong, as a list.  Empty means usable."""
-        problems: list[str] = []
+        problems: list[str] = _cue_problems(self.text, self.cues) if self.cues else []
 
         if not self.line_id.strip():
             problems.append("empty line id")
@@ -185,7 +265,8 @@ def _atomic_words(text: str) -> list[str]:
     depth = 0
     for piece in text.split():
         buffer.append(piece)
-        depth += len(_OPEN_TAG.findall(piece)) - piece.count("</")
+        depth += (len(_OPEN_TAG.findall(piece)) - piece.count("</")
+                  + piece.count("[") - piece.count("]"))
         if depth <= 0:
             words.append(" ".join(buffer))
             buffer = []
@@ -193,6 +274,26 @@ def _atomic_words(text: str) -> list[str]:
     if buffer:
         words.append(" ".join(buffer))
     return words
+
+
+def _split_cued(text: str, limit: int) -> list[str]:
+    """Keep every scoped span and multiword point event indivisible.
+
+    A span may exceed the lexical budget rather than losing its scope. Event
+    tags count as direction overhead, not spoken characters.
+    """
+    result, current = [], ""
+    for word in _atomic_words(text):
+        joined = f"{current} {word}" if current else word
+        lexical = re.sub(r"<[^>]*>|\[[^\]]*\]", "", joined)
+        if current and len(lexical) > limit:
+            result.append(current)
+            current = word
+        else:
+            current = joined
+    if current:
+        result.append(current)
+    return result
 
 
 def _split(text: str, limit: int) -> list[str]:
@@ -230,7 +331,7 @@ def limit_references(references: tuple[Reference, ...],
 def to_dict(request: Request) -> dict:
     """The canonical, engine-neutral form of one request."""
     sampling = request.sampling
-    return {
+    result = {
         "chunk_chars": request.chunk_chars,
         "language": request.language.strip(),
         "line_id": request.line_id,
@@ -248,8 +349,11 @@ def to_dict(request: Request) -> dict:
         "speaker_tag": request.speaker_tag,
         "style": request.style.strip(),
         "tags": request.tags.strip(),
-        "text": request.text.strip(),
+        "text": request.text if request.cues else request.text.strip(),
     }
+    if request.cues:
+        result["cues"] = [asdict(cue) for cue in request.cues]
+    return result
 
 
 def to_canonical_json(request: Request) -> str:
