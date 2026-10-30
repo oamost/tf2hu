@@ -52,10 +52,18 @@ CREATE TABLE context (
     situation_source TEXT NOT NULL
 ) WITHOUT ROWID;
 
+-- The 11-column translation scheme: id->line_id, path->line_id (line table
+-- key), original_duration_sec->line.seconds (same measurement, full precision).
 CREATE TABLE translation (
     line_id TEXT PRIMARY KEY NOT NULL REFERENCES line(id) ON DELETE RESTRICT,
     hungarian TEXT NOT NULL CHECK (length(trim(hungarian)) > 0),
     tags TEXT NOT NULL DEFAULT '',  -- source corpus uses a literal tag string
+    tts_text TEXT NOT NULL DEFAULT '',  -- TTS-ready text (tags inlined); '' when not authored
+    estimated_hu_syllables INTEGER NOT NULL DEFAULT 0,
+    required_syllables_per_second REAL NOT NULL DEFAULT 0,
+    timing_risk TEXT NOT NULL DEFAULT '',  -- LOW|HIGH|REVIEW|UNMEASURABLE|PENDING_AUDIO|''
+    suggested_shorter_hungarian TEXT NOT NULL DEFAULT '',
+    suggested_syllables_per_second REAL NOT NULL DEFAULT 0,
     source_hash TEXT NOT NULL       -- hash of the git-tracked translation record
 ) WITHOUT ROWID;
 

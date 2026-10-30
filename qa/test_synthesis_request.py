@@ -150,10 +150,14 @@ class ProblemTests(unittest.TestCase):
         self.assertProblem(sample(output_path="out/scout/SCOUT-0001.mp3"),
                            "must end with .wav")
 
-    def test_bracketed_word_in_the_hungarian_is_refused(self):
+    def test_documented_tag_inlined_in_the_text_is_accepted(self):
+        # Authored tts_text inlines documented performance tags into the text.
+        self.assertEqual(sample(text="Ez [mocking] a képviselőm.").problems(), [])
+
+    def test_undocumented_bracketed_word_in_the_text_is_refused(self):
         # drama3_tags.RULES: square brackets are control syntax, never dialogue.
-        self.assertProblem(sample(text="Ez [mocking] a képviselőm."),
-                           "square bracket")
+        self.assertProblem(sample(text="Ez [hello] a képviselőm."),
+                           "undocumented bracket")
 
     def test_style_must_be_bracketed(self):
         self.assertProblem(sample(style="Hungarian with a French accent"),
@@ -168,6 +172,16 @@ class ProblemTests(unittest.TestCase):
         self.assertEqual(sample(speaker_tag=15).problems(), [])
         self.assertProblem(sample(speaker_tag=16), "speaker tag")
         self.assertProblem(sample(speaker_tag=-1), "speaker tag")
+
+    def test_engine_speaker_slots_in_the_text_are_accepted(self):
+        # Mann-brothers shared lines: <name> markers become engine slots.
+        text = ("<|speaker:0|> [worried] Varázslatok! "
+                "<|speaker:1|> [worried] Ne szedjék fel!")
+        self.assertEqual(sample(text=text).problems(), [])
+
+    def test_engine_speaker_slot_outside_the_spec_is_refused(self):
+        self.assertProblem(sample(text="<|speaker:16|> Szia."),
+                           "speaker slot")
 
     def test_sampling_bounds(self):
         self.assertProblem(sample(sampling=sr.Sampling(temperature=-0.1)),
@@ -293,16 +307,27 @@ class CorpusTests(unittest.TestCase):
     """The builder must accept every real line, or it is not finished."""
 
     def test_every_corpus_line_builds_without_a_problem(self):
+        # Build exactly the way production does: tts_text (tags inlined,
+        # mann_brothers markers as engine slots), else the legacy columns.
+        from mapping.reference_set import mann_brothers_text
         checked = 0
         for path in sorted(CORPUS.glob("*.tsv")):
             speaker = path.stem
             with path.open(encoding="utf-8", newline="") as handle:
                 for row in csv.DictReader(handle, delimiter="\t"):
+                    tts_text = (row.get("tts_text") or "").strip()
+                    if tts_text:
+                        text = tts_text
+                        tags = ""
+                        if speaker == "mann_brothers":
+                            text = mann_brothers_text(text)
+                    else:
+                        text, tags = row["hungarian"], row["tags"]
                     request = sr.Request(
                         line_id=row["id"],
-                        text=row["hungarian"],
+                        text=text,
                         output_path=f"output/{speaker}/{row['id']}.wav",
-                        tags=row["tags"],
+                        tags=tags,
                         language="hu")
                     with self.subTest(id=row["id"]):
                         self.assertEqual(request.problems(), [])

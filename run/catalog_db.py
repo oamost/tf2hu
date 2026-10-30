@@ -96,6 +96,18 @@ def init_schema(conn: sqlite3.Connection, schema_path: str | Path = SCHEMA_PATH)
         "SELECT name FROM sqlite_master WHERE type='table'")}
     if not set(EXPECTED_TABLES) <= existing:
         conn.executescript(schema)
+    # Tracked migration 2026-10-30: catch up pre-scheme catalogs after the
+    # corpus moved to the 11-column scheme. Fresh databases already have it.
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(translation)")}
+    for column, definition in (
+            ("tts_text", "TEXT NOT NULL DEFAULT ''"),
+            ("estimated_hu_syllables", "INTEGER NOT NULL DEFAULT 0"),
+            ("required_syllables_per_second", "REAL NOT NULL DEFAULT 0"),
+            ("timing_risk", "TEXT NOT NULL DEFAULT ''"),
+            ("suggested_shorter_hungarian", "TEXT NOT NULL DEFAULT ''"),
+            ("suggested_syllables_per_second", "REAL NOT NULL DEFAULT 0")):
+        if column not in columns:
+            conn.execute(f"ALTER TABLE translation ADD COLUMN {column} {definition}")
     conn.execute("PRAGMA foreign_keys = ON;")
 
 
@@ -150,7 +162,15 @@ def _catalog_records() -> tuple[list, ...]:
                              row["situation_source"] or "unknown"))
     translation_rows = []
     for row in _translation_rows():
+        tts_text = row.get("tts_text", "") or ""
+        syllables = int(float(row["estimated_hu_syllables"])) if row.get("estimated_hu_syllables") else 0
+        required_rate = float(row["required_syllables_per_second"]) if row.get("required_syllables_per_second") else 0.0
+        suggested_rate = float(row["suggested_syllables_per_second"]) if row.get("suggested_syllables_per_second") else 0.0
         translation_rows.append((row["path"], row["hungarian"], row.get("tags", ""),
+                                  tts_text, syllables, required_rate,
+                                  row.get("timing_risk", "") or "",
+                                  row.get("suggested_shorter_hungarian", "") or "",
+                                  suggested_rate,
                                   _json_hash(row)))
     return class_rows, speaker_rows, profiles, line_rows, contexts, translation_rows
 
@@ -170,7 +190,28 @@ def rebuild_catalog(db_path: str | Path = DEFAULT_DB_PATH, *,
             conn.executemany("INSERT INTO voice_profile VALUES (?, ?, ?) ON CONFLICT(profile_id) DO UPDATE SET speaker_slug=excluded.speaker_slug, profile_hash=excluded.profile_hash", profiles)
             conn.executemany("INSERT INTO line VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET speaker_slug=excluded.speaker_slug, verdict=excluded.verdict, source_crc32=excluded.source_crc32, source_bytes=excluded.source_bytes, seconds=excluded.seconds, english=excluded.english, text_source=excluded.text_source, voice_profile_id=excluded.voice_profile_id", lines)
             conn.executemany("INSERT INTO context VALUES (?, ?, ?, ?) ON CONFLICT(line_id) DO UPDATE SET delivery=excluded.delivery, situation=excluded.situation, situation_source=excluded.situation_source", contexts)
-            conn.executemany("INSERT INTO translation VALUES (?, ?, ?, ?) ON CONFLICT(line_id) DO UPDATE SET hungarian=excluded.hungarian, tags=excluded.tags, source_hash=excluded.source_hash", translations)
+            conn.executemany(
+                "INSERT INTO translation (line_id, hungarian, tags, tts_text, "
+                "estimated_hu_syllables, required_syllables_per_second, "
+                "timing_risk, suggested_shorter_hungarian, "
+                "suggested_syllables_per_second, source_hash) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(line_id) DO UPDATE SET hungarian=excluded.hungarian, "
+                "tags=excluded.tags, tts_text=excluded.tts_text, "
+                "estimated_hu_syllables=excluded.estimated_hu_syllables, "
+                "required_syllables_per_second=excluded.required_syllables_per_second, "
+                "timing_risk=excluded.timing_risk, "
+                "suggested_shorter_hungarian=excluded.suggested_shorter_hungarian, "
+                "suggested_syllables_per_second=excluded.suggested_syllables_per_second, "
+                "source_hash=excluded.source_hash", translations)
+            # The catalog mirrors the tracked files: rows whose path left the
+            # corpus are stale and must not survive a deterministic rebuild.
+            current = {row[0] for row in translations}
+            stale = [row_id for row_id in
+                     (r[0] for r in conn.execute("SELECT line_id FROM translation"))
+                     if row_id not in current]
+            conn.executemany("DELETE FROM translation WHERE line_id = ?",
+                             [(row_id,) for row_id in stale])
             gloss_rows = [(term, hu, _json_hash((term, hu, note)))
                           for term, hu, note in glossary.table_rows()]
             conn.executemany("INSERT INTO glossary VALUES (?, ?, ?) ON CONFLICT(term) DO UPDATE SET hungarian=excluded.hungarian, source_hash=excluded.source_hash", gloss_rows)

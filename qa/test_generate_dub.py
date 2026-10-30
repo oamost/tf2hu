@@ -4214,5 +4214,46 @@ class ProductionApprovalIntegrationTests(_SyntheticRuntimeTests):
         self.assertEqual(forwarded["production_record"], self.decisions)
 
 
+class TranslationSchemeWiringTests(unittest.TestCase):
+    """The 11-column corpus feeds synthesis via tts_text (owner freeze 2026-10-30)."""
+
+    def test_tts_text_reaches_the_line_dict_with_embedded_tags(self):
+        from run import generate_dub
+        lines = generate_dub.load_speaker_lines("heavy")
+        self.assertTrue(lines)
+        first = next(row for row in lines if row["line_id"] == "HEAVY-0001")
+        self.assertEqual(first["tts_text"], "[laughing] Ha ha ha!")
+        self.assertEqual(first["tags"], "[laughing]")
+        self.assertEqual(first["hungarian"], "Ha ha ha!")
+        style = (first["style"] + "\0" + first["voice_speaker"]
+                 + "\0" + first["variant"])
+        self.assertEqual(first["line_hash"], generate_dub._line_hash(
+            "HEAVY-0001", first["rel_path"], first["hungarian"], first["tags"],
+            first["tts_text"], style))
+        self.assertNotEqual(first["line_hash"], generate_dub._line_hash(
+            "HEAVY-0001", first["rel_path"], first["hungarian"], first["tags"],
+            "[proud] Ha ha ha!", style))
+
+    def test_mann_brothers_lines_use_engine_speaker_slots(self):
+        from run import generate_dub
+        lines = generate_dub.load_speaker_lines("mann_brothers")
+        self.assertTrue(lines)
+        for row in lines:
+            self.assertNotIn("<redmond>", row["tts_text"])
+            self.assertNotIn("<blutarch>", row["tts_text"])
+        self.assertIn("<|speaker:0|>", lines[0]["tts_text"])
+        self.assertIn("<|speaker:1|>", lines[0]["tts_text"])
+
+    def test_mann_brothers_reference_pack_is_one_reference_per_slot(self):
+        from mapping import reference_set
+        refs = reference_set.references_for("mann_brothers")
+        self.assertEqual(len(refs), 3)
+        self.assertIn("redmond", refs[0].audio_path)
+        self.assertIn("blutarch", refs[1].audio_path)
+        # Zepheniah's audio lives in the shared pool.
+        self.assertIn("mann_brothers", refs[2].audio_path)
+        self.assertEqual(reference_set.references_for_line("mann_brothers"), refs)
+
+
 if __name__ == "__main__":
     unittest.main()

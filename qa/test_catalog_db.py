@@ -72,6 +72,65 @@ class CatalogDatabaseTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_translation_table_carries_the_full_11_column_scheme(self) -> None:
+        db = self.directory / "scheme.db"
+        catalog_db.rebuild_catalog(db)
+        conn = catalog_db.connect(db)
+        try:
+            columns = {row[1]: row[2] for row in conn.execute(
+                "PRAGMA table_info(translation)")}
+            for column, expected in (
+                    ("tts_text", "TEXT"), ("estimated_hu_syllables", "INTEGER"),
+                    ("required_syllables_per_second", "REAL"), ("timing_risk", "TEXT"),
+                    ("suggested_shorter_hungarian", "TEXT"),
+                    ("suggested_syllables_per_second", "REAL")):
+                self.assertEqual(columns[column], expected)
+            row = conn.execute(
+                "SELECT tts_text, estimated_hu_syllables, timing_risk "
+                "FROM translation WHERE line_id='compmode/cm_heavy_gamewon_01.mp3'"
+            ).fetchone()
+            self.assertEqual(row, ("[laughing] Ha ha ha!", 3, "UNMEASURABLE"))
+            self.assertEqual(conn.execute(
+                "SELECT count(*) FROM translation WHERE tts_text != ''"
+            ).fetchone()[0], 11998)
+            # Only the not-yet-migrated bot_worker rows stay empty (8 lines).
+            empty = conn.execute(
+                "SELECT l.speaker_slug, count(*) FROM translation t "
+                "JOIN line l ON l.id = t.line_id WHERE t.tts_text = '' "
+                "GROUP BY 1").fetchall()
+            self.assertEqual(empty, [("bot_worker", 8)])
+        finally:
+            conn.close()
+
+    def test_init_schema_migrates_pre_scheme_translation_table(self) -> None:
+        db = self.directory / "legacy.db"
+        conn = catalog_db.connect(db)
+        try:
+            catalog_db.init_schema(conn)
+            # Simulate a pre-scheme catalog: drop the scheme columns.
+            for column in ("tts_text", "estimated_hu_syllables",
+                           "required_syllables_per_second", "timing_risk",
+                           "suggested_shorter_hungarian",
+                           "suggested_syllables_per_second"):
+                conn.execute(f"ALTER TABLE translation DROP COLUMN {column}")
+            conn.execute("PRAGMA foreign_keys=OFF")
+            conn.execute("INSERT INTO translation VALUES "
+                         "('p1', 'text', 'tags', 'hash')")
+            conn.execute("PRAGMA foreign_keys=ON")
+            catalog_db.init_schema(conn)
+            columns = {row[1] for row in conn.execute(
+                "PRAGMA table_info(translation)")}
+            self.assertTrue({"tts_text", "estimated_hu_syllables",
+                             "required_syllables_per_second", "timing_risk",
+                             "suggested_shorter_hungarian",
+                             "suggested_syllables_per_second"} <= columns)
+            legacy = conn.execute(
+                "SELECT tts_text, estimated_hu_syllables, timing_risk "
+                "FROM translation WHERE line_id='p1'").fetchone()
+            self.assertEqual(legacy, ("", 0, ""))
+        finally:
+            conn.close()
+
     def test_pronunciation_rows_cover_owner_confirmed_and_in_game_terms(self) -> None:
         counts = catalog_db.rebuild_catalog(self.db_path)
         conn = catalog_db.connect(self.db_path)

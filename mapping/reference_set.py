@@ -21,6 +21,10 @@ PRODUCTION_SPEAKERS = (
 CARRY_ONLY_SPEAKERS = ("hhh", "monoculus")
 # Owner-approved identity substitution: Bot Worker's 4.2 s cannot train a model.
 VOICE_DONORS = {"bot_worker": "scout"}
+# Owner decision 2026-10-30: the shared Mann lines use Drama 3's
+# multi-speaker feature. Slot order is fixed: 0 = Redmond, 1 = Blutarch,
+# 2 = Zepheniah (appears in MB-0027/MB-0028).
+MANN_BROTHERS_SLOTS = (("redmond", 0), ("blutarch", 1), ("zepheniah", 2))
 MAX_REFS_PER_SPEAKER = 5
 DEFAULT_REF_COUNT = 3
 REGISTERS = (
@@ -360,6 +364,8 @@ def references_for_line(
         speaker: str, *, delivery: str = "", tags: str = "", path: str = "",
         count: int = DEFAULT_REF_COUNT,
         input_root: str | Path = ROOT / "input") -> tuple[Reference, ...]:
+    if speaker == "mann_brothers":
+        return _mann_brothers_slot_references(count=count, input_root=input_root)
     return tuple(Reference(audio_path=clip.audio_path, text=clip.text)
                  for clip in select_register_reference_clips(
                      speaker, delivery=delivery, tags=tags, path=path,
@@ -391,8 +397,34 @@ def exclude_target_references(
     return references
 
 
+def mann_brothers_text(text: str) -> str:
+    """Rewrite the authored <name> markers into the engine's speaker slots."""
+    for name, slot in MANN_BROTHERS_SLOTS:
+        text = text.replace(f"<{name}>", f"<|speaker:{slot}|>")
+    return text
+
+
+def _mann_brothers_slot_references(
+        *, count: int = DEFAULT_REF_COUNT,
+        input_root: str | Path = ROOT / "input") -> tuple[Reference, ...]:
+    """One reference per speaker slot; prefix-stable like the frozen packs.
+
+    Zepheniah has no speaker of his own: his audio lives in the shared
+    mann_brothers pool, which is the only available Zepheniah source.
+    """
+    pools = {"zepheniah": "mann_brothers"}
+    refs = []
+    for name, _slot in MANN_BROTHERS_SLOTS[:max(1, count)]:
+        clips = select_reference_clips(pools.get(name, name), count=1,
+                                       input_root=input_root)
+        refs.append(Reference(audio_path=clips[0].audio_path, text=clips[0].text))
+    return tuple(refs)
+
+
 def references_for(speaker: str, count: int = DEFAULT_REF_COUNT,
                    *, input_root: str | Path = ROOT / "input") -> tuple[Reference, ...]:
+    if speaker == "mann_brothers":
+        return _mann_brothers_slot_references(count=count, input_root=input_root)
     return tuple(Reference(audio_path=clip.audio_path, text=clip.text)
                  for clip in select_reference_clips(speaker, count=count,
                                                     input_root=input_root))

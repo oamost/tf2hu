@@ -99,7 +99,7 @@ def check_gpu_exclusive(*, query_cmd: list[str] | None = None,
         raise
 
 
-def check_gpu_capacity(*, min_free_mib: int = 20000,
+def check_gpu_capacity(*, min_free_mib: int = 22900,
                        query_cmd: list[str] | None = None,
                        gpu_info_cmd: list[str] | None = None,
                        runner=subprocess.run, self_pid: int | None = None,

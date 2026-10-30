@@ -18,7 +18,11 @@ other than what ships.
 **Square brackets are control syntax, never dialogue.**  `drama3_tags` already
 states this as a rule for authors; here it becomes a refusal, because a line
 that reaches the engine with a stray bracket is either read aloud or silently
-mangled, and nobody notices until listening.
+mangled, and nobody notices until listening.  Authored tts_text inlines
+performance tags into the text, so a bracket token is accepted only when it is
+a documented tag; the engine's ``<|speaker:N|>`` slot markers are the same
+kind of documented control syntax and are carved out of the scoped-tag
+balance check.
 
 **Chunking is off by default.**  The engine documents a long-form path with
 tag-aware chunking, so the default is one request per line and the engine's own
@@ -35,6 +39,8 @@ import json
 import re
 from dataclasses import asdict, dataclass
 
+from pipeline import drama3_tags
+
 #: The model spec says speaker tags 0..15 select voices.
 MAX_REFERENCES = 16
 
@@ -46,6 +52,18 @@ _SENTENCE_BREAK = re.compile(r"(?<=[.!?\u2026])\s+")
 #: contain one `<` and one `>`, so counting angle brackets cannot tell them
 #: apart — which is exactly the bug this pattern exists to avoid.
 _OPEN_TAG = re.compile(r"<(?!/)")
+#: The engine's multi-speaker slot marker (``<|speaker:0|>`` through
+#: ``<|speaker:15|>``).  Documented control syntax that does not open a
+#: scoped span, so it is carved out of the balance check.
+_SPEAKER_SLOT = re.compile(r"<\|speaker:(\d+)\|>")
+_BRACKET_TOKEN = re.compile(r"\[[^\]]*\]")
+
+#: Every tag the model documents, compared as a whole token.  Authored
+#: tts_text inlines these into the text; anything else in brackets is
+#: dialogue and stays forbidden.
+_DOCUMENTED_TAGS = frozenset(
+    {tag.lower() for tag, _, _ in drama3_tags.VOCABULARY}
+    | {tag.lower() for tag, _ in drama3_tags.EVENTS})
 
 
 @dataclass(frozen=True)
@@ -213,11 +231,20 @@ class Request:
         if not self.output_path.endswith(".wav"):
             problems.append(
                 f"{self.output_path}: output path must end with .wav")
-        if "[" in self.text or "]" in self.text:
-            problems.append(
-                "square bracket in the Hungarian: brackets are control "
-                "syntax, never dialogue")
-        if len(_OPEN_TAG.findall(self.text)) != self.text.count("</"):
+        if self.text.count("[") != self.text.count("]"):
+            problems.append("unbalanced bracket in the text")
+        for token in _BRACKET_TOKEN.findall(self.text):
+            if token.lower() not in _DOCUMENTED_TAGS:
+                problems.append(
+                    f"undocumented bracket in the text: {token} "
+                    "(brackets are control syntax, never dialogue)")
+        for number in _SPEAKER_SLOT.findall(self.text):
+            slot = int(number)
+            if not 0 <= slot < MAX_REFERENCES:
+                problems.append(f"speaker slot {slot} outside 0..15")
+        text_without_slots = _SPEAKER_SLOT.sub("", self.text)
+        if len(_OPEN_TAG.findall(text_without_slots)) != \
+                text_without_slots.count("</"):
             problems.append("unclosed scoped tag in the Hungarian")
         if self.style.strip() and not _bracketed(self.style):
             problems.append("style must be bracketed")

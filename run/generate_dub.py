@@ -90,8 +90,9 @@ def _resume_evidence_matches(old: dict, target: Path) -> bool:
         return False
 
 
-def _line_hash(line_id: str, rel_path: str, text: str, tags: str, style: str) -> str:
-    joined = "\0".join((line_id, rel_path, text, tags, style))
+def _line_hash(line_id: str, rel_path: str, text: str, tags: str,
+               tts_text: str, style: str) -> str:
+    joined = "\0".join((line_id, rel_path, text, tags, tts_text, style))
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()
 
 
@@ -322,7 +323,8 @@ def load_speaker_lines(speaker: str, *, apply_accents: bool = True,
     path = ROOT / "translation" / f"{speaker}.tsv"
     from mapping import path_map
     sources = _source_by_path()
-    from mapping.reference_set import references_for_line, voice_owner_for_path
+    from mapping.reference_set import (mann_brothers_text, references_for_line,
+                                       voice_owner_for_path)
     from mapping.variant_profiles import resolve_line_dsp_variant
     accents = None
     if apply_accents:
@@ -335,18 +337,25 @@ def load_speaker_lines(speaker: str, *, apply_accents: bool = True,
                 continue
             line_id, rel_path = row["id"], row["path"]
             style = (accents(speaker, line_id) or "") if accents else ""
+            tts_text = (row.get("tts_text") or "").strip()
+            if speaker == "mann_brothers" and tts_text:
+                # Shared Redmond/Blutarch lines: engine speaker slots, one
+                # reference per slot (mapping owns the TF2 binding).
+                tts_text = mann_brothers_text(tts_text)
             source = sources.get(rel_path, {})
             owner = voice_owner_for_path(rel_path, speaker)
             variant = resolve_line_dsp_variant(rel_path, speaker=speaker)
             line = {"line_id": line_id, "rel_path": rel_path,
                            "hungarian": row["hungarian"], "tags": row["tags"],
+                           "tts_text": tts_text,
                            "style": style, "seconds": float(source.get("seconds", -1.0)),
                            "english": source.get("english", ""),
                            "delivery": source.get("delivery", ""),
                            "voice_speaker": owner, "variant": variant,
                            "target_output_path": str(Path("sound/vo") / rel_path),
                            "line_hash": _line_hash(line_id, rel_path, row["hungarian"],
-                                                   row["tags"], style + "\0" + owner + "\0" + variant)}
+                                                   row["tags"], tts_text,
+                                                   style + "\0" + owner + "\0" + variant)}
             if delivery_match_refs:
                 line["references"] = references_for_line(
                     owner, delivery=line["delivery"], tags=line["tags"], path=rel_path,
@@ -1436,7 +1445,9 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             verifier_mode: str = "off", min_similarity: float = 0.65,
             short_line_tokens: int = 3,
             dry_run: bool = False, skip_gpu_check: bool = False,
-            allow_shared_gpu: bool = False, gpu_min_free_mib: int = 20000,
+            # Measured Drama 3 peak device usage 22,829 MiB (T3.8 spike,
+            # state/spike_drama3_report.json); the gate must cover that peak.
+            allow_shared_gpu: bool = False, gpu_min_free_mib: int = 22900,
             adapter_runner=subprocess.run, rvc_runner=subprocess.run,
             ffmpeg_runner=subprocess.run) -> dict:
     from mapping.reference_set import PRODUCTION_SPEAKERS
@@ -1705,8 +1716,12 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
             attempts = ledger.get(current["speaker"], {}).get(row["line_id"], {}).get("attempts", 0)
             sampling = replace(current["profile"].sampling,
                                seed=_attempt_seed(seed, attempts))
+            # tts_text already inlines the performance tags; do not pass the
+            # tags column again or the engine hears them twice.
+            text = row.get("tts_text") or row["hungarian"]
+            tags = "" if row.get("tts_text") else row["tags"]
             return SynthLineSpec(
-                row["line_id"], row["hungarian"], row["tags"], row["style"],
+                row["line_id"], text, tags, row["style"],
                 str(Path(staging_root) / current["speaker"] / "drama3" / f"{row['line_id']}.wav"),
                 sampling=sampling)
 
