@@ -375,6 +375,37 @@ def _dsp_stage_capture(row: dict, take: Path | None,
     return capture
 
 
+def _final_stage_capture(target: Path, actual_sha256: str, final_checks: dict,
+                         previous_entry: dict | None) -> dict:
+    """Final stage boundary capture for the ledger.
+
+    Persists the actual encoded identity (sha256/bytes/container) and the
+    decoded-final measurements bound to that hash, plus the retry parent
+    link when this take replaces an earlier one.  Absent historical values
+    stay ``None``; nothing is invented.
+    """
+    grade = final_checks.get("grade") or {}
+    measurements = grade.get("measurements") or {}
+    capture = {
+        "encoded": {
+            "sha256": actual_sha256,
+            "bytes": target.stat().st_size,
+            "container": target.suffix.lower().lstrip("."),
+        },
+        "decoded": {
+            "sha256": final_checks.get("sha256"),
+            "measurements": {key: measurements.get(key) for key in (
+                "container", "readable", "silent", "duration_s",
+                "duration_ratio", "sample_rate", "channels",
+                "rms_dbfs", "peak_dbfs", "clipping_ratio")},
+        },
+        "parent_sha256": None,
+    }
+    if isinstance(previous_entry, dict) and previous_entry.get("output_sha256"):
+        capture["parent_sha256"] = previous_entry["output_sha256"]
+    return capture
+
+
 @lru_cache(maxsize=1)
 def _source_by_path() -> dict[str, dict]:
     from mapping.build_lines import build
@@ -1950,6 +1981,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     raw_checks, sha256=actual_sha256,
                     require_pass=not audition_only,
                     output_path=target, rel_path=row["rel_path"])
+                previous_entry = (ledger.get(current["speaker"], {})
+                                  .get(row["line_id"]))
                 ledger.setdefault(current["speaker"], {})[row["line_id"]] = {
                     "line_hash": row["line_hash"], "refs_hash": row["refs_hash"],
                     "voice_speaker": row["voice_speaker"],
@@ -1958,6 +1991,8 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                                        if current["use_rvc"] else None),
                     "rvc_stage": _rvc_stage_capture(item),
                     "dsp_stage": _dsp_stage_capture(row, source, dsp_metadata),
+                    "final": _final_stage_capture(
+                        target, actual_sha256, final_checks, previous_entry),
                     "output_sha256": actual_sha256,
                     "profile_hash": result["profile_hash"],
                     "recipe_hash": row["recipe_hash"],

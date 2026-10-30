@@ -4374,6 +4374,93 @@ class RvcStageCaptureTests(_SyntheticRuntimeTests):
             self.assertIsNone(ledger["unit"]["L1"]["rvc_stage"])
 
 
+class FinalStageCaptureTests(_SyntheticRuntimeTests):
+    """T6.57.capture.final: actual encoded and decoded-final identities plus
+    retry parent/child links; no invented historical measurements."""
+
+    @staticmethod
+    def _lines(texts):
+        return [{"line_id": line_id, "rel_path": f"{line_id}.wav", "hungarian": text,
+                 "tags": "", "style": "", "seconds": 1.0,
+                 "target_output_path": f"sound/vo/{line_id}.wav",
+                 "line_hash": hashlib.sha256(line_id.encode()).hexdigest()}
+                for line_id, text in texts]
+
+    def _run(self, root, lines, take_seconds=0.5):
+        from run.generate_dub import run_dub
+        from pipeline.synthesis_request import Reference
+        model = root / "models" / "unit"
+        model.mkdir(parents=True, exist_ok=True)
+        (model / "model.pth").touch()
+        (model / "provenance.txt").write_text("trained", encoding="utf-8")
+
+        def batch(profile, pending, **kwargs):
+            items = []
+            for row in pending:
+                output = Path(kwargs["staging_dir"]) / "drama3" / f"{row.line_id}.wav"
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(b"wav")
+                items.append({"line_id": row.line_id, "final_wav_path": str(output)})
+            return {"profile_hash": "profile", "items": items}
+
+        def gate(items, *, language, min_similarity, short_line_tokens):
+            reports = [{"path": path, "similarity": 1.0, "passed": True,
+                        "problems": [], "transcript": expected}
+                       for expected, path in items]
+            return {"checked": len(items), "passed": len(items), "failed": 0,
+                    "failures": [], "mean_similarity": 1.0, "reports": reports}
+
+        def encode(source, target, **kwargs):
+            return _mock_encode_target(target, seconds=take_seconds)
+
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                "mapping.reference_set.references_for",
+                return_value=(Reference("ref.wav", "ref"),)), mock.patch(
+                "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                "run.generate_dub.encode_to_output", side_effect=encode):
+            report = run_dub(speakers=["unit"], output_root=root / "out",
+                             staging_root=root / "staging",
+                             ledger_path=root / "ledger.json",
+                             model_store=root / "models", skip_gpu_check=True,
+                             batch_size=10, gate=gate, allow_unvalidated=True,
+                             input_root=root / "input")
+            ledger_path = root / "ledger.json"
+            ledger = (json.loads(ledger_path.read_text(encoding="utf-8"))
+                      if ledger_path.exists() else {})
+            return report, ledger
+
+    def test_ledger_persists_encoded_and_decoded_final_identities(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            _report, ledger = self._run(
+                root, self._lines([("L1", "Ez itt rendben van")]))
+            final = ledger["unit"]["L1"]["final"]
+            delivered = (root / "out/sound/vo/L1.wav").read_bytes()
+            self.assertEqual(final["encoded"]["sha256"],
+                             hashlib.sha256(delivered).hexdigest())
+            self.assertEqual(final["encoded"]["bytes"], len(delivered))
+            self.assertEqual(final["encoded"]["container"], "wav")
+            self.assertEqual(final["decoded"]["sha256"],
+                             hashlib.sha256(delivered).hexdigest())
+            self.assertIsInstance(final["decoded"]["measurements"], dict)
+            self.assertIsNone(final["parent_sha256"])
+
+    def test_replaced_take_records_the_retry_parent_link(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            lines = self._lines([("L1", "Ez itt rendben van")])
+            _first, first_ledger = self._run(root, lines, take_seconds=0.5)
+            parent_sha = first_ledger["unit"]["L1"]["output_sha256"]
+            # Drift the delivered bytes so the resume re-renders the line.
+            (root / "out/sound/vo/L1.wav").write_bytes(b"drifted after a crash")
+            _second, second_ledger = self._run(root, lines, take_seconds=0.6)
+            entry = second_ledger["unit"]["L1"]
+            self.assertNotEqual(entry["output_sha256"], parent_sha)
+            self.assertEqual(entry["final"]["parent_sha256"], parent_sha)
+            self.assertEqual(entry["final"]["encoded"]["sha256"],
+                             entry["output_sha256"])
+
+
 class DspStageCaptureTests(_SyntheticRuntimeTests):
     """T6.57.capture.dsp: the ledger persists processed DSP bytes/hash and the
     effective effect profile; a failed stage is never an accepted processing."""
