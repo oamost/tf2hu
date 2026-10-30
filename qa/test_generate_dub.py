@@ -4255,5 +4255,124 @@ class TranslationSchemeWiringTests(unittest.TestCase):
         self.assertEqual(reference_set.references_for_line("mann_brothers"), refs)
 
 
+class RvcStageCaptureTests(_SyntheticRuntimeTests):
+    """T6.57.capture.rvc: the ledger persists exact converted RVC bytes/hash
+    and the effective selected model/index; skipped stages stay explicit."""
+
+    @staticmethod
+    def _lines(texts):
+        return [{"line_id": line_id, "rel_path": f"{line_id}.wav", "hungarian": text,
+                 "tags": "", "style": "", "seconds": 1.0,
+                 "target_output_path": f"sound/vo/{line_id}.wav",
+                 "line_hash": hashlib.sha256(line_id.encode()).hexdigest()}
+                for line_id, text in texts]
+
+    @staticmethod
+    def _rvc_stage(**overrides):
+        from pipeline import take_lineage
+        values = dict(stage="rvc.converted", component="voice_synth",
+                      component_version="voice_synth/1", status="complete",
+                      options={"pitch": 0, "f0_method": "rmvpe",
+                               "index_rate": 0.75, "resample_sr": 48000,
+                               "rms_mix_rate": 0.25, "protect": 0.33,
+                               "output_format": "wav"},
+                      seed=99,
+                      input_sha256="a" * 64, input_bytes=100,
+                      output_sha256="f" * 64, output_bytes=2000,
+                      artifact="rvc/L1.wav",
+                      detail={"model_sha256": "1" * 64, "model_bytes": 555,
+                              "index_sha256": "2" * 64, "index_bytes": 666,
+                              "index_present": True,
+                              "model_dir": "/models/unit"})
+        values.update(overrides)
+        return take_lineage.record_to_dict(take_lineage.stage_record(**values))
+
+    def _run_with_stages(self, root, lines, stages_by_line):
+        from run.generate_dub import run_dub
+        from pipeline.synthesis_request import Reference
+        model = root / "models" / "unit"
+        model.mkdir(parents=True, exist_ok=True)
+        (model / "model.pth").touch()
+        (model / "provenance.txt").write_text("trained", encoding="utf-8")
+
+        def batch(profile, pending, **kwargs):
+            items = []
+            for row in pending:
+                output = Path(kwargs["staging_dir"]) / "drama3" / f"{row.line_id}.wav"
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(b"wav")
+                item = {"line_id": row.line_id, "final_wav_path": str(output)}
+                stages = stages_by_line.get(row.line_id)
+                if stages is not None:
+                    item["stages"] = stages
+                items.append(item)
+            return {"profile_hash": "profile", "items": items}
+
+        def gate(items, *, language, min_similarity, short_line_tokens):
+            reports = [{"path": path, "similarity": 1.0, "passed": True,
+                        "problems": [], "transcript": expected}
+                       for expected, path in items]
+            return {"checked": len(items), "passed": len(items), "failed": 0,
+                    "failures": [], "mean_similarity": 1.0, "reports": reports}
+
+        def encode(source, target, **kwargs):
+            return _mock_encode_target(target)
+
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                "mapping.reference_set.references_for",
+                return_value=(Reference("ref.wav", "ref"),)), mock.patch(
+                "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                "run.generate_dub.encode_to_output", side_effect=encode):
+            run_dub(speakers=["unit"], output_root=root / "out",
+                    staging_root=root / "staging", ledger_path=root / "ledger.json",
+                    model_store=root / "models", skip_gpu_check=True,
+                    batch_size=10, gate=gate, allow_unvalidated=True,
+                    input_root=root / "input")
+            return json.loads((root / "ledger.json").read_text(encoding="utf-8"))
+
+    def test_ledger_persists_exact_converted_rvc_bytes_hash_and_effective_model_index(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            stage = self._rvc_stage()
+            ledger = self._run_with_stages(
+                root, self._lines([("L1", "Ez itt rendben van")]),
+                {"L1": [{"stage": "drama3.raw", "status": "complete"}, stage]})
+            capture = ledger["unit"]["L1"]["rvc_stage"]
+            self.assertEqual(capture["status"], "complete")
+            self.assertEqual(capture["output_sha256"], "f" * 64)
+            self.assertEqual(capture["output_bytes"], 2000)
+            self.assertEqual(capture["seed"], 99)
+            self.assertEqual(capture["model_sha256"], "1" * 64)
+            self.assertEqual(capture["index_sha256"], "2" * 64)
+            self.assertTrue(capture["index_present"])
+            self.assertEqual(capture["index_rate"], 0.75)
+
+    def test_skipped_rvc_stage_is_persisted_without_invented_measurements(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            stage = self._rvc_stage(status="skipped", seed=None, options=None,
+                                    input_sha256=None, input_bytes=None,
+                                    output_sha256=None, output_bytes=None,
+                                    artifact=None,
+                                    detail={"reason": "rvc model directory not configured"})
+            ledger = self._run_with_stages(
+                root, self._lines([("L1", "Ez itt rendben van")]),
+                {"L1": [{"stage": "drama3.raw", "status": "complete"}, stage]})
+            capture = ledger["unit"]["L1"]["rvc_stage"]
+            self.assertEqual(capture["status"], "skipped")
+            self.assertIsNone(capture["output_sha256"])
+            self.assertIsNone(capture["output_bytes"])
+            self.assertIsNone(capture["model_sha256"])
+            self.assertIsNone(capture["index_sha256"])
+            self.assertEqual(capture["reason"], "rvc model directory not configured")
+
+    def test_item_without_rvc_stage_has_no_invented_capture(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            ledger = self._run_with_stages(
+                root, self._lines([("L1", "Ez itt rendben van")]), {})
+            self.assertIsNone(ledger["unit"]["L1"]["rvc_stage"])
+
+
 if __name__ == "__main__":
     unittest.main()

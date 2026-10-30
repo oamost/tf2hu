@@ -311,6 +311,35 @@ def _ledger_final_checks(checks: dict, sha256: str, *, output_path=None,
     }
 
 
+def _rvc_stage_capture(item: dict) -> dict | None:
+    """RVC stage boundary capture for the ledger.
+
+    Persists the exact converted RVC bytes/hash, seed and the effective
+    selected model/index identity from the producer's stage record.  Skipped
+    or unknown stages are preserved as-is; an item without an RVC stage
+    carries no capture instead of invented measurements.
+    """
+    for record in item.get("stages") or []:
+        if not isinstance(record, dict) or record.get("stage") != "rvc.converted":
+            continue
+        options = record.get("options") or {}
+        detail = record.get("detail") or {}
+        return {
+            "stage": record.get("stage"),
+            "status": record.get("status"),
+            "output_sha256": record.get("output_sha256"),
+            "output_bytes": record.get("output_bytes"),
+            "artifact": record.get("artifact"),
+            "seed": record.get("seed"),
+            "index_rate": options.get("index_rate"),
+            "model_sha256": detail.get("model_sha256"),
+            "index_sha256": detail.get("index_sha256"),
+            "index_present": detail.get("index_present"),
+            "reason": detail.get("reason"),
+        }
+    return None
+
+
 @lru_cache(maxsize=1)
 def _source_by_path() -> dict[str, dict]:
     from mapping.build_lines import build
@@ -1892,6 +1921,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     "voice_donor": row["voice_donor"],
                     "rvc_model_hash": (row["rvc_model_hash"]
                                        if current["use_rvc"] else None),
+                    "rvc_stage": _rvc_stage_capture(item),
                     "output_sha256": actual_sha256,
                     "profile_hash": result["profile_hash"],
                     "recipe_hash": row["recipe_hash"],
