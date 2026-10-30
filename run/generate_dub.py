@@ -2018,7 +2018,16 @@ def _build_parser() -> argparse.ArgumentParser:
                         help="diagnostic only: skip RVC conversion")
     parser.add_argument("--allow-shared-gpu", action="store_true",
                         help="require enough free VRAM instead of an otherwise idle GPU")
-    parser.add_argument("--gpu-min-free-mib", type=int, default=20000)
+    parser.add_argument("--gpu-min-free-mib", type=int, default=22900,
+                        help="free VRAM the shared-GPU gate requires (default covers "
+                             "the measured Drama 3 peak of 22,829 MiB)")
+    parser.add_argument("--staging-pass", action="store_true",
+                        help="explicit isolated staging pass (owner-authorized "
+                             "2026-10-30): diagnostic render to an isolated "
+                             "bin/staging/ subpath, never a production approval; "
+                             "enables --drama3-only coverage passes. Requires "
+                             "--staging-root/--output-root/--ledger-path under "
+                             "bin/staging/.")
     parser.add_argument("--signoff-record", type=Path,
                         help="owner model/donor judgement record (never a production approval)")
     parser.add_argument("--production-record", type=Path,
@@ -2046,6 +2055,8 @@ def main(argv: list[str] | None = None) -> int:
             overrides["ledger_path"] = args.ledger_path
         report = run_dub(speakers=args.speakers, limit_per_speaker=args.limit,
                          line_ids=line_ids,
+                         audition_only=args.staging_pass,
+                         allow_unvalidated=args.staging_pass,
                          batch_size=args.batch_size, cpu_expert_layers=args.cpu_expert_layers,
                          ref_count=args.ref_count, seed=args.seed,
                          apply_accents=args.apply_accents, use_rvc=args.use_rvc,
