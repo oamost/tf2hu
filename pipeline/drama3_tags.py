@@ -83,6 +83,8 @@ VOCABULARY: tuple[tuple[str, str, str], ...] = (
      "[resigned] Hát, ilyen a sors."),
     ("[regretful]", "sorry, wishing it were otherwise",
      "[regretful] Sajnálom, hogy így alakult."),
+    ("[moved]", "emotionally moved, deeply touched",
+     "[moved] Ez a leggyönyörűbb, amit valaha hallottam."),
     ("[bored]", "listless, unimpressed, low energy",
      "[bored] Megint ez? Várj már."),
     ("[indifferent]", "unconcerned, it does not matter",
