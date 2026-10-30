@@ -158,7 +158,7 @@ ADMIN-0156	announcer_dec_missionbegins30s06.mp3	Én vagy ő. A fizetésüket tő
 ADMIN-0157	announcer_dec_missionbegins60s01.mp3	Riadó! Barátkozást észleltünk. Megszüntetjük.	[disdainful][shouting]	6.539	14	2.14	LOW	[disdainful][shouting] Riadó! Barátkozást észleltünk. Megszüntetjük.		
 ADMIN-0158	announcer_dec_missionbegins60s02.mp3	Előlem nem bújhatnak el, zsoldosok. Megfizetnek érte.	[disdainful]	7.505	17	2.27	LOW	[disdainful] Előlem nem bújhatnak el, zsoldosok. Megfizetnek érte.		
 ADMIN-0159	announcer_dec_missionbegins60s03.mp3	Figyelem! Barátkozást észleltünk!	[disdainful][shouting]	3.822	10	2.62	LOW	[disdainful][shouting] Figyelem! Barátkozást észleltünk!		
-ADMIN-0160	announcer_dec_missionbegins60s04.mp3	Hogy mertek elárulni engem?!	[disdainful][shouting]	3.143	9	2.86	LOW	[disdainful][shouting] Hogy mertek elárulni engem?!		
+ADMIN-0160	announcer_dec_missionbegins60s04.mp3	Hogy mertek elárulni engem?!	[disdainful][shouting][doubtful]	3.143	9	2.86	LOW	[disdainful][shouting] [doubtful] Hogy mertek elárulni engem?!		
 ADMIN-0161	announcer_dec_missionbegins60s05.mp3	A barátkozás szerződésszegés, zsoldosaim! És személyesen is nagyon, nagyon csalódtam magukban.	[disdainful]	13.644	30	2.20	LOW	[disdainful] A barátkozás szerződésszegés, zsoldosaim! [disdainful] És személyesen is nagyon, nagyon csalódtam magukban.		
 ADMIN-0162	announcer_dec_missionbegins60s06.mp3	Nem nevezek meg senkit. Egyesek elárultak, ezért meg kell halniuk. A többiek megfelelően teljesítettek.	[disdainful]	15.316	35	2.29	LOW	[disdainful] Nem nevezek meg senkit. Egyesek elárultak, ezért meg kell halniuk. [indifferent] A többiek megfelelően teljesítettek.		
 ADMIN-0163	announcer_dec_success01.mp3	Siker! A barátkozásuk ellenére.	[disdainful]	4.057	12	2.96	LOW	[disdainful] Siker! A barátkozásuk ellenére.		
@@ -383,7 +383,7 @@ ADMIN-0381	compmode/cm_admin_callout_no_12.mp3	Egyetlen átkozott lélek sem.	[s
 ADMIN-0382	compmode/cm_admin_callout_no_13.mp3	Senki! Szinte szédülök az unalomtól.	[sarcastic]	3.691	12	3.25	LOW	[sarcastic] Senki! Szinte szédülök az unalomtól.		
 ADMIN-0383	compmode/cm_admin_callout_no_14.mp3	Lenyűgöző, milyen középszerűek.	[sarcastic]	2.646	11	4.16	LOW	[sarcastic] Lenyűgöző, milyen középszerűek.		
 ADMIN-0384	compmode/cm_admin_callout_no_15.mp3	Maguk a legjobbak! Nemrég mást is ezzel dicsértem. Csakhogy ők tényleg azok voltak. Maguk nem.	[sarcastic]	7.897	27	3.42	LOW	[sarcastic] Maguk a legjobbak! Nemrég mást is ezzel dicsértem. Csakhogy ők tényleg azok voltak. [disdainful] Maguk nem.		
-ADMIN-0385	compmode/cm_admin_callout_no_16.mp3	Nem! Maguk reménytelenül átlagosak. Tudják mit? Többé meg se szólítom magukat.	[sarcastic]	6.460	25	3.87	LOW	[sarcastic] Nem! Maguk reménytelenül átlagosak. Tudják mit? Többé meg se szólítom magukat.		
+ADMIN-0385	compmode/cm_admin_callout_no_16.mp3	Nem! Maguk reménytelenül átlagosak. Tudják mit? Többé meg se szólítom magukat.	[sarcastic]	6.460	25	3.87	LOW	[sarcastic] Nem! Maguk reménytelenül átlagosak. [doubtful] Tudják mit? Többé meg se szólítom magukat.		
 ADMIN-0386	compmode/cm_admin_callout_no_18.mp3	Nocsak. Milyen jelentéktelenek!	[sarcastic]	3.404	10	2.94	LOW	[sarcastic] Nocsak. Milyen jelentéktelenek!		
 ADMIN-0387	compmode/cm_admin_callout_no_20.mp3	Tapsolják meg magukat! Ilyen jelentéktelenséget!	[sarcastic]	6.460	16	2.48	LOW	[sarcastic] Tapsolják meg magukat! Ilyen jelentéktelenséget!		
 ADMIN-0388	compmode/cm_admin_callout_no_21.mp3	Bizonyára büszkék magukra. Pedig nem kéne.	[sarcastic]	4.971	14	2.82	LOW	[sarcastic] Bizonyára büszkék magukra. Pedig nem kéne.		
@@ -391,7 +391,7 @@ ADMIN-0389	compmode/cm_admin_callout_no_22.mp3	Félreértés ne essék: egyikük
 ADMIN-0390	compmode/cm_admin_callout_no_23.mp3	Mindenben jelentéktelenek! Ez szinte már teljesítmény.	[sarcastic]	6.199	17	2.74	LOW	[sarcastic] Mindenben jelentéktelenek! Ez szinte már teljesítmény.		
 ADMIN-0391	compmode/cm_admin_callout_no_rare_01.mp3	Senki! Szóhoz sem jutok. De mégis! Nyolcvanhét éve is szörnyűek voltak. Ma sem változott semmi. Isten áldja Badlandst! Jó éjszakát.	[sarcastic]	16.883	38	2.25	LOW	[sarcastic] Senki! Szóhoz sem jutok. De mégis! Nyolcvanhét éve is szörnyűek voltak. [disdainful] Ma sem változott semmi. Isten áldja Badlandst! Jó éjszakát.		
 ADMIN-0392	compmode/cm_admin_callout_no_rare_02.mp3	Hosszú pályafutásom alatt ilyen tökéletesen jelentéktelen társaságot még nem láttam. Különleges. A maga módján.	[sarcastic]	16.047	38	2.37	LOW	[sarcastic] Hosszú pályafutásom alatt ilyen tökéletesen jelentéktelen társaságot még nem láttam. Különleges. A maga módján.		
-ADMIN-0393	compmode/cm_admin_callout_no_rare_03.mp3	Lenyűgöző! Olyanok, mint Ikarosz, ha fel sem szállt volna. Senki sem emlékezne rá. Senkit sem érdekelne. Pont, mint maguk. Ugye nem értik?	[sarcastic]	13.983	41	2.93	LOW	[sarcastic] Lenyűgöző! Olyanok, mint Ikarosz, ha fel sem szállt volna. Senki sem emlékezne rá. Senkit sem érdekelne. [disdainful] Pont, mint maguk. Ugye nem értik?		
+ADMIN-0393	compmode/cm_admin_callout_no_rare_03.mp3	Lenyűgöző! Olyanok, mint Ikarosz, ha fel sem szállt volna. Senki sem emlékezne rá. Senkit sem érdekelne. Pont, mint maguk. Ugye nem értik?	[sarcastic]	13.983	41	2.93	LOW	[sarcastic] Lenyűgöző! Olyanok, mint Ikarosz, ha fel sem szállt volna. Senki sem emlékezne rá. Senkit sem érdekelne. [disdainful] Pont, mint maguk. [doubtful] Ugye nem értik?		
 ADMIN-0394	compmode/cm_admin_callout_no_rare_04.mp3	Nyújtózzanak csak a fődíjért! Lejjebb eresztem. Hoppá. Ennél lejjebb már nem megy.	[sarcastic]	13.383	23	1.72	LOW	[sarcastic] Nyújtózzanak csak a fődíjért! Lejjebb eresztem. [sarcastic] Hoppá. Ennél lejjebb már nem megy.		
 ADMIN-0395	compmode/cm_admin_callout_no_rare_05.mp3	Gratulálok! A középszerűség csodálatos bemutatója volt. Elég a tapsból, Miss Pauling. Végeztünk.	[sarcastic]	10.509	32	3.05	LOW	[sarcastic] Gratulálok! A középszerűség csodálatos bemutatója volt. [indifferent] Elég a tapsból, Miss Pauling. Végeztünk.		
 ADMIN-0396	compmode/cm_admin_callout_question_01.mp3	Ki emelkedett ki maguk közül?	[curious]	2.646	10	3.78	LOW	[curious] Ki emelkedett ki maguk közül?		
@@ -405,7 +405,7 @@ ADMIN-0403	compmode/cm_admin_callout_question_10.mp3	Ki lépte túl a köteless�
 ADMIN-0404	compmode/cm_admin_callout_question_11.mp3	Ki a dicsőséges kivétel?	[curious]	3.770	9	2.39	LOW	[curious] Ki a dicsőséges kivétel?		
 ADMIN-0405	compmode/cm_admin_callout_question_12.mp3	Ki a sikeres kivétel?	[curious]	3.952	8	2.02	LOW	[curious] Ki a sikeres kivétel?		
 ADMIN-0406	compmode/cm_admin_callout_question_13.mp3	Ki van itt az átlag felett?	[curious]	1.784	8	4.48	LOW	[curious] Ki van itt az átlag felett?		
-ADMIN-0407	compmode/cm_admin_callout_question_14.mp3	Nos, valamennyien átlagosak. Van itt egyáltalán kivétel?	[curious]	6.330	19	3.00	LOW	[curious] Nos, valamennyien átlagosak. Van itt egyáltalán kivétel?		
+ADMIN-0407	compmode/cm_admin_callout_question_14.mp3	Nos, valamennyien átlagosak. Van itt egyáltalán kivétel?	[curious]	6.330	19	3.00	LOW	[curious] Nos, valamennyien átlagosak. [curious] Van itt egyáltalán kivétel?		
 ADMIN-0408	compmode/cm_admin_callout_question_15.mp3	Melyikük kiemelkedő?	[curious]	2.411	8	3.32	LOW	[curious] Melyikük kiemelkedő?		
 ADMIN-0409	compmode/cm_admin_callout_question_16.mp3	Ki volt a legkisebb csalódás?	[curious]	2.228	9	4.04	LOW	[curious] Ki volt a legkisebb csalódás?		
 ADMIN-0410	compmode/cm_admin_callout_yes_01.mp3	Igen, kiváló munka!	[satisfied]	2.620	7	2.67	LOW	[satisfied] Igen, kiváló munka!		
@@ -430,7 +430,7 @@ ADMIN-0428	compmode/cm_admin_compbegins10_01.mp3	A verseny tíz másodperc múlv
 ADMIN-0429	compmode/cm_admin_compbegins10_02.mp3	Tíz másodperc múlva versenyeznek, készüljenek.	[confident]	3.587	14	3.90	LOW	[confident] Tíz másodperc múlva versenyeznek, készüljenek.		
 ADMIN-0430	compmode/cm_admin_compbegins10_rare_01.mp3	Felkészülni.	[confident]	1.628	4	2.46	LOW	[confident] Felkészülni.		
 ADMIN-0431	compmode/cm_admin_compbegins10_rare_02.mp3	Felkészülni!	[confident]	1.810	4	2.21	LOW	[confident] Felkészülni!		
-ADMIN-0432	compmode/cm_admin_compbegins10_rare_03.mp3	Készen állnak?	[confident]	2.568	4	1.56	LOW	[confident] Készen állnak?		
+ADMIN-0432	compmode/cm_admin_compbegins10_rare_03.mp3	Készen állnak?	[confident][curious]	2.568	4	1.56	LOW	[confident] [curious] Készen állnak?		
 ADMIN-0433	compmode/cm_admin_compbegins30_01.mp3	A verseny harminc másodperc múlva kezdődik.	[confident]	3.508	13	3.71	LOW	[confident] A verseny harminc másodperc múlva kezdődik.		
 ADMIN-0434	compmode/cm_admin_compbegins30_02.mp3	Harminc másodperc, és kezdődik a verseny.	[confident]	3.325	12	3.61	LOW	[confident] Harminc másodperc, és kezdődik a verseny.		
 ADMIN-0435	compmode/cm_admin_compbegins60_01.mp3	A verseny hatvan másodperc múlva kezdődik.	[confident]	3.534	13	3.68	LOW	[confident] A verseny hatvan másodperc múlva kezdődik.		
@@ -480,7 +480,7 @@ ADMIN-0478	compmode/cm_admin_misc_01.mp3	Ó, istenem.	[disdainful]	1.706	4	2.34	
 ADMIN-0479	compmode/cm_admin_misc_02.mp3	Sajnálatos.	[disdainful]	1.967	4	2.03	LOW	[disdainful] Sajnálatos.		
 ADMIN-0480	compmode/cm_admin_misc_05.mp3	A győzelemre!	[disdainful]	2.542	5	1.97	LOW	[disdainful] A győzelemre!		
 ADMIN-0481	compmode/cm_admin_misc_06.mp3	Öljék meg őket végre!	[disdainful][shouting]	2.437	7	2.87	LOW	[disdainful][shouting] Öljék meg őket végre!		
-ADMIN-0482	compmode/cm_admin_misc_07.mp3	Mi az ördögöt művelnek?!	[disdainful][shouting]	2.620	8	3.05	LOW	[disdainful][shouting] Mi az ördögöt művelnek?!		
+ADMIN-0482	compmode/cm_admin_misc_07.mp3	Mi az ördögöt művelnek?!	[disdainful][shouting][doubtful]	2.620	8	3.05	LOW	[disdainful][shouting] [doubtful] Mi az ördögöt művelnek?!		
 ADMIN-0483	compmode/cm_admin_misc_08.mp3	Nem mondhatnám, hogy meglep.	[disdainful]	2.803	7	2.50	LOW	[disdainful] Nem mondhatnám, hogy meglep.		
 ADMIN-0484	compmode/cm_admin_misc_09.mp3	Ó, istenem.	[disdainful]	2.098	4	1.91	LOW	[disdainful] Ó, istenem.		
 ADMIN-0485	compmode/cm_admin_outlier_no_01.mp3	Ha! Egyikük sem!	[disdainful]	1.471	5	3.40	LOW	[disdainful] Ha! Egyikük sem!		
@@ -612,7 +612,7 @@ ADMIN-0610	killstreak/announcer_ks_24.mp3	Ne kímélje őket! Vágja fel őket, 
 ADMIN-0611	killstreak/announcer_ks_25.mp3	Senkit se kíméljen! Darabolja fel őket!	[excited][shouting]	4.997	13	2.60	LOW	[excited][shouting] Senkit se kíméljen! Darabolja fel őket!		
 ADMIN-0612	killstreak/announcer_ks_26.mp3	Tiporja szét! Törje össze! Ölje meg mindet!	[excited][shouting]	5.363	13	2.42	LOW	[excited][shouting] Tiporja szét! Törje össze! Ölje meg mindet!		
 ADMIN-0613	mvm_all_dead01.mp3	Mind meghaltak, maguk barmok!	[disdainful][shouting]	2.542	8	3.15	LOW	[disdainful][shouting] Mind meghaltak, maguk barmok!		
-ADMIN-0614	mvm_all_dead02.mp3	Hogy sikerült egyszerre mind meghalniuk?!	[confident][shouting]	3.195	12	3.76	LOW	[confident][shouting] Hogy sikerült egyszerre mind meghalniuk?!		
+ADMIN-0614	mvm_all_dead02.mp3	Hogy sikerült egyszerre mind meghalniuk?!	[confident][shouting][curious]	3.195	12	3.76	LOW	[confident][shouting] [curious] Hogy sikerült egyszerre mind meghalniuk?!		
 ADMIN-0615	mvm_all_dead03.mp3	Ne merjenek mind egyszerre meghalni!	[confident][shouting]	3.796	11	2.90	LOW	[confident][shouting] Ne merjenek mind egyszerre meghalni!		
 ADMIN-0616	mvm_another_bomb01.mp3	A robotok felvették a bombát.	[confident]	3.430	10	2.92	LOW	[confident] A robotok felvették a bombát.		
 ADMIN-0617	mvm_another_bomb02.mp3	A robotok megint előreviszik a bombát!	[confident]	3.691	14	3.79	LOW	[confident] A robotok megint előreviszik a bombát!		
@@ -671,8 +671,8 @@ ADMIN-0669	mvm_firstwave_start06.mp3	Itt az első robothullám.	[determined]	3.2
 ADMIN-0670	mvm_game_over_loss01.mp3	Vesztettek! Mindent elvesztettek! Mind meghalunk!	[angry][shouting]	7.139	13	1.82	LOW	[angry][shouting] Vesztettek! Mindent elvesztettek! Mind meghalunk!		
 ADMIN-0671	mvm_game_over_loss02.mp3	Vesztettek!	[angry][shouting]	2.307	3	1.30	LOW	[angry][shouting] Vesztettek!		
 ADMIN-0672	mvm_game_over_loss03.mp3	Mindannyiunk vesztét okozták!	[angry][shouting]	3.273	9	2.75	LOW	[angry][shouting] Mindannyiunk vesztét okozták!		
-ADMIN-0673	mvm_game_over_loss04.mp3	Hogy tehették ezt?! HOGY?!	[angry][shouting]	4.266	6	1.41	LOW	[angry][shouting] Hogy tehették ezt?! HOGY?!		
-ADMIN-0674	mvm_game_over_loss05.mp3	Vesztettek. Miért bíztam magukban?	[angry]	3.744	10	2.67	LOW	[angry] Vesztettek. Miért bíztam magukban?		
+ADMIN-0673	mvm_game_over_loss04.mp3	Hogy tehették ezt?! HOGY?!	[angry][shouting]	4.266	6	1.41	LOW	[angry][shouting] [doubtful] Hogy tehették ezt?! [doubtful] HOGY?!		
+ADMIN-0674	mvm_game_over_loss05.mp3	Vesztettek. Miért bíztam magukban?	[angry]	3.744	10	2.67	LOW	[angry] Vesztettek. [doubtful] Miért bíztam magukban?		
 ADMIN-0675	mvm_game_over_loss06.mp3	Vesztettek. Mindent elvesztettek!	[angry][shouting]	3.822	9	2.35	LOW	[angry][shouting] Vesztettek. Mindent elvesztettek!		
 ADMIN-0676	mvm_game_over_loss07.mp3	Hagyták, hogy legyőzzenek minket!	[angry][shouting]	3.717	9	2.42	LOW	[angry][shouting] Hagyták, hogy legyőzzenek minket!		
 ADMIN-0677	mvm_game_over_loss08.mp3	Engem is cserbenhagytak. Saxton Hale-t is! Mindnyájunkat!	[angry][shouting]	6.591	16	2.43	LOW	[angry][shouting] Engem is cserbenhagytak. Saxton Hale-t is! Mindnyájunkat!		
@@ -712,7 +712,7 @@ ADMIN-0710	mvm_get_to_upgrade10.mp3	Fejlesztőállomásra! Mozgás!	[determined]
 ADMIN-0711	mvm_get_to_upgrade11.mp3	Siessenek! Fejleszteni!	[determined][shouting]	3.038	8	2.63	LOW	[determined][shouting] Siessenek! Fejleszteni!		
 ADMIN-0712	mvm_mann_up_mode01.mp3	Üdvözlöm magukat a vágóhídon, báránykáim!	[sarcastic]	4.370	15	3.43	LOW	[sarcastic] Üdvözlöm magukat a vágóhídon, báránykáim!		
 ADMIN-0713	mvm_mann_up_mode02.mp3	Mann Up mód! Nem szépítem: meg fognak halni!	[sarcastic]	10.065	12	1.19	LOW	[sarcastic] Mann Up mód! Nem szépítem: meg fognak halni!		
-ADMIN-0714	mvm_mann_up_mode03.mp3	Mann Up mód. Mire számítottak?!	[sarcastic]	6.277	9	1.43	LOW	[sarcastic] Mann Up mód. Mire számítottak?!		
+ADMIN-0714	mvm_mann_up_mode03.mp3	Mann Up mód. Mire számítottak?!	[sarcastic]	6.277	9	1.43	LOW	[sarcastic] Mann Up mód. [doubtful] Mire számítottak?!		
 ADMIN-0715	mvm_mann_up_mode04.mp3	Búcsúzzanak el a szeretteiktől. Most.	[sarcastic]	5.128	12	2.34	LOW	[sarcastic] Búcsúzzanak el a szeretteiktől. Most.		
 ADMIN-0716	mvm_mann_up_mode05.mp3	Remélem, minden ügyüket elrendezték.	[sarcastic]	3.952	12	3.04	LOW	[sarcastic] Remélem, minden ügyüket elrendezték.		
 ADMIN-0717	mvm_mann_up_mode06.mp3	Készüljenek! Mann Up mód!	[sarcastic][shouting]	3.352	7	2.09	LOW	[sarcastic][shouting] Készüljenek! Mann Up mód!		
@@ -778,8 +778,8 @@ ADMIN-0776	mvm_wave_end06.mp3	Legyőzték a hullámot. Jó.	[satisfied]	4.423	8	
 ADMIN-0777	mvm_wave_end07.mp3	Hullám teljesítve. De még nincs vége.	[satisfied]	4.344	11	2.53	LOW	[satisfied] Hullám teljesítve. De még nincs vége.		
 ADMIN-0778	mvm_wave_end08.mp3	Visszaverték őket. Egyelőre.	[satisfied]	4.135	10	2.42	LOW	[satisfied] Visszaverték őket. Egyelőre.		
 ADMIN-0779	mvm_wave_lose01.mp3	Elbukták a hullámot!	[angry][shouting]	2.542	7	2.75	LOW	[angry][shouting] Elbukták a hullámot!		
-ADMIN-0780	mvm_wave_lose02.mp3	Hogy hagyhatták, hogy legyőzzenek?!	[angry][shouting]	3.038	9	2.96	LOW	[angry][shouting] Hogy hagyhatták, hogy legyőzzenek?!		
-ADMIN-0781	mvm_wave_lose03.mp3	Elbukták a hullámot! Hogy tehették?!	[angry][shouting]	3.587	11	3.07	LOW	[angry][shouting] Elbukták a hullámot! Hogy tehették?!		
+ADMIN-0780	mvm_wave_lose02.mp3	Hogy hagyhatták, hogy legyőzzenek?!	[angry][shouting][doubtful]	3.038	9	2.96	LOW	[angry][shouting] [doubtful] Hogy hagyhatták, hogy legyőzzenek?!		
+ADMIN-0781	mvm_wave_lose03.mp3	Elbukták a hullámot! Hogy tehették?!	[angry][shouting]	3.587	11	3.07	LOW	[angry][shouting] Elbukták a hullámot! [doubtful] Hogy tehették?!		
 ADMIN-0782	mvm_wave_lose04.mp3	Vernek minket! Harcoljanak keményebben!	[angry][shouting]	3.665	12	3.27	LOW	[angry][shouting] Vernek minket! Harcoljanak keményebben!		
 ADMIN-0783	mvm_wave_lose05.mp3	Vesztettek! Vissza, és ezúttal győzzenek!	[angry][shouting]	5.102	12	2.35	LOW	[angry][shouting] Vesztettek! Vissza, és ezúttal győzzenek!		
 ADMIN-0784	mvm_wave_lose06.mp3	Vissza a harcba! Most jobban!	[angry][shouting]	3.195	8	2.50	LOW	[angry][shouting] Vissza a harcba! Most jobban!		

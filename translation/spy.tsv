@@ -2,7 +2,7 @@ id	path	hungarian	tags	original_duration_sec	estimated_hu_syllables	required_syl
 SPY-0001	compmode/cm_spy_gamewon_01.mp3	Új nap, új hát, újabb késszúrás!	[sarcastic]	3.370	9	2.67	LOW	[sarcastic] Új nap, új hát, újabb késszúrás!		
 SPY-0002	compmode/cm_spy_gamewon_02.mp3	Másnak ez talán még kihívás is lenne!	[sarcastic]	2.743	12	4.37	LOW	[sarcastic] Másnak ez talán még kihívás is lenne!		
 SPY-0003	compmode/cm_spy_gamewon_03.mp3	Hát persze, hogy győztünk!	[satisfied]	1.515	6	3.96	LOW	[satisfied] Hát persze, hogy győztünk!		
-SPY-0004	compmode/cm_spy_gamewon_04.mp3	Ki lepődött meg ezen?	[satisfied]	1.672	7	4.19	LOW	[satisfied] Ki lepődött meg ezen?		
+SPY-0004	compmode/cm_spy_gamewon_04.mp3	Ki lepődött meg ezen?	[satisfied][curious]	1.672	7	4.19	LOW	[satisfied] [curious] Ki lepődött meg ezen?		
 SPY-0005	compmode/cm_spy_gamewon_05.mp3	Annyi hát, és oly kevés idő!	[delighted][sarcastic]	2.873	9	3.13	LOW	[delighted][sarcastic] Annyi hát, és oly kevés idő!		
 SPY-0006	compmode/cm_spy_gamewon_06.mp3	Nyertünk! Jöhet a többi!	[excited]	2.429	7	2.88	LOW	[excited] Nyertünk! Jöhet a többi!		
 SPY-0007	compmode/cm_spy_gamewon_07.mp3	Ezt a csatát megnyertük. Most jöhet a háború!	[determined][confident]	3.579	14	3.91	LOW	[determined][confident] Ezt a csatát megnyertük. Most jöhet a háború!		
@@ -17,21 +17,21 @@ SPY-0015	compmode/cm_spy_matchwon_07.mp3	Megcsináltuk!	[satisfied]	1.489	4	2.69
 SPY-0016	compmode/cm_spy_matchwon_08.mp3	Úgy van, barátom!	[satisfied]	1.672	5	2.99	LOW	[satisfied] Úgy van, barátom!		
 SPY-0017	compmode/cm_spy_matchwon_09.mp3	Miénk a győzelem!	[satisfied]	2.011	6	2.98	LOW	[satisfied] Miénk a győzelem!		
 SPY-0018	compmode/cm_spy_matchwon_10.mp3	Ez a meccs is a miénk!	[satisfied]	1.829	7	3.83	LOW	[satisfied] Ez a meccs is a miénk!		
-SPY-0019	compmode/cm_spy_matchwon_11.mp3	Ha! Na, mit szólnak most a Kémhez?	[proud][chuckling]	3.945	9	2.28	LOW	[proud][chuckling] Ha! Na, mit szólnak most a Kémhez?		
+SPY-0019	compmode/cm_spy_matchwon_11.mp3	Ha! Na, mit szólnak most a Kémhez?	[proud][chuckling]	3.945	9	2.28	LOW	[proud][chuckling] Ha! [curious] Na, mit szólnak most a Kémhez?		
 SPY-0020	compmode/cm_spy_matchwon_12.mp3	Hahaha! Igen!	[delighted][laughing]	3.213	5	1.56	LOW	[delighted][laughing] Hahaha! Igen!		
-SPY-0021	compmode/cm_spy_pregamefirst_01.mp3	Győzelemre vezessem önöket? Örömmel.	[confident][satisfied]	3.448	13	3.77	LOW	[confident][satisfied] Győzelemre vezessem önöket? Örömmel.		
+SPY-0021	compmode/cm_spy_pregamefirst_01.mp3	Győzelemre vezessem önöket? Örömmel.	[confident][satisfied]	3.448	13	3.77	LOW	[confident][satisfied] [curious] Győzelemre vezessem önöket? Örömmel.		
 SPY-0022	compmode/cm_spy_pregamefirst_02.mp3	Munkára fel!	[confident]	0.940	4	4.26	LOW	[confident] Munkára fel!		
-SPY-0023	compmode/cm_spy_pregamefirst_03.mp3	Készen áll?	[confident]	0.810	3	3.70	LOW	[confident] Készen áll?		
+SPY-0023	compmode/cm_spy_pregamefirst_03.mp3	Készen áll?	[confident][curious]	0.810	3	3.70	LOW	[confident] [curious] Készen áll?		
 SPY-0024	compmode/cm_spy_pregamefirst_04.mp3	Nos, ideje győzni.	[satisfied]	2.247	6	2.67	LOW	[satisfied] Nos, ideje győzni.		
-SPY-0025	compmode/cm_spy_pregamefirst_05.mp3	Én kész vagyok. És ön?	[satisfied]	1.515	6	3.96	LOW	[satisfied] Én kész vagyok. És ön?		
+SPY-0025	compmode/cm_spy_pregamefirst_05.mp3	Én kész vagyok. És ön?	[satisfied]	1.515	6	3.96	LOW	[satisfied] Én kész vagyok. [curious] És ön?		
 SPY-0026	compmode/cm_spy_pregamefirst_06.mp3	Kezdhetjük, ha készek.	[confident]	1.698	6	3.53	LOW	[confident] Kezdhetjük, ha készek.		
 SPY-0027	compmode/cm_spy_pregamefirst_07.mp3	Hátba velük!	[confident]	1.332	4	3.00	LOW	[confident] Hátba velük!		
 SPY-0028	compmode/cm_spy_pregamefirst_08.mp3	Észre sem vesznek minket!	[confident]	1.829	7	3.83	LOW	[confident] Észre sem vesznek minket!		
-SPY-0029	compmode/cm_spy_pregamefirst_09.mp3	Nos, ki akar még győzni?	[confident]	1.907	7	3.67	LOW	[confident] Nos, ki akar még győzni?		
-SPY-0030	compmode/cm_spy_pregamefirst_10.mp3	Győzni van kedvem. Ki tart velem?	[confident]	2.717	9	3.31	LOW	[confident] Győzni van kedvem. Ki tart velem?		
+SPY-0029	compmode/cm_spy_pregamefirst_09.mp3	Nos, ki akar még győzni?	[confident][curious]	1.907	7	3.67	LOW	[confident] [curious] Nos, ki akar még győzni?		
+SPY-0030	compmode/cm_spy_pregamefirst_10.mp3	Győzni van kedvem. Ki tart velem?	[confident]	2.717	9	3.31	LOW	[confident] Győzni van kedvem. [curious] Ki tart velem?		
 SPY-0031	compmode/cm_spy_pregamefirst_11.mp3	Ma miénk lesz a győzelem!	[confident]	2.900	8	2.76	LOW	[confident] Ma miénk lesz a győzelem!		
 SPY-0032	compmode/cm_spy_pregamefirst_12.mp3	Úgy sejtem, ma nyerni fogunk.	[satisfied]	2.038	8	3.93	LOW	[satisfied] Úgy sejtem, ma nyerni fogunk.		
-SPY-0033	compmode/cm_spy_pregamefirst_6s_01.mp3	Öt zsák lisztet vezessek győzelemre? Hát legyen.	[resigned][sighing]	6.322	14	2.21	LOW	[resigned][sighing] Öt zsák lisztet vezessek győzelemre? Hát legyen.		
+SPY-0033	compmode/cm_spy_pregamefirst_6s_01.mp3	Öt zsák lisztet vezessek győzelemre? Hát legyen.	[resigned][sighing]	6.322	14	2.21	LOW	[resigned][sighing] [curious] Öt zsák lisztet vezessek győzelemre? Hát legyen.		
 SPY-0034	compmode/cm_spy_pregamefirst_6s_02.mp3	Hat friss hát, mind az enyém! Ó, az érintetlen hát illata!	[delighted][sarcastic]	8.202	17	2.07	LOW	[delighted][sarcastic] Hat friss hát, mind az enyém! Ó, az érintetlen hát illata!		
 SPY-0035	compmode/cm_spy_pregamefirst_6s_03.mp3	Hat érintetlen hát. Micsoda gyönyörű, üres vásznak!	[delighted][sarcastic]	9.169	16	1.75	LOW	[delighted][sarcastic] Hat érintetlen hát. Micsoda gyönyörű, üres vásznak!		
 SPY-0036	compmode/cm_spy_pregamefirst_6s_04.mp3	Ó, végre a hatfős csapat is rájött, hogy Kémre van szüksége!	[sarcastic]	6.008	18	3.00	LOW	[sarcastic] Ó, végre a hatfős csapat is rájött, hogy Kémre van szüksége!		
@@ -56,12 +56,12 @@ SPY-0054	compmode/cm_spy_pregamelostlast_09.mp3	Még nincs veszve semmi!	[confid
 SPY-0055	compmode/cm_spy_pregamelostlast_10.mp3	Többé nem győznek le minket!	[satisfied]	2.455	8	3.26	LOW	[satisfied] Többé nem győznek le minket!		
 SPY-0056	compmode/cm_spy_pregamelostlast_11.mp3	A következő a miénk!	[confident]	2.011	8	3.98	LOW	[confident] A következő a miénk!		
 SPY-0057	compmode/cm_spy_pregametie_01.mp3	Alig várom!	[excited]	1.750	4	2.29	LOW	[excited] Alig várom!		
-SPY-0058	compmode/cm_spy_pregametie_02.mp3	Döntetlen? Ezt azonnal orvosolnunk kell!	[satisfied]	3.344	12	3.59	LOW	[satisfied] Döntetlen? Ezt azonnal orvosolnunk kell!		
+SPY-0058	compmode/cm_spy_pregametie_02.mp3	Döntetlen? Ezt azonnal orvosolnunk kell!	[satisfied]	3.344	12	3.59	LOW	[satisfied] [curious] Döntetlen? Ezt azonnal orvosolnunk kell!		
 SPY-0059	compmode/cm_spy_pregametie_03.mp3	Döntetlen, uraim. Tegyünk róla!	[satisfied]	3.135	10	3.19	LOW	[satisfied] Döntetlen, uraim. Tegyünk róla!		
 SPY-0060	compmode/cm_spy_pregametie_04.mp3	Ha valamit gyűlölök, az a döntetlen!	[frustrated]	3.579	12	3.35	LOW	[frustrated] Ha valamit gyűlölök, az a döntetlen!		
-SPY-0061	compmode/cm_spy_pregametie_05.mp3	Döntetlen? Ez már majdnem vereség!	[disdainful]	2.769	10	3.61	LOW	[disdainful] Döntetlen? Ez már majdnem vereség!		
-SPY-0062	compmode/cm_spy_pregametie_06.mp3	Döntetlen? Elfogadhatatlan!	[angry]	2.194	9	4.10	LOW	[angry] Döntetlen? Elfogadhatatlan!		
-SPY-0063	compmode/cm_spy_pregametie_rare_01.mp3	Döntetlen? A kilencezer dolláros nyakkendőm is többet ér ennél!	[sarcastic]	6.531	20	3.06	LOW	[sarcastic] Döntetlen? A kilencezer dolláros nyakkendőm is többet ér ennél!		
+SPY-0061	compmode/cm_spy_pregametie_05.mp3	Döntetlen? Ez már majdnem vereség!	[disdainful]	2.769	10	3.61	LOW	[disdainful] [doubtful] Döntetlen? Ez már majdnem vereség!		
+SPY-0062	compmode/cm_spy_pregametie_06.mp3	Döntetlen? Elfogadhatatlan!	[angry]	2.194	9	4.10	LOW	[angry] [doubtful] Döntetlen? Elfogadhatatlan!		
+SPY-0063	compmode/cm_spy_pregametie_rare_01.mp3	Döntetlen? A kilencezer dolláros nyakkendőm is többet ér ennél!	[sarcastic]	6.531	20	3.06	LOW	[sarcastic] [doubtful] Döntetlen? A kilencezer dolláros nyakkendőm is többet ér ennél!		
 SPY-0064	compmode/cm_spy_pregamewonlast_01.mp3	Uraim, ez a játszma már zsebben van!	[satisfied]	3.265	11	3.37	LOW	[satisfied] Uraim, ez a játszma már zsebben van!		
 SPY-0065	compmode/cm_spy_pregamewonlast_02.mp3	Jó előérzetem van.	[satisfied]	2.247	7	3.12	LOW	[satisfied] Jó előérzetem van.		
 SPY-0066	compmode/cm_spy_pregamewonlast_03.mp3	Vezetünk. Természetesen.	[satisfied]	2.429	8	3.29	LOW	[satisfied] Vezetünk. Természetesen.		
@@ -69,7 +69,7 @@ SPY-0067	compmode/cm_spy_pregamewonlast_04.mp3	Egyetlen bűnöm a győzelem!	[sa
 SPY-0068	compmode/cm_spy_pregamewonlast_05.mp3	Csak tovább! Még nem győztünk.	[determined]	2.691	7	2.60	LOW	[determined] Csak tovább! Még nem győztünk.		
 SPY-0069	compmode/cm_spy_pregamewonlast_06.mp3	Bánjunk velük kíméletesen! Így is hátrányban vannak: én nem náluk játszom.	[sarcastic][satisfied]	5.512	22	3.99	LOW	[sarcastic][satisfied] Bánjunk velük kíméletesen! Így is hátrányban vannak: én nem náluk játszom.		
 SPY-0070	compmode/cm_spy_pregamewonlast_07.mp3	Azt hiszem, megkedveltem a győzelmet. Ismételjük meg!	[satisfied]	4.284	16	3.73	LOW	[satisfied] Azt hiszem, megkedveltem a győzelmet. Ismételjük meg!		
-SPY-0071	compmode/cm_spy_pregamewonlast_08.mp3	Máris? Az előző kör vére még a késemen szárad.	[satisfied][sarcastic]	4.415	16	3.62	LOW	[satisfied][sarcastic] Máris? Az előző kör vére még a késemen szárad.		
+SPY-0071	compmode/cm_spy_pregamewonlast_08.mp3	Máris? Az előző kör vére még a késemen szárad.	[satisfied][sarcastic]	4.415	16	3.62	LOW	[satisfied][sarcastic] [doubtful] Máris? Az előző kör vére még a késemen szárad.		
 SPY-0072	compmode/cm_spy_pregamewonlast_09.mp3	Kém, maga jóképű, elpusztíthatatlan gazember!	[proud][sarcastic]	4.075	15	3.68	LOW	[proud][sarcastic] Kém, maga jóképű, elpusztíthatatlan gazember!		
 SPY-0073	compmode/cm_spy_pregamewonlast_10.mp3	Kém, maga halhatatlanul jóképű gazember!	[proud][sarcastic]	3.892	14	3.60	LOW	[proud][sarcastic] Kém, maga halhatatlanul jóképű gazember!		
 SPY-0074	compmode/cm_spy_pregamewonlast_11.mp3	Egy játszmával vezetünk. Jöhet a következő!	[confident]	3.736	14	3.75	LOW	[confident] Egy játszmával vezetünk. Jöhet a következő!		
@@ -106,7 +106,7 @@ SPY-0104	mvm/norm/spy_mvm_activatecharge03.mp3	Doktor, ha megtenné!	[excited]	1
 SPY-0105	mvm/norm/spy_mvm_autocappedcontrolpoint01.mp3	Szép munka volt, uraim!	[satisfied]	1.739	7	4.03	LOW	[satisfied] Szép munka volt, uraim!		
 SPY-0106	mvm/norm/spy_mvm_autocappedcontrolpoint02.mp3	Nő a befolyásunk!	[satisfied]	2.105	6	2.85	LOW	[satisfied] Nő a befolyásunk!		
 SPY-0107	mvm/norm/spy_mvm_autocappedcontrolpoint03.mp3	Kitűnő!	[proud]	1.478	3	2.03	LOW	[proud] Kitűnő!		
-SPY-0108	mvm/norm/spy_mvm_autocappedintelligence01.mp3	Volt ebben bármi kétség?	[satisfied]	2.001	7	3.50	LOW	[satisfied] Volt ebben bármi kétség?		
+SPY-0108	mvm/norm/spy_mvm_autocappedintelligence01.mp3	Volt ebben bármi kétség?	[satisfied][curious]	2.001	7	3.50	LOW	[satisfied] [curious] Volt ebben bármi kétség?		
 SPY-0109	mvm/norm/spy_mvm_autocappedintelligence02.mp3	Örömömre szolgált.	[satisfied]	1.735	6	3.46	LOW	[satisfied] Örömömre szolgált.		
 SPY-0110	mvm/norm/spy_mvm_autocappedintelligence03.mp3	Egészségükre!	[proud]	1.462	5	3.42	LOW	[proud] Egészségükre!		
 SPY-0111	mvm/norm/spy_mvm_autodejectedtie01.mp3	Milyen sajnálatos.	[frustrated]	2.261	6	2.65	LOW	[frustrated] Milyen sajnálatos.		
@@ -115,14 +115,14 @@ SPY-0113	mvm/norm/spy_mvm_autodejectedtie03.mp3	Ó, jaj!	[sad]	1.865	2	1.07	LOW	
 SPY-0114	mvm/norm/spy_mvm_autoonfire01.mp3	Azt hiszem, lángra kaptam!	[scared][shouting]	2.522	7	2.78	LOW	[scared][shouting] Azt hiszem, lángra kaptam!		
 SPY-0115	mvm/norm/spy_mvm_autoonfire02.mp3	Tűz! Tűz! Tűz!	[scared][shouting]	2.045	3	1.47	LOW	[scared][shouting] Tűz! Tűz! Tűz!		
 SPY-0116	mvm/norm/spy_mvm_autoonfire03.mp3	Azt hiszem, égek!	[scared][shouting]	2.051	5	2.44	LOW	[scared][shouting] Azt hiszem, égek!		
-SPY-0117	mvm/norm/spy_mvm_battlecry01.mp3	Uraim?	[confident][shouting]	1.437	3	2.09	LOW	[confident][shouting] Uraim?		
-SPY-0118	mvm/norm/spy_mvm_battlecry02.mp3	Mehetünk?	[confident]	1.338	3	2.24	LOW	[confident] Mehetünk?		
+SPY-0117	mvm/norm/spy_mvm_battlecry01.mp3	Uraim?	[confident][shouting][curious]	1.437	3	2.09	LOW	[confident][shouting] [curious] Uraim?		
+SPY-0118	mvm/norm/spy_mvm_battlecry02.mp3	Mehetünk?	[confident][curious]	1.338	3	2.24	LOW	[confident] [curious] Mehetünk?		
 SPY-0119	mvm/norm/spy_mvm_battlecry03.mp3	Csak ön után!	[sarcastic]	1.318	4	3.03	LOW	[sarcastic] Csak ön után!		
 SPY-0120	mvm/norm/spy_mvm_battlecry04.mp3	Khm!	[confident][clear throat]	1.474	0	0.00	UNMEASURABLE	[confident][clear throat] Khm!		
 SPY-0121	mvm/norm/spy_mvm_cheers01.mp3	Nekem ez napi rutin.	[satisfied]	1.979	7	3.54	LOW	[satisfied] Nekem ez napi rutin.		
 SPY-0122	mvm/norm/spy_mvm_cheers02.mp3	Megható.	[sarcastic]	1.680	3	1.79	LOW	[sarcastic] Megható.		
 SPY-0123	mvm/norm/spy_mvm_cheers03.mp3	Természetesen!	[satisfied]	1.818	5	2.75	LOW	[satisfied] Természetesen!		
-SPY-0124	mvm/norm/spy_mvm_cheers04.mp3	Mit vártak?	[satisfied]	1.986	3	1.51	LOW	[satisfied] Mit vártak?		
+SPY-0124	mvm/norm/spy_mvm_cheers04.mp3	Mit vártak?	[satisfied][doubtful]	1.986	3	1.51	LOW	[satisfied] [doubtful] Mit vártak?		
 SPY-0125	mvm/norm/spy_mvm_cheers05.mp3	Hogyne.	[proud]	1.458	2	1.37	LOW	[proud] Hogyne.		
 SPY-0126	mvm/norm/spy_mvm_cheers06.mp3	Kitűnő!	[proud]	1.349	3	2.22	LOW	[proud] Kitűnő!		
 SPY-0127	mvm/norm/spy_mvm_cheers07.mp3	Az eredmény sosem volt kérdéses.	[satisfied]	2.617	10	3.82	LOW	[satisfied] Az eredmény sosem volt kérdéses.		
@@ -141,18 +141,18 @@ SPY-0139	mvm/norm/spy_mvm_cloakedspyidentify07.mp3	Az a Kém nem a miénk!	[dete
 SPY-0140	mvm/norm/spy_mvm_cloakedspyidentify08.mp3	A Szanitéc egy Kém!	[determined][shouting]	2.014	6	2.98	LOW	[determined][shouting] A Szanitéc egy Kém!		
 SPY-0141	mvm/norm/spy_mvm_cloakedspyidentify09.mp3	A Mérnök egy Kém!	[determined][shouting]	2.086	5	2.40	LOW	[determined][shouting] A Mérnök egy Kém!		
 SPY-0142	mvm/norm/spy_mvm_cloakedspyidentify10.mp3	A Mesterlövész egy Kém!	[determined][shouting]	2.069	7	3.38	LOW	[determined][shouting] A Mesterlövész egy Kém!		
-SPY-0143	mvm/norm/spy_mvm_dominationdemoman01.mp3	Bumm? Bumm, maga részeges nyomorult!	[disdainful][sarcastic]	3.670	10	2.72	LOW	[disdainful][sarcastic] Bumm? Bumm, maga részeges nyomorult!		
-SPY-0144	mvm/norm/spy_mvm_dominationdemoman02.mp3	Na, hogy ízlik a whisky?	[contemptuous][sarcastic]	2.642	6	2.27	LOW	[contemptuous][sarcastic] Na, hogy ízlik a whisky?		
+SPY-0143	mvm/norm/spy_mvm_dominationdemoman01.mp3	Bumm? Bumm, maga részeges nyomorult!	[disdainful][sarcastic]	3.670	10	2.72	LOW	[disdainful][sarcastic] [doubtful] Bumm? Bumm, maga részeges nyomorult!		
+SPY-0144	mvm/norm/spy_mvm_dominationdemoman02.mp3	Na, hogy ízlik a whisky?	[contemptuous][sarcastic][doubtful]	2.642	6	2.27	LOW	[contemptuous][sarcastic] [doubtful] Na, hogy ízlik a whisky?		
 SPY-0145	mvm/norm/spy_mvm_dominationdemoman03.mp3	Önnek is bumm, uram.	[disdainful][sarcastic]	2.352	6	2.55	LOW	[disdainful][sarcastic] Önnek is bumm, uram.		
 SPY-0146	mvm/norm/spy_mvm_dominationdemoman04.mp3	Ne búsuljon! Olyan ügyesen dobálta azokat a kis golyóit!	[disdainful][sarcastic]	4.989	20	4.01	LOW	[disdainful][sarcastic] Ne búsuljon! Olyan ügyesen dobálta azokat a kis golyóit!		
 SPY-0147	mvm/norm/spy_mvm_dominationdemoman05.mp3	A fekete skót küklopsz immár kihalt!	[disdainful][sarcastic]	4.290	11	2.56	LOW	[disdainful][sarcastic] A fekete skót küklopsz immár kihalt!		
 SPY-0148	mvm/norm/spy_mvm_dominationdemoman06.mp3	Én csak befejeztem, amit a mája elkezdett!	[disdainful][sarcastic]	3.208	14	4.36	LOW	[disdainful][sarcastic] Én csak befejeztem, amit a mája elkezdett!		
-SPY-0149	mvm/norm/spy_mvm_dominationdemoman07.mp3	Tudja, mim van nekem, ami önnek nincs? Májam, térlátásom és pulzusom!	[disdainful][sarcastic]	6.115	21	3.43	LOW	[disdainful][sarcastic] Tudja, mim van nekem, ami önnek nincs? Májam, térlátásom és pulzusom!		
+SPY-0149	mvm/norm/spy_mvm_dominationdemoman07.mp3	Tudja, mim van nekem, ami önnek nincs? Májam, térlátásom és pulzusom!	[disdainful][sarcastic]	6.115	21	3.43	LOW	[disdainful][sarcastic] [doubtful] Tudja, mim van nekem, ami önnek nincs? Májam, térlátásom és pulzusom!		
 SPY-0150	mvm/norm/spy_mvm_dominationengineer01.mp3	Jippijájé! Megdöglött, maga írástudatlan paraszt!	[contemptuous][sarcastic]	4.131	16	3.87	LOW	[contemptuous][sarcastic] Jippijájé! Megdöglött, maga írástudatlan paraszt!		
-SPY-0151	mvm/norm/spy_mvm_dominationengineer02.mp3	Hogy s mint, pajtás?	[indifferent][sarcastic]	1.880	4	2.13	LOW	[indifferent][sarcastic] Hogy s mint, pajtás?		
+SPY-0151	mvm/norm/spy_mvm_dominationengineer02.mp3	Hogy s mint, pajtás?	[indifferent][sarcastic][doubtful]	1.880	4	2.13	LOW	[indifferent][sarcastic] [doubtful] Hogy s mint, pajtás?		
 SPY-0152	mvm/norm/spy_mvm_dominationengineer03.mp3	Jó utat, melós!	[indifferent][sarcastic]	2.892	5	1.73	LOW	[indifferent][sarcastic] Jó utat, melós!		
-SPY-0153	mvm/norm/spy_mvm_dominationengineer04.mp3	Csavarkulcs került a tervei közé? Milyen kínos!	[sarcastic][chuckling]	4.071	15	3.68	LOW	[sarcastic][chuckling] Csavarkulcs került a tervei közé? Milyen kínos!		
-SPY-0154	mvm/norm/spy_mvm_dominationengineer05.mp3	Nem éppen villámkezű, igaz, pajtás?	[disdainful][sarcastic]	3.334	11	3.30	LOW	[disdainful][sarcastic] Nem éppen villámkezű, igaz, pajtás?		
+SPY-0153	mvm/norm/spy_mvm_dominationengineer04.mp3	Csavarkulcs került a tervei közé? Milyen kínos!	[sarcastic][chuckling]	4.071	15	3.68	LOW	[sarcastic][chuckling] [doubtful] Csavarkulcs került a tervei közé? Milyen kínos!		
+SPY-0154	mvm/norm/spy_mvm_dominationengineer05.mp3	Nem éppen villámkezű, igaz, pajtás?	[disdainful][sarcastic][doubtful]	3.334	11	3.30	LOW	[disdainful][sarcastic] [doubtful] Nem éppen villámkezű, igaz, pajtás?		
 SPY-0155	mvm/norm/spy_mvm_dominationengineer06.mp3	Nyeregbe, cowboy! Irány a pokol!	[disdainful][sarcastic]	2.838	10	3.52	LOW	[disdainful][sarcastic] Nyeregbe, cowboy! Irány a pokol!		
 SPY-0156	mvm/norm/spy_mvm_dominationheavy01.mp3	Ó, kövér uram! Ez már igazán kínos!	[contemptuous][sarcastic]	4.266	12	2.81	LOW	[contemptuous][sarcastic] Ó, kövér uram! Ez már igazán kínos!		
 SPY-0157	mvm/norm/spy_mvm_dominationheavy02.mp3	Undorít engem, maga hájas disznó!	[disgusted][contemptuous]	3.214	11	3.42	LOW	[disgusted][contemptuous] Undorít engem, maga hájas disznó!		
@@ -161,13 +161,13 @@ SPY-0159	mvm/norm/spy_mvm_dominationheavy04.mp3	Megvertem, maga felfújt, ostoba
 SPY-0160	mvm/norm/spy_mvm_dominationheavy05.mp3	Úgy halt meg, ahogy élt: ocsmányul elhízva!	[disdainful][sarcastic]	4.306	12	2.79	LOW	[disdainful][sarcastic] Úgy halt meg, ahogy élt: ocsmányul elhízva!		
 SPY-0161	mvm/norm/spy_mvm_dominationheavy06.mp3	A drága szendvicse sem menti meg, hájas uram!	[contemptuous][sarcastic]	4.068	14	3.44	LOW	[contemptuous][sarcastic] A drága szendvicse sem menti meg, hájas uram!		
 SPY-0162	mvm/norm/spy_mvm_dominationheavy07.mp3	Kár, hogy ez nem piteevő verseny volt!	[disdainful][sarcastic]	4.330	11	2.54	LOW	[disdainful][sarcastic] Kár, hogy ez nem piteevő verseny volt!		
-SPY-0163	mvm/norm/spy_mvm_dominationheavy08.mp3	Mi az? A háj már a nyelvét is megbénította?	[sarcastic][chuckling]	4.978	14	2.81	LOW	[sarcastic][chuckling] Mi az? A háj már a nyelvét is megbénította?		
+SPY-0163	mvm/norm/spy_mvm_dominationheavy08.mp3	Mi az? A háj már a nyelvét is megbénította?	[sarcastic][chuckling]	4.978	14	2.81	LOW	[sarcastic][chuckling] [doubtful] Mi az? [doubtful] A háj már a nyelvét is megbénította?		
 SPY-0164	mvm/norm/spy_mvm_dominationmedic01.mp3	A nevetés a legjobb orvosság!	[sarcastic][chuckling]	4.979	10	2.01	LOW	[sarcastic][chuckling] A nevetés a legjobb orvosság!		
 SPY-0165	mvm/norm/spy_mvm_dominationmedic02.mp3	Szanitéc! Szanitéc! Szanitéc!	[sarcastic][shouting]	4.506	9	2.00	LOW	[sarcastic][shouting] Szanitéc! Szanitéc! Szanitéc!		
 SPY-0166	mvm/norm/spy_mvm_dominationmedic03.mp3	Ó, majdnem halálra gyógyított!	[disdainful][sarcastic]	4.737	9	1.90	LOW	[disdainful][sarcastic] Ó, majdnem halálra gyógyított!		
 SPY-0167	mvm/norm/spy_mvm_dominationmedic04.mp3	Láttam a röntgenképét. Attól tartok, ön kontár!	[contemptuous][sarcastic]	4.501	14	3.11	LOW	[contemptuous][sarcastic] Láttam a röntgenképét. Attól tartok, ön kontár!		
 SPY-0168	mvm/norm/spy_mvm_dominationmedic05.mp3	Maga förtelmes orvos!	[disdainful]	4.796	7	1.46	LOW	[disdainful] Maga förtelmes orvos!		
-SPY-0169	mvm/norm/spy_mvm_dominationmedic06.mp3	Fáj, ha ezt csinálom? És ezt? Ugye, hogy fáj?	[disdainful][sarcastic]	4.426	12	2.71	LOW	[disdainful][sarcastic] Fáj, ha ezt csinálom? És ezt? Ugye, hogy fáj?		
+SPY-0169	mvm/norm/spy_mvm_dominationmedic06.mp3	Fáj, ha ezt csinálom? És ezt? Ugye, hogy fáj?	[disdainful][sarcastic]	4.426	12	2.71	LOW	[disdainful][sarcastic] [doubtful] Fáj, ha ezt csinálom? [doubtful] És ezt? [doubtful] Ugye, hogy fáj?		
 SPY-0170	mvm/norm/spy_mvm_dominationpyro01.mp3	Megvertem, maga motyogó szörnyszülött!	[contemptuous][sarcastic]	3.656	11	3.01	LOW	[contemptuous][sarcastic] Megvertem, maga motyogó szörnyszülött!		
 SPY-0171	mvm/norm/spy_mvm_dominationpyro02.mp3	Te jó ég! Úgy harcol, mint egy nő!	[contemptuous][sarcastic]	3.133	9	2.87	LOW	[contemptuous][sarcastic] Te jó ég! Úgy harcol, mint egy nő!		
 SPY-0172	mvm/norm/spy_mvm_dominationpyro03.mp3	A világ egy szörnyeteggel szegényebb. Hála az égnek!	[disdainful][sarcastic]	4.115	16	3.89	LOW	[disdainful][sarcastic] A világ egy szörnyeteggel szegényebb. Hála az égnek!		
@@ -175,10 +175,10 @@ SPY-0173	mvm/norm/spy_mvm_dominationpyro04.mp3	Égjen a pokolban, maga motyogó 
 SPY-0174	mvm/norm/spy_mvm_dominationpyro05.mp3	Mintha a halált melegítette volna újra!	[sarcastic][chuckling]	4.659	14	3.00	LOW	[sarcastic][chuckling] Mintha a halált melegítette volna újra!		
 SPY-0175	mvm/norm/spy_mvm_dominationscout01.mp3	Megyek az édesanyjához!	[disdainful][sarcastic]	2.881	8	2.78	LOW	[disdainful][sarcastic] Megyek az édesanyjához!		
 SPY-0176	mvm/norm/spy_mvm_dominationscout02.mp3	Úgy halt meg, ahogy élt: fejvesztve menekült!	[disdainful][sarcastic]	3.834	12	3.13	LOW	[disdainful][sarcastic] Úgy halt meg, ahogy élt: fejvesztve menekült!		
-SPY-0177	mvm/norm/spy_mvm_dominationscout03.mp3	Ó, de fürge kis nyuszi volt! Ugye?	[disdainful][sarcastic]	4.399	10	2.27	LOW	[disdainful][sarcastic] Ó, de fürge kis nyuszi volt! Ugye?		
+SPY-0177	mvm/norm/spy_mvm_dominationscout03.mp3	Ó, de fürge kis nyuszi volt! Ugye?	[disdainful][sarcastic]	4.399	10	2.27	LOW	[disdainful][sarcastic] Ó, de fürge kis nyuszi volt! [doubtful] Ugye?		
 SPY-0178	mvm/norm/spy_mvm_dominationscout04.mp3	Itt nyugszik a Felderítő. Gyorsan futott. Szűzen halt meg.	[disdainful][sarcastic]	5.006	16	3.20	LOW	[disdainful][sarcastic] Itt nyugszik a Felderítő. Gyorsan futott. Szűzen halt meg.		
-SPY-0179	mvm/norm/spy_mvm_dominationscout05.mp3	Hová lett a híres kitérése?	[disdainful][sarcastic]	3.282	10	3.05	LOW	[disdainful][sarcastic] Hová lett a híres kitérése?		
-SPY-0180	mvm/norm/spy_mvm_dominationscout06.mp3	Kölcsönadná a fülesét? „Itt a Felderítő! A szivárványtól sírok! Vége!”	[disdainful][sarcastic]	6.247	23	3.68	LOW	[disdainful][sarcastic] Kölcsönadná a fülesét? „Itt a Felderítő! A szivárványtól sírok! Vége!”		
+SPY-0179	mvm/norm/spy_mvm_dominationscout05.mp3	Hová lett a híres kitérése?	[disdainful][sarcastic][doubtful]	3.282	10	3.05	LOW	[disdainful][sarcastic] [doubtful] Hová lett a híres kitérése?		
+SPY-0180	mvm/norm/spy_mvm_dominationscout06.mp3	Kölcsönadná a fülesét? „Itt a Felderítő! A szivárványtól sírok! Vége!”	[disdainful][sarcastic]	6.247	23	3.68	LOW	[disdainful][sarcastic] [doubtful] Kölcsönadná a fülesét? „Itt a Felderítő! A szivárványtól sírok! Vége!”		
 SPY-0181	mvm/norm/spy_mvm_dominationscout07.mp3	Semmi személyes. Csak ideje volt befognia.	[disdainful][sarcastic]	3.788	14	3.70	LOW	[disdainful][sarcastic] Semmi személyes. Csak ideje volt befognia.		
 SPY-0182	mvm/norm/spy_mvm_dominationscout08.mp3	Az ön különleges képessége a kocogás. Az enyém a gyilkolás.	[disdainful][sarcastic]	5.602	21	3.75	LOW	[disdainful][sarcastic] Az ön különleges képessége a kocogás. Az enyém a gyilkolás.		
 SPY-0183	mvm/norm/spy_mvm_dominationsniper01.mp3	Bú! Maga visszataszító bozótjáró!	[disgusted][contemptuous]	3.249	12	3.69	LOW	[disgusted][contemptuous] Bú! Maga visszataszító bozótjáró!		
@@ -191,7 +191,7 @@ SPY-0189	mvm/norm/spy_mvm_dominationsniper07.mp3	Pá, haver!	[indifferent][sarca
 SPY-0190	mvm/norm/spy_mvm_dominationsoldier01.mp3	Legközelebb talán egy igazi férfit küldenek!	[disdainful][sarcastic]	4.100	15	3.66	LOW	[disdainful][sarcastic] Legközelebb talán egy igazi férfit küldenek!		
 SPY-0191	mvm/norm/spy_mvm_dominationsoldier02.mp3	Legyőztem, maga lomha fajankó!	[contemptuous][sarcastic]	3.669	10	2.73	LOW	[contemptuous][sarcastic] Legyőztem, maga lomha fajankó!		
 SPY-0192	mvm/norm/spy_mvm_dominationsoldier03.mp3	Becsülettel halt meg. Az én szórakoztatásomra!	[disdainful][sarcastic]	4.547	15	3.30	LOW	[disdainful][sarcastic] Becsülettel halt meg. Az én szórakoztatásomra!		
-SPY-0193	mvm/norm/spy_mvm_dominationsoldier04.mp3	Ó, Katona! Ki lép majd a helyére? Bárki!	[disdainful][sarcastic]	6.557	13	1.98	LOW	[disdainful][sarcastic] Ó, Katona! Ki lép majd a helyére? Bárki!		
+SPY-0193	mvm/norm/spy_mvm_dominationsoldier04.mp3	Ó, Katona! Ki lép majd a helyére? Bárki!	[disdainful][sarcastic]	6.557	13	1.98	LOW	[disdainful][sarcastic] Ó, Katona! [doubtful] Ki lép majd a helyére? Bárki!		
 SPY-0194	mvm/norm/spy_mvm_dominationsoldier05.mp3	Mehet a sírba a tehetségtelen baka!	[disdainful][sarcastic]	4.279	13	3.04	LOW	[disdainful][sarcastic] Mehet a sírba a tehetségtelen baka!		
 SPY-0195	mvm/norm/spy_mvm_dominationspy01.mp3	Pokolba önnel és az ócska öltönyével!	[disdainful][sarcastic]	3.733	13	3.48	LOW	[disdainful][sarcastic] Pokolba önnel és az ócska öltönyével!		
 SPY-0196	mvm/norm/spy_mvm_dominationspy02.mp3	Végig tudtuk, hogy ön Kém!	[disdainful][sarcastic]	2.766	7	2.53	LOW	[disdainful][sarcastic] Végig tudtuk, hogy ön Kém!		
@@ -215,18 +215,18 @@ SPY-0213	mvm/norm/spy_mvm_helpme02.mp3	Némi segítséget, ha szabad!	[worried]	
 SPY-0214	mvm/norm/spy_mvm_helpme03.mp3	Segítségre van szükségem!	[worried]	2.248	8	3.56	LOW	[worried] Segítségre van szükségem!		
 SPY-0215	mvm/norm/spy_mvm_helpmecapture01.mp3	Segítsen elfoglalni a pontot!	[determined][shouting]	2.187	10	4.57	REVIEW	[determined][shouting] Segítsen elfoglalni a pontot!		
 SPY-0216	mvm/norm/spy_mvm_helpmecapture02.mp3	Segítsen a pontfoglalásban!	[determined][shouting]	2.078	9	4.33	LOW	[determined][shouting] Segítsen a pontfoglalásban!		
-SPY-0217	mvm/norm/spy_mvm_helpmecapture03.mp3	Segítene elfoglalni ezt a pontot?	[determined]	2.854	12	4.20	LOW	[determined] Segítene elfoglalni ezt a pontot?		
+SPY-0217	mvm/norm/spy_mvm_helpmecapture03.mp3	Segítene elfoglalni ezt a pontot?	[determined][curious]	2.854	12	4.20	LOW	[determined] [curious] Segítene elfoglalni ezt a pontot?		
 SPY-0218	mvm/norm/spy_mvm_helpmedefend01.mp3	Segítsen védeni!	[determined][shouting]	1.854	6	3.24	LOW	[determined][shouting] Segítsen védeni!		
 SPY-0219	mvm/norm/spy_mvm_helpmedefend02.mp3	Több védelem kell ide!	[determined][shouting]	2.378	7	2.94	LOW	[determined][shouting] Több védelem kell ide!		
 SPY-0220	mvm/norm/spy_mvm_helpmedefend03.mp3	Segítsen a védelemben!	[determined]	2.458	8	3.25	LOW	[determined] Segítsen a védelemben!		
 SPY-0221	mvm/norm/spy_mvm_incoming01.mp3	Jönnek!	[worried][shouting]	1.505	2	1.33	LOW	[worried][shouting] Jönnek!		
 SPY-0222	mvm/norm/spy_mvm_incoming02.mp3	Jönnek.	[worried]	1.209	2	1.65	LOW	[worried] Jönnek.		
 SPY-0223	mvm/norm/spy_mvm_incoming03.mp3	Közelednek!	[worried][shouting]	1.404	4	2.85	LOW	[worried][shouting] Közelednek!		
-SPY-0224	mvm/norm/spy_mvm_jaratehit01.mp3	Ez meg mi? Mon Dieu!	[disgusted]	3.548	7	1.97	LOW	[disgusted] Ez meg mi? Mon Dieu!		
-SPY-0225	mvm/norm/spy_mvm_jaratehit02.mp3	Húgy?! Neeeem!	[disgusted][shouting]	3.753	5	1.33	LOW	[disgusted][shouting] Húgy?! Neeeem!		
+SPY-0224	mvm/norm/spy_mvm_jaratehit01.mp3	Ez meg mi? Mon Dieu!	[disgusted]	3.548	7	1.97	LOW	[disgusted] [curious] Ez meg mi? Mon Dieu!		
+SPY-0225	mvm/norm/spy_mvm_jaratehit02.mp3	Húgy?! Neeeem!	[disgusted][shouting]	3.753	5	1.33	LOW	[disgusted][shouting] [curious] Húgy?! Neeeem!		
 SPY-0226	mvm/norm/spy_mvm_jaratehit03.mp3	Gyűlölöm magát!	[angry][disgusted]	2.932	5	1.71	LOW	[angry][disgusted] Gyűlölöm magát!		
 SPY-0227	mvm/norm/spy_mvm_jaratehit04.mp3	Ezt még keservesen megbánja!	[angry][shouting]	3.941	9	2.28	LOW	[angry][shouting] Ezt még keservesen megbánja!		
-SPY-0228	mvm/norm/spy_mvm_jaratehit05.mp3	Húgy?!	[surprised][disgusted]	2.897	1	0.35	LOW	[surprised][disgusted] Húgy?!		
+SPY-0228	mvm/norm/spy_mvm_jaratehit05.mp3	Húgy?!	[surprised][disgusted][confused]	2.897	1	0.35	LOW	[surprised][disgusted] [confused] Húgy?!		
 SPY-0229	mvm/norm/spy_mvm_jaratehit06.mp3	Fúj! Undorító!	[disgusted][shouting]	2.220	5	2.25	LOW	[disgusted][shouting] Fúj! Undorító!		
 SPY-0230	mvm/norm/spy_mvm_jeers01.mp3	Pfff!	[disappointed][sighing]	1.815	0	0.00	UNMEASURABLE	[disappointed][sighing] Pfff!		
 SPY-0231	mvm/norm/spy_mvm_jeers02.mp3	Nos, ez kiábrándító volt!	[disappointed][sarcastic]	2.249	8	3.56	LOW	[disappointed][sarcastic] Nos, ez kiábrándító volt!		
@@ -273,7 +273,7 @@ SPY-0271	mvm/norm/spy_mvm_positivevocalization04.mp3	Elsőrangú!	[satisfied]	1.
 SPY-0272	mvm/norm/spy_mvm_positivevocalization05.mp3	A legkiválóbb!	[satisfied]	1.599	5	3.13	LOW	[satisfied] A legkiválóbb!		
 SPY-0273	mvm/norm/spy_mvm_revenge01.mp3	Újra itt vagyok, maga tökfilkó!	[sarcastic]	2.467	10	4.05	LOW	[sarcastic] Újra itt vagyok, maga tökfilkó!		
 SPY-0274	mvm/norm/spy_mvm_revenge02.mp3	Visszatértem, maga ostoba félkegyelmű!	[sarcastic]	3.514	13	3.70	LOW	[sarcastic] Visszatértem, maga ostoba félkegyelmű!		
-SPY-0275	mvm/norm/spy_mvm_revenge03.mp3	Talán megfeledkezett rólam?	[sarcastic][confident]	2.399	9	3.75	LOW	[sarcastic][confident] Talán megfeledkezett rólam?		
+SPY-0275	mvm/norm/spy_mvm_revenge03.mp3	Talán megfeledkezett rólam?	[sarcastic][confident][doubtful]	2.399	9	3.75	LOW	[sarcastic][confident] [doubtful] Talán megfeledkezett rólam?		
 SPY-0276	mvm/norm/spy_mvm_sentryahead01.mp3	Őrgépágyú előttünk!	[worried][shouting]	1.727	7	4.05	LOW	[worried][shouting] Őrgépágyú előttünk!		
 SPY-0277	mvm/norm/spy_mvm_sentryahead02.mp3	Vigyázat! Őrgépágyú!	[worried][shouting]	1.560	7	4.49	LOW	[worried][shouting] Vigyázat! Őrgépágyú!		
 SPY-0278	mvm/norm/spy_mvm_specialcompleted-assistedkill01.mp3	Köszönöm a segítséget.	[grateful][sarcastic]	2.073	8	3.86	LOW	[grateful][sarcastic] Köszönöm a segítséget.		
@@ -309,18 +309,18 @@ SPY-0307	mvm/norm/spy_mvm_yes03.mp3	Hogyne!	[confident]	1.399	2	1.43	LOW	[confid
 SPY-0308	mvm/norm/taunts/spy_mvm_feelgood01.mp3	Très bon a kedvem!	[happy][confident]	1.419	4	2.82	LOW	[happy][confident] Très bon a kedvem!		
 SPY-0309	mvm/norm/taunts/spy_mvm_highfive01.mp3	Csapjon bele!	[confident]	1.053	4	3.80	LOW	[confident] Csapjon bele!		
 SPY-0310	mvm/norm/taunts/spy_mvm_highfive02.mp3	Csapjon ide!	[confident]	1.001	4	4.00	LOW	[confident] Csapjon ide!		
-SPY-0311	mvm/norm/taunts/spy_mvm_highfive03.mp3	Ki tart velem?	[confident]	1.262	4	3.17	LOW	[confident] Ki tart velem?		
+SPY-0311	mvm/norm/taunts/spy_mvm_highfive03.mp3	Ki tart velem?	[confident][curious]	1.262	4	3.17	LOW	[confident] [curious] Ki tart velem?		
 SPY-0312	mvm/norm/taunts/spy_mvm_highfive04.mp3	Bízzon bennem.	[confident]	1.001	4	4.00	LOW	[confident] Bízzon bennem.		
 SPY-0313	mvm/norm/taunts/spy_mvm_highfive05.mp3	Ez nem csapda.	[sarcastic][confident]	1.601	4	2.50	LOW	[sarcastic][confident] Ez nem csapda.		
 SPY-0314	mvm/norm/taunts/spy_mvm_highfive06.mp3	Várok.	[bored]	1.236	2	1.62	LOW	[bored] Várok.		
 SPY-0315	mvm/norm/taunts/spy_mvm_highfive07.mp3	Uraim!	[confident]	0.792	3	3.79	LOW	[confident] Uraim!		
-SPY-0316	mvm/norm/taunts/spy_mvm_highfive08.mp3	Ki tart velem?	[confident]	1.027	4	3.89	LOW	[confident] Ki tart velem?		
+SPY-0316	mvm/norm/taunts/spy_mvm_highfive08.mp3	Ki tart velem?	[confident][curious]	1.027	4	3.89	LOW	[confident] [curious] Ki tart velem?		
 SPY-0317	mvm/norm/taunts/spy_mvm_highfive09.mp3	Fent csapjon!	[confident]	0.818	3	3.67	LOW	[confident] Fent csapjon!		
 SPY-0318	mvm/norm/taunts/spy_mvm_highfive10.mp3	Ha lógva hagy, megbánja!	[confident][angry]	3.090	7	2.27	LOW	[confident][angry] Ha lógva hagy, megbánja!		
 SPY-0319	mvm/norm/taunts/spy_mvm_highfive11.mp3	Csapjon bele!	[confident]	1.001	4	4.00	LOW	[confident] Csapjon bele!		
 SPY-0320	mvm/norm/taunts/spy_mvm_highfive12.mp3	Csapjon ide!	[confident]	0.922	4	4.34	LOW	[confident] Csapjon ide!		
 SPY-0321	mvm/norm/taunts/spy_mvm_highfive13.mp3	Gyerünk, nincs egész napom!	[frustrated]	2.072	7	3.38	LOW	[frustrated] Gyerünk, nincs egész napom!		
-SPY-0322	mvm/norm/taunts/spy_mvm_highfive14.mp3	Ki tart velem?	[confident]	1.523	4	2.63	LOW	[confident] Ki tart velem?		
+SPY-0322	mvm/norm/taunts/spy_mvm_highfive14.mp3	Ki tart velem?	[confident][curious]	1.523	4	2.63	LOW	[confident] [curious] Ki tart velem?		
 SPY-0323	mvm/norm/taunts/spy_mvm_highfive_success01.mp3	Igen!	[delighted]	1.105	2	1.81	LOW	[delighted] Igen!		
 SPY-0324	mvm/norm/taunts/spy_mvm_highfive_success02.mp3	Úgy van.	[satisfied]	1.210	2	1.65	LOW	[satisfied] Úgy van.		
 SPY-0325	mvm/norm/taunts/spy_mvm_highfive_success03.mp3	Ezt is elintéztük!	[satisfied]	1.523	6	3.94	LOW	[satisfied] Ezt is elintéztük!		
@@ -331,7 +331,7 @@ SPY-0329	mvm/norm/taunts/spy_mvm_taunts02.mp3	Úgy kibelezem, mint egy sült csi
 SPY-0330	mvm/norm/taunts/spy_mvm_taunts03.mp3	Gyáva kontárok!	[sarcastic]	2.202	5	2.27	LOW	[sarcastic] Gyáva kontárok!		
 SPY-0331	mvm/norm/taunts/spy_mvm_taunts04.mp3	Még találkozunk!	[confident]	2.437	5	2.05	LOW	[confident] Még találkozunk!		
 SPY-0332	mvm/norm/taunts/spy_mvm_taunts06.mp3	Kukucs!	[confident]	0.766	2	2.61	LOW	[confident] Kukucs!		
-SPY-0333	mvm/norm/taunts/spy_mvm_taunts07.mp3	Miért nem adja fel, pajtás?	[confident]	2.046	8	3.91	LOW	[confident] Miért nem adja fel, pajtás?		
+SPY-0333	mvm/norm/taunts/spy_mvm_taunts07.mp3	Miért nem adja fel, pajtás?	[confident][doubtful]	2.046	8	3.91	LOW	[confident] [doubtful] Miért nem adja fel, pajtás?		
 SPY-0334	mvm/norm/taunts/spy_mvm_taunts08.mp3	Irány vissza a bázisra, pajtás!	[confident]	2.411	10	4.15	LOW	[confident] Irány vissza a bázisra, pajtás!		
 SPY-0335	mvm/norm/taunts/spy_mvm_taunts09.mp3	Tegyék le a fegyvert, és kotródjanak!	[angry][shouting]	2.777	11	3.96	LOW	[angry][shouting] Tegyék le a fegyvert, és kotródjanak!		
 SPY-0336	mvm/norm/taunts/spy_mvm_taunts10.mp3	Magáért jövök!	[determined]	2.019	5	2.48	LOW	[determined] Magáért jövök!		
@@ -347,7 +347,7 @@ SPY-0345	spy_activatecharge03.mp3	Doktor, kérem!	[determined][shouting]	1.288	4
 SPY-0346	spy_autocappedcontrolpoint01.mp3	Szép volt tőlünk!	[satisfied]	1.131	4	3.54	LOW	[satisfied] Szép volt tőlünk!		
 SPY-0347	spy_autocappedcontrolpoint02.mp3	Terjeszkedünk!	[confident]	1.523	4	2.63	LOW	[confident] Terjeszkedünk!		
 SPY-0348	spy_autocappedcontrolpoint03.mp3	Kitűnő!	[satisfied]	0.870	3	3.45	LOW	[satisfied] Kitűnő!		
-SPY-0349	spy_autocappedintelligence01.mp3	Volt bármi kétség?	[proud][sarcastic]	1.392	5	3.59	LOW	[proud][sarcastic] Volt bármi kétség?		
+SPY-0349	spy_autocappedintelligence01.mp3	Volt bármi kétség?	[proud][sarcastic][doubtful]	1.392	5	3.59	LOW	[proud][sarcastic] [doubtful] Volt bármi kétség?		
 SPY-0350	spy_autocappedintelligence02.mp3	Örömmel.	[satisfied]	1.131	3	2.65	LOW	[satisfied] Örömmel.		
 SPY-0351	spy_autocappedintelligence03.mp3	Egészség!	[proud]	0.870	3	3.45	LOW	[proud] Egészség!		
 SPY-0352	spy_autodejectedtie01.mp3	Ez sajnálatos.	[disappointed]	1.654	5	3.02	LOW	[disappointed] Ez sajnálatos.		
@@ -356,8 +356,8 @@ SPY-0354	spy_autodejectedtie03.mp3	Ó, jaj!	[sad]	1.262	2	1.58	LOW	[sad] Ó, jaj
 SPY-0355	spy_autoonfire01.mp3	Úgy tűnik, lángolok!	[scared]	1.915	6	3.13	LOW	[scared] Úgy tűnik, lángolok!		
 SPY-0356	spy_autoonfire02.mp3	Tűz! Tűz! Tűz!	[scared]	1.445	3	2.08	LOW	[scared] Tűz! Tűz! Tűz!		
 SPY-0357	spy_autoonfire03.mp3	Azt hiszem, égek!	[scared]	1.445	5	3.46	LOW	[scared] Azt hiszem, égek!		
-SPY-0358	spy_battlecry01.mp3	Uraim?	[confident][shouting]	0.818	3	3.67	LOW	[confident][shouting] Uraim?		
-SPY-0359	spy_battlecry02.mp3	Mehet?	[confident][shouting]	0.713	2	2.81	LOW	[confident][shouting] Mehet?		
+SPY-0358	spy_battlecry01.mp3	Uraim?	[confident][shouting][curious]	0.818	3	3.67	LOW	[confident][shouting] [curious] Uraim?		
+SPY-0359	spy_battlecry02.mp3	Mehet?	[confident][shouting][curious]	0.713	2	2.81	LOW	[confident][shouting] [curious] Mehet?		
 SPY-0360	spy_battlecry03.mp3	Ön után!	[confident][shouting]	0.713	3	4.21	LOW	[confident][shouting] Ön után!		
 SPY-0361	spy_battlecry04.mp3	Khm!	[confident][clear throat]	0.870	0	0.00	UNMEASURABLE	[confident][clear throat] Khm!		
 SPY-0362	spy_cartgoingbackdefense01.mp3	Remek! A kocsi hátrál!	[satisfied]	2.490	7	2.81	LOW	[satisfied] Remek! A kocsi hátrál!		
@@ -386,11 +386,11 @@ SPY-0384	spy_cartstopitdefense03.mp3	Állítsuk meg a bombát!	[confident]	1.941
 SPY-0385	spy_cartstopitdefense04.mp3	A bombás kocsihoz!	[confident]	1.680	6	3.57	LOW	[confident] A bombás kocsihoz!		
 SPY-0386	spy_cartstoppedoffense01.mp3	Megállt a kocsi, uraim!	[confident]	2.516	8	3.18	LOW	[confident] Megállt a kocsi, uraim!		
 SPY-0387	spy_cartstoppedoffense02.mp3	Az ördögbe! Megállt a kocsi!	[frustrated]	2.803	9	3.21	LOW	[frustrated] Az ördögbe! Megállt a kocsi!		
-SPY-0388	spy_cartstoppedoffense03.mp3	Miért áll az az átkozott kocsi?!	[frustrated]	2.620	10	3.82	LOW	[frustrated] Miért áll az az átkozott kocsi?!		
+SPY-0388	spy_cartstoppedoffense03.mp3	Miért áll az az átkozott kocsi?!	[frustrated][doubtful]	2.620	10	3.82	LOW	[frustrated] [doubtful] Miért áll az az átkozott kocsi?!		
 SPY-0389	spy_cheers01.mp3	Nekem ez napi rutin.	[proud]	1.366	7	5.12	REVIEW	[proud] Nekem ez napi rutin.		
 SPY-0390	spy_cheers02.mp3	Megható.	[sarcastic]	1.079	3	2.78	LOW	[sarcastic] Megható.		
 SPY-0391	spy_cheers03.mp3	Természetesen!	[confident]	1.210	5	4.13	LOW	[confident] Természetesen!		
-SPY-0392	spy_cheers04.mp3	Mit vártak?	[sarcastic]	1.392	3	2.16	LOW	[sarcastic] Mit vártak?		
+SPY-0392	spy_cheers04.mp3	Mit vártak?	[sarcastic][doubtful]	1.392	3	2.16	LOW	[sarcastic] [doubtful] Mit vártak?		
 SPY-0393	spy_cheers05.mp3	Hogyne.	[indifferent]	0.844	2	2.37	LOW	[indifferent] Hogyne.		
 SPY-0394	spy_cheers06.mp3	Remek!	[satisfied]	0.765	2	2.61	LOW	[satisfied] Remek!		
 SPY-0395	spy_cheers07.mp3	Ez nem volt kérdéses.	[proud]	2.019	6	2.97	LOW	[proud] Ez nem volt kérdéses.		
@@ -409,18 +409,18 @@ SPY-0407	spy_cloakedspyidentify07.mp3	Az a Kém nem a miénk!	[determined][shout
 SPY-0408	spy_cloakedspyidentify08.mp3	A Szanitéc egy Kém!	[determined][shouting]	1.419	6	4.23	LOW	[determined][shouting] A Szanitéc egy Kém!		
 SPY-0409	spy_cloakedspyidentify09.mp3	A Mérnök egy Kém!	[determined][shouting]	1.497	5	3.34	LOW	[determined][shouting] A Mérnök egy Kém!		
 SPY-0410	spy_cloakedspyidentify10.mp3	A Mesterlövész egy Kém!	[determined][shouting]	1.471	7	4.76	REVIEW	[determined][shouting] A Mesterlövész egy Kém!		
-SPY-0411	spy_dominationdemoman01.mp3	Bumm? Bumm, maga részeges nyomorult!	[disdainful][sarcastic]	3.090	10	3.24	LOW	[disdainful][sarcastic] Bumm? Bumm, maga részeges nyomorult!		
-SPY-0412	spy_dominationdemoman02.mp3	Ízlik a whisky?	[disdainful][sarcastic]	2.019	4	1.98	LOW	[disdainful][sarcastic] Ízlik a whisky?		
+SPY-0411	spy_dominationdemoman01.mp3	Bumm? Bumm, maga részeges nyomorult!	[disdainful][sarcastic]	3.090	10	3.24	LOW	[disdainful][sarcastic] [doubtful] Bumm? Bumm, maga részeges nyomorult!		
+SPY-0412	spy_dominationdemoman02.mp3	Ízlik a whisky?	[disdainful][sarcastic][doubtful]	2.019	4	1.98	LOW	[disdainful][sarcastic] [doubtful] Ízlik a whisky?		
 SPY-0413	spy_dominationdemoman03.mp3	Önnek is bumm, uram.	[disdainful][sarcastic]	1.732	6	3.46	LOW	[disdainful][sarcastic] Önnek is bumm, uram.		
 SPY-0414	spy_dominationdemoman04.mp3	Ne búsuljon! Ügyesen dobálta azokat a kis golyóit!	[disdainful][sarcastic]	4.344	18	4.14	LOW	[disdainful][sarcastic] Ne búsuljon! Ügyesen dobálta azokat a kis golyóit!		
 SPY-0415	spy_dominationdemoman05.mp3	A fekete skót küklopsz kihalt!	[disdainful][sarcastic]	3.691	9	2.44	LOW	[disdainful][sarcastic] A fekete skót küklopsz kihalt!		
 SPY-0416	spy_dominationdemoman06.mp3	Befejeztem a mája munkáját!	[disdainful][sarcastic]	2.568	10	3.89	LOW	[disdainful][sarcastic] Befejeztem a mája munkáját!		
-SPY-0417	spy_dominationdemoman07.mp3	Tudja, mim van, ami önnek nincs? Májam, térlátásom és pulzusom!	[disdainful][sarcastic]	5.520	19	3.44	LOW	[disdainful][sarcastic] Tudja, mim van, ami önnek nincs? Májam, térlátásom és pulzusom!		
+SPY-0417	spy_dominationdemoman07.mp3	Tudja, mim van, ami önnek nincs? Májam, térlátásom és pulzusom!	[disdainful][sarcastic]	5.520	19	3.44	LOW	[disdainful][sarcastic] [doubtful] Tudja, mim van, ami önnek nincs? Májam, térlátásom és pulzusom!		
 SPY-0418	spy_dominationengineer01.mp3	Jippijájé! Halott, bunkó barátom!	[contemptuous][sarcastic]	3.534	11	3.11	LOW	[contemptuous][sarcastic] Jippijájé! Halott, bunkó barátom!		
-SPY-0419	spy_dominationengineer02.mp3	Hogy s mint, pajtás?	[indifferent][sarcastic]	1.288	4	3.11	LOW	[indifferent][sarcastic] Hogy s mint, pajtás?		
+SPY-0419	spy_dominationengineer02.mp3	Hogy s mint, pajtás?	[indifferent][sarcastic][doubtful]	1.288	4	3.11	LOW	[indifferent][sarcastic] [doubtful] Hogy s mint, pajtás?		
 SPY-0420	spy_dominationengineer03.mp3	Jó utat, melós!	[indifferent][sarcastic]	2.307	5	2.17	LOW	[indifferent][sarcastic] Jó utat, melós!		
-SPY-0421	spy_dominationengineer04.mp3	Csavarkulcsot dobtam a terveibe?	[sarcastic][chuckling]	3.456	11	3.18	LOW	[sarcastic][chuckling] Csavarkulcsot dobtam a terveibe?		
-SPY-0422	spy_dominationengineer05.mp3	Nem éppen villámkezű, igaz, pajtás?	[disdainful][sarcastic]	2.725	11	4.04	LOW	[disdainful][sarcastic] Nem éppen villámkezű, igaz, pajtás?		
+SPY-0421	spy_dominationengineer04.mp3	Csavarkulcsot dobtam a terveibe?	[sarcastic][chuckling][doubtful]	3.456	11	3.18	LOW	[sarcastic][chuckling] [doubtful] Csavarkulcsot dobtam a terveibe?		
+SPY-0422	spy_dominationengineer05.mp3	Nem éppen villámkezű, igaz, pajtás?	[disdainful][sarcastic][doubtful]	2.725	11	4.04	LOW	[disdainful][sarcastic] [doubtful] Nem éppen villámkezű, igaz, pajtás?		
 SPY-0423	spy_dominationengineer06.mp3	Nyeregbe! Irány a pokol!	[disdainful][sarcastic]	2.228	8	3.59	LOW	[disdainful][sarcastic] Nyeregbe! Irány a pokol!		
 SPY-0424	spy_dominationheavy01.mp3	Ó, kövér uram! Ez már igazán kínos!	[contemptuous][sarcastic]	3.613	12	3.32	LOW	[contemptuous][sarcastic] Ó, kövér uram! Ez már igazán kínos!		
 SPY-0425	spy_dominationheavy02.mp3	Undorít, kövér uram!	[disgusted][contemptuous]	2.594	7	2.70	LOW	[disgusted][contemptuous] Undorít, kövér uram!		
@@ -429,13 +429,13 @@ SPY-0427	spy_dominationheavy04.mp3	Megvertem, maga felfújt, ostoba hájpacni!	[
 SPY-0428	spy_dominationheavy05.mp3	Úgy halt meg, ahogy élt: hájasan!	[contemptuous]	3.691	9	2.44	LOW	[contemptuous] Úgy halt meg, ahogy élt: hájasan!		
 SPY-0429	spy_dominationheavy06.mp3	A szendvicse sem menti meg, hájas uram!	[contemptuous][sarcastic]	3.456	12	3.47	LOW	[contemptuous][sarcastic] A szendvicse sem menti meg, hájas uram!		
 SPY-0430	spy_dominationheavy07.mp3	Kár, hogy ez nem piteevő verseny!	[disdainful][sarcastic]	3.717	10	2.69	LOW	[disdainful][sarcastic] Kár, hogy ez nem piteevő verseny!		
-SPY-0431	spy_dominationheavy08.mp3	Mi az? A háj elvette a szavát?	[sarcastic][chuckling]	4.370	10	2.29	LOW	[sarcastic][chuckling] Mi az? A háj elvette a szavát?		
+SPY-0431	spy_dominationheavy08.mp3	Mi az? A háj elvette a szavát?	[sarcastic][chuckling]	4.370	10	2.29	LOW	[sarcastic][chuckling] [doubtful] Mi az? [doubtful] A háj elvette a szavát?		
 SPY-0432	spy_dominationmedic01.mp3	A nevetés a legjobb orvosság!	[sarcastic][chuckling]	4.370	10	2.29	LOW	[sarcastic][chuckling] A nevetés a legjobb orvosság!		
 SPY-0433	spy_dominationmedic02.mp3	Szanitéc! Szanitéc! Szanitéc!	[sarcastic][shouting]	3.900	9	2.31	LOW	[sarcastic][shouting] Szanitéc! Szanitéc! Szanitéc!		
 SPY-0434	spy_dominationmedic03.mp3	Ó, majdnem halálra gyógyított!	[disdainful][sarcastic]	4.109	9	2.19	LOW	[disdainful][sarcastic] Ó, majdnem halálra gyógyított!		
 SPY-0435	spy_dominationmedic04.mp3	Láttam a röntgenképét. Ön kontár!	[contemptuous][sarcastic]	3.874	10	2.58	LOW	[contemptuous][sarcastic] Láttam a röntgenképét. Ön kontár!		
 SPY-0436	spy_dominationmedic05.mp3	Maga förtelmes orvos!	[contemptuous]	4.214	7	1.66	LOW	[contemptuous] Maga förtelmes orvos!		
-SPY-0437	spy_dominationmedic06.mp3	Fáj, ha ezt teszem? Fáj, mi?	[disdainful][sarcastic]	3.874	7	1.81	LOW	[disdainful][sarcastic] Fáj, ha ezt teszem? Fáj, mi?		
+SPY-0437	spy_dominationmedic06.mp3	Fáj, ha ezt teszem? Fáj, mi?	[disdainful][sarcastic]	3.874	7	1.81	LOW	[disdainful][sarcastic] [doubtful] Fáj, ha ezt teszem? [doubtful] Fáj, mi?		
 SPY-0438	spy_dominationpyro01.mp3	Megvertem, maga motyogó szörnyszülött!	[contemptuous][sarcastic]	3.064	11	3.59	LOW	[contemptuous][sarcastic] Megvertem, maga motyogó szörnyszülött!		
 SPY-0439	spy_dominationpyro02.mp3	Úgy harcol, mint egy nő!	[disdainful][sarcastic]	2.516	6	2.38	LOW	[disdainful][sarcastic] Úgy harcol, mint egy nő!		
 SPY-0440	spy_dominationpyro03.mp3	A világ hálás lesz, maga szörnyeteg!	[disdainful][sarcastic]	3.508	11	3.14	LOW	[disdainful][sarcastic] A világ hálás lesz, maga szörnyeteg!		
@@ -443,10 +443,10 @@ SPY-0441	spy_dominationpyro04.mp3	Égjen a pokolban, maga rém!	[disdainful][sar
 SPY-0442	spy_dominationpyro05.mp3	Mint az újramelegített halál!	[sarcastic][chuckling]	4.057	10	2.46	LOW	[sarcastic][chuckling] Mint az újramelegített halál!		
 SPY-0443	spy_dominationscout01.mp3	Megyek az anyjához!	[sarcastic][satisfied]	2.307	6	2.60	LOW	[sarcastic][satisfied] Megyek az anyjához!		
 SPY-0444	spy_dominationscout02.mp3	Ahogy élt, úgy halt: menekülve!	[disdainful][sarcastic]	3.247	9	2.77	LOW	[disdainful][sarcastic] Ahogy élt, úgy halt: menekülve!		
-SPY-0445	spy_dominationscout03.mp3	Ó, de fürge kis nyuszi volt! Ugye?	[disdainful][sarcastic]	3.796	10	2.63	LOW	[disdainful][sarcastic] Ó, de fürge kis nyuszi volt! Ugye?		
+SPY-0445	spy_dominationscout03.mp3	Ó, de fürge kis nyuszi volt! Ugye?	[disdainful][sarcastic]	3.796	10	2.63	LOW	[disdainful][sarcastic] Ó, de fürge kis nyuszi volt! [doubtful] Ugye?		
 SPY-0446	spy_dominationscout04.mp3	Itt nyugszik a Felderítő. Futott. Szűzen halt meg.	[contemptuous][sarcastic]	4.344	14	3.22	LOW	[contemptuous][sarcastic] Itt nyugszik a Felderítő. Futott. Szűzen halt meg.		
-SPY-0447	spy_dominationscout05.mp3	Hová lett a híres kitérése?	[disdainful][sarcastic]	2.646	10	3.78	LOW	[disdainful][sarcastic] Hová lett a híres kitérése?		
-SPY-0448	spy_dominationscout06.mp3	Kölcsönadná a fülesét? „Itt a Felderítő! A szivárványtól sírok! Vége!”	[sarcastic][shouting]	5.624	23	4.09	LOW	[sarcastic][shouting] Kölcsönadná a fülesét? „Itt a Felderítő! A szivárványtól sírok! Vége!”		
+SPY-0447	spy_dominationscout05.mp3	Hová lett a híres kitérése?	[disdainful][sarcastic][doubtful]	2.646	10	3.78	LOW	[disdainful][sarcastic] [doubtful] Hová lett a híres kitérése?		
+SPY-0448	spy_dominationscout06.mp3	Kölcsönadná a fülesét? „Itt a Felderítő! A szivárványtól sírok! Vége!”	[sarcastic][shouting]	5.624	23	4.09	LOW	[sarcastic][shouting] [doubtful] Kölcsönadná a fülesét? „Itt a Felderítő! A szivárványtól sírok! Vége!”		
 SPY-0449	spy_dominationscout07.mp3	Semmi személyes. Csak ideje volt befognia.	[disdainful][sarcastic]	3.195	14	4.38	LOW	[disdainful][sarcastic] Semmi személyes. Csak ideje volt befognia.		
 SPY-0450	spy_dominationscout08.mp3	Ön kocog. Én embereket ölök.	[disdainful][sarcastic]	4.997	10	2.00	LOW	[disdainful][sarcastic] Ön kocog. Én embereket ölök.		
 SPY-0451	spy_dominationsniper01.mp3	Bú! Maga undok vadember!	[disdainful][sarcastic]	2.646	8	3.02	LOW	[disdainful][sarcastic] Bú! Maga undok vadember!		
@@ -459,7 +459,7 @@ SPY-0457	spy_dominationsniper07.mp3	Pá, haver!	[indifferent][sarcastic]	3.273	3
 SPY-0458	spy_dominationsoldier01.mp3	Legközelebb igazi férfit küldjenek!	[disdainful][sarcastic]	3.482	12	3.45	LOW	[disdainful][sarcastic] Legközelebb igazi férfit küldjenek!		
 SPY-0459	spy_dominationsoldier02.mp3	Legyőztem, maga lomha fajankó!	[contemptuous][sarcastic]	3.064	10	3.26	LOW	[contemptuous][sarcastic] Legyőztem, maga lomha fajankó!		
 SPY-0460	spy_dominationsoldier03.mp3	Becsülettel halt meg. Az én szórakoztatásomra!	[disdainful][sarcastic]	3.926	15	3.82	LOW	[disdainful][sarcastic] Becsülettel halt meg. Az én szórakoztatásomra!		
-SPY-0461	spy_dominationsoldier04.mp3	Ó, Katona! Ki lép majd a helyére? Bárki!	[disdainful][sarcastic]	5.964	13	2.18	LOW	[disdainful][sarcastic] Ó, Katona! Ki lép majd a helyére? Bárki!		
+SPY-0461	spy_dominationsoldier04.mp3	Ó, Katona! Ki lép majd a helyére? Bárki!	[disdainful][sarcastic]	5.964	13	2.18	LOW	[disdainful][sarcastic] Ó, Katona! [doubtful] Ki lép majd a helyére? Bárki!		
 SPY-0462	spy_dominationsoldier05.mp3	Mehet a sírba a tehetségtelen baka!	[disdainful][sarcastic]	3.665	13	3.55	LOW	[disdainful][sarcastic] Mehet a sírba a tehetségtelen baka!		
 SPY-0463	spy_dominationspy01.mp3	Pokolba önnel és az ócska öltönyével!	[disdainful][sarcastic]	3.143	13	4.14	LOW	[disdainful][sarcastic] Pokolba önnel és az ócska öltönyével!		
 SPY-0464	spy_dominationspy02.mp3	Tudtuk, hogy Kém!	[disdainful][sarcastic]	2.176	4	1.84	LOW	[disdainful][sarcastic] Tudtuk, hogy Kém!		
@@ -483,7 +483,7 @@ SPY-0481	spy_helpme02.mp3	Segítsen, kérem!	[worried]	1.366	5	3.66	LOW	[worried
 SPY-0482	spy_helpme03.mp3	Segítség kell nekem!	[worried]	1.654	6	3.63	LOW	[worried] Segítség kell nekem!		
 SPY-0483	spy_helpmecapture01.mp3	Segítsen a foglalásban!	[determined][shouting]	1.601	8	5.00	REVIEW	[determined][shouting] Segítsen a foglalásban!		
 SPY-0484	spy_helpmecapture02.mp3	Segítsen elfoglalni!	[determined][shouting]	1.497	7	4.68	REVIEW	[determined][shouting] Segítsen elfoglalni!		
-SPY-0485	spy_helpmecapture03.mp3	Segítene ezt elfoglalni?	[determined]	2.255	9	3.99	LOW	[determined] Segítene ezt elfoglalni?		
+SPY-0485	spy_helpmecapture03.mp3	Segítene ezt elfoglalni?	[determined][curious]	2.255	9	3.99	LOW	[determined] [curious] Segítene ezt elfoglalni?		
 SPY-0486	spy_helpmedefend01.mp3	Védjünk együtt!	[determined][shouting]	1.236	4	3.24	LOW	[determined][shouting] Védjünk együtt!		
 SPY-0487	spy_helpmedefend02.mp3	Erősítés kell ide!	[determined][shouting]	1.784	7	3.92	LOW	[determined][shouting] Erősítés kell ide!		
 SPY-0488	spy_helpmedefend03.mp3	Segítsen megvédeni!	[determined]	1.863	7	3.76	LOW	[determined] Segítsen megvédeni!		
@@ -503,11 +503,11 @@ SPY-0501	spy_item_unicorn_round_start03.mp3	Ha nálam szebb egyszarvút találok
 SPY-0502	spy_item_unicorn_round_start04.mp3	Az egyszarvúbarátság varázsa pezseg az ereimben!	[proud]	5.285	17	3.22	LOW	[proud] Az egyszarvúbarátság varázsa pezseg az ereimben!		
 SPY-0503	spy_item_unicorn_round_start05.mp3	Ma én vagyok a pónik istene!	[delighted][proud]	2.908	10	3.44	LOW	[delighted][proud] Ma én vagyok a pónik istene!		
 SPY-0504	spy_item_unicorn_round_start06.mp3	Én vagyok a legszebb egyszarvú!	[proud]	2.725	9	3.30	LOW	[proud] Én vagyok a legszebb egyszarvú!		
-SPY-0505	spy_jaratehit01.mp3	Ez meg mi? Mon Dieu!	[surprised][disgusted]	2.960	7	2.36	LOW	[surprised][disgusted] Ez meg mi? Mon Dieu!		
-SPY-0506	spy_jaratehit02.mp3	Húgy?! Neeeem!	[disgusted][shouting]	3.143	5	1.59	LOW	[disgusted][shouting] Húgy?! Neeeem!		
+SPY-0505	spy_jaratehit01.mp3	Ez meg mi? Mon Dieu!	[surprised][disgusted]	2.960	7	2.36	LOW	[surprised][disgusted] [confused] Ez meg mi? Mon Dieu!		
+SPY-0506	spy_jaratehit02.mp3	Húgy?! Neeeem!	[disgusted][shouting]	3.143	5	1.59	LOW	[disgusted][shouting] [curious] Húgy?! Neeeem!		
 SPY-0507	spy_jaratehit03.mp3	Gyűlölöm magát!	[angry][disgusted]	2.307	5	2.17	LOW	[angry][disgusted] Gyűlölöm magát!		
 SPY-0508	spy_jaratehit04.mp3	Ezt még keservesen megbánja!	[angry][shouting]	3.352	9	2.68	LOW	[angry][shouting] Ezt még keservesen megbánja!		
-SPY-0509	spy_jaratehit05.mp3	Húgy?!	[surprised][disgusted]	2.281	1	0.44	LOW	[surprised][disgusted] Húgy?!		
+SPY-0509	spy_jaratehit05.mp3	Húgy?!	[surprised][disgusted][confused]	2.281	1	0.44	LOW	[surprised][disgusted] [confused] Húgy?!		
 SPY-0510	spy_jaratehit06.mp3	Fúj! Undorító!	[disgusted]	1.628	5	3.07	LOW	[disgusted] Fúj! Undorító!		
 SPY-0511	spy_jeers01.mp3	Pfff!	[disdainful][sighing]	0.975	0	0.00	UNMEASURABLE	[disdainful][sighing] Pfff!		
 SPY-0512	spy_jeers02.mp3	Micsoda csalódás!	[disappointed][sarcastic]	1.654	6	3.63	LOW	[disappointed][sarcastic] Micsoda csalódás!		
@@ -526,7 +526,7 @@ SPY-0524	spy_medic03.mp3	Szanitéc!	[worried][shouting]	0.635	3	4.72	REVIEW	[wor
 SPY-0525	spy_medicfollow01.mp3	Erre, Doktor!	[determined]	1.053	4	3.80	LOW	[determined] Erre, Doktor!		
 SPY-0526	spy_medicfollow02.mp3	Kövessen, Doktor!	[determined]	1.105	5	4.52	REVIEW	[determined] Kövessen, Doktor!		
 SPY-0527	spy_meleedare01.mp3	Intézzük el úriemberként!	[sarcastic]	1.941	9	4.64	REVIEW	[sarcastic] Intézzük el úriemberként!		
-SPY-0528	spy_meleedare02.mp3	Úri ökölharc?	[sarcastic]	1.236	5	4.05	LOW	[sarcastic] Úri ökölharc?		
+SPY-0528	spy_meleedare02.mp3	Úri ökölharc?	[sarcastic][doubtful]	1.236	5	4.05	LOW	[sarcastic] [doubtful] Úri ökölharc?		
 SPY-0529	spy_moveup01.mp3	Előre, uraim!	[determined][shouting]	1.105	6	5.43	REVIEW	[determined][shouting] Előre, uraim!		
 SPY-0530	spy_moveup02.mp3	Előre a csapattal!	[determined][shouting]	1.392	7	5.03	REVIEW	[determined][shouting] Előre a csapattal!		
 SPY-0531	spy_mvm_loot_common01.mp3	Nagyon szép.	[satisfied]	1.419	3	2.11	LOW	[satisfied] Nagyon szép.		
@@ -578,7 +578,7 @@ SPY-0576	spy_positivevocalization04.mp3	Elsőrangú!	[satisfied]	0.922	4	4.34	LO
 SPY-0577	spy_positivevocalization05.mp3	Kiváló!	[satisfied]	1.001	3	3.00	LOW	[satisfied] Kiváló!		
 SPY-0578	spy_revenge01.mp3	Visszatértem, tökfilkó!	[sarcastic]	1.915	7	3.66	LOW	[sarcastic] Visszatértem, tökfilkó!		
 SPY-0579	spy_revenge02.mp3	Visszatértem, maga ostoba félkegyelmű!	[sarcastic]	2.934	13	4.43	LOW	[sarcastic] Visszatértem, maga ostoba félkegyelmű!		
-SPY-0580	spy_revenge03.mp3	Netán elfelejtett?	[sarcastic]	1.810	6	3.31	LOW	[sarcastic] Netán elfelejtett?		
+SPY-0580	spy_revenge03.mp3	Netán elfelejtett?	[sarcastic][doubtful]	1.810	6	3.31	LOW	[sarcastic] [doubtful] Netán elfelejtett?		
 SPY-0581	spy_rpscountgo01.mp3	Rajta!	[confident][shouting]	0.609	2	3.28	LOW	[confident][shouting] Rajta!		
 SPY-0582	spy_rpscountgo02.mp3	Most!	[confident][shouting]	0.687	1	1.46	LOW	[confident][shouting] Most!		
 SPY-0583	spy_rpscountgo03.mp3	Most jön!	[confident][shouting]	0.922	2	2.17	LOW	[confident][shouting] Most jön!		
@@ -591,7 +591,7 @@ SPY-0589	spy_rpscountscissor01.mp3	Olló!	[confident][shouting]	0.713	2	2.81	LOW
 SPY-0590	spy_rpscountscissor02.mp3	Olló!	[confident][shouting]	0.948	2	2.11	LOW	[confident][shouting] Olló!		
 SPY-0591	spy_rpscountthree01.mp3	Három!	[confident][shouting]	0.635	2	3.15	LOW	[confident][shouting] Három!		
 SPY-0592	spy_rpscounttwo01.mp3	Kettő!	[confident][shouting]	0.635	2	3.15	LOW	[confident][shouting] Kettő!		
-SPY-0593	spy_rpshold01.mp3	Nos? Valaki?	[confident]	0.948	4	4.22	LOW	[confident] Nos? Valaki?		
+SPY-0593	spy_rpshold01.mp3	Nos? Valaki?	[confident]	0.948	4	4.22	LOW	[confident] [curious] Nos? [curious] Valaki?		
 SPY-0594	spy_rpslose01.mp3	Ó, ne már!	[frustrated]	1.210	3	2.48	LOW	[frustrated] Ó, ne már!		
 SPY-0595	spy_rpslose02.mp3	Ó, micsoda kár!	[frustrated]	1.340	5	3.73	LOW	[frustrated] Ó, micsoda kár!		
 SPY-0596	spy_rpspaperwin01.mp3	Papír fedi a követ!	[proud]	1.810	7	3.87	LOW	[proud] Papír fedi a követ!		
@@ -610,13 +610,13 @@ SPY-0608	spy_sentryahead01.mp3	Őrgépágyú előttünk!	[worried][shouting]	1.1
 SPY-0609	spy_sentryahead02.mp3	Őrgépágyú!	[worried][shouting]	0.948	4	4.22	LOW	[worried][shouting] Őrgépágyú!		
 SPY-0610	spy_sf12_badmagic01.mp3	Ó, ne.	[surprised]	0.948	2	2.11	LOW	[surprised] Ó, ne.		
 SPY-0611	spy_sf12_badmagic02.mp3	A teringettét!	[surprised]	1.549	5	3.23	LOW	[surprised] A teringettét!		
-SPY-0612	spy_sf12_badmagic03.mp3	Mi a pokol?	[surprised]	1.445	4	2.77	LOW	[surprised] Mi a pokol?		
+SPY-0612	spy_sf12_badmagic03.mp3	Mi a pokol?	[surprised][confused]	1.445	4	2.77	LOW	[surprised] [confused] Mi a pokol?		
 SPY-0613	spy_sf12_badmagic04.mp3	Ó, hát fantastique.	[sarcastic][disappointed]	2.255	7	3.10	LOW	[sarcastic][disappointed] Ó, hát fantastique.		
 SPY-0614	spy_sf12_badmagic05.mp3	Neeem!	[scared][shouting]	1.262	3	2.38	LOW	[scared][shouting] Neeem!		
 SPY-0615	spy_sf12_badmagic06.mp3	Ne, ezt ne!	[scared][shouting]	1.314	3	2.28	LOW	[scared][shouting] Ne, ezt ne!		
 SPY-0616	spy_sf12_badmagic07.mp3	Erről egy szót se!	[worried][shouting]	1.680	5	2.98	LOW	[worried][shouting] Erről egy szót se!		
 SPY-0617	spy_sf12_badmagic08.mp3	Ó, Mon Dieu!	[surprised]	2.803	5	1.78	LOW	[surprised] Ó, Mon Dieu!		
-SPY-0618	spy_sf12_dancing01.mp3	Irigy?	[sarcastic]	1.523	2	1.31	LOW	[sarcastic] Irigy?		
+SPY-0618	spy_sf12_dancing01.mp3	Irigy?	[sarcastic][doubtful]	1.523	2	1.31	LOW	[sarcastic] [doubtful] Irigy?		
 SPY-0619	spy_sf12_falling02.mp3	Mozduljon már! Nincs egész napom!	[scared][shouting]	4.710	9	1.91	LOW	[scared][shouting] Mozduljon már! Nincs egész napom!		
 SPY-0620	spy_sf12_goodmagic01.mp3	Hm. Nem rossz.	[satisfied]	2.176	2	0.92	LOW	[satisfied] Hm. Nem rossz.		
 SPY-0621	spy_sf12_goodmagic02.mp3	No lám!	[satisfied][chuckling]	2.855	2	0.70	LOW	[satisfied][chuckling] No lám!		
@@ -634,7 +634,7 @@ SPY-0632	spy_sf13_influx_small04.mp3	Hehehe!	[delighted][laughing]	0.975	3	3.08	
 SPY-0633	spy_sf13_magic_reac01.mp3	Ó, ne!	[scared]	1.392	2	1.44	LOW	[scared] Ó, ne!		
 SPY-0634	spy_sf13_magic_reac02.mp3	Ó, a francba!	[frustrated]	2.072	4	1.93	LOW	[frustrated] Ó, a francba!		
 SPY-0635	spy_sf13_magic_reac03.mp3	Mi a pokol ez?!	[confused][scared]	2.019	5	2.48	LOW	[confused][scared] Mi a pokol ez?!		
-SPY-0636	spy_sf13_magic_reac04.mp3	Maga mit művelt?!	[angry][shouting]	1.523	5	3.28	LOW	[angry][shouting] Maga mit művelt?!		
+SPY-0636	spy_sf13_magic_reac04.mp3	Maga mit művelt?!	[angry][shouting][doubtful]	1.523	5	3.28	LOW	[angry][shouting] [doubtful] Maga mit művelt?!		
 SPY-0637	spy_sf13_magic_reac05.mp3	Isten óvjon!	[surprised]	1.497	4	2.67	LOW	[surprised] Isten óvjon!		
 SPY-0638	spy_sf13_magic_reac06.mp3	Maga hülye! Mind végünk van!	[scared][angry]	3.744	8	2.14	LOW	[scared][angry] Maga hülye! Mind végünk van!		
 SPY-0639	spy_sf13_midnight01.mp3	A híd leereszkedett!	[excited]	1.654	7	4.23	LOW	[excited] A híd leereszkedett!		
@@ -646,7 +646,7 @@ SPY-0644	spy_sf13_midnight06.mp3	Most, uraim! Vigyenek, amit csak bírnak!	[exci
 SPY-0645	spy_sf13_midnight08.mp3	Gyorsan! A szigetre!	[excited]	1.993	6	3.01	LOW	[excited] Gyorsan! A szigetre!		
 SPY-0646	spy_sf13_round_start01.mp3	Holttestet már tüntettem el az éj leple alatt. Nem is egyszer.	[confident][sarcastic]	4.135	18	4.35	LOW	[confident][sarcastic] Holttestet már tüntettem el az éj leple alatt. Nem is egyszer.		
 SPY-0647	spy_sf13_round_start02.mp3	Ha nem történik semmi természetfeletti, gyerekjáték lesz.	[confident][sarcastic]	4.397	18	4.09	LOW	[confident][sarcastic] Ha nem történik semmi természetfeletti, gyerekjáték lesz.		
-SPY-0648	spy_sf13_round_start03.mp3	Miért mindig ilyen megbízás jut nekünk?	[frustrated][sarcastic]	4.188	12	2.87	LOW	[frustrated][sarcastic] Miért mindig ilyen megbízás jut nekünk?		
+SPY-0648	spy_sf13_round_start03.mp3	Miért mindig ilyen megbízás jut nekünk?	[frustrated][sarcastic][doubtful]	4.188	12	2.87	LOW	[frustrated][sarcastic] [doubtful] Miért mindig ilyen megbízás jut nekünk?		
 SPY-0649	spy_sf13_round_start04.mp3	Uraim, toljuk a hullát a pokolba!	[disdainful][sarcastic]	3.404	12	3.53	LOW	[disdainful][sarcastic] Uraim, toljuk a hullát a pokolba!		
 SPY-0650	spy_sf13_round_start05.mp3	Ennek a hullának a pokolban a helye. Vigyük haza!	[disdainful][sarcastic]	4.475	17	3.80	LOW	[disdainful][sarcastic] Ennek a hullának a pokolban a helye. Vigyük haza!		
 SPY-0651	spy_sf13_round_start06.mp3	Adjuk meg ennek a nyomorultnak, ami jár!	[determined][disdainful]	3.561	13	3.65	LOW	[determined][disdainful] Adjuk meg ennek a nyomorultnak, ami jár!		
@@ -713,7 +713,7 @@ SPY-0711	spy_tietaunt05.mp3	He-he! Farkas a bárányok között!	[proud][chuckli
 SPY-0712	spy_tietaunt06.mp3	Mint farkas a bárányok között.	[proud]	2.699	9	3.33	LOW	[proud] Mint farkas a bárányok között.		
 SPY-0713	spy_tietaunt07.mp3	Maga jóképű ördög! Eszébe ne jusson meghalni!	[proud][confident]	3.508	16	4.56	REVIEW	[proud][confident] Maga jóképű ördög! Eszébe ne jusson meghalni!		
 SPY-0714	spy_tietaunt08.mp3	Megtiszteltetés, ha egy ilyen szép férfi öli meg.	[proud][sarcastic]	4.214	15	3.56	LOW	[proud][sarcastic] Megtiszteltetés, ha egy ilyen szép férfi öli meg.		
-SPY-0715	spy_tietaunt09.mp3	Vért fröcskölni egy háromezer dolláros öltönyre? Micsoda barbárság!	[disgusted][sarcastic]	4.318	21	4.86	REVIEW	[disgusted][sarcastic] Vért fröcskölni egy háromezer dolláros öltönyre? Micsoda barbárság!		
+SPY-0715	spy_tietaunt09.mp3	Vért fröcskölni egy háromezer dolláros öltönyre? Micsoda barbárság!	[disgusted][sarcastic]	4.318	21	4.86	REVIEW	[disgusted][sarcastic] [doubtful] Vért fröcskölni egy háromezer dolláros öltönyre? Micsoda barbárság!		
 SPY-0716	spy_yes01.mp3	Igen.	[confident]	0.792	2	2.53	LOW	[confident] Igen.		
 SPY-0717	spy_yes02.mp3	Hát persze.	[confident]	1.079	3	2.78	LOW	[confident] Hát persze.		
 SPY-0718	spy_yes03.mp3	Hogyne!	[confident]	0.792	2	2.53	LOW	[confident] Hogyne!		
@@ -785,7 +785,7 @@ SPY-0783	taunts/spy/spy_taunt_flip_admire_18.mp3	Lassan, kérem.	[sarcastic]	1.3
 SPY-0784	taunts/spy/spy_taunt_flip_admire_20.mp3	Azért ennyire ne lelkesedjen!	[sarcastic][frustrated]	1.863	10	5.37	REVIEW	[sarcastic][frustrated] Azért ennyire ne lelkesedjen!		
 SPY-0785	taunts/spy/spy_taunt_flip_end_07.mp3	És most ezt!	[sarcastic]	1.628	3	1.84	LOW	[sarcastic] És most ezt!		
 SPY-0786	taunts/spy/spy_taunt_flip_end_12.mp3	Nagy finálé!	[sarcastic]	0.948	4	4.22	LOW	[sarcastic] Nagy finálé!		
-SPY-0787	taunts/spy/spy_taunt_flip_end_14.mp3	Könnyűnek tűnik, nemde?	[sarcastic]	1.419	7	4.93	REVIEW	[sarcastic] Könnyűnek tűnik, nemde?		
+SPY-0787	taunts/spy/spy_taunt_flip_end_14.mp3	Könnyűnek tűnik, nemde?	[sarcastic][doubtful]	1.419	7	4.93	REVIEW	[sarcastic] [doubtful] Könnyűnek tűnik, nemde?		
 SPY-0788	taunts/spy/spy_taunt_flip_end_16.mp3	Piruett!	[sarcastic]	0.896	3	3.35	LOW	[sarcastic] Piruett!		
 SPY-0789	taunts/spy/spy_taunt_flip_exert_01.mp3	Hmmgh!	[frustrated][groaning]	0.661	0	0.00	UNMEASURABLE	[frustrated][groaning] Hmmgh!		
 SPY-0790	taunts/spy/spy_taunt_flip_exert_02.mp3	Uhh!	[frustrated][groaning]	0.713	1	1.40	LOW	[frustrated][groaning] Uhh!		
@@ -833,7 +833,7 @@ SPY-0831	taunts/spy/spy_taunt_rps_exert_10.mp3	Három!	[confident][shouting]	0.5
 SPY-0832	taunts/spy/spy_taunt_rps_exert_28.mp3	Háromra!	[confident][shouting]	0.792	3	3.79	LOW	[confident][shouting] Háromra!		
 SPY-0833	taunts/spy/spy_taunt_rps_int_01.mp3	Kő, papír, olló!	[confident]	1.523	5	3.28	LOW	[confident] Kő, papír, olló!		
 SPY-0834	taunts/spy/spy_taunt_rps_int_05.mp3	Játsszunk!	[confident]	1.027	2	1.95	LOW	[confident] Játsszunk!		
-SPY-0835	taunts/spy/spy_taunt_rps_int_07.mp3	Ki játszik velem?	[confident]	1.105	5	4.52	REVIEW	[confident] Ki játszik velem?		
+SPY-0835	taunts/spy/spy_taunt_rps_int_07.mp3	Ki játszik velem?	[confident][curious]	1.105	5	4.52	REVIEW	[confident] [curious] Ki játszik velem?		
 SPY-0836	taunts/spy/spy_taunt_rps_int_08.mp3	Álljon ki ellenem!	[confident]	2.019	6	2.97	LOW	[confident] Álljon ki ellenem!		
 SPY-0837	taunts/spy/spy_taunt_rps_lose_05.mp3	A pokolba is!	[angry][frustrated]	0.896	5	5.58	HIGH	[angry][frustrated] A pokolba is!	Az ördögbe!	4.46
 SPY-0838	taunts/spy/spy_taunt_rps_lose_12.mp3	Győznöm kellett!	[frustrated][disappointed]	1.079	4	3.71	LOW	[frustrated][disappointed] Győznöm kellett!		
@@ -846,11 +846,11 @@ SPY-0844	taunts/spy/spy_tnt_nutkick_kick03.mp3	Mulatságos!	[satisfied][sarcasti
 SPY-0845	taunts/spy/spy_tnt_nutkick_kick04.mp3	Hoho!	[delighted][laughing]	1.001	2	2.00	LOW	[delighted][laughing] Hoho!		
 SPY-0846	taunts/spy/spy_trade_01.mp3	Fenséges.	[proud]	1.288	3	2.33	LOW	[proud] Fenséges.		
 SPY-0847	taunts/spy/spy_trade_03.mp3	Micsoda kincs.	[proud][delighted]	1.105	4	3.62	LOW	[proud][delighted] Micsoda kincs.		
-SPY-0848	taunts/spy/spy_trade_05.mp3	Irigy?	[sarcastic]	0.818	2	2.44	LOW	[sarcastic] Irigy?		
+SPY-0848	taunts/spy/spy_trade_05.mp3	Irigy?	[sarcastic][doubtful]	0.818	2	2.44	LOW	[sarcastic] [doubtful] Irigy?		
 SPY-0849	taunts/spy/spy_trade_08.mp3	Elegáns.	[proud]	1.053	3	2.85	LOW	[proud] Elegáns.		
-SPY-0850	taunts/spy/spy_trade_09.mp3	Megeszi az irigység, igaz?	[sarcastic]	2.150	9	4.19	LOW	[sarcastic] Megeszi az irigység, igaz?		
-SPY-0851	taunts/spy/spy_trade_11.mp3	Nos, mit szól?	[sarcastic]	0.922	3	3.25	LOW	[sarcastic] Nos, mit szól?		
-SPY-0852	taunts/spy/spy_trade_13.mp3	Lenyűgöző, nemde?	[proud]	1.288	6	4.66	REVIEW	[proud] Lenyűgöző, nemde?		
+SPY-0850	taunts/spy/spy_trade_09.mp3	Megeszi az irigység, igaz?	[sarcastic][doubtful]	2.150	9	4.19	LOW	[sarcastic] [doubtful] Megeszi az irigység, igaz?		
+SPY-0851	taunts/spy/spy_trade_11.mp3	Nos, mit szól?	[sarcastic][doubtful]	0.922	3	3.25	LOW	[sarcastic] [doubtful] Nos, mit szól?		
+SPY-0852	taunts/spy/spy_trade_13.mp3	Lenyűgöző, nemde?	[proud][curious]	1.288	6	4.66	REVIEW	[proud] [curious] Lenyűgöző, nemde?		
 SPY-0853	taunts/spy/spy_trade_17.mp3	Gyűjteményem gyöngye.	[proud]	1.575	6	3.81	LOW	[proud] Gyűjteményem gyöngye.		
 SPY-0854	taunts/spy/spy_trade_18.mp3	Gyűjteményem koronája.	[proud]	1.941	8	4.12	LOW	[proud] Gyűjteményem koronája.		
 SPY-0855	taunts/spy/spy_trade_20.mp3	A jó ízlésnek ára van.	[proud]	1.837	8	4.35	LOW	[proud] A jó ízlésnek ára van.		
@@ -858,18 +858,18 @@ SPY-0856	taunts/spy/spy_trade_22.mp3	A luxus sosem olcsó. Hála az égnek.	[pro
 SPY-0857	taunts/spy_feelgood01.mp3	Très bon a kedvem!	[happy][proud]	1.366	4	2.93	LOW	[happy][proud] Très bon a kedvem!		
 SPY-0858	taunts/spy_highfive01.mp3	Csapjon bele!	[confident]	1.053	4	3.80	LOW	[confident] Csapjon bele!		
 SPY-0859	taunts/spy_highfive02.mp3	Csapjon ide!	[confident]	0.948	4	4.22	LOW	[confident] Csapjon ide!		
-SPY-0860	taunts/spy_highfive03.mp3	Ki csatlakozik?	[confident]	1.210	5	4.13	LOW	[confident] Ki csatlakozik?		
+SPY-0860	taunts/spy_highfive03.mp3	Ki csatlakozik?	[confident][curious]	1.210	5	4.13	LOW	[confident] [curious] Ki csatlakozik?		
 SPY-0861	taunts/spy_highfive04.mp3	Bízzon bennem.	[confident][sarcastic]	0.948	4	4.22	LOW	[confident][sarcastic] Bízzon bennem.		
 SPY-0862	taunts/spy_highfive05.mp3	Ez nem csapda.	[confident][sarcastic]	1.523	4	2.63	LOW	[confident][sarcastic] Ez nem csapda.		
 SPY-0863	taunts/spy_highfive06.mp3	Várok.	[bored]	1.183	2	1.69	LOW	[bored] Várok.		
 SPY-0864	taunts/spy_highfive07.mp3	Uraim!	[confident]	0.739	3	4.06	LOW	[confident] Uraim!		
-SPY-0865	taunts/spy_highfive08.mp3	Ki tart velem?	[confident]	0.948	4	4.22	LOW	[confident] Ki tart velem?		
+SPY-0865	taunts/spy_highfive08.mp3	Ki tart velem?	[confident][curious]	0.948	4	4.22	LOW	[confident] [curious] Ki tart velem?		
 SPY-0866	taunts/spy_highfive09.mp3	Fent csapjon!	[confident][shouting]	0.792	3	3.79	LOW	[confident][shouting] Fent csapjon!		
 SPY-0867	taunts/spy_highfive10.mp3	Ha lógva hagy, megbánja!	[frustrated]	3.038	7	2.30	LOW	[frustrated] Ha lógva hagy, megbánja!		
 SPY-0868	taunts/spy_highfive11.mp3	Csapjon bele!	[confident]	0.948	4	4.22	LOW	[confident] Csapjon bele!		
 SPY-0869	taunts/spy_highfive12.mp3	Csapjon ide!	[confident]	0.870	4	4.60	REVIEW	[confident] Csapjon ide!		
 SPY-0870	taunts/spy_highfive13.mp3	Gyerünk, nincs egész napom!	[frustrated]	2.019	7	3.47	LOW	[frustrated] Gyerünk, nincs egész napom!		
-SPY-0871	taunts/spy_highfive14.mp3	Ki tart velem?	[confident]	1.471	4	2.72	LOW	[confident] Ki tart velem?		
+SPY-0871	taunts/spy_highfive14.mp3	Ki tart velem?	[confident][curious]	1.471	4	2.72	LOW	[confident] [curious] Ki tart velem?		
 SPY-0872	taunts/spy_highfive_success01.mp3	Igen!	[excited]	1.079	2	1.85	LOW	[excited] Igen!		
 SPY-0873	taunts/spy_highfive_success02.mp3	Úgy van.	[satisfied]	1.183	2	1.69	LOW	[satisfied] Úgy van.		
 SPY-0874	taunts/spy_highfive_success03.mp3	Ezt is elintéztük!	[satisfied]	1.523	6	3.94	LOW	[satisfied] Ezt is elintéztük!		
@@ -880,7 +880,7 @@ SPY-0878	taunts/spy_taunts02.mp3	Úgy kibelezem, mint egy sült csirkét!	[angry
 SPY-0879	taunts/spy_taunts03.mp3	Gyáva kontárok!	[sarcastic]	2.150	5	2.33	LOW	[sarcastic] Gyáva kontárok!		
 SPY-0880	taunts/spy_taunts04.mp3	Még találkozunk!	[confident]	2.359	5	2.12	LOW	[confident] Még találkozunk!		
 SPY-0881	taunts/spy_taunts06.mp3	Kukucs!	[confident]	0.713	2	2.81	LOW	[confident] Kukucs!		
-SPY-0882	taunts/spy_taunts07.mp3	Miért nem adja fel, pajtás?	[confident]	1.967	8	4.07	LOW	[confident] Miért nem adja fel, pajtás?		
+SPY-0882	taunts/spy_taunts07.mp3	Miért nem adja fel, pajtás?	[confident][doubtful]	1.967	8	4.07	LOW	[confident] [doubtful] Miért nem adja fel, pajtás?		
 SPY-0883	taunts/spy_taunts08.mp3	Irány vissza a bázisra, pajtás!	[confident]	2.359	10	4.24	LOW	[confident] Irány vissza a bázisra, pajtás!		
 SPY-0884	taunts/spy_taunts09.mp3	Tegyék le a fegyvert, és kotródjanak!	[angry][shouting]	2.699	11	4.08	LOW	[angry][shouting] Tegyék le a fegyvert, és kotródjanak!		
 SPY-0885	taunts/spy_taunts10.mp3	Magáért jövök!	[confident]	1.967	5	2.54	LOW	[confident] Magáért jövök!		
