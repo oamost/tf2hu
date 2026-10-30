@@ -81,7 +81,6 @@ _STRETCHED_WARNINGS = {
 _SHORT_SLOT_WARNINGS = {
     "HEAVY-1275": ("taunts/heavy/heavy_taunt_chest_hit3.mp3", "Három"),
     "MEDIC-0605": ("taunts/medic/medic_taunt_rps_exert_24.mp3", "Három!"),
-    "PAULI-0197": ("pauling/plng_give_contract_pyro_03.mp3", "Piró? Pauling."),
 }
 
 

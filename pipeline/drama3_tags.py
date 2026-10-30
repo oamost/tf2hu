@@ -117,6 +117,8 @@ VOCABULARY: tuple[tuple[str, str, str], ...] = (
      "[in a hurry tone] Gyere, nincs időnk!"),
     ("[relaxed]", "at ease, unstrained, comfortable",
      "[relaxed] Jó, most már pihenhetek."),
+    ("[emphasis]", "stress the delivery, punch the line",
+     "[emphasis] Most hallgasz, amit mondok."),
 )
 
 #: Point events.  They mark a moment, not a mood.
