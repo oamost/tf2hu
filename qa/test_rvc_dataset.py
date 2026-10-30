@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import os
 import subprocess
 import tempfile
@@ -88,8 +89,21 @@ class DatasetTests(unittest.TestCase):
         import shutil
         shutil.rmtree(self.tmp)
 
-    def stage(self, force=False, rate=32000):
-        return rvc_dataset.stage(self.manifest, self.source, self.output, rate, force=force)
+    def stage(self, force=False, rate=32000, **kwargs):
+        return rvc_dataset.stage(self.manifest, self.source, self.output, rate,
+                                 force=force, **kwargs)
+
+    def add_source(self, rel, seconds=0.5):
+        path = self.source / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                        f"sine=frequency=440:duration={seconds}", "-y",
+                        str(path)], check=True)
+        return path
+
+    def append_rows(self, rows):
+        with self.manifest.open("a", newline="") as handle:
+            csv.writer(handle, delimiter="\t").writerows(rows)
 
     def test_sanitisation_and_role_split_resume_force_determinism(self):
         self.assertEqual(rvc_dataset.sanitize("a/b c.wav"), "a_b_c.wav")
@@ -179,6 +193,185 @@ class DatasetTests(unittest.TestCase):
             rvc_dataset.stem_collisions([dict(zip(
                 ("speaker", "path", "seconds", "group", "role", "reason"), r)) for r in rows])),
             "s_hit_mp3")
+
+    def test_manifest_binds_source_identity_to_slice_and_feature_artifacts(self):
+        experiment = self.tmp / "experiment"
+        feature = experiment / "3_feature768/a_b.npy"
+        coarse = experiment / "2a_f0/a_b.wav.npy"
+        nsf = experiment / "2b-f0nsf/a_b.wav.npy"
+        for path in (feature, coarse, nsf):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"\x93NUMPY synthetic " + path.name.encode())
+        # a_c gets a feature only: its manifest row must say "incomplete", not lie.
+        partial = experiment / "3_feature768/a_c.npy"
+        partial.parent.mkdir(parents=True, exist_ok=True)
+        partial.write_bytes(b"\x93NUMPY partial")
+        self.stage(experiment=experiment)
+        rows = rvc_dataset.read_index(self.output / "index.tsv")
+        self.assertEqual(rvc_dataset.index_errors(rows), [])
+        by_path = {row["path"]: row for row in rows}
+        train = by_path["a/b.wav"]
+        self.assertEqual(train["source_id"], "alpha/a/b.wav")
+        self.assertEqual(train["source_group"], "g1")
+        self.assertEqual(train["source_sha256"],
+                         hashlib.sha256((self.source / "a/b.wav").read_bytes()).hexdigest())
+        self.assertEqual(train["sha256"], hashlib.sha256(
+            (self.output / train["wav_path"]).read_bytes()).hexdigest())
+        self.assertEqual(train["owner"], "alpha")
+        self.assertEqual(train["owner_basis"], "manifest_speaker")
+        self.assertEqual(train["artifact_status"], "bound")
+        self.assertEqual(train["feature_path"], "3_feature768/a_b.npy")
+        self.assertEqual(train["feature_sha256"],
+                         hashlib.sha256(feature.read_bytes()).hexdigest())
+        self.assertEqual(train["f0a_sha256"], hashlib.sha256(coarse.read_bytes()).hexdigest())
+        self.assertEqual(train["f0b_sha256"], hashlib.sha256(nsf.read_bytes()).hexdigest())
+        self.assertEqual(by_path["a/c.wav"]["artifact_status"], "incomplete")
+        self.assertEqual(by_path["a/c.wav"]["f0a_sha256"], "")
+        trace = rvc_dataset.source_trace(rows)
+        self.assertIs(trace[("slice", "dataset/alpha/train/a_b.wav")], train)
+        self.assertIs(trace[("feature", "3_feature768/a_b.npy")], train)
+        self.assertIs(trace[("f0a", "2a_f0/a_b.wav.npy")], train)
+        # Round trip through the serialized manifest keeps every binding.
+        rvc_dataset.write_index(self.tmp / "roundtrip.tsv", rows)
+        reread = {row["path"]: row for row in rvc_dataset.read_index(self.tmp / "roundtrip.tsv")}
+        self.assertEqual(reread["a/b.wav"]["feature_sha256"], train["feature_sha256"])
+        self.assertEqual(reread["a/b.wav"]["source_sha256"], train["source_sha256"])
+        self.assertEqual(reread["a/b.wav"]["source_id"], "alpha/a/b.wav")
+        dotted = dict(train, wav_path="dataset/alpha/train/a.b.wav",
+                      feature_path="3_feature768/a.b.npy",
+                      f0a_path="2a_f0/a.b.wav.npy",
+                      f0b_path="2b-f0nsf/a.b.wav.npy")
+        self.assertEqual(rvc_dataset.index_errors([dotted]), [])
+
+    def test_no_f0_experiment_binds_feature_only_and_stays_truthful(self):
+        experiment = self.tmp / "experiment_nof0"
+        feature = experiment / "3_feature768/a_b.npy"
+        feature.parent.mkdir(parents=True, exist_ok=True)
+        feature.write_bytes(b"\x93NUMPY synthetic no-f0")
+        self.stage(experiment=experiment, f0=False)
+        rows = rvc_dataset.read_index(self.output / "index.tsv")
+        self.assertEqual(rvc_dataset.index_errors(rows), [])
+        by_path = {row["path"]: row for row in rows}
+        train = by_path["a/b.wav"]
+        self.assertEqual(train["artifact_status"], "bound")
+        self.assertEqual(train["feature_path"], "3_feature768/a_b.npy")
+        self.assertEqual(train["feature_sha256"],
+                         hashlib.sha256(feature.read_bytes()).hexdigest())
+        self.assertEqual((train["f0a_path"], train["f0a_sha256"]), ("", ""))
+        self.assertEqual((train["f0b_path"], train["f0b_sha256"]), ("", ""))
+        # feature stays mandatory even without F0: a_c has no feature, so it
+        # must stay incomplete instead of claiming a bound dataset.
+        self.assertEqual(by_path["a/c.wav"]["artifact_status"], "incomplete")
+        forged = dict(train, artifact_status="bound", feature_sha256="")
+        self.assertTrue(any("bound artifacts are missing hashes" in error
+                            for error in rvc_dataset.index_errors([forged])))
+
+    def test_staging_without_experiment_never_claims_artifact_absence(self):
+        result = self.stage()
+        self.assertEqual(len(result["rows"]), 2)
+        rows = rvc_dataset.read_index(self.output / "index.tsv")
+        self.assertEqual(rvc_dataset.index_errors(rows), [])
+        for row in rows:
+            self.assertEqual(row["artifact_status"], "")
+            self.assertNotIn(row["artifact_status"], ("missing", "bound"))
+            self.assertEqual((row["feature_path"], row["feature_sha256"]), ("", ""))
+
+    def test_exclusions_keep_exact_reason_and_count_every_rejected_row(self):
+        self.append_rows([
+            ("merasmus", "halloween_merasmus/sf12_bcon_test.wav", 0.5, "g4", "train", ""),
+            ("alpha", "mvm/norm/robot.wav", 0.5, "g5", "train", ""),
+            ("unknown", "scout/queen.wav", 0.5, "g6", "train", ""),
+            ("alpha", "missing.wav", 0.5, "g7", "train", ""),
+            ("alpha", "bad.wav", 0.5, "g8", "train", ""),
+        ])
+        for rel in ("halloween_merasmus/sf12_bcon_test.wav", "mvm/norm/robot.wav",
+                    "scout/queen.wav"):
+            self.add_source(rel)
+        (self.source / "bad.wav").write_bytes(b"not a decodable audio stream")
+        result = self.stage()
+        self.assertEqual({row["path"] for row in result["rows"]}, {"a/b.wav", "a/c.wav"})
+        self.assertEqual(result["exclusion_counts"], {
+            "corrupt": 1, "dropped": 1, "missing-source": 1, "owner-rejected": 1,
+            "unknown": 1, "variant": 1})
+        # Every manifest row is either staged or explained; nothing is dropped silently.
+        total = len(result["rows"]) + len(result["exclusions"])
+        self.assertEqual(total, 8)
+        with (self.output / "exclusions.tsv").open(newline="") as handle:
+            written = list(csv.DictReader(handle, delimiter="\t"))
+        self.assertEqual(written, result["exclusions"])
+        by_path = {row["path"]: row for row in written}
+        self.assertEqual(by_path["halloween_merasmus/sf12_bcon_test.wav"]["category"],
+                         "owner-rejected")
+        self.assertEqual(by_path["halloween_merasmus/sf12_bcon_test.wav"]["reason"],
+                         "voice owned by bombinomicon")
+        self.assertEqual(by_path["halloween_merasmus/sf12_bcon_test.wav"]["owner"],
+                         "bombinomicon")
+        self.assertEqual(by_path["halloween_merasmus/sf12_bcon_test.wav"]["owner_basis"],
+                         "reference_set_path_rule")
+        self.assertEqual(by_path["halloween_merasmus/sf12_bcon_test.wav"]["source_sha256"],
+                         hashlib.sha256((self.source / "halloween_merasmus/"
+                                         "sf12_bcon_test.wav").read_bytes()).hexdigest())
+        self.assertEqual(by_path["mvm/norm/robot.wav"]["category"], "variant")
+        self.assertEqual(by_path["mvm/norm/robot.wav"]["reason"],
+                         "robot-processed MvM variant; identity training uses clean voice")
+        self.assertEqual(by_path["a/d.wav"]["category"], "dropped")
+        self.assertEqual(by_path["a/d.wav"]["reason"], "manifest role 'excluded'")
+        self.assertEqual(by_path["missing.wav"]["category"], "missing-source")
+        self.assertTrue(by_path["missing.wav"]["reason"].startswith("missing source"))
+        self.assertEqual(by_path["bad.wav"]["category"], "corrupt")
+        for item in written:
+            self.assertIn(item["category"], rvc_dataset.EXCLUSION_CATEGORIES)
+
+    def test_unknown_performer_stays_unknown_and_is_never_guessed(self):
+        self.assertIn('category="unknown"', rvc_dataset.__doc__)
+        self.assertEqual(rvc_dataset.owner_record("", "scout/x.mp3"),
+                         ("unknown", "unknown"))
+        self.assertEqual(rvc_dataset.owner_record("unknown", "sf12_bcon/x.mp3"),
+                         ("unknown", "unknown"))
+        self.assertEqual(rvc_dataset.owner_record("  ", "pyro/x.mp3"),
+                         ("unknown", "unknown"))
+        self.assertEqual(rvc_dataset.owner_record("pyro", "spy_like/x.mp3"),
+                         ("pyro", "manifest_speaker"))
+        self.assertEqual(rvc_dataset.owner_record(
+            "merasmus", "halloween_merasmus/sf12_bcon_test.mp3"),
+            ("bombinomicon", "reference_set_path_rule"))
+        self.append_rows([("unknown", "scout/queen.wav", 0.5, "g4", "train", "")])
+        self.add_source("scout/queen.wav")
+        result = self.stage()
+        self.assertEqual({row["path"] for row in result["rows"]}, {"a/b.wav", "a/c.wav"})
+        self.assertFalse((self.output / "dataset/unknown").exists())
+        unknown = [row for row in result["exclusions"] if row["path"] == "scout/queen.wav"]
+        self.assertEqual(len(unknown), 1)
+        self.assertEqual(unknown[0]["owner"], "unknown")
+        self.assertEqual(unknown[0]["owner_basis"], "unknown")
+        self.assertEqual(unknown[0]["category"], "unknown")
+        manifest_owners = {row["owner"] for row in result["rows"]}
+        self.assertNotIn("scout", manifest_owners)
+        self.assertNotIn("unknown", manifest_owners)
+        forged = dict(rvc_dataset.read_index(self.output / "index.tsv")[0])
+        forged["owner"] = "bombinomicon"
+        self.assertTrue(any("owner" in error
+                            for error in rvc_dataset.index_errors([forged])))
+        forged["owner"], forged["owner_basis"] = "unknown", "manifest_speaker"
+        self.assertTrue(any("guessing basis" in error
+                            for error in rvc_dataset.index_errors([forged])))
+
+    def test_manifest_serialization_carries_no_audio_payload(self):
+        self.stage()
+        index = (self.output / "index.tsv").read_bytes()
+        exclusions = (self.output / "exclusions.tsv").read_bytes()
+        for payload in (index, exclusions):
+            for magic in (b"RIFF", b"ID3", b"OggS", b"fLaC", b"\x00"):
+                self.assertNotIn(magic, payload)
+            payload.decode("utf-8")
+        header = index.splitlines()[0].decode("utf-8").split("\t")
+        self.assertEqual(header, list(rvc_dataset.INDEX_FIELDS))
+        rows = rvc_dataset.read_index(self.output / "index.tsv")
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertEqual(len(row), len(rvc_dataset.INDEX_FIELDS))
+            self.assertFalse(any("pcm" in value.lower() or "audio/" in value.lower()
+                                 for value in row.values() if value))
 
 
 if __name__ == "__main__": unittest.main()
