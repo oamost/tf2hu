@@ -219,11 +219,11 @@ class TimingWarningClassificationTests(unittest.TestCase):
         warnings = {w["id"]: w for report in reports for w in report["warnings"]}
         # 11 classified (9 artifacts + 2 source-slot risks) plus unclassified
         # warnings from the revised corpora (19 spy, 2 sniper, 1 scout,
-        # 29 heavy, 7 engineer). The pauling and medic revisions shortened
-        # their former risk lines (PAULI-0197, MEDIC-0146, MEDIC-0438), which
-        # no longer overrun their slots, so those frozen dispositions are
-        # retired.
-        self.assertEqual(len(warnings), 69)
+        # 29 heavy, 7 engineer, 2 demoman). The pauling and medic revisions
+        # shortened their former risk lines (PAULI-0197, MEDIC-0146,
+        # MEDIC-0438), which no longer overrun their slots, so those frozen
+        # dispositions are retired.
+        self.assertEqual(len(warnings), 71)
         self.assertTrue(all("timing_class" in w for w in warnings.values()))
         artifacts = {"HEAVY-0118", "HEAVY-0120", "HEAVY-0282", "HEAVY-0621",
                      "HEAVY-0623", "HEAVY-0746", "HEAVY-0961", "HEAVY-0963",
@@ -241,7 +241,7 @@ class TimingWarningClassificationTests(unittest.TestCase):
         with mock.patch("subprocess.run", side_effect=FileNotFoundError("ffprobe")):
             reports = build_report()
         warnings = {w["id"]: w for report in reports for w in report["warnings"]}
-        self.assertEqual(len(warnings), 69)
+        self.assertEqual(len(warnings), 71)
         for line_id in ("HEAVY-1275", "MEDIC-0605"):
             self.assertIsNone(warnings[line_id]["source_seconds"])
             self.assertEqual(warnings[line_id]["spoken_fit"], "unreviewed")

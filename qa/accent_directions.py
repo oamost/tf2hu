@@ -433,8 +433,8 @@ def experiment_manifest(per_speaker: int = 10) -> list[Trial]:
         take_tagged = per_speaker - per_speaker // 2
         selected = _evenly(tagged, take_tagged) + _evenly(
             plain, per_speaker - take_tagged)
-        # A fully-tagged corpus (the revised spy) has no plain lines, so top the
-        # sample up from the tagged pool to keep the per-speaker count stable.
+        # A fully-tagged corpus (the revised corpora) has no plain lines, so
+        # top the sample up from the tagged pool to keep the count stable.
         if len(selected) < per_speaker:
             chosen = {row["id"] for row in selected}
             remaining = [row for row in tagged if row["id"] not in chosen]
