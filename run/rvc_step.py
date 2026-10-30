@@ -12,9 +12,16 @@ progress output into the line contract the runner parses::
 The exported weight is copied to ``<output>/model.pth`` and the retrieval index
 to ``<output>/index.faiss``; nothing is written inside the repository except the
 RVC experiment directory under ``thirdparty/rvc/logs``.
+
+The stage also records what it actually read: ``provenance.json`` next to the
+experiment binds every resolved training slice to its dataset-manifest row and
+carries a content-derived fingerprint of the extracted features/F0, so a later
+extraction change makes the old record visibly stale instead of silently
+reusable.
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import math
