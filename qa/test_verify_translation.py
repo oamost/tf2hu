@@ -161,7 +161,7 @@ class RealCorpusTests(unittest.TestCase):
         baseline = {
             "administrator": 0, "blutarch": 3, "bombinomicon": 0,
             "bot_worker": 2, "demoman": 26, "engineer": 101,
-            "heavy": 36, "mann_brothers": 0, "medic": 9,
+            "heavy": 39, "mann_brothers": 0, "medic": 9,
             "merasmus": 68, "pauling": 1, "pyro": 0, "redmond": 1,
             "scout": 177, "sniper": 432, "soldier": 0, "spy": 19,
             "wheatley": 0,
@@ -218,11 +218,11 @@ class TimingWarningClassificationTests(unittest.TestCase):
         reports = build_report()
         warnings = {w["id"]: w for report in reports for w in report["warnings"]}
         # 11 classified (9 artifacts + 2 source-slot risks) plus unclassified
-        # warnings from the revised corpora (19 spy, 2 sniper, 1 scout). The
-        # pauling and medic revisions shortened their former risk lines
-        # (PAULI-0197, MEDIC-0146, MEDIC-0438), which no longer overrun their
-        # slots, so those frozen dispositions are retired.
-        self.assertEqual(len(warnings), 33)
+        # warnings from the revised corpora (19 spy, 2 sniper, 1 scout,
+        # 29 heavy). The pauling and medic revisions shortened their former
+        # risk lines (PAULI-0197, MEDIC-0146, MEDIC-0438), which no longer
+        # overrun their slots, so those frozen dispositions are retired.
+        self.assertEqual(len(warnings), 62)
         self.assertTrue(all("timing_class" in w for w in warnings.values()))
         artifacts = {"HEAVY-0118", "HEAVY-0120", "HEAVY-0282", "HEAVY-0621",
                      "HEAVY-0623", "HEAVY-0746", "HEAVY-0961", "HEAVY-0963",
@@ -240,7 +240,7 @@ class TimingWarningClassificationTests(unittest.TestCase):
         with mock.patch("subprocess.run", side_effect=FileNotFoundError("ffprobe")):
             reports = build_report()
         warnings = {w["id"]: w for report in reports for w in report["warnings"]}
-        self.assertEqual(len(warnings), 33)
+        self.assertEqual(len(warnings), 62)
         for line_id in ("HEAVY-1275", "MEDIC-0605"):
             self.assertIsNone(warnings[line_id]["source_seconds"])
             self.assertEqual(warnings[line_id]["spoken_fit"], "unreviewed")
