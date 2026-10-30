@@ -271,10 +271,29 @@ def master_audio(source_wav: str | Path, target_path: str | Path, *,
     if reference_stats is not None:
         stats["reference_rms_dbfs"] = reference_stats["rms_dbfs"]
         stats["reference_peak_dbfs"] = reference_stats["peak_dbfs"]
+    final_bytes = target.read_bytes()
     return {"target_path": str(target), "container": container,
             "trimmed_seconds": trimmed_seconds, "final_seconds": final_seconds,
             "timing": timing_result, "mastering": stats,
-            "sha256": hashlib.sha256(target.read_bytes()).hexdigest()}
+            "sha256": hashlib.sha256(final_bytes).hexdigest(),
+            "pre_master": {"sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                           "bytes": source.stat().st_size},
+            "post_master": {"sha256": hashlib.sha256(final_bytes).hexdigest(),
+                            "bytes": len(final_bytes)},
+            "options": {
+                "mastering": {
+                    "sample_rate": mastering.sample_rate,
+                    "channels": mastering.channels,
+                    "target_rms_dbfs": mastering.target_rms_dbfs,
+                    "target_peak_dbfs": mastering.target_peak_dbfs,
+                    "max_gain_db": mastering.max_gain_db,
+                    "mp3_quality": mastering.mp3_quality,
+                    "soft_clip": mastering.soft_clip},
+                "timing": {
+                    "silence_threshold_db": timing.silence_threshold_db,
+                    "pad_silence_s": timing.pad_silence_s,
+                    "max_atempo": timing.max_atempo,
+                    "atempo": timing_result["atempo"]}}}
 
 
 def _safe_overlay_path(relative: str) -> Path:

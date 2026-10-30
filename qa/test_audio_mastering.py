@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from array import array
+import hashlib
 import importlib
 import inspect
 import tempfile
@@ -229,6 +230,62 @@ class MasteringIOTests(unittest.TestCase):
                 audio_mastering.emit_overlay(items, overlay)
             self.assertEqual(first_target.read_bytes(), b"original")
             self.assertFalse((external / "second.bin").exists())
+
+
+class MasteringCaptureTests(unittest.TestCase):
+    """T6.57.capture.master: pre/post mastering PCM identities and effective
+    options at the processing boundary; failures retain prior bytes."""
+
+    def _write_wav(self, path, samples, rate=44100):
+        with wave.open(str(path), "wb") as handle:
+            handle.setnchannels(1)
+            handle.setsampwidth(2)
+            handle.setframerate(rate)
+            handle.writeframes(array("h", samples).tobytes())
+
+    def test_result_carries_pre_post_pcm_identities_and_effective_options(self):
+        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+            root = Path(tmp)
+            source, target = root / "source.wav", root / "master.wav"
+            self._write_wav(source, [8000, -8000] * 2205)
+            result = audio_mastering.master_audio(source, target, tmp_dir=root,
+                                                  mastering=audio_mastering.MasteringPolicy(
+                                                      sample_rate=44100,
+                                                      target_rms_dbfs=-16.0,
+                                                      target_peak_dbfs=-1.5))
+            pre = result["pre_master"]
+            post = result["post_master"]
+            self.assertEqual(pre["sha256"],
+                             hashlib.sha256(source.read_bytes()).hexdigest())
+            self.assertEqual(pre["bytes"], source.stat().st_size)
+            self.assertEqual(post["sha256"], result["sha256"])
+            self.assertEqual(post["bytes"], target.stat().st_size)
+            options = result["options"]
+            self.assertEqual(options["mastering"]["target_rms_dbfs"], -16.0)
+            self.assertEqual(options["mastering"]["target_peak_dbfs"], -1.5)
+            self.assertEqual(options["mastering"]["sample_rate"], 44100)
+            self.assertEqual(options["mastering"]["channels"], 1)
+            self.assertIn("max_gain_db", options["mastering"])
+            self.assertIn("soft_clip", options["mastering"])
+            self.assertIn("silence_threshold_db", options["timing"])
+            self.assertIn("pad_silence_s", options["timing"])
+            self.assertIn("atempo", options["timing"])
+
+    def test_failed_mastering_retains_the_prior_accepted_bytes(self):
+        with tempfile.TemporaryDirectory(dir="bin/staging") as tmp:
+            root = Path(tmp)
+            source, target = root / "source.wav", root / "master.wav"
+            self._write_wav(source, [8000, -8000] * 2205)
+            prior = b"previously accepted mastered bytes"
+            target.write_bytes(prior)
+            broken = root / "broken.wav"
+            broken.write_bytes(b"not a wav at all")
+            def runner(command, **kwargs):
+                raise OSError("ffmpeg unavailable")
+            with self.assertRaises((ValueError, OSError, wave.Error)):
+                audio_mastering.master_audio(broken, target, tmp_dir=root,
+                                             runner=runner)
+            self.assertEqual(target.read_bytes(), prior)
 
 
 if __name__ == "__main__":
