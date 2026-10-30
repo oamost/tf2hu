@@ -340,6 +340,41 @@ def _rvc_stage_capture(item: dict) -> dict | None:
     return None
 
 
+def _dsp_stage_capture(row: dict, take: Path | None,
+                       dsp_metadata: dict | None) -> dict:
+    """DSP stage boundary capture for the ledger.
+
+    Persists the processed DSP bytes/hash and the effective effect profile.
+    Variants without a DSP stage are recorded as not applied, never as an
+    accepted processing; a failed stage aborts the batch before any capture
+    is written.
+    """
+    from mapping import variant_profiles
+    variant = row["variant"]
+    applied = variant in ("mvm_normal", "mvm_giant", "pyro_mask")
+    capture = {"variant": variant, "applied": applied,
+               "output_sha256": None, "output_bytes": None, "profile": None}
+    if not applied:
+        return capture
+    take = Path(take)
+    profile: dict = {}
+    if isinstance(dsp_metadata, dict):
+        for key in ("pitch_ratio", "english_f0_hz"):
+            if dsp_metadata.get(key) is not None:
+                profile[key] = dsp_metadata[key]
+    spec = variant_profiles.VARIANT_SPECS[variant]
+    if "pitch_ratio" in profile:
+        profile["ffmpeg_filter"] = variant_profiles.build_mvm_ffmpeg_filter(
+            profile["pitch_ratio"], giant=(variant == "mvm_giant"))
+    else:
+        profile["ffmpeg_filter"] = spec.ffmpeg_filter
+    capture.update({
+        "output_sha256": _hash_file(take),
+        "output_bytes": take.stat().st_size,
+        "profile": profile})
+    return capture
+
+
 @lru_cache(maxsize=1)
 def _source_by_path() -> dict[str, dict]:
     from mapping.build_lines import build
@@ -1922,6 +1957,7 @@ def run_dub(*, speakers: list[str] | None = None, output_root: str | Path = ROOT
                     "rvc_model_hash": (row["rvc_model_hash"]
                                        if current["use_rvc"] else None),
                     "rvc_stage": _rvc_stage_capture(item),
+                    "dsp_stage": _dsp_stage_capture(row, source, dsp_metadata),
                     "output_sha256": actual_sha256,
                     "profile_hash": result["profile_hash"],
                     "recipe_hash": row["recipe_hash"],

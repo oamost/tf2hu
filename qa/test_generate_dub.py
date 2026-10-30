@@ -4374,5 +4374,129 @@ class RvcStageCaptureTests(_SyntheticRuntimeTests):
             self.assertIsNone(ledger["unit"]["L1"]["rvc_stage"])
 
 
+class DspStageCaptureTests(_SyntheticRuntimeTests):
+    """T6.57.capture.dsp: the ledger persists processed DSP bytes/hash and the
+    effective effect profile; a failed stage is never an accepted processing."""
+
+    @staticmethod
+    def _lines(texts):
+        return [{"line_id": line_id, "rel_path": f"{line_id}.wav", "hungarian": text,
+                 "tags": "", "style": "", "seconds": 1.0,
+                 "target_output_path": f"sound/vo/{line_id}.wav",
+                 "line_hash": hashlib.sha256(line_id.encode()).hexdigest()}
+                for line_id, text in texts]
+
+    def _run_with_dsp(self, root, lines, dsp, *, speaker="unit", input_root=None):
+        from run.generate_dub import run_dub
+        model = root / "models" / speaker
+        model.mkdir(parents=True, exist_ok=True)
+        (model / "model.pth").touch()
+        (model / "provenance.txt").write_text("trained", encoding="utf-8")
+
+        def batch(profile, pending, **kwargs):
+            items = []
+            for row in pending:
+                output = Path(kwargs["staging_dir"]) / "drama3" / f"{row.line_id}.wav"
+                output.parent.mkdir(parents=True, exist_ok=True)
+                output.write_bytes(b"wav")
+                items.append({"line_id": row.line_id, "final_wav_path": str(output)})
+            return {"profile_hash": "profile", "items": items}
+
+        def gate(items, *, language, min_similarity, short_line_tokens):
+            reports = [{"path": path, "similarity": 1.0, "passed": True,
+                        "problems": [], "transcript": expected}
+                       for expected, path in items]
+            return {"checked": len(items), "passed": len(items), "failed": 0,
+                    "failures": [], "mean_similarity": 1.0, "reports": reports}
+
+        def encode(source, target, **kwargs):
+            return _mock_encode_target(target)
+
+        with mock.patch("run.generate_dub.load_speaker_lines", return_value=lines), mock.patch(
+                "mapping.reference_set.references_for",
+                return_value=(Reference("ref.wav", "ref"),)), mock.patch(
+                "pipeline.voice_synth.synthesize_speaker_batch", side_effect=batch), mock.patch(
+                "run.generate_dub.encode_to_output", side_effect=encode), mock.patch(
+                "mapping.variant_profiles.apply_variant_dsp", side_effect=dsp):
+            report = run_dub(speakers=[speaker], output_root=root / "out",
+                             staging_root=root / "staging",
+                             ledger_path=root / "ledger.json",
+                             model_store=root / "models", skip_gpu_check=True,
+                             batch_size=10, gate=gate, allow_unvalidated=True,
+                             input_root=input_root or root / "input")
+            ledger_path = root / "ledger.json"
+            ledger = (json.loads(ledger_path.read_text(encoding="utf-8"))
+                      if ledger_path.exists() else {})
+            return report, ledger
+
+    def test_applied_dsp_persists_processed_bytes_hash_and_effective_profile(self):
+        from mapping.variant_profiles import build_mvm_ffmpeg_filter
+        lines = self._lines([("SOLDI-TEST", "Ez itt rendben van")])
+        lines[0]["rel_path"] = "mvm/norm/vo/soldier_test.mp3"
+        lines[0]["variant"] = "mvm_normal"
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            english = root / "input/sound/vo" / lines[0]["rel_path"]
+            english.parent.mkdir(parents=True)
+            english.write_bytes(b"English source")
+            processed = b"processed dsp bytes"
+            def dsp(source, target, variant, *, english_reference_path, speaker):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(processed)
+                return {"output_path": target, "pitch_ratio": .52,
+                        "english_f0_hz": 151.0}
+            _report, ledger = self._run_with_dsp(root, lines, dsp, speaker="soldier",
+                                                 input_root=root / "input")
+            capture = ledger["soldier"]["SOLDI-TEST"]["dsp_stage"]
+            self.assertTrue(capture["applied"])
+            self.assertEqual(capture["variant"], "mvm_normal")
+            self.assertEqual(capture["output_sha256"],
+                             hashlib.sha256(processed).hexdigest())
+            self.assertEqual(capture["output_bytes"], len(processed))
+            self.assertEqual(capture["profile"]["pitch_ratio"], .52)
+            self.assertEqual(capture["profile"]["english_f0_hz"], 151.0)
+            self.assertEqual(capture["profile"]["ffmpeg_filter"],
+                             build_mvm_ffmpeg_filter(.52))
+
+    def test_non_dsp_variant_is_recorded_as_not_applied(self):
+        lines = self._lines([("L1", "Ez itt rendben van")])
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            _report, ledger = self._run_with_dsp(
+                root, lines, lambda *args, **kwargs: args[0])
+            capture = ledger["unit"]["L1"]["dsp_stage"]
+            self.assertEqual(capture["variant"], "base")
+            self.assertFalse(capture["applied"])
+            self.assertIsNone(capture["output_sha256"])
+            self.assertIsNone(capture["output_bytes"])
+            self.assertIsNone(capture["profile"])
+
+    def test_failed_dsp_stage_is_never_an_accepted_processing(self):
+        lines = self._lines([("SOLDI-TEST", "Ez itt rendben van")])
+        lines[0]["rel_path"] = "mvm/norm/vo/soldier_test.mp3"
+        lines[0]["variant"] = "mvm_normal"
+        with tempfile.TemporaryDirectory(dir=ROOT / "bin/staging") as directory:
+            root = Path(directory)
+            english = root / "input/sound/vo" / lines[0]["rel_path"]
+            english.parent.mkdir(parents=True)
+            english.write_bytes(b"English source")
+            def dsp(source, target, variant, *, english_reference_path, speaker):
+                raise RuntimeError("ffmpeg filter chain failed")
+            report, ledger = self._run_with_dsp(root, lines, dsp, speaker="soldier",
+                                                input_root=root / "input")
+            self.assertEqual((report["completed_lines"], report["failed_lines"]),
+                             (0, 1))
+            self.assertTrue(report["failed_batches"])
+            self.assertIn("ffmpeg filter chain failed",
+                          report["failed_batches"][0]["error"])
+            self.assertFalse((root / "out/sound/vo" / lines[0]["rel_path"]).exists())
+            entry = ledger.get("soldier", {}).get("SOLDI-TEST")
+            accepted = (isinstance(entry, dict)
+                        and isinstance(entry.get("dsp_stage"), dict)
+                        and entry["dsp_stage"].get("applied"))
+            self.assertFalse(accepted,
+                             "a failed DSP stage must not be an accepted processing")
+
+
 if __name__ == "__main__":
     unittest.main()
