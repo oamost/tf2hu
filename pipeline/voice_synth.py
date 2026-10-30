@@ -127,6 +127,35 @@ def _skipped_rvc_stage(raw_stage: take_lineage.StageRecord,
         detail={"reason": reason})
 
 
+def _raw_capture(item: dict) -> dict:
+    """Per-attempt raw Drama capture at the synthesis boundary.
+
+    Persists the actual per-attempt output bytes/hash, seed and ordered
+    reference identities from the adapter's validated attempt records.  A line
+    without attempts carries an explicit empty capture, never invented
+    measurements.
+    """
+    attempts = []
+    for record in item.get("attempt_records", []):
+        parsed = take_lineage.attempt_from_dict(record)
+        request = parsed.request
+        attempts.append({
+            "attempt": parsed.attempt,
+            "seed": parsed.seed,
+            "output_sha256": parsed.output_sha256,
+            "output_bytes": parsed.output_bytes,
+            "artifact": parsed.artifact,
+            "status": parsed.status,
+            "outcome": parsed.outcome,
+            "selected": parsed.selected,
+            "failure": parsed.failure,
+            "references": [
+                {"index": ref.index, "text_sha256": ref.text_sha256,
+                 "audio_sha256": ref.audio_sha256, "audio_bytes": ref.audio_bytes}
+                for ref in (request.references if request else ())]})
+    return {"attempts": attempts, "lineage_version": take_lineage.LINEAGE_VERSION}
+
+
 def _adapter_raw_stage(item: dict) -> take_lineage.StageRecord:
     stages = item.get("stages")
     if stages:
@@ -255,6 +284,7 @@ def synthesize_speaker_batch(profile: SpeakerVoiceProfile, lines: list[SynthLine
                 if profile.rvc_model_dir is None else "conversion unavailable")
         copy["stages"] = [take_lineage.record_to_dict(raw_stage),
                           take_lineage.record_to_dict(rvc_stage)]
+        copy["raw_capture"] = _raw_capture(copy)
         items.append(copy)
     if len(items) != len(lines):
         found = {item.get("line_id") for item in items}
@@ -277,6 +307,7 @@ def synthesize_speaker_batch(profile: SpeakerVoiceProfile, lines: list[SynthLine
                         if profile.rvc_model_dir is None else "conversion unavailable")
                 item["stages"] = [take_lineage.record_to_dict(raw_stage),
                                   take_lineage.record_to_dict(rvc_stage)]
+                item["raw_capture"] = _raw_capture(item)
                 items.append(item)
     return {"speaker_id": profile.speaker_id, "profile_hash": profile_fingerprint(profile),
             "items": items, "drama3_session": session,
