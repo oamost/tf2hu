@@ -38,6 +38,7 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("libcublas", "audio.cpp-bin/runtime/libcublas.so.12"),
     DeclaredArtifact("libcublasLt", "audio.cpp-bin/runtime/libcublasLt.so.12"),
     DeclaredArtifact("libcufft", "audio.cpp-bin/runtime/libcufft.so.11"),
+    DeclaredArtifact("voice_isolator_denoiser", "voice-isolator/denoiser.safetensors", 256_260_128, "647335a6aeb4dc706b895532c209d51e0e84a4849d17b339f00d4392a050ae53", "https://huggingface.co/inworld/voice-isolator/resolve/9b0285b3fe8403aa8e2f1dbb2165a80a4294c970/denoiser.safetensors"),
     DeclaredArtifact("project_venv_python", "venv/bin/python"),
     DeclaredArtifact("rvc_venv_python", "rvc_env/bin/python"),
     DeclaredArtifact("rvc_infer_cli", "rvc/infer/cli.py"),
