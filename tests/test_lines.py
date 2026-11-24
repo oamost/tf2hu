@@ -125,9 +125,9 @@ def test_decisions_per_row(tmp_path):
     # sfx, no translation -> nonspeech / copy
     r = by_path["sound/vo/puff.mp3"]
     assert (r[0], r[8], r[9], r[5], r[2]) == ("sfx", "nonspeech", "copy", "0.700", "")
-    # bot worker -> nonspeech / rvc_only even with text
+    # bot worker -> nonspeech / copy even with text (no RVC model for robots)
     r = by_path["sound/vo/tinybot_crosspaths_01.mp3"]
-    assert (r[0], r[8], r[9]) == ("bot_worker", "nonspeech", "rvc_only")
+    assert (r[0], r[8], r[9]) == ("bot_worker", "nonspeech", "copy")
     # pyro-style mumble -> nonspeech / rvc_only
     r = by_path["sound/vo/taunts/soldier/soldier_mumble01.mp3"]
     assert (r[8], r[9]) == ("nonspeech", "rvc_only")

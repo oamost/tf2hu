@@ -2,7 +2,7 @@ pattern_type	pattern	rule	note
 hungarian_regex	^\s*(?:\[[^\]]*\]\s*)*(?:(?:ha|he|ho|hu|hj|huj|jaj|jajj|ahh|ah+|oh+|uh+|uhh|uff|ugh|argh|arrgh|árrgh|aa+|áa+|áá+|aá|áú|aú|au|úú|óó|huh|hehe+|haha+|hmm+|hm+|mm+|mmpf+|mpf+|mmph+|mmpff|a|á|e|é|o|ó|ö|ő|u|ú|ü)[ !.,?\-]*)+\s*$	rvc_only	pure laughter / grunt / scream with no real word (any speaker); line stays speech if it contains even one real word
 hungarian_regex	^\s*(?:\[[^\]]*\]\s*)*(?:(?:mm+|mmph+|hm+|mmpf+|mpf+)[ !.,?\-]*)+\s*$	rvc_only	Pyro Mm/Mmph/Hm style mumbling (and identical pure mumbling by any speaker)
 speaker	sfx	copy	non-speech sound effects: install the original unchanged
-speaker	bot_worker	rvc_only	tiny robot worker lines: no Hungarian text, voice conversion only
+speaker	bot_worker	copy	tiny robot worker lines: no RVC model for robots (owner decision), install the original unchanged
 path_glob_untranslated	*painsharp*	rvc_only	pain grunts (no words)
 path_glob_untranslated	*painsevere*	rvc_only	pain grunts (no words)
 path_glob_untranslated	*paincrticialdeath*	rvc_only	death screams (Valve typo in file name)
@@ -20,11 +20,11 @@ path_glob_untranslated	*taunt_spy_buyalife_*	copy	Spy buyalife taunt foley
 path_glob_untranslated	*taunt_ambulance_loop*	copy	Medic ambulance loop (sound effect)
 path_glob_untranslated	*pyro_taunt_clap*	copy	Pyro clap taunt foley
 path_glob_untranslated	*scout_motorcycle*	copy	Scout motorcycle sound effect
-path_glob_untranslated	*halloween_boss/*	rvc_only	HHH growls/shouts: ASR shows no words
-path_glob_untranslated	*halloween_eyeball/*	rvc_only	Monoculus vocalisations
+path_glob_untranslated	*halloween_boss/*	copy	HHH growls/shouts: ASR shows no words (HHH/Monoculus get no RVC model: owner decision, original is installed unchanged)
+path_glob_untranslated	*halloween_eyeball/*	copy	Monoculus vocalisations (HHH/Monoculus get no RVC model: owner decision, original is installed unchanged)
 path_glob_untranslated	*halloween_merasmus/*	rvc_only	untranslated Merasmus laughs/grunts
-path_glob_untranslated	*sword_hit*	rvc_only	HHH sword-hit grunts
-path_glob_untranslated	*sword_idle*	rvc_only	HHH idle gibberish
+path_glob_untranslated	*sword_hit*	copy	HHH sword-hit grunts (HHH/Monoculus get no RVC model: owner decision, original is installed unchanged)
+path_glob_untranslated	*sword_idle*	copy	HHH idle gibberish (HHH/Monoculus get no RVC model: owner decision, original is installed unchanged)
 path_glob_untranslated	*gibberish*	rvc_only	gibberish by definition
 path_glob_untranslated	*singing*	rvc_only	wordless/garbled singing, no reliable words
 path_glob_untranslated	*domination09*	rvc_only	Heavy laugh
@@ -43,3 +43,5 @@ path_glob_untranslated	*toughbreak/*quest_complete*	rvc_only	laughs
 path_glob_untranslated	*highfive_success*	rvc_only	Pyro mumble
 path_glob_untranslated	*pyro_lollichop*	rvc_only	Pyro mumble
 path_glob_untranslated	*sf13_bosses*	rvc_only	Demoman screams (bosses03-06; bosses01-02 are translated)
+speaker	hhh	copy	Horseless Headless Horsemann: no RVC model (owner decision), original installed unchanged
+speaker	monoculus	copy	MONOCULUS: no RVC model (owner decision), original installed unchanged

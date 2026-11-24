@@ -10,18 +10,19 @@
 - Kimenet: rvc/models/<beszélő>/{model.pth,index.faiss,provenance.txt}; munka: thirdparty/rvc/logs/tf2hu_<beszélő>/ (kész után törölhető).
 
 ## Kész
-- 0.1-0.6, I.1-I.6, II.1 (17 beszélő, 11358 klip, 502,5 perc; --check rc 0). I.5: unknown=0, 985 rvc_only, 74 copy, 11669 speech.
+- 0.1-0.6, I.1-I.6, II.1 (17 beszélő, 11358 klip, 502,5 perc; --check rc 0). I.5: unknown=0, 913 rvc_only, 146 copy, 11669 speech.
 - Whisper ASR: state/english.tsv (11835 klip). A játékban nincs VO-felirat.
 - III.1 Drama 3: referencia nélkül és referenciával igazolva (14 réteg 18,6 GB / 2,2x rt; 32 réteg ~10,5 GB lassabb; 24 réteg RVC mellett OOM).
 - P.1: state/pilot/lines.tsv (10 Heavy-sor); pilot TTS a tts/heavy/**.wav alatt (prototípus: agent/notes/pilot_tts_prototype.py).
 - RVC smoke (2 epoch) végigfutott: a lánc és az export működik. A modellminőség még NINCS mérve (II.4).
 
 ## Owner döntések
+- Horseman (hhh), Monoculus, robotok (bot_worker), sfx: NINCS RVC-modell, az eredeti klip változatlanul települ (rule=copy; speaker-szabályok a nonspeech_rules.tsv-ben).
 - Egyszerre egy pipeline-lépéssor; nincs kézi meghallgatás (automatikus kapuk, P.3); RVC-ben legjobb minőség; RVC VRAM ~22-23 GB.
 - Qwen leállítva az owner által; impl-local nem elérhető, csak impl-free (DeepSeek). Más lépés NEM indul, amíg az RVC fut.
 
 ## Teendő (az RVC-fázis után, sorban)
-1. II.4 modell-ellenőrzés (automatikus: val klipek visszakonvertálása, beszélői hasonlóság, f0, Whisper-WER) - specet kell írni; II.5 Pyro/robot.
+1. II.4 modell-ellenőrzés (automatikus: val klipek visszakonvertálása, beszélői hasonlóság, f0, Whisper-WER) - specet kell írni; II.5 Pyro (a robotok/hhh/monoculus eldöntve: copy).
 2. III.5 `agent/tasks/iii5-tts-batch.md` (kész spec, impl-free) + Whisper-visszaátírásos WER-kapu hozzáadása a speckhez; mann_brothers 28 sor slot-tagek (III.3).
 3. IV.1-IV.3 RVC-konverzió + prozódia-mérés; V: `agent/tasks/v1-voice-isolator.md`; VI.x mastering spec még nincs.
 4. P.3 QA-kapuk, P.4 skálázás. Ismert kockázat: rövid sorok hosszabbak a TTS-ben (HEAVY-0235: 0,9 s -> 1,2 s).
