@@ -68,7 +68,7 @@ végigpróbálva.
 
 | # | Mit | Kimenet | Státusz |
 |---|---|---|---|
-| II.1 | Tanítóadat-készítés beszélőnként: csak szavakat tartalmazó, tiszta klipek, 48 kHz mono s16 szeletek, szivárgásmentes train/val szétválasztás | `rvc/dataset/<beszélő>/` + `index.tsv` (szelet → forrásfájl + sha256) | todo |
+| II.1 | Tanítóadat-készítés beszélőnként: csak szavakat tartalmazó, tiszta klipek, 48 kHz mono s16 szeletek, szivárgásmentes train/val szétválasztás | `rvc/dataset/<beszélő>/{train,val}/` + `index.tsv`; `python -m mapping.rvc_dataset [--check]`, 17 beszélő, 11358 klip, 502,5 perc | kész |
 | II.2 | Egy beszélő tanítása (preprocess, train, index, export) a `run/rvc_step.py` + `run/rvc_train.py` lánccal | `rvc/models/<beszélő>/` (`.pth` + `.index` + proveniencia JSON) | folyamatban |
 | II.3 | Sorozatfuttató: összes beszélő sorban, folytatható, a GPU-t kizárólagosan használja | `python -m run.rvc_train <beszélő>… --dataset-root rvc/dataset` több beszélővel sorban; az `--all` kapcsoló még nincs, naplóbejegyzések a `state/log.txt`-ben | folyamatban |
 | II.4 | Modell-ellenőrzés: ismert klipek visszakonvertálása, hangszín-hasonlóság és érthetőség mérése | beszélőnkénti mérési jelentés (`state/rvc_check/<beszélő>.json`) | todo |
