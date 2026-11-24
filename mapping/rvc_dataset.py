@@ -407,7 +407,6 @@ def build_speaker(speaker: str, rows: list[Row], *, input_root: Path,
                           name=name))
 
     # Reuse what is already in place; convert the rest into the staging area.
-    reused_short = 0
     for clip in clips:
         prior = previous.get(clip.name)
         if (prior is not None
@@ -420,7 +419,6 @@ def build_speaker(speaker: str, rows: list[Row], *, input_root: Path,
         if short is not None and short[0] == clip.source_sha256:
             clip.duration = short[1]
             clip.known_short = True
-            reused_short += 1
     pending = [clip for clip in clips
                if clip.duration is None and not clip.known_short]
 
