@@ -389,6 +389,19 @@ def publish_export(exp_dir, output, weight):
     return target
 
 
+def auto_epochs(accepted, batch, target_steps, min_epochs=40, max_epochs=500):
+    """Epochs that reach about ``target_steps`` optimiser steps for this corpus.
+
+    One epoch is ``ceil(accepted / batch)`` steps; a big corpus needs few epochs,
+    a tiny one many, but the cap keeps a tiny corpus from being memorised.
+    """
+    if accepted < 1 or batch < 1 or target_steps < 1:
+        raise ValueError('accepted slices, batch and target steps must be positive')
+    steps_per_epoch = -(-accepted // batch)
+    wanted = -(-target_steps // steps_per_epoch)
+    return max(min_epochs, min(max_epochs, wanted))
+
+
 def effective_batch(clips, requested):
     """Shrink the batch for a small corpus so the sampler stops repeating clips."""
     return min(requested, max(4, clips // 4))
@@ -1217,6 +1230,11 @@ def main(argv=None):
     parser.add_argument('--version', choices=('v1', 'v2'), default='v2')
     parser.add_argument('--batch', type=int, default=8)
     parser.add_argument('--epochs', type=int, default=20)
+    parser.add_argument('--target-steps', type=int, default=0,
+                        help='if > 0, choose the epoch count from the slice count '
+                             'so training reaches about this many steps (overrides --epochs)')
+    parser.add_argument('--min-epochs', type=int, default=40)
+    parser.add_argument('--max-epochs', type=int, default=500)
     parser.add_argument('--save-every', type=int, default=0,
                         help='checkpoint interval; defaults to --epochs')
     parser.add_argument('--f0', type=int, choices=(0, 1), default=1)
@@ -1372,7 +1390,12 @@ def main(argv=None):
 
     (rvc / 'assets' / 'weights').mkdir(parents=True, exist_ok=True)
     total = args.epochs
-    save_every = args.save_every or args.epochs
+    if args.target_steps > 0:
+        total = auto_epochs(sampler['accepted'], batch, args.target_steps,
+                            args.min_epochs, args.max_epochs)
+        print(f'[rvc_step] epochs {args.epochs} -> {total} for {sampler["accepted"]} '
+              f'slices, batch {batch}, target {args.target_steps} steps', flush=True)
+    save_every = args.save_every or total
     print('stage: train', flush=True)
     state = {'epoch': 0, 'g': '-', 'd': '-'}
 
