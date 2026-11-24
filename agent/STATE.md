@@ -1,23 +1,31 @@
-# STATE (2026-11-24, ~15:10 helyi)
+# STATE (2026-11-24 ~15:40 CET)
+
+## Fut: II. RVC-tanítás, minden beszélő (egyetlen aktív sor, owner döntés)
+- Indult 15:22 CET: `sh run/rvc_all.sh` (run.rvc_train --workers 2, session `rvc-b10`). Becsült 25-30 óra; ETA a `run.rvc_status`-ban.
+  Először: `pgrep -af run.rvc_train` + `python -m run.rvc_status` (a folyamat leválasztott, a session bezárását valószínűleg túléli).
+- Leállás esetén: `RESUME=1 setsid nohup sh run/rvc_all.sh > /tmp/rvc_all.log 2>&1 &` (folytatás UNTESTED: az epoch ne 0-ról induljon).
+- Beállítások: --target-steps 15000 (epoch 40..500 beszélőnként), batch 10, --cache-gpu 1, expandable_segments, VRAM ~22,7 GB, GPU ~99 %.
+  batch 12 két jobbal OOM (scout/soldier így bukott el); batch 8 csak ~16 GB. Sorrend: heavy scout soldier merasmus administrator demoman
+  sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers.
+- Kimenet: rvc/models/<beszélő>/{model.pth,index.faiss,provenance.txt}; munka: thirdparty/rvc/logs/tf2hu_<beszélő>/ (kész után törölhető).
 
 ## Kész
-- 0.1-0.6, I.1-I.5 kész (I.5: unknown = 0; 985 rvc_only + 74 copy nem-beszéd, 11669 speech).
-- Whisper ASR (`mapping/asr_english.py`, rvc_env python): `state/english.tsv` 11835 klip, 967 s, 8-11 GB VRAM. (A játékban nincs VO-felirat.)
-- III.1 bizonyítva (referencia nélkül ÉS referenciával): Drama 3 18,6 GB VRAM (14 réteg), 2,2x valós idő egyedül.
-  cpu_expert_layers 32: ~10,5 GB, ~0,7-0,9x valós idő (RVC mellett); 24 réteg RVC mellett OOM.
-- II.2 lánc végigfut (smoke: preprocess -> f0 -> hubert -> train -> index -> export): RVC tanítás ~8,1 GB VRAM, ~1,5 perc/epoch (heavy, 1299 klip).
-- P.1: `state/pilot/lines.tsv` (10 Heavy sor, angol ASR-szöveggel). Pilot TTS lefutott: `tts/heavy/**.wav` (10 klip, 50 s,
-  32 réteg), prototípus-szkript: agent/notes/pilot_tts_prototype.py. Ismert kockázat: HEAVY-0235 (0,9 s eredeti -> 1,2 s).
+- 0.1-0.6, I.1-I.6, II.1 (17 beszélő, 11358 klip, 502,5 perc; --check rc 0). I.5: unknown=0, 985 rvc_only, 74 copy, 11669 speech.
+- Whisper ASR: state/english.tsv (11835 klip). A játékban nincs VO-felirat.
+- III.1 Drama 3: referencia nélkül és referenciával igazolva (14 réteg 18,6 GB / 2,2x rt; 32 réteg ~10,5 GB lassabb; 24 réteg RVC mellett OOM).
+- P.1: state/pilot/lines.tsv (10 Heavy-sor); pilot TTS a tts/heavy/**.wav alatt (prototípus: agent/notes/pilot_tts_prototype.py).
+- RVC smoke (2 epoch) végigfutott: a lánc és az export működik. A modellminőség még NINCS mérve (II.4).
 
-## Fut (egyetlen aktív sor: II. RVC-tanítás, owner döntés: nincs párhuzamos pipeline-lépés)
-- `/tmp/tf2hu_scripts/launch_rvc.sh <beszélők>` -> `run.rvc_train --workers 2`, session `rvc-b10`, napló: /tmp/tf2hu_scripts/rvc_all.log + state/log.txt.
-  Paraméterek: `--target-steps 15000 --min-epochs 40 --max-epochs 500 --batch 10 --cache-gpu 1 --nproc 4 --fresh`,
-  PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True. VRAM 22,7 GB (2 job ~10-11 GB), GPU 99-100 %.
-  Sorrend: heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers.
-  Heavy 108 epoch, scout 103 epoch, ETA ~5 óra párban. batch 12 két jobbal OOM (scout/soldier elbukott), batch 10 stabil.
-- Újraindítás: a kész beszélőt `rvc_train` kihagyja (dataset hash + súly egyezés), --force nélkül; a launch script --force-ot tartalmaz: kész modellre ELŐBB szedd ki.
-- impl-free (II.1) kész, a tts-batch és v1-isolator specek NEM indultak el (várnak az RVC-fázis végéig).
+## Owner döntések
+- Egyszerre egy pipeline-lépéssor; nincs kézi meghallgatás (automatikus kapuk, P.3); RVC-ben legjobb minőség; RVC VRAM ~22-23 GB.
+- Qwen leállítva az owner által; impl-local nem elérhető, csak impl-free (DeepSeek). Más lépés NEM indul, amíg az RVC fut.
 
-## Teendő
-1. RVC fázis végén: II.4 modell-ellenőrzés, II.5 Pyro/robot döntés. Utána IV.1.
-2. QA-kapuk (P.3) specjei, VI.x mastering spec, mann_brothers slot-tagek (III.3).
+## Teendő (az RVC-fázis után, sorban)
+1. II.4 modell-ellenőrzés (automatikus: val klipek visszakonvertálása, beszélői hasonlóság, f0, Whisper-WER) - specet kell írni; II.5 Pyro/robot.
+2. III.5 `agent/tasks/iii5-tts-batch.md` (kész spec, impl-free) + Whisper-visszaátírásos WER-kapu hozzáadása a speckhez; mann_brothers 28 sor slot-tagek (III.3).
+3. IV.1-IV.3 RVC-konverzió + prozódia-mérés; V: `agent/tasks/v1-voice-isolator.md`; VI.x mastering spec még nincs.
+4. P.3 QA-kapuk, P.4 skálázás. Ismert kockázat: rövid sorok hosszabbak a TTS-ben (HEAVY-0235: 0,9 s -> 1,2 s).
+
+## Gotchák
+- `pkill/pgrep -f` mintája a saját shell parancssorát is eltalálja (a tool shellje megöli magát): használj `[r]vc_train` alakú mintát, külön hívásban.
+- Python: /data/project/tf2hu/thirdparty/venv/bin/python; RVC/Whisper: thirdparty/rvc_env/bin/python (torch cu118 is fut a kártyán).
