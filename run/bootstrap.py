@@ -48,6 +48,7 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("rvc_pretrained_g48k", "rvc/assets/pretrained_v2/f0G48k.pth", 75_465_569, "b5d51f589cc3632d4eae36a315b4179397695042edc01d15312e1bddc2b764a4", "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/pretrained_v2/f0G48k.pth"),
     DeclaredArtifact("rvc_pretrained_d48k", "rvc/assets/pretrained_v2/f0D48k.pth", 142_875_703, "2269b73c7a4cf34da09aea99274dabf99b2ddb8a42cbfb065fb3c0aa9a2fc748", "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/pretrained_v2/f0D48k.pth"),
     DeclaredArtifact("rvc_rmvpe", "rvc/assets/rmvpe/rmvpe.pt", 181_184_272, "6d62215f4306e3ca278246188607209f09af3dc77ed4232efdd069798c4ec193", "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt"),
+    DeclaredArtifact("whisper_large_v3", "whisper-large-v3/model.safetensors", 3_087_130_976, "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95", "https://huggingface.co/openai/whisper-large-v3/resolve/main/model.safetensors"),
 )
 
 
