@@ -1,7 +1,7 @@
-"""Extract the game's voice audio into ``input/`` byte-for-byte.
+"""Phase I: extract the game's English voice audio byte-for-byte.
 
-``input/`` is the pristine half of the dataflow: exactly what the game ships,
-with nothing invented and nothing renamed, so that ``output/`` can mirror it and
+``paths.INPUT`` (outside the repository) is the pristine half of the dataflow: exactly what the game ships,
+with nothing invented and nothing renamed, so that downstream phases can mirror it and
 the result stays installable.  This script is therefore deliberately boring - it
 copies, it records the CRC the VPK already publishes, and it refuses to guess.
 
@@ -21,8 +21,8 @@ Three properties matter and are each checked rather than assumed:
 
 Usage::
 
-    mapping/extract_audio.py            # extract what is missing or wrong
-    mapping/extract_audio.py --verify   # check input/ against the VPK, write nothing
+    python3 -m mapping.extract_audio            # extract what is missing or wrong
+    python3 -m mapping.extract_audio --verify   # check paths.INPUT against the VPK, write nothing
 """
 
 from __future__ import annotations
@@ -33,16 +33,16 @@ import zlib
 
 import srctools.vpk
 
-TF_DIR = "/private/SteamLibrary/steamapps/common/Team Fortress 2/tf"
-VO_VPK = os.path.join(TF_DIR, "tf2_sound_vo_english_dir.vpk")
-INPUT = "input"
+import paths
+
+INPUT = str(paths.INPUT)
 MANIFEST = "mapping/manifest_audio.tsv"
 HEADER = ("path", "bytes", "crc32")
 
 
 def entries() -> list:
     """Every voice file in the VPK, ordered by path."""
-    with srctools.vpk.VPK(VO_VPK) as vpk:
+    with srctools.vpk.VPK(paths.vo_vpk()) as vpk:
         return sorted(vpk, key=lambda entry: entry.name)
 
 

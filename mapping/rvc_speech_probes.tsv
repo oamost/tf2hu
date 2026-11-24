@@ -1,6 +1,0 @@
-role	name
-train	halloween_merasmus_hall2015_bonus_01.wav
-train	halloween_merasmus_hall2015_bonus_02.wav
-train	halloween_merasmus_hall2015_bonus_05.wav
-holdout	halloween_merasmus_hall2015_bonus_03.wav
-holdout	halloween_merasmus_hall2015_bonus_04.wav

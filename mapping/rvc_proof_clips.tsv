@@ -1,6 +1,0 @@
-role	name
-train	announcer_alert.wav
-train	announcer_dec_kill10.wav
-train	compmode_cm_admin_summary_screen_cheers_02.wav
-holdout	announcer_am_firstblood06.wav
-holdout	announcer_am_gamestarting03.wav

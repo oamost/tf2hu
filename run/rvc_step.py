@@ -11,7 +11,7 @@ progress output into the line contract the runner parses::
 
 The exported weight is copied to ``<output>/model.pth`` and the retrieval index
 to ``<output>/index.faiss``; nothing is written inside the repository except the
-RVC experiment directory under ``thirdparty/rvc/logs``.
+RVC experiment directory under ``paths.THIRDPARTY/rvc/logs``.
 
 The stage also records what it actually read: ``provenance.json`` next to the
 experiment binds every resolved training slice to its dataset-manifest row and
@@ -21,7 +21,6 @@ reusable.
 """
 
 import argparse
-import csv
 import hashlib
 import json
 import math
@@ -30,14 +29,15 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-import sys
 
 import numpy
 
+import paths
+
 
 ROOT = Path(__file__).resolve().parents[1]
-RVC = ROOT / 'thirdparty' / 'rvc'
-PYTHON = ROOT / 'thirdparty' / 'rvc_env' / 'bin' / 'python'
+RVC = paths.THIRDPARTY / 'rvc'
+PYTHON = paths.THIRDPARTY / 'rvc_env' / 'bin' / 'python'
 RATES = {'32k': 32000, '40k': 40000, '48k': 48000}
 FEATURE_DIRECTORIES = {'v1': '3_feature256', 'v2': '3_feature768'}
 FEATURE_WIDTHS = {'v1': 256, 'v2': 768}
@@ -195,8 +195,8 @@ def training_command(*, python, exp, rate, f0, batch, gpus, epochs, save_every,
 def child_env(rvc):
     env = os.environ.copy()
     env.update(
-        TMPDIR=str(ROOT / 'thirdparty' / 'tmp'),
-        HF_HOME=str(ROOT / 'thirdparty' / 'hf-cache'),
+        TMPDIR=str(paths.TMP),
+        HF_HOME=str(paths.THIRDPARTY / 'hf-cache'),
         PYTHONPATH=str(rvc) + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else ''),
         PYTHONDONTWRITEBYTECODE='1',
         PYTHONUNBUFFERED='1',
@@ -344,7 +344,7 @@ def validate_checkpoint_pair(exp_dir, *, python, rvc, experiment, rate, version,
                rate, version, str(f0), str(batch), str(epochs), str(save_every)]
     env = os.environ.copy()
     env.update(CUDA_VISIBLE_DEVICES='', PYTHONDONTWRITEBYTECODE='1',
-               TMPDIR=str(ROOT / 'thirdparty' / 'tmp'),
+               TMPDIR=str(paths.TMP),
                PYTHONPATH=str(ROOT) + os.pathsep + str(rvc)
                + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else ''))
     execute = subprocess.run if runner is None else runner

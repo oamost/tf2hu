@@ -12,11 +12,13 @@ from pathlib import Path
 import subprocess
 import wave
 
+import paths
+
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_RVC_ROOT = ROOT / "thirdparty/rvc"
-DEFAULT_RVC_PYTHON = ROOT / "thirdparty/rvc_env/bin/python"
-DEFAULT_TMP_DIR = ROOT / "thirdparty/tmp"
-DEFAULT_HF_HOME = ROOT / "thirdparty/hf"
+DEFAULT_RVC_ROOT = paths.THIRDPARTY / "rvc"
+DEFAULT_RVC_PYTHON = paths.THIRDPARTY / "rvc_env/bin/python"
+DEFAULT_TMP_DIR = paths.TMP
+DEFAULT_HF_HOME = paths.THIRDPARTY / "hf"
 
 
 @dataclass(frozen=True)

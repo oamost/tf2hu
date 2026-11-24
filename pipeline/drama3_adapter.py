@@ -13,19 +13,20 @@ import wave
 from dataclasses import replace as dataclass_replace
 from pathlib import Path
 
+import paths
 from pipeline import drama3_binding, take_lineage
 from pipeline.synthesis_request import Request
 
-ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_MODEL_PATH = ROOT / "thirdparty/drama3-gguf/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf"
+THIRDPARTY = paths.THIRDPARTY
+DEFAULT_MODEL_PATH = THIRDPARTY / "drama3-gguf/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf"
 EXPECTED_MODEL_BYTES = 25_634_020_064
 EXPECTED_MODEL_SHA256 = "ea8b2e595026e6ec8570606d8633415ed3b016659f8415ba24de315e8ce60aeb"
-DEFAULT_CLI_PATH = ROOT / "thirdparty/audio.cpp-drama3/app/audiocpp_cli"
+DEFAULT_CLI_PATH = THIRDPARTY / "audio.cpp-drama3/app/audiocpp_cli"
 EXPECTED_CLI_SHA256 = "45e0887278e086948781739ae233730bdec803962158d0fddda3f93e023ade1b"
-DEFAULT_SPEC_PATH = ROOT / "thirdparty/audio.cpp-drama3/model_specs/fish_drama3.json"
+DEFAULT_SPEC_PATH = THIRDPARTY / "audio.cpp-drama3/model_specs/fish_drama3.json"
 EXPECTED_SPEC_SHA256 = "3f902b50fb5a84fa8bb58522d510ad7de3a4030d4f92cfd7dd516a0663b1132f"
-DEFAULT_RUNTIME_DIR = ROOT / "thirdparty/audio.cpp-bin/runtime"
-DEFAULT_TMP_DIR = ROOT / "thirdparty/tmp"
+DEFAULT_RUNTIME_DIR = THIRDPARTY / "audio.cpp-bin/runtime"
+DEFAULT_TMP_DIR = paths.TMP
 REQUIRED_RUNTIME_LIBS = ("libcudart.so.12", "libcublas.so.12", "libcublasLt.so.12", "libcufft.so.11")
 CPU_EXPERT_LAYERS_BF16_24GB = 14
 DEFAULT_MAX_TOKENS = 512

@@ -11,8 +11,8 @@ Three things are deliberately fixed here:
 **The prompt order.**  Style prefix, then the line's own performance tags, then
 the Hungarian, then the language hint.  The prefix goes first because it scopes
 the whole line; the hint goes last because that is the documented form.  This
-is the same order the accent layer composes, and a test in `qa/` pins the two
-together so they cannot drift apart and make the accent A/B measure something
+is the same order the accent layer composes; keep the two
+together so they cannot drift apart and make an A/B measure something
 other than what ships.
 
 **Square brackets are control syntax, never dialogue.**  `drama3_tags` already

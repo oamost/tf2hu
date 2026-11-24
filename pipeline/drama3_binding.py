@@ -2,8 +2,8 @@
 
 Everything here is transcription, not invention: every option name is taken
 from the model spec that ships with the engine
-(`model_specs/fish_drama3.json`), and a test in `qa/` fails if a name we emit is
-not in that spec.  The point of the separation is that the spike can change the
+(`model_specs/fish_drama3.json`); every name we emit must be
+in that spec.  The point of the separation is that the spike can change the
 numbers — expert offload, reference count, chunk size, sampling — without
 touching the corpus side, and the corpus side can change without touching the
 engine.

@@ -16,16 +16,18 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import urllib.request
 import zlib
 
 
-ROOT = Path(__file__).resolve().parent.parent
-THIRD = ROOT / "thirdparty"
+import paths
+
+THIRD = paths.THIRDPARTY
 SOURCE = THIRD / "rvc"
 ENV = THIRD / "rvc_env"
-UV = Path("/home/dt/.local/bin/uv")
+UV = Path(shutil.which("uv") or "uv")
 REV = "81eed5e8f68b6bed1789f682fe78cdd324495afc"
 REPO = "https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI.git"
 UPSTREAM_REQUIREMENTS_SHA256 = "2cd130fdadc168608882f6c83cad49198e6a27b384853fade363c7aa0f672e33"

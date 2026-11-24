@@ -1,37 +1,12 @@
-# Third-party dependencies, models, tool data and caches.
-# Everything here is reproducible/downloadable; never commit it.
-/thirdparty/**
-
-# Our own build and runtime artifacts (bytecode, compiled extensions, scratch).
-# Never committed, never inspected, never hand-edited.
-/bin/
-
-# Orchestrator machine state: the content-addressed ledger. Inspected, never
-# committed. Deleting it is a reset, not a cleanup.
-/state/
-
-# input/ is extracted from the installation and reproducible from it plus the
-# committed manifests in mapping/, so the bytes themselves are not history.
-/input/
-
-# Large media stays on disk, never in git history.
+# Everything heavy lives outside the repository, under /data/project/tf2hu
+# (see paths.py). Nothing generated or downloaded belongs in here.
+__pycache__/
+*.pyc
+*.log
+*.pid
+*.tmp
 *.wav
 *.mp3
 *.ogg
 *.flac
 *.vpk
-*.vvd
-*.vtf
-*.bsp
-*.dem
-*.mp4
-*.mkv
-
-# Single session-scoped log (cleared at the start of a fresh session).
-/log.txt
-
-# Tooling noise.
-__pycache__/
-*.pyc
-*.log
-*.pid

@@ -34,8 +34,9 @@ import threading
 import time
 
 
-ROOT = Path(__file__).resolve().parents[1]
-MODEL_ROOT = Path('/prod/audiomodels/tf2hu')
+import paths
+
+MODEL_ROOT = paths.RVC_MODELS
 HEARTBEAT_SECONDS = 30
 VRAM_QUERY = ('nvidia-smi --query-compute-apps=pid,used_memory '
               '--format=csv,noheader,nounits')
@@ -320,7 +321,7 @@ def main(argv=None):
     parser.add_argument('--dataset-root', type=Path, required=True,
                         help='each speaker has a subdirectory with training data')
     parser.add_argument('--model-root', type=Path, default=MODEL_ROOT)
-    parser.add_argument('--log-path', type=Path, default=ROOT / 'log.txt')
+    parser.add_argument('--log-path', type=Path, default=paths.LOG)
     parser.add_argument('--session', default=os.environ.get('TF2HU_SESSION', f'rvc-{os.getpid()}'))
     parser.add_argument('--command', default=DEFAULT_COMMAND,
                         help='shlex template: {speaker} {dataset} {output}; default placeholder refuses execution')
@@ -350,9 +351,9 @@ def main(argv=None):
         parser.error('--weights must be a relative path inside the speaker output')
     model_root = args.model_root.resolve()
     if (model_root != MODEL_ROOT and
-            not (model_root.is_relative_to(ROOT / 'thirdparty' / 'tmp')
-                 and args.log_path.resolve().is_relative_to(ROOT / 'thirdparty' / 'tmp'))):
-        parser.error('model root must be /prod/audiomodels/tf2hu (or isolated thirdparty/tmp tests)')
+            not (model_root.is_relative_to(paths.TMP)
+                 and args.log_path.resolve().is_relative_to(paths.TMP))):
+        parser.error('model root must be paths.RVC_MODELS (or an isolated paths.TMP test dir)')
     if any('{' + field + '}' not in args.command for field in ('speaker', 'dataset', 'output')):
         parser.error('command must use {speaker}, {dataset}, and {output}')
     jobs = []
