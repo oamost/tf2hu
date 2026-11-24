@@ -15,7 +15,7 @@ Three details are easy to get wrong and are therefore pinned by tests:
 * The spec calls the cloning task `clone`; the CLI's `--task` enum spells it
   `clon`.  Both spellings are recorded rather than one being silently used.
 * The bundled CUDA runtime is not on the loader path, so a naive invocation
-  dies with `libcudart.so.12: cannot open shared object file`.  `env()` exists
+  dies with `libcudart.so.13: cannot open shared object file`.  `env()` exists
   so no caller has to rediscover that.
 
 What this module deliberately does not do: run anything.  Assembling argv is

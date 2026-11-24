@@ -29,15 +29,17 @@ class DeclaredArtifact:
     url: str | None = None
 
 
+# audiocpp_* and the CUDA 13 runtime libs are built/copied locally (audio.cpp v0.9.6 @ 04a37f2, CUDA 13.5, gcc 16.2);
+# they have no download URL, so they are pinned by size + SHA-256 only.
 DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("drama3_gguf", "drama3-gguf/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf", 25_634_020_064, "ea8b2e595026e6ec8570606d8633415ed3b016659f8415ba24de315e8ce60aeb", "https://huggingface.co/Jmica/Drama-3-GGUF/resolve/17a5b40c5dc2c2be986f5371a7e650108b828e29/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf"),
-    DeclaredArtifact("audiocpp_cli", "audio.cpp-drama3/app/audiocpp_cli", expected_sha256="45e0887278e086948781739ae233730bdec803962158d0fddda3f93e023ade1b"),
-    DeclaredArtifact("audiocpp_server", "audio.cpp-drama3/app/audiocpp_server", expected_sha256="462efdc526876af983e6621adab9a3392a508142b527d588d9acdd2cece996f2"),
-    DeclaredArtifact("fish_drama3_spec", "audio.cpp-drama3/model_specs/fish_drama3.json", expected_sha256="3f902b50fb5a84fa8bb58522d510ad7de3a4030d4f92cfd7dd516a0663b1132f"),
-    DeclaredArtifact("libcudart", "audio.cpp-bin/runtime/libcudart.so.12"),
-    DeclaredArtifact("libcublas", "audio.cpp-bin/runtime/libcublas.so.12"),
-    DeclaredArtifact("libcublasLt", "audio.cpp-bin/runtime/libcublasLt.so.12"),
-    DeclaredArtifact("libcufft", "audio.cpp-bin/runtime/libcufft.so.11"),
+    DeclaredArtifact("audiocpp_cli", "audio.cpp-drama3/app/audiocpp_cli", 129_374_536, expected_sha256="9b6db466d6e40b71e4797295c729e314768649254ca5311baed29514a9f18569"),
+    DeclaredArtifact("audiocpp_server", "audio.cpp-drama3/app/audiocpp_server", 137_572_456, expected_sha256="2695ac84ecc6841980ff73f1c0fb3a256ced6112db52851bb9773ca361533c41"),
+    DeclaredArtifact("fish_drama3_spec", "audio.cpp-drama3/model_specs/fish_drama3.json", expected_sha256="308bdc1018db79db6d692822a660d4409ac288251a370f20894badebe47c6889"),
+    DeclaredArtifact("libcudart", "audio.cpp-bin/runtime/libcudart.so.13", 806_720, "be114eaabb3f3251cf30b6e334be5e8c3cf1b12c0a11c17295a810dd83cc141a"),
+    DeclaredArtifact("libcublas", "audio.cpp-bin/runtime/libcublas.so.13", 57_282_152, "b43f57b2185afdc10537b8422177edc7c1436f98cced0d2dc216b5acf9eeb00c"),
+    DeclaredArtifact("libcublasLt", "audio.cpp-bin/runtime/libcublasLt.so.13", 551_653_208, "34e7a85fe998f33cff4e66968eb32b86ae973e10a66fc62e9ddb58d37763a1ff"),
+    DeclaredArtifact("libcufft", "audio.cpp-bin/runtime/libcufft.so.12", 236_202_016, "0aa64e52a7910b913652f027a06f976cf21285b43e5dbd156ef75799f41d154d"),
     DeclaredArtifact("voice_isolator_denoiser", "voice-isolator/denoiser.safetensors", 256_260_128, "647335a6aeb4dc706b895532c209d51e0e84a4849d17b339f00d4392a050ae53", "https://huggingface.co/inworld/voice-isolator/resolve/9b0285b3fe8403aa8e2f1dbb2165a80a4294c970/denoiser.safetensors"),
     DeclaredArtifact("project_venv_python", "venv/bin/python"),
     DeclaredArtifact("rvc_venv_python", "rvc_env/bin/python"),
