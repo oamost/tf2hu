@@ -20,3 +20,26 @@ path_glob_untranslated	*taunt_spy_buyalife_*	copy	Spy buyalife taunt foley
 path_glob_untranslated	*taunt_ambulance_loop*	copy	Medic ambulance loop (sound effect)
 path_glob_untranslated	*pyro_taunt_clap*	copy	Pyro clap taunt foley
 path_glob_untranslated	*scout_motorcycle*	copy	Scout motorcycle sound effect
+path_glob_untranslated	*halloween_boss/*	rvc_only	HHH growls/shouts: ASR shows no words
+path_glob_untranslated	*halloween_eyeball/*	rvc_only	Monoculus vocalisations
+path_glob_untranslated	*halloween_merasmus/*	rvc_only	untranslated Merasmus laughs/grunts
+path_glob_untranslated	*sword_hit*	rvc_only	HHH sword-hit grunts
+path_glob_untranslated	*sword_idle*	rvc_only	HHH idle gibberish
+path_glob_untranslated	*gibberish*	rvc_only	gibberish by definition
+path_glob_untranslated	*singing*	rvc_only	wordless/garbled singing, no reliable words
+path_glob_untranslated	*domination09*	rvc_only	Heavy laugh
+path_glob_untranslated	*specialcompleted*	rvc_only	laugh / HOOSH grunts
+path_glob_untranslated	*autodejectedtie*	rvc_only	dejected grunts
+path_glob_untranslated	*jeers03*	rvc_only	grunt
+path_glob_untranslated	*beingshotinvincible28*	rvc_only	zoosh/tch effect-voice
+path_glob_untranslated	*_taunts0*	rvc_only	untranslated taunt vocalisations (sniper/spy/medic/mvm)
+path_glob_untranslated	*_taunts2*	rvc_only	untranslated taunt vocalisations
+path_glob_untranslated	*influx_*	rvc_only	Scream Fortress laughs
+path_glob_untranslated	*goodmagic*	rvc_only	laughs
+path_glob_untranslated	*magic_reac*	rvc_only	yelp
+path_glob_untranslated	*mvm_general_destruction*	rvc_only	Administrator vocalisation
+path_glob_untranslated	*taunts/*	rvc_only	remaining untranslated taunt vocalisations (Pyro mumbles, laughs, burps, grunts)
+path_glob_untranslated	*toughbreak/*quest_complete*	rvc_only	laughs
+path_glob_untranslated	*highfive_success*	rvc_only	Pyro mumble
+path_glob_untranslated	*pyro_lollichop*	rvc_only	Pyro mumble
+path_glob_untranslated	*sf13_bosses*	rvc_only	Demoman screams (bosses03-06; bosses01-02 are translated)
