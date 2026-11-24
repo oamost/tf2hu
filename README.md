@@ -6,6 +6,14 @@ lelkét, hangulatát és dinamikáját (prozódia, időzítés, humor, hangszín
 A repó csak a szerzői kódot és a fordítási korpuszt (`translation/*.tsv`) tartalmazza. Minden letöltött, kinyert, tanított
 vagy generált adat a repón kívül van, a `paths.py` által definiált helyen.
 
+## Munkafolytatás (új sessionben ezt kövesd)
+
+A „folytassuk a munkát" kérés jelentése: **először olvasd el az `agent/STATE.md`-t** (ez a pillanatnyi állapot: mi kész,
+mi fut, mi a következő lépés), utána a lenti feladattáblát. Az `agent/tasks/*.md` a workerek specifikációi, az
+`agent/reports/*.md` a jelentéseik. Ellenőrizd, hogy a STATE-ben említett háttérfolyamatok (letöltés, build) és a
+Qwen-lease még élnek-e (`qwen-lease status`, `pgrep -af run.bootstrap`), és a worker eredményeit mindig a saját
+parancsaiddal ellenőrizd újra, mielőtt egy sort `kész`-re állítasz. A STATE.md-t minden lépés után frissítsd.
+
 ## Adatelrendezés (`/data/project/tf2hu`, felülírható: `TF2HU_DATA`)
 
 | Könyvtár | Tartalom |
