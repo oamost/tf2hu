@@ -3,3 +3,20 @@ hungarian_regex	^\s*(?:\[[^\]]*\]\s*)*(?:(?:ha|he|ho|hu|hj|huj|jaj|jajj|ahh|ah+|
 hungarian_regex	^\s*(?:\[[^\]]*\]\s*)*(?:(?:mm+|mmph+|hm+|mmpf+|mpf+)[ !.,?\-]*)+\s*$	rvc_only	Pyro Mm/Mmph/Hm style mumbling (and identical pure mumbling by any speaker)
 speaker	sfx	copy	non-speech sound effects: install the original unchanged
 speaker	bot_worker	rvc_only	tiny robot worker lines: no Hungarian text, voice conversion only
+path_glob_untranslated	*painsharp*	rvc_only	pain grunts (no words)
+path_glob_untranslated	*painsevere*	rvc_only	pain grunts (no words)
+path_glob_untranslated	*paincrticialdeath*	rvc_only	death screams (Valve typo in file name)
+path_glob_untranslated	*paincriticaldeath*	rvc_only	death screams
+path_glob_untranslated	*laugh*	rvc_only	laughter (laughevil/happy/long/short/terbig, eyeball_laugh, biglaugh)
+path_glob_untranslated	*snore*	rvc_only	snoring
+path_glob_untranslated	*negativevocalization*	rvc_only	negative grunt/vocalization
+path_glob_untranslated	*_falling0*	rvc_only	falling screams (Scream Fortress)
+path_glob_untranslated	*_scared0*	rvc_only	scared yelps (Scream Fortress)
+path_glob_untranslated	*taunt_demo_nuke_*	copy	Demoman nuke taunt foley
+path_glob_untranslated	*taunt_soldier_coffee_*	copy	Soldier coffee taunt foley
+path_glob_untranslated	*taunt_medic_xray_*	copy	Medic x-ray taunt foley
+path_glob_untranslated	*taunt_engineer_lounge_*	copy	Engineer lounge taunt foley
+path_glob_untranslated	*taunt_spy_buyalife_*	copy	Spy buyalife taunt foley
+path_glob_untranslated	*taunt_ambulance_loop*	copy	Medic ambulance loop (sound effect)
+path_glob_untranslated	*pyro_taunt_clap*	copy	Pyro clap taunt foley
+path_glob_untranslated	*scout_motorcycle*	copy	Scout motorcycle sound effect

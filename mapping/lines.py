@@ -57,7 +57,8 @@ HEADER = ("speaker", "path", "id", "hungarian", "tags",
 
 CATEGORIES = ("speech", "nonspeech", "unknown")
 RULE_VALUES = ("copy", "rvc_only", "tts")
-PATTERN_TYPES = ("hungarian_regex", "path_glob", "speaker")
+PATTERN_TYPES = ("hungarian_regex", "path_glob", "path_glob_untranslated",
+                 "speaker")
 # speaker rules are about the file itself, so they always beat text rules.
 _TYPE_ORDER = ("speaker", "path_glob", "hungarian_regex")
 
@@ -272,6 +273,12 @@ def decide(speaker: str, rel_path: str, trans: TransRow | None,
                     return "nonspeech", rule.rule, rule
     if trans is not None:
         return "speech", "tts", None
+    # Only files with no translation row: a translated line is real speech
+    # even when its file name says "laugh" or "pain".
+    for rule in rules:
+        if (rule.pattern_type == "path_glob_untranslated"
+                and fnmatch.fnmatch(rel_path, rule.pattern)):
+            return "nonspeech", rule.rule, rule
     return "unknown", "copy", None
 
 

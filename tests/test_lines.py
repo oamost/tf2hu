@@ -223,3 +223,26 @@ def test_ffprobe_probe_rounds_to_3_decimals(tmp_path):
         w.writeframes(b"\x00\x00" * 8000)
     d = probe_duration_ffprobe(p)
     assert abs(d - 1.0) < 0.01
+
+
+def test_untranslated_glob_never_overrides_a_translation(tmp_path):
+    """path_glob_untranslated only classifies files without a translation row."""
+    durations = make_corpus(tmp_path)
+    rules = tmp_path / "rules.tsv"
+    rules.write_text(
+        "pattern_type\tpattern\trule\tnote\n"
+        "path_glob_untranslated\t*idle*\trvc_only\tidle grunts\n"
+        "path_glob_untranslated\t*zombie*\tcopy\tzombie sfx\n",
+        encoding="utf-8")
+    build(tmp_path / "manifest.tsv", tmp_path / "translation", rules, ROSTER,
+          tmp_path / "vo", tmp_path / "out.tsv", tmp_path / "meta.json",
+          probe=make_probe(durations))
+    with open(tmp_path / "out.tsv", encoding="utf-8") as fh:
+        by_path = {l.split("\t")[1]: l.rstrip("\n").split("\t")
+                   for l in list(fh)[1:] if l.strip()}
+    # translated, even though the glob would match its name -> still speech
+    r = by_path["sound/vo/taunts/scout/scout_idle01.mp3"]
+    assert (r[8], r[9]) == ("speech", "tts")
+    # untranslated and matching -> nonspeech with the rule's value
+    r = by_path["sound/vo/zombie.mp3"]
+    assert (r[8], r[9]) == ("nonspeech", "copy")
