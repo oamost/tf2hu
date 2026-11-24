@@ -1,0 +1,5 @@
+pattern_type	pattern	rule	note
+hungarian_regex	^\s*(?:\[[^\]]*\]\s*)*(?:(?:ha|he|ho|hu|hj|huj|jaj|jajj|ahh|ah+|oh+|uh+|uhh|uff|ugh|argh|arrgh|árrgh|aa+|áa+|áá+|aá|áú|aú|au|úú|óó|huh|hehe+|haha+|hmm+|hm+|mm+|mmpf+|mpf+|mmph+|mmpff|a|á|e|é|o|ó|ö|ő|u|ú|ü)[ !.,?\-]*)+\s*$	rvc_only	pure laughter / grunt / scream with no real word (any speaker); line stays speech if it contains even one real word
+hungarian_regex	^\s*(?:\[[^\]]*\]\s*)*(?:(?:mm+|mmph+|hm+|mmpf+|mpf+)[ !.,?\-]*)+\s*$	rvc_only	Pyro Mm/Mmph/Hm style mumbling (and identical pure mumbling by any speaker)
+speaker	sfx	copy	non-speech sound effects: install the original unchanged
+speaker	bot_worker	rvc_only	tiny robot worker lines: no Hungarian text, voice conversion only
