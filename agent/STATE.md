@@ -1,20 +1,23 @@
-# STATE (2026-11-24)
+# STATE (2026-11-24, ~15:10 helyi)
 
-## Kész (commitolva)
-- 0.1-0.6 mind kész. 0.3: audio.cpp v0.9.6 (CUDA 13.5) + Drama 3 GGUF (25,6 GB) letöltve;
-  `python -m run.bootstrap --check` rc=0, minden artefaktum hash-ellenőrzött (újraellenőrizve).
-- I.1-I.4 kész. I.3-I.5: `mapping/lines.py`, `mapping/nonspeech_rules.tsv`, `tests/test_lines.py` (10 teszt zöld).
-- I.5 szabályok: új `path_glob_untranslated` típus (csak fordítás NÉLKÜLI fájlokra, a fordított sort sosem írja felül).
-  Nem-beszéd: pain/laugh/falling/scared/snore/negativevocalization -> rvc_only; taunt foley (nuke, coffee, xray, lounge,
-  buyalife, ambulance, clap, motorcycle) -> copy. Eredmény: speech 11669 (változatlan), nonspeech 893, unknown 166.
+## Kész
+- 0.1-0.6, I.1-I.5 kész (I.5: unknown = 0; 985 rvc_only + 74 copy nem-beszéd, 11669 speech).
+- Whisper ASR (`mapping/asr_english.py`, rvc_env python): `state/english.tsv` 11835 klip, 967 s, 8-11 GB VRAM. (A játékban nincs VO-felirat.)
+- III.1 bizonyítva (referencia nélkül ÉS referenciával): Drama 3 18,6 GB VRAM (14 réteg), 2,2x valós idő egyedül.
+  cpu_expert_layers 32: ~10,5 GB, ~0,7-0,9x valós idő (RVC mellett); 24 réteg RVC mellett OOM.
+- II.2 lánc végigfut (smoke: preprocess -> f0 -> hubert -> train -> index -> export): RVC tanítás ~8,1 GB VRAM, ~1,5 perc/epoch (heavy, 1299 klip).
+- P.1: `state/pilot/lines.tsv` (10 Heavy sor, angol ASR-szöveggel). Pilot TTS lefutott: `tts/heavy/**.wav` (10 klip, 50 s,
+  32 réteg), prototípus-szkript: agent/notes/pilot_tts_prototype.py. Ismert kockázat: HEAVY-0235 (0,9 s eredeti -> 1,2 s).
 
-## Nyitott (I.5, README: folyamatban)
-- 166 `unknown` sor, valószínűleg valódi beszéd fordítás nélkül: hhh 39 (sword_idle/hit, knight_*), pyro 36 (taunt_*),
-  demoman 16, monoculus 16 (eyeball_mad), heavy 12 (domination09, specialcompleted11), sniper 11, scout 9, merasmus 8,
-  medic 6, spy 6, soldier 5, administrator 1, engineer 1. Kell: meghallgatás vagy fordítás (translation/*.tsv bővítése),
-  a hhh/monoculus nincs fordítási fájlban. Addig I.5 nem kész.
+## Fut
+- RVC heavy tanítás (30 epoch): `run.rvc_train heavy --session heavy-30e`, napló /tmp/tf2hu_scripts/rvc_heavy.log + state/log.txt.
+- impl-free: II.1 `mapping/rvc_dataset.py` (agent/tasks/ii1-rvc-dataset.md). Heavy dataset kész (1299 train), többi készül.
+  Utána sorban: agent/tasks/iii5-tts-batch.md, agent/tasks/v1-voice-isolator.md (specek megírva, commitolva).
 
 ## Teendő
-1. I.5 `unknown` 166 sor (fent), döntés az owner-rel: fordítás pótlása vs. rvc_only/copy besorolás.
-2. III.1 Drama 3 tényleges futtatása: GPU kell, de a helyi Qwen foglalja (~23,9/24,5 GB VRAM). Owner-engedély kell a Qwen leállításához.
-3. Következő GPU nélküli: II.1 (RVC tanítóadat), III.2 (referencialista), P.1 (pilot sorok).
+1. II.1 kész -> én újraellenőrzöm (pytest, --check) -> README II.1 kész; commit worker munkája.
+2. Heavy RVC kész -> IV.1 egy klip (pilot TTS-ből) `pipeline/rvc_convert.py`-val; VI.x mastering spec (még nincs).
+3. Több beszélő RVC tanítás párhuzamosan: 2 egyszerre (2x8 GB); Drama 3 (14 réteg) csak RVC nélkül/18,6 GB.
+4. QA-kapuk (P.3): tts WER (Whisper), rvc hasonlóság/f0, isolator dinamika - specek még nincsenek; NINCS kézi meghallgatás (owner döntés).
+5. mann_brothers 28 sor (`<redmond>` slot tag) a Request.problems() szerint érvénytelen: III.3 nyitott.
+6. VRAM-tervezés: RVC előfeldolgozás (~2,7 GB) átfedhet Drama 3-mal (18,6 GB); tanítás (8 GB) + Drama 3 (32 réteg, 10,5 GB) is elfér.

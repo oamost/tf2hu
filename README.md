@@ -114,8 +114,8 @@ végigpróbálva.
 |---|---|---|---|
 | P.1 | A 10 sor kiválasztása (különböző hossz, érzelem, kategória) | `state/pilot/lines.tsv` | todo |
 | P.2 | A 10 sor végigvitele a II–V fázison | `final/heavy/…` + minden köztes állapot megőrizve | todo |
-| P.3 | Meghallgatás az eredetivel együtt (A/B), döntés: mi vész el a lépéseken, melyik fázist kell módosítani | rögzített döntés a commit üzenetében, módosítási feladatok ebben a táblázatban | todo |
-| P.4 | Skálázás a többi beszélőre (csak a pilot elfogadása után) | beszélőnkénti `final/` fa | todo |
+| P.3 | Automatikus kapuk a Heavy-n (nincs kézi meghallgatás): TTS hossz-arány + Whisper-visszaátírás WER, RVC f0/hossz/energia + beszélői hasonlóság, isolator dinamika/zaj, mastering loudness; küszöb alatti klipek újragenerálása másik seeddel | `state/qa/<beszélő>.tsv` küszöbökkel + összesítő; a 10 pilot sor regressziós teszt | todo |
+| P.4 | Skálázás a többi beszélőre (ha a P.3 kapuk a Heavy-n teljesülnek; ezután magától fut, a hibás klipek listájával; a végén egyetlen szúrópróba) | beszélőnkénti `final/` fa | todo |
 
 ## Használat
 
