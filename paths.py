@@ -34,11 +34,13 @@ RVC_MODELS = DATA / "rvc" / "models"
 TTS = DATA / "tts"
 CONVERTED = DATA / "converted"
 FINAL = DATA / "final"
+MASTERED = DATA / "mastered"
+PACK = DATA / "pack"
 STATE = DATA / "state"
 LOG = STATE / "log.txt"
 
 DATA_DIRS = (THIRDPARTY, TMP, INPUT, RVC_DATASET, RVC_MODELS, TTS, CONVERTED,
-             FINAL, STATE)
+             FINAL, MASTERED, PACK, STATE)
 
 TF2_APPID = "440"
 TF2_DIRNAME = "Team Fortress 2"

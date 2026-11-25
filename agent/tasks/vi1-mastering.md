@@ -4,7 +4,7 @@ Notes file: agent/notes/vi1-mastering.md (max 40 lines, not committed). Repo /pr
 Install tools if missing WITHOUT sudo: check `which rubberband ffmpeg`; ffmpeg must have the `rubberband` filter (`ffmpeg -filters | grep rubberband`) or the `rubberband` CLI must exist;
 if neither, report OWNER-needed (system package `rubberband`) and use `ffmpeg -af atempo` (max 2.0 per instance, quality lower) as the fallback, flagged in the table.
 Input: `paths.FINAL/<speaker>/<rel>.wav` if the isolator ran, else `paths.CONVERTED/<speaker>/<rel>.wav` (option `--src-root`). Original clips: `paths.INPUT/<path>`. Output: `paths.FINAL/<speaker>/<rel>.wav` is the isolator OUTPUT dir, so
-write mastered files to `paths.STATE.parent / "mastered"/<speaker>/<rel>.wav` (i.e. `/data/project/tf2hu/mastered/...`; add `MASTERED` to `paths.py`, create in `DATA_DIRS`).
+write mastered files to `paths.MASTERED/<speaker>/<rel>.wav` (`paths.MASTERED` already exists in `paths.py`; do not edit `paths.py`).
 
 ## Research facts (decisions already made)
 - Speech tempo change is audible from about 3-5 %; slowing is less noticeable than speeding; post-hoc stretch degrades quality beyond ~+-15 %; never exceed +-20 %.

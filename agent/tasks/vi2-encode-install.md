@@ -10,7 +10,7 @@ Notes file: agent/notes/vi2-encode-install.md (max 40 lines, not committed). Rep
 - Game root: `paths.game_root()` (Steam libraryfolders). Overlay name: `tf2hu_hungarian_vo`.
 
 ## Goal 1: `pipeline/encode_final.py`, CLI `python -m pipeline.encode_final --speaker S|--all [--src-root paths.MASTERED] [--jobs 8]`
-For every row of `lines.tsv` (all categories) produce `paths.FINAL_PACK/<original path>` (`/data/project/tf2hu/pack/sound/vo/...`, add `PACK` to `paths.py`):
+For every row of `lines.tsv` (all categories) produce `paths.FINAL_PACK/<original path>` (`paths.PACK` = `/data/project/tf2hu/pack`, already defined in `paths.py`; also `paths.MASTERED`; do not edit `paths.py`):
 - speech/tts and nonspeech/rvc_only rows: take the mastered wav (or `--src-root` per category) and encode to the ORIGINAL file's format: codec by extension (mp3 -> libmp3lame CBR 128 kbps for the VBR ones too,
   22.05 kHz originals -> 22.05 kHz 32 kbps; wav originals -> pcm_s16le at the original's rate/channels; a stereo original gets the mono clip duplicated to 2 channels), sample rate = the original's.
 - nonspeech/copy rows: copy the original byte-for-byte (sha256 identical).
