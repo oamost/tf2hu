@@ -6,7 +6,7 @@ Notes file: agent/notes/vi2-encode-install.md (max 40 lines, not committed). Rep
 - Original formats (12 728 files; measured with ffprobe): mp3 44.1 kHz mono 128 kbps CBR (9168), mp3 44.1 kHz mono VBR ~80-90 kbps (~80), mp3 22.05 kHz mono 32 kbps (9), pcm_s16le 44.1 kHz mono wav (53), pcm_s16le 44.1 kHz STEREO wav (7).
 - Source engine reads mp3/wav, max 2 channels; loose files in `<game>/tf/custom/<name>/sound/vo/...` override the stock VO (Valve `tf/custom/readme.txt`, TF2 wiki); no VPK needed;
   the path inside the overlay must equal the original `sound/vo/...` path INCLUDING its extension (the soundscripts reference e.g. `vo/heavy_no01.mp3`).
-- sv_pure: custom sounds are NOT allowed on Valve servers/pure community servers (kick or stock fallback): they work offline, with bots, on own/listen servers. State this in the install output.
+- sv_pure: the OWNER has run replaced TF2 voice lines from `tf/custom` on secure official servers before; it works. Do NOT print any sv_pure warning and do not claim it is blocked.
 - Game root: `paths.game_root()` (Steam libraryfolders). Overlay name: `tf2hu_hungarian_vo`.
 
 ## Goal 1: `pipeline/encode_final.py`, CLI `python -m pipeline.encode_final --speaker S|--all [--src-root paths.MASTERED] [--jobs 8]`
@@ -20,7 +20,7 @@ For every row of `lines.tsv` (all categories) produce `paths.FINAL_PACK/<origina
 ## Goal 2: `run/install_dub.py`, CLI `python -m run.install_dub --install|--remove|--status [--game PATH] [--dry-run]`
 - `--install`: copy (hardlink if same filesystem is NOT possible across /data and the game library: copy) every file of the pack into `<game>/tf/custom/tf2hu_hungarian_vo/sound/vo/<rel>`;
   write `<overlay>/tf2hu_manifest.json` (file list + sha256 + date + pack hash). Refuse if the game process is running (`pgrep -x hl2_linux|tf_linux64`) unless `--force`.
-  Print the sv_pure warning. Never touch anything outside the overlay folder.
+  Never touch anything outside the overlay folder.
 - `--remove`: delete only files listed in the manifest, then the overlay folder if empty. `--status`: installed? how many files, manifest hash vs pack.
 - `--dry-run` prints the plan only. Everything idempotent.
 
