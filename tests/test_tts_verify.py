@@ -23,6 +23,8 @@ import run.tts_verify as verify  # noqa: E402
 
 HEADER = ("speaker", "path", "id", "hungarian", "tags", "original_duration_sec",
           "timing_risk", "tts_text", "category", "rule", "english")
+OLD_COLUMNS = ("id", "path", "ref_text", "hyp_text", "wer", "metric", "verdict",
+               "attempt")       # a table written before the length-aware limits
 
 
 # ---------------------------------------------------------------------------
@@ -90,6 +92,17 @@ def verify_rows(env, speaker="heavy"):
         return list(csv.DictReader(stream, delimiter="\t"))
 
 
+def write_history(env, rows, speaker="heavy"):
+    """Write the verify table as an earlier run would have left it."""
+    table = env.state / "tts_verify" / f"{speaker}.tsv"
+    table.parent.mkdir(parents=True, exist_ok=True)
+    with table.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+        writer.writerow(verify.COLUMNS)
+        writer.writerows(rows)
+    return table
+
+
 # ---------------------------------------------------------------------------
 # Normalisation
 # ---------------------------------------------------------------------------
@@ -149,12 +162,82 @@ def test_empty_hypothesis_and_empty_reference():
     assert tags_only["metric"] == "cer" and tags_only["wer"] == 1.0
 
 
-def test_short_reference_uses_cer_and_counts_accents():
-    result = verify.evaluate("Csókolj meg!", "csokolj meg")
-    assert result["metric"] == "cer"
-    assert 0.0 < result["wer"] < 1.0        # the accent is one character edit
-    clean = verify.evaluate("Csókolj meg!", "csókolj meg")
-    assert clean["metric"] == "cer" and clean["wer"] == 0.0
+# ---------------------------------------------------------------------------
+# Length-aware limits
+# ---------------------------------------------------------------------------
+
+def test_limit_for_buckets():
+    one = verify.limit_for(1)
+    assert (one.metric, one.wer, one.cer) == ("cer", None, 0.20)
+    assert verify.limit_for(0) == one          # a tag-only reference is a 1-word case
+    assert one.label() == "0.20"
+    for words in (2, 3):
+        limits = verify.limit_for(words)
+        assert (limits.metric, limits.wer, limits.cer) == ("wer", 0.34, None)
+        assert limits.label() == "0.34"
+    for words in (4, 8):
+        limits = verify.limit_for(words)
+        assert (limits.metric, limits.wer, limits.cer) == ("wer", 0.25, None)
+        assert limits.label() == "0.25"
+    for words in (9, 20):
+        limits = verify.limit_for(words)
+        assert (limits.metric, limits.wer, limits.cer) == ("wer+cer", 0.20, 0.15)
+        assert limits.label() == "0.20/0.15"
+
+
+def test_single_word_reference_is_exact_or_cer_020():
+    result = verify.evaluate("Hello!", "hello")
+    assert (result["metric"], result["wer"], result["verdict"]) == ("cer", 0.0, "ok")
+    assert result["limit"] == "0.20"
+    assert verify.evaluate("Hello!", "helloo")["verdict"] == "ok"      # 1/5 = 0.20
+    assert verify.evaluate("Hello!", "hellooo")["verdict"] == "bad"    # 2/5 = 0.40
+    assert verify.evaluate("Csókolj", "csokolj")["verdict"] == "ok"    # a lost accent
+
+
+def test_short_and_medium_references_use_wer():
+    assert verify.evaluate("Csókolj meg!", "csókolj meg")["metric"] == "wer"
+    # 2-3 words: the loosest limit, 0.34
+    assert verify.evaluate("nem vagy méltó", "nem vagy más")["verdict"] == "ok"
+    assert verify.evaluate("nem vagy méltó", "nem")["verdict"] == "bad"     # 0.667
+    # 4-8 words: 0.25, inclusive
+    assert verify.evaluate("a b c d", "a b c x")["verdict"] == "ok"
+    assert verify.evaluate("a b c d", "a b x x")["verdict"] == "bad"
+
+
+NINE = "alma korte szilva barack meggy cseresznye dinnye szolo málna"   # 9 words, 52 chars
+
+
+def test_long_reference_needs_both_limits():
+    exact = verify.evaluate(NINE, NINE)
+    assert (exact["metric"], exact["limit"], exact["verdict"]) == \
+        ("wer+cer", "0.20/0.15", "ok")
+    assert exact["wer"] == 0.0
+    # a dropped long word: WER 1/9 is fine, but the 10 lost characters are CER 10/52
+    dropped = verify.evaluate(
+        NINE, "alma korte szilva barack meggy dinnye szolo málna")
+    assert dropped["verdict"] == "bad"
+    assert dropped["wer"] == pytest.approx((10 / 52) / 0.15)   # the CER side wins
+    # two short words swapped out: CER 2/54 is fine, but WER 2/9 is not
+    short = "aa bb cc dddddddd eeeeeeee ffffffff gggggggg hhhhhhhh iiiiiiii"
+    word_side = verify.evaluate(
+        short, short.replace("aa", "xx", 1).replace("bb", "yy", 1))
+    assert word_side["verdict"] == "bad"
+    assert word_side["wer"] == pytest.approx((2 / 9) / 0.20)   # the WER side wins
+    # one substitution on the long line stays within both limits
+    assert verify.evaluate(
+        NINE, "körte korte szilva barack meggy cseresznye dinnye szolo málna"
+    )["verdict"] == "ok"
+
+
+def test_explicit_threshold_overrides_every_length():
+    substituted = "körte korte szilva barack meggy cseresznye dinnye szolo málna"
+    assert verify.evaluate(NINE, substituted)["limit"] == "0.20/0.15"
+    flat = verify.evaluate(NINE, substituted, 0.05)
+    assert (flat["metric"], flat["limit"], flat["verdict"]) == ("wer", "0.05", "bad")
+    assert flat["wer"] == pytest.approx(1 / 9)
+    # a short reference keeps the old CER measurement under an explicit limit
+    short = verify.evaluate("Csókolj meg!", "csokolj meg", 0.4)
+    assert (short["metric"], short["limit"], short["verdict"]) == ("cer", "0.40", "ok")
 
 
 def test_verdict_sits_on_the_threshold():
@@ -183,10 +266,12 @@ def test_run_writes_the_verify_table_and_summary(env, capsys):
         assert tuple(reader.fieldnames) == verify.COLUMNS
         scored = {item["id"]: item for item in reader}
     good, bad = scored["HEAVY-GOOD"], scored["HEAVY-BAD"]
-    assert (good["verdict"], good["attempt"], good["metric"]) == ("ok", "0", "cer")
+    assert (good["verdict"], good["attempt"], good["metric"]) == ("ok", "0", "wer")
+    assert good["limit"] == "0.34"     # two words: the short-reference bucket
     assert good["ref_text"] == "csókolj meg" and good["hyp_text"] == "csókolj meg"
     assert bad["metric"] == "wer" and bad["verdict"] == "bad"
     assert bad["wer"] == "0.5000"      # two of four words lost
+    assert bad["limit"] == "0.25" and bad["swapped"] == "0"
     assert bad["path"].endswith("bad.wav")
     printed = capsys.readouterr().out
     assert "clips=2 ok=1 bad=1" in printed and "mean_wer=" in printed
@@ -282,7 +367,7 @@ def test_failed_list_after_max_attempts_keeps_best_error(env, tmp_path):
     table.parent.mkdir(parents=True)
     with table.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
-        writer.writerow(verify.COLUMNS)
+        writer.writerow(OLD_COLUMNS)          # a table from before this change
         # an earlier, better take that was still too wrong: error 0.5
         writer.writerow(("HEAVY-BAD", "tts/heavy/bad.wav",
                          "nem vagy méltó ellenfél", "nem vagy méltó", "0.5000",
@@ -309,5 +394,95 @@ def test_cli_rejects_bad_input_without_touching_the_gpu(tmp_path):
     with pytest.raises(SystemExit):
         verify.main(["--speaker", "heavy", "--max-attempts", "0"])
     with pytest.raises(SystemExit):
+        verify.main(["--speaker", "heavy", "--threshold", "-1"])
+    with pytest.raises(SystemExit):
         verify.main(["--speaker", "heavy", "--lines", str(tmp_path / "no.tsv")])
     assert "torch" not in sys.modules
+
+
+def test_cli_threshold_override_reaches_the_run(env):
+    rows = [row("bad", hungarian="Nem vagy méltó ellenfél!")]
+    lines = write_table(env, rows)
+    write_clips(env, rows)
+    fake = FakeTranscriber({"bad": "nem vagy méltó"})       # 0.25 of four words
+    assert verify.main(["--speaker", "heavy", "--lines", str(lines),
+                        "--threshold", "0.2"], transcribe=fake) == 0
+    scored = verify_rows(env)[0]
+    assert (scored["limit"], scored["verdict"]) == ("0.20", "bad")
+
+
+# ---------------------------------------------------------------------------
+# Old tables (written with fewer columns) still load
+# ---------------------------------------------------------------------------
+
+def test_old_table_without_new_columns_still_loads(env):
+    rows = [row("bad", hungarian="Nem vagy méltó ellenfél!")]
+    lines = write_table(env, rows)
+    write_clips(env, rows)
+    table = env.state / "tts_verify" / "heavy.tsv"
+    table.parent.mkdir(parents=True)
+    with table.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+        writer.writerow(OLD_COLUMNS)
+        writer.writerow(("HEAVY-BAD", "tts/heavy/bad.wav", "nem vagy méltó ellenfél",
+                         "nem vagy méltó", "0.5000", "wer", "bad", "0"))
+    transcriber = FakeTranscriber({"bad": "nem vagy méltó ellenfél"})
+
+    assert verify.run(speaker="heavy", lines=lines, transcribe=transcriber) == 0
+    with table.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t")
+        assert tuple(reader.fieldnames) == verify.COLUMNS
+        old, new = list(reader)
+    assert (old["id"], old["wer"], old["attempt"]) == ("HEAVY-BAD", "0.5000", "0")
+    assert (old["limit"], old["swapped"]) == ("", "")        # padded, not invented
+    assert (new["attempt"], new["limit"], new["verdict"]) == ("1", "0.25", "ok")
+
+
+# ---------------------------------------------------------------------------
+# Keep the best take: a worse retake never stays the final file
+# ---------------------------------------------------------------------------
+
+def history_row(clip, error, attempt=0, verdict="bad"):
+    return ("HEAVY-BAD", str(clip), "nem vagy méltó ellenfél", "nem vagy méltó",
+            f"{error:.4f}", "wer", verdict, str(attempt), "0.25", "0")
+
+
+def test_worse_retake_is_replaced_by_the_best_earlier_take(env):
+    rows = [row("bad", hungarian="Nem vagy méltó ellenfél!")]        # four words
+    lines = write_table(env, rows)
+    final = write_clips(env, rows)[0]
+    final.write_bytes(b"RIFF-worse-retake")
+    takes = final.parent / "_takes"
+    takes.mkdir()
+    earlier = takes / "bad.attempt0.wav"
+    earlier.write_bytes(b"RIFF-better-take")
+    write_history(env, [history_row(final, 0.25, 0, "ok")])
+    transcriber = FakeTranscriber({"bad": "nem vagy"})               # 0.5 of 4 words
+
+    assert verify.run(speaker="heavy", lines=lines, transcribe=transcriber) == 0
+    newest = verify_rows(env)[-1]
+    assert (newest["attempt"], newest["wer"], newest["swapped"]) == ("1", "0.5000", "1")
+    assert final.read_bytes() == b"RIFF-better-take"      # the best take is the final file
+    assert (takes / "bad.attempt1.wav").read_bytes() == b"RIFF-worse-retake"
+    assert not earlier.exists()
+
+    # a second pass measures the restored take; it must not swap anything again
+    assert verify.run(speaker="heavy", lines=lines, transcribe=transcriber) == 0
+    assert verify_rows(env)[-1]["swapped"] == "0"
+    assert final.read_bytes() == b"RIFF-better-take"
+    assert sorted(path.name for path in takes.iterdir()) == ["bad.attempt1.wav"]
+
+
+def test_better_retake_is_kept(env):
+    rows = [row("bad", hungarian="Nem vagy méltó ellenfél!")]
+    lines = write_table(env, rows)
+    final = write_clips(env, rows)[0]
+    final.write_bytes(b"RIFF-better-retake")
+    write_history(env, [history_row(final, 0.75, 0)])
+    transcriber = FakeTranscriber({"bad": "nem vagy méltó ellenfél"})   # 0.0
+
+    assert verify.run(speaker="heavy", lines=lines, transcribe=transcriber) == 0
+    newest = verify_rows(env)[-1]
+    assert (newest["attempt"], newest["verdict"], newest["swapped"]) == ("1", "ok", "0")
+    assert final.read_bytes() == b"RIFF-better-retake"
+    assert not (final.parent / "_takes").exists()

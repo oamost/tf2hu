@@ -10,35 +10,65 @@ the numbers are comparable across speakers and across retakes.
     python -m run.tts_verify --speaker heavy [--lines TSV] [--threshold 0.4]
         [--limit N] [--max-attempts 3] [--emit-retry FILE]
 
-A row is ``ok`` when its error is within the threshold and ``bad`` otherwise.
+The verdict is length-aware (``limit_for``): a flat limit is lenient (published
+ASR-based filters use 0.10-0.20), a per-clip word error rate on a 1-3 word
+reference is quantised (0/1, 0/.5/1) and Whisper large-v3 itself has ~17.5 %
+WER on Hungarian, so short shouted clips need their own rule:
+
+    1 word    exact match, otherwise CER <= 0.20
+    2-3 words WER <= 0.34
+    4-8 words WER <= 0.25
+    9+ words  WER <= 0.20 AND CER <= 0.15 (the larger relative violation is the
+              recorded error, 1.0 = exactly on the limit)
+
+``--threshold X`` overrides all of that for every length (the old flat rule).
+The applied metric and limit are written into the table, so a row explains its
+own verdict.
+
+A row is ``ok`` when its error is within the limit and ``bad`` otherwise.
 ``--emit-retry`` turns the bad rows into an id list for ``run.tts_batch
 --only-ids``; rows that are still bad after ``--max-attempts`` are recorded in
 ``state/tts_failed.tsv`` with their best error, and their audio is never
 deleted -- a human can still pick a take by ear later.
 
+A retake is not trusted just because it is newer: when the verified take is
+worse than the best earlier take of the same line, the two are swapped (the new
+wav is archived as ``_takes/<stem>.attempt<K>.wav``, the best earlier take goes
+back to the final path) and the row is marked ``swapped=1``.  No audio is
+deleted.
+
 The verify table is appended to, never rewritten: the per-take evidence stays,
 the newest row of an id is the current one, and the retake counter is the
-highest attempt seen plus one.
+highest attempt seen plus one.  A table written by an older version (fewer
+columns) is migrated once by padding the missing columns, so old tables stay
+readable.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
+import os
 import re
 import sys
 import unicodedata
 from pathlib import Path
+from typing import NamedTuple
 
 import paths
 from run import tts_batch as batch
 
 COLUMNS = ("id", "path", "ref_text", "hyp_text", "wer", "metric", "verdict",
-           "attempt")
+           "attempt", "limit", "swapped")
 FAILED_COLUMNS = ("speaker", "id", "path", "best_wer")
-DEFAULT_THRESHOLD = 0.4
 DEFAULT_MAX_ATTEMPTS = 3
 DEFAULT_BATCH_SIZE = 16
-CER_BELOW_WORDS = 3        # a shorter reference is measured in characters
+CER_BELOW_WORDS = 3        # only the explicit --threshold override keeps CER here
+ONE_WORD_CER = 0.20        # 0-1 words: exact, otherwise a character error rate
+SHORT_WORDS_WER = 0.34     # 2-3 words
+MEDIUM_WORDS_WER = 0.25    # 4-8 words
+LONG_WORDS_WER = 0.20      # 9+ words: both limits, see limit_for
+LONG_WORDS_CER = 0.15
 MODEL_DIR = paths.THIRDPARTY / "whisper-large-v3"
 RATE = 16000
 MAX_SECONDS = 30.0
@@ -91,20 +121,64 @@ def error_rate(reference, hypothesis) -> float:
     return edit_distance(reference, hypothesis) / len(reference)
 
 
-def evaluate(reference_text, hypothesis_text, threshold: float = DEFAULT_THRESHOLD) -> dict:
-    """Score one clip: normalised text, error, metric and verdict."""
+class Limits(NamedTuple):
+    """The limits of one reference-length bucket (an unset limit is ``None``)."""
+
+    metric: str
+    wer: float | None
+    cer: float | None
+
+    def label(self) -> str:
+        """The applied limit as written into the table: ``0.25`` or ``0.20/0.15``."""
+        values = [value for value in (self.wer, self.cer) if value is not None]
+        return "/".join(f"{value:.2f}" for value in values)
+
+
+def limit_for(ref_words: int) -> Limits:
+    """The verdict limits of a reference with ``ref_words`` normalised words.
+
+    A 1-word reference is pinned exactly (a single character error is already
+    0.2 of the phrase), 2-3 words are noisy so they get the loosest limit, and
+    a long reference must be right in words *and* in letters.
+    """
+    if ref_words <= 1:                      # a tag-only reference falls here too
+        return Limits("cer", None, ONE_WORD_CER)
+    if ref_words <= 3:
+        return Limits("wer", SHORT_WORDS_WER, None)
+    if ref_words <= 8:
+        return Limits("wer", MEDIUM_WORDS_WER, None)
+    return Limits("wer+cer", LONG_WORDS_WER, LONG_WORDS_CER)
+
+
+def evaluate(reference_text, hypothesis_text, threshold: float | None = None) -> dict:
+    """Score one clip: normalised text, error, metric, applied limit, verdict."""
     reference = normalise(reference_text)
     hypothesis = normalise(hypothesis_text)
     ref_words, hyp_words = reference.split(), hypothesis.split()
-    if len(ref_words) < CER_BELOW_WORDS:
-        metric = "cer"
-        value = error_rate(list(reference.replace(" ", "")),
-                           list(hypothesis.replace(" ", "")))
+    wer = error_rate(ref_words, hyp_words)
+    cer = error_rate(list(reference.replace(" ", "")),
+                     list(hypothesis.replace(" ", "")))
+    if threshold is not None:
+        # explicit override: the old flat rule for every length
+        if len(ref_words) < CER_BELOW_WORDS:
+            metric, value, limits = "cer", cer, Limits("cer", None, threshold)
+        else:
+            metric, value, limits = "wer", wer, Limits("wer", threshold, None)
+        ok = value <= threshold
     else:
-        metric = "wer"
-        value = error_rate(ref_words, hyp_words)
+        limits = limit_for(len(ref_words))
+        if limits.wer is not None and limits.cer is not None:
+            # both limits apply: the larger relative violation is the error
+            metric = limits.metric
+            value = max(wer / limits.wer, cer / limits.cer)
+            ok = value <= 1.0
+        elif limits.wer is not None:
+            metric, value, ok = "wer", wer, wer <= limits.wer
+        else:
+            metric, value, ok = "cer", cer, cer <= limits.cer
     return {"ref_text": reference, "hyp_text": hypothesis, "wer": value,
-            "metric": metric, "verdict": "ok" if value <= threshold else "bad"}
+            "metric": metric, "limit": limits.label(),
+            "verdict": "ok" if ok else "bad"}
 
 
 # ---------------------------------------------------------------------------
@@ -159,12 +233,49 @@ def best_error(rows, line_id: str) -> float:
     return min(values) if values else 0.0
 
 
+def best_earlier(rows, line_id: str, attempt: int):
+    """``(error, attempt)`` of the best take of a line before ``attempt``."""
+    best = None
+    for row in rows:
+        if row.get("id") != line_id:
+            continue
+        earlier = reads_as_int(row.get("attempt"))
+        if earlier is None or earlier >= attempt:
+            continue
+        try:
+            value = float(row.get("wer"))
+        except (TypeError, ValueError):
+            continue
+        if best is None or value < best[0]:
+            best = (value, earlier)
+    return best
+
+
 # ---------------------------------------------------------------------------
 # Small TSV helpers (the failed list survives across runs and speakers)
 # ---------------------------------------------------------------------------
 
 def read_table(path: Path) -> list[dict]:
     return batch.read_rows(path) if Path(path).is_file() else []
+
+
+def ensure_columns(path: Path) -> None:
+    """Pad a table written by an older version with the new, empty columns.
+
+    The evidence (every row, in order) is kept; only the header and the missing
+    cells change, so an old table stays readable by both versions.
+    """
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size == 0:
+        return
+    with path.open(encoding="utf-8", newline="") as stream:
+        header = next(csv.reader(stream, delimiter="\t"), [])
+    if tuple(header) == COLUMNS:
+        return
+    rows = batch.read_rows(path)
+    batch.write_tsv(path, COLUMNS,
+                    [tuple(row.get(column) or "" for column in COLUMNS)
+                     for row in rows])
 
 
 def merge_failed(path: Path, entries) -> None:
@@ -180,6 +291,55 @@ def merge_failed(path: Path, entries) -> None:
     batch.write_tsv(Path(path), FAILED_COLUMNS,
                     [tuple(row.get(column, "") for column in FAILED_COLUMNS)
                      for row in (merged[key] for key in sorted(merged))])
+
+
+# ---------------------------------------------------------------------------
+# Keep the best take (a worse retake must not stay the final file)
+# ---------------------------------------------------------------------------
+
+def take_file(clip: Path, attempt: int) -> Path | None:
+    """The archived wav of one attempt in ``_takes/``, if it is still there."""
+    clip = Path(clip)
+    folder = clip.parent / batch.TAKES_DIR
+    exact = folder / f"{clip.stem}.attempt{attempt}{clip.suffix}"
+    if exact.is_file():
+        return exact
+    variants = sorted(folder.glob(f"{clip.stem}.attempt{attempt}-*{clip.suffix}"))
+    return variants[0] if variants else None
+
+
+def free_name(path: Path) -> Path:
+    """``path``, or the first ``-2``/``-3``/... variant that does not exist yet."""
+    path = Path(path)
+    candidate, counter = path, 2
+    while candidate.exists():
+        candidate = path.with_name(f"{path.stem}-{counter}{path.suffix}")
+        counter += 1
+    return candidate
+
+
+def keep_best_take(clip: Path, new_error: float, attempt: int, best) -> bool:
+    """Put the best earlier take back when the new one is worse; True if swapped.
+
+    ``best`` is ``(error, attempt)`` of the earlier take with the lowest error.
+    The new wav is archived as ``_takes/<stem>.attempt<attempt>.wav`` and the
+    earlier one moves back to the final path; nothing is deleted.  A missing
+    archived take (it is the final file already, or was never kept) means the
+    swap already happened, so a second verify pass cannot swap twice.
+    """
+    clip = Path(clip)
+    earlier_error, earlier_attempt = best
+    if round(new_error, 4) <= round(earlier_error, 4) or not clip.is_file():
+        return False
+    source = take_file(clip, earlier_attempt)
+    if source is None:
+        return False
+    takes = clip.parent / batch.TAKES_DIR
+    takes.mkdir(parents=True, exist_ok=True)
+    destination = free_name(takes / f"{clip.stem}.attempt{attempt}{clip.suffix}")
+    os.replace(clip, destination)
+    os.replace(source, clip)
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -238,14 +398,14 @@ def whisper_transcriber(model_dir: Path | None = None, *, rate: int = RATE,
 # ---------------------------------------------------------------------------
 
 def run(*, speaker: str, lines: Path | None = None,
-        threshold: float = DEFAULT_THRESHOLD, limit: int | None = None,
+        threshold: float | None = None, limit: int | None = None,
         max_attempts: int = DEFAULT_MAX_ATTEMPTS, emit_retry: Path | None = None,
         transcribe=None, batch_size: int = DEFAULT_BATCH_SIZE,
         state_root: Path | None = None, tts_root: Path | None = None) -> int:
     """Verify one speaker's generated clips; returns 0 (the result is a table)."""
     if not batch.SLUG.match(speaker):
         raise ValueError("speaker must be a lowercase slug")
-    if threshold < 0:
+    if threshold is not None and threshold < 0:
         raise ValueError("threshold must not be negative")
     if max_attempts < 1:
         raise ValueError("max_attempts must be positive")
@@ -283,13 +443,26 @@ def run(*, speaker: str, lines: Path | None = None,
         scored.append({"id": row["id"], "path": str(clip),
                        "ref_text": result["ref_text"],
                        "hyp_text": result["hyp_text"], "wer": result["wer"],
-                       "metric": result["metric"], "verdict": result["verdict"],
-                       "attempt": attempt})
+                       "metric": result["metric"], "limit": result["limit"],
+                       "verdict": result["verdict"], "attempt": attempt,
+                       "swapped": 0})
 
-    batch.append_tsv(table, COLUMNS,
-                     [(item["id"], item["path"], item["ref_text"], item["hyp_text"],
-                       f"{item['wer']:.4f}", item["metric"], item["verdict"],
-                       item["attempt"]) for item in scored])
+    kept = 0
+    if attempt > 0:
+        for item in scored:
+            best = best_earlier(history, item["id"], attempt)
+            if best is not None and keep_best_take(Path(item["path"]), item["wer"],
+                                                   attempt, best):
+                item["swapped"] = 1
+                kept += 1
+
+    if scored:
+        ensure_columns(table)
+        batch.append_tsv(table, COLUMNS,
+                         [(item["id"], item["path"], item["ref_text"],
+                           item["hyp_text"], f"{item['wer']:.4f}", item["metric"],
+                           item["verdict"], item["attempt"], item["limit"],
+                           item["swapped"]) for item in scored])
 
     all_rows = history + [dict(item, wer=f"{item['wer']:.4f}") for item in scored]
     bad = [item for item in scored if item["verdict"] == "bad"]
@@ -299,11 +472,15 @@ def run(*, speaker: str, lines: Path | None = None,
     metrics = {}
     for item in scored:
         metrics[item["metric"]] = metrics.get(item["metric"], 0) + 1
+    limit_text = "auto" if threshold is None else f"{threshold:g}"
 
     print(f"speaker={speaker} clips={len(scored)} ok={len(scored) - len(bad)} "
-          f"bad={len(bad)} mean_wer={mean:.3f} threshold={threshold} "
+          f"bad={len(bad)} mean_wer={mean:.3f} "
+          f"threshold={limit_text} "
           f"attempt={attempt} missing={missing} "
           f"metrics={','.join(f'{key}:{value}' for key, value in sorted(metrics.items())) or '-'}")
+    if kept:
+        print(f"swapped={kept} clip(s): the best earlier take is the final file again")
     if bad:
         head = ", ".join(f"{item['id']}({item['wer']:.3f})" for item in bad[:5])
         print(f"bad: {head}{' ...' if len(bad) > 5 else ''}")
@@ -326,8 +503,9 @@ def main(argv=None, *, transcribe=None) -> int:
     parser.add_argument("--speaker", required=True, help="speaker slug")
     parser.add_argument("--lines", type=Path, default=None,
                         help="row source (default: paths.STATE/lines.tsv)")
-    parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD,
-                        help="highest error still counted as ok (default 0.4)")
+    parser.add_argument("--threshold", type=float, default=None,
+                        help="explicit error limit for every length "
+                             "(default: length-aware limits)")
     parser.add_argument("--limit", type=int, default=None,
                         help="verify at most N clips of the speaker")
     parser.add_argument("--max-attempts", type=int, default=DEFAULT_MAX_ATTEMPTS,
@@ -339,7 +517,7 @@ def main(argv=None, *, transcribe=None) -> int:
     args = parser.parse_args(argv)
     if not batch.SLUG.match(args.speaker):
         parser.error("speaker must be a lowercase slug")
-    if args.threshold < 0:
+    if args.threshold is not None and args.threshold < 0:
         parser.error("--threshold must not be negative")
     if args.max_attempts < 1:
         parser.error("--max-attempts must be positive")
