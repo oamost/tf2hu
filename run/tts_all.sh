@@ -1,0 +1,53 @@
+#!/bin/bash
+# Full Hungarian TTS (README III): synthesise every speaker, verify with Whisper, retake the bad clips.
+#   setsid nohup bash run/tts_all.sh > /tmp/tts_all.log 2>&1 &
+# Resumable: finished clips are skipped (content-bound), so a rerun only continues. Monitor:
+#   watch -n 15 /data/project/tf2hu/thirdparty/venv/bin/python -m run.tts_status
+# One Drama 3 process with LAYERS CPU-offloaded expert layers (default 8: ~22.5 GB VRAM, ~1.6x realtime,
+# measured; 5 layers OOM, 14 layers ~19 GB and only ~1.3x). The GPU must be free (no game).
+# Whisper (verify) runs alone, never next to Drama 3.
+cd "$(dirname "$0")/.." || exit 1
+PY=/data/project/tf2hu/thirdparty/venv/bin/python
+RVC_PY=/data/project/tf2hu/thirdparty/rvc_env/bin/python
+LAYERS="${LAYERS:-8}"
+SPEAKERS="${SPEAKERS:-mann_brothers heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro}"
+ROUNDS="${ROUNDS:-3}"
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+say() { echo "[$(date -Is)] $*"; }
+
+synth() { # one pass over all speakers
+  for s in $SPEAKERS; do
+    say "synth $s"
+    $PY -m run.tts_batch --speaker "$s" --batch-size 48 --threads 8 --cpu-expert-layers "$LAYERS" || say "synth $s FAILED rc=$?"
+  done
+}
+
+say "stage 1: synthesis (layers=$LAYERS)"
+synth
+say "stage 1b: second pass for batches that failed"
+synth
+
+verify() { # args: extra flags
+  for s in $SPEAKERS; do
+    say "verify $s $*"
+    $RVC_PY -m run.tts_verify --speaker "$s" --max-attempts "$ROUNDS" "$@" || say "verify $s FAILED rc=$?"
+  done
+}
+
+say "stage 2: verification"
+verify
+for k in $(seq 1 "$ROUNDS"); do
+  say "stage 3: retake round $k"
+  any=0
+  for s in $SPEAKERS; do
+    ids="/tmp/tts_retry_${s}.txt"
+    $RVC_PY -m run.tts_verify --speaker "$s" --max-attempts "$ROUNDS" --limit 0 --emit-retry "$ids" >/dev/null 2>&1
+    if [ -s "$ids" ]; then
+      any=1; say "retake $s: $(wc -l < "$ids") clips, attempt $k"
+      $PY -m run.tts_batch --speaker "$s" --only-ids "$ids" --attempt "$k" --batch-size 48 --threads 8 --cpu-expert-layers "$LAYERS" || say "retake $s FAILED rc=$?"
+    fi
+  done
+  [ "$any" = 0 ] && break
+  verify
+done
+say "done"
