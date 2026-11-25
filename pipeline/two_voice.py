@@ -37,8 +37,9 @@ _MARKER = re.compile(r"<(" + "|".join(SPEAKERS) + r")>")
 
 #: The third voice inside two Mann brothers clips (the father, Zepheniah).  No
 #: clean clip of it exists in the lines table, so a reference for it cannot be
-#: built; the owner's decision (2026-11-25) is to read those half-lines with the
-#: slot of the row's own voice instead of dropping the row.
+#: built. PROVISIONAL (worker's choice, not an owner decision): those half-lines
+#: are read with the slot of the row's own voice instead of dropping the row
+#: (only MB-0027 and MB-0028 are affected).
 EXTRA_SPEAKERS = ("zepheniah",)
 _EXTRA_MARKER = re.compile(r"<(" + "|".join(EXTRA_SPEAKERS) + r")>")
 
