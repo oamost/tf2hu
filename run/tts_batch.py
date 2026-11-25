@@ -13,6 +13,10 @@ re-synthesised, and an existing file is moved into ``_takes/`` first.
 GPU discipline lives in this module's CLI surface only: one speaker, one batch of
 ``--batch-size`` requests per engine invocation, and ``--cpu-expert-layers`` is a
 flag because another job may already hold part of the card.
+
+Rows whose text carries ``<redmond>`` / ``<blutarch>`` hold two voices in one
+clip: they get ``<|speaker:N|>`` markers and two ordered reference clips instead
+of the own-clip clone (``pipeline.two_voice``); every other row is unchanged.
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import paths
-from pipeline import drama3_adapter, take_lineage
+from pipeline import drama3_adapter, take_lineage, two_voice
 from pipeline.synthesis_request import Reference, Request, Sampling
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -132,16 +136,29 @@ def reference_decision(row: dict, english: dict[str, str],
     return True, text, "used"
 
 
+def line_text(row: dict) -> str:
+    """The authored text of a row: ``tts_text`` first, the plain line second."""
+    return row.get("tts_text") or row.get("hungarian") or ""
+
+
 def build_request(row: dict, *, english_text: str, use_reference: bool,
-                  target: Path, seed: int, input_root: Path | None = None) -> Request:
+                  target: Path, seed: int, input_root: Path | None = None,
+                  text: str | None = None, references=None) -> Request:
+    """A request for one row.
+
+    A two-voice row passes its own rewritten ``text`` and its ordered
+    ``references``; every other row uses the single-clone default.
+    """
     root = Path(input_root) if input_root is not None else paths.INPUT
-    references = ()
-    if use_reference:
-        references = (Reference(audio_path=str(root / row["path"]),
-                                text=english_text),)
-    return Request(line_id=row["id"], text=row.get("tts_text") or row.get("hungarian") or "",
+    if references is None:
+        references = ()
+        if use_reference:
+            references = (Reference(audio_path=str(root / row["path"]),
+                                    text=english_text),)
+    return Request(line_id=row["id"],
+                   text=line_text(row) if text is None else text,
                    output_path=str(target), language="hu",
-                   references=references, sampling=Sampling(seed=seed))
+                   references=tuple(references), sampling=Sampling(seed=seed))
 
 
 # ---------------------------------------------------------------------------
@@ -260,13 +277,15 @@ def append_tsv(path: Path, header, rows) -> None:
         writer.writerows(rows)
 
 
-def merge_rejected(path: Path, rows) -> None:
-    """Keep earlier rejections, replace by id, write deterministically by id."""
+def merge_rejected(path: Path, rows, resolved=()) -> None:
+    """Keep earlier rejections, replace by id, drop ids that just became valid."""
     merged = {}
     if Path(path).is_file():
         for row in read_rows(path):
             if row.get("id"):
                 merged[row["id"]] = row.get("reason") or ""
+    for line_id in resolved:
+        merged.pop(line_id, None)
     for line_id, reason in rows:
         merged[line_id] = reason
     if not merged and not Path(path).is_file():
@@ -298,16 +317,48 @@ def emit(log_path: Path, session: str, event: str, *, speaker: str = "-",
 # Run
 # ---------------------------------------------------------------------------
 
-def _plan_rows(rows, speaker, attempt, tts_root, input_root, english):
+def _plan_rows(rows, speaker, attempt, tts_root, input_root, english, table=()):
+    """One plan per row; a two-voice row gets slot text and two references."""
+    voices, voice_reason, prepared = (), "used", False
     plans = []
     for row in rows:
         target = output_path(speaker, row["path"], tts_root)
+        seed = seed_for(row["id"], attempt)
+        text = line_text(row)
+        if two_voice.has_markers(text):
+            if not prepared:
+                voices, voice_reason = two_voice.select(
+                    table, english,
+                    Path(input_root) if input_root is not None else paths.INPUT,
+                    reference_decision)
+                prepared = True
+            problem = None if voice_reason == "used" else f"two_voice: {voice_reason}"
+            references = () if problem else tuple(
+                Reference(audio_path=voice.audio_path, text=voice.text)
+                for voice in voices)
+            if problem:
+                ref_rows = [(row["id"], row["path"], "no", "", voice_reason)]
+            else:
+                ref_rows = [(row["id"], voice.path, "yes",
+                             re.sub(r"\s+", " ", voice.text),
+                             f"slot{voice.slot}:{voice.name}") for voice in voices]
+            plans.append({
+                "row": row, "target": target, "used": bool(references),
+                "english": "", "reason": problem or "two_voice", "problem": problem,
+                "request": build_request(
+                    row, english_text="", use_reference=False, target=target,
+                    seed=seed, input_root=input_root,
+                    text=two_voice.rewrite_markers(text), references=references),
+                "ref_rows": ref_rows})
+            continue
         used, english_text, reason = reference_decision(row, english, input_root)
         request = build_request(row, english_text=english_text, use_reference=used,
-                                target=target, seed=seed_for(row["id"], attempt),
-                                input_root=input_root)
+                                target=target, seed=seed, input_root=input_root)
         plans.append({"row": row, "target": target, "used": used,
-                      "english": english_text, "reason": reason, "request": request})
+                      "english": english_text, "reason": reason, "problem": None,
+                      "request": request,
+                      "ref_rows": [(row["id"], row["path"], "yes" if used else "no",
+                                    re.sub(r"\s+", " ", english_text), reason)]})
     return plans
 
 
@@ -359,17 +410,19 @@ def run(*, speaker: str, lines: Path | None = None, english: Path | None = None,
         rows = rows[:limit]
 
     plans = _plan_rows(rows, speaker, attempt, tts, input_root,
-                       load_english(english_table))
+                       load_english(english_table), table)
 
     refs_path = state / "refs" / f"{speaker}.tsv"
     write_tsv(refs_path, REFS_HEADER,
-              [(p["row"]["id"], p["row"]["path"], "yes" if p["used"] else "no",
-                re.sub(r"\s+", " ", p["english"]), p["reason"]) for p in plans])
+              [ref for plan in plans for ref in plan["ref_rows"]])
 
-    rejected = [(p["row"]["id"], "; ".join(p["request"].problems()))
-                for p in plans if p["request"].problems()]
-    merge_rejected(state / "tts_rejected.tsv", rejected)
+    rejected = [(p["row"]["id"],
+                 "; ".join(p["request"].problems()) or (p["problem"] or ""))
+                for p in plans if p["request"].problems() or p["problem"]]
     rejected_ids = {line_id for line_id, _ in rejected}
+    merge_rejected(state / "tts_rejected.tsv", rejected,
+                   resolved=[p["row"]["id"] for p in plans
+                             if p["row"]["id"] not in rejected_ids])
 
     for line_id, reason in rejected:
         emit(log, session, "reject", speaker=speaker, line=line_id,

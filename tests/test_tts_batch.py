@@ -193,7 +193,7 @@ def test_resume_skips_accepted_outputs(env):
 
 
 def test_rejected_rows_are_listed_not_synthesised(env):
-    write_table(env, [row("a"), row("b", tts_text="<redmond> Szia!")])
+    write_table(env, [row("a"), row("b", tts_text="<narrator> Szia!")])
     engine = FakeEngine()
     assert batch.run(speaker="heavy", run_sequence=engine) == 0
     assert engine.calls == [["HEAVY-A"]]
@@ -217,7 +217,7 @@ def test_timing_risk_classes(env):
 
 def test_dry_run_counts_without_engine(env, capsys):
     write_table(env, [row("a"), row("b", english=""), row("c",
-                                                         tts_text="<redmond> Szia!")])
+                                                         tts_text="<narrator> Szia!")])
     assert batch.run(speaker="heavy", dry_run=True, run_sequence=forbidden) == 0
     printed = capsys.readouterr().out
     assert "rows=3" in printed
