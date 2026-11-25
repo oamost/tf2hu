@@ -18,7 +18,9 @@ Inputs: `paths.STATE/lines.tsv` (cols speaker path id hungarian tags original_du
 1. Reference selection (III.2): reference = own English clip (`paths.INPUT/<path>`) + its `english` text. Skip the reference (plain TTS, record
    `ref=none`) when english is missing, shorter than 4 characters, has a single character making > 50 % of it (ASR loop like "AHAHAHA..."), or the text
    contains "Subtitles". Write the decision per row to `paths.STATE/refs/<speaker>.tsv` (`id path ref_used english reason`), deterministic.
-2. Seed: `int(sha256(id)[:8],16) % 2**31` (rerun gives the same seed); `Sampling(seed=...)`.
+2. Seed: `int(sha256(id if K==0 else f"{id}#{K}")[:8],16) % 2**31` (K = `--attempt`, default 0; same inputs give the same seed); `Sampling(seed=...)`.
+   `--only-ids FILE` (one line id per line) restricts the run to those rows and, with `--attempt K>0`, re-synthesises them even if an output exists:
+   the previous take is MOVED to `<wav dir>/_takes/<name>.attempt<K-1>.wav`, never deleted (used by the WER gate, task iii6-tts-verify).
 3. Output: `paths.TTS/<speaker>/<path without sound/vo/ and extension>.wav`. Resumable: skip rows whose output exists AND whose take-lineage record says accepted
    (use `pipeline/take_lineage.py`; if it has no lookup helper, write a small one in the runner and keep failed takes, never overwrite them).
 4. Batches of `--batch-size` requests per `run_sequence` call (model load costs ~20 s); a failed batch must not lose finished clips; log to `paths.LOG`
