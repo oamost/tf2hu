@@ -342,13 +342,16 @@ def _plan_rows(rows, speaker, attempt, tts_root, input_root, english, table=()):
                 ref_rows = [(row["id"], voice.path, "yes",
                              re.sub(r"\s+", " ", voice.text),
                              f"slot{voice.slot}:{voice.name}") for voice in voices]
+            own = two_voice.primary_name(text)
             plans.append({
                 "row": row, "target": target, "used": bool(references),
                 "english": "", "reason": problem or "two_voice", "problem": problem,
                 "request": build_request(
                     row, english_text="", use_reference=False, target=target,
                     seed=seed, input_root=input_root,
-                    text=two_voice.rewrite_markers(text), references=references),
+                    text=two_voice.rewrite_markers(
+                        text, two_voice.slot_for(own) if own else None),
+                    references=references),
                 "ref_rows": ref_rows})
             continue
         used, english_text, reason = reference_decision(row, english, input_root)

@@ -35,6 +35,13 @@ MAX_REFERENCE_SEC = 10.0
 
 _MARKER = re.compile(r"<(" + "|".join(SPEAKERS) + r")>")
 
+#: The third voice inside two Mann brothers clips (the father, Zepheniah).  No
+#: clean clip of it exists in the lines table, so a reference for it cannot be
+#: built; the owner's decision (2026-11-25) is to read those half-lines with the
+#: slot of the row's own voice instead of dropping the row.
+EXTRA_SPEAKERS = ("zepheniah",)
+_EXTRA_MARKER = re.compile(r"<(" + "|".join(EXTRA_SPEAKERS) + r")>")
+
 
 def slot_for(name: str) -> int:
     """The engine's speaker slot for one of the two names."""
@@ -46,14 +53,25 @@ def has_markers(text: str) -> bool:
     return bool(_MARKER.search(text or ""))
 
 
-def rewrite_markers(text: str) -> str:
+def primary_name(text: str) -> str | None:
+    """The first author marker's name: the row's own voice (and its slot)."""
+    match = _MARKER.search(text or "")
+    return match.group(1) if match else None
+
+
+def rewrite_markers(text: str, fallback_slot: int | None = None) -> str:
     """``<redmond>`` -> ``<|speaker:0|>``, ``<blutarch>`` -> ``<|speaker:1|>``.
 
     Everything around the markers (spaces, tabs, the ``[tag]`` groups) is kept
-    byte for byte; unknown ``<...>`` markers are not touched.
+    byte for byte; unknown ``<...>`` markers are not touched.  With
+    ``fallback_slot`` set, an extra-voice marker (``EXTRA_SPEAKERS``) is mapped
+    onto that slot, because no reference clip exists for it.
     """
-    return _MARKER.sub(lambda match: f"<|speaker:{slot_for(match.group(1))}|>",
+    text = _MARKER.sub(lambda match: f"<|speaker:{slot_for(match.group(1))}|>",
                        text or "")
+    if fallback_slot is None:
+        return text
+    return _EXTRA_MARKER.sub(f"<|speaker:{fallback_slot}|>", text)
 
 
 @dataclass(frozen=True)

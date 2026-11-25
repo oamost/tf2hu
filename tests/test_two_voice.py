@@ -87,7 +87,28 @@ def test_markers_become_slots_and_nothing_else_changes():
     assert not two_voice.has_markers("")
 
 
-def test_other_markers_stay_and_still_reject(env):
+def test_third_voice_uses_the_rows_own_slot(env):
+    father = ("<blutarch> Most figyeljen rám, apám! <zepheniah> Szép munka volt, "
+              "fiam. <blutarch> NEM!")
+    # no clip of the third voice exists, so without a fallback it stays as authored
+    assert two_voice.primary_name(father) == "blutarch"
+    without_fallback = two_voice.rewrite_markers(father)
+    assert "<zepheniah>" in without_fallback
+    # inside a two-voice row it is read with the row's own slot
+    assert two_voice.rewrite_markers(father, two_voice.slot_for("blutarch")) == \
+        ("<|speaker:1|> Most figyeljen rám, apám! <|speaker:1|> Szép munka volt, "
+         "fiam. <|speaker:1|> NEM!")
+
+    write_table(env, voices_table() + [mb("mb1", tts_text=father)])
+    engine = FakeEngine()
+    assert batch.run(speaker="mann_brothers", run_sequence=engine) == 0
+    request = engine.requests[0][0]
+    assert request.problems() == [] and len(request.references) == 2
+    assert request.text.startswith("<|speaker:1|> Most figyeljen")
+    assert "<zepheniah>" not in request.text and "<blutarch>" not in request.text
+
+
+
     broken = "<redmond> Szia! <narrator> Ne!"
     write_table(env, voices_table() + [mb("mb1", tts_text=broken)])
     engine = FakeEngine()
