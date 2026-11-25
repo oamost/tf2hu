@@ -37,6 +37,7 @@ Cover: reference rules (ASR loop, missing, "Subtitles"), deterministic seeds, re
 ## Acceptance (report exact rc + tails in agent/reports/iii5-tts-batch.md, <= 25 lines)
 1. `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` rc 0.
 2. `... -m run.tts_batch --speaker heavy --lines /data/project/tf2hu/state/pilot/lines.tsv --dry-run` rc 0.
-3. Real run on the pilot lines ONLY if `nvidia-smi --query-gpu=memory.used --format=csv,noheader` shows < 12000 MiB, with `--cpu-expert-layers 32`:
+3. DO NOT do this step now (the GPU is reserved for RVC training; the parent runs it later). Skip and write "step 3 not run (GPU reserved)" in the report.
+   (Original step, for the parent:) Real run on the pilot lines ONLY if `nvidia-smi --query-gpu=memory.used --format=csv,noheader` shows < 12000 MiB, with `--cpu-expert-layers 32`:
    `... -m run.tts_batch --speaker heavy --lines /data/project/tf2hu/state/pilot/lines.tsv --cpu-expert-layers 32` rc 0 -> 10 wavs under
    `/data/project/tf2hu/tts/heavy/`, a second identical run does 0 synthesis. (Existing pilot wavs from a prototype may be there: the first run may redo them.)
