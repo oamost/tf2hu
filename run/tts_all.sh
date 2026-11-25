@@ -1,17 +1,17 @@
 #!/bin/bash
-# Full Hungarian TTS (README III): synthesise every speaker, verify with Whisper, retake the bad clips.
+# Full Hungarian TTS (README III): synthesise every speaker, verify with Whisper, retake the bad clips (up to ROUNDS=5 rounds, owner decision).
 #   setsid nohup bash run/tts_all.sh > /tmp/tts_all.log 2>&1 &
 # Resumable: finished clips are skipped (content-bound), so a rerun only continues. Monitor:
 #   watch -n 15 /data/project/tf2hu/thirdparty/venv/bin/python -m run.tts_status
-# One Drama 3 process with LAYERS CPU-offloaded expert layers (default 8: ~22.5 GB VRAM, ~1.6x realtime,
+# One Drama 3 process with LAYERS CPU-offloaded expert layers (default 10: 8 layers hit ~24 GB and half the batches crashed; 8 benchmarked ~22.5 GB, ~1.6x realtime,
 # measured; 5 layers OOM, 14 layers ~19 GB and only ~1.3x). The GPU must be free (no game).
 # Whisper (verify) runs alone, never next to Drama 3.
 cd "$(dirname "$0")/.." || exit 1
 PY=/data/project/tf2hu/thirdparty/venv/bin/python
 RVC_PY=/data/project/tf2hu/thirdparty/rvc_env/bin/python
-LAYERS="${LAYERS:-8}"
+LAYERS="${LAYERS:-10}"
 SPEAKERS="${SPEAKERS:-mann_brothers heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro}"
-ROUNDS="${ROUNDS:-3}"
+ROUNDS="${ROUNDS:-5}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 say() { echo "[$(date -Is)] $*"; }
 
