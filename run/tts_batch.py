@@ -456,6 +456,32 @@ def run(*, speaker: str, lines: Path | None = None, english: Path | None = None,
               f"batch_size={batch_size} attempt={attempt}")
         return 0
 
+    def run_resilient(chunk, label):
+        """Synthesise ``chunk``; if the engine call dies, halve it and retry.
+
+        One request that the engine cannot render (for example "Drama 3 ended
+        before producing an audio frame") used to take its 47 neighbours down
+        with it.  Bisecting isolates the bad line(s): the good halves are kept.
+        Returns ({line_id: item}, [(plan, exception), ...]).
+        """
+        try:
+            result = runner([plan["request"] for plan in chunk],
+                            staging_dir=str(staging),
+                            cpu_expert_layers=layers, threads=threads)
+            return {item["line_id"]: item for item in result.get("items", [])}, []
+        except Exception as exc:  # a dead batch must not stop the rest
+            if len(chunk) == 1:
+                return {}, [(chunk[0], exc)]
+            emit(log, session, "split", speaker=speaker, batch=label,
+                 elapsed_s=_elapsed(start),
+                 detail=f"engine call failed for {len(chunk)} lines, retrying as "
+                        f"{len(chunk) // 2}+{len(chunk) - len(chunk) // 2}",
+                 level="WARN")
+            middle = len(chunk) // 2
+            left_items, left_failed = run_resilient(chunk[:middle], label)
+            right_items, right_failed = run_resilient(chunk[middle:], label)
+            return {**left_items, **right_items}, left_failed + right_failed
+
     failures = 0
     total_batches = (len(pending) + batch_size - 1) // batch_size
     for index in range(total_batches):
@@ -467,11 +493,9 @@ def run(*, speaker: str, lines: Path | None = None, english: Path | None = None,
         emit(log, session, "batch", speaker=speaker, batch=label,
              elapsed_s=_elapsed(start),
              detail=f"start n={len(chunk)} preserved={len(moved)}")
-        try:
-            result = runner([plan["request"] for plan in chunk],
-                            staging_dir=str(staging),
-                            cpu_expert_layers=layers, threads=threads)
-        except Exception as exc:  # a dead batch must not stop the rest
+        items, failed = run_resilient(chunk, label)
+        failed_ids = {plan["row"]["id"] for plan, _exc in failed}
+        for plan, exc in failed:
             failures += 1
             attempts_by_id = getattr(exc, "attempt_records", {}) or {}
             # The command line fills the first 200 chars of str(exc); the cause is in
@@ -479,22 +503,20 @@ def run(*, speaker: str, lines: Path | None = None, english: Path | None = None,
             stderr = getattr(exc, "stderr", None)
             reason = (f"rc={getattr(exc, 'returncode', '?')} stderr_tail="
                       + " ".join(str(stderr).split())[-170:]) if stderr else str(exc)[:200]
-            for plan in chunk:
-                write_lineage(
-                    lineage_path(speaker, plan["row"]["id"], state),
-                    {"line_id": plan["row"]["id"], "speaker": speaker,
-                     "output_path": str(plan["target"]), "attempt": attempt,
-                     "ref_used": plan["used"], "accepted": False,
-                     "attempts": attempts_by_id.get(plan["row"]["id"], []),
-                     "stages": []})
-                emit(log, session, "fail", speaker=speaker, batch=label,
-                     line=plan["row"]["id"], elapsed_s=_elapsed(start),
-                     detail=reason, level="ERROR")
-            continue
-
-        items = {item["line_id"]: item for item in result.get("items", [])}
+            write_lineage(
+                lineage_path(speaker, plan["row"]["id"], state),
+                {"line_id": plan["row"]["id"], "speaker": speaker,
+                 "output_path": str(plan["target"]), "attempt": attempt,
+                 "ref_used": plan["used"], "accepted": False,
+                 "attempts": attempts_by_id.get(plan["row"]["id"], []),
+                 "stages": []})
+            emit(log, session, "fail", speaker=speaker, batch=label,
+                 line=plan["row"]["id"], elapsed_s=_elapsed(start),
+                 detail=reason, level="ERROR")
         timing = []
         for plan in chunk:
+            if plan["row"]["id"] in failed_ids:
+                continue
             item = items.get(plan["row"]["id"])
             if item is None:
                 failures += 1
@@ -525,7 +547,7 @@ def run(*, speaker: str, lines: Path | None = None, english: Path | None = None,
              elapsed_s=_elapsed(start), detail=f"done clips={len(timing)}")
 
     emit(log, session, "finish", speaker=speaker, elapsed_s=_elapsed(start),
-         detail=f"batches={total_batches} failed_batches={failures} skipped_done={skipped}",
+         detail=f"batches={total_batches} failed_lines={failures} skipped_done={skipped}",
          level="INFO" if not failures else "ERROR")
     return 0 if not failures else 1
 

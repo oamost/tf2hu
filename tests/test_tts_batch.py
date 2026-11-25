@@ -254,3 +254,20 @@ def test_failed_batch_keeps_finished_clips(env):
     assert json.loads((env.state / "lineage/heavy/HEAVY-B.json").read_text())[
         "accepted"] is False
     assert "event=fail" in env.log.read_text(encoding="utf-8")
+
+
+def test_one_bad_line_does_not_take_its_batch_down(env):
+    """A request the engine cannot render is isolated by halving the batch."""
+    names = ["a", "b", "c", "d", "e"]
+    write_table(env, [row(name) for name in names])
+    engine = FakeEngine(fail_ids={"HEAVY-C"})
+    assert batch.run(speaker="heavy", batch_size=5, run_sequence=engine) == 1
+    for name in ("a", "b", "d", "e"):
+        assert (env.tts / f"heavy/{name}.wav").is_file(), name
+    assert not (env.tts / "heavy/c.wav").exists()
+    log = env.log.read_text(encoding="utf-8")
+    assert "event=split" in log
+    assert log.count("event=fail") == 1 and "line=HEAVY-C" in log
+    assert json.loads((env.state / "lineage/heavy/HEAVY-D.json").read_text())[
+        "accepted"] is True
+    assert "failed_lines=1" in log
