@@ -9,7 +9,11 @@ For every converted speech clip (rows speech/tts) compute and write `paths.STATE
 - sim: `speaker_sim` score (gate_env python; call it as a subprocess and read its TSV), wer: Whisper large-v3 hu transcript of the CONVERTED clip vs the Hungarian text with the
   length-aware limits of `run/tts_verify.py` (`limit_for`), f0_corr: Pearson correlation of f0 contours of source TTS wav vs converted wav (rmvpe from `thirdparty/rvc/infer/rmvpe.py`
   or `librosa.pyin`; voiced frames only; flag `f0_corr` < 0.8), dur_ratio = converted/source duration (must be within 0.97..1.03), rms_corr = existing envelope correlation.
-- overall `verdict` = `ok` only if sim ok (or short), wer ok, dur_ratio ok, f0_corr >= 0.8; else `bad` with the failing reasons in a `reasons` column.
+- IMPORTANT (finding of iv2, see agent/reports/iv2-speaker-sim.md): the ECAPA EER between the 17 characters is 22.9 %, so a per-clip similarity pass/fail is noisy. Per clip, `sim_verdict` is `low` ONLY if
+  z < the 5th percentile of the speaker's own real same-speaker z scores (computed in calibration/score; add that percentile to `calibration.json` if it is not there); otherwise `ok`.
+  The speaker-level gate is the MEAN z of all the speaker's converted clips: it must not be lower than the mean z of the same speaker's raw TTS clips minus 0.5 and must be above `threshold_z`;
+  print it as `speaker_gate=ok|FAIL` (a FAIL means: retrain/re-sweep that speaker, not retake clips).
+- overall clip `verdict` = `ok` only if sim not `low` (or short), wer ok, dur_ratio ok, f0_corr >= 0.8; else `bad` with the failing reasons in a `reasons` column.
 - nonspeech rvc_only clips: only sim_z and dur_ratio are scored (no text).
 - Summary printed: counts, mean z, worst 10; list of `bad` ids to `paths.STATE/rvc_prosody/<speaker>.bad.txt`.
 
