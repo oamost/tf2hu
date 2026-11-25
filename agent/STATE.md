@@ -17,12 +17,13 @@
 - RVC smoke (2 epoch) végigfutott: a lánc és az export működik. A modellminőség még NINCS mérve (II.4).
 
 ## Owner döntések
+- II.5 (Pyro-vizsgálat) felesleges: nincs külön kezelés. Qwen marad leállítva (a VRAM-ot a Drama 3/Whisper/RVC kell).
 - Horseman (hhh), Monoculus, robotok (bot_worker), sfx: NINCS RVC-modell, az eredeti klip változatlanul települ (rule=copy; speaker-szabályok a nonspeech_rules.tsv-ben).
 - Egyszerre egy pipeline-lépéssor; nincs kézi meghallgatás (automatikus kapuk, P.3); RVC-ben legjobb minőség; RVC VRAM ~22-23 GB.
 - Qwen leállítva az owner által; impl-local nem elérhető, csak impl-free (DeepSeek). Más lépés NEM indul, amíg az RVC fut.
 
 ## Teendő (az RVC-fázis után, sorban)
-1. II.4 modell-ellenőrzés (automatikus: val klipek visszakonvertálása, beszélői hasonlóság, f0, Whisper-WER) - specet kell írni; II.5 Pyro (a robotok/hhh/monoculus eldöntve: copy).
+1. II.4 modell-ellenőrzés (automatikus: val klipek visszakonvertálása, beszélői hasonlóság, f0, Whisper-WER) - specet kell írni. II.5 megszűnt (owner): Pyro nem kap külön vizsgálatot; robot/hhh/monoculus = copy.
 2. III.5 `agent/tasks/iii5-tts-batch.md` (kész spec, impl-free) + Whisper-visszaátírásos WER-kapu hozzáadása a speckhez; mann_brothers 28 sor slot-tagek (III.3).
 3. IV.1-IV.3 RVC-konverzió + prozódia-mérés; V: `agent/tasks/v1-voice-isolator.md`; VI.x mastering spec még nincs.
 4. P.3 QA-kapuk, P.4 skálázás. Ismert kockázat: rövid sorok hosszabbak a TTS-ben (HEAVY-0235: 0,9 s -> 1,2 s).

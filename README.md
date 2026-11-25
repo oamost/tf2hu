@@ -29,7 +29,7 @@ az RVC-fázisban a legjobb minőség a cél (idő nem szempont); az RVC a VRAM-o
 5. Beállítások és okuk: `--target-steps 15000` (epoch = lépéscél / lépés per epoch, 40..500; a 30 epoch túl kevés lenne, mert a lépésszám számít),
    batch 10 + `--cache-gpu 1` + `--workers 2` ≈ 22,7 GB; batch 12 két jobbal OOM. Az RVC-tanítás ~8 GB/job batch 8-cal, ~10–11 GB batch 10 + cache-sel.
 6. A tanítás vége után a következő lépések sorban: II.4 (modell-ellenőrzés, automatikus: visszakonvertálás a val klipeken, beszélői hasonlóság,
-   f0, WER), II.5 (Pyro/robot döntés), majd III (Drama 3 batch: `agent/tasks/iii5-tts-batch.md`), IV, V (`agent/tasks/v1-voice-isolator.md`), VI.
+   f0, WER; II.5 megszűnt), majd III (Drama 3 batch: `agent/tasks/iii5-tts-batch.md`), IV, V (`agent/tasks/v1-voice-isolator.md`), VI.
    A III–V specek megírva, de **még nem indultak el**, mert a GPU-t az RVC foglalja.
 
 ## Adatelrendezés (`/data/project/tf2hu`, felülírható: `TF2HU_DATA`)
@@ -91,7 +91,7 @@ végigpróbálva.
 | II.2 | Egy beszélő tanítása (preprocess, train, index, export) a `run/rvc_step.py` + `run/rvc_train.py` lánccal | `rvc/models/<beszélő>/` (`.pth` + `.index` + proveniencia JSON) | folyamatban |
 | II.3 | Sorozatfuttató: összes beszélő sorban, folytatható, 2 beszélő egyszerre (VRAM ~22,7 GB) | `sh run/rvc_all.sh` (`RESUME=1` a folytatáshoz); napló `state/log.txt`, állapot `python -m run.rvc_status`; **fut** (indult 2026-11-24 15:22 CET, ~25–30 óra) | folyamatban |
 | II.4 | Modell-ellenőrzés: ismert klipek visszakonvertálása, hangszín-hasonlóság és érthetőség mérése | beszélőnkénti mérési jelentés (`state/rvc_check/<beszélő>.json`) | todo |
-| II.5 | Problémás hangok külön kezelése (Pyro mufla, torzított hangok). A Horseman, Monoculus és a robotok kikerültek: nincs RVC-modelljük, az eredeti klipek változatlanul települnek (`copy`, owner döntés) | döntés + szabály a `mapping/` alatt (a robot/hhh/monoculus rész kész: `mapping/nonspeech_rules.tsv`) | todo |
+| II.5 | (megszűnt, owner döntés) Nincs külön kezelés: a Pyro ugyanúgy halad, mint a többi beszélő; a Horseman, Monoculus és a robotok eredetije változatlanul települ (`copy`, `mapping/nonspeech_rules.tsv`) | - | kész |
 
 ### III. Drama 3 TTS (magyar, érzelemvezérelt, időkényszeres)
 
