@@ -23,10 +23,9 @@
 - Qwen leállítva az owner által; impl-local nem elérhető, csak impl-free (DeepSeek). Más lépés NEM indul, amíg az RVC fut.
 
 ## Teendő (az RVC-fázis után, sorban)
-1. II.4 modell-ellenőrzés (automatikus: val klipek visszakonvertálása, beszélői hasonlóság, f0, Whisper-WER) - specet kell írni. II.5 megszűnt (owner): Pyro nem kap külön vizsgálatot; robot/hhh/monoculus = copy.
-2. III.5 `agent/tasks/iii5-tts-batch.md` (kész spec, impl-free) + Whisper-visszaátírásos WER-kapu hozzáadása a speckhez; mann_brothers 28 sor slot-tagek (III.3).
-3. IV.1-IV.3 RVC-konverzió + prozódia-mérés; V: `agent/tasks/v1-voice-isolator.md`; VI.x mastering spec még nincs.
-4. P.3 QA-kapuk, P.4 skálázás. Ismert kockázat: rövid sorok hosszabbak a TTS-ben (HEAVY-0235: 0,9 s -> 1,2 s).
+1. III.5 `agent/tasks/iii5-tts-batch.md` (kész spec, impl-free) + Whisper-visszaátírásos WER-kapu hozzáadása; mann_brothers 28 sor slot-tagek (III.3). II.4 és II.5 megszűntek (owner): nincs külön RVC-modell-ellenőrzés, a kapu a IV.3 (hasonlóság, WER, f0 a magyar TTS-klipeken).
+2. IV.1-IV.3 RVC-konverzió + prozódia-mérés; V: `agent/tasks/v1-voice-isolator.md`; VI.x mastering spec még nincs.
+3. P.3 QA-kapuk, P.4 skálázás. Ismert kockázat: rövid sorok hosszabbak a TTS-ben (HEAVY-0235: 0,9 s -> 1,2 s).
 
 ## Gotchák
 - `pkill/pgrep -f` mintája a saját shell parancssorát is eltalálja (a tool shellje megöli magát): használj `[r]vc_train` alakú mintát, külön hívásban.
