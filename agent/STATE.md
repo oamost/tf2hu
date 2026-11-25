@@ -1,20 +1,18 @@
 # STATE (2026-11-24 ~15:40 CET)
 
-## Fut: II. RVC-tanítás, minden beszélő (egyetlen aktív sor, owner döntés)
-- Indult 15:22 CET: `sh run/rvc_all.sh` (run.rvc_train --workers 2, session `rvc-b10`). Becsült 25-30 óra; ETA a `run.rvc_status`-ban.
-  Először: `pgrep -af run.rvc_train` + `python -m run.rvc_status` (a folyamat leválasztott, a session bezárását valószínűleg túléli).
-- Leállás esetén: `RESUME=1 setsid nohup sh run/rvc_all.sh > /tmp/rvc_all.log 2>&1 &` (folytatás UNTESTED: az epoch ne 0-ról induljon).
-- Beállítások: --target-steps 15000 (epoch 40..500 beszélőnként), batch 10, --cache-gpu 1, expandable_segments, VRAM ~22,7 GB, GPU ~99 %.
-  batch 12 két jobbal OOM (scout/soldier így bukott el); batch 8 csak ~16 GB. Sorrend: heavy scout soldier merasmus administrator demoman
-  sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers.
-- Kimenet: rvc/models/<beszélő>/{model.pth,index.faiss,provenance.txt}; munka: thirdparty/rvc/logs/tf2hu_<beszélő>/ (kész után törölhető).
+## Állapot (2026-11-25 16:45 CET): RVC kész (17/17), a GPU szabad. Következő: III. Drama 3 TTS
+- Az owner KILÖVI a játékot a III. előtt: indítás előtt kérdezz rá, és `nvidia-smi` < ~2 GB. Qwen leállítva marad.
+- Kész és tesztelt kód (75 teszt), valódi GPU-futás még NEM volt: `run/tts_batch.py` (+`pipeline/two_voice.py`), `run/tts_verify.py`.
+- Első lépések: pilot (heavy, state/pilot/lines.tsv) `run.tts_batch`; mann_brothers MB-0001 és MB-0027 `--only-ids` (a `<|speaker:N|>` utáni [tag] elfogadása?);
+  tts_verify a pilot klipeken (Whisper egyedül fut, ~9,6 GB); majd teljes TTS beszélőnként (14 réteg ~19 GB, ~2,2x rt).
+- mann_brothers: `<redmond>/<blutarch>` -> `<|speaker:0/1|>`, két egyhangú referencia; Zepheniah (MB-0027/28) a sor saját hangján (owner).
 
 ## Kész
 - 0.1-0.6, I.1-I.6, II.1 (17 beszélő, 11358 klip, 502,5 perc; --check rc 0). I.5: unknown=0, 913 rvc_only, 146 copy, 11669 speech.
 - Whisper ASR: state/english.tsv (11835 klip). A játékban nincs VO-felirat.
 - III.1 Drama 3: referencia nélkül és referenciával igazolva (14 réteg 18,6 GB / 2,2x rt; 32 réteg ~10,5 GB lassabb; 24 réteg RVC mellett OOM).
 - P.1: state/pilot/lines.tsv (10 Heavy-sor); pilot TTS a tts/heavy/**.wav alatt (prototípus: agent/notes/pilot_tts_prototype.py).
-- RVC smoke (2 epoch) végigfutott: a lánc és az export működik. A modellminőség még NINCS mérve (II.4).
+- II.2-II.3: mind a 17 RVC-modell exportálva (model.pth ~57 MB, index.faiss 43-627 MB). A minőséget a IV.3 kapu méri a magyar TTS-klipeken (II.4 megszűnt).
 
 ## Owner döntések
 - II.5 (Pyro-vizsgálat) felesleges: nincs külön kezelés. Qwen marad leállítva (a VRAM-ot a Drama 3/Whisper/RVC kell).

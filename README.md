@@ -16,20 +16,12 @@ saját parancsaddal ellenőrizd újra, mielőtt egy sort `kész`-re állítasz; 
 párhuzamosítás, pl. több beszélő RVC-tanítása); nincs kézi meghallgatás, a minőséget automatikus mérések kapuzzák (P.3);
 az RVC-fázisban a legjobb minőség a cél (idő nem szempont); az RVC a VRAM-ot ~22–23 GB-ig használja.
 
-**Most fut: II. RVC-tanítás, minden beszélőre (kb. 25–30 óra, indult 2026-11-24 15:22 CET; várható vége 2026-11-25 késő délután–2026-11-26 reggel).**
-1. Állapot: `cd /project/tf2hu && watch -n 30 /data/project/tf2hu/thirdparty/venv/bin/python -m run.rvc_status`
-   (beszélőnként állapot, epoch, loss, ETA, VRAM, exportált modellek). Nyers napló: `/data/project/tf2hu/state/log.txt`.
-2. Él-e: `pgrep -af run.rvc_train` és `nvidia-smi` (~22,7 GB, ~99 % kihasználtság = fut). A folyamat leválasztott (árva, saját folyamatcsoport),
-   a session bezárását valószínűleg túléli; **az új session első teendője ennek ellenőrzése.**
-3. Ha leállt (újraindítás, OOM, kill): `RESUME=1 setsid nohup sh run/rvc_all.sh > /tmp/rvc_all.log 2>&1 &` – `--fresh`/`--force` nélkül:
-   a kész beszélőket kihagyja (dataset hash + súly egyezés), a megszakítottat az RVC az utolsó (20 epochonkénti) checkpointtól
-   folytatja (a folytatás **még nincs kipróbálva**, ellenőrizd: az epoch ne 0-ról induljon). Nulláról: `sh run/rvc_all.sh` (mindent újratanít!).
-4. Kész modell: `/data/project/tf2hu/rvc/models/<beszélő>/{model.pth,index.faiss,provenance.txt}`; munkafájlok és checkpointok:
-   `thirdparty/rvc/logs/tf2hu_<beszélő>/` (a kész modell után törölhetők).
-5. Beállítások és okuk: `--target-steps 15000` (epoch = lépéscél / lépés per epoch, 40..500; a 30 epoch túl kevés lenne, mert a lépésszám számít),
-   batch 10 + `--cache-gpu 1` + `--workers 2` ≈ 22,7 GB; batch 12 két jobbal OOM. Az RVC-tanítás ~8 GB/job batch 8-cal, ~10–11 GB batch 10 + cache-sel.
-6. A tanítás vége után a következő lépések sorban: III (II.4 és II.5 megszűnt) (Drama 3 batch: `agent/tasks/iii5-tts-batch.md`), IV, V (`agent/tasks/v1-voice-isolator.md`), VI.
-   A III–V specek megírva, de **még nem indultak el**, mert a GPU-t az RVC foglalja.
+**Állapot: az RVC-tanítás (II) kész, mind a 17 modell exportálva** (`rvc/models/<beszélő>/`). Következő: **III. Drama 3 TTS**.
+Az owner a III. indítása előtt kilövi a TF2-t (a Drama 3 ~19 GB VRAM-ot használ); **indítás előtt kérdezd meg, és ellenőrizd: `nvidia-smi` < ~2 GB használt VRAM**.
+A III–V specek/kódok (`run/tts_batch.py`, `run/tts_verify.py`, `pipeline/two_voice.py`) kész és tesztelt (75 teszt), de **valódi GPU-futás még nem volt** velük.
+Sorrend: (1) egy-egy valódi próbasor: `python -m run.tts_batch --speaker heavy --lines state/pilot/lines.tsv`, majd `mann_brothers --only-ids` MB-0001 (a motor elfogadja-e a `<|speaker:N|>` utáni `[tag]`-eket?) és MB-0027;
+(2) `run.tts_verify` (Whisper egyedül fut a GPU-n) a pilot klipeken; (3) teljes TTS beszélőnként, a végén tts_verify + újragenerálás; (4) IV RVC-konverzió + IV.3 kapu; (5) V isolator; (6) VI mastering/telepítés.
+RVC-tanítás részletei (múlt): batch 10, `--target-steps 15000`, `sh run/rvc_all.sh`, monitor `python -m run.rvc_status`; a checkpointok (`thirdparty/rvc/logs/tf2hu_*`, 80 GB) törölhetők, ha kell a hely (180 GB szabad).
 
 ## Adatelrendezés (`/data/project/tf2hu`, felülírható: `TF2HU_DATA`)
 
@@ -87,8 +79,8 @@ végigpróbálva.
 | # | Mit | Kimenet | Státusz |
 |---|---|---|---|
 | II.1 | Tanítóadat-készítés beszélőnként: csak szavakat tartalmazó, tiszta klipek, 48 kHz mono s16 szeletek, szivárgásmentes train/val szétválasztás | `rvc/dataset/<beszélő>/{train,val}/` + `index.tsv`; `python -m mapping.rvc_dataset [--check]`, 17 beszélő, 11358 klip, 502,5 perc | kész |
-| II.2 | Egy beszélő tanítása (preprocess, train, index, export) a `run/rvc_step.py` + `run/rvc_train.py` lánccal | `rvc/models/<beszélő>/` (`.pth` + `.index` + proveniencia JSON) | folyamatban |
-| II.3 | Sorozatfuttató: összes beszélő sorban, folytatható, 2 beszélő egyszerre (VRAM ~22,7 GB) | `sh run/rvc_all.sh` (`RESUME=1` a folytatáshoz); napló `state/log.txt`, állapot `python -m run.rvc_status`; **fut** (indult 2026-11-24 15:22 CET, ~25–30 óra) | folyamatban |
+| II.2 | Egy beszélő tanítása (preprocess, train, index, export) a `run/rvc_step.py` + `run/rvc_train.py` lánccal | `rvc/models/<beszélő>/` (`.pth` + `.index` + proveniencia JSON) | kész |
+| II.3 | Sorozatfuttató: összes beszélő sorban, folytatható, 2 beszélő egyszerre (VRAM ~22,7 GB) | `sh run/rvc_all.sh` (`RESUME=1` a folytatáshoz); napló `state/log.txt`, állapot `python -m run.rvc_status`; **lefutott** (2026-11-24 15:22 – 2026-11-25 ~16:40 CET); 17 modell exportálva, mind a 17 beszélőnek van `model.pth` + `index.faiss` + `provenance.txt` | kész |
 | II.4 | (megszűnt, owner döntés) Nincs külön modell-ellenőrzés: a modell valódi próbája a magyar TTS-klip konverziója, ezt a IV.3 kapu méri (beszélői hasonlóság, WER, f0, hossz); egy gyenge modellt ott derítünk ki és csak azt a beszélőt tanítjuk újra (a TTS kimenete nem függ az RVC-modelltől) | - | kész |
 | II.5 | (megszűnt, owner döntés) Nincs külön kezelés: a Pyro ugyanúgy halad, mint a többi beszélő; a Horseman, Monoculus és a robotok eredetije változatlanul települ (`copy`, `mapping/nonspeech_rules.tsv`) | - | kész |
 
