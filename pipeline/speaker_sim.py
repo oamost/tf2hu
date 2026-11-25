@@ -559,7 +559,8 @@ def score(speaker: str, directory, *, calibration=None, out=None, embedder=None,
             continue
         value = cosine(vectors[path], reference)
         z = z_score(value, stats["mean"], stats["std"])
-        rows.append((str(path), value, z, OK if z >= threshold else LOW))
+        rows.append((str(path), value, z,
+                     verdict_for(durations[path], value, stats["mean"], stats["std"], threshold)))
 
     if out is not None:
         target = Path(out)

@@ -90,15 +90,24 @@ def pinned_versions():
     return versions
 
 
-def model():
-    """Download (unless cached) and check the pinned pretrained model files."""
+DOWNLOAD = """from huggingface_hub import snapshot_download
+snapshot_download(repo_id={repo!r}, revision={revision!r}, local_dir={target!r},
+                  allow_patterns={files!r})
+"""
+
+
+def model(env=None):
+    """Download (unless cached) and check the pinned pretrained model files.
+
+    The download runs in the gate environment (this script itself runs on the
+    project venv, which has no huggingface_hub).
+    """
     missing = [name for name in MODEL_FILES if not (MODEL_DIR / name).is_file()]
     if missing:
-        from huggingface_hub import snapshot_download
-
         MODEL_DIR.mkdir(parents=True, exist_ok=True)
-        snapshot_download(repo_id=MODEL_ID, revision=MODEL_REVISION,
-                          local_dir=str(MODEL_DIR), allow_patterns=list(MODEL_FILES))
+        code = DOWNLOAD.format(repo=MODEL_ID, revision=MODEL_REVISION,
+                               target=str(MODEL_DIR), files=list(MODEL_FILES))
+        run(str(ENV / "bin" / "python"), "-c", code, env=env)
     for name in MODEL_FILES:
         if not (MODEL_DIR / name).is_file():
             raise RuntimeError(f"missing model file: {MODEL_DIR / name}")
@@ -124,7 +133,7 @@ print('python=' + sys.version.split()[0], 'torch=' + torch.__version__,
 """
     probe = probe.replace("EXPECTED_VERSIONS_PLACEHOLDER", repr(expected))
     run(str(ENV / "bin" / "python"), "-c", probe, env=env)
-    model()
+    model(env)
 
 
 def main():
