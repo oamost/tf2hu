@@ -474,6 +474,11 @@ def run(*, speaker: str, lines: Path | None = None, english: Path | None = None,
         except Exception as exc:  # a dead batch must not stop the rest
             failures += 1
             attempts_by_id = getattr(exc, "attempt_records", {}) or {}
+            # The command line fills the first 200 chars of str(exc); the cause is in
+            # the engine's stderr tail (for example "out of memory").
+            stderr = getattr(exc, "stderr", None)
+            reason = (f"rc={getattr(exc, 'returncode', '?')} stderr_tail="
+                      + " ".join(str(stderr).split())[-170:]) if stderr else str(exc)[:200]
             for plan in chunk:
                 write_lineage(
                     lineage_path(speaker, plan["row"]["id"], state),
@@ -484,7 +489,7 @@ def run(*, speaker: str, lines: Path | None = None, english: Path | None = None,
                      "stages": []})
                 emit(log, session, "fail", speaker=speaker, batch=label,
                      line=plan["row"]["id"], elapsed_s=_elapsed(start),
-                     detail=str(exc)[:200], level="ERROR")
+                     detail=reason, level="ERROR")
             continue
 
         items = {item["line_id"]: item for item in result.get("items", [])}
