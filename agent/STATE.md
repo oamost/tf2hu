@@ -1,11 +1,12 @@
 # STATE (2026-11-24 ~15:40 CET)
 
-## Állapot (2026-11-25 16:45 CET): RVC kész (17/17), a GPU szabad. Következő: III. Drama 3 TTS
-- Az owner KILÖVI a játékot a III. előtt: indítás előtt kérdezz rá, és `nvidia-smi` < ~2 GB. Qwen leállítva marad.
-- Kész és tesztelt kód (75 teszt), valódi GPU-futás még NEM volt: `run/tts_batch.py` (+`pipeline/two_voice.py`), `run/tts_verify.py`.
-- Első lépések: pilot (heavy, state/pilot/lines.tsv) `run.tts_batch`; mann_brothers MB-0001 és MB-0027 `--only-ids` (a `<|speaker:N|>` utáni [tag] elfogadása?);
-  tts_verify a pilot klipeken (Whisper egyedül fut, ~9,6 GB); majd teljes TTS beszélőnként (14 réteg ~19 GB, ~2,2x rt).
-- mann_brothers: `<redmond>/<blutarch>` -> `<|speaker:0/1|>`, két egyhangú referencia; Zepheniah (MB-0027/28) a sor saját hangján (owner).
+## Állapot (2026-11-25 ~21:00 CET): III TTS fut, a kód többi része elkészült, valódi GPU-s próbák várnak
+- FUT: `bash run/tts_all.sh` (10 CPU-réteg, szintézis -> Whisper-ellenőrzés -> max. 5 újrapróba). ~45 % (5290/11669), vége kb. holnap 3-4 óra. Monitor: `watch -n 15 .../python -m run.tts_status`; minták: `python -m run.tts_preview`. A játék maradjon zárva (21 GB VRAM) a Whisper-ellenőrzés végéig.
+- Elkészült, tesztelt (190 teszt), de valódi GPU/adat nélkül: iv1 rvc_batch, iv2 speaker_sim (kalibrálva, EER 22,9 %), v1 voice_isolator (CPU-smoke), vi1 mastering, vi2 encode_final+install_dub. Fut (Claude-alügynök): iv3 rvc_gate/rvc_sweep.
+- DeepSeek-keret gyorsan kimerül (60 perc cooldown); Claude `general` alügynökök vették át (owner engedélye).
+- TF2 hangcsere: tf/custom/<név>/sound/vo/... működik secure hivatalos szervereken is (owner tapasztalat).
+- Nincs megírva: a ±15 %-on kívüli (LONG) klipek hosszillesztő újrapróbája (rövidebb fordítás `suggested_shorter_hungarian` / több seed); a szintézis végén az eloszlás alapján.
+- Sorrend a szintézis után: Whisper-ellenőrzés+újrapróbák -> hossz-újrapróba -> IV sweep+konverzió+kapu (rvc_gate) -> V isolator ha mérhetően javít -> VI mastering -> encode_final -> install_dub (owner jóváhagyás) -> szúrópróba.
 
 ## Kész
 - 0.1-0.6, I.1-I.6, II.1 (17 beszélő, 11358 klip, 502,5 perc; --check rc 0). I.5: unknown=0, 913 rvc_only, 146 copy, 11669 speech.
