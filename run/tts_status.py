@@ -75,7 +75,7 @@ def id_lists(suffix: str) -> dict[str, set[str]]:
     return lists
 
 
-def log_tail(names) -> str:
+def log_tail(names=LOGS) -> str:
     candidates = [Path(n) for n in names if Path(n).is_file()]
     for log in sorted(candidates, key=lambda p: p.stat().st_mtime, reverse=True):
         lines = [l for l in log.read_text(errors="replace").splitlines()
@@ -85,11 +85,16 @@ def log_tail(names) -> str:
     return "-"
 
 
+LOGS = ("/tmp/finish_repairs.log", "/tmp/native_f5.log", "/tmp/fix_loop.log", "/tmp/scan_f5.log", "/tmp/tts_all.log")
+
+
+def all_logs_text() -> str:
+    """The runners may be started directly or through run/finish_repairs.sh (which writes its own log)."""
+    return "\n".join(Path(p).read_text(errors="replace") for p in LOGS if Path(p).is_file())
+
+
 def max_round() -> int:
-    log = Path("/tmp/fix_loop.log")
-    if not log.is_file():
-        return 0
-    rounds = re.findall(r"Drama 3 retake round (\d+)", log.read_text(errors="replace"))
+    rounds = re.findall(r"Drama 3 retake round (\d+)", all_logs_text())
     return max((int(r) for r in rounds), default=0)
 
 
@@ -159,9 +164,9 @@ def main() -> None:
     gap_dir = paths.STATE / "gap_compact"
     gap = sum(len(read_tsv(f)) for f in gap_dir.glob("*.tsv")) if gap_dir.is_dir() else 0
     rnd = max_round()
-    f5_log = Path("/tmp/native_f5.log")
-    f5_text = f5_log.read_text(errors="replace") if f5_log.is_file() else ""
-    f5_seed = (re.findall(r"pass seed (\d+)", f5_text) or ["-"])[-1]
+    f5_text = all_logs_text()
+    f5_seeds = re.findall(r"native-reference F5 pass seed (\d+)", f5_text)
+    f5_seed = f5_seeds[-1] if f5_seeds else "-"
     f5_finished = "native_f5 done" in f5_text
     mastered, converted, packed = (count_files(paths.MASTERED), count_files(paths.CONVERTED), count_files(paths.PACK))
     jobs = running_jobs()
