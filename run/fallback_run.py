@@ -177,15 +177,44 @@ def _ok_clips(speaker: str, verify_rows, tts_root: Path, duration) -> list[tuple
     return found
 
 
+FEMALE_SPEAKERS = frozenset({"administrator", "pauling"})
+
+
+def native_reference(speaker: str, *, state_root: Path | None = None) -> fallback_tts.Reference | None:
+    """A native-Hungarian reference clip (Piper ``hu_HU-imre``/``berta``, ``state/fallback_ref/native_<voice>.{wav,txt}``).
+
+    F5 clones the accent of its reference as well as the timbre.  A Drama 3 clip carries the English-like
+    pronunciation we are trying to get rid of, so the reference of the fallback is a native Hungarian reading;
+    the timbre does not matter because the voice converter replaces it afterwards.
+    """
+    state = Path(state_root) if state_root is not None else paths.STATE
+    voice = "berta" if speaker in FEMALE_SPEAKERS else "imre"
+    wav, text_file = state / "fallback_ref" / f"native_{voice}.wav", state / "fallback_ref" / f"native_{voice}.txt"
+    if not (wav.is_file() and text_file.is_file()):
+        return None
+    import wave
+    with wave.open(str(wav), "rb") as handle:
+        seconds = handle.getnframes() / handle.getframerate()
+    text = fallback_tts.clean_text(text_file.read_text(encoding="utf-8"))
+    return fallback_tts.Reference(id=f"native_{voice}", path=wav, text=text, seconds=seconds)
+
+
 def reference_for_speaker(speaker: str, *, state_root: Path | None = None,
                           tts_root: Path | None = None, lines=None,
-                          duration=None) -> fallback_tts.Reference | None:
+                          duration=None, mode: str = "native") -> fallback_tts.Reference | None:
     """The speaker's deterministic clone reference, or ``None`` if there is none.
+
+    ``mode="native"`` (default) uses the native-Hungarian reading when it exists (see ``native_reference``);
+    ``mode="speaker"`` (or no native clip) uses one of the speaker's own ``ok`` clips:
 
     One ``ok`` clip of 5-12 s with the lowest ``sha256(id)``; if no ``ok`` clip
     falls in that window, the ``ok`` clip closest to 8 s (still deterministic).
     """
     state = Path(state_root) if state_root is not None else paths.STATE
+    if mode == "native":
+        native = native_reference(speaker, state_root=state)
+        if native is not None:
+            return native
     root = Path(tts_root) if tts_root is not None else paths.TTS
     measure = duration or duration_of
     verify_rows = read_rows(state / "tts_verify" / f"{speaker}.tsv")
@@ -284,7 +313,8 @@ def run(*, speaker: str | None = None, every: bool = False, limit: int | None = 
         emit_ids: Path | None = None, dry_run: bool = False, seed: int = fallback_tts.DEFAULT_SEED,
         synth=None, device: str | None = None, state_root: Path | None = None,
         tts_root: Path | None = None, lines=None, duration=None, out=print,
-        ids_file: Path | None = None, redo: bool = False, scan: bool = False) -> int:
+        ids_file: Path | None = None, redo: bool = False, scan: bool = False,
+        reference_mode: str = "native") -> int:
     """Run the fallback for one speaker (or ``every``).
 
     Returns 0, or 2 when the pronunciation list of a speaker is missing and no
@@ -336,7 +366,7 @@ def run(*, speaker: str | None = None, every: bool = False, limit: int | None = 
             f"already_done={len(selected) - len(pending_all)} planned={len(pending)}")
         if not pending:
             continue
-        reference = reference_for_speaker(name, state_root=state, tts_root=root,
+        reference = reference_for_speaker(name, state_root=state, tts_root=root, mode=reference_mode,
                                           lines=rows, duration=measure)
         if reference is None:
             out(f"speaker={name}: no usable ok reference clip; skipped")
@@ -410,6 +440,8 @@ def main(argv=None) -> int:
                              "non gap-compacted ids")
     parser.add_argument("--dry-run", action="store_true", help="only print the plan")
     parser.add_argument("--seed", type=int, default=fallback_tts.DEFAULT_SEED)
+    parser.add_argument("--reference", choices=("native", "speaker"), default="native",
+                        help="clone reference: a native-Hungarian reading (default) or one of the speaker's own ok clips")
     parser.add_argument("--scan", action="store_true",
                         help="use state/pron_check/<speaker>.f5scan.txt (hidden errors in clips that passed the gate)")
     parser.add_argument("--redo", action="store_true",
@@ -424,7 +456,8 @@ def main(argv=None) -> int:
         parser.error("--limit must not be negative")
     return run(speaker=args.speaker, every=args.every, limit=args.limit,
                emit_ids=args.emit_ids, dry_run=args.dry_run, seed=args.seed, redo=args.redo,
-               device=args.device, ids_file=args.ids_file, scan=args.scan)
+               device=args.device, ids_file=args.ids_file, scan=args.scan,
+               reference_mode=args.reference)
 
 
 if __name__ == "__main__":

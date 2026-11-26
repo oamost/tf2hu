@@ -492,3 +492,24 @@ def test_cli_returns_2_without_pron_list(world, monkeypatch, capsys):
     monkeypatch.setattr(paths, "TTS", world.tts)
     assert fallback_run.main(["--speaker", SPEAKER, "--dry-run"]) == 2
     assert "REFUSED" in capsys.readouterr().out
+
+
+def test_native_reference_is_the_default_and_picks_the_voice_by_speaker(tmp_path):
+    import wave
+    import run.fallback_run as fr
+    ref_dir = tmp_path / "state" / "fallback_ref"
+    ref_dir.mkdir(parents=True)
+    for voice in ("imre", "berta"):
+        with wave.open(str(ref_dir / f"native_{voice}.wav"), "wb") as handle:
+            handle.setnchannels(1)
+            handle.setsampwidth(2)
+            handle.setframerate(22050)
+            handle.writeframes(b"\x00\x00" * 22050 * 2)
+        (ref_dir / f"native_{voice}.txt").write_text("A siker kulcsa.", encoding="utf-8")
+    male = fr.reference_for_speaker("heavy", state_root=tmp_path / "state")
+    female = fr.reference_for_speaker("pauling", state_root=tmp_path / "state")
+    assert (male.id, female.id) == ("native_imre", "native_berta")
+    assert abs(male.seconds - 2.0) < 0.01 and male.text
+    # the explicit speaker mode never uses the native clip (no ok clips here -> None)
+    assert fr.reference_for_speaker("heavy", state_root=tmp_path / "state", tts_root=tmp_path / "tts",
+                                    lines=[], mode="speaker") is None
