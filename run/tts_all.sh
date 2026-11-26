@@ -23,9 +23,9 @@ synth() { # one pass over all speakers
 }
 
 say "stage 1: synthesis (layers=$LAYERS)"
-synth
-say "stage 1b: second pass for batches that failed"
-synth
+# SKIP_SYNTH=1: all rows were already tried with their first seed; do not bisect the same failing lines again.
+[ "${SKIP_SYNTH:-0}" = 1 ] || synth
+say "stage 1b: skipped (same seeds would fail again); see the missing-lines step below"
 
 verify() { # args: extra flags
   for s in $SPEAKERS; do
@@ -33,6 +33,22 @@ verify() { # args: extra flags
     $RVC_PY -m run.tts_verify --speaker "$s" --max-attempts "$ROUNDS" "$@" || say "verify $s FAILED rc=$?"
   done
 }
+
+# Lines the engine could not render with their first seed ("ended before producing an audio frame") have no WAV,
+# so neither the second pass (same seed) nor the verifier (existing clips only) ever helps them. Retry them with new seeds.
+# Attempt numbers 11..13 keep these seeds apart from the verifier retakes (attempt 1..ROUNDS).
+for k in 11 12 13; do
+  any=0
+  for s in $SPEAKERS; do
+    ids="/tmp/tts_missing_${s}.txt"
+    n=$($PY -m run.tts_missing --speaker "$s" --out "$ids")
+    if [ "$n" -gt 0 ]; then
+      any=1; say "missing $s: $n lines, new seed (attempt $k)"
+      $PY -m run.tts_batch --speaker "$s" --only-ids "$ids" --attempt "$k" --batch-size 48 --threads 8 --cpu-expert-layers "$LAYERS" || say "fill $s FAILED rc=$?"
+    fi
+  done
+  [ "$any" = 0 ] && break
+done
 
 say "stage 2: verification"
 verify
