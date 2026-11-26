@@ -82,3 +82,34 @@ def classify_failure(reference: str, hyp_generic: str, hyp_hu: str) -> tuple[str
     if dels + ins > max(1, len(ref) // 3):
         return "retake_other", "mixed_errors"
     return "pronunciation", f"distorted={near}"
+
+
+def near_miss_pairs(reference: str, hypothesis: str) -> list[tuple[str, str]]:
+    """(wanted word, heard word) pairs of the word-level alignment that are NEAR misses (same word, said wrongly)."""
+    ref, hyp = reference.split(), hypothesis.split()
+    pairs = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ref, hyp, autojunk=False).get_opcodes():
+        if tag != "replace":
+            continue
+        for wanted, heard in zip(ref[i1:i2], hyp[j1:j2]):
+            if wanted != heard and char_similarity(wanted, heard) >= NEAR_MISS:
+                pairs.append((wanted, heard))
+    return pairs
+
+
+def consensus_pronunciation(reference: str, hyp_generic: str, hyp_hu: str) -> tuple[str, str]:
+    """Scan of clips that PASSED the gate: a hidden pronunciation error needs BOTH ASRs to hear the same word distorted.
+
+    The gate lets one distorted word through (``siker`` -> ``sziker`` is CER 0.20, one wrong word in three is WER 0.33),
+    so a clip is a pronunciation error here only if the generic and the Hungarian ASR each report a near-miss for the
+    same wanted word and nothing else is wrong (no far words, no dropped/added words).
+    """
+    generic = near_miss_pairs(reference, hyp_generic)
+    hungarian = near_miss_pairs(reference, hyp_hu)
+    common = {wanted for wanted, _ in generic} & {wanted for wanted, _ in hungarian}
+    if not common:
+        return "retake_other", "no_consensus"
+    klass, reason = classify_failure(reference, hyp_hu, hyp_hu)
+    if klass != "pronunciation":
+        return "retake_other", reason
+    return "pronunciation", f"consensus={'+'.join(sorted(common))}"

@@ -43,3 +43,14 @@ def test_owner_examples_are_pronunciation_errors():
 
 def test_a_clearly_different_word_next_to_a_distorted_one_is_not_pure_pronunciation():
     assert classify_failure("a siker kulcsa", "a sziker mehet", "a sziker mehet")[1] == "different_words"
+
+
+def test_consensus_needs_both_asr_to_hear_the_same_distorted_word():
+    from pipeline.pron_class import consensus_pronunciation
+    # both ASRs hear "sziker": a hidden error the gate lets through (CER 0.2)
+    assert consensus_pronunciation("siker", "sziker", "sziker")[0] == "pronunciation"
+    assert consensus_pronunciation("a siker kulcsa", "a sziker kulcsa", "a sziker kulcsa")[0] == "pronunciation"
+    # only one ASR hears it: noise, not an error
+    assert consensus_pronunciation("siker", "sziker", "siker") == ("retake_other", "no_consensus")
+    # both hear a distorted word but DIFFERENT words are involved
+    assert consensus_pronunciation("a siker kulcsa", "a sziker kulcsa", "a siker kulcsa")[1] == "no_consensus"

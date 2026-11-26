@@ -40,3 +40,27 @@ def test_run_speaker_writes_lists(tmp_path, monkeypatch):
     out = paths.STATE / "pron_check"
     assert (out / "heavy.f5.txt").read_text().split() == ["H-1"]
     assert (out / "heavy.retake.txt").read_text().split() == ["H-2"]
+
+
+def test_scan_finds_hidden_errors_among_passing_clips(tmp_path, monkeypatch):
+    import paths
+    monkeypatch.setattr(paths, "STATE", tmp_path / "state")
+    (paths.STATE / "tts_verify").mkdir(parents=True)
+    wav = tmp_path / "a.wav"
+    wav.write_bytes(b"RIFF")
+    header = "id\tpath\tref_text\thyp_text\twer\tmetric\tverdict\tattempt\tlimit\tswapped\n"
+    (paths.STATE / "tts_verify" / "heavy.tsv").write_text(
+        header + f"H-1\t{wav}\ta siker kulcsa\ta sziker kulcsa\t0.33\twer\tok\t0\t\t0\n"      # hidden distortion
+                 f"H-2\t{wav}\ta siker kulcsa\ta siker kulcsa\t0.0\twer\tok\t0\t\t0\n"       # heard exactly: skipped
+                 f"H-3\t{wav}\ta siker kulcsa\ta sziker kulcsa\t0.33\twer\tok\t0\t\t0\n",    # only generic hears it
+        encoding="utf-8")
+    seen = []
+
+    def fake_hu(clips):
+        seen.append(len(clips))
+        return ["a sziker kulcsa", "a siker kulcsa"]     # H-1 confirmed, H-3 not
+
+    report = pc.scan_speaker("heavy", fake_hu)
+    assert seen == [2]                                    # H-2 was never sent to the second ASR
+    assert report["pronunciation"] == 1
+    assert (paths.STATE / "pron_check" / "heavy.f5scan.txt").read_text().split() == ["H-1"]

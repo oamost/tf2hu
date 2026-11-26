@@ -138,7 +138,7 @@ def pron_list_path(speaker: str, state_root: Path | None = None) -> Path:
 
 
 def failing_set(speaker: str, *, lines, verify_rows, tts_root: Path | None = None,
-                excluded=frozenset(), only_ids=None) -> list[dict]:
+                excluded=frozenset(), only_ids=None, include_ok: bool = False) -> list[dict]:
     """Rows of the speaker to send to F5, wav present, ordered.
 
     A row qualifies when its newest verdict is ``bad``, it is not in ``excluded``
@@ -150,7 +150,7 @@ def failing_set(speaker: str, *, lines, verify_rows, tts_root: Path | None = Non
     selected = []
     for row in speaker_lines(speaker, lines):
         verdict = newest_rows.get(row["id"])
-        if verdict is None or verdict.get("verdict") != "bad":
+        if verdict is None or verdict.get("verdict") not in (("bad", "ok") if include_ok else ("bad",)):
             continue
         if row["id"] in excluded:
             continue
@@ -284,7 +284,7 @@ def run(*, speaker: str | None = None, every: bool = False, limit: int | None = 
         emit_ids: Path | None = None, dry_run: bool = False, seed: int = fallback_tts.DEFAULT_SEED,
         synth=None, device: str | None = None, state_root: Path | None = None,
         tts_root: Path | None = None, lines=None, duration=None, out=print,
-        ids_file: Path | None = None, redo: bool = False) -> int:
+        ids_file: Path | None = None, redo: bool = False, scan: bool = False) -> int:
     """Run the fallback for one speaker (or ``every``).
 
     Returns 0, or 2 when the pronunciation list of a speaker is missing and no
@@ -302,9 +302,13 @@ def run(*, speaker: str | None = None, every: bool = False, limit: int | None = 
     rows = read_rows(state / "lines.tsv") if lines is None else lines
     speakers = [speaker] if speaker else speakers_with_tables(state)
     forced = read_id_list(ids_file) if ids_file is not None else None
+
+    def list_path(name: str) -> Path:
+        # --scan: the hidden pronunciation errors found among the clips that PASSED the gate
+        return state / "pron_check" / f"{name}.f5scan.txt" if scan else pron_list_path(name, state)
+
     if forced is None:
-        missing = [pron_list_path(name, state) for name in speakers
-                   if not pron_list_path(name, state).is_file()]
+        missing = [list_path(name) for name in speakers if not list_path(name).is_file()]
         if missing:
             for path in missing:
                 out(f"REFUSED: pronunciation list {path} does not exist; run run.pron_check "
@@ -322,9 +326,9 @@ def run(*, speaker: str | None = None, every: bool = False, limit: int | None = 
         sidecar = state / "fallback_run" / f"{name}.tsv"
         # --redo ignores the resume sidecar: a further pass with a NEW seed over the still-bad ids
         done = set() if redo else {row["id"] for row in read_rows(sidecar) if row.get("id")}
-        allowed = forced if forced is not None else read_id_list(pron_list_path(name, state))
+        allowed = forced if forced is not None else read_id_list(list_path(name))
         selected = failing_set(name, lines=rows, verify_rows=verify_rows,
-                               tts_root=root, excluded=excluded, only_ids=allowed)
+                               tts_root=root, excluded=excluded, only_ids=allowed, include_ok=scan)
         pending_all = [row for row in selected if row["id"] not in done]
         pending = pending_all[:limit] if limit is not None else pending_all
         out(f"speaker={name} listed={len(allowed)} failing={len(selected)} "
@@ -406,6 +410,8 @@ def main(argv=None) -> int:
                              "non gap-compacted ids")
     parser.add_argument("--dry-run", action="store_true", help="only print the plan")
     parser.add_argument("--seed", type=int, default=fallback_tts.DEFAULT_SEED)
+    parser.add_argument("--scan", action="store_true",
+                        help="use state/pron_check/<speaker>.f5scan.txt (hidden errors in clips that passed the gate)")
     parser.add_argument("--redo", action="store_true",
                         help="ignore the resume sidecar (another pass with a new --seed over the still-bad ids)")
     parser.add_argument("--device", default=None)
@@ -418,7 +424,7 @@ def main(argv=None) -> int:
         parser.error("--limit must not be negative")
     return run(speaker=args.speaker, every=args.every, limit=args.limit,
                emit_ids=args.emit_ids, dry_run=args.dry_run, seed=args.seed, redo=args.redo,
-               device=args.device, ids_file=args.ids_file)
+               device=args.device, ids_file=args.ids_file, scan=args.scan)
 
 
 if __name__ == "__main__":
