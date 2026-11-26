@@ -2,6 +2,7 @@
 
     python -m run.tts_preview                # 20 random clips, original then Hungarian
     python -m run.tts_preview -n 10 --speaker heavy --seed 3
+    python -m run.tts_preview --per-speaker 5   # 5 random clips of EVERY speaker, speaker by speaker
     python -m run.tts_preview --print-only   # list the picks without playing
 
 Each clip: prints id, tags, English/Hungarian text and both durations, plays the
@@ -53,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-n", type=int, default=20, help="number of clips (default 20)")
     parser.add_argument("--speaker", default=None, help="only this speaker")
+    parser.add_argument("--per-speaker", type=int, default=0, metavar="N",
+                        help="N random clips from every speaker (overrides -n)")
     parser.add_argument("--seed", type=int, default=None, help="reproducible pick")
     parser.add_argument("--print-only", action="store_true", help="list, do not play")
     args = parser.parse_args(argv)
@@ -61,7 +64,17 @@ def main(argv: list[str] | None = None) -> int:
     if not pool:
         print("no finished clips yet", file=sys.stderr)
         return 1
-    picks = random.Random(args.seed).sample(pool, min(args.n, len(pool)))
+    rng = random.Random(args.seed)
+    if args.per_speaker > 0:
+        by_speaker: dict[str, list[dict]] = {}
+        for row in pool:
+            by_speaker.setdefault(row["speaker"], []).append(row)
+        picks = []
+        for speaker in sorted(by_speaker):
+            group = by_speaker[speaker]
+            picks += rng.sample(group, min(args.per_speaker, len(group)))
+    else:
+        picks = rng.sample(pool, min(args.n, len(pool)))
     english = load_english(paths.STATE / "english.tsv")
     seconds = generated_seconds()
     print(f"{len(pool)} finished clips, playing {len(picks)}\n")
