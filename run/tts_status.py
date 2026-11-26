@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import re
 import subprocess
+from pathlib import Path
 from collections import defaultdict
 
 import paths
@@ -60,6 +61,39 @@ def verify_counts() -> dict[str, dict]:
     return counts
 
 
+def effective_good() -> str:
+    """Gate-ok clips plus the failures the Hungarian ASR accepted (noise), over all clips."""
+    noise = set()
+    directory = paths.STATE / "pron_check"
+    for table in directory.glob("*.tsv") if directory.is_dir() else []:
+        if table.name.endswith(".scan.tsv"):
+            continue
+        with table.open(encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh, delimiter="\t"):
+                if row.get("class") == "noise_ok":
+                    noise.add((table.stem, row["id"]))
+    good = total = 0
+    for table in (paths.STATE / "tts_verify").glob("*.tsv"):
+        newest: dict[str, dict] = {}
+        with table.open(encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh, delimiter="\t"):
+                newest[row["id"]] = row
+        for line_id, row in newest.items():
+            total += 1
+            good += row.get("verdict") == "ok" or (table.stem, line_id) in noise
+    return f"{good}/{total} ({100 * good / max(total, 1):.1f}%)"
+
+
+def running_jobs() -> str:
+    names = {"fallback_run": "F5", "run.tts_verify": "Whisper-verify", "run.pron_check": "Whisper-pron",
+             "audiocpp_cli": "Drama3", "run.tts_batch": "tts_batch", "pipeline.mastering": "mastering",
+             "pipeline.gap_compact": "gap_compact", "run.rvc_step": "RVC"}
+    out = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout.splitlines()
+    counts = {label: sum(1 for line in out if key in line and "ps -eo" not in line and "sh -c" not in line)
+              for key, label in names.items()}
+    return ", ".join(f"{label} x{n}" for label, n in counts.items() if n) or "-"
+
+
 def last_log_line() -> str:
     try:
         lines = [l for l in paths.LOG.read_text(errors="replace").splitlines() if "[TTS]" in l]
@@ -96,11 +130,18 @@ def main() -> None:
         all_todo += todo[speaker]
     print(f'{"TOTAL":<14}{all_done:>5}/{all_todo:<5} {100 * all_done / max(all_todo, 1):>4.0f}%'
           f'{"":>44}{all_ok + all_bad:>9} {all_ok:>5} {all_bad:>5}')
-    print("\nlast:", last_log_line())
-    try:
-        stage = [l for l in open("/tmp/tts_all.log", errors="replace").read().splitlines() if l.strip()][-1]
-    except OSError:
-        stage = "-"
+    print(f"\neffective good: {effective_good()}")
+    print("running:", running_jobs())
+    print("last:", last_log_line())
+    stage = "-"
+    candidates = [Path(p) for p in ("/tmp/native_f5.log", "/tmp/fix_loop.log", "/tmp/scan_f5.log", "/tmp/tts_all.log")
+                  if Path(p).is_file()]
+    for log in sorted(candidates, key=lambda p: p.stat().st_mtime, reverse=True):
+        lines = [l for l in log.read_text(errors="replace").splitlines()
+                 if l.startswith("[") and "] " in l and "attention" not in l]
+        if lines:
+            stage = f"{log.name}: {lines[-1]}"
+            break
     print("stage:", stage[:150])
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total,utilization.gpu",
                           "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
