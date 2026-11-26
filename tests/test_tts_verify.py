@@ -531,3 +531,21 @@ def test_word_boundary_difference_alone_is_not_an_error():
     assert result["verdict"] == "ok" and result["metric"] == "nospace" and result["wer"] == 0.0
     # a clearly wrong sentence still fails (two of three words are different)
     assert tv.evaluate("támadják az ellenség", "csamadják az ellenséx")["verdict"] == "bad"
+
+
+def test_swap_back_finds_the_archive_under_a_later_attempt_number(env):
+    """The same audio is recorded in several rows; its archive carries the LATEST attempt, not the first."""
+    rows = [row("bad", hungarian="Nem vagy méltó ellenfél!")]
+    lines = write_table(env, rows)
+    final = write_clips(env, rows)[0]
+    final.write_bytes(b"RIFF-worse")
+    takes = final.parent / "_takes"
+    takes.mkdir()
+    (takes / "bad.attempt9.wav").write_bytes(b"RIFF-better")          # only attempt 9 exists as a file
+    write_history(env, [history_row(final, 0.25, 0, "ok"), history_row(final, 0.25, 7, "ok"),
+                        history_row(final, 0.25, 9, "ok")])
+    transcriber = FakeTranscriber({"bad": "nem vagy"})                # worse: 0.5 of 4 words
+
+    assert verify.run(speaker="heavy", lines=lines, transcribe=transcriber) == 0
+    assert final.read_bytes() == b"RIFF-better"
+    assert verify_rows(env)[-1]["verdict"] == "ok" and verify_rows(env)[-1]["swapped"] == "1"

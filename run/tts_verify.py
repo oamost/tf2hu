@@ -237,6 +237,33 @@ def best_error(rows, line_id: str) -> float:
     return min(values) if values else 0.0
 
 
+def best_available(rows, line_id: str, attempt: int, clip: Path):
+    """``(error, attempt)`` of the best earlier take whose archived FILE exists.
+
+    The same audio can appear in several rows (a swapped-back take is recorded again under a later attempt),
+    and its archive then carries the LATEST of those attempt numbers.  Ties on the error therefore prefer the
+    highest attempt, and a candidate without a file is skipped instead of blocking the swap.
+    """
+    candidates = []
+    for row in rows:
+        if row.get("id") != line_id:
+            continue
+        earlier = reads_as_int(row.get("attempt"))
+        if earlier is None or earlier >= attempt:
+            continue
+        if str(row.get("swapped")) == "1":
+            # this row describes the RESTORED (older) take; the file named after its attempt is the rejected one
+            continue
+        try:
+            candidates.append((round(float(row.get("wer")), 4), -earlier))
+        except (TypeError, ValueError):
+            continue
+    for error, negative in sorted(set(candidates)):
+        if take_file(Path(clip), -negative) is not None:
+            return error, -negative
+    return None
+
+
 def row_of_attempt(rows, line_id: str, attempt: int):
     """The newest table row of ``line_id`` recorded at exactly ``attempt`` (or None)."""
     found = None
@@ -470,7 +497,7 @@ def run(*, speaker: str, lines: Path | None = None,
     kept = 0
     if attempt > 0:
         for item in scored:
-            best = best_earlier(history, item["id"], attempt)
+            best = best_available(history, item["id"], attempt, Path(item["path"]))
             if best is not None and keep_best_take(Path(item["path"]), item["wer"],
                                                    attempt, best):
                 item["swapped"] = 1

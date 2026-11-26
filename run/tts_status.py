@@ -1,151 +1,193 @@
-"""One-screen status of the Hungarian TTS run (read-only, README III.5).
+"""One-screen dashboard of the whole dubbing pipeline (read-only).
 
     watch -n 15 /data/project/tf2hu/thirdparty/venv/bin/python -m run.tts_status
 
-Per speaker: clips done / rows to synthesise (counted from the WAV files on
-disk, so it is exact), generated audio vs the original, LONG/SHORT risk counts
-from timing_report.tsv, plus the last log line and the GPU state.
+Sections: pipeline phases, overall quality bar, progress of the three repair sets, per-speaker table,
+running jobs / GPU / CPU, current stage.
 """
 
 from __future__ import annotations
 
 import csv
+import os
 import re
 import subprocess
+from datetime import datetime
 from pathlib import Path
-from collections import defaultdict
 
 import paths
 from run.tts_batch import is_speech_tts, output_path, read_rows
+from run.tts_verify import normalise
+
+BAR = 28
 
 
-def timing_totals() -> dict[str, dict]:
-    totals: dict[str, dict] = defaultdict(lambda: {"n": 0, "orig": 0.0, "gen": 0.0, "LONG": 0, "SHORT": 0})
-    path = paths.STATE / "timing_report.tsv"
+def bar(share: float, width: int = BAR) -> str:
+    filled = max(0, min(width, round(share * width)))
+    return "█" * filled + "░" * (width - filled)
+
+
+def read_tsv(path: Path) -> list[dict]:
     if not path.is_file():
-        return totals
-    latest: dict[tuple[str, str], dict] = {}
+        return []
     with path.open(encoding="utf-8", newline="") as fh:
-        for row in csv.DictReader(fh, delimiter="\t"):
-            latest[(row["speaker"], row["id"])] = row  # a retake supersedes the old line
-    for (speaker, _id), row in latest.items():
-        t = totals[speaker]
-        t["n"] += 1
-        t["orig"] += float(row["original_sec"] or 0)
-        t["gen"] += float(row["generated_sec"] or 0)
-        if row["risk"] in ("LONG", "SHORT"):
-            t[row["risk"]] += 1
-    return totals
+        return list(csv.DictReader(fh, delimiter="\t"))
 
 
-def verify_counts() -> dict[str, dict]:
-    """Newest verdict per id from state/tts_verify/<speaker>.tsv (Whisper gate)."""
-    counts: dict[str, dict] = {}
+def count_files(root: Path) -> int:
+    total = 0
+    if root.is_dir():
+        for _dir, _sub, files in os.walk(root):
+            if "_takes" in _dir:
+                continue
+            total += sum(1 for name in files if name.endswith(".wav") or name.endswith(".mp3"))
+    return total
+
+
+def newest_verify() -> dict[str, dict[str, dict]]:
+    result: dict[str, dict[str, dict]] = {}
     directory = paths.STATE / "tts_verify"
-    if not directory.is_dir():
-        return counts
-    for table in sorted(directory.glob("*.tsv")):
-        latest: dict[str, dict] = {}
-        with table.open(encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh, delimiter="\t"):
-                latest[row["id"]] = row
-        c = {"ok": 0, "bad": 0, "attempt": 0, "wer": 0.0}
-        values = []
-        for row in latest.values():
-            values.append(float(row.get("wer") or 0))
-            c["ok" if row.get("verdict") == "ok" else "bad"] += 1
-            c["attempt"] = max(c["attempt"], int(row.get("attempt") or 0))
-        values.sort()
-        c["wer"] = values[len(values) // 2] if values else 0.0  # median: a Whisper loop gives outliers > 10
-        counts[table.stem] = c
-    return counts
+    for table in sorted(directory.glob("*.tsv")) if directory.is_dir() else []:
+        newest: dict[str, dict] = {}
+        for row in read_tsv(table):
+            newest[row["id"]] = row
+        result[table.stem] = newest
+    return result
 
 
-def effective_good() -> str:
-    """Gate-ok clips plus the failures the Hungarian ASR accepted (noise), over all clips."""
-    noise = set()
+def pron_classes() -> dict[tuple[str, str], str]:
+    classes: dict[tuple[str, str], str] = {}
     directory = paths.STATE / "pron_check"
     for table in directory.glob("*.tsv") if directory.is_dir() else []:
         if table.name.endswith(".scan.tsv"):
             continue
-        with table.open(encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh, delimiter="\t"):
-                if row.get("class") == "noise_ok":
-                    noise.add((table.stem, row["id"]))
-    good = total = 0
-    for table in (paths.STATE / "tts_verify").glob("*.tsv"):
-        newest: dict[str, dict] = {}
-        with table.open(encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh, delimiter="\t"):
-                newest[row["id"]] = row
-        for line_id, row in newest.items():
-            total += 1
-            good += row.get("verdict") == "ok" or (table.stem, line_id) in noise
-    return f"{good}/{total} ({100 * good / max(total, 1):.1f}%)"
+        for row in read_tsv(table):
+            classes[(table.stem, row["id"])] = row.get("class", "")
+    return classes
 
 
-def running_jobs() -> str:
-    names = {"fallback_run": "F5", "run.tts_verify": "Whisper-verify", "run.pron_check": "Whisper-pron",
-             "audiocpp_cli": "Drama3", "run.tts_batch": "tts_batch", "pipeline.mastering": "mastering",
-             "pipeline.gap_compact": "gap_compact", "run.rvc_step": "RVC"}
-    out = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout.splitlines()
-    counts = {label: sum(1 for line in out if key in line and "ps -eo" not in line and "sh -c" not in line)
-              for key, label in names.items()}
-    return ", ".join(f"{label} x{n}" for label, n in counts.items() if n) or "-"
+def id_lists(suffix: str) -> dict[str, set[str]]:
+    lists: dict[str, set[str]] = {}
+    directory = paths.STATE / "pron_check"
+    for file in directory.glob(f"*.{suffix}.txt") if directory.is_dir() else []:
+        lists[file.name.split(".")[0]] = set(file.read_text().split())
+    return lists
 
 
-def last_log_line() -> str:
-    try:
-        lines = [l for l in paths.LOG.read_text(errors="replace").splitlines() if "[TTS]" in l]
-    except OSError:
-        return "-"
-    return re.sub(r"\s+", " ", lines[-1])[:170] if lines else "-"
-
-
-def main() -> None:
-    rows = [r for r in read_rows(paths.STATE / "lines.tsv") if is_speech_tts(r)]
-    todo: dict[str, int] = defaultdict(int)
-    done: dict[str, int] = defaultdict(int)
-    for row in rows:
-        speaker = row["speaker"]
-        todo[speaker] += 1
-        if output_path(speaker, row["path"]).is_file():
-            done[speaker] += 1
-    totals = timing_totals()
-    verify = verify_counts()
-    print(f'{"speaker":<14}{"done":>11} {"%":>5}  {"gen/orig s":>14}  {"LONG":>5} {"SHORT":>5}'
-          f'  {"verified":>9} {"ok":>5} {"bad":>5} {"wer":>5}')
-    all_done = all_todo = all_ok = all_bad = 0
-    for speaker in sorted(todo):
-        t = totals.get(speaker, {"orig": 0.0, "gen": 0.0, "LONG": 0, "SHORT": 0})
-        pct = 100 * done[speaker] / todo[speaker]
-        print(f'{speaker:<14}{done[speaker]:>5}/{todo[speaker]:<5} {pct:>4.0f}%  '
-              f'{t["gen"]:>6.0f}/{t["orig"]:<7.0f}  {t["LONG"]:>5} {t["SHORT"]:>5}', end="")
-        v = verify.get(speaker)
-        print(f'  {v["ok"] + v["bad"]:>9} {v["ok"]:>5} {v["bad"]:>5} {v["wer"]:>5.2f}' if v else "          -     -     -     -")
-        all_done += done[speaker]
-        if v:
-            all_ok += v["ok"]
-            all_bad += v["bad"]
-        all_todo += todo[speaker]
-    print(f'{"TOTAL":<14}{all_done:>5}/{all_todo:<5} {100 * all_done / max(all_todo, 1):>4.0f}%'
-          f'{"":>44}{all_ok + all_bad:>9} {all_ok:>5} {all_bad:>5}')
-    print(f"\neffective good: {effective_good()}")
-    print("running:", running_jobs())
-    print("last:", last_log_line())
-    stage = "-"
-    candidates = [Path(p) for p in ("/tmp/native_f5.log", "/tmp/fix_loop.log", "/tmp/scan_f5.log", "/tmp/tts_all.log")
-                  if Path(p).is_file()]
+def log_tail(names) -> str:
+    candidates = [Path(n) for n in names if Path(n).is_file()]
     for log in sorted(candidates, key=lambda p: p.stat().st_mtime, reverse=True):
         lines = [l for l in log.read_text(errors="replace").splitlines()
                  if l.startswith("[") and "] " in l and "attention" not in l]
         if lines:
-            stage = f"{log.name}: {lines[-1]}"
-            break
-    print("stage:", stage[:150])
+            return f"{log.name}: {re.sub(r'T(\d\d:\d\d:\d\d)[+-]\d\d:\d\d', r' \1', lines[-1])[:150]}"
+    return "-"
+
+
+def max_round() -> int:
+    log = Path("/tmp/fix_loop.log")
+    if not log.is_file():
+        return 0
+    rounds = re.findall(r"Drama 3 retake round (\d+)", log.read_text(errors="replace"))
+    return max((int(r) for r in rounds), default=0)
+
+
+def running_jobs() -> str:
+    names = {"fallback_run": "F5", "run.tts_verify": "Whisper-ellenőrzés", "run.pron_check": "Whisper-osztályozás",
+             "audiocpp_cli": "Drama 3", "run.tts_batch": "tts_batch", "pipeline.mastering": "mastering",
+             "pipeline.gap_compact": "csendvágás", "run.rvc_step": "RVC-tanítás", "pipeline.rvc_batch": "RVC-konverzió"}
+    lines = subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout.splitlines()
+    counts = {label: sum(1 for line in lines if key in line and "ps -eo" not in line and "sh -c" not in line)
+              for key, label in names.items()}
+    return ", ".join(f"{label} ×{n}" for label, n in counts.items() if n) or "semmi nem fut"
+
+
+def main() -> None:
+    rows = [r for r in read_rows(paths.STATE / "lines.tsv") if is_speech_tts(r)]
+    todo: dict[str, int] = {}
+    present: dict[str, int] = {}
+    for row in rows:
+        sp = row["speaker"]
+        todo[sp] = todo.get(sp, 0) + 1
+        present[sp] = present.get(sp, 0) + output_path(sp, row["path"]).is_file()
+    verify = newest_verify()
+    classes = pron_classes()
+    f5_lists, scan_lists = id_lists("f5"), id_lists("f5scan")
+
+    # per-speaker quality and the three repair sets
+    per: dict[str, tuple[int, int, int]] = {}
+    sets = {"pron": [0, 0, 0], "hidden": [0, 0], "retake": [0, 0], "noise": 0}
+    for sp, newest in verify.items():
+        good = bad = 0
+        for line_id, row in newest.items():
+            accepted = classes.get((sp, line_id)) == "noise_ok"
+            is_good = row.get("verdict") == "ok" or accepted
+            good += is_good
+            bad += not is_good
+            exact = normalise(row.get("hyp_text", "")) == normalise(row.get("ref_text", ""))
+            if line_id in f5_lists.get(sp, ()):
+                sets["pron"][0] += 1
+                sets["pron"][1] += row.get("verdict") == "ok"
+                sets["pron"][2] += exact
+            if line_id in scan_lists.get(sp, ()):
+                sets["hidden"][0] += 1
+                sets["hidden"][1] += exact
+            if classes.get((sp, line_id)) == "retake_other":
+                sets["retake"][0] += 1
+                sets["retake"][1] += row.get("verdict") == "ok"
+            sets["noise"] += accepted
+        per[sp] = (len(newest), good, bad)
+    total = sum(v[0] for v in per.values())
+    good = sum(v[1] for v in per.values())
+    synth_done, synth_total = sum(present.values()), sum(todo.values())
+    gap = sum(len(read_tsv(f)) for f in (paths.STATE / "gap_compact").glob("*.tsv")) if (paths.STATE / "gap_compact").is_dir() else 0
+    rnd = max_round()
+    f5_log = Path("/tmp/native_f5.log")
+    f5_text = f5_log.read_text(errors="replace") if f5_log.is_file() else ""
+    f5_seed = (re.findall(r"pass seed (\d+)", f5_text) or ["-"])[-1]
+    f5_done = "native_f5 done" in f5_text
+    mastered, converted, packed = (count_files(paths.MASTERED), count_files(paths.CONVERTED), count_files(paths.PACK))
+
+    def mark(done: bool, running: bool = False) -> str:
+        return "✔" if done else ("▶" if running else "·")
+
+    now = datetime.now().strftime("%H:%M:%S")
+    print(f"TF2 magyar szinkron · {now}\n")
+    print("FÁZISOK")
+    print(f"  {mark(synth_done >= synth_total - 1)} TTS szintézis        {synth_done}/{synth_total}")
+    print(f"  {mark(bool(per))} Whisper-kapu          {total} klip ellenőrizve")
+    print(f"  {mark(gap > 0)} csendvágás           {gap} klip megvágva")
+    print(f"  {mark(bool(classes))} hiba-besorolás       magyar ASR: kiejtés / egyéb / zaj")
+    print(f"  {mark(f5_done, bool(f5_text))} F5 javítás           anyanyelvi referencia, aktuális seed: {f5_seed}")
+    print(f"  {mark(rnd >= 5, rnd > 0)} Drama 3 újrapróba     {rnd}/5. kör")
+    print(f"  {mark(mastered >= synth_total - 1, mastered > 0)} mastering            {mastered} klip   (gyorsítás ≤ +20 %)")
+    print(f"  {mark(False, converted > 0)} RVC-konverzió       {converted} klip")
+    print(f"  {mark(False, packed > 0)} kódolás / telepítés   {packed} klip a csomagban\n")
+
+    print("MINŐSÉG")
+    print(f"  jó      {bar(good / max(total, 1))} {100 * good / max(total, 1):5.1f}%  ({good} / {total})")
+    print(f"  hibás   {total - good}   (ebből elfogadott zaj nélkül; a magyar ASR által elfogadott {sets['noise']} klip már jónak számít)\n")
+
+    p, h, r = sets["pron"], sets["hidden"], sets["retake"]
+    print("JAVÍTÁSI HALMAZOK")
+    print(f"  kiejtési hiba → F5          kapun átment {p[1]:>4} / {p[0]:<5} pontos átirat {p[2]:>4}   {bar(p[1] / max(p[0], 1), 14)}")
+    print(f"  rejtett torzult szó → F5    pontos átirat {h[1]:>3} / {h[0]:<5}                      {bar(h[1] / max(h[0], 1), 14)}")
+    print(f"  egyéb hiba → Drama 3        kapun átment {r[1]:>4} / {r[0]:<5}                       {bar(r[1] / max(r[0], 1), 14)}\n")
+
+    print(f"BESZÉLŐK         klip    jó%   hibás")
+    for sp in sorted(per):
+        n, g, b = per[sp]
+        miss = todo.get(sp, n) - present.get(sp, n)
+        flag = f"  (hiányzik {miss})" if miss else ""
+        print(f"  {sp:<14}{n:>5}  {100 * g / max(n, 1):5.1f}%  {b:>5}  {bar(g / max(n, 1), 16)}{flag}")
+
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total,utilization.gpu",
-                          "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
-    print("GPU: ", gpu)
+                          "--format=csv,noheader,nounits"], capture_output=True, text=True).stdout.strip().split(", ")
+    load = os.getloadavg()[0]
+    print(f"\nFUT     {running_jobs()}")
+    if len(gpu) == 3:
+        print(f"GPU     {int(gpu[0]) / 1024:.1f} / {int(gpu[1]) / 1024:.1f} GB · kihasználtság {gpu[2]} %    CPU terhelés {load:.1f} / {os.cpu_count()}")
+    print(f"LÉPÉS   {log_tail(('/tmp/native_f5.log', '/tmp/fix_loop.log', '/tmp/scan_f5.log', '/tmp/tts_all.log'))}")
 
 
 if __name__ == "__main__":
