@@ -522,3 +522,12 @@ def test_emit_only_reads_the_table_and_transcribes_nothing(tmp_path, capsys):
                   max_attempts=2, emit_retry=out, emit_only=True, transcribe=boom) == 0
     assert out.read_text().split() == ["H-1"]  # H-2 ok, H-3 fixed, H-4 exhausted
     assert "H-4" in (state / "tts_failed.tsv").read_text()
+
+
+def test_word_boundary_difference_alone_is_not_an_error():
+    """Compound words: the same letters with other spaces must pass (owner review of the remaining failures)."""
+    import run.tts_verify as tv
+    result = tv.evaluate("védjék az ellenőrzőpontjainkat", "védjék az ellenőrző pontjainkat")
+    assert result["verdict"] == "ok" and result["metric"] == "nospace" and result["wer"] == 0.0
+    # a real distortion still fails
+    assert tv.evaluate("támadják az ellenség", "csamadják az ellenség")["verdict"] == "bad"

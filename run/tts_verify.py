@@ -176,6 +176,10 @@ def evaluate(reference_text, hypothesis_text, threshold: float | None = None) ->
             metric, value, ok = "wer", wer, wer <= limits.wer
         else:
             metric, value, ok = "cer", cer, cer <= limits.cer
+    if not ok and reference.replace(" ", "") == hypothesis.replace(" ", ""):
+        # Same letters, only the word boundaries differ ("ellenorzopont" / "ellenorzo pont"): the ASR's
+        # spelling of a compound word, not a pronunciation error.
+        metric, value, ok = "nospace", 0.0, True
     return {"ref_text": reference, "hyp_text": hypothesis, "wer": value,
             "metric": metric, "limit": limits.label(),
             "verdict": "ok" if ok else "bad"}
