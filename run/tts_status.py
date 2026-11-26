@@ -176,7 +176,7 @@ def main() -> None:
         print(f" {no} {name:<26}{status}  {detail}")
 
     print(f"TF2 magyar szinkron · LÁNC{'':<27}{datetime.now().strftime('%H:%M:%S')}")
-    step(1, "TTS szintézis", state(synth_done >= synth_total - 1, False), f"{synth_done} / {synth_total} klip")
+    step(1, "TTS szintézis", state(total >= synth_total - 1, False), f"{max(synth_done, total)} / {synth_total} klip")
     step(2, "Whisper-kapu", state(bool(per), False), f"{total} klip ellenőrizve")
     step(3, "Csendvágás", state(gap > 0, False), f"{gap} klip")
     step(4, "Hiba-besorolás", state(bool(classes), False), "kiejtés / egyéb / zaj")

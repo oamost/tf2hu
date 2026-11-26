@@ -22,13 +22,13 @@ ISO_PY="$THIRD/isolator_env/bin/python"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 SPEAKERS="${SPEAKERS:-heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers}"
 
-STAGES=(check init envs download audiocpp data rvc tts repair convert isolate master package install)
+STAGES=(check init envs audiocpp download data rvc tts repair convert isolate master package install)
 declare -A DESC=(
   [check]="read-only prerequisite check (tools, GPU, TF2 installation)                      ~1 min"
   [init]="data directories, TF2 discovery, project venv                                     ~2 min"
-  [envs]="rvc_env, alt_tts_env (F5), gate_env (ECAPA), isolator_env, piper_env              ~15 min, ~15 GB download"
-  [download]="hash-pinned model downloads (Drama 3 GGUF 25.6 GB, Whisper x2, F5, RVC, ...)       ~1-3 h, ~45 GB"
+  [envs]="rvc_env (+RVC checkout), gate_env (ECAPA), isolator_env, piper_env                 ~10 min, ~10 GB download"
   [audiocpp]="build audio.cpp (Drama 3 engine) from source + pins.json  (UNTESTED on a new box) ~30 min"
+  [download]="hash-pinned model downloads (Drama 3 GGUF 25.6 GB, Whisper x2, F5, RVC, ...) + F5 env ~1-3 h, ~45 GB"
   [data]="extract the VO from the game, per-line table, English Whisper transcripts, RVC data ~1 h"
   [rvc]="train one RVC model per speaker, 17 speakers (batch 10, ~15000 steps each)          ~25-30 h GPU"
   [tts]="Drama 3 synthesis of all ~11.7k Hungarian lines + Whisper gate                       ~12 h GPU"
@@ -74,7 +74,7 @@ stage_check() {
     echo "  GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | head -1)  (developed on 24 GB: the VRAM plans in README assume it)"
   fi
   python3 -c "import paths; print('  TF2 :', paths.game_root())" 2>/dev/null || { echo "  MISSING: Team Fortress 2 not found via Steam libraryfolders.vdf (set TF2HU_GAME / TF2HU_STEAM_VDF)"; MISSING=1; }
-  df -h "$(dirname "$TF2HU_DATA")" | tail -1 | awk '{print "  disk: " $4 " free on the data volume (need ~600 GB: models, dataset, checkpoints, clips)"}'
+  df -h "$(dirname "$TF2HU_DATA")" | tail -1 | awk '{print "  disk: " $4 " free on the data volume (need ~300 GB: models 45 GB, RVC checkpoints 80 GB, dataset/clips 20 GB, env caches)"}'
   [ "$MISSING" = 0 ] || { echo "prerequisites missing (see above); install them and run again"; return 1; }
   echo "  prerequisites ok"
 }
@@ -82,21 +82,27 @@ stage_check() {
 stage_init() {
   run mkdir -p "$THIRD/tmp" "$UV_CACHE_DIR" "$UV_PYTHON_INSTALL_DIR"
   run python3 -m run.bootstrap --init --discover-game
-  [ -x "$PY" ] || run uv venv --python 3.12 "$THIRD/venv"
+  [ -x "$PY" ] || run uv venv --python 3.13 "$THIRD/venv"   # the development venv is Python 3.13; the other envs are 3.12
   run uv pip install --python "$PY" -r requirements.txt
 }
 
+# Order matters: the RVC checkout must exist before the RVC weights are downloaded INTO it, the F5 env builder
+# hashes the F5 weights (so they must be downloaded first), and audio.cpp must be built before the final check.
 stage_envs() {
   run "$PY" -m run.rvc_env
-  run "$PY" -m run.alt_tts_env
   run "$PY" -m run.gate_env
   run "$PY" -m run.isolator_env
   run "$PY" -m run.piper_env
 }
 
-stage_download() { run "$PY" -m run.bootstrap --download; run "$PY" -m run.bootstrap --check; }
-
 stage_audiocpp() { run bash run/build_audiocpp.sh $([ "$DRY" = 1 ] && echo --dry-run); }
+
+stage_download() {
+  # first pass is tolerant: artifacts that are created by a builder (F5 env) are still missing here
+  if [ "$DRY" = 1 ]; then echo "+ $PY -m run.bootstrap --download   (tolerant first pass)"; else "$PY" -m run.bootstrap --download || true; fi
+  run "$PY" -m run.alt_tts_env
+  run "$PY" -m run.bootstrap --check
+}
 
 stage_data() {
   run "$PY" -m mapping.extract_audio

@@ -54,3 +54,20 @@ A README feladattáblájából kikerült, `kész` státuszú sorok. Az aktuális
 |---|---|---|---|
 | P.1 | A 10 sor kiválasztása (különböző hossz, érzelem, kategória) | `state/pilot/lines.tsv` (10 Heavy-sor angol átirattal); a Drama 3 pilot-klipek már megvannak: `tts/heavy/**.wav` (32 réteggel generálva) | kész |
 
+
+### III. Drama 3 TTS (kiegészítés: a README-ből a nyitott sorokból átkerült kész elemek)
+
+| # | Mit | Kimenet | Státusz |
+|---|---|---|---|
+| III.1 | Drama 3 adapter igazolása (referencia nélkül és referenciával) | `pipeline/drama3_adapter.py`; 10 CPU-réteg ~21 GB, ~0,85× valós idő; a helyben épített audio.cpp hash-e `pins.json`-ból | kész |
+| III.2 | Referencia-klipek: a sor saját angol klipje + Whisper-átirata (Drama 3); az F5-höz anyanyelvi Piper-referencia | `state/refs/`, `state/fallback_ref/native_{imre,berta}.{wav,txt}` (`run/make_native_refs.py`) | kész |
+| III.3 | Érzelem- és előadás-tagek a Drama 3 szintaxisra; kétszereplős sorok (`<|speaker:N|>`) | `pipeline/{drama3_tags,drama3_binding,two_voice}.py`; mind a 11 669 sor érvényes kérés | kész |
+| III.4 | Időkényszer-jelentés (eredeti vs. generált hossz) és a hossz kezelése | `state/timing_report.tsv`; a döntés: ≤ +20 % gyorsítás a masteringben (docs/DECISIONS.md) | kész |
+| III.9 | F5-TTS fallback a kiejtési hibákra (anyanyelvi referencia, több seed, klipenként a jobb take) | `run/fallback_run.py`, `pipeline/fallback_tts.py`, `run/native_f5.sh`; 4 seedes menet lefutott | kész |
+
+### R. Reprodukálhatóság
+
+| # | Mit | Kimenet | Státusz |
+|---|---|---|---|
+| R.1 | Egy kattintásos újraépítés a nulláról: főszkript, az audio.cpp forrásból építése + `pins.json`, Piper-env és anyanyelvi referencia, a javító lánc szkriptje, a teljes letöltés-deklaráció, dokumentáció | `rebuild.sh`, `run/{build_audiocpp.sh,audiocpp_pins.py,piper_env.py,make_native_refs.py,repair_all.sh}`, `docs/{REBUILD,ENVIRONMENT,DECISIONS}.md` (a `check`/`--dry-run` tesztelt; a teljes nulláról-futás nem) | kész |
+

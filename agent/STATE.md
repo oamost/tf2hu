@@ -1,10 +1,11 @@
 # STATE (2026-11-26 ~03:35 CET)
 
-## Állapot (2026-11-26 ~10:00): fix_loop fut (Drama 3 újrapróba 2. kör); utána restore_missing, tábla-újraértékelés, mastering, IV
-- README = teljes terv/szabályok/állás; docs/DONE.md = a kész feladatsorok. ~8200/11668 jó (70 %), ~3470 hibás.
-- FUT: `bash run/fix_loop.sh` (log /tmp/fix_loop.log; SKIP_PRON=1 F5_JOBS=12 mellett indult). Utána KÖTELEZŐ: `python -m run.restore_missing --all` (retake elvitt klipek), tts_verify tábla újraértékelés (`nospace` szabály, 288 klip), gap_compact újra az újrapróbázott klipekre (`--redo` hiányzik).
-- Kapu-hiányosság: egyetlen torzult szó átmegy (siker->sziker CER 0,2; 3 szavas WER 0,33). Terv: `pron_check` a JÓ klipekre is, torzult szó => F5. Még nincs megírva; owner jóváhagyás kell a futtatáshoz (Whisper+F5 ~1 óra).
-- Kész, tesztelt (279 teszt), valódi GPU-futás nélkül: IV-VI kód (rvc_batch, speaker_sim [EER 22,9 %], rvc_gate, rvc_sweep, voice_isolator, mastering, encode_final, install_dub).
+## Állapot (2026-11-26 ~11:35): TTS kész, Drama 3 újrapróba 3. kör fut (finish_repairs.sh), utána rendbetétel + IV
+- A teljes terv/állás/szabály: README (1:1 az állapottal), docs/{REBUILD,ENVIRONMENT,DECISIONS,DONE}.md. Újraépítés: `./rebuild.sh --list|--dry-run`.
+- FUT: `bash run/finish_repairs.sh` (log /tmp/finish_repairs.log): native F5 passes (kész) -> `fix_loop.sh` retake rounds 3-5. ~73,3 % jó (8557/11668), Drama3 89 % / F5 11 %.
+- Utána: `restore_missing --all`, `reeval_verify`, `gap_compact` az újrapróbázott klipekre (--redo hiányzik), záró besorolás; majd IV (`./rebuild.sh --only convert`), mastering (gyorsítás <= +20 %), kódolás, telepítés (owner jóváhagyás!), szúrópróba.
+- Hardver-szabály: VRAM ~22-23 GB, de az asztal reagálóképessége számít: nice 15, F5 <= 8 proc, Whisper 3 shard. Dashboard: `watch -n 15 .../python -m run.tts_status`.
+- Kész, tesztelt (290+ teszt), valódi adaton még nem futott: IV-VI kód. A rebuild.sh --dry-run tesztelt; a teljes nulláról futás és az audio.cpp új gépi fordítása nem.
 
 ## Owner döntések
 - Egyszerre egy pipeline-lépéssor; nincs kézi meghallgatás (automatikus kapuk); nincs pilot/részhalmaz-benchmark; a hardvert ki kell használni.

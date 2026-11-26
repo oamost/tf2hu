@@ -1,130 +1,126 @@
 # tf2hu – Team Fortress 2 magyar szinkron
 
-Cél: a TF2 teljes angol hanganyagának jó minőségű, autentikus magyar szinkronja, amely megőrzi az eredeti karakterek
-lelkét, hangulatát és dinamikáját (prozódia, időzítés, humor, hangszín).
+Cél: a TF2 teljes angol hanganyagának jó minőségű, autentikus magyar szinkronja, amely megőrzi az eredeti karakterek lelkét, hangulatát és dinamikáját
+(prozódia, időzítés, humor, hangszín).
 
-A repó csak a szerzői kódot és a fordítási korpuszt (`translation/*.tsv`) tartalmazza. Minden letöltött, kinyert, tanított
-vagy generált adat a repón kívül van, a `paths.py` által definiált helyen.
+A repó csak a szerzői kódot, a fordítási korpuszt (`translation/*.tsv`) és a szabályokat tartalmazza. Minden letöltött, kinyert, tanított vagy generált adat a repón
+kívül van (`paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf2hu`).
 
-## Munkafolytatás (új sessionben ezt kövesd)
+**Dokumentáció:** [docs/REBUILD.md](docs/REBUILD.md) (újraépítés a nulláról) · [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) (verziók, modellek, fájlhelyek, az audio.cpp build) ·
+[docs/DECISIONS.md](docs/DECISIONS.md) (owner döntések és mérési tanulságok) · [docs/DONE.md](docs/DONE.md) (kész feladatok) · `agent/STATE.md` (pillanatnyi munkaállapot).
 
-A „folytassuk a munkát" kérés jelentése: **először olvasd el az `agent/STATE.md`-t** (pillanatnyi állapot), utána a lenti
-feladattáblát. Az `agent/tasks/*.md` a workerek specifikációi, az `agent/reports/*.md` a jelentéseik. A worker eredményét mindig a
-saját parancsaddal ellenőrizd újra, mielőtt egy sort `kész`-re állítasz; a STATE.md-t minden lépés után frissítsd.
+## Egy kattintásos újraépítés (friss gép, frissen klónozott repó)
 
-**Owner döntések (érvényesek):** egyszerre csak egy pipeline-lépéssor fut (nincs párhuzamos lépéssor, csak az adott lépésen belüli
-párhuzamosítás, pl. több beszélő RVC-tanítása); nincs kézi meghallgatás, a minőséget automatikus mérések kapuzzák (P.3);
-az RVC-fázisban a legjobb minőség a cél (idő nem szempont); az RVC a VRAM-ot ~22–23 GB-ig használja.
+```bash
+./rebuild.sh --list        # a lépések és a becsült idők
+./rebuild.sh --dry-run     # kiírja a parancsokat, nem futtat semmit
+./rebuild.sh               # prerequisite-ellenőrzés -> környezetek -> audio.cpp build -> letöltések -> adatok -> RVC-tanítás -> TTS -> javítás
+./rebuild.sh --through package            # tovább: RVC-konverzió, mastering, kódolás
+./rebuild.sh --install --yes              # a játékmappába is telepít (csak kifejezett kérésre)
+```
 
-## Futtatási szabályok (kötelezőek minden GPU/CPU-s feladatra)
+Folytatható és idempotens. **Őszintén:** a `check`, a `--list` és a `--dry-run` tesztelt, de a teljes újraépítés nulláról még nem futott végig, az `audio.cpp` új gépi fordítása és a 9–13. lépés
+(RVC-konverzió, mastering, kódolás, telepítés) valódi adaton még nem futott; az eredmények GPU-s számítások miatt nem bitre azonosak. Részletek: [docs/REBUILD.md](docs/REBUILD.md).
 
-1. **A hardvert mindig ki kell használni.** Minden GPU-s lépés előtt `nvidia-smi`: a VRAM-ot ~22–23 GB-ig, a GPU-kihasználtságot ~100 %-ig kell tölteni. Ha egy folyamat kevesebbet használ (pl. 8 GB a 23,5-ből), **több párhuzamos folyamatot** kell indítani
-   (beszélő- vagy klip-szeletek szerint), nem egyet. Egy folyamat által elérhető kihasználtság nem elég érv.
-2. A mért VRAM-igények (24 GB-os kártya, ~23,5 GB használható): Drama 3 `cpu_expert_layers=10` ~21 GB (egyedül fut; 8 réteg OOM-ra futott, két folyamat nem fér el), Whisper large-v3 ~8,4 GB batch 16 / ~5,6 GB batch 8 (**3 párhuzamos folyamat**, batch 8),
-   F5-TTS ~1,4 GB (**8 párhuzamos folyamat**, CPU-kötött; a Drama 3 mellett is elfér), RVC-tanítás ~10–11 GB/folyamat (2 párhuzamos), speaker-sim <1 GB.
-3. CPU: 16 mag. A CPU-s munkákat (mastering, kódolás, csendvágás) a GPU-s futtatás mellett, `nice -n 10`-zel és ≤ 4 párhuzamos munkával kell futtatni.
-   **Az asztal reagálóképessége számít (owner):** a hosszú háttérfutásokat `nice -n 15`-tel indítjuk, és a CPU-t nem terheljük 100 % fölé: az F5 8 párhuzamos folyamat (a 12 már akasztotta az asztalt; a terhelés 18 volt a 16 magon), a Whisper 3 shard.
-4. Több folyamat esetén **ugyanazt a beszélőt/klipet soha nem dolgozhatja két folyamat** (lásd `--speakers`, `--skip-existing`, a beszélők szétosztása); a futtatók (`run/tts_all.sh`, `run/fix_loop.sh`) ezt már így csinálják.
-5. A hosszú futásokat `setsid nohup`-pal indítjuk, a monitor külön terminálban fut (`python -m run.tts_status`).
+## Aktuális állapot (2026-11-26, ~11:30)
 
-**Állapot (2026-11-26 ~10:00): III szintézis kész, a hibajavító lánc (`run/fix_loop.sh`) a Drama 3 újrapróba 2. körében jár; utána mastering és IV (RVC-konverzió).** Kész elemek: [docs/DONE.md](docs/DONE.md).
-- II: mind a 17 RVC-modell kész. III: `tts/<beszélő>/` alatt a magyar Drama 3 klipek (11 668 / 11 669; ENGIN-0483-at a motor nem tudja kimondani).
-- Whisper-kapu (hosszfüggő küszöb) állása: **~8200 / 11 668 jó (70 %)**: 6228 eleve jó + 1115 elfogadva (a magyar ASR szerint a generikus Whisper hibája zaj volt) + 155 F5 + ~700 Drama 3 újrapróba; ~3470 még hibás.
-- **Javítási szabályok (owner, érvényesek):** (1) belső csend (>=0,5 s) -> determinisztikus vágás (`pipeline/gap_compact.py`, kész: 1351 klip); csendvágott klipre tilos az F5. (2) Kiejtési hiba = magyar szó angolos közelítéssel kimondva egy-két hangban torzítva (`siker` -> `sziker`, `céltábla` -> `széltábla`; a Drama 3 korlátja) -> csak erre F5-TTS;
-  a besorolást egy második, magyarra finomhangolt Whisper adja (`run/pron_check.py`, `pipeline/pron_class.py`). (3) Minden más hiba -> Drama 3 újrapróba friss seeddel, legfeljebb 5 körben. Minden újrapróba/F5 után Whisper-ellenőrzés, klipenként a jobb take marad (`run/tts_verify.py`).
-- Eredmények: F5 4 seeddel a 960 kiejtési hibás klipből 155-öt javított (16 %); a Drama 3 újrapróba körönként a hibás klipek ~21 %-át javítja. A fennmaradó hibás halmaz: different_words ~1600 (a magyar ASR más szót hall; sok közülük összetett szó szóközzel írva vagy valódi torzítás), asr_disagree ~570, F5 után is hibás kiejtési ~800, lenyelt/extra szó/hurok ~380.
-- **Ismert hiányosságok a kapuban (fontos):** (a) a hosszfüggő küszöb átengedi az **egyszavas/háromszavas klipekben az egyetlen torzult szót** (`siker`->`sziker`: CER 0,20 = a határ; 3 szavas mondatban 1 rossz szó: WER 0,33 <= 0,34), tehát valódi kiejtési hibák az `ok` halmazban is vannak;
-  a megoldás: a kiejtés-besorolást (`pron_check`, két ASR) a JÓ klipekre is le kell futtatni, és ami torzult szót tartalmaz, az F5-re megy (még nincs megírva). (b) Azonos betűk eltérő szóelválasztással (`ellenőrzőpont`/`ellenőrző pont`) mostantól `ok` (`tts_verify`: metric `nospace`, 288 klip); a meglévő tábla sorait a lánc vége után kell újraértékelni.
-- **Futó:** `bash run/fix_loop.sh` (`/tmp/fix_loop.log`): Drama 3 újrapróba-körök a `state/pron_check/<beszélő>.retake.txt` listára (max. 5 kör), majd záró besorolás + F5-menet. **Befejezés után kötelező:** `python -m run.restore_missing --all` (a félbehagyott retake elvitt klipek visszaállítása), a `tts_verify` tábla újraértékelése a `nospace` szabállyal, `gap_compact` az újrapróbázott klipekre (`--redo` még nincs megírva).
-- Utána: mastering időillesztés (`pipeline/mastering.py`, +-8 % automatikus, +-15 % határ; a ±15 %-on kívüli klipek `needs_retake`), IV RVC (`rvc_sweep` -> `rvc_batch` -> `rvc_gate`; a hasonlóság beszélői átlagkapu, EER 22,9 %), V isolator ha mérhetően javít, VI `encode_final` -> `run.install_dub` (owner jóváhagyás a telepítés előtt), szúrópróba.
-- Futtatók/monitorok: `bash run/tts_all.sh` (szintézis; az újrapróba-kör itt már nem használatos), `bash run/fix_loop.sh`, `python -m run.tts_status` (`ok`/`bad`/medián `wer`), `python -m run.tts_preview --per-speaker 5`, `python -m pipeline.gap_compact --all`, `python -m run.pron_check --all`, `python -m run.restore_missing --all`.
-- Minden kód megírva és tesztelve (279 teszt); **valódi GPU-s futás még nem volt** az IV (RVC-konverzió, kapu, sweep), V és VI lépésekkel. RVC-tanítás (múlt): `sh run/rvc_all.sh`, monitor `python -m run.rvc_status`; a checkpointok (`thirdparty/rvc/logs/tf2hu_*`, 80 GB) törölhetők, ha kell a hely.
+A magyar TTS szintézis kész (11 668 / 11 669 klip; az ENGIN-0483 sort a motor nem tudja kimondani), a **minőségjavítás** zajlik; utána az RVC-konverzió következik.
 
-## Adatelrendezés (`/data/project/tf2hu`, felülírható: `TF2HU_DATA`)
-
-| Könyvtár | Tartalom |
+| Lánc | Állapot |
 |---|---|
-| `thirdparty/` | letöltött eszközök, modellek, venv-ek, cache-ek (`thirdparty/tmp` = TMPDIR) |
-| `input/` | I. fázis: nyers angol hangklipek, bájtra azonos a VPK-val |
-| `rvc/dataset/`, `rvc/models/` | II. fázis: beszélőnkénti tanítóadat és betanított RVC-modellek |
-| `tts/` | III. fázis: nyers magyar Drama 3 klipek beszélőnként |
-| `converted/` | IV. fázis: RVC-vel konvertált magyar klipek beszélőnként |
-| `final/` | V–VI. fázis: isolatorral javított, masterelt, telepíthető klipek |
-| `state/` | gépi állapot, `log.txt`, `lines.tsv` (per-sor tábla), `english.tsv` (angol Whisper-átirat), `pilot/lines.tsv` (P.1), `rvc_dataset.json` |
+| 1 TTS szintézis (Drama 3, 17 beszélő) | kész |
+| 2 Whisper-érthetőségi kapu (hosszfüggő küszöb) | kész, 11 668 klip |
+| 3 Csendvágás (≥ 0,5 s belső csend → 0,35 s) | kész, 1361 klip |
+| 4 Hibabesorolás (generikus + magyar finomhangolt Whisper) | kész |
+| 5 F5-TTS javítás (anyanyelvi referencia, 4 seed) | kész |
+| 6 Drama 3 újrapróba (friss seed, max. 5 kör) | **fut: 3. kör / 5** |
+| 7 Mastering (gyorsítás ≤ +20 %) | kód kész, a teljes anyagon nem futott |
+| 8 RVC-konverzió + kapu | kód kész, valódi adaton nem futott |
+| 9 Kódolás és telepítés | kód kész, a játékmappába még nem írtunk |
 
-A TF2 telepítést a kód a Steam `libraryfolders.vdf` alapján találja meg (`paths.game_root()`), nincs beégetett útvonal.
-Felülírás: `TF2HU_GAME`, `TF2HU_STEAM_VDF`. A játék fájljai csak olvashatók; kizárólag a végső `tf/custom` overlay telepíthető.
+**Minőség** (Whisper-kapu szerint jó klip): **73,3 %** (8557 / 11 668, ebből 1115 a magyar ASR által elfogadott „zajos” klip). A végleges hang forrása: Drama 3 89 %, F5 11 %.
+Javítási halmazok: kiejtési hiba → F5: 385 / 960 javult; rejtett torzítás (a kapun átment, de torzult szó) → F5: 172 / 1103 pontos átirat; egyéb hiba → Drama 3 újrapróba: 831 / 3365 javult (a 3–5. kör még hátra).
+A hosszeloszlás (a magyar klip hossza / az eredeti): 52 % hosszabb az eredetinél, 22 % ≥ 15 %-kal rövidebb; a hosszabbakat a mastering gyorsítja.
+
+**Következő lépések:** a 3–5. Drama 3 újrapróba-kör befejezése (~7 óra) → rendbetétel (`restore_missing`, tábla-újraértékelés, csendvágás újra az újrapróbázott klipekre) →
+RVC paraméter-sweep és konverzió (`./rebuild.sh --only convert`) → voice isolator csak akkor, ha mérhetően javít → mastering → kódolás → **telepítés a játékba (owner jóváhagyás után)** → egyetlen szúrópróba (kb. 20 klip, ember).
 
 ## Pipeline
 
 ```
-I. extrakció → II. RVC-tanítás (beszélőnként) → III. Drama 3 TTS → IV. RVC-konverzió → V. voice isolator → VI. mastering + telepítés
+I. extrakció → II. RVC-tanítás (17 modell) → III. Drama 3 TTS + Whisper-kapu → javítás → IV. RVC-konverzió → (V. isolator) → VI. mastering → kódolás → telepítés
+                                                         │
+          javítás: csendvágás → két-ASR besorolás ┬─ kiejtési hiba (egy magyar szó angolos közelítéssel) ─→ F5-TTS (anyanyelvi referencia, több seed)
+                                                   ├─ csendvágott klip ─→ SOHA nem F5, csak vágás
+                                                   └─ minden más hiba (hallucináció, hurok, lenyelt/extra szó, ASR-eltérés) ─→ Drama 3 újrapróba (≤ 5 kör)
+                                                  klipenként mindig a Whisper szerint jobb take marad (a régi a `_takes/`-ben)
 ```
 
-Az I–VI. fázis előtt egy **pilot** fut egyetlen beszélőn (Heavy, 10 változatos sor); a teljes korpuszra csak a pilot
-meghallgatása és a döntés után skálázunk.
+A stratégia és a döntések indoklása: [docs/DECISIONS.md](docs/DECISIONS.md). Röviden: nincs kézi meghallgatás (automatikus kapuk), nincs pilot (a teljes halmazon dolgozunk), a Horseman, Monoculus,
+robotok és sfx klipjei változatlanul települnek, a hosszabb klipek ≤ +20 %-kal gyorsulnak az eredeti hosszra, és a lecserélt VO a hivatalos szervereken is működik (`tf/custom`).
 
-## Feladatok
+## Futtatási szabályok (kötelezőek minden GPU/CPU-s feladatra)
 
-Státusz: **kész** / **folyamatban** / **todo**. A „folyamatban” jelentése: a kód megvan, de az új elérési utakkal még nincs
-végigpróbálva.
+1. **A hardvert ki kell használni.** GPU-s lépés előtt `nvidia-smi`: a VRAM-ot ~22–23 GB-ig, a GPU-t ~100 %-ig kell tölteni; ha egy folyamat kevesebbet használ, **több párhuzamos folyamatot** indítunk (beszélő- vagy klip-szeletek szerint).
+2. Mért VRAM-igények (24 GB-os kártya, ~23,5 GB használható): Drama 3 `cpu_expert_layers=10` ~21 GB (**egyedül** fut; 8 réteg OOM-határ, két folyamat nem fér el), Whisper large-v3 ~8,4 GB batch 16 / ~5,6 GB batch 8 (**3 párhuzamos shard**),
+   F5-TTS ~1,4 GB (**8 párhuzamos folyamat**, CPU-kötött; a Drama 3 mellett is elfér), RVC-tanítás ~10–11 GB/folyamat (2 párhuzamos), speaker-sim < 1 GB.
+3. CPU: 16 mag. A háttérfutások `nice -n 15`-tel indulnak, és a CPU-terhelés nem megy a magok száma fölé: **az asztal reagálóképessége számít** (az F5 12 folyamattal akasztotta az asztalt, 8-cal nem).
+4. Több folyamatnál ugyanazt a beszélőt/klipet soha nem dolgozhatja két folyamat (`--speakers`, `--skip-existing`, a beszélők szétosztása); a hosszú futásokat `setsid nohup`-pal indítjuk.
+5. A futtatók folytathatók: megszakítás után újraindítva a kész munkát kihagyják; a retake által félretett klipekhez `python -m run.restore_missing --all`.
 
-A `kész` sorok a [docs/DONE.md](docs/DONE.md)-ben vannak; itt csak a nyitott (folyamatban / todo) munka szerepel.
+## Adatelrendezés (`TF2HU_DATA`, alapértelmezés `/data/project/tf2hu`)
 
-### 0. Alap és függőségek: minden sor kész (lásd docs/DONE.md).
+| Könyvtár | Tartalom |
+|---|---|
+| `thirdparty/` | környezetek (`venv`, `rvc_env`, `alt_tts_env`, `gate_env`, `isolator_env`, `piper_env`), modellek, az audio.cpp build, cache-ek, `tmp/` |
+| `input/` | az eredeti angol VO, bájtra azonos a VPK-val (12 728 fájl) |
+| `rvc/dataset/`, `rvc/models/` | beszélőnkénti tanítóadat; a 17 kész RVC-modell (`model.pth`, `index.faiss`, `provenance.txt`) |
+| `tts/<beszélő>/` | a magyar klipek (az érvényes take); a régebbi take-ek: `_takes/<klip>.attempt<N>.wav` |
+| `converted/`, `final/`, `mastered/`, `pack/` | RVC-kimenet; isolator-kimenet; masterelt klipek; az eredeti formátumú telepíthető csomag (`pack/sound/vo/…`) |
+| `state/` | gépi állapot: `lines.tsv` (per-sor tábla), `english.tsv`, `tts_verify/`, `gap_compact/`, `pron_check/`, `fallback_run/`, `fallback_ref/`, `lineage/`, `mastering/`, `master_gate/`, `rvc_*`, `log.txt` |
 
-### I. TF2 audio extrakció (nyers angol klipek): minden sor kész (lásd docs/DONE.md).
+A TF2 helyét a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game_root()`; `TF2HU_GAME`, `TF2HU_STEAM_VDF` felülírja). A játék fájljai csak olvashatók; kizárólag a végső `tf/custom/tf2hu_hungarian_vo` overlay telepíthető.
 
-### II. RVC-tanítás beszélőnként (hangidentitás-modell): minden sor kész (lásd docs/DONE.md).
+## Kód-térkép
 
-### III. Drama 3 TTS (magyar, érzelemvezérelt, időkényszeres)
-| # | Mit | Kimenet | Státusz |
-|---|---|---|---|
-| III.1 | Drama 3 adapter működésének igazolása az új útvonalakkal (egy sor szintézise) | referencia nélkül és referenciával is igazolva (18,6 GB VRAM 14 CPU-expert réteggel, 2,2x valós idő; 32 réteggel ~10,5 GB, lassabb); a take-lineage rekord a III.5 batch-futtatóval jön | folyamatban |
-| III.2 | Referencia-klipek: a sor saját angol klipje + Whisper-átirata (`state/english.tsv`); átirat nélkül/ASR-hurok esetén referencia nélküli TTS | `state/refs/<beszélő>.tsv` (döntés soronként); a prototípus: `agent/notes/pilot_tts_prototype.py`, produkciós verzió: `agent/tasks/iii5-tts-batch.md` | folyamatban |
-| III.3 | Érzelem- és előadás-tagek a fordítási TSV `tags` oszlopából a Drama 3 szintaxisra (`drama3_tags` / `drama3_binding`) | hibamentes kérés minden sorra, érvénytelen tagre elutasítás | folyamatban |
-| III.4 | Időkényszer: ha a generált klip hosszabb az eredetinél, újragenerálás vagy javaslat rövidebb szövegre, nincs vak nyújtás/zsugorítás | `timing_report.tsv` (eredeti vs. generált hossz, kockázat) Kód kész: `state/timing_report.tsv` (LONG >1,15x, SHORT <0,6x); a ±15 %-on kívüli klipek újrapróbája még nincs megírva. | folyamatban |
-| III.9 | F5-TTS fallback a kiejtési hibákra (célhossz = eredeti hossz, több seed, klipenként a jobb take) | `run/fallback_run.py`, `pipeline/fallback_tts.py`; smoke kész, a teljes futás a `run/fix_loop.sh`-ban | folyamatban |
-| III.10 | Drama 3 újrapróba (friss seed, max. 5 kör) a nem kiejtési, nem csendes hibákra | `run/fix_loop.sh` 3. lépés, `state/pron_check/<beszélő>.retake.txt` | folyamatban |
+| Terület | Modulok |
+|---|---|
+| Alap | `paths.py`, `run/bootstrap.py` (hash-pinelt letöltések), `run/audiocpp_pins.py`, `run/{rvc,alt_tts,gate,isolator,piper}_env.py`, `run/build_audiocpp.sh`, `rebuild.sh` |
+| I. extrakció, adat | `mapping/{extract_audio,roster,lines,asr_english,rvc_dataset}.py`, `mapping/nonspeech_rules.tsv`, `translation/*.tsv` |
+| II. RVC-tanítás | `run/{rvc_step,rvc_train}.py`, `run/rvc_all.sh`, `run/rvc_status.py` |
+| III. TTS | `pipeline/{drama3_adapter,drama3_binding,drama3_tags,synthesis_request,take_lineage,two_voice}.py`, `run/{tts_batch,tts_all.sh,tts_verify,tts_missing}.py` |
+| Javítás | `pipeline/{gap_compact,pron_class,fallback_tts}.py`, `run/{pron_check,fallback_run,make_native_refs,reeval_verify,restore_missing}.py`, `run/{repair_all,fix_loop,native_f5,finish_repairs}.sh` |
+| IV–VI | `pipeline/{rvc_convert,rvc_batch,rvc_sweep,rvc_gate,speaker_sim,voice_isolator,mastering,master_gate,encode_final}.py`, `run/install_dub.py` |
+| Monitor | `run/tts_status.py` (kezelőpult), `run/rvc_status.py`, `run/tts_preview.py` (minták lejátszása) |
 
-### IV. RVC utófeldolgozás (a magyar TTS ráhúzása a beszélő modelljére)
-| # | Mit | Kimenet | Státusz |
-|---|---|---|---|
-| IV.1 | `pipeline/rvc_convert.py` működésének igazolása az új útvonalakkal (egy klip konverziója) | egy WAV `converted/<beszélő>/` alatt + metrikák Kód: `pipeline/rvc_batch.py` (valódi GPU-futás még nem volt). | folyamatban |
-| IV.2 | Batch-konverzió beszélőnként a beszélő saját modelljével, rögzített seed | `converted/<beszélő>/<útvonal>.wav` Kód: `pipeline/rvc_batch.py`. | folyamatban |
-| IV.3 | Automatikus minőségkapu a konvertált klipeken: beszélői hasonlóság (speaker embedding) a beszélő valódi klipjeihez, Whisper-WER a magyar szöveghez, f0-kontúr, hossz, energia a TTS és a konvertált klip között | `state/rvc_prosody/<beszélő>.tsv` küszöbökkel (a küszöböket a valódi klip–klip hasonlóságból kalibráljuk), a küszöb alatti klipek listája; beszélőnként gyenge modell -> újratanítás Kód: `pipeline/speaker_sim.py` (kalibrálva, EER 22,9 % => beszélői átlagkapu), `pipeline/rvc_gate.py`/`rvc_sweep.py` készül. | folyamatban |
+## Parancsok
 
-### V. Voice isolator utókezelés (visszhang, zaj, darabos hang)
-| # | Mit | Kimenet | Státusz |
-|---|---|---|---|
-| V.1 | A `inworld/voice-isolator` integrálása adapterként (bemenet: `converted/`, kimenet: `final/`) | `pipeline/voice_isolator.py` + egy klip kipróbálva Kód kész: `pipeline/voice_isolator.py` + `isolator_env` (CPU-n kipróbálva; tiszta TTS-en szinte semmit nem távolít el, a hasznát az RVC-kimeneten kell mérni). | folyamatban |
-| V.2 | Batch futtatás beszélőnként, folytatható | `final/<beszélő>/<útvonal>.wav` | todo |
-| V.3 | Mérés: az isolator ne simítsa le az eredeti dinamikát (előtte/utána: zajszint, visszhang, dinamikatartomány, érthetőség) | összehasonlító jelentés, a lecsúszott klipek listája | todo |
-
-### VI. Mastering és telepítés (az eredetivel azonos formátumban)
-| # | Mit | Kimenet | Státusz |
-|---|---|---|---|
-| VI.1 | Hangerő- és időzítés-illesztés az eredeti klipekhez (loudness, hossz, némaság az elején/végén) | `pipeline/mastering.py`, illesztési jelentés Kód kész: `pipeline/mastering.py` (±8 %/±15 % illesztés rubberband R3-mal, LUFS-gain); pilot: 4/6 klip `needs_retake`. | folyamatban |
-| VI.2 | Kódolás az eredeti formátumra és az eredeti útvonal-szerkezet tükrözése (mp3/wav, mintavétel, csatornaszám) | `final/` fa, amely bájt-szinten telepíthető a játék `sound/vo/` szerkezetébe Kód kész: `pipeline/encode_final.py` (eredeti formátumra kódol, a copy sorok byte-azonosak). | folyamatban |
-| VI.3 | Overlay-csomag és telepítés/eltávolítás a játék `tf/custom` könyvtárába (a stock fájlok érintetlenek) | `python -m run.install_dub --install / --remove`, ellenőrző parancs Kód kész: `python -m run.install_dub --install|--remove|--status` (a valós játékmappára csak `--status` és `--dry-run` futott). | folyamatban |
-
-### Pilot (Heavy, 10 változatos sor)
-| # | Mit | Kimenet | Státusz |
-|---|---|---|---|
-| P.2 | A 10 sor végigvitele a II–V fázison | `final/heavy/…` + minden köztes állapot megőrizve | todo |
-| P.3 | Automatikus kapuk a Heavy-n (nincs kézi meghallgatás): TTS hossz-arány + Whisper-visszaátírás WER, RVC f0/hossz/energia + beszélői hasonlóság, isolator dinamika/zaj, mastering loudness; küszöb alatti klipek újragenerálása másik seeddel | `state/qa/<beszélő>.tsv` küszöbökkel + összesítő; a 10 pilot sor regressziós teszt | todo |
-| P.4 | Skálázás a többi beszélőre (ha a P.3 kapuk a Heavy-n teljesülnek; ezután magától fut, a hibás klipek listájával; a végén egyetlen szúrópróba) | beszélőnkénti `final/` fa | todo |
-
-## Használat
-
+```bash
+watch -n 15 /data/project/tf2hu/thirdparty/venv/bin/python -m run.tts_status       # a teljes lánc egy képernyőn
+python -m run.tts_preview --per-speaker 5                                            # beszélőnként 5 minta: eredeti, majd magyar (ffplay)
+python -m run.rvc_status                                                             # RVC-tanítás állapota
+bash run/repair_all.sh                                                               # a teljes javítási lánc (folytatható)
+ROUND_START=3 SKIP_PRON=1 SKIP_F5=1 bash run/fix_loop.sh                             # Drama 3 újrapróba-körök a megadott körtől
+python -m run.restore_missing --all                                                  # félbehagyott retake után: hiányzó klipek visszaállítása
+python -m run.bootstrap --check                                                      # függőségek hash-ellenőrzése
+python -m pytest -q tests                                                            # 290+ egységteszt (a projekt-venv Pythonjával)
 ```
-python3 -m run.bootstrap --init --discover-game   # adatkönyvtár létrehozása, TF2 felfedezése
-python3 -m run.bootstrap --check                  # függőségek ellenőrzése
-python3 -m run.bootstrap --download               # hiányzó függőségek letöltése (pinelt hash-sel)
-python3 -m mapping.extract_audio [--verify]       # I. fázis
-python3 -m run.rvc_status                         # RVC-tanítás állapota (egy képernyő; `watch -n 30` ajánlott)
-sh run/rvc_all.sh                                 # minden beszélő RVC-tanítása (RESUME=1: folytatás); detach: setsid nohup ... &
-rvc_env/bin/python -m mapping.asr_english         # angol Whisper-átirat (state/english.tsv), folytatható
-python -m mapping.rvc_dataset [--check]           # II.1 tanítóadat
-python -m mapping.lines [--check]                 # per-sor tábla (I.3-I.5)
-```
+
+Python: a projekt-venv (`thirdparty/venv/bin/python`), a Whisper/RVC/torch-os lépések `thirdparty/rvc_env/bin/python`, az F5 `alt_tts_env`, a hasonlóság `gate_env`, az isolator `isolator_env`.
+
+## Feladatok (nyitott munka)
+
+Státusz: **kész** / **folyamatban** / **todo**. A „folyamatban” jelentése: a kód megvan és tesztelt, de a lépés valódi adaton még nem fejeződött be. A `kész` sorok a [docs/DONE.md](docs/DONE.md)-ben vannak.
+
+| # | Mit | Kimenet | Státusz |
+|---|---|---|---|
+| III.10 | Drama 3 újrapróba (friss seed, max. 5 kör) a nem kiejtési, nem csendes hibákra | `run/fix_loop.sh`, `state/pron_check/<beszélő>.retake.txt`; a 3. kör fut | folyamatban |
+| III.11 | A fennmaradó hibás klipek sorsa az 5. kör után (a legjobb take marad; a kapu szigorúságának felülvizsgálata) és a ±15 %-on kívüli hosszak (mastering gyorsítás után maradó átnyúlás > 2 s) listája | `state/mastering/<beszélő>.retake.txt`, `state/tts_verify/` | todo |
+| IV.1–2 | RVC-konverzió beszélőnként a saját modellel (a TTS-klipek és a 913 `rvc_only` nem-beszéd klip) | `converted/<beszélő>/`; `pipeline/rvc_batch.py` (valódi GPU-futás még nem volt) | folyamatban |
+| IV.3 | Automatikus minőségkapu + paraméter-sweep: beszélői átlag-hasonlóság (ECAPA, kalibrált), Whisper-WER, f0, hossz | `pipeline/{speaker_sim,rvc_gate,rvc_sweep}.py`, `state/rvc_prosody/`, `state/rvc_params/` (nem futott valódi adaton) | folyamatban |
+| V.1–3 | Voice isolator: adapter kész (CPU-smoke); a haszna az **RVC-kimeneten** mérendő (tiszta TTS-en szinte semmit nem távolít el); csak mérhető javulás esetén kerül a láncba | `pipeline/voice_isolator.py`, `final/` | folyamatban |
+| VI.1 | Mastering: hangerő (LUFS) + a hosszabb klipek gyorsítása ≤ +20 %-kal az eredeti hosszra, a rövidebbek érintetlenek; `master_gate` Whisper-ellenőrzés | `pipeline/{mastering,master_gate}.py`, `mastered/` (valódi adaton nem futott teljesen) | folyamatban |
+| VI.2 | Kódolás az eredeti formátumra és útvonalra (mp3 128 kbps / 22,05 kHz, wav, sztereó wav; a `copy` klipek bájtazonosak) | `pipeline/encode_final.py`, `pack/` | folyamatban |
+| VI.3 | Overlay-telepítés/eltávolítás a `tf/custom/tf2hu_hungarian_vo` alá (stock fájlok érintetlenek); **telepítés előtt owner jóváhagyás** | `python -m run.install_dub --install / --remove / --status` | folyamatban |
+| R.2 | A teljes újraépítés végigfuttatása nulláról egy tiszta gépen (a `rebuild.sh` eddig csak `--dry-run`-nal tesztelt; az `audio.cpp` új gépi fordítása nem) | `rebuild.sh`, `docs/REBUILD.md` | todo |
+| S.1 | Végső szúrópróba: kb. 20 véletlen klip, eredeti és kész magyar egymás után (ember) | `python -m run.tts_preview` | todo |
