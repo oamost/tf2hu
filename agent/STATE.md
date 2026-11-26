@@ -1,13 +1,12 @@
 # STATE (2026-11-26 ~03:35 CET)
 
-## Állapot (2026-11-26 ~11:45): SZÜNETEL (owner kérésére, a GPU kell neki) - a Drama 3 újrapróba a 3. körben megállt
-- A lánc (finish_repairs/fix_loop/tts_batch) leállítva, a GPU szabad, a félbehagyott klipek visszaállítva (restore_missing: 24 heavy klip).
-- FOLYTATÁS (ha az owner szól): `setsid nohup bash run/resume_repairs.sh > /tmp/resume_repairs.log 2>&1 &` - visszaállít, leellenőrzi a szünet előtt újrapróbázott klipeket
-  (state/pause/round3_done_*.txt: mann_brothers 6, heavy 288), majd a fix_loop 3-5. kört viszi tovább (ezeket nem próbázza újra). A native F5 NEM fut újra.
-- Állás a szünetkor: ~73,3 % jó (8557/11668), Drama3 89 % / F5 11 %. A 3. körből hátravan: heavy ~105 klip + 15 beszélő; majd 4., 5. kör (~6-7 óra összesen).
-- A megszakított 3. kör a szünet előtti klipeket még nem verifikálta (a verify a kör végén fut): a resume script ezt pótolja.
+## Állapot (2026-11-26 ~17:35): SZÜNETEL (owner kérésére) - a Drama 3 újrapróba a 4. körben megállt
+- A lánc leállítva, a GPU szabad, a félbehagyott klipek visszaállítva (restore_missing: 28 klip). Jó klip a szünetkor: 76,3 % (8907/11668); a 4. kör eddigi retake-jei még nincsenek verifikálva.
+- 4. kör: kész a mann_brothers, heavy, scout, soldier, merasmus, administrator, demoman első 48 klipje (state/pause/round4_done_*.txt, 1246 klip). Hátra: demoman maradék, sniper, spy, engineer, medic, pauling, wheatley, blutarch, redmond, bombinomicon, pyro.
+- FOLYTATÁS: `setsid nohup bash run/resume_repairs.sh > /tmp/resume_repairs.log 2>&1 &` - visszaállít, verifikálja a szünet előtti 4. körös retake-eket, folytatja a 4. kört (azokat nem ismétli), AZUTÁN megáll: az 5. kör kimarad (owner elfogadta, ROUNDS=4); a fix_loop záró lépései (pron_check + F5 pass 9) lefutnak.
+- Utána: restore_missing, reeval_verify, gap_compact az újrapróbázott klipekre (--redo hiányzik), záró besorolás; majd IV (`./rebuild.sh --only convert`), mastering (gyorsítás <= +20 %), kódolás, telepítés (owner jóváhagyás!), szúrópróba (`python -m run.tts_preview --per-speaker 5 --good-only`).
+- Retake `FAILED rc=1` = néhány sor generation_limit_reached, ismert, nem hiba. Az 5. kör később pótolható (ROUND_START=5 ROUNDS=5).
 - Hardver-szabály: VRAM ~22-23 GB, de az asztal reagálóképessége számít: nice 15, F5 <= 8 proc, Whisper 3 shard. Dashboard: `watch -n 15 .../python -m run.tts_status`.
-- Kész, tesztelt (296 teszt), valódi adaton még nem futott: IV-VI kód. Újraépítés: `./rebuild.sh --list|--dry-run` (nulláról még nem futott végig).
 
 ## Owner döntések
 - Egyszerre egy pipeline-lépéssor; nincs kézi meghallgatás (automatikus kapuk); nincs pilot/részhalmaz-benchmark; a hardvert ki kell használni.
