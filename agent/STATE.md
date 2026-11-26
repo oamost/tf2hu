@@ -1,11 +1,10 @@
 # STATE (2026-11-26 ~03:35 CET)
 
-## Állapot: III szintézis kész; hibajavítás (fix_loop) indul; utána IV RVC-konverzió
-- A README "Munkafolytatás" és "Futtatási szabályok" a teljes terv/szabálykönyv. SZABÁLY: a hardvert mindig ki kell használni (VRAM ~22-23 GB, GPU ~100 %): kevés VRAM-ú folyamatból több párhuzamosan (Whisper batch 8 x3, F5 x6); Drama 3 (21 GB) egyedül.
-- Whisper-kapu: 6228 ok / 5440 bad. Besorolás kész (`state/pron_check/`): 1115 zaj (elfogadva), 960 kiejtési hiba -> F5 (`<speaker>.f5.txt`), 3365 egyéb -> Drama 3 újrapróba (`<speaker>.retake.txt`).
-- KÖVETKEZŐ: `SKIP_PRON=1 setsid nohup bash run/fix_loop.sh > /tmp/fix_loop.log 2>&1 &` (F5 4 seed, 6 proc + Whisper 3 shard; majd Drama 3 retake max 5 kör; záró besorolás). Figyelem: a retake kör a Drama 3-mal 21 GB-ot foglal, addig Whisper nem fér mellé.
-- Csendvágás (gap_compact) kész (1351 klip); az újrapróbázott klipekre újra kell futtatni mastering előtt: `--redo` opció még nincs (a sidecar azonosító szerint kihagy).
-- Kész, tesztelt (277 teszt), valódi GPU-futás nélkül: IV-VI kód (rvc_batch, speaker_sim, rvc_gate, rvc_sweep, voice_isolator, mastering, encode_final, install_dub).
+## Állapot (2026-11-26 ~10:00): fix_loop fut (Drama 3 újrapróba 2. kör); utána restore_missing, tábla-újraértékelés, mastering, IV
+- README = teljes terv/szabályok/állás; docs/DONE.md = a kész feladatsorok. ~8200/11668 jó (70 %), ~3470 hibás.
+- FUT: `bash run/fix_loop.sh` (log /tmp/fix_loop.log; SKIP_PRON=1 F5_JOBS=12 mellett indult). Utána KÖTELEZŐ: `python -m run.restore_missing --all` (retake elvitt klipek), tts_verify tábla újraértékelés (`nospace` szabály, 288 klip), gap_compact újra az újrapróbázott klipekre (`--redo` hiányzik).
+- Kapu-hiányosság: egyetlen torzult szó átmegy (siker->sziker CER 0,2; 3 szavas WER 0,33). Terv: `pron_check` a JÓ klipekre is, torzult szó => F5. Még nincs megírva; owner jóváhagyás kell a futtatáshoz (Whisper+F5 ~1 óra).
+- Kész, tesztelt (279 teszt), valódi GPU-futás nélkül: IV-VI kód (rvc_batch, speaker_sim [EER 22,9 %], rvc_gate, rvc_sweep, voice_isolator, mastering, encode_final, install_dub).
 
 ## Owner döntések
 - Egyszerre egy pipeline-lépéssor; nincs kézi meghallgatás (automatikus kapuk); nincs pilot/részhalmaz-benchmark; a hardvert ki kell használni.
