@@ -19,19 +19,30 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 say() { echo "[$(date -Is)] $*"; }
 STATE=/data/project/tf2hu/state
 
-verify_ids() { # $1 = file pattern with {} for the speaker; Whisper, VERIFY_JOBS at once
-  printf '%s\n' $SPEAKERS | xargs -P "${VERIFY_JOBS:-2}" -I{} sh -c \
-    "[ -s $1 ] && $RVC_PY -m run.tts_verify --speaker {} --max-attempts 99 --batch-size 16 --only-ids $1 2>&1 | grep -E '^speaker=|swapped' || true"
+# Hardware use: Whisper ~5.6 GB per process at batch 8 -> 3 processes (~17 GB); F5 needs only ~1.4 GB -> 6 processes at once.
+# (Drama 3 retakes need ~21 GB: they run alone.)
+WHISPER_JOBS="${WHISPER_JOBS:-3}"
+F5_JOBS="${F5_JOBS:-6}"
+
+verify_ids() { # $1 = file pattern with {} for the speaker
+  printf '%s\n' $SPEAKERS | xargs -P "$WHISPER_JOBS" -I{} sh -c \
+    "[ -s $1 ] && $RVC_PY -m run.tts_verify --speaker {} --max-attempts 99 --batch-size 8 --only-ids $1 2>&1 | grep -E '^speaker=|swapped' || true"
 }
 
-pron_check() { say "pron_check (Hungarian Whisper)"; $RVC_PY -m run.pron_check --all --batch-size 16 2>&1 | grep -v "attention\|forced"; }
+pron_check() { # speakers dealt round-robin to WHISPER_JOBS shards, one model load per shard
+  say "pron_check (Hungarian Whisper, $WHISPER_JOBS shards)"
+  for shard in $(seq 0 $((WHISPER_JOBS - 1))); do
+    mine=""; i=0
+    for s in $SPEAKERS; do [ $((i % WHISPER_JOBS)) = "$shard" ] && mine="$mine $s"; i=$((i + 1)); done
+    [ -n "$mine" ] && $RVC_PY -m run.pron_check --speakers $mine --batch-size 8 2>&1 | grep -v "attention\|forced" &
+  done
+  wait
+}
 
 f5_pass() { # $1 = seed, $2 = extra flag (--redo)
-  say "F5 pass seed $1"
-  for s in $SPEAKERS; do
-    [ -s "$STATE/pron_check/$s.f5.txt" ] || continue
-    $ALT_PY -m run.fallback_run --speaker "$s" --seed "$1" $2 --emit-ids "/tmp/f5_ids_$s.txt" 2>&1 | grep -E "speaker=|REFUSED|clips=" | tail -2
-  done
+  say "F5 pass seed $1 ($F5_JOBS processes)"
+  printf '%s\n' $SPEAKERS | xargs -P "$F5_JOBS" -I{} sh -c \
+    "[ -s $STATE/pron_check/{}.f5.txt ] && $ALT_PY -m run.fallback_run --speaker {} --seed $1 $2 --emit-ids /tmp/f5_ids_{}.txt 2>&1 | grep -E 'speaker=.*clips|REFUSED' | tail -1 || true"
   verify_ids "/tmp/f5_ids_{}.txt"
 }
 

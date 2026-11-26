@@ -85,10 +85,19 @@ def main(argv=None, *, transcribe=None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--speaker")
     group.add_argument("--all", action="store_true")
+    group.add_argument("--speakers", nargs="+", metavar="S", help="several speakers (parallel shards)")
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--skip-existing", action="store_true",
+                        help="skip speakers whose pron_check table already exists (parallel shards / resume)")
     args = parser.parse_args(argv)
-    speakers = (sorted(p.stem for p in (paths.STATE / "tts_verify").glob("*.tsv"))
-                if args.all else [args.speaker])
+    if args.all:
+        speakers = sorted(p.stem for p in (paths.STATE / "tts_verify").glob("*.tsv"))
+    elif args.speakers:
+        speakers = list(args.speakers)
+    else:
+        speakers = [args.speaker]
+    if args.skip_existing:
+        speakers = [s for s in speakers if not (paths.STATE / "pron_check" / f"{s}.tsv").is_file()]
     if transcribe is None:
         transcribe = verify.whisper_transcriber(HU_MODEL_DIR, batch_size=args.batch_size)
     totals = {"bad": 0, "noise_ok": 0, "pronunciation": 0, "retake": 0}
