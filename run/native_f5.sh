@@ -10,7 +10,7 @@ RVC_PY=/data/project/tf2hu/thirdparty/rvc_env/bin/python
 ALT_PY=/data/project/tf2hu/thirdparty/alt_tts_env/bin/python
 SPEAKERS="${SPEAKERS:-heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers}"
 SEEDS="${SEEDS:-21 22 23 24}"
-F5_JOBS="${F5_JOBS:-12}"; WHISPER_JOBS="${WHISPER_JOBS:-3}"
+F5_JOBS="${F5_JOBS:-8}"; WHISPER_JOBS="${WHISPER_JOBS:-3}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 STATE=/data/project/tf2hu/state
 say() { echo "[$(date -Is)] $*"; }
@@ -41,6 +41,16 @@ run_set() { # $1 = f5 | f5scan, $2 = seed
     "[ -s /tmp/nat_ids_${suffix}_{}.txt ] && $RVC_PY -m run.tts_verify --speaker {} --max-attempts 99 --batch-size 8 --only-ids /tmp/nat_ids_${suffix}_{}.txt 2>&1 | grep -E '^speaker=|swapped' || true"
   rm -f /tmp/nat_ids_${suffix}_*.txt
 }
+
+# Step 0: bring the verify table and the files back in line. An F5 pass that was killed before its verification leaves an
+# UNVERIFIED F5 take as the final file (the Drama 3 take sits in _takes/attempt<N>), and the next pass would then collide with
+# that archive name and skip the clip. Verifying every listed clip once records the current take and keeps the better one.
+sync_lists() {
+  for s in $SPEAKERS; do cat "$STATE/pron_check/$s.f5.txt" "$STATE/pron_check/$s.f5scan.txt" 2>/dev/null | sort -u > "/tmp/nat_sync_$s.txt"; done
+  printf '%s\n' $SPEAKERS | xargs -P "$WHISPER_JOBS" -I{} sh -c \
+    "[ -s /tmp/nat_sync_{}.txt ] && $RVC_PY -m run.tts_verify --speaker {} --max-attempts 99 --batch-size 8 --only-ids /tmp/nat_sync_{}.txt 2>&1 | grep -E '^speaker=|swapped' || true"
+}
+say "step 0: verify the current takes of all listed clips"; sync_lists
 
 for seed in $SEEDS; do
   say "native-reference F5 pass seed $seed: failed clips (pronunciation)"; run_set f5 "$seed"
