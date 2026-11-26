@@ -1,22 +1,32 @@
 """Loudness and duration fit of a dubbed clip to the original English clip (README VI.1).
 
-Per clip: the speech core of the dubbed clip (between its leading and trailing
-silence, measured at -50 dB with the ``silencedetect`` rule of >= 20 ms) is time-stretched to the
-duration that the original's core has, the leading/trailing silence is rebuilt
-to the original's (so the total length equals the original's), and a pure gain
-matches the integrated loudness of the original (``ebur128``); only a -1 dBTP
-true-peak ceiling may reduce it further.  Pitch is never changed.
+Per clip the speech core of the dubbed clip (between its leading and trailing
+silence, measured at -50 dB with the ``silencedetect`` rule of >= 20 ms) is
+compared with the core of the original.  A clip that is LONGER than the
+original is sped up (pitch preserved, ``rubberband -3 -D``) to the original
+length, but by at most ``MAX_SPEEDUP`` (x1.20); beyond that cap it is sped up by
+exactly 1.20 and stays longer than the original.  A clip that is shorter than
+the original, or within 2 % of it, is not time-stretched at all: a shorter clip
+simply ends earlier.  Nothing is ever slowed down.  The leading/trailing
+silence is rebuilt to the original's and a pure gain matches the integrated
+loudness of the original (``ebur128``); only a -1 dBTP true-peak ceiling may
+reduce it further.  Pitch is never changed.
 
-Policy (r = dubbed duration / original duration):
+Policy (f = dubbed core length / original core length):
 
-* 0.92 <= r <= 1.08          class ``fit``      stretched to the original duration
-* 1.08 < r <= 1.15 or 0.85 <= r < 0.92   class ``strong``   stretched too, flagged
-* outside 0.85 .. 1.15       class ``retake``   not stretched, ``needs_retake`` (loudness and edges still matched)
+* f < 0.98          class ``shorter``  untouched, the clip ends earlier
+* 0.98 <= f <= 1.02 class ``fit``      untouched
+* 1.02 < f <= 1.20  class ``speedup``  sped up to the original length
+* f > 1.20          class ``capped``   sped up by exactly 1.20, still longer
 
-A core stretch beyond +-20 % (the original has much less/more silence than the
-dubbed clip) is also ``retake``.  Output: 48 kHz mono 16-bit WAV in
+``needs_retake`` is "1" only for a ``capped`` clip whose overrun exceeds
+``RETAKE_OVERRUN_SEC`` (2 s).  Output: 48 kHz mono 16-bit WAV in
 ``paths.MASTERED/<speaker>/<rel>.wav``; table ``state/mastering/<speaker>.tsv``
-and ``state/mastering/<speaker>.retake.txt``.
+(``speed`` = factor applied, 1.000 when none; ``overrun_sec`` = output length
+minus original length, 0 when not longer) and
+``state/mastering/<speaker>.retake.txt``.  ``--no-speedup-ids FILE`` masters the
+listed ids without any speed change (class flagged ``+plain``, ``speed`` 1.000)
+so a clip rejected by ``pipeline.master_gate`` stays loudness-matched.
 """
 
 from __future__ import annotations
@@ -47,14 +57,15 @@ SILENCE_DB = -50.0
 SILENCE_MIN_SEC = 0.020
 TRUE_PEAK_CEILING_DBTP = -1.0
 LIMITER_LIMIT = 10 ** (TRUE_PEAK_CEILING_DBTP / 20)
-FIT_LOW, FIT_HIGH = 0.92, 1.08
-STRONG_LOW, STRONG_HIGH = 0.85, 1.15
-CORE_STRETCH_MAX = 0.20
+FIT_TOLERANCE = 0.02
+MAX_SPEEDUP = 1.20
+RETAKE_OVERRUN_SEC = 2.0
 MAX_GAIN_DB = 24.0
 MIN_CORE_SEC = 0.05
 TABLE_HEADER = ("id", "path", "ratio", "stretch_class", "lufs_orig", "lufs_in",
                 "lufs_out", "gain_db", "lead_ms_orig", "lead_ms_out",
-                "trail_ms_orig", "trail_ms_out", "needs_retake")
+                "trail_ms_orig", "trail_ms_out", "needs_retake", "speed",
+                "overrun_sec")
 FLUSH_EVERY = 50
 
 
@@ -62,14 +73,16 @@ FLUSH_EVERY = 50
 # Policy
 # ---------------------------------------------------------------------------
 
-def classify_ratio(ratio: float) -> str:
-    """``fit`` / ``strong`` / ``retake`` for r = dubbed / original duration."""
-    ratio = round(float(ratio), 6)
-    if FIT_LOW <= ratio <= FIT_HIGH:
+def classify_factor(factor: float) -> str:
+    """``fit`` / ``shorter`` / ``speedup`` / ``capped`` for f = dubbed core / original core."""
+    factor = round(float(factor), 6)
+    if factor < 1.0 - FIT_TOLERANCE:
+        return "shorter"
+    if factor <= 1.0 + FIT_TOLERANCE:
         return "fit"
-    if STRONG_LOW <= ratio <= STRONG_HIGH:
-        return "strong"
-    return "retake"
+    if factor <= MAX_SPEEDUP:
+        return "speedup"
+    return "capped"
 
 
 # ---------------------------------------------------------------------------
@@ -255,6 +268,8 @@ class Result:
     needs_retake: bool
     tool: str
     audio: np.ndarray
+    speed: float = 1.0
+    overrun_sec: float = 0.0
 
 
 def _limit(samples: np.ndarray) -> np.ndarray:
@@ -268,10 +283,13 @@ def _limit(samples: np.ndarray) -> np.ndarray:
 
 
 def master_clip(clip: np.ndarray, original: np.ndarray, *, stretch=stretch_audio,
-                rate: int = SAMPLE_RATE) -> Result:
-    """Fit ``clip`` (float mono at ``rate``) to ``original``; ``stretch(core, count)`` is injectable."""
+                rate: int = SAMPLE_RATE, force_plain: bool = False) -> Result:
+    """Fit ``clip`` (float mono at ``rate``) to ``original``; ``stretch(core, count)`` is injectable.
+
+    ``force_plain`` masters the clip without any speed change (loudness and edges
+    only) and flags the class with ``+plain``; ``--no-speedup-ids`` uses it.
+    """
     ratio = clip.size / original.size if original.size else 0.0
-    klass = classify_ratio(ratio)
     lead_o, trail_o = edges(original, rate)
     lead_i, trail_i = edges(clip, rate)
     clip_silent = not np.any(np.abs(clip) >= 10 ** (SILENCE_DB / 20))
@@ -287,12 +305,21 @@ def master_clip(clip: np.ndarray, original: np.ndarray, *, stretch=stretch_audio
         head = tail = 0                      # nothing to anchor edges on: treat the clip as one block
         core, target_core = clip, original.size
 
-    if klass != "retake" and not clip_silent and core.size and target_core > 0:
-        if abs(core.size / target_core - 1.0) > CORE_STRETCH_MAX + 1e-9:
-            klass = "retake"
-        else:
+    factor = core.size / target_core if target_core > 0 and core.size else 1.0
+    klass = classify_factor(factor)
+    speed = 1.0
+    if not clip_silent and core.size and target_core > 0:
+        if force_plain:
+            klass += "+plain"                # loudness only: the requested speed-up is skipped
+        elif klass == "speedup":
             core, tool = stretch(core, target_core)
             core = fit_length(np.asarray(core, dtype=np.float32), target_core)
+            speed = factor
+        elif klass == "capped":
+            count = max(1, int(round(core.size / MAX_SPEEDUP)))
+            core, tool = stretch(core, count)
+            core = fit_length(np.asarray(core, dtype=np.float32), count)
+            speed = MAX_SPEEDUP
     body = np.concatenate([np.zeros(head, np.float32), core.astype(np.float32), np.zeros(tail, np.float32)])
 
     lufs_orig, _ = measure(original, rate)
@@ -310,11 +337,14 @@ def master_clip(clip: np.ndarray, original: np.ndarray, *, stretch=stretch_audio
     out = np.clip(out, -1.0, 1.0).astype(np.float32)
     lead_out, trail_out = edges(out, rate)
     ms = 1000.0 / rate
+    overrun = max(0.0, (out.size - original.size) / rate) if original.size else 0.0
+    base = klass.split("+")[0]
     return Result(ratio=ratio, stretch_class=klass + ("+atempo" if tool == "atempo" else ""),
                   lufs_orig=lufs_orig, lufs_in=lufs_in, lufs_out=lufs_out, gain_db=gain,
                   lead_ms_orig=lead_o * ms if not orig_silent else 0.0, lead_ms_out=lead_out * ms,
                   trail_ms_orig=trail_o * ms, trail_ms_out=trail_out * ms,
-                  needs_retake=(klass == "retake"), tool=tool, audio=out)
+                  needs_retake=(base == "capped" and overrun > RETAKE_OVERRUN_SEC),
+                  tool=tool, audio=out, speed=speed, overrun_sec=overrun)
 
 
 # ---------------------------------------------------------------------------
@@ -331,7 +361,8 @@ def row_of(row_id: str, row_path: str, result: Result) -> dict[str, str]:
             "lufs_in": _fmt(result.lufs_in), "lufs_out": _fmt(result.lufs_out),
             "gain_db": f"{result.gain_db:.2f}", "lead_ms_orig": _fmt(result.lead_ms_orig, 1),
             "lead_ms_out": _fmt(result.lead_ms_out, 1), "trail_ms_orig": _fmt(result.trail_ms_orig, 1),
-            "trail_ms_out": _fmt(result.trail_ms_out, 1), "needs_retake": "1" if result.needs_retake else "0"}
+            "trail_ms_out": _fmt(result.trail_ms_out, 1), "needs_retake": "1" if result.needs_retake else "0",
+            "speed": f"{result.speed:.3f}", "overrun_sec": f"{result.overrun_sec:.3f}"}
 
 
 def table_path(speaker: str, state_root=None) -> Path:
@@ -425,15 +456,29 @@ def _read_lines(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(stream, delimiter="\t"))
 
 
-def process(clip: Clip, stretch) -> dict[str, str]:
-    result = master_clip(decode(clip.source), decode(clip.original), stretch=stretch)
+def process(clip: Clip, stretch, plain: bool = False) -> dict[str, str]:
+    result = master_clip(decode(clip.source), decode(clip.original), stretch=stretch,
+                         force_plain=plain)
     _write_pcm16_atomic(clip.target, result.audio)
     return row_of(clip.row_id, clip.row_path, result)
 
 
+def read_ids(path) -> set[str]:
+    """Ids listed one per line (``--no-speedup-ids``, ``master_gate`` revert lists)."""
+    if path is None:
+        return set()
+    return {line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines()
+            if line.strip()}
+
+
 def run(*, speaker: str, src_root=None, lines=None, limit: int | None = None, jobs: int = 8,
-        out_root=None, input_root=None, state_root=None, stretch=stretch_audio) -> int:
-    """Master one speaker's clips; returns 0 unless a clip failed."""
+        out_root=None, input_root=None, state_root=None, stretch=stretch_audio,
+        no_speedup=None) -> int:
+    """Master one speaker's clips; returns 0 unless a clip failed.
+
+    ``no_speedup`` is a file of ids (one per line) to master with speed 1.0
+    (loudness only, class flagged ``+plain``); such a clip is always redone.
+    """
     if not SLUG.match(speaker or ""):
         raise ValueError("speaker must be a lowercase slug")
     if jobs < 1:
@@ -444,6 +489,7 @@ def run(*, speaker: str, src_root=None, lines=None, limit: int | None = None, jo
     source_table = Path(lines) if lines is not None else state / "lines.tsv"
     if not source_table.is_file():
         raise FileNotFoundError(f"lines table not found: {source_table}")
+    plain_ids = read_ids(no_speedup)
     source = Path(src_root) if src_root is not None else default_src_root(speaker)
     clips, missing = select_clips(
         _read_lines(source_table), speaker, src_root=source,
@@ -453,13 +499,16 @@ def run(*, speaker: str, src_root=None, lines=None, limit: int | None = None, jo
         clips = clips[:limit]
     table_file = table_path(speaker, state)
     rows = read_table(table_file)
-    pending = [clip for clip in clips if not is_current(clip, rows)]
+    pending = [clip for clip in clips
+               if clip.row_id in plain_ids or not is_current(clip, rows)]
     print(f"speaker={speaker} src={source} selected={len(clips)} pending={len(pending)} "
-          f"skipped={len(clips) - len(pending)} missing={len(missing)}", flush=True)
+          f"skipped={len(clips) - len(pending)} missing={len(missing)} "
+          f"plain={sum(1 for clip in clips if clip.row_id in plain_ids)}", flush=True)
 
     failed, done = 0, 0
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures = [(clip, pool.submit(process, clip, stretch)) for clip in pending]
+        futures = [(clip, pool.submit(process, clip, stretch, clip.row_id in plain_ids))
+                   for clip in pending]
         for clip, future in futures:
             try:
                 rows[clip.row_id] = future.result()
@@ -483,9 +532,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lines", help="lines table (default: state/lines.tsv)")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--jobs", type=int, default=8)
+    parser.add_argument("--no-speedup-ids", type=Path, default=None,
+                        help="ids (one per line) to master with speed 1.0, loudness only "
+                             "(e.g. state/master_gate/<speaker>.revert.txt)")
     args = parser.parse_args(argv)
     return run(speaker=args.speaker, src_root=args.src_root, lines=args.lines,
-               limit=args.limit, jobs=args.jobs)
+               limit=args.limit, jobs=args.jobs, no_speedup=args.no_speedup_ids)
 
 
 if __name__ == "__main__":
