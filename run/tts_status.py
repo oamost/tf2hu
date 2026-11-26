@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import os
+import wave
 import re
 import subprocess
 from datetime import datetime
@@ -102,6 +103,23 @@ def running_jobs() -> str:
     return ", ".join(f"{label} ×{n}" for label, n in counts.items() if n) or "semmi nem fut"
 
 
+def engine_split() -> tuple[int, int]:
+    """(Drama 3 takes, F5 takes) from the sample rate of the final WAVs: Drama 3 writes 44.1 kHz, F5 48 kHz."""
+    drama = f5 = 0
+    for row in read_rows(paths.STATE / "lines.tsv"):
+        if not is_speech_tts(row):
+            continue
+        target = output_path(row["speaker"], row["path"])
+        try:
+            with wave.open(str(target), "rb") as handle:
+                rate = handle.getframerate()
+        except (OSError, wave.Error, EOFError):
+            continue
+        drama += rate == 44100
+        f5 += rate == 48000
+    return drama, f5
+
+
 def main() -> None:
     rows = [r for r in read_rows(paths.STATE / "lines.tsv") if is_speech_tts(r)]
     todo: dict[str, int] = {}
@@ -115,7 +133,7 @@ def main() -> None:
     f5_lists, scan_lists = id_lists("f5"), id_lists("f5scan")
 
     per: dict[str, tuple[int, int, int]] = {}
-    sets = {"pron": [0, 0, 0], "hidden": [0, 0], "retake": [0, 0], "noise": 0}
+    sets = {"pron": [0, 0], "hidden": [0, 0], "retake": [0, 0], "noise": 0}
     for sp, newest in verify.items():
         good = bad = 0
         for line_id, row in newest.items():
@@ -127,7 +145,6 @@ def main() -> None:
             if line_id in f5_lists.get(sp, ()):
                 sets["pron"][0] += 1
                 sets["pron"][1] += row.get("verdict") == "ok"
-                sets["pron"][2] += exact
             if line_id in scan_lists.get(sp, ()):
                 sets["hidden"][0] += 1
                 sets["hidden"][1] += exact
@@ -145,40 +162,57 @@ def main() -> None:
     f5_log = Path("/tmp/native_f5.log")
     f5_text = f5_log.read_text(errors="replace") if f5_log.is_file() else ""
     f5_seed = (re.findall(r"pass seed (\d+)", f5_text) or ["-"])[-1]
-    f5_done = "native_f5 done" in f5_text
+    f5_finished = "native_f5 done" in f5_text
     mastered, converted, packed = (count_files(paths.MASTERED), count_files(paths.CONVERTED), count_files(paths.PACK))
+    jobs = running_jobs()
+    f5_running = "F5" in jobs
+    drama_running = "Drama 3" in jobs or "tts_batch" in jobs
+    master_running = "mastering" in jobs
 
-    def mark(done: bool, running: bool = False) -> str:
-        return "OK" if done else (">>" if running else "..")
+    def state(done: bool, running: bool) -> str:
+        return "kész" if done else ("FUT " if running else "vár ")
 
-    print(f"TF2 magyar szinkron  {datetime.now().strftime('%H:%M:%S')}")
-    print(f"{mark(synth_done >= synth_total - 1)} szintezis {synth_done}  {mark(bool(per))} kapu {total}  {mark(gap > 0)} csendvagas {gap}  {mark(bool(classes))} besorolas")
-    print(f"{mark(f5_done, bool(f5_text))} F5 (seed {f5_seed})  {mark(rnd >= 5, rnd > 0)} Drama3 ujraproba {rnd}/5  {mark(mastered >= synth_total - 1, mastered > 0)} mastering {mastered}")
-    print(f"{mark(False, converted > 0)} RVC {converted}  {mark(False, packed > 0)} kodolas/telepites {packed}")
-    print()
-    print(f"JO {bar(good / max(total, 1))} {100 * good / max(total, 1):.1f}%  {good}/{total}   hibas {total - good}")
+    def step(no: int, name: str, status: str, detail: str) -> None:
+        print(f" {no} {name:<26}{status}  {detail}")
+
+    print(f"TF2 magyar szinkron · LÁNC{'':<27}{datetime.now().strftime('%H:%M:%S')}")
+    step(1, "TTS szintézis", state(synth_done >= synth_total - 1, False), f"{synth_done} / {synth_total} klip")
+    step(2, "Whisper-kapu", state(bool(per), False), f"{total} klip ellenőrizve")
+    step(3, "Csendvágás", state(gap > 0, False), f"{gap} klip")
+    step(4, "Hiba-besorolás", state(bool(classes), False), "kiejtés / egyéb / zaj")
+    step(5, "F5 javítás (kiejtés)", state(f5_finished, f5_running), f"{f5_seed}. seed")
+    step(6, "Drama 3 újrapróba", state(rnd >= 5 and not drama_running, drama_running), f"{rnd} / 5. kör")
+    step(7, "Mastering (gyorsítás)", state(mastered >= synth_total - 1, master_running), f"{mastered} klip")
+    step(8, "RVC-konverzió", state(False, "RVC-konverzió" in jobs), f"{converted} klip")
+    step(9, "Kódolás + telepítés", state(False, False), f"{packed} klip")
+    drama, f5 = engine_split()
+    print("EREDMÉNY (Whisper-kapu szerint jó klip)")
+    print(f" jó {bar(good / max(total, 1), 24)} {100 * good / max(total, 1):.1f} %  {good}/{total} (ebből {sets['noise']} elfogadott zaj)")
+    print(f" hang: Drama 3 {drama} ({100 * drama / max(drama + f5, 1):.0f} %)   F5 {f5} ({100 * f5 / max(drama + f5, 1):.0f} %)")
     p, h, r = sets["pron"], sets["hidden"], sets["retake"]
-    print(f"kiejtes->F5     atment {p[1]:>4}/{p[0]:<4} {bar(p[1] / max(p[0], 1), 12)}")
-    print(f"rejtett->F5     pontos {h[1]:>4}/{h[0]:<4} {bar(h[1] / max(h[0], 1), 12)}")
-    print(f"egyeb->Drama3   atment {r[1]:>4}/{r[0]:<4} {bar(r[1] / max(r[0], 1), 12)}   elfogadott zaj: {sets['noise']}")
-    print()
+    print("JAVÍTÁS (hány hibás klip lett jó)")
+    print(f" kiejtési hiba      -> F5        {p[1]:>5} / {p[0]:<5} {bar(p[1] / max(p[0], 1), 14)}")
+    print(f" rejtett torzítás   -> F5        {h[1]:>5} / {h[0]:<5} {bar(h[1] / max(h[0], 1), 14)}")
+    print(f" egyéb hiba         -> Drama 3   {r[1]:>5} / {r[0]:<5} {bar(r[1] / max(r[0], 1), 14)}")
+    print("BESZÉLŐK: jó %  (még hibás klip)")
     names = sorted(per)
     half = (len(names) + 1) // 2
 
     def cell(sp: str) -> str:
         n, g, b = per[sp]
-        miss = todo.get(sp, n) - present.get(sp, n)
-        return f"{sp[:13]:<13}{100 * g / max(n, 1):5.1f}% {b:>4}{'!' if miss else ' '}"
+        return f"{sp[:13]:<13}{100 * g / max(n, 1):5.1f} % ({b:>3})"
 
     for i in range(half):
         left = cell(names[i])
         right = cell(names[i + half]) if i + half < len(names) else ""
-        print(f"{left}   {right}")
+        print(f" {left}    {right}")
+    missing = sum(todo.get(sp, 0) - present.get(sp, 0) for sp in todo)
+    if missing:
+        print(f" ({missing} klip fájlja most hiányzik: újragenerálás alatt vagy nem renderelhető)")
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=memory.used,memory.total,utilization.gpu",
                           "--format=csv,noheader,nounits"], capture_output=True, text=True).stdout.strip().split(", ")
-    gpu_text = f"GPU {int(gpu[0]) / 1024:.1f}/{int(gpu[1]) / 1024:.0f}GB {gpu[2]}%" if len(gpu) == 3 else "GPU ?"
-    print(f"\nFUT {running_jobs()} | {gpu_text} | CPU {os.getloadavg()[0]:.1f}/{os.cpu_count()}")
-    print(f"LEPES {log_tail(('/tmp/native_f5.log', '/tmp/fix_loop.log', '/tmp/scan_f5.log', '/tmp/tts_all.log'))}")
+    gpu_text = f"GPU {int(gpu[0]) / 1024:.1f}/{int(gpu[1]) / 1024:.0f} GB {gpu[2]} %" if len(gpu) == 3 else "GPU ?"
+    print(f"FUT: {jobs} | {gpu_text} | CPU {os.getloadavg()[0]:.1f}/{os.cpu_count()}")
 
 
 if __name__ == "__main__":
