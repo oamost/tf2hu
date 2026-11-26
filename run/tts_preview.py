@@ -3,6 +3,7 @@
     python -m run.tts_preview                # 20 random clips, original then Hungarian
     python -m run.tts_preview -n 10 --speaker heavy --seed 3
     python -m run.tts_preview --per-speaker 5   # 5 random clips of EVERY speaker, speaker by speaker
+    python -m run.tts_preview --per-speaker 5 --good-only   # only clips that passed the Whisper gate
     python -m run.tts_preview --print-only   # list the picks without playing
 
 Each clip: prints id, tags, English/Hungarian text and both durations, plays the
@@ -22,12 +23,22 @@ import paths
 from run.tts_batch import is_speech_tts, load_english, output_path, read_rows
 
 
-def finished_rows(speaker: str | None) -> list[dict]:
+def good_ids() -> set[tuple[str, str]]:
+    """(speaker, line id) of the clips that count as good: gate verdict ok, or noise accepted by the Hungarian ASR."""
+    from run.tts_status import newest_verify, pron_classes
+    classes = pron_classes()
+    return {(sp, line_id) for sp, newest in newest_verify().items() for line_id, row in newest.items()
+            if row.get("verdict") == "ok" or classes.get((sp, line_id)) == "noise_ok"}
+
+
+def finished_rows(speaker: str | None, good: set[tuple[str, str]] | None = None) -> list[dict]:
     rows = []
     for row in read_rows(paths.STATE / "lines.tsv"):
         if speaker and row["speaker"] != speaker:
             continue
         if not is_speech_tts(row):
+            continue
+        if good is not None and (row["speaker"], row["id"]) not in good:
             continue
         wav = output_path(row["speaker"], row["path"])
         original = paths.INPUT / row["path"]
@@ -57,10 +68,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--per-speaker", type=int, default=0, metavar="N",
                         help="N random clips from every speaker (overrides -n)")
     parser.add_argument("--seed", type=int, default=None, help="reproducible pick")
+    parser.add_argument("--good-only", action="store_true",
+                        help="only clips that passed the Whisper gate (verdict ok or accepted noise)")
     parser.add_argument("--print-only", action="store_true", help="list, do not play")
     args = parser.parse_args(argv)
 
-    pool = finished_rows(args.speaker)
+    pool = finished_rows(args.speaker, good_ids() if args.good_only else None)
     if not pool:
         print("no finished clips yet", file=sys.stderr)
         return 1
