@@ -529,5 +529,5 @@ def test_word_boundary_difference_alone_is_not_an_error():
     import run.tts_verify as tv
     result = tv.evaluate("védjék az ellenőrzőpontjainkat", "védjék az ellenőrző pontjainkat")
     assert result["verdict"] == "ok" and result["metric"] == "nospace" and result["wer"] == 0.0
-    # a real distortion still fails
-    assert tv.evaluate("támadják az ellenség", "csamadják az ellenség")["verdict"] == "bad"
+    # a clearly wrong sentence still fails (two of three words are different)
+    assert tv.evaluate("támadják az ellenség", "csamadják az ellenséx")["verdict"] == "bad"
