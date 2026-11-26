@@ -6,7 +6,8 @@
 #      verified by the generic Whisper after every pass; the verifier keeps the better take).
 #   3. Drama 3 retakes with fresh seeds for retake_other, up to ROUNDS rounds, verified after every round.
 #   4. Final pass: pron_check again (a retaken clip may now have a pronunciation error) and one more F5 pass.
-# Env: SKIP_PRON=1 (lists already built), SKIP_F5=1, SKIP_RETAKE=1, F5_SEEDS="1 2 3 4", ROUNDS=5, VERIFY_JOBS=2.
+# Env: SKIP_PRON=1 (lists already built), SKIP_F5=1, SKIP_RETAKE=1, F5_SEEDS="1 2 3 4", ROUNDS=5, ROUND_START=3 (resume: the
+#      retake seeds come from the round number, so a resumed run must not repeat rounds already done), WHISPER_JOBS=3, F5_JOBS=12.
 cd "$(dirname "$0")/.." || exit 1
 PY=/data/project/tf2hu/thirdparty/venv/bin/python
 RVC_PY=/data/project/tf2hu/thirdparty/rvc_env/bin/python
@@ -56,7 +57,7 @@ if [ "${SKIP_F5:-0}" != 1 ]; then
 fi
 
 if [ "${SKIP_RETAKE:-0}" != 1 ]; then
-  for k in $(seq 1 "$ROUNDS"); do
+  for k in $(seq "${ROUND_START:-1}" "$ROUNDS"); do
     say "Drama 3 retake round $k"
     any=0
     for s in $SPEAKERS; do
