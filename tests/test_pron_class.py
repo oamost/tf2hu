@@ -32,3 +32,14 @@ def test_completely_different_words_are_not_pronunciation():
 def test_mostly_wrong_sentence_is_mixed():
     # one distorted word among several dropped/added words is not a clean pronunciation error
     assert classify_failure("ne merjek otthagyni a testveremet", "ne merjek otthony ide tegnap ra ma", "ne merjek otthony ide tegnap ra ma")[0] == "retake_other"
+
+
+def test_owner_examples_are_pronunciation_errors():
+    # a Hungarian word said with an English-like approximation (owner's examples)
+    assert classify_failure("siker", "sziker", "sziker")[0] == "pronunciation"
+    assert classify_failure("celtabla", "szeltabla", "szeltabla")[0] == "pronunciation"
+    assert classify_failure("a siker kulcsa", "a sziker kulcsa", "a sziker kulcsa")[0] == "pronunciation"
+
+
+def test_a_clearly_different_word_next_to_a_distorted_one_is_not_pure_pronunciation():
+    assert classify_failure("a siker kulcsa", "a sziker mehet", "a sziker mehet")[1] == "different_words"

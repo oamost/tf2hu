@@ -6,8 +6,9 @@ goes back to ordinary Drama 3 retakes with a fresh seed (up to 5 rounds):
 * ``noise_ok``  - the Hungarian fine-tuned Whisper accepts the clip: the generic Whisper's complaint
   was spelling/segmentation noise; the clip is accepted as it is (decided by the caller);
 * ``pronunciation`` - both ASRs fail the clip, they agree with each other on what they heard, the
-  number of words is about right and at least one word came back as a DISTORTED near-miss of the
-  wanted word (``gepagyus`` -> ``gepa jus``): the model really said the word wrongly;
+  number of words is about right and every wrong word came back as a DISTORTED near-miss of the
+  wanted word, i.e. a Hungarian word said with an English-like approximation in one or two sounds
+  (``siker`` -> ``sziker``, ``celtabla`` -> ``szeltabla``, ``gepagyus`` -> ``gepa jus``);
 * ``retake_other`` - hallucination / repetition loop, swallowed or extra words, empty output, or two
   ASRs that disagree (unintelligible audio).  The reason is the second return value.
 
@@ -19,7 +20,7 @@ from __future__ import annotations
 import collections
 import difflib
 
-NEAR_MISS = 0.40        # char similarity of a replaced word that still counts as "the same word, said wrongly"
+NEAR_MISS = 0.65        # char similarity of a replaced word that is "the same word, said wrongly" (siker -> sziker 0.91, celtabla -> szeltabla 0.82)
 ASR_AGREE = 0.60        # char similarity of the two ASR transcripts
 MIN_WORD_RATIO = 0.60   # fewer words than this share of the text -> swallowed words
 MAX_WORD_RATIO = 1.60   # more words than this -> extra words / hallucination
@@ -76,6 +77,8 @@ def classify_failure(reference: str, hyp_generic: str, hyp_hu: str) -> tuple[str
             ins += j2 - j1
     if near == 0:
         return "retake_other", "no_distorted_word" if far == 0 else "different_words"
+    if far > 0:
+        return "retake_other", "different_words"  # a clearly different word next to the distorted one
     if dels + ins > max(1, len(ref) // 3):
         return "retake_other", "mixed_errors"
     return "pronunciation", f"distorted={near}"
