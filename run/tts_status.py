@@ -75,7 +75,7 @@ def id_lists(suffix: str) -> dict[str, set[str]]:
     return lists
 
 
-def log_tail(names=LOGS) -> str:
+def log_tail(names) -> str:
     candidates = [Path(n) for n in names if Path(n).is_file()]
     for log in sorted(candidates, key=lambda p: p.stat().st_mtime, reverse=True):
         lines = [l for l in log.read_text(errors="replace").splitlines()
