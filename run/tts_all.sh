@@ -29,7 +29,7 @@ say "stage 1b: skipped (same seeds would fail again); see the missing-lines step
 
 verify() { # args: extra flags; VERIFY_JOBS speakers at once (Whisper ~8.3 GB each; 2 jobs ~17 GB)
   printf '%s\n' $SPEAKERS | xargs -P "${VERIFY_JOBS:-2}" -I{} sh -c \
-    "echo \"[\$(date -Is)] verify {} $*\"; $RVC_PY -m run.tts_verify --speaker {} --max-attempts $ROUNDS --batch-size 24 $* || echo \"verify {} FAILED rc=\$?\""
+    "echo \"[\$(date -Is)] verify {} $*\"; $RVC_PY -m run.tts_verify --speaker {} --max-attempts $ROUNDS --batch-size 16 $* || echo \"verify {} FAILED rc=\$?\""
 }
 
 # Lines the engine could not render with their first seed ("ended before producing an audio frame") have no WAV,
