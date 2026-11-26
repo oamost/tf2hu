@@ -23,7 +23,7 @@ STATE=/data/project/tf2hu/state
 # Hardware use: Whisper ~5.6 GB per process at batch 8 -> 3 processes (~17 GB); F5 needs only ~1.4 GB -> 6 processes at once.
 # (Drama 3 retakes need ~21 GB: they run alone.)
 WHISPER_JOBS="${WHISPER_JOBS:-3}"
-F5_JOBS="${F5_JOBS:-6}"
+F5_JOBS="${F5_JOBS:-8}"
 
 verify_ids() { # $1 = file pattern with {} for the speaker
   printf '%s\n' $SPEAKERS | xargs -P "$WHISPER_JOBS" -I{} sh -c \

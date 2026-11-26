@@ -8,7 +8,7 @@ RVC_PY=/data/project/tf2hu/thirdparty/rvc_env/bin/python
 ALT_PY=/data/project/tf2hu/thirdparty/alt_tts_env/bin/python
 SPEAKERS="${SPEAKERS:-heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers}"
 SEEDS="${SEEDS:-11 12 13 14}"
-F5_JOBS="${F5_JOBS:-12}"; WHISPER_JOBS="${WHISPER_JOBS:-3}"
+F5_JOBS="${F5_JOBS:-8}"; WHISPER_JOBS="${WHISPER_JOBS:-3}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 STATE=/data/project/tf2hu/state
 say() { echo "[$(date -Is)] $*"; }
