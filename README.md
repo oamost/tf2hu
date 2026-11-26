@@ -16,15 +16,29 @@ saját parancsaddal ellenőrizd újra, mielőtt egy sort `kész`-re állítasz; 
 párhuzamosítás, pl. több beszélő RVC-tanítása); nincs kézi meghallgatás, a minőséget automatikus mérések kapuzzák (P.3);
 az RVC-fázisban a legjobb minőség a cél (idő nem szempont); az RVC a VRAM-ot ~22–23 GB-ig használja.
 
-**Állapot (2026-11-26): I, II, III-szintézis kész; a magyar TTS minőségjavítása (csendvágás, F5-fallback) folyik. Következő: IV (RVC-konverzió).**
-- II: mind a 17 RVC-modell exportálva (`rvc/models/<beszélő>/`). III: `tts/<beszélő>/` alatt 11 668 / 11 669 magyar Drama 3 klip (1 sort a motor nem tud kimondani).
-- Whisper-kapu eredménye: **5501 / 11 668 klip `bad` (47 %)**. Okok: (a) Drama 3 kiejtési korlát (nem javítható seed-cserével: az újrapróba körönként csak a rossz klipek 13-32 %-át javítja, ezért az újrapróba-kör megszűnt a láncból),
-  (b) természetellenes, másodperces belső csend (1351 klip), amitől a klip hosszú és a Whisper hallucinál.
-- **Terv a minőségjavításra (owner döntés, nincs pilot/részhalmaz):** (1) `python -m pipeline.gap_compact --all`: a >=0,5 s belső csendeket 0,35 s-ra vágja (determinisztikus), a régi take a `_takes/`-be kerül; Whisper újraellenőrzi (`run.tts_verify --only-ids`), a jobb take marad.
-  A csendvágott klipekre **tilos** a fallback-modell. (2) `run/fallback_run.py` (`agent/tasks/iii9-fallback-tts.md`, készül): a maradék TELJES `bad` halmaz F5-TTS (magyar checkpoint, a beszélő egy jó klipje referenciaként, célhossz = az eredeti hossza) fallbackre megy, utána Whisper; klipenként a jobb take marad.
-  (3) Utána mastering időillesztés (+-8 %/+-15 %), IV RVC-konverzió + kapu, V isolator ha javít, VI kódolás/telepítés.
-- Futtatók: `bash run/tts_all.sh` (szintézis + ellenőrzés; az újrapróba-kör `--emit-only` javítva, de már nem használjuk), monitor `python -m run.tts_status` (a `wer` oszlop a medián), minták `python -m run.tts_preview --per-speaker 5`, csendvágás `python -m pipeline.gap_compact --all`.
-- Minden kód (IV-VI is) megírva és tesztelve (229 teszt): `pipeline/{rvc_batch,speaker_sim,rvc_gate,rvc_sweep,voice_isolator,mastering,encode_final,gap_compact}.py`, `run/install_dub.py`; **valódi GPU-s futás még nem volt** az IV (RVC-konverzió, kapu, sweep), V és VI lépésekkel. A GPU-t a TTS/F5 foglalja; a játék maradjon zárva, amíg Drama 3/F5/Whisper fut.
+## Futtatási szabályok (kötelezőek minden GPU/CPU-s feladatra)
+
+1. **A hardvert mindig ki kell használni.** Minden GPU-s lépés előtt `nvidia-smi`: a VRAM-ot ~22–23 GB-ig, a GPU-kihasználtságot ~100 %-ig kell tölteni. Ha egy folyamat kevesebbet használ (pl. 8 GB a 23,5-ből), **több párhuzamos folyamatot** kell indítani
+   (beszélő- vagy klip-szeletek szerint), nem egyet. Egy folyamat által elérhető kihasználtság nem elég érv.
+2. A mért VRAM-igények (24 GB-os kártya, ~23,5 GB használható): Drama 3 `cpu_expert_layers=10` ~21 GB (egyedül fut; 8 réteg OOM-ra futott, két folyamat nem fér el), Whisper large-v3 ~8,4 GB batch 16 / ~5,6 GB batch 8 (**3 párhuzamos folyamat**, batch 8),
+   F5-TTS ~1,4 GB (**6 párhuzamos folyamat**, vagy a Drama 3 mellett is elfér), RVC-tanítás ~10–11 GB/folyamat (2 párhuzamos), speaker-sim <1 GB.
+3. CPU: 16 mag. A CPU-s munkákat (mastering, kódolás, csendvágás) a GPU-s futtatás mellett, `nice -n 10`-zel és ≤ 4 párhuzamos munkával kell futtatni.
+4. Több folyamat esetén **ugyanazt a beszélőt/klipet soha nem dolgozhatja két folyamat** (lásd `--speakers`, `--skip-existing`, a beszélők szétosztása); a futtatók (`run/tts_all.sh`, `run/fix_loop.sh`) ezt már így csinálják.
+5. A hosszú futásokat `setsid nohup`-pal indítjuk, a monitor külön terminálban fut (`python -m run.tts_status`).
+
+**Állapot (2026-11-26 ~03:30): III szintézis kész (11 668 / 11 669 klip); a hibás klipek javítása (`run/fix_loop.sh`) indul, utána IV (RVC-konverzió).**
+- II: mind a 17 RVC-modell exportálva (`rvc/models/<beszélő>/`). III: `tts/<beszélő>/` alatt a magyar Drama 3 klipek (1 sort a motor nem tud kimondani: ENGIN-0483).
+- Whisper-kapu (hosszfüggő küszöb, `run/tts_verify.py`): **6228 ok / 5440 bad**. A `bad` okai: kiejtési hiba, hallucináció/lenyelt/extra szó, helyesírási mérőzaj, belső csend.
+- **Javítási szabályok (owner, érvényesek):** (1) *belső csend (>=0,5 s)* -> determinisztikus vágás (`pipeline/gap_compact.py`, kész: 1351 klip, 1608 s csend; az Whisper-ítéletet alig javítja, az időtartamot igen); a csendvágott klipekre **tilos az F5**.
+  (2) *kiejtési hiba* = magyar szó angolos közelítéssel kimondva egy-két hangban eltorzítva (`siker` -> `sziker`, `céltábla` -> `széltábla`; a Drama 3 korlátja) -> **csak ezekre F5-TTS**. A besorolást egy második, magyarra finomhangolt Whisper adja (`run/pron_check.py`,
+  `thirdparty/whisper-large-v3-hu`): ha ez elfogadja a klipet, a generikus Whisper hibája zaj volt (elfogadva); ha mindkettő megbukik és torzult szót hallanak (`pipeline/pron_class.py`), az F5-re megy; (3) *minden más hiba* (hallucináció, hurok, lenyelt/extra szó, két ASR nem ért egyet, más szó) -> normál **Drama 3 újrapróba friss seeddel, legfeljebb 5 körben**.
+  A besorolás eredménye (5440 bad): **1115 elfogadva (zaj)**, **960 kiejtési hiba -> F5**, **3365 más hiba -> Drama 3 újrapróba** (ebből different_words 2033, asr_disagree 693, swallowed 256, extra 183, gap_clip 95, loop 62). A listák: `state/pron_check/<beszélő>.{f5,retake}.txt`.
+- F5-TTS fallback (`run/fallback_run.py`, `pipeline/fallback_tts.py`, env `thirdparty/alt_tts_env`, checkpoint `Maxdorger/f5-tts-hungarian`): 20 klipes smoke: 3 ok, 1 javult, 11 esetben a Drama 3-take maradt (az F5 rosszabb), ~1,2 s/klip, 1,4 GB VRAM => ezért több seeddel (4 menet) futtatjuk, a verifier a jobb take-et tartja meg.
+- **Következő lépés: `bash run/fix_loop.sh`** (`SKIP_PRON=1`, mert a besorolás kész): F5 4 seeddel (6 párhuzamos folyamat) + Whisper-ellenőrzés (3 shard), majd Drama 3 újrapróba-körök a `retake` listára, végül záró besorolás + egy F5-menet.
+  A csendvágott klipek az újrapróbák után újra csendet kaphatnak: a mastering előtt `gap_compact`-ot újra kell futtatni az újrapróbázott klipekre (a sidecar azonosító szerint kihagyja őket, ehhez `--redo` kell: még nincs megírva).
+- Utána: mastering időillesztés (`pipeline/mastering.py`, +-8 % automatikus, +-15 % határ), IV RVC (`rvc_sweep` -> `rvc_batch` -> `rvc_gate`; a hasonlóság beszélői átlagkapu, EER 22,9 %), V isolator ha mérhetően javít, VI `encode_final` -> `run.install_dub` (owner jóváhagyás a telepítés előtt), szúrópróba.
+- Futtatók/monitorok: `bash run/tts_all.sh` (szintézis+ellenőrzés; az újrapróba-kör itt már nem használatos), `bash run/fix_loop.sh`, `python -m run.tts_status` (a `wer` oszlop a medián), `python -m run.tts_preview --per-speaker 5`, `python -m pipeline.gap_compact --all`, `python -m run.pron_check --all`.
+- Minden kód megírva és tesztelve (277 teszt): `pipeline/{rvc_batch,speaker_sim,rvc_gate,rvc_sweep,voice_isolator,mastering,encode_final,gap_compact,pron_class,fallback_tts}.py`, `run/{install_dub,fallback_run,pron_check,fix_loop.sh}`; **valódi GPU-s futás még nem volt** az IV, V, VI lépésekkel.
 - RVC-tanítás (múlt): `sh run/rvc_all.sh`, monitor `python -m run.rvc_status`; a checkpointok (`thirdparty/rvc/logs/tf2hu_*`, 80 GB) törölhetők, ha kell a hely.
 
 ## Adatelrendezés (`/data/project/tf2hu`, felülírható: `TF2HU_DATA`)
@@ -98,8 +112,10 @@ végigpróbálva.
 | III.4 | Időkényszer: ha a generált klip hosszabb az eredetinél, újragenerálás vagy javaslat rövidebb szövegre, nincs vak nyújtás/zsugorítás | `timing_report.tsv` (eredeti vs. generált hossz, kockázat) Kód kész: `state/timing_report.tsv` (LONG >1,15x, SHORT <0,6x); a ±15 %-on kívüli klipek újrapróbája még nincs megírva. | folyamatban |
 | III.5 | Batch-futtató: beszélőnként folytatható generálás, seedek és paraméterek rögzítve, hibás takek megőrzése | `tts/<beszélő>/<útvonal>.wav` + `take_lineage` rekordok Kód kész és fut: `bash run/tts_all.sh` (10 CPU-réteg, 1 folyamat, ellenőrzés + max. 5 újrapróba), monitor: `python -m run.tts_status`, minták: `python -m run.tts_preview`. | kész |
 | III.6 | Whisper-érthetőségi kapu (hosszfüggő küszöb, legjobb take marad) | `run/tts_verify.py`, `state/tts_verify/<beszélő>.tsv`; 11 668 klip lefutott: 6167 ok / 5501 bad | kész |
-| III.7 | Természetellenes belső csend (>=0,5 s) determinisztikus vágása; a csendvágott klipekre tilos a fallback | `pipeline/gap_compact.py`, sidecar `state/gap_compact/<beszélő>.tsv`; 1351 klip, Whisper újraellenőrzés fut | folyamatban |
-| III.8 | F5-TTS fallback a maradék `bad` halmazra (csendvágottak kizárva), célhossz = eredeti hossz, utána Whisper, klipenként a jobb take | `run/fallback_run.py` (`agent/tasks/iii9-fallback-tts.md`) | folyamatban |
+| III.7 | Természetellenes belső csend (>=0,5 s) determinisztikus vágása; a csendvágott klipekre tilos a fallback | `pipeline/gap_compact.py`, sidecar `state/gap_compact/<beszélő>.tsv`; 1351 klip, 1608 s csend ki, a jobb take marad | kész |
+| III.8 | Kiejtési hiba (magyar szó angolos közelítéssel) szétválasztása a többi hibától egy magyar Whisperrel; csak ezek mennek F5-re | `run/pron_check.py` + `pipeline/pron_class.py`, `state/pron_check/<beszélő>.{tsv,f5.txt,retake.txt}`; 5440 bad: 1115 zaj, 960 kiejtés, 3365 egyéb | kész |
+| III.9 | F5-TTS fallback a kiejtési hibákra (célhossz = eredeti hossz, több seed, klipenként a jobb take) | `run/fallback_run.py`, `pipeline/fallback_tts.py`; smoke kész, a teljes futás a `run/fix_loop.sh`-ban | folyamatban |
+| III.10 | Drama 3 újrapróba (friss seed, max. 5 kör) a nem kiejtési, nem csendes hibákra | `run/fix_loop.sh` 3. lépés, `state/pron_check/<beszélő>.retake.txt` | folyamatban |
 
 ### IV. RVC utófeldolgozás (a magyar TTS ráhúzása a beszélő modelljére)
 

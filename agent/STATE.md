@@ -1,27 +1,22 @@
-# STATE (2026-11-26 ~03:30 CET)
+# STATE (2026-11-26 ~03:35 CET)
 
-## Állapot: III TTS szintézis kész (11 668/11 669), minőségjavítás folyik (csendvágás -> F5 fallback), utána IV RVC-konverzió
-- README "Munkafolytatás" tartalmazza a teljes tervet és a parancsokat; ez a fájl a pillanatnyi részlet.
-- Whisper-kapu (hosszfüggő küszöb): 6167 ok / 5501 bad. Drama 3 újrapróba körönként csak 13-32 %-ot javít => az újrapróba-kör kikerült a láncból (owner: kiejtési hiba a modell korlátja).
-- 1. csendvágás: `python -m pipeline.gap_compact --all` LEFUTOTT (1351 klip, sidecar `state/gap_compact/*.tsv`, régi take: `<wav dir>/_takes/<stem>.attempt<K-1>.wav`);
-  a Whisper-újraellenőrzés (`run.tts_verify --only-ids /tmp/gap_ids/<speaker>.txt`) FUT háttérben: `/tmp/tf2hu_scripts/verify_gap.sh` (kimenet /tmp/tf2hu_scripts/verify_gap.out, végén `ALLDONE`).
-  Ha elveszne a /tmp: az ids = a sidecar sorai, ahol `attempt` == a beszélő verify-táblájának következő próbaszáma (gap_compact.next_attempt).
-- 2. F5-fallback: impl-free (DeepSeek) építi `run/fallback_run.py` (spec: agent/tasks/iii9-fallback-tts.md); szabályok: a `state/gap_compact/*.tsv`-ben lévő klipekre TILOS; célhossz = eredeti hossz; referencia = a beszélő egy `ok` klipje; klipenként a jobb take marad (`tts_verify --only-ids`).
-  A teljes futást a parent indítja a smoke után. A GPU szabad, a játék maradjon zárva.
-- 3. Utána: mastering (`pipeline/mastering.py`: +-8 % auto, +-15 % határ), IV RVC (`rvc_sweep` -> `rvc_batch` -> `rvc_gate`), V isolator ha mérhetően javít, VI `encode_final` -> `run.install_dub` (owner jóváhagyás a telepítés előtt), szúrópróba.
-- Kész, tesztelt (229 teszt), valódi GPU-futás nélkül: IV-VI kód (rvc_batch, speaker_sim [EER 22,9 % => beszélői átlagkapu], rvc_gate, rvc_sweep, voice_isolator, mastering, encode_final, install_dub).
-
-## Parancsok
-- Monitor: `watch -n 15 /data/project/tf2hu/thirdparty/venv/bin/python -m run.tts_status` (verified/ok/bad/medián wer, stage). Minták: `python -m run.tts_preview --per-speaker 5`.
-- Python: `/data/project/tf2hu/thirdparty/venv/bin/python`; Whisper/RVC/torch: `thirdparty/rvc_env/bin/python`; hasonlóság: `thirdparty/gate_env`; isolator: `thirdparty/isolator_env`.
-- pgrep/pkill -f mintája a saját shellt is eltalálja: `[r]vc_train` alakot használj, külön hívásban.
+## Állapot: III szintézis kész; hibajavítás (fix_loop) indul; utána IV RVC-konverzió
+- A README "Munkafolytatás" és "Futtatási szabályok" a teljes terv/szabálykönyv. SZABÁLY: a hardvert mindig ki kell használni (VRAM ~22-23 GB, GPU ~100 %): kevés VRAM-ú folyamatból több párhuzamosan (Whisper batch 8 x3, F5 x6); Drama 3 (21 GB) egyedül.
+- Whisper-kapu: 6228 ok / 5440 bad. Besorolás kész (`state/pron_check/`): 1115 zaj (elfogadva), 960 kiejtési hiba -> F5 (`<speaker>.f5.txt`), 3365 egyéb -> Drama 3 újrapróba (`<speaker>.retake.txt`).
+- KÖVETKEZŐ: `SKIP_PRON=1 setsid nohup bash run/fix_loop.sh > /tmp/fix_loop.log 2>&1 &` (F5 4 seed, 6 proc + Whisper 3 shard; majd Drama 3 retake max 5 kör; záró besorolás). Figyelem: a retake kör a Drama 3-mal 21 GB-ot foglal, addig Whisper nem fér mellé.
+- Csendvágás (gap_compact) kész (1351 klip); az újrapróbázott klipekre újra kell futtatni mastering előtt: `--redo` opció még nincs (a sidecar azonosító szerint kihagy).
+- Kész, tesztelt (277 teszt), valódi GPU-futás nélkül: IV-VI kód (rvc_batch, speaker_sim, rvc_gate, rvc_sweep, voice_isolator, mastering, encode_final, install_dub).
 
 ## Owner döntések
-- Egyszerre egy pipeline-lépéssor; nincs kézi meghallgatás (automatikus kapuk); nincs pilot/részhalmaz-benchmark (teljes halmazon dolgozunk).
-- hhh, monoculus, robotok, sfx: copy (nincs RVC); a 913 nem-beszéd `rvc_only` klip RVC-n megy át. II.4, II.5 megszűnt. Zepheniah (MB-0027/28) a sor saját hangján. Max. újrapróba 5 volt, de a kör megszűnt.
-- Hosszas belső csendű klipekre tilos a fallback: csak csendvágás. Fallback = F5-TTS (owner tapasztalata). TF2 hangcsere működik secure hivatalos szervereken is.
-- Qwen leállítva; DeepSeek ingyenes kerete gyorsan kimerül (60 perc cooldown), olyankor Claude `general` alügynökök (owner engedély).
+- Egyszerre egy pipeline-lépéssor; nincs kézi meghallgatás (automatikus kapuk); nincs pilot/részhalmaz-benchmark; a hardvert ki kell használni.
+- Kiejtési hiba = magyar szó angolos közelítéssel (siker->sziker, céltábla->széltábla), a Drama 3 korlátja: csak erre F5; csendvágott klipekre tilos az F5; minden más hiba Drama 3 újrapróba friss seeddel (max 5 kör).
+- hhh, monoculus, robotok, sfx: copy; a 913 nem-beszéd rvc_only klip RVC-n megy át. Zepheniah (MB-0027/28) a sor saját hangján. TF2 hangcsere működik secure hivatalos szervereken is.
+- Qwen leállítva; DeepSeek keret gyorsan kimerül (60 perc cooldown), olyankor Claude `general` alügynök (owner engedély).
+
+## Parancsok
+- Monitor: `watch -n 15 /data/project/tf2hu/thirdparty/venv/bin/python -m run.tts_status`; minták: `python -m run.tts_preview --per-speaker 5`.
+- Python: `/data/project/tf2hu/thirdparty/venv/bin/python`; Whisper/RVC: `thirdparty/rvc_env/bin/python`; F5: `thirdparty/alt_tts_env/bin/python`; hasonlóság: `gate_env`; isolator: `isolator_env`.
+- pgrep/pkill -f mintája a saját shellt is eltalálja: `[r]vc_train` alakot használj, külön hívásban.
 
 ## Nyitott
-- A ±15 %-on kívüli LONG klipek (4296 klip, csak ~489 javul csendvágástól): mastering időillesztés + F5 célhossz; a maradék `needs_retake` döntés a mastering után.
-- 1 sor véglegesen hiányzik (ENGIN-0483, "Teleport épül."): a motor nem tud hangot adni rá; F5 fallbackkel pótolható.
+- A ±15 %-on kívüli LONG klipek (mastering időillesztés + needs_retake), 1 hiányzó sor (ENGIN-0483, F5-tel pótolható), a `different_words` osztály (2033 klip) tágabb kiejtési hiba is lehet: ha az F5 jól teljesít, a NEAR_MISS küszöb (0,65) lazítható.
