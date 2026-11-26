@@ -22,9 +22,16 @@ DEFAULT_MODEL_PATH = THIRDPARTY / "drama3-gguf/drama-3-backbone-8bit-F32-routers
 EXPECTED_MODEL_BYTES = 25_634_020_064
 EXPECTED_MODEL_SHA256 = "ea8b2e595026e6ec8570606d8633415ed3b016659f8415ba24de315e8ce60aeb"
 DEFAULT_CLI_PATH = THIRDPARTY / "audio.cpp-drama3/app/audiocpp_cli"
-EXPECTED_CLI_SHA256 = "9b6db466d6e40b71e4797295c729e314768649254ca5311baed29514a9f18569"
+# The development build's pins; a build on another machine writes thirdparty/audio.cpp-drama3/pins.json
+# (run/build_audiocpp.sh) and that file wins.
+from run import audiocpp_pins as _audiocpp_pins  # noqa: E402
+
+_PINS = _audiocpp_pins.load()
+EXPECTED_CLI_SHA256 = _PINS.get("audiocpp_cli", {}).get(
+    "sha256", "9b6db466d6e40b71e4797295c729e314768649254ca5311baed29514a9f18569")
 DEFAULT_SPEC_PATH = THIRDPARTY / "audio.cpp-drama3/model_specs/fish_drama3.json"
-EXPECTED_SPEC_SHA256 = "308bdc1018db79db6d692822a660d4409ac288251a370f20894badebe47c6889"
+EXPECTED_SPEC_SHA256 = _PINS.get("fish_drama3_spec", {}).get(
+    "sha256", "308bdc1018db79db6d692822a660d4409ac288251a370f20894badebe47c6889")
 DEFAULT_RUNTIME_DIR = THIRDPARTY / "audio.cpp-bin/runtime"
 DEFAULT_TMP_DIR = paths.TMP
 REQUIRED_RUNTIME_LIBS = ("libcudart.so.13", "libcublas.so.13", "libcublasLt.so.13", "libcufft.so.12")

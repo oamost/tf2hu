@@ -11,7 +11,8 @@ PY=/data/project/tf2hu/thirdparty/venv/bin/python
 RVC_PY=/data/project/tf2hu/thirdparty/rvc_env/bin/python
 LAYERS="${LAYERS:-10}"
 SPEAKERS="${SPEAKERS:-mann_brothers heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro}"
-ROUNDS="${ROUNDS:-5}"
+ROUNDS="${ROUNDS:-5}"          # verifier: retakes after which a bad line counts as failed
+RETAKE_ROUNDS="${RETAKE_ROUNDS:-0}"  # legacy blanket retake rounds; 0 = off (the repairs now run in run/repair_all.sh after the classification)
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 say() { echo "[$(date -Is)] $*"; }
 
@@ -58,7 +59,7 @@ verify_retaken() {
   printf '%s\n' $SPEAKERS | xargs -P "${VERIFY_JOBS:-2}" -I{} sh -c \
     "[ -s /tmp/tts_retry_{}.txt ] && $RVC_PY -m run.tts_verify --speaker {} --max-attempts $ROUNDS --batch-size 16 --only-ids /tmp/tts_retry_{}.txt || true"
 }
-for k in $(seq 1 "$ROUNDS"); do
+for k in $(seq 1 "$RETAKE_ROUNDS"); do
   say "stage 3: retake round $k"
   any=0
   for s in $SPEAKERS; do

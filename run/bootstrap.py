@@ -58,10 +58,56 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("f5_vocos_config", "vocos-mel-24khz/config.yaml", 461, "da9033922f969a47f0c160010226919e59f27761fd5066f3828d46de6650b0fc", "https://huggingface.co/charactr/vocos-mel-24khz/resolve/main/config.yaml"),
     DeclaredArtifact("f5_vocos_weights", "vocos-mel-24khz/pytorch_model.bin", 54_365_991, "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a", "https://huggingface.co/charactr/vocos-mel-24khz/resolve/main/pytorch_model.bin"),
     DeclaredArtifact("alt_tts_venv_python", "alt_tts_env/bin/python"),
+    # Whisper large-v3 (generic gate), its Hungarian fine-tune (pron_check second ASR) and the Piper Hungarian voices
+    # (native reference clips for F5); hash-pinned, `python -m run.bootstrap --download` fetches whatever is missing.
+    DeclaredArtifact("wlv3_added_tokens_json", "whisper-large-v3/added_tokens.json", 34_648, "3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0", "https://huggingface.co/openai/whisper-large-v3/resolve/main/added_tokens.json"),
+    DeclaredArtifact("wlv3_config_json", "whisper-large-v3/config.json", 1_272, "ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b", "https://huggingface.co/openai/whisper-large-v3/resolve/main/config.json"),
+    DeclaredArtifact("wlv3_generation_config_json", "whisper-large-v3/generation_config.json", 3_903, "fbdfa70135de9b1d31553393f14e80aaeb1936ea36576b2ba864055943c09d23", "https://huggingface.co/openai/whisper-large-v3/resolve/main/generation_config.json"),
+    DeclaredArtifact("wlv3_merges_txt", "whisper-large-v3/merges.txt", 493_869, "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6", "https://huggingface.co/openai/whisper-large-v3/resolve/main/merges.txt"),
+    DeclaredArtifact("wlv3_normalizer_json", "whisper-large-v3/normalizer.json", 52_666, "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd", "https://huggingface.co/openai/whisper-large-v3/resolve/main/normalizer.json"),
+    DeclaredArtifact("wlv3_preprocessor_config_json", "whisper-large-v3/preprocessor_config.json", 340, "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711", "https://huggingface.co/openai/whisper-large-v3/resolve/main/preprocessor_config.json"),
+    DeclaredArtifact("wlv3_special_tokens_map_json", "whisper-large-v3/special_tokens_map.json", 2_072, "1c70773c078cb2ca96e0fcff113102f1d3e2b1504272c3bb63b035d4a6700d87", "https://huggingface.co/openai/whisper-large-v3/resolve/main/special_tokens_map.json"),
+    DeclaredArtifact("wlv3_tokenizer_json", "whisper-large-v3/tokenizer.json", 2_480_617, "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca", "https://huggingface.co/openai/whisper-large-v3/resolve/main/tokenizer.json"),
+    DeclaredArtifact("wlv3_tokenizer_config_json", "whisper-large-v3/tokenizer_config.json", 282_843, "844b642c73a91359722f47b35705f7174686df33d252695d8572cf9ac03a6389", "https://huggingface.co/openai/whisper-large-v3/resolve/main/tokenizer_config.json"),
+    DeclaredArtifact("wlv3_vocab_json", "whisper-large-v3/vocab.json", 1_036_558, "e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387", "https://huggingface.co/openai/whisper-large-v3/resolve/main/vocab.json"),
+    DeclaredArtifact("wlv3hu_added_tokens_json", "whisper-large-v3-hu/added_tokens.json", 34_648, "3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/added_tokens.json"),
+    DeclaredArtifact("wlv3hu_config_json", "whisper-large-v3-hu/config.json", 1_267, "3e5084f3b01be0e5c9b7b8f4480381a0c1578440c6e5679d8cdbd4015a69fc23", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/config.json"),
+    DeclaredArtifact("wlv3hu_generation_config_json", "whisper-large-v3-hu/generation_config.json", 3_852, "85b72b50991fe079b3acba1823fc872fde61f6e036467f026edef4faf2672377", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/generation_config.json"),
+    DeclaredArtifact("wlv3hu_merges_txt", "whisper-large-v3-hu/merges.txt", 493_869, "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/merges.txt"),
+    DeclaredArtifact("wlv3hu_model_00001_of_00002_safetensors", "whisper-large-v3-hu/model-00001-of-00002.safetensors", 4_993_448_880, "8f24ab3108978c2b35f59a162f2cf9431be4506b24180caa37ab025fa7ea70d2", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/model-00001-of-00002.safetensors"),
+    DeclaredArtifact("wlv3hu_model_00002_of_00002_safetensors", "whisper-large-v3-hu/model-00002-of-00002.safetensors", 1_180_663_192, "33feddadea793a2072e38f0f4965d6b156326ad904d958f61e6a2cb059b82ca7", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/model-00002-of-00002.safetensors"),
+    DeclaredArtifact("wlv3hu_model_safetensors_index_json", "whisper-large-v3-hu/model.safetensors.index.json", 111_598, "42cd1e689ab096987f668b944b9440547114e00ecfe49304e3bc70167234d5b3", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/model.safetensors.index.json"),
+    DeclaredArtifact("wlv3hu_normalizer_json", "whisper-large-v3-hu/normalizer.json", 52_666, "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/normalizer.json"),
+    DeclaredArtifact("wlv3hu_preprocessor_config_json", "whisper-large-v3-hu/preprocessor_config.json", 340, "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/preprocessor_config.json"),
+    DeclaredArtifact("wlv3hu_special_tokens_map_json", "whisper-large-v3-hu/special_tokens_map.json", 2_072, "1c70773c078cb2ca96e0fcff113102f1d3e2b1504272c3bb63b035d4a6700d87", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/special_tokens_map.json"),
+    DeclaredArtifact("wlv3hu_tokenizer_json", "whisper-large-v3-hu/tokenizer.json", 2_480_617, "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/tokenizer.json"),
+    DeclaredArtifact("wlv3hu_tokenizer_config_json", "whisper-large-v3-hu/tokenizer_config.json", 282_843, "844b642c73a91359722f47b35705f7174686df33d252695d8572cf9ac03a6389", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/tokenizer_config.json"),
+    DeclaredArtifact("wlv3hu_vocab_json", "whisper-large-v3-hu/vocab.json", 1_036_558, "e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/vocab.json"),
+    DeclaredArtifact("piper_hu_hu_imre_medium_onnx", "piper-voices/hu_HU-imre-medium.onnx", 63_221_984, "bcec8e6e5404baca0fcaf2895da4d02d414d3340b9f80bd94a2112b5c67061ae", "https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx"),
+    DeclaredArtifact("piper_hu_hu_imre_medium_onnx_json", "piper-voices/hu_HU-imre-medium.onnx.json", 6_106, "76255f7f3e37ef4f8c10a3685ba1b6727647a002e902fcafa2a0e2ee233a05f1", "https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx.json"),
+    DeclaredArtifact("piper_hu_hu_berta_medium_onnx", "piper-voices/hu_HU-berta-medium.onnx", 63_221_984, "dfab34c778ca19b3c8aa9a87dc1f542def96810419920f51330567093068478b", "https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx"),
+    DeclaredArtifact("piper_hu_hu_berta_medium_onnx_json", "piper-voices/hu_HU-berta-medium.onnx.json", 6_109, "82683edde9a71a9779660bfa5b06e277236d8c196dc75141d363a00c8aac8efa", "https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx.json"),
     # IV.3 speaker-similarity gate (run/gate_env.py, pinned HF revision 0f99f2d0).
     DeclaredArtifact("speaker_sim_ecapa", "speechbrain/spkrec-ecapa-voxceleb/embedding_model.ckpt", 83_316_686, "0575cb64845e6b9a10db9bcb74d5ac32b326b8dc90352671d345e2ee3d0126a2", "https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb/resolve/0f99f2d0ebe89ac095bcc5903c4dd8f72b367286/embedding_model.ckpt"),
 )
 
+
+def _with_local_pins(artifacts: tuple[DeclaredArtifact, ...]) -> tuple[DeclaredArtifact, ...]:
+    """Locally built audio.cpp artifacts: ``thirdparty/audio.cpp-drama3/pins.json`` (written by
+    ``run/build_audiocpp.sh``) overrides the built-in size/SHA-256 of the development build."""
+    from run import audiocpp_pins
+    pins = audiocpp_pins.load()
+    if not pins:
+        return artifacts
+    out = []
+    for artifact in artifacts:
+        pin = pins.get(artifact.name)
+        out.append(DeclaredArtifact(artifact.name, artifact.rel_path, pin["bytes"], pin["sha256"], artifact.url)
+                   if pin else artifact)
+    return tuple(out)
+
+
+DECLARED_ARTIFACTS = _with_local_pins(DECLARED_ARTIFACTS)
 
 def _target(artifact: DeclaredArtifact, root: str | Path) -> Path:
     rel = Path(artifact.rel_path)
