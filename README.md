@@ -21,8 +21,9 @@ az RVC-fázisban a legjobb minőség a cél (idő nem szempont); az RVC a VRAM-o
 1. **A hardvert mindig ki kell használni.** Minden GPU-s lépés előtt `nvidia-smi`: a VRAM-ot ~22–23 GB-ig, a GPU-kihasználtságot ~100 %-ig kell tölteni. Ha egy folyamat kevesebbet használ (pl. 8 GB a 23,5-ből), **több párhuzamos folyamatot** kell indítani
    (beszélő- vagy klip-szeletek szerint), nem egyet. Egy folyamat által elérhető kihasználtság nem elég érv.
 2. A mért VRAM-igények (24 GB-os kártya, ~23,5 GB használható): Drama 3 `cpu_expert_layers=10` ~21 GB (egyedül fut; 8 réteg OOM-ra futott, két folyamat nem fér el), Whisper large-v3 ~8,4 GB batch 16 / ~5,6 GB batch 8 (**3 párhuzamos folyamat**, batch 8),
-   F5-TTS ~1,4 GB (**6 párhuzamos folyamat**, vagy a Drama 3 mellett is elfér), RVC-tanítás ~10–11 GB/folyamat (2 párhuzamos), speaker-sim <1 GB.
+   F5-TTS ~1,4 GB (**8 párhuzamos folyamat**, CPU-kötött; a Drama 3 mellett is elfér), RVC-tanítás ~10–11 GB/folyamat (2 párhuzamos), speaker-sim <1 GB.
 3. CPU: 16 mag. A CPU-s munkákat (mastering, kódolás, csendvágás) a GPU-s futtatás mellett, `nice -n 10`-zel és ≤ 4 párhuzamos munkával kell futtatni.
+   **Az asztal reagálóképessége számít (owner):** a hosszú háttérfutásokat `nice -n 15`-tel indítjuk, és a CPU-t nem terheljük 100 % fölé: az F5 8 párhuzamos folyamat (a 12 már akasztotta az asztalt; a terhelés 18 volt a 16 magon), a Whisper 3 shard.
 4. Több folyamat esetén **ugyanazt a beszélőt/klipet soha nem dolgozhatja két folyamat** (lásd `--speakers`, `--skip-existing`, a beszélők szétosztása); a futtatók (`run/tts_all.sh`, `run/fix_loop.sh`) ezt már így csinálják.
 5. A hosszú futásokat `setsid nohup`-pal indítjuk, a monitor külön terminálban fut (`python -m run.tts_status`).
 
