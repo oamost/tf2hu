@@ -1,0 +1,106 @@
+"""Second opinion on every failed clip: pronunciation error, or something else? (owner policy)
+
+    thirdparty/rvc_env/bin/python -m run.pron_check --all [--batch-size 16]
+
+For each speaker, the clips whose NEWEST Whisper-gate verdict is ``bad`` are transcribed again with the
+Hungarian fine-tuned Whisper (``thirdparty/whisper-large-v3-hu``, Apache-2.0).  Then:
+
+* the Hungarian ASR accepts the clip (same length-aware gate)         -> ``noise_ok``: accepted as is;
+* both ASRs fail it and ``pipeline.pron_class`` sees a distorted word  -> ``pronunciation`` -> F5;
+* anything else (loop, empty, swallowed/extra words, ASR disagreement)  -> ``retake_other`` -> Drama 3 retakes.
+
+Clips listed in ``state/gap_compact/<speaker>.tsv`` (silence was cut) are NEVER sent to F5: a
+``pronunciation`` verdict on them is turned into ``retake_other`` (reason ``gap_clip``).
+
+Output per speaker: ``state/pron_check/<speaker>.tsv`` (id class reason wer_generic wer_hu hyp_generic hyp_hu),
+``<speaker>.f5.txt`` and ``<speaker>.retake.txt`` (one id per line).  The generic gate's table is not modified.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+import paths
+from pipeline import pron_class
+from pipeline.gap_compact import read_sidecar
+from run import tts_batch as batch
+from run import tts_verify as verify
+
+HU_MODEL_DIR = paths.THIRDPARTY / "whisper-large-v3-hu"
+HEADER = ("id", "class", "reason", "wer_generic", "wer_hu", "ref_text", "hyp_generic", "hyp_hu")
+
+
+def newest_bad(speaker: str) -> list[dict]:
+    table = paths.STATE / "tts_verify" / f"{speaker}.tsv"
+    if not table.is_file():
+        return []
+    newest: dict[str, dict] = {}
+    for row in verify.read_table(table):
+        newest[row["id"]] = row
+    return [row for row in newest.values() if row.get("verdict") == "bad"]
+
+
+def decide(row: dict, hyp_hu: str, gap_ids: set[str]) -> tuple[str, str, float]:
+    """(class, reason, hu error) for one failed clip; pure given the transcript."""
+    result = verify.evaluate(row["ref_text"], hyp_hu)
+    if result["verdict"] == "ok":
+        return "noise_ok", "hu_asr_accepts", result["wer"]
+    klass, reason = pron_class.classify_failure(
+        verify.normalise(row["ref_text"]), verify.normalise(row["hyp_text"]),
+        verify.normalise(hyp_hu))
+    if klass == "pronunciation" and row["id"] in gap_ids:
+        return "retake_other", "gap_clip", result["wer"]
+    return klass, reason, result["wer"]
+
+
+def run_speaker(speaker: str, transcribe, out_root: Path | None = None) -> dict:
+    out = Path(out_root) if out_root is not None else paths.STATE / "pron_check"
+    out.mkdir(parents=True, exist_ok=True)
+    rows = [r for r in newest_bad(speaker) if Path(r["path"]).is_file()]
+    gap_ids = set(read_sidecar(speaker))
+    hypotheses = transcribe([r["path"] for r in rows]) if rows else []
+    results = []
+    for row, hyp_hu in zip(rows, hypotheses):
+        klass, reason, wer_hu = decide(row, hyp_hu, gap_ids)
+        results.append((row["id"], klass, reason, row["wer"], f"{wer_hu:.4f}",
+                        row["ref_text"], row["hyp_text"], hyp_hu))
+    tmp = out / f"{speaker}.tsv"
+    with tmp.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        writer.writerow(HEADER)
+        writer.writerows(results)
+    f5 = [r[0] for r in results if r[1] == "pronunciation"]
+    retake = [r[0] for r in results if r[1] == "retake_other"]
+    (out / f"{speaker}.f5.txt").write_text("".join(i + "\n" for i in f5), encoding="utf-8")
+    (out / f"{speaker}.retake.txt").write_text("".join(i + "\n" for i in retake), encoding="utf-8")
+    return {"speaker": speaker, "bad": len(rows), "noise_ok": sum(r[1] == "noise_ok" for r in results),
+            "pronunciation": len(f5), "retake": len(retake)}
+
+
+def main(argv=None, *, transcribe=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--speaker")
+    group.add_argument("--all", action="store_true")
+    parser.add_argument("--batch-size", type=int, default=16)
+    args = parser.parse_args(argv)
+    speakers = (sorted(p.stem for p in (paths.STATE / "tts_verify").glob("*.tsv"))
+                if args.all else [args.speaker])
+    if transcribe is None:
+        transcribe = verify.whisper_transcriber(HU_MODEL_DIR, batch_size=args.batch_size)
+    totals = {"bad": 0, "noise_ok": 0, "pronunciation": 0, "retake": 0}
+    print(f"{'speaker':<14}{'bad':>6}{'noise_ok':>9}{'pronunc':>9}{'retake':>8}")
+    for speaker in speakers:
+        report = run_speaker(speaker, transcribe)
+        for key in totals:
+            totals[key] += report[key]
+        print(f"{speaker:<14}{report['bad']:>6}{report['noise_ok']:>9}{report['pronunciation']:>9}{report['retake']:>8}", flush=True)
+    print(f"{'TOTAL':<14}{totals['bad']:>6}{totals['noise_ok']:>9}{totals['pronunciation']:>9}{totals['retake']:>8}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
