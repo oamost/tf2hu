@@ -51,19 +51,26 @@ if [ "${SKIP_FILL:-0}" != 1 ]; then
 fi
 
 say "stage 2: verification"
-verify
+[ "${SKIP_VERIFY:-0}" = 1 ] || verify
+# Retake rounds. The retry list comes from the NEWEST verdicts already in the table (--emit-only: no
+# re-transcription); after the round only the retaken clips are verified again. verify_retaken: Whisper, VERIFY_JOBS at once.
+verify_retaken() {
+  printf '%s\n' $SPEAKERS | xargs -P "${VERIFY_JOBS:-2}" -I{} sh -c \
+    "[ -s /tmp/tts_retry_{}.txt ] && $RVC_PY -m run.tts_verify --speaker {} --max-attempts $ROUNDS --batch-size 16 --only-ids /tmp/tts_retry_{}.txt || true"
+}
 for k in $(seq 1 "$ROUNDS"); do
   say "stage 3: retake round $k"
   any=0
   for s in $SPEAKERS; do
     ids="/tmp/tts_retry_${s}.txt"
-    $RVC_PY -m run.tts_verify --speaker "$s" --max-attempts "$ROUNDS" --limit 0 --emit-retry "$ids" >/dev/null 2>&1
+    $RVC_PY -m run.tts_verify --speaker "$s" --max-attempts "$ROUNDS" --emit-only --emit-retry "$ids" >/dev/null 2>&1
     if [ -s "$ids" ]; then
       any=1; say "retake $s: $(wc -l < "$ids") clips, attempt $k"
       $PY -m run.tts_batch --speaker "$s" --only-ids "$ids" --attempt "$k" --batch-size 48 --threads 8 --cpu-expert-layers "$LAYERS" || say "retake $s FAILED rc=$?"
     fi
   done
   [ "$any" = 0 ] && break
-  verify
+  say "stage 3: verify the retaken clips (round $k)"
+  verify_retaken
 done
 say "done"

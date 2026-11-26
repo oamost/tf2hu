@@ -486,3 +486,37 @@ def test_better_retake_is_kept(env):
     assert (newest["attempt"], newest["verdict"], newest["swapped"]) == ("1", "ok", "0")
     assert final.read_bytes() == b"RIFF-better-retake"
     assert not (final.parent / "_takes").exists()
+
+
+def test_emit_only_reads_the_table_and_transcribes_nothing(tmp_path, capsys):
+    """The retry list must come from the newest verdicts already in the table (iii8 follow-up)."""
+    import csv
+    import run.tts_verify as tv
+    state = tmp_path / "state"
+    (state / "tts_verify").mkdir(parents=True)
+    header = list(tv.COLUMNS)
+    rows = [
+        {"id": "H-1", "verdict": "bad", "attempt": "0", "wer": "0.9"},
+        {"id": "H-2", "verdict": "ok", "attempt": "0", "wer": "0.0"},
+        {"id": "H-3", "verdict": "bad", "attempt": "0", "wer": "0.8"},
+        {"id": "H-3", "verdict": "ok", "attempt": "1", "wer": "0.1"},   # fixed by a retake
+        {"id": "H-4", "verdict": "bad", "attempt": "2", "wer": "0.7"},  # exhausted at max 2
+    ]
+    with open(state / "tts_verify" / "heavy.tsv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(header)
+        for r in rows:
+            full = {c: "" for c in header}
+            full.update(r)
+            w.writerow([full[c] for c in header])
+    lines = tmp_path / "lines.tsv"
+    lines.write_text("speaker\tpath\tid\thungarian\ttags\toriginal_duration_sec\ttiming_risk\ttts_text\tcategory\trule\n", encoding="utf-8")
+    out = tmp_path / "retry.txt"
+
+    def boom(_paths):
+        raise AssertionError("must not transcribe in --emit-only mode")
+
+    assert tv.run(speaker="heavy", lines=lines, state_root=state, tts_root=tmp_path / "tts",
+                  max_attempts=2, emit_retry=out, emit_only=True, transcribe=boom) == 0
+    assert out.read_text().split() == ["H-1"]  # H-2 ok, H-3 fixed, H-4 exhausted
+    assert "H-4" in (state / "tts_failed.tsv").read_text()

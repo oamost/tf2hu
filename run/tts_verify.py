@@ -401,7 +401,8 @@ def run(*, speaker: str, lines: Path | None = None,
         threshold: float | None = None, limit: int | None = None,
         max_attempts: int = DEFAULT_MAX_ATTEMPTS, emit_retry: Path | None = None,
         transcribe=None, batch_size: int = DEFAULT_BATCH_SIZE,
-        state_root: Path | None = None, tts_root: Path | None = None) -> int:
+        state_root: Path | None = None, tts_root: Path | None = None,
+        emit_only: bool = False, only_ids: Path | None = None) -> int:
     """Verify one speaker's generated clips; returns 0 (the result is a table)."""
     if not batch.SLUG.match(speaker):
         raise ValueError("speaker must be a lowercase slug")
@@ -419,8 +420,14 @@ def run(*, speaker: str, lines: Path | None = None,
     planned = [(row, batch.output_path(speaker, row["path"], tts)) for row in rows]
     present = [pair for pair in planned if pair[1].is_file()]
     missing = len(planned) - len(present)
+    if only_ids is not None:
+        wanted = {line.strip() for line in Path(only_ids).read_text(encoding="utf-8").splitlines()
+                  if line.strip()}
+        present = [pair for pair in present if pair[0]["id"] in wanted]
     if limit is not None:
         present = present[:limit]
+    if emit_only:
+        present = []  # no transcription: the retry list comes from the table
 
     table = state / "tts_verify" / f"{speaker}.tsv"
     history = read_table(table)
@@ -466,8 +473,18 @@ def run(*, speaker: str, lines: Path | None = None,
 
     all_rows = history + [dict(item, wer=f"{item['wer']:.4f}") for item in scored]
     bad = [item for item in scored if item["verdict"] == "bad"]
-    retry = [item for item in bad if item["attempt"] < max_attempts]
-    exhausted = [item for item in bad if item["attempt"] >= max_attempts]
+    if emit_only:
+        # Newest verdict per id from the table: nothing is transcribed in this mode.
+        newest: dict[str, dict] = {}
+        for old in history:
+            newest[old["id"]] = old
+        pool = [dict(old, wer=float(old.get("wer") or 0), attempt=int(old.get("attempt") or 0))
+                for old in newest.values() if old.get("verdict") == "bad"]
+        retry = [item for item in pool if item["attempt"] < max_attempts]
+        exhausted = [item for item in pool if item["attempt"] >= max_attempts]
+    else:
+        retry = [item for item in bad if item["attempt"] < max_attempts]
+        exhausted = [item for item in bad if item["attempt"] >= max_attempts]
     mean = sum(item["wer"] for item in scored) / len(scored) if scored else 0.0
     metrics = {}
     for item in scored:
@@ -514,6 +531,11 @@ def main(argv=None, *, transcribe=None) -> int:
                         help="write the ids to re-synthesise, one per line")
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE,
                         help="clips per Whisper batch (default 16)")
+    parser.add_argument("--emit-only", action="store_true",
+                        help="transcribe nothing; with --emit-retry write the retry list from "
+                             "the newest verdicts already in the table")
+    parser.add_argument("--only-ids", type=Path, default=None,
+                        help="verify only the ids listed in FILE (one per line), e.g. the retaken clips")
     args = parser.parse_args(argv)
     if not batch.SLUG.match(args.speaker):
         parser.error("speaker must be a lowercase slug")
@@ -527,10 +549,13 @@ def main(argv=None, *, transcribe=None) -> int:
         parser.error("--batch-size must be positive")
     if args.lines is not None and not args.lines.is_file():
         parser.error(f"lines table not found: {args.lines}")
+    if args.only_ids is not None and not args.only_ids.is_file():
+        parser.error(f"ids file not found: {args.only_ids}")
     return run(speaker=args.speaker, lines=args.lines, threshold=args.threshold,
                limit=args.limit, max_attempts=args.max_attempts,
                emit_retry=args.emit_retry, transcribe=transcribe,
-               batch_size=args.batch_size)
+               batch_size=args.batch_size, emit_only=args.emit_only,
+               only_ids=args.only_ids)
 
 
 if __name__ == "__main__":

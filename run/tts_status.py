@@ -49,11 +49,13 @@ def verify_counts() -> dict[str, dict]:
             for row in csv.DictReader(fh, delimiter="\t"):
                 latest[row["id"]] = row
         c = {"ok": 0, "bad": 0, "attempt": 0, "wer": 0.0}
+        values = []
         for row in latest.values():
+            values.append(float(row.get("wer") or 0))
             c["ok" if row.get("verdict") == "ok" else "bad"] += 1
             c["attempt"] = max(c["attempt"], int(row.get("attempt") or 0))
-            c["wer"] += float(row.get("wer") or 0)
-        c["wer"] /= max(len(latest), 1)
+        values.sort()
+        c["wer"] = values[len(values) // 2] if values else 0.0  # median: a Whisper loop gives outliers > 10
         counts[table.stem] = c
     return counts
 
