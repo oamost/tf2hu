@@ -233,6 +233,15 @@ def best_error(rows, line_id: str) -> float:
     return min(values) if values else 0.0
 
 
+def row_of_attempt(rows, line_id: str, attempt: int):
+    """The newest table row of ``line_id`` recorded at exactly ``attempt`` (or None)."""
+    found = None
+    for row in rows:
+        if row.get("id") == line_id and reads_as_int(row.get("attempt")) == attempt:
+            found = row
+    return found
+
+
 def best_earlier(rows, line_id: str, attempt: int):
     """``(error, attempt)`` of the best take of a line before ``attempt``."""
     best = None
@@ -462,6 +471,16 @@ def run(*, speaker: str, lines: Path | None = None,
                                                    attempt, best):
                 item["swapped"] = 1
                 kept += 1
+                # The final file is the EARLIER take again, so the newest row must describe that
+                # take (its verdict/error/transcript); otherwise every consumer of the table
+                # (status, fallback selection) would treat a good clip as bad.
+                restored = row_of_attempt(history, item["id"], best[1])
+                if restored is not None:
+                    item["wer"] = float(restored["wer"])
+                    item["verdict"] = restored.get("verdict") or item["verdict"]
+                    item["metric"] = restored.get("metric") or item["metric"]
+                    item["hyp_text"] = restored.get("hyp_text", item["hyp_text"])
+                    item["limit"] = restored.get("limit", item["limit"])
 
     if scored:
         ensure_columns(table)

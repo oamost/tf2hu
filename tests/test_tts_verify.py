@@ -461,7 +461,9 @@ def test_worse_retake_is_replaced_by_the_best_earlier_take(env):
 
     assert verify.run(speaker="heavy", lines=lines, transcribe=transcriber) == 0
     newest = verify_rows(env)[-1]
-    assert (newest["attempt"], newest["wer"], newest["swapped"]) == ("1", "0.5000", "1")
+    # the row now describes the take that is the final file again (the earlier, better one)
+    assert (newest["attempt"], newest["wer"], newest["swapped"], newest["verdict"]) == (
+        "1", "0.2500", "1", "ok")
     assert final.read_bytes() == b"RIFF-better-take"      # the best take is the final file
     assert (takes / "bad.attempt1.wav").read_bytes() == b"RIFF-worse-retake"
     assert not earlier.exists()
