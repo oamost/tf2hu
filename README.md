@@ -124,3 +124,43 @@ Státusz: **kész** / **folyamatban** / **todo**. A „folyamatban” jelentése
 | VI.3 | Overlay-telepítés/eltávolítás a `tf/custom/tf2hu_hungarian_vo` alá (stock fájlok érintetlenek); **telepítés előtt owner jóváhagyás** | `python -m run.install_dub --install / --remove / --status` | folyamatban |
 | R.2 | A teljes újraépítés végigfuttatása nulláról egy tiszta gépen (a `rebuild.sh` eddig csak `--dry-run`-nal tesztelt; az `audio.cpp` új gépi fordítása nem) | `rebuild.sh`, `docs/REBUILD.md` | todo |
 | S.1 | Végső szúrópróba: kb. 20 véletlen klip, eredeti és kész magyar egymás után (ember) | `python -m run.tts_preview` | todo |
+
+## Értékelés (2026-11-26, őszinte pontozás)
+
+Fenntartás: a végterméket **még nem hallottuk**; az RVC-konverzió, a mastering és a csomagolás valódi adaton nem futott, ezért a „várható végeredmény” csak becslés.
+
+| Szempont | Pont | Miért |
+|---|---|---|
+| **Az alapprobléma nehézsége** | **8,5 / 10** | Egyéni léptékhez nagyon nehéz, profi stúdióhoz képest közepes. |
+| **A pipeline mérnöki minősége** | **8 / 10** | Folytatható, klipenként követhető (take-ek, lineage), automatikus kapuk, 296 teszt, reprodukálható újraépítés, tudatos hardverkihasználás. |
+| **Mennyire élvonalbeli** | **6 / 10** | Az eszközök korszerűek, az architektúra konzervatív. |
+| **A várható végeredmény** | **~6 / 10 (becslés)** | Az érthetőség valószínűleg jó, a karakterhűség és a prozódia bizonytalan. |
+
+**Miért nehéz az alapprobléma (8,5):**
+- Kb. 11 700 rövid, érzelmes, karakterhez kötött sort kell **magyarul** szinkronizálni úgy, hogy a hangszín, az indulat és az **időzítés** megmarad (a játék a pontos hosszra épül).
+- Magyar nyelvre alig van jó nyílt TTS: a Drama 3 a magyar hangokat angolos közelítéssel mondja, és ez a leggyengébb pontja.
+- Nincs ground truth: automatikusan nem tudjuk, mi „szól jól”; a minőség-ellenőrzés közvetett (Whisper-átirat, beszélő-embedding).
+- A profi szinkron részeit (színészi játék, szájszinkron, rendezés) nem is próbáljuk megoldani.
+
+**Mi erős (8):** a tanulságok beépültek, és mérésre épülnek: „jobb take marad” logika, hibabesorolás két ASR-rel, determinisztikus csendvágás, reprodukálhatóság. A hibákat mérések fogták meg: a kapu átengedi az egyetlen torzult szót, az F5 örökli a referencia akcentusát, a verifier archív-névhibája ~350 jó klipet rontott el.
+
+**Miért csak 6 az élvonalbeli:**
+- *Korszerű:* Drama 3 (MoE, érzelemvezérelt TTS), F5-TTS, Whisper large-v3 és magyar finomhangolása, Rubber Band R3.
+- *Konzervatív vagy elavult:* az RVC 2023-as technika, az ECAPA 2020-as (és rosszul szétválaszt rövid, kiabált klipeken: EER 22,9 %), a TTS→RVC kétlépcsős felépítés a legkisebb kockázatú, de nem a csúcs. A kaszkád két rendszere két műtermékforrás, és az eredeti **előadás** (prozódia, hangsúly, időzítés) csak referenciaklipként és érzelem-tagként jut be.
+- Magyarra nyílt, kész beszéd-beszéd szinkronmodell tudomásunk szerint nincs, ezért a kaszkád a járható út; a „jobb” nem modellcserétől jön, hanem attól, hogy az eredeti előadásból többet használunk fel.
+
+**A minőség gyenge pontjai (a mért számokból):**
+- A jó klipek aránya ~73 %, és ez egy **gyenge kapu** szerint van, amely a rejtett torzulásokat nem fogja meg.
+- Az F5 a hibás halmaz csak ~25–40 %-át javítja, a Drama 3 újrapróba körönként ~15–25 %-ot.
+- Az időzítés a klipek ~52 %-ában túl hosszú; a +20 %-os gyorsítás hallhatóan sietősebb hangot ad.
+- Az RVC-minőség beszélőnként eltérő lesz (a Pyro, a Mann Brothers és a Bombinomicon kevés adatból tanult).
+
+### Fejlesztési irányok (nincs elvégezve, nincs eldöntve)
+
+Az eredeti angol előadás **durva prozódiájának** átvitele a magyar klipre (nem a finom hanglejtésé: a magyar és az angol intonáció eltér, a magyarban fix az első szótagi hangsúly):
+1. **Időzítés időtérképpel** az egyenletes gyorsítás helyett: a frázishatárok és szünetek az eredetihez igazodnak, a magyar beszéd frázisonként nyúlik/tömörödik (±20 %-on belül, Rubber Band `--timemap`). Ez a leginkább biztos nyereség, és a mastering cseréje.
+2. **Hangerő-burkoló átvitele** (±6 dB határon belül): a kiabált és a csendes részek érzete.
+3. **Hangmagasság-átvitel kísérletként**: az eredeti f0 relatív alakja külső f0-görbeként az RVC-nek (az RVC WebUI-nak van ilyen bemenete, az itteni CLI-t módosítani kellene; ellenőrizendő). Nagy kockázat: csak durván, és automatikus visszaváltással, ha a Whisper-érthetőség romlik.
+4. **Automatikus kapu:** prozódia-korreláció az eredetivel és változatlan érthetőség; klipenként a jobb változat marad.
+
+További irányok: szó-szintű javítás (a hibás szót újragenerálni és beilleszteni egy egész klip eldobása helyett), karakterenként finomhangolt, egylépcsős TTS (kockázat: az angol adaton a magyar hangtan elveszhet, kis beszélőknél kevés az adat).
