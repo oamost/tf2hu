@@ -114,7 +114,7 @@ Státusz: **kész** / **folyamatban** / **todo**. A „folyamatban” jelentése
 
 | # | Mit | Kimenet | Státusz |
 |---|---|---|---|
-| III.10 | Drama 3 újrapróba (friss seed): az 1–3. kör kész, a 4. kör SZÜNETEL (félig), az 5. kör kimarad (owner döntés, később pótolható); folytatás: `bash run/resume_repairs.sh` | `run/fix_loop.sh`, `run/resume_repairs.sh`, `state/pause/` | folyamatban |
+| III.10 | Drama 3 újrapróba (friss seed): az 1–3. kör kész, a 4. kör SZÜNETEL (félig), az 5. kör a 4. után fut (owner döntés: mind az 5 kör kell); folytatás: `bash run/resume_repairs.sh` | `run/fix_loop.sh`, `run/resume_repairs.sh`, `state/pause/` | folyamatban |
 | III.11 | A fennmaradó hibás klipek sorsa az 5. kör után (a legjobb take marad; a kapu szigorúságának felülvizsgálata) és a ±15 %-on kívüli hosszak (mastering gyorsítás után maradó átnyúlás > 2 s) listája | `state/mastering/<beszélő>.retake.txt`, `state/tts_verify/` | todo |
 | IV.1–2 | RVC-konverzió beszélőnként a saját modellel (a TTS-klipek és a 913 `rvc_only` nem-beszéd klip) | `converted/<beszélő>/`; `pipeline/rvc_batch.py` (valódi GPU-futás még nem volt) | folyamatban |
 | IV.3 | Automatikus minőségkapu + paraméter-sweep: beszélői átlag-hasonlóság (ECAPA, kalibrált), Whisper-WER, f0, hossz | `pipeline/{speaker_sim,rvc_gate,rvc_sweep}.py`, `state/rvc_prosody/`, `state/rvc_params/` (nem futott valódi adaton) | folyamatban |

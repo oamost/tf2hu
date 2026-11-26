@@ -3,9 +3,9 @@
 ## Állapot (2026-11-26 ~17:35): SZÜNETEL (owner kérésére) - a Drama 3 újrapróba a 4. körben megállt
 - A lánc leállítva, a GPU szabad, a félbehagyott klipek visszaállítva (restore_missing: 28 klip). Jó klip a szünetkor: 76,3 % (8907/11668); a 4. kör eddigi retake-jei még nincsenek verifikálva.
 - 4. kör: kész a mann_brothers, heavy, scout, soldier, merasmus, administrator, demoman első 48 klipje (state/pause/round4_done_*.txt, 1246 klip). Hátra: demoman maradék, sniper, spy, engineer, medic, pauling, wheatley, blutarch, redmond, bombinomicon, pyro.
-- FOLYTATÁS: `setsid nohup bash run/resume_repairs.sh > /tmp/resume_repairs.log 2>&1 &` - visszaállít, verifikálja a szünet előtti 4. körös retake-eket, folytatja a 4. kört (azokat nem ismétli), AZUTÁN megáll: az 5. kör kimarad (owner elfogadta, ROUNDS=4); a fix_loop záró lépései (pron_check + F5 pass 9) lefutnak.
+- FOLYTATÁS: `setsid nohup bash run/resume_repairs.sh > /tmp/resume_repairs.log 2>&1 &` - visszaállít, verifikálja a szünet előtti 4. körös retake-eket, folytatja a 4. kört (azokat nem ismétli), AZUTÁN lefut az 5. kör is (owner végleges döntése: mind az 5 kör kell, ROUNDS=5); a fix_loop záró lépései (pron_check + F5 pass 9) a végén futnak.
 - Utána: restore_missing, reeval_verify, gap_compact az újrapróbázott klipekre (--redo hiányzik), záró besorolás; majd IV (`./rebuild.sh --only convert`), mastering (gyorsítás <= +20 %), kódolás, telepítés (owner jóváhagyás!), szúrópróba (`python -m run.tts_preview --per-speaker 5 --good-only`).
-- Retake `FAILED rc=1` = néhány sor generation_limit_reached, ismert, nem hiba. Az 5. kör később pótolható (ROUND_START=5 ROUNDS=5).
+- Retake `FAILED rc=1` = néhány sor generation_limit_reached, ismert, nem hiba. Az 5. kör része a folytatásnak (a resume script a 4. kör után viszi).
 - Hardver-szabály: VRAM ~22-23 GB, de az asztal reagálóképessége számít: nice 15, F5 <= 8 proc, Whisper 3 shard. Dashboard: `watch -n 15 .../python -m run.tts_status`.
 
 ## Owner döntések
