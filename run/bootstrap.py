@@ -49,6 +49,15 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("rvc_pretrained_d48k", "rvc/assets/pretrained_v2/f0D48k.pth", 142_875_703, "2269b73c7a4cf34da09aea99274dabf99b2ddb8a42cbfb065fb3c0aa9a2fc748", "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/pretrained_v2/f0D48k.pth"),
     DeclaredArtifact("rvc_rmvpe", "rvc/assets/rmvpe/rmvpe.pt", 181_184_272, "6d62215f4306e3ca278246188607209f09af3dc77ed4232efdd069798c4ec193", "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt"),
     DeclaredArtifact("whisper_large_v3", "whisper-large-v3/model.safetensors", 3_087_130_976, "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95", "https://huggingface.co/openai/whisper-large-v3/resolve/main/model.safetensors"),
+    # III.9 Hungarian fallback TTS (run/alt_tts_env.py): F5-TTS Hungarian fine-tune
+    # (Maxdorger29/f5-tts-hungarian, CC-BY-NC-4.0, F5-TTS v1 Base) + its vocos vocoder
+    # (charactr/vocos-mel-24khz). Pinned by SHA-256, not by HF revision.
+    DeclaredArtifact("f5_tts_hungarian_checkpoint", "f5-tts-hungarian/model_last_final.safetensors", 671_699_880, "e0faed30c66650c5b321d6dccdbd0b53e672ba65cf16afa681e66dda95b22b1c", "https://huggingface.co/Maxdorger29/f5-tts-hungarian/resolve/main/model_last_final.safetensors"),
+    DeclaredArtifact("f5_tts_hungarian_vocab", "f5-tts-hungarian/vocab.txt", 228, "6d234b4abf247e977fb98521052fcb569a065447aa0ec312d6642878b8d316ac", "https://huggingface.co/Maxdorger29/f5-tts-hungarian/resolve/main/vocab.txt"),
+    DeclaredArtifact("f5_tts_hungarian_config", "f5-tts-hungarian/config.json", 1_374, "13cb7afbff3890b48e48d17dcd6afa68301937daf367c5eb4b053f2b29e85c69", "https://huggingface.co/Maxdorger29/f5-tts-hungarian/resolve/main/config.json"),
+    DeclaredArtifact("f5_vocos_config", "vocos-mel-24khz/config.yaml", 461, "da9033922f969a47f0c160010226919e59f27761fd5066f3828d46de6650b0fc", "https://huggingface.co/charactr/vocos-mel-24khz/resolve/main/config.yaml"),
+    DeclaredArtifact("f5_vocos_weights", "vocos-mel-24khz/pytorch_model.bin", 54_365_991, "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a", "https://huggingface.co/charactr/vocos-mel-24khz/resolve/main/pytorch_model.bin"),
+    DeclaredArtifact("alt_tts_venv_python", "alt_tts_env/bin/python"),
     # IV.3 speaker-similarity gate (run/gate_env.py, pinned HF revision 0f99f2d0).
     DeclaredArtifact("speaker_sim_ecapa", "speechbrain/spkrec-ecapa-voxceleb/embedding_model.ckpt", 83_316_686, "0575cb64845e6b9a10db9bcb74d5ac32b326b8dc90352671d345e2ee3d0126a2", "https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb/resolve/0f99f2d0ebe89ac095bcc5903c4dd8f72b367286/embedding_model.ckpt"),
 )
