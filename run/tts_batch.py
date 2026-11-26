@@ -225,22 +225,43 @@ def lineage_accepted(path: Path, target: Path) -> bool:
     return False
 
 
-def preserve_take(target: Path, attempt: int) -> Path | None:
-    """Move an existing take into ``_takes/``; never delete audio evidence."""
+def newest_verified_attempt(speaker: str, line_id: str, state: Path) -> int | None:
+    """Attempt number of the newest row of ``line_id`` in the speaker's verify table (None: not verified)."""
+    table = Path(state) / "tts_verify" / f"{speaker}.tsv"
+    if not table.is_file():
+        return None
+    newest = None
+    with table.open(encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh, delimiter="\t"):
+            if row.get("id") == line_id:
+                try:
+                    newest = int(row.get("attempt") or 0)
+                except ValueError:
+                    pass
+    return newest
+
+
+def preserve_take(target: Path, attempt: int, archived_as: int | None = None) -> Path | None:
+    """Move an existing take into ``_takes/``; never delete audio evidence.
+
+    The archive name carries the attempt number OF THE TAKE that is moved (``archived_as``), which is what
+    ``run/tts_verify.py`` looks up when it swaps a worse retake back.  Default: ``attempt - 1``.
+    """
     target = Path(target)
     if not target.is_file():
         return None
     takes = target.parent / TAKES_DIR
     takes.mkdir(parents=True, exist_ok=True)
     if attempt > 0:
-        name = f"{target.stem}.attempt{attempt - 1}{target.suffix}"
+        own = attempt - 1 if archived_as is None else archived_as
+        name = f"{target.stem}.attempt{own}{target.suffix}"
     else:
         name = f"{target.stem}.stale{target.suffix}"
     destination = takes / name
     counter = 2
     while destination.exists():
         if attempt > 0:
-            destination = takes / f"{target.stem}.attempt{attempt - 1}-{counter}{target.suffix}"
+            destination = takes / f"{target.stem}.attempt{own}-{counter}{target.suffix}"
         else:
             destination = takes / f"{target.stem}.stale-{counter}{target.suffix}"
         counter += 1
@@ -488,7 +509,9 @@ def run(*, speaker: str, lines: Path | None = None, english: Path | None = None,
         chunk = pending[index * batch_size:(index + 1) * batch_size]
         label = f"{index + 1}/{total_batches}"
         # Never overwrite audio: a replaced take is moved aside first.
-        moved = [preserve_take(plan["target"], attempt) for plan in chunk]
+        moved = [preserve_take(plan["target"], attempt,
+                               newest_verified_attempt(speaker, plan["row"]["id"], state))
+                 for plan in chunk]
         moved = [path.name for path in moved if path is not None]
         emit(log, session, "batch", speaker=speaker, batch=label,
              elapsed_s=_elapsed(start),

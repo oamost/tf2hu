@@ -271,3 +271,20 @@ def test_one_bad_line_does_not_take_its_batch_down(env):
     assert json.loads((env.state / "lineage/heavy/HEAVY-D.json").read_text())[
         "accepted"] is True
     assert "failed_lines=1" in log
+
+
+def test_retake_archives_the_old_take_under_its_own_attempt_number(env, tmp_path):
+    """The verifier looks up ``_takes/<stem>.attempt<N>`` with N = the take's own verified attempt."""
+    write_table(env, [row("a")])
+    assert batch.run(speaker="heavy", batch_size=1, run_sequence=FakeEngine()) == 0
+    (env.state / "tts_verify").mkdir(parents=True)
+    (env.state / "tts_verify" / "heavy.tsv").write_text(
+        "id\tpath\tref_text\thyp_text\twer\tmetric\tverdict\tattempt\tlimit\tswapped\n"
+        "HEAVY-A\tx\tr\th\t0.9\twer\tbad\t2\t\t0\n", encoding="utf-8")
+    only = tmp_path / "only2.txt"
+    only.write_text("HEAVY-A\n", encoding="utf-8")
+    assert batch.run(speaker="heavy", batch_size=1, attempt=5, only_ids=only,
+                     run_sequence=FakeEngine()) == 0
+    takes = env.tts / "heavy" / "_takes"
+    assert (takes / "a.attempt2.wav").is_file()      # the old take, named by its own attempt (2), not 4
+    assert not (takes / "a.attempt4.wav").exists()

@@ -284,7 +284,7 @@ def run(*, speaker: str | None = None, every: bool = False, limit: int | None = 
         emit_ids: Path | None = None, dry_run: bool = False, seed: int = fallback_tts.DEFAULT_SEED,
         synth=None, device: str | None = None, state_root: Path | None = None,
         tts_root: Path | None = None, lines=None, duration=None, out=print,
-        ids_file: Path | None = None) -> int:
+        ids_file: Path | None = None, redo: bool = False) -> int:
     """Run the fallback for one speaker (or ``every``).
 
     Returns 0, or 2 when the pronunciation list of a speaker is missing and no
@@ -320,7 +320,8 @@ def run(*, speaker: str | None = None, every: bool = False, limit: int | None = 
         verify_rows = read_rows(state / "tts_verify" / f"{name}.tsv")
         excluded = gap_compacted(name, state)
         sidecar = state / "fallback_run" / f"{name}.tsv"
-        done = {row["id"] for row in read_rows(sidecar) if row.get("id")}
+        # --redo ignores the resume sidecar: a further pass with a NEW seed over the still-bad ids
+        done = set() if redo else {row["id"] for row in read_rows(sidecar) if row.get("id")}
         allowed = forced if forced is not None else read_id_list(pron_list_path(name, state))
         selected = failing_set(name, lines=rows, verify_rows=verify_rows,
                                tts_root=root, excluded=excluded, only_ids=allowed)
@@ -405,6 +406,8 @@ def main(argv=None) -> int:
                              "non gap-compacted ids")
     parser.add_argument("--dry-run", action="store_true", help="only print the plan")
     parser.add_argument("--seed", type=int, default=fallback_tts.DEFAULT_SEED)
+    parser.add_argument("--redo", action="store_true",
+                        help="ignore the resume sidecar (another pass with a new --seed over the still-bad ids)")
     parser.add_argument("--device", default=None)
     args = parser.parse_args(argv)
     if not args.speaker and not args.every:
@@ -414,7 +417,7 @@ def main(argv=None) -> int:
     if args.limit is not None and args.limit < 0:
         parser.error("--limit must not be negative")
     return run(speaker=args.speaker, every=args.every, limit=args.limit,
-               emit_ids=args.emit_ids, dry_run=args.dry_run, seed=args.seed,
+               emit_ids=args.emit_ids, dry_run=args.dry_run, seed=args.seed, redo=args.redo,
                device=args.device, ids_file=args.ids_file)
 
 
