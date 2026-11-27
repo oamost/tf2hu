@@ -15,6 +15,7 @@ public class ReviewStore
         using var c = Open();
         Exec(c, "PRAGMA journal_mode=WAL;");
         MigrateOldSchema(c);
+        MigrateFixLog(c);
         Exec(c, @"CREATE TABLE IF NOT EXISTS verdicts(
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, verdict TEXT NOT NULL CHECK(verdict IN ('accept','reject','open')),
                     comment TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]', updated_at TEXT NOT NULL);
@@ -26,10 +27,57 @@ public class ReviewStore
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, action TEXT NOT NULL, original_comment TEXT NOT NULL,
                     detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, applied_at TEXT NOT NULL);
                   CREATE TABLE IF NOT EXISTS fix_log(
-                    clip_id TEXT NOT NULL, applied_at TEXT NOT NULL, PRIMARY KEY(clip_id, applied_at));
-                  INSERT OR IGNORE INTO fix_log(clip_id, applied_at) SELECT clip_id, applied_at FROM fixes;
+                    clip_id TEXT NOT NULL, applied_at TEXT NOT NULL, action TEXT NOT NULL DEFAULT '', original_comment TEXT NOT NULL DEFAULT '',
+                    detail TEXT NOT NULL DEFAULT '', PRIMARY KEY(clip_id, applied_at));
+                  INSERT OR IGNORE INTO fix_log(clip_id, applied_at, action, original_comment, detail)
+                    SELECT clip_id, applied_at, action, original_comment, detail FROM fixes;
                   CREATE TABLE IF NOT EXISTS finals(
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');");
+    }
+
+    /// <summary>fix_log first had only (clip_id, applied_at): add the columns that make it a full fix history.</summary>
+    static void MigrateFixLog(SqliteConnection c)
+    {
+        using var q = c.CreateCommand();
+        q.CommandText = "SELECT sql FROM sqlite_master WHERE type='table' AND name='fix_log'";
+        var sql = q.ExecuteScalar() as string;
+        if (sql is null || sql.Contains("original_comment")) return;
+        Exec(c, @"ALTER TABLE fix_log ADD COLUMN action TEXT NOT NULL DEFAULT '';
+                  ALTER TABLE fix_log ADD COLUMN original_comment TEXT NOT NULL DEFAULT '';
+                  ALTER TABLE fix_log ADD COLUMN detail TEXT NOT NULL DEFAULT '';
+                  UPDATE fix_log SET action=(SELECT action FROM fixes f WHERE f.clip_id=fix_log.clip_id AND f.applied_at=fix_log.applied_at),
+                                     original_comment=(SELECT original_comment FROM fixes f WHERE f.clip_id=fix_log.clip_id AND f.applied_at=fix_log.applied_at),
+                                     detail=(SELECT detail FROM fixes f WHERE f.clip_id=fix_log.clip_id AND f.applied_at=fix_log.applied_at)
+                  WHERE EXISTS (SELECT 1 FROM fixes f WHERE f.clip_id=fix_log.clip_id AND f.applied_at=fix_log.applied_at);");
+    }
+
+    /// <summary>The listening history of a clip: one entry per review round (the last decision of the round) and every applied fix, in time order.</summary>
+    public List<object> History(string id)
+    {
+        var decisions = new List<(DateTimeOffset At, string Verdict, string Comment, List<string> Tags, string Raw)>();
+        var fixesLog = new List<(DateTimeOffset At, string Action, string Orig, string Detail, string Raw)>();
+        using var c = Open();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT verdict, comment, tags, at FROM verdict_log WHERE clip_id=$id ORDER BY id";
+            cmd.Parameters.AddWithValue("$id", id);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) decisions.Add((ParseTs(r.GetString(3)), r.GetString(0), r.GetString(1), JsonSerializer.Deserialize<List<string>>(r.GetString(2)) ?? new(), r.GetString(3)));
+        }
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT applied_at, action, original_comment, detail FROM fix_log WHERE clip_id=$id ORDER BY applied_at";
+            cmd.Parameters.AddWithValue("$id", id);
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) fixesLog.Add((ParseTs(r.GetString(0)), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(0)));
+        }
+        var events = new List<(DateTimeOffset At, object Item)>();
+        var rounds = decisions.Where(d => d.Verdict is "accept" or "reject")
+            .GroupBy(d => fixesLog.Count(f => f.At <= d.At)).OrderBy(g => g.Key).Select(g => g.Last()).ToList();
+        for (var i = 0; i < rounds.Count; i++)
+            events.Add((rounds[i].At, new { kind = "round", round = i + 1, verdict = rounds[i].Verdict, comment = rounds[i].Comment, tags = rounds[i].Tags, at = rounds[i].Raw }));
+        foreach (var f in fixesLog) events.Add((f.At, new { kind = "fix", action = f.Action, originalComment = f.Orig, detail = f.Detail, at = f.Raw }));
+        return events.OrderBy(e => e.At).Select(e => e.Item).ToList();
     }
 
     /// <summary>Tables created before the 'open' state existed (comment/tags without a decision) get the wider CHECK; the rows are kept.</summary>

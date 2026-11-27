@@ -23,7 +23,7 @@ public class ApiController : Controller
         var clip = _catalog.Find(id);
         if (clip is null) return NotFound(new { error = "unknown clip" });
         _store.Fixes().TryGetValue(clip.Id, out var fix);
-        return Json(new { fix, detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En) });
+        return Json(new { fix, history = _store.History(clip.Id), detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En) });
     }
 
     [HttpGet("/api/listens")]

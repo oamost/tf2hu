@@ -7,7 +7,8 @@
 <style>
   :root { --bg:#14171c; --panel:#1d222a; --line:#2c333d; --fg:#e4e8ee; --dim:#8b95a3; --ok:#3fb27f; --bad:#e5604d; --acc:#5b9cf0; --warn:#e0a83c; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, sans-serif; display:grid; grid-template-columns:340px 1fr; height:100vh; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, sans-serif; display:grid; grid-template-columns:var(--sw, 540px) 6px 1fr; height:100vh; }
+  #split { cursor:col-resize; background:var(--line); } #split:hover, #split.drag { background:var(--acc); }
   aside { background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
   .filters { padding:12px; border-bottom:1px solid var(--line); display:grid; gap:8px; }
   .filters label { display:flex; gap:6px; align-items:center; color:var(--dim); font-size:13px; }
@@ -97,6 +98,7 @@
     <button id="bExport" style="flex:1">Elutasítottak exportja</button>
   </div>
 </aside>
+<div id="split" title="Húzd a lista szélességének állításához"></div>
 <main>
   <div class="tabs">
     <button id="tReview" class="on">Értékelés</button>
@@ -228,7 +230,8 @@ function renderCard(){
   if (!c) { m.replaceChildren(el("p","meta","Nincs a szűrőnek megfelelő klip.")); return; }
   const v = verdicts[c.id];
   const locked = !!finals[c.id];
-  draft = locked ? null : {id:c.id, speaker:c.speaker, verdict: (v && v.verdict!=="open") ? v.verdict : "", comment: v?.comment || "", tags: new Set(v?.tags || [])};
+  const fresh = statusOf(c) === "relisten";   // javítva, még nem hallgattad újra: az új kör üres lappal indul (a régi komment az előzményekben van)
+  draft = locked ? null : {id:c.id, speaker:c.speaker, verdict: fresh ? "" : (v && v.verdict!=="open") ? v.verdict : "", comment: fresh ? "" : (v?.comment || ""), tags: new Set(fresh ? [] : (v?.tags || []))};
   const root = el("div");
   const meta = el("div","meta");
   if (statusOf(c)==="final") meta.append(el("b",null,"🔒 Végleges"), "  ·  ");
@@ -271,12 +274,13 @@ function renderCard(){
   const paint = () => { bA.classList.toggle("sel", draft.verdict==="accept"); bR.classList.toggle("sel", draft.verdict==="reject"); bC.classList.toggle("sel", !draft.verdict); };
   const setVerdict = x => { draft.verdict = x; paint(); scheduleSave(true); if (x && $("fAdvance").checked) setTimeout(nextOpen, 350); };
   bA.onclick = ()=>setVerdict("accept"); bR.onclick = ()=>setVerdict("reject"); bC.onclick = ()=>setVerdict("");
+  if (fresh) bC.style.display = "none";   // nincs mit törölni: a döntés még nem született meg
   paint(); seg.append(bA,bR,bC); act.append(seg); root.append(act);
   root.append(el("div","meta","Minden módosítás azonnal mentődik (módosítani bármikor lehet, a „Mind” szűrővel visszakereshető)."));
   const chips = el("div","chips");
   TAGS.forEach(t=>{ const ch = el("span","chip"+(draft.tags.has(t)?" on":""),t); ch.onclick=()=>{ draft.tags.has(t)?draft.tags.delete(t):draft.tags.add(t); ch.classList.toggle("on"); scheduleSave(true); }; chips.append(ch); });
   root.append(el("div","meta","Ok (több is jelölhető):"), chips);
-  const ta = el("textarea"); ta.id = "comment"; ta.rows = 4; ta.placeholder = "Megjegyzés – mi a baj? (pl. „a »sziker« nem »siker«”, „érces a hang”, „vágott a vége”)";
+  const ta = el("textarea"); ta.id = "comment"; ta.rows = 4; ta.placeholder = fresh ? "Új megjegyzés a javított változatról (a korábbi komment a Meghallgatási előzményekben van)" : "Megjegyzés – mi a baj? (pl. „a »sziker« nem »siker«”, „érces a hang”, „vágott a vége”)";
   ta.value = draft.comment; ta.oninput = () => { draft.comment = ta.value; scheduleSave(false); }; ta.onblur = flushSave;
   root.append(ta);
   }
@@ -289,9 +293,16 @@ function table(rows){ const t = el("table","m"); rows.forEach(r=>t.append(r)); r
 
 async function loadDetail(c){
   const token = ++detailToken;
-  let d; try { const r = await api("/api/clip?id="+encodeURIComponent(c.id)); d = r.detail; } catch(e){ if (token===detailToken) $("detail").textContent = "Mérőszámok nem elérhetők: "+e.message; return; }
+  let d, history = []; try { const r = await api("/api/clip?id="+encodeURIComponent(c.id)); d = r.detail; history = r.history || []; } catch(e){ if (token===detailToken) $("detail").textContent = "Mérőszámok nem elérhetők: "+e.message; return; }
   if (token !== detailToken) return;
   const box = $("detail"); box.replaceChildren();
+  box.append(el("h3",null,"Meghallgatási előzmények (" + listenText(c.id) + ")"));
+  const ACT = {keep_original:"Az angol eredeti marad", drama3:"Új Drama 3 take (friss seed)", drama3_tags:"Új Drama 3 take (más tagek / hangsúly)", f5:"F5-TTS fallback"};
+  const when = x => new Date(x).toLocaleString("hu-HU");
+  if (!history.length) box.append(table([row2("Még nem volt meghallgatva", "0×")]));
+  else box.append(table(history.map(h => h.kind === "round"
+    ? row2(`${h.round}. kör · ${when(h.at)}`, (h.verdict === "accept" ? "✓ Elfogadva" : "✗ Elutasítva") + (h.tags?.length ? " [" + h.tags.join(", ") + "]" : "") + (h.comment ? " – " + h.comment : ""), h.verdict === "accept" ? "okc" : "bad")
+    : row2(`🔧 Javítás · ${when(h.at)}`, (h.detail || ACT[h.action] || h.action), ""))));
   const t = d.transcripts;
   box.append(el("h3",null,"Átiratok"));
   box.append(table([
@@ -419,6 +430,13 @@ async function pollStatus(){
 ["fSpeaker","fStatus","fCat","fEngine","fGate","fMvm","fSample","fFinals"].forEach(id=>$(id).onchange = ()=>applyFilters(true));
 $("fSearch").oninput = ()=>applyFilters(true);
 $("bReload").onclick = async ()=>{ flushSave(); [clips, verdicts, fixes, finals, listens] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"), api("/api/listens")]); applyFilters(false); toast("Újratöltve"); };
+(function(){ const sp = $("split"), saved = localStorage.getItem("tf2hu_sidebar_w");
+  if (saved) document.body.style.setProperty("--sw", saved + "px");
+  let drag = false;
+  sp.addEventListener("mousedown", e => { drag = true; sp.classList.add("drag"); e.preventDefault(); });
+  addEventListener("mousemove", e => { if (drag) document.body.style.setProperty("--sw", Math.max(300, Math.min(e.clientX, innerWidth - 500)) + "px"); });
+  addEventListener("mouseup", e => { if (!drag) return; drag = false; sp.classList.remove("drag"); localStorage.setItem("tf2hu_sidebar_w", String(Math.round(Math.max(300, Math.min(e.clientX, innerWidth - 500))))); });
+})();
 $("bShuffle").onclick = ()=>{ seed = Math.floor(Math.random()*1e9); applyFilters(true); };
 $("tReview").onclick = ()=>showTab("review"); $("tStatus").onclick = ()=>showTab("status");
 $("bExport").onclick = async ()=>{ try { const r = await api("/api/export"); alert(`Elutasítva: ${r.rejected} klip\n${Object.entries(r.speakers).map(([s,n])=>s+": "+n).join("\n")}\n\nFájlok: ${r.dir}/rejected.tsv és rejected_<beszélő>.txt`); } catch(e){ toast("Exportálási hiba: "+e.message); } };
