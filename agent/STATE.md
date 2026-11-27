@@ -1,4 +1,6 @@
-# STATE (2026-11-26 ~03:35 CET)
+# STATE (2026-11-27 ~04:50 CET)
+
+## 2026-11-27 04:47: FUT a `run/to_rvc.sh` lánc (log: /tmp/to_rvc.log) - 4-5. kör -> restore/reeval/gap_compact/besorolás -> `rebuild.sh --only convert` (RVC). Mastering/kódolás/telepítés NEM indul (owner: az RVC végéig). Újraindítás: `setsid nohup bash run/to_rvc.sh > /tmp/to_rvc.log 2>&1 &` (resumable).
 
 ## Állapot (2026-11-26 ~17:35): SZÜNETEL (owner kérésére) - a Drama 3 újrapróba a 4. körben megállt
 - A lánc leállítva, a GPU szabad, a félbehagyott klipek visszaállítva (restore_missing: 28 klip). Jó klip a szünetkor: 76,3 % (8907/11668); a 4. kör eddigi retake-jei még nincsenek verifikálva.
