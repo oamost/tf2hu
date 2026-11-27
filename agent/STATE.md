@@ -1,4 +1,6 @@
-# STATE (2026-11-27 ~12:35 CET)
+# STATE (2026-11-27 ~16:45 CET)
+
+**HANDOFF: `agent/HANDOFF.md` (read it first): the review-wave loop, dashboard semantics, gotchas, next steps.** Claude -> DeepSeek handover at 16:45.
 
 ## 2026-11-27 16:35: RVC KÉSZ (mind a 17 beszélő, `state/to_rvc/FINISHED`, hiba nincs); a heavy review 3 körön át lezárult
 - Heavy (nem-MvM): 749 klip véglegesítve (642 elfogadott + 107 angol marad), `finals-check`: 0 változás. A MvM klipek még nem voltak értékelve. Az owner most a TÖBBI beszélő review-jét csinálja.

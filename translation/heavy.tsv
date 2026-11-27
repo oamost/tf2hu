@@ -80,7 +80,7 @@ HEAVY-0078	compmode/cm_heavy_summary_callout_03.mp3	Te jobb vagy mindegyiknél!	
 HEAVY-0079	compmode/cm_heavy_summary_callout_04.mp3	Gépágyús büszke rád, bajtárs!	[proud]	1.802	8	4.44	LOW	[proud] Gépágyús büszke rád, bajtárs!		
 HEAVY-0080	compmode/cm_heavy_summary_callout_05.mp3	Ott vagy nagy, ahol számít. Testméretben!	[proud]	3.814	11	2.88	LOW	[proud] Ott vagy nagy, ahol számít. Testméretben!		
 HEAVY-0081	compmode/cm_heavy_summary_callout_06.mp3	Ha ha hah!	[proud]	1.802	3	1.66	LOW	[proud] Ha ha hah!		
-HEAVY-0082	heavy_activatecharge01.mp3	Über, Doktor!	[worried][shouting]	1.262	4	3.17	LOW	[worried][shouting] Űber, Doktor!		
+HEAVY-0082	heavy_activatecharge01.mp3	Überelj, Doktor!	[worried][shouting]	1.262	4	3.17	LOW	[worried][shouting] Überelj, Doktor!		
 HEAVY-0083	heavy_activatecharge02.mp3	Über! Most!	[worried][shouting]	1.131	3	2.65	LOW	[worried][shouting] Űber! Most!		
 HEAVY-0084	heavy_activatecharge03.mp3	Über! Most!	[worried][shouting]	0.818	3	3.67	LOW	[worried][shouting] Űber! Most!		
 HEAVY-0085	heavy_activatecharge04.mp3	Most, Doktor!	[worried][shouting]	1.105	3	2.71	LOW	[worried][shouting] Most, Doktor!		
@@ -119,7 +119,7 @@ HEAVY-0117	heavy_battlecry02.mp3	Meneküljetek, gyávák!	[angry][shouting]	2.54
 HEAVY-0118	heavy_battlecry03.mp3	Raaaaaaaaagh!	[screaming]	1.810	9	4.97	UNMEASURABLE	[screaming] Rááá!		
 HEAVY-0119	heavy_battlecry04.mp3	Bújjatok el, gyávák!	[angry][shouting]	1.941	6	3.09	LOW	[angry][shouting] Bújjatok el, gyávák!		
 HEAVY-0120	heavy_battlecry05.mp3	Yaaaaaaaaaaaagh!	[screaming]	2.072	12	5.79	UNMEASURABLE	[screaming] Ááá!		
-HEAVY-0121	heavy_battlecry06.mp3	Élek! Élek!	[angry][shouting]	1.340	4	2.99	LOW	[angry][shouting] Élek! Élek!		
+HEAVY-0121	heavy_battlecry06.mp3	Égek! Égek!	[angry][shouting]	1.340	4	2.99	LOW	[angry][shouting] Égek! Égek!		
 HEAVY-0122	heavy_cartgoingbackdefense01.mp3	Előre, csapat! Előre!	[worried][shouting]	3.169	8	2.52	LOW	[worried][shouting] Előre, csapat! Előre!		
 HEAVY-0123	heavy_cartgoingbackdefense02.mp3	Hazaküldjük a pici kocsit!	[worried][shouting]	4.475	9	2.01	LOW	[worried][shouting] Hazaküldjük a pici kocsit!		
 HEAVY-0124	heavy_cartgoingbackdefense03.mp3	Ez most már mi kocsink!	[worried][shouting]	2.307	6	2.60	LOW	[worried][shouting] Ez most már mi kocsink!		
@@ -190,7 +190,7 @@ HEAVY-0188	heavy_cloakedspyidentify03.mp3	Az a Gépágyús kém!	[worried][shout
 HEAVY-0189	heavy_cloakedspyidentify04.mp3	Az a Piró kém!	[worried][shouting]	2.072	5	2.41	LOW	[worried][shouting] Az a Piró kém!		
 HEAVY-0190	heavy_cloakedspyidentify05.mp3	Az a Robbantós kém!	[worried][shouting]	1.941	6	3.09	LOW	[worried][shouting] Az a Robbantós kém!		
 HEAVY-0191	heavy_cloakedspyidentify06.mp3	Az a Kém ellenség!	[worried][shouting]	2.490	6	2.41	LOW	[worried][shouting] Az a Kém ellenség!		
-HEAVY-0192	heavy_cloakedspyidentify07.mp3	Az a Szanitéc kém!	[worried][shouting]	1.419	6	4.23	LOW	[worried][shouting] Az a Szanitéc kém!		
+HEAVY-0192	heavy_cloakedspyidentify07.mp3	Az a Doktor egy kém!	[worried][shouting]	1.419	6	4.23	LOW	[worried][shouting] Az a Doktor egy kém!		
 HEAVY-0193	heavy_cloakedspyidentify08.mp3	Az a Mérnök kém!	[worried][shouting]	1.523	5	3.28	LOW	[worried][shouting] Az a Mérnök kém!		
 HEAVY-0194	heavy_cloakedspyidentify09.mp3	Az a Mesterlövész kém!	[worried][shouting]	1.915	7	3.66	LOW	[worried][shouting] Az a Mesterlövész kém!		
 HEAVY-0195	heavy_domination01.mp3	Pici, pici ember.	[disdainful]	2.620	6	2.29	LOW	[disdainful] Pici, pici ember.		
@@ -293,7 +293,7 @@ HEAVY-0291	heavy_laughevil04.mp3	Hőhőhő!	[laughing]	0.975	3	3.08	UNMEASURABLE
 HEAVY-0292	heavy_laughlong02.mp3	Ho-ho! A térdemet csapkodom!	[delighted][chuckling]	3.221	9	2.79	LOW	[delighted][chuckling] Ho-ho! A térdemet csapkodom!		
 HEAVY-0293	heavy_laughshort01.mp3	Haha!	[laughing]	1.001	2	2.00	UNMEASURABLE	[laughing] Haha!		
 HEAVY-0294	heavy_laughshort02.mp3	Hah!	[laughing]	0.661	1	1.51	UNMEASURABLE	[laughing] Hah!		
-HEAVY-0295	heavy_medic01.mp3	Medik!	[determined][shouting]	0.922	3	3.25	LOW	[determined][shouting] Medik!		
+HEAVY-0295	heavy_medic01.mp3	Doki!	[determined][shouting]	0.922	3	3.25	LOW	[determined][shouting] Doki!		
 HEAVY-0296	heavy_medic02.mp3	Szanitéc!	[determined][shouting]	1.340	3	2.24	LOW	[determined][shouting] Szanitéc!		
 HEAVY-0297	heavy_medic03.mp3	Doktor!	[determined][shouting]	1.079	2	1.85	LOW	[determined][shouting] Doktor!		
 HEAVY-0298	heavy_medicfollow01.mp3	Gyere, Doktor!	[determined][shouting]	1.210	4	3.31	LOW	[determined][shouting] Gyere, Doktor!		
