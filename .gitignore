@@ -10,3 +10,5 @@ __pycache__/
 *.ogg
 *.flac
 *.vpk
+dashboard/bin/
+dashboard/obj/

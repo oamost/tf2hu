@@ -106,6 +106,14 @@ python -m run.bootstrap --check                                                 
 python -m pytest -q tests                                                            # 290+ egységteszt (a projekt-venv Pythonjával)
 ```
 
+### Értékelő dashboard (ASP.NET Core MVC + SQLite)
+
+```bash
+./review.sh            # egy kattintás: elindítja (és megnyitja a böngészőt), ha fut, leállítja;  start|stop|restart|status|build
+```
+
+`http://127.0.0.1:8765/` (csak loopback). A hanganyag soronként: eredeti, Drama 3 / F5 TTS, RVC-zett, isolator-ozott, masterelt, végleges játékfájl külön lejátszóval; mérőszámok (Whisper-kapu, 2. ASR, időzítés, csendvágás, RVC-hasonlóság, mastering), angol és magyar átiratok, a TTS-motor (Drama 3 vagy F5 fallback), élő állapot-fül (RVC-lánc, GPU). Elfogad / elutasít + megjegyzés + okcímkék a `state/review/review.db` SQLite-ba kerül; az „Elutasítottak exportja" `rejected.tsv`-t és beszélőnkénti id-listát (`rejected_<beszélő>.txt`, `--only-ids`) ír. Billentyűparancs nincs. Kód: `dashboard/` (backend), `review.html` (felület). A build a `$TF2HU_DATA/dotnet-artifacts` alá kerül.
+
 Python: a projekt-venv (`thirdparty/venv/bin/python`), a Whisper/RVC/torch-os lépések `thirdparty/rvc_env/bin/python`, az F5 `alt_tts_env`, a hasonlóság `gate_env`, az isolator `isolator_env`.
 
 ## Feladatok (nyitott munka)

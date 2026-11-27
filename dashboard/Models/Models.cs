@@ -1,0 +1,17 @@
+namespace Tf2hu.Dashboard.Models;
+
+/// <summary>One reviewable clip: a speech/tts or nonspeech/rvc_only row of state/lines.tsv with its existing audio variants.</summary>
+public record Clip(string Id, string Speaker, string Path, string Category, string Rule, string Tags, string Hu, string En,
+                   string Dur, bool Mvm, List<string> Variants, string Engine, string Gate, double? Wer, string Cls);
+
+public record Verdict(string Id, string Speaker, [property: System.Text.Json.Serialization.JsonPropertyName("verdict")] string Value,
+                      string Comment, List<string> Tags, string Ts);
+
+public class VerdictInput
+{
+    public string Id { get; set; } = "";
+    public string Speaker { get; set; } = "";
+    public string Verdict { get; set; } = "";
+    public string Comment { get; set; } = "";
+    public List<string> Tags { get; set; } = new();
+}

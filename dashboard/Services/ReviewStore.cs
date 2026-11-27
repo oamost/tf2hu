@@ -1,0 +1,67 @@
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using Tf2hu.Dashboard.Models;
+
+namespace Tf2hu.Dashboard.Services;
+
+/// <summary>The verdicts in SQLite (state/review/review.db): the current verdict per clip + an append-only log.</summary>
+public class ReviewStore
+{
+    readonly string _conn;
+
+    public ReviewStore(DashboardPaths p)
+    {
+        _conn = new SqliteConnectionStringBuilder { DataSource = p.DbFile, Pooling = true }.ToString();
+        using var c = Open();
+        Exec(c, "PRAGMA journal_mode=WAL;");
+        Exec(c, @"CREATE TABLE IF NOT EXISTS verdicts(
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, verdict TEXT NOT NULL CHECK(verdict IN ('accept','reject')),
+                    comment TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]', updated_at TEXT NOT NULL);
+                  CREATE TABLE IF NOT EXISTS verdict_log(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, clip_id TEXT NOT NULL, speaker TEXT NOT NULL, verdict TEXT NOT NULL,
+                    comment TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]', at TEXT NOT NULL);
+                  CREATE INDEX IF NOT EXISTS ix_verdicts_speaker ON verdicts(speaker, verdict);");
+    }
+
+    SqliteConnection Open() { var c = new SqliteConnection(_conn); c.Open(); return c; }
+    static void Exec(SqliteConnection c, string sql) { using var cmd = c.CreateCommand(); cmd.CommandText = sql; cmd.ExecuteNonQuery(); }
+
+    public Dictionary<string, Verdict> All()
+    {
+        var result = new Dictionary<string, Verdict>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT clip_id, speaker, verdict, comment, tags, updated_at FROM verdicts";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+            result[r.GetString(0)] = new Verdict(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3),
+                JsonSerializer.Deserialize<List<string>>(r.GetString(4)) ?? new(), r.GetString(5));
+        return result;
+    }
+
+    /// <summary>accept | reject | clear (clear removes the current verdict; the log keeps the history).</summary>
+    public Verdict? Save(VerdictInput v)
+    {
+        if (string.IsNullOrWhiteSpace(v.Id) || v.Verdict is not ("accept" or "reject" or "clear"))
+            throw new ArgumentException("id and verdict (accept|reject|clear) required");
+        var tags = JsonSerializer.Serialize(v.Tags.Take(12).Select(t => t.Length > 40 ? t[..40] : t));
+        var comment = v.Comment.Length > 2000 ? v.Comment[..2000] : v.Comment;
+        var now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz");
+        using var c = Open();
+        using var tx = c.BeginTransaction();
+        void Run(string sql, params (string, object)[] ps)
+        {
+            using var cmd = c.CreateCommand(); cmd.Transaction = tx; cmd.CommandText = sql;
+            foreach (var (n, val) in ps) cmd.Parameters.AddWithValue(n, val);
+            cmd.ExecuteNonQuery();
+        }
+        Run("INSERT INTO verdict_log(clip_id, speaker, verdict, comment, tags, at) VALUES($id,$sp,$v,$c,$t,$at)",
+            ("$id", v.Id), ("$sp", v.Speaker), ("$v", v.Verdict), ("$c", comment), ("$t", tags), ("$at", now));
+        if (v.Verdict == "clear") Run("DELETE FROM verdicts WHERE clip_id=$id", ("$id", v.Id));
+        else Run(@"INSERT INTO verdicts(clip_id, speaker, verdict, comment, tags, updated_at) VALUES($id,$sp,$v,$c,$t,$at)
+                   ON CONFLICT(clip_id) DO UPDATE SET speaker=$sp, verdict=$v, comment=$c, tags=$t, updated_at=$at",
+            ("$id", v.Id), ("$sp", v.Speaker), ("$v", v.Verdict), ("$c", comment), ("$t", tags), ("$at", now));
+        tx.Commit();
+        return v.Verdict == "clear" ? null : new Verdict(v.Id, v.Speaker, v.Verdict, comment, v.Tags, now);
+    }
+}

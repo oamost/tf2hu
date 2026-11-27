@@ -1,0 +1,78 @@
+using System.Text;
+using Microsoft.AspNetCore.Mvc;
+using Tf2hu.Dashboard.Models;
+using Tf2hu.Dashboard.Services;
+
+namespace Tf2hu.Dashboard.Controllers;
+
+public class ApiController : Controller
+{
+    readonly CatalogService _catalog;
+    readonly ReviewStore _store;
+    readonly DashboardPaths _p;
+    readonly MetricsService _metrics;
+    readonly StatusService _status;
+
+    public ApiController(CatalogService catalog, ReviewStore store, DashboardPaths p, MetricsService metrics, StatusService status) =>
+        (_catalog, _store, _p, _metrics, _status) = (catalog, store, p, metrics, status);
+
+    /// <summary>All measurements and transcripts of one clip (the card of the dashboard).</summary>
+    [HttpGet("/api/clip")]
+    public IActionResult ClipDetail(string id)
+    {
+        var clip = _catalog.Find(id);
+        return clip is null ? NotFound(new { error = "unknown clip" }) : Json(_metrics.Detail(clip.Id, clip.Speaker, clip.En));
+    }
+
+    /// <summary>Live state: RVC chain, GPU, review counters (polled every few seconds by the dashboard).</summary>
+    [HttpGet("/api/status")]
+    public IActionResult Status()
+    {
+        var v = _store.All().Values;
+        return Json(_status.Snapshot(v.Count(x => x.Value == "accept"), v.Count(x => x.Value == "reject"), _catalog.Clips().Count));
+    }
+
+    [HttpGet("/api/clips")]
+    public IActionResult Clips() => Json(_catalog.Clips());
+
+    [HttpGet("/api/verdicts")]
+    public IActionResult Verdicts() => Json(_store.All());
+
+    [HttpPost("/api/verdict")]
+    public IActionResult Save([FromBody] VerdictInput input)
+    {
+        try { return Json(_store.Save(input) ?? new Verdict(input.Id, input.Speaker, "clear", "", new(), "")); }
+        catch (ArgumentException e) { return BadRequest(new { error = e.Message }); }
+    }
+
+    /// <summary>Audio with HTTP range support (seeking); only files the catalog found.</summary>
+    [HttpGet("/audio")]
+    public IActionResult Audio(string id, string v)
+    {
+        var file = _catalog.AudioFile(id, v);
+        if (file is null) return NotFound(new { error = "no such audio" });
+        return PhysicalFile(file, file.EndsWith(".mp3") ? "audio/mpeg" : "audio/wav", enableRangeProcessing: true);
+    }
+
+    /// <summary>state/review/rejected.tsv + rejected_&lt;speaker&gt;.txt (ids for the retake tools' --only-ids).</summary>
+    [HttpGet("/api/export")]
+    public IActionResult Export()
+    {
+        var byId = _catalog.Clips(fresh: true).ToDictionary(c => c.Id);
+        var rejected = _store.All().Values.Where(v => v.Value == "reject").OrderBy(v => v.Speaker).ThenBy(v => v.Id).ToList();
+        var tsv = new StringBuilder("id\tspeaker\tpath\thungarian\ttags\tcomment\tts\n");
+        var perSpeaker = new Dictionary<string, List<string>>();
+        foreach (var v in rejected)
+        {
+            byId.TryGetValue(v.Id, out var clip);
+            string Clean(string s) => s.Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' ');
+            tsv.Append($"{v.Id}\t{v.Speaker}\t{clip?.Path}\t{Clean(clip?.Hu ?? "")}\t{string.Join(',', v.Tags)}\t{Clean(v.Comment)}\t{v.Ts}\n");
+            if (!perSpeaker.TryGetValue(v.Speaker, out var list)) perSpeaker[v.Speaker] = list = new();
+            list.Add(v.Id);
+        }
+        System.IO.File.WriteAllText(Path.Combine(_p.ReviewDir, "rejected.tsv"), tsv.ToString());
+        foreach (var (speaker, ids) in perSpeaker)
+            System.IO.File.WriteAllText(Path.Combine(_p.ReviewDir, $"rejected_{speaker}.txt"), string.Concat(ids.Select(i => i + "\n")));
+        return Json(new { rejected = rejected.Count, speakers = perSpeaker.ToDictionary(k => k.Key, k => k.Value.Count), dir = _p.ReviewDir });
+    }
+}
