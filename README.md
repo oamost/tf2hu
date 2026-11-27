@@ -3,6 +3,66 @@
 Cél: a TF2 teljes angol hanganyagának jó minőségű, autentikus magyar szinkronja, amely megőrzi az eredeti karakterek lelkét, hangulatát és dinamikáját
 (prozódia, időzítés, humor, hangszín).
 
+## Folyamatábra (az extrakciótól a telepítésig)
+
+```mermaid
+flowchart TD
+    subgraph S1["1 · Adat és modellek"]
+        A["<b>I. Extrakció</b><br/>TF2 VPK → input/ (12 728 angol klip)<br/>soronkénti tábla, angol Whisper-átirat"]:::done
+        B["<b>II. RVC-tanítás</b><br/>1 modell / beszélő (17 db, ~15 000 lépés)"]:::done
+        X["hhh, monoculus, robotok, sfx<br/>(rule=copy: változatlan)"]:::done
+    end
+    subgraph S2["2 · Magyar TTS és automatikus javítás"]
+        C["<b>III. TTS szintézis</b><br/>Drama 3 (érzelem-tag + referencia)<br/>11 668 magyar klip"]:::done
+        D{"Whisper-kapu<br/>(hosszfüggő küszöb)"}:::done
+        E["<b>Javítás</b><br/>csendvágás → két-ASR besorolás"]:::done
+        F["kiejtési hiba → F5-TTS<br/>(anyanyelvi referencia, több seed)"]:::done
+        G["minden más hiba → Drama 3 újrapróba<br/>(friss seed, 5 kör)"]:::done
+        H["klipenként a jobb take marad<br/><b>80,6 % jó</b>"]:::done
+    end
+    subgraph S3["3 · Konverzió és utómunka"]
+        I["<b>IV. RVC-konverzió</b><br/>beszélőnként: sweep (8 rácspont + pitch) → batch<br/>TTS-klipek + 913 nem-beszéd klip; kapu nélkül"]:::run
+        J["<b>V. Voice isolator</b><br/>csak ha mérhetően javít"]:::todo
+        K["<b>VI. Mastering</b><br/>hangerő (LUFS), gyorsítás ≤ +20 % az eredeti hosszra"]:::todo
+        L["<b>Kódolás</b><br/>eredeti formátum és útvonal (mp3 / wav)"]:::todo
+    end
+    subgraph S4["4 · Átvétel és telepítés"]
+        M{"<b>Végső QA</b> (owner)<br/>dashboard: ./review.sh"}:::todo
+        N["<b>Telepítés</b><br/>tf/custom/tf2hu_hungarian_vo<br/>(owner jóváhagyással)"]:::todo
+    end
+
+    A --> B
+    A --> C
+    A --> X
+    C --> D
+    D -- "jó" --> H
+    D -- "hibás" --> E
+    E --> F
+    E --> G
+    F --> H
+    G --> H
+    H --> I
+    B --> I
+    I --> J
+    I -. "isolator nélkül" .-> K
+    J --> K
+    K --> L
+    X --> L
+    L --> M
+    M -- "elfogad" --> N
+    M -. "elutasít + megjegyzés: javítás" .-> E
+
+    style S1 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
+    style S2 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
+    style S3 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
+    style S4 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
+    classDef done fill:#1f4a38,stroke:#3fb27f,color:#e4e8ee
+    classDef run fill:#4a3d1f,stroke:#e0a83c,color:#e4e8ee
+    classDef todo fill:#2a323d,stroke:#8b95a3,color:#e4e8ee
+```
+
+Jelmagyarázat: zöld = kész, sárga = fut, szürke = hátra. A lánc hibatűrően fut az RVC-konverzióig (`run/to_rvc_supervisor.sh`), onnan a lépések az owner jóváhagyásával indulnak.
+
 A repó csak a szerzői kódot, a fordítási korpuszt (`translation/*.tsv`) és a szabályokat tartalmazza. Minden letöltött, kinyert, tanított vagy generált adat a repón
 kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf2hu`).
 
