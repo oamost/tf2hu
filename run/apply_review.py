@@ -36,8 +36,34 @@ from run.tts_batch import output_path, read_rows, relative_clip, row_key
 DB = paths.STATE / "review" / "review.db"
 WORK = paths.STATE / "review" / "fix_work"
 KEEP_FILE = paths.ROOT / "mapping" / "keep_original.tsv"
-D3_ATTEMPTS = (61, 62, 63)
-F5_SEEDS = (41, 42, 43, 44)
+ROUND = 1   # review round: round N uses its own Drama 3 attempts / F5 seeds and its own candidates (set by --round)
+
+
+def d3_attempts() -> tuple[int, ...]:
+    return tuple(61 + 3 * (ROUND - 1) + k for k in range(3))
+
+
+def f5_seeds() -> tuple[int, ...]:
+    return tuple(41 + 4 * (ROUND - 1) + k for k in range(4))
+
+
+def round_names() -> set[str]:
+    return {f"d3_a{a}.wav" for a in d3_attempts()} | {f"f5_s{x}.wav" for x in f5_seeds()}
+
+
+def text_overrides(speaker: str) -> dict[str, dict]:
+    """``fix_work/<speaker>.r<N>.text_overrides.tsv`` (written by the LLM from the owner's comments): id, hungarian, variants (``||``-separated tts_text), note."""
+    path = WORK / f"{speaker}.r{ROUND}.text_overrides.tsv"
+    out: dict[str, dict] = {}
+    if path.is_file():
+        for r in read_rows(path):
+            out[r["id"]] = {"hungarian": r["hungarian"], "variants": [v.strip() for v in r["variants"].split("||") if v.strip()], "note": r.get("note", "")}
+    return out
+
+
+def also_f5(speaker: str) -> list[str]:
+    path = WORK / f"{speaker}.r{ROUND}.also_f5.txt"
+    return [x.strip() for x in path.read_text(encoding="utf-8").splitlines() if x.strip()] if path.is_file() else []
 LONG_RATIO = 1.35
 LOW_CAP, LOW_SUSPECT = 0.20, 0.69   # energy share below 300 Hz: accepted takes median 0.09, p90 0.34, p99 0.69; thin takes ~0.02. Credit up to 0.20; above p99 = rumble or distortion
 
@@ -189,20 +215,24 @@ def step_drama3(speaker: str) -> None:
     items = work_ids(speaker, ("drama3", "drama3_tags"))
     lines = lines_of(speaker)
     items = [(i, c, a) for i, c, a in items if i in lines and lines[i]["rule"] == "tts"]
-    print(f"drama3 candidates: {len(items)} clips x {len(D3_ATTEMPTS)} attempts")
+    over = text_overrides(speaker)
+    print(f"drama3 candidates (round {ROUND}): {len(items)} clips x {len(d3_attempts())} attempts")
     WORK.mkdir(parents=True, exist_ok=True)
     ids_file = WORK / f"{speaker}.d3_ids.txt"
     ids_file.write_text("".join(f"{i}\n" for i, _, _ in items), encoding="utf-8")
     py = sys.executable
-    for k, attempt in enumerate(D3_ATTEMPTS):
+    for k, attempt in enumerate(d3_attempts()):
         tmp = WORK / f"{speaker}.d3_lines_{attempt}.tsv"
         all_rows = read_rows(paths.STATE / "lines.tsv")
         variants = {i: c for i, c, a in items if a == "drama3_tags"}
         with tmp.open("w", encoding="utf-8", newline="") as fh:
             fh.write("\t".join(all_rows[0].keys()) + "\n")
             for r in all_rows:
-                if r["speaker"] == speaker and row_key(r) in variants:
-                    r = dict(r, tts_text=tag_variants(r, variants[row_key(r)], k))
+                key = row_key(r)
+                if r["speaker"] == speaker and key in over and over[key]["variants"]:
+                    r = dict(r, tts_text=over[key]["variants"][k % len(over[key]["variants"])])
+                elif r["speaker"] == speaker and key in variants:
+                    r = dict(r, tts_text=tag_variants(r, variants[key], k))
                 fh.write("\t".join(r.values()) + "\n")
         done_marker = WORK / f"{speaker}.d3_done_{attempt}"
         if done_marker.exists():
@@ -227,6 +257,8 @@ def step_drama3(speaker: str) -> None:
 def step_f5(speaker: str) -> None:
     from run import fallback_run as fr
     items = [(i, c) for i, c, _ in work_ids(speaker, ("f5",))]
+    extra = set(also_f5(speaker))
+    items += [(i, c) for i, c, _ in work_ids(speaker, ("drama3", "drama3_tags")) if i in extra]
     lines = lines_of(speaker)
     state, root = paths.STATE, paths.TTS
     rows = read_rows(state / "lines.tsv")
@@ -234,7 +266,7 @@ def step_f5(speaker: str) -> None:
     if reference is None:
         raise SystemExit("no native reference for F5")
     synth = fr._default_synth(None)
-    print(f"f5 candidates: {len(items)} clips x {len(F5_SEEDS)} seeds, reference {reference.id}")
+    print(f"f5 candidates (round {ROUND}): {len(items)} clips x {len(f5_seeds())} seeds, reference {reference.id}")
     for i, _ in items:
         row = lines.get(i)
         if row is None or row["rule"] != "tts":
@@ -242,7 +274,7 @@ def step_f5(speaker: str) -> None:
         dest = WORK / "cands" / i
         dest.mkdir(parents=True, exist_ok=True)
         orig = float(row.get("original_duration_sec") or 0) or None
-        for seed in F5_SEEDS:
+        for seed in f5_seeds():
             out = dest / f"f5_s{seed}.wav"
             if out.is_file():
                 continue
@@ -278,7 +310,7 @@ def step_select(speaker: str) -> None:
     results: dict[str, dict] = {}
     for clip_id, (comment, action) in plan.items():
         cdir = WORK / "cands" / clip_id
-        cands = sorted(cdir.glob("*.wav")) if cdir.is_dir() else []
+        cands = sorted(p for p in cdir.glob("*.wav") if p.name in round_names()) if cdir.is_dir() else []
         if not cands or clip_id not in lines:
             continue
         row = lines[clip_id]
@@ -307,7 +339,7 @@ def step_select(speaker: str) -> None:
         final = output_path(speaker, row["path"])
         keep_dir = final.parent / "_takes" / "review"
         keep_dir.mkdir(parents=True, exist_ok=True)
-        old_marker = keep_dir / f"{final.stem}.rejected.wav"
+        old_marker = keep_dir / (f"{final.stem}.rejected.wav" if ROUND == 1 else f"{final.stem}.rejected_r{ROUND}.wav")
         if final.is_file() and not old_marker.exists():
             shutil.copy2(final, old_marker)
         src = WORK / "cands" / clip_id / res["best"]["file"]
@@ -327,6 +359,31 @@ def step_select(speaker: str) -> None:
             for r in state_rows[key]:
                 fh.write("\t".join(str(x) for x in r) + "\n")
     print(f"installed {len(results)} takes")
+
+
+def step_retext(speaker: str) -> None:
+    """Apply the owner's text corrections (translation/<speaker>.tsv + state/lines.tsv) from the round's text_overrides file."""
+    over = text_overrides(speaker)
+    if not over:
+        print("retext: nothing"); return
+    def patch(table: Path, id_col: str, hu_col: str, tts_col: str) -> int:
+        lines = table.read_text(encoding="utf-8").split("\n")
+        header = lines[0].split("\t"); ii, hi, ti = header.index(id_col), header.index(hu_col), header.index(tts_col)
+        n = 0
+        for k in range(1, len(lines)):
+            cells = lines[k].split("\t")
+            if len(cells) > max(ii, hi, ti) and cells[ii] in over:
+                o = over[cells[ii]]
+                if o["hungarian"]:
+                    cells[hi] = o["hungarian"]
+                if o["variants"]:
+                    cells[ti] = o["variants"][0]
+                lines[k] = "\t".join(cells); n += 1
+        tmp = table.with_suffix(".tsv.tmp"); tmp.write_text("\n".join(lines), encoding="utf-8"); os.replace(tmp, table)
+        return n
+    n1 = patch(paths.ROOT / "translation" / f"{speaker}.tsv", "id", "hungarian", "tts_text")
+    n2 = patch(paths.STATE / "lines.tsv", "id", "hungarian", "tts_text")
+    print(f"retext: translation rows {n1}, lines rows {n2}")
 
 
 def step_rvc(speaker: str) -> None:
@@ -366,6 +423,11 @@ def step_record(speaker: str) -> None:
         detail = (f"{what}: {len(res['all'])} jelölt közül a legjobb ({b['file']}), motor: {engine}. Whisper: {b['verdict']} (WER {b['wer']:.2f}); "
                   f"alsó-sáv arány {b['low']:.3f}" + (f", az RVC után {low_rvc:.3f}" if low_rvc is not None else "") +
                   f"; hossz {b['seconds']:.2f} s (eredeti ×{b['ratio']:.2f}). A régi, elutasított take: _takes/review/. Az RVC újrakonvertálva.")
+        if ROUND > 1:
+            detail = f"{ROUND}. javítási kör. " + detail
+        note = text_overrides(speaker).get(clip_id, {}).get("note")
+        if note:
+            detail = f"{note} " + detail
         write_fix(con, clip_id, speaker, res["action"], res["comment"], detail)
         n += 1
     con.commit(); con.close()
@@ -444,14 +506,17 @@ def step_finals_check(speaker: str) -> None:
         raise SystemExit(1)
 
 
-STEPS = {"finalize": step_finalize, "unfinalize": step_unfinalize, "finals-check": step_finals_check, "plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record}
+STEPS = {"retext": step_retext, "finalize": step_finalize, "unfinalize": step_unfinalize, "finals-check": step_finals_check, "plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=sorted(STEPS))
     parser.add_argument("--speaker", required=True)
+    parser.add_argument("--round", type=int, default=int(os.environ.get("APPLY_ROUND", "1")), help="review round (candidate attempts / seeds / files differ per round)")
     args = parser.parse_args(argv)
+    global ROUND
+    ROUND = args.round
     STEPS[args.step](args.speaker)
     return 0
 
