@@ -30,6 +30,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import csv
 import fnmatch
 import hashlib
 import json
@@ -46,6 +47,7 @@ from mapping.roster import classify
 MANIFEST = paths.ROOT / "mapping" / "manifest_audio.tsv"
 TRANSLATION_DIR = paths.ROOT / "translation"
 RULES = paths.ROOT / "mapping" / "nonspeech_rules.tsv"
+KEEP_ORIGINAL = paths.ROOT / "mapping" / "keep_original.tsv"   # owner review: clips whose English original stays (rule=copy)
 ROSTER = paths.ROOT / "mapping" / "roster.py"
 OUTPUT = paths.STATE / "lines.tsv"
 META = paths.STATE / "lines.meta.json"
@@ -286,12 +288,21 @@ def decide(speaker: str, rel_path: str, trans: TransRow | None,
 # Build
 # ---------------------------------------------------------------------------
 
+def load_keep_original(path: Path | None) -> set[str]:
+    """Paths (``sound/vo/...``) the owner decided to keep as the English original; absent file = none."""
+    if path is None or not Path(path).is_file():
+        return set()
+    with Path(path).open(encoding="utf-8", newline="") as fh:
+        return {row["path"].strip() for row in csv.DictReader(fh, delimiter="\t") if row.get("path")}
+
+
 def build(manifest: Path, translation_dir: Path, rules_path: Path,
           roster_path: Path, input_root: Path, output: Path, meta_out: Path,
-          probe=probe_duration_ffprobe) -> Report:
+          probe=probe_duration_ffprobe, keep_original_path: Path | None = None) -> Report:
     manifest_rows, duplicates = load_manifest(manifest)
     trans_by_path, strays, stray_examples = load_translations(translation_dir)
     rules = load_rules(rules_path)
+    keep_original = load_keep_original(keep_original_path)
 
     known = {p for p, _, _ in manifest_rows}
     orphans = sorted(set(trans_by_path) - known)
@@ -306,6 +317,8 @@ def build(manifest: Path, translation_dir: Path, rules_path: Path,
         speaker = classify(rel)
         trans = trans_by_path.get(full)
         category, rule_value, applied = decide(speaker, rel, trans, rules)
+        if full in keep_original:
+            rule_value = "copy"   # owner review override: the clip is delivered as the English original
         if applied is not None:
             for i, (rule, count) in enumerate(report.rule_hits):
                 if rule is applied:
@@ -476,7 +489,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     report = build(MANIFEST, TRANSLATION_DIR, RULES, ROSTER, INPUT_ROOT,
-                   OUTPUT, META)
+                   OUTPUT, META, keep_original_path=KEEP_ORIGINAL)
     print_report(report, OUTPUT)
     return 0
 

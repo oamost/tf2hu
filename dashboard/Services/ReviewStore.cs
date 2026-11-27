@@ -21,7 +21,10 @@ public class ReviewStore
                   CREATE TABLE IF NOT EXISTS verdict_log(
                     id INTEGER PRIMARY KEY AUTOINCREMENT, clip_id TEXT NOT NULL, speaker TEXT NOT NULL, verdict TEXT NOT NULL,
                     comment TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]', at TEXT NOT NULL);
-                  CREATE INDEX IF NOT EXISTS ix_verdicts_speaker ON verdicts(speaker, verdict);");
+                  CREATE INDEX IF NOT EXISTS ix_verdicts_speaker ON verdicts(speaker, verdict);
+                  CREATE TABLE IF NOT EXISTS fixes(
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, action TEXT NOT NULL, original_comment TEXT NOT NULL,
+                    detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, applied_at TEXT NOT NULL);");
     }
 
     /// <summary>Tables created before the 'open' state existed (comment/tags without a decision) get the wider CHECK; the rows are kept.</summary>
@@ -52,6 +55,19 @@ public class ReviewStore
         while (r.Read())
             result[r.GetString(0)] = new Verdict(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3),
                 JsonSerializer.Deserialize<List<string>>(r.GetString(4)) ?? new(), r.GetString(5));
+        return result;
+    }
+
+    /// <summary>The fixes applied after the owner's rejections (run/apply_review.py), by clip id.</summary>
+    public Dictionary<string, Fix> Fixes()
+    {
+        var result = new Dictionary<string, Fix>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT clip_id, speaker, action, original_comment, detail, status, applied_at FROM fixes";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+            result[r.GetString(0)] = new Fix(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6));
         return result;
     }
 

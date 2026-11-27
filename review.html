@@ -45,7 +45,10 @@
   .status { font-size:14px; margin-left:6px; align-self:center; } .status.accept { color:var(--ok); } .status.reject { color:var(--bad); }
   .bar { background:#0f1217; border:1px solid var(--line); border-radius:4px; height:12px; width:160px; overflow:hidden; display:inline-block; vertical-align:middle; } .bar > i { display:block; height:100%; background:var(--acc); }
   pre.log { background:#0f1217; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; overflow:auto; white-space:pre-wrap; }
-  .dot.open { background:var(--warn); }
+  .dot.open, .dot.note { background:var(--warn); } .dot.final { background:var(--ok); } .dot.relisten { background:#f2d13b; box-shadow:0 0 0 2px #6b5a10; } .dot.rejected { background:var(--bad); }
+  .badge.relb { color:#f2d13b; border-color:#f2d13b; } .badge.finb { color:var(--ok); border-color:var(--ok); } .badge.enb { color:#9ad; border-color:#9ad; }
+  .fixbox { background:#3a3314; border:1px solid #f2d13b; border-radius:8px; padding:10px 14px; margin:10px 0; } .fixbox.final { background:#14301f; border-color:var(--ok); }
+  .fixbox h4 { margin:0 0 6px; font-size:14px; } .fixbox .q { color:var(--dim); font-size:13px; } .fixbox .c { background:#0f1217; border-radius:6px; padding:6px 10px; margin:4px 0 8px; }
   .seg { display:flex; gap:0; } .seg button { border-radius:0; } .seg button:first-child { border-radius:6px 0 0 6px; } .seg button:last-child { border-radius:0 6px 6px 0; }
   .seg button.sel.ok { background:#2d8a63; color:#fff; } .seg button.sel.bad { background:#c4432f; color:#fff; } .seg button.sel.none { background:#3a4350; }
   .savestate { font-size:13px; color:var(--dim); align-self:center; } .savestate.ok { color:var(--ok); } .savestate.dirty { color:var(--warn); } .savestate.err { color:var(--bad); }
@@ -58,9 +61,13 @@
   <div class="filters">
     <select id="fSpeaker"></select>
     <select id="fStatus">
-      <option value="open">Még nem értékelt</option><option value="accept">Elfogadott</option>
-      <option value="reject">Elutasított</option><option value="all">Mind</option>
+      <option value="open">Még nem értékelt</option>
+      <option value="relisten">🟡 Javítva – újrahallgatandó</option>
+      <option value="rejected">🔴 Elutasított – javításra vár</option>
+      <option value="final">🟢 Véglegek</option>
+      <option value="all">Mind</option>
     </select>
+    <label title="Alapból a végleges (zöld) elemek el vannak rejtve; a „Véglegek” szűrő mindig mutatja őket"><input type="checkbox" id="fFinals"> Véglegek mutatása a listában</label>
     <select id="fCat">
       <option value="">Beszéd + nem-beszéd</option><option value="speech">Csak beszéd</option><option value="nonspeech">Csak nem-beszéd (nevetés, morgás…)</option>
     </select>
@@ -79,6 +86,7 @@
   <div class="stats" id="stats"></div>
   <div id="list"></div>
   <div style="padding:10px; border-top:1px solid var(--line); display:flex; gap:8px">
+    <button id="bReload" title="Klipek, értékelések és javítások újratöltése">↻</button>
     <button id="bExport" style="flex:1">Elutasítottak exportja</button>
   </div>
 </aside>
@@ -98,22 +106,35 @@
 const TAGS = ["kiejtés", "hang nem illik", "zaj / torzítás", "időzítés / tempó", "rossz szöveg", "hangerő", "egyéb"];
 const ENGINE = {drama3:"Drama 3", f5:"F5 fallback (kiejtési hiba miatt)"};
 let clips = [], verdicts = {}, view = [], cur = -1, seed = Math.floor(Math.random()*1e9), detailToken = 0;
+let fixes = {};
 let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve();
 const $ = id => document.getElementById(id);
 const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined && txt !== null) e.textContent = txt; return e; };
 const fmt = (x, d=3) => (x === null || x === undefined) ? "–" : (typeof x === "number" ? x.toFixed(d) : x);
 
+// A klip állapota: final (zöld: elfogadott, vagy az angol eredeti marad) | relisten (sárga: javítva, újrahallgatandó) | rejected (piros) | note | open
+const tsOf = x => x ? Date.parse(x) || 0 : 0;
+function statusOf(c){
+  const v = verdicts[c.id], f = fixes[c.id];
+  if (v?.verdict === "accept") return "final";
+  if (f && f.action === "keep_original" && (!v || tsOf(v.ts) <= tsOf(f.appliedAt))) return "final";
+  if (f && f.status === "applied" && v?.verdict === "reject" && tsOf(v.ts) <= tsOf(f.appliedAt)) return "relisten";
+  if (v?.verdict === "reject") return "rejected";
+  if (v?.verdict === "open") return "note";
+  return "open";
+}
 function rng(s){ return () => (s = (s*1664525 + 1013904223) >>> 0) / 4294967296; }
 function toast(t){ const e=$("toast"); e.textContent=t; e.style.opacity=1; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.opacity=0, 1800); }
 async function api(path, opt){ const r = await fetch(path, opt); if(!r.ok) throw new Error(path+" "+r.status); return r.json(); }
 
 function variantLabel(c, v){
+  if (v === "original" && fixes[c.id]?.action === "keep_original") return "Végleges: az eredeti angol";
   return {original:"Eredeti (angol)", tts:"Magyar TTS – " + (c.engine==="f5" ? "F5 fallback" : c.engine==="drama3" ? "Drama 3" : "–"),
           rvc:"Magyar RVC-zett", isolated:"Isolator-ozott", mastered:"Masterelt", pack:"Végleges (játékfájl)"}[v] || v;
 }
 
 async function load(){
-  [clips, verdicts] = await Promise.all([api("/api/clips"), api("/api/verdicts")]);
+  [clips, verdicts, fixes] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes")]);
   const speakers = [...new Set(clips.map(c=>c.speaker))].sort();
   $("fSpeaker").innerHTML = '<option value="">Minden beszélő</option>' + speakers.map(s=>`<option>${s}</option>`).join("");
   const saved = JSON.parse(localStorage.getItem("tf2hu_review_filters")||"{}");
@@ -126,10 +147,10 @@ function applyFilters(keepFirst){
   flushSave();
   const f = {sp:$("fSpeaker").value, st:$("fStatus").value, cat:$("fCat").value, eng:$("fEngine").value, gate:$("fGate").value,
              mvm:$("fMvm").checked, q:$("fSearch").value.trim().toLowerCase(), n:+$("fSample").value||0};
-  localStorage.setItem("tf2hu_review_filters", JSON.stringify(Object.fromEntries(["fSpeaker","fStatus","fCat","fEngine","fGate","fMvm","fSearch","fSample","fAdvance"].map(k=>[k, $(k).type==="checkbox"?$(k).checked:$(k).value]))));
+  localStorage.setItem("tf2hu_review_filters", JSON.stringify(Object.fromEntries(["fSpeaker","fStatus","fCat","fEngine","fGate","fMvm","fSearch","fSample","fAdvance","fFinals"].map(k=>[k, $(k).type==="checkbox"?$(k).checked:$(k).value]))));
   let v = clips.filter(c => (!f.sp || c.speaker===f.sp) && (!f.cat || c.category===f.cat) && !(f.mvm && c.mvm)
       && (!f.eng || c.engine===f.eng) && (!f.gate || c.gate===f.gate)
-      && (f.st==="all" || (f.st==="open" ? !verdicts[c.id] : verdicts[c.id]?.verdict===f.st))
+      && (f.st==="all" ? ($("fFinals").checked || statusOf(c)!=="final") : f.st==="open" ? ["open","note"].includes(statusOf(c)) : statusOf(c)===f.st)
       && (!f.q || (c.hu+" "+c.en+" "+c.id+" "+c.path).toLowerCase().includes(f.q)));
   if (f.n > 0) { const r = rng(seed); v = v.map(c=>[r(),c]).sort((a,b)=>a[0]-b[0]).slice(0,f.n).map(x=>x[1]); }
   const prevId = view[cur]?.id;
@@ -139,26 +160,41 @@ function applyFilters(keepFirst){
 }
 
 function stats(){
-  const all = Object.values(verdicts), a = all.filter(v=>v.verdict==="accept").length, r = all.filter(v=>v.verdict==="reject").length, o = all.length - a - r;
-  $("stats").textContent = `${view.length} a szűrőben · összesen ${clips.length} klip · elfogadva ${a} · elutasítva ${r}` + (o ? ` · jegyzet döntés nélkül ${o}` : "");
+  const n = {final:0, relisten:0, rejected:0, note:0, open:0};
+  clips.forEach(c => n[statusOf(c)]++);
+  $("stats").textContent = `${view.length} a szűrőben · összesen ${clips.length} klip · 🟢 végleges ${n.final} · 🟡 újrahallgatandó ${n.relisten} · 🔴 elutasított ${n.rejected} · nem értékelt ${n.open + n.note}`;
 }
 function renderList(){
   stats();
   const frag = document.createDocumentFragment();
   view.slice(0, 1500).forEach((c,i)=>{
     const d = el("div", "row"+(i===cur?" cur":"")); d.dataset.i = i; d.dataset.id = c.id;
-    const dot = el("span", "dot "+(verdicts[c.id]?.verdict||""));
+    const dot = el("span", "dot "+statusOf(c));
     const id = el("span", "id", c.id);
     const hu = el("span", "hu", c.hu || c.path.split("/").pop());
     d.append(dot, id, hu);
     if (c.engine) d.append(el("span", "badge "+(c.engine==="f5"?"f5":"d3"), c.engine==="f5"?"F5":"D3"));
     if (c.gate) d.append(el("span", "badge "+(c.gate==="ok"?"okb":"bad"), c.gate));
+    if (fixes[c.id]?.action === "keep_original") d.append(el("span", "badge enb", "EN"));
+    else if (fixes[c.id]) d.append(el("span", "badge relb", "javítva"));
     d.onclick = () => select(i); frag.append(d);
   });
   $("list").replaceChildren(frag);
 }
 function select(i){ if(i<0||i>=view.length) return; flushSave(); cur = i; renderList(); renderCard(); document.querySelector(".row.cur")?.scrollIntoView({block:"nearest"}); }
 const audioUrl = (c, v) => `/audio?id=${encodeURIComponent(c.id)}&v=${v}`;
+
+function fixBox(c){
+  const fix = fixes[c.id];
+  if (!fix) return null;
+  const st = statusOf(c), kept = fix.action === "keep_original";
+  const ACTION = {keep_original:"Az angol eredeti marad", drama3:"Új Drama 3 take (friss seed)", drama3_tags:"Új Drama 3 take (más tagek / hangsúly)", f5:"F5-TTS fallback"};
+  const fb = el("div", "fixbox" + (st==="final" ? " final" : ""));
+  fb.append(el("h4", null, kept ? "🟢 Végleges: az angol eredeti marad" : st==="relisten" ? "🟡 Javítva – újrahallgatandó" : st==="final" ? "🟢 Javítva és elfogadva" : "Javítás (az elutasítás újra érvényes)"));
+  fb.append(el("div","q","Az eredeti komment:"), el("div","c", fix.originalComment || "–"));
+  fb.append(el("div","q","Alkalmazott javítás (" + (ACTION[fix.action]||fix.action) + ", " + new Date(fix.appliedAt).toLocaleString("hu-HU") + "):"), el("div","c", fix.detail || "–"));
+  return fb;
+}
 
 function renderCard(){
   const m = $("main"), c = view[cur];
@@ -185,6 +221,7 @@ function renderCard(){
     a.addEventListener("error", () => { lab.append(el("small","bad","a fájl nem játszható le")); });
     row.append(lab, a); pl.append(row);
   });
+  const fb = fixBox(c); if (fb) root.append(fb);
   root.append(pl);
 
   const det = el("div"); det.id = "detail"; det.append(el("p","meta","Mérőszámok betöltése…")); root.append(det);
@@ -218,7 +255,7 @@ function table(rows){ const t = el("table","m"); rows.forEach(r=>t.append(r)); r
 
 async function loadDetail(c){
   const token = ++detailToken;
-  let d; try { d = await api("/api/clip?id="+encodeURIComponent(c.id)); } catch(e){ if (token===detailToken) $("detail").textContent = "Mérőszámok nem elérhetők: "+e.message; return; }
+  let d; try { const r = await api("/api/clip?id="+encodeURIComponent(c.id)); d = r.detail; } catch(e){ if (token===detailToken) $("detail").textContent = "Mérőszámok nem elérhetők: "+e.message; return; }
   if (token !== detailToken) return;
   const box = $("detail"); box.replaceChildren();
   const t = d.transcripts;
@@ -268,6 +305,7 @@ function flushSave(){
   if (!pending || !draft) return saveChain;
   pending = false;
   const body = bodyOf(draft);
+  body.ts = new Date().toISOString();
   if (body.verdict === "clear") delete verdicts[body.id]; else verdicts[body.id] = body;   // azonnal látszik (újrarajzolásnál sem veszik el)
   updateRow(body.id); stats();
   saveChain = saveChain.then(() => persist(body));
@@ -291,11 +329,12 @@ async function persist(body){
 }
 function updateRow(id){
   const row = document.querySelector(`.row[data-id="${CSS.escape(id)}"] .dot`);
-  if (row) row.className = "dot " + (verdicts[id]?.verdict || "");
+  const c = clips.find(x => x.id === id);
+  if (row && c) row.className = "dot " + statusOf(c);
 }
 function nextOpen(){
   flushSave();
-  for (let i = cur + 1; i < view.length; i++) if (!verdicts[view[i].id] || verdicts[view[i].id].verdict === "open") { select(i); return; }
+  for (let i = cur + 1; i < view.length; i++) if (["open","note"].includes(statusOf(view[i]))) { select(i); return; }
   toast("Nincs több nem értékelt klip a szűrőben");
 }
 // oldal bezárása / lapváltás előtt a függő módosítás elmenekítése
@@ -340,8 +379,9 @@ async function pollStatus(){
   } catch(e){ $("chip").textContent = "Az állapot nem elérhető: "+e.message; }
 }
 
-["fSpeaker","fStatus","fCat","fEngine","fGate","fMvm","fSample"].forEach(id=>$(id).onchange = ()=>applyFilters(true));
+["fSpeaker","fStatus","fCat","fEngine","fGate","fMvm","fSample","fFinals"].forEach(id=>$(id).onchange = ()=>applyFilters(true));
 $("fSearch").oninput = ()=>applyFilters(true);
+$("bReload").onclick = async ()=>{ flushSave(); [clips, verdicts, fixes] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes")]); applyFilters(false); toast("Újratöltve"); };
 $("bShuffle").onclick = ()=>{ seed = Math.floor(Math.random()*1e9); applyFilters(true); };
 $("tReview").onclick = ()=>showTab("review"); $("tStatus").onclick = ()=>showTab("status");
 $("bExport").onclick = async ()=>{ try { const r = await api("/api/export"); alert(`Elutasítva: ${r.rejected} klip\n${Object.entries(r.speakers).map(([s,n])=>s+": "+n).join("\n")}\n\nFájlok: ${r.dir}/rejected.tsv és rejected_<beszélő>.txt`); } catch(e){ toast("Exportálási hiba: "+e.message); } };

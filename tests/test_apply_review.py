@@ -1,0 +1,56 @@
+"""Tests for run.apply_review: the comment classifier, the tag variants and the low-band thinness measure (no GPU, no real data)."""
+
+from __future__ import annotations
+
+import sys
+import wave
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from run import apply_review as ar  # noqa: E402
+
+
+@pytest.mark.parametrize("comment, action", [
+    ("maradjon az eredeti angol", "keep_original"),
+    ("az angol maradjon", "keep_original"),
+    ("maradjon az angol eredeti", "keep_original"),
+    ("zsepágyús - f5 fallback", "f5"),
+    ("drama 3-al kell újragenerálni", "drama3"),
+    ("kiejtés hiba de próbáljuk meg drama 3-al újra", "drama3"),
+    ("túl vékony a hangja - újra kell generálni", "drama3"),
+    ("torz - újragenerálás", "drama3"),
+    ("angolul van a magyar rvc-zett - javitandó", "drama3"),      # "angolul" is a complaint, not "keep the English"
+    ("nem kiabál eléggé", "drama3_tags"),
+    ("nincs elég érzelem - újragenerálni", "drama3_tags"),
+    ("újra kell generálni több érzelemmel", "drama3_tags"),
+    ("túl vékony a hang itt, ezt újra kell generálni vagy a tag-eket kell megvariálni", "drama3_tags"),
+])
+def test_classify(comment, action):
+    assert ar.classify(comment) == action
+
+
+def test_tag_variants_keep_the_words_and_change_the_direction():
+    row = {"tts_text": "[angry][shouting] Bújjatok el, gyávák!"}
+    variants = {ar.tag_variants(row, "nem kiabál eléggé", k) for k in range(3)}
+    assert len(variants) == 3
+    assert all("gyávák" in v.lower() for v in variants)
+    assert any("[shouting]" in v for v in variants)
+
+
+def test_low_band_share_tells_a_deep_voice_from_a_thin_one(tmp_path):
+    def write(path, freq):
+        t = np.arange(16000) / 16000
+        data = (0.5 * np.sin(2 * np.pi * freq * t) * 32767).astype(np.int16)
+        with wave.open(str(path), "wb") as fh:
+            fh.setnchannels(1); fh.setsampwidth(2); fh.setframerate(16000); fh.writeframes(data.tobytes())
+    write(tmp_path / "deep.wav", 150)
+    write(tmp_path / "thin.wav", 1200)
+    seconds, deep = ar.wav_stats(tmp_path / "deep.wav")
+    _, thin = ar.wav_stats(tmp_path / "thin.wav")
+    assert seconds == pytest.approx(1.0)
+    assert deep > 0.9 and thin < 0.05

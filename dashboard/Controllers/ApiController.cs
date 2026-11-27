@@ -21,8 +21,13 @@ public class ApiController : Controller
     public IActionResult ClipDetail(string id)
     {
         var clip = _catalog.Find(id);
-        return clip is null ? NotFound(new { error = "unknown clip" }) : Json(_metrics.Detail(clip.Id, clip.Speaker, clip.En));
+        if (clip is null) return NotFound(new { error = "unknown clip" });
+        _store.Fixes().TryGetValue(clip.Id, out var fix);
+        return Json(new { fix, detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En) });
     }
+
+    [HttpGet("/api/fixes")]
+    public IActionResult Fixes() => Json(_store.Fixes());
 
     /// <summary>Live state: RVC chain, GPU, review counters (polled every few seconds by the dashboard).</summary>
     [HttpGet("/api/status")]

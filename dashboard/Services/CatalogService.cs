@@ -11,12 +11,13 @@ public class CatalogService
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
     readonly MetricsService _m;
+    readonly ReviewStore _store;
     readonly object _lock = new();
     DateTime _at = DateTime.MinValue;
     List<Clip> _clips = new();
     Dictionary<string, Dictionary<string, string>> _files = new();
 
-    public CatalogService(DashboardPaths p, MetricsService m) => (_p, _m) = (p, m);
+    public CatalogService(DashboardPaths p, MetricsService m, ReviewStore store) => (_p, _m, _store) = (p, m, store);
 
     public Clip? Find(string id) => Clips().FirstOrDefault(c => c.Id == id);
 
@@ -37,12 +38,15 @@ public class CatalogService
             var english = Tsv.Read(Path.Combine(_p.State, "english.tsv"))
                 .Where(r => r.GetValueOrDefault("path", "").Trim().Length > 0)
                 .GroupBy(r => r["path"].Trim()).ToDictionary(g => g.Key, g => g.First().GetValueOrDefault("english", "").Trim());
+            var kept = _store.Fixes().Values.Where(f => f.Action == "keep_original").Select(f => f.Id).ToHashSet();   // rule=copy since the owner's review
             var clips = new List<Clip>();
             var files = new Dictionary<string, Dictionary<string, string>>();
             foreach (var row in Tsv.Read(Path.Combine(_p.State, "lines.tsv")))
             {
                 var rule = row.GetValueOrDefault("rule", "");
-                if (rule != "tts" && rule != "rvc_only") continue;   // copy rows are untouched originals
+                var keepId = RowKey(row.GetValueOrDefault("id", ""), row.GetValueOrDefault("path", "").Trim());
+                var keepOriginal = rule == "copy" && kept.Contains(keepId);
+                if (rule != "tts" && rule != "rvc_only" && !keepOriginal) continue;   // other copy rows are untouched originals nobody reviews
                 var path = row.GetValueOrDefault("path", "").Trim();
                 var rel = RelativeClip(path);
                 if (rel is null) continue;
@@ -55,7 +59,8 @@ public class CatalogService
                 Add("isolated", Path.Combine(_p.Data, "final", speaker, rel + ".wav"));
                 Add("mastered", Path.Combine(_p.Data, "mastered", speaker, rel + ".wav"));
                 Add("pack", Path.Combine(_p.Data, "pack", path));
-                if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack")) continue;
+                if (keepOriginal) found = found.Where(kv => kv.Key == "original").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
+                else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack")) continue;
                 var id = RowKey(row.GetValueOrDefault("id", ""), path);
                 files[id] = found;
                 var sum = _m.Summary(id);

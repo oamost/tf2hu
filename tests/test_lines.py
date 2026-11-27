@@ -246,3 +246,18 @@ def test_untranslated_glob_never_overrides_a_translation(tmp_path):
     # untranslated and matching -> nonspeech with the rule's value
     r = by_path["sound/vo/zombie.mp3"]
     assert (r[8], r[9]) == ("nonspeech", "copy")
+
+
+def test_keep_original_override_forces_copy(tmp_path):
+    """Owner review: a speech clip listed in keep_original.tsv is delivered as the English original (rule=copy)."""
+    make_corpus(tmp_path)
+    keep = tmp_path / "keep_original.tsv"
+    keep.write_text("path\tspeaker\tid\tnote\nsound/vo/taunts/scout/scout_laugh01.mp3\tscout\tSCOUT-0002\towner review\n", encoding="utf-8")
+    probe = make_probe({
+        "scout_idle01.mp3": 1.0, "scout_laugh01.mp3": 1.0, "announcer_alert.mp3": 1.0, "puff.mp3": 1.0,
+        "tinybot_crosspaths_01.mp3": 1.0, "soldier_mumble01.mp3": 1.0, "zombie.mp3": 1.0})
+    build(tmp_path / "manifest.tsv", tmp_path / "translation", RULES, ROSTER, tmp_path, tmp_path / "out.tsv", tmp_path / "meta.json",
+          probe=probe, keep_original_path=keep)
+    rows = {line.split("\t")[2]: line.rstrip("\n").split("\t") for line in (tmp_path / "out.tsv").read_text(encoding="utf-8").splitlines()[1:]}
+    assert rows["SCOUT-0002"][HEADER.index("rule")] == "copy"      # overridden
+    assert rows["SCOUT-0001"][HEADER.index("rule")] == "tts"       # untouched

@@ -7,6 +7,9 @@ public record Clip(string Id, string Speaker, string Path, string Category, stri
 public record Verdict(string Id, string Speaker, [property: System.Text.Json.Serialization.JsonPropertyName("verdict")] string Value,
                       string Comment, List<string> Tags, string Ts);
 
+/// <summary>A fix applied to a rejected clip by run/apply_review.py (written to the same SQLite database).</summary>
+public record Fix(string Id, string Speaker, string Action, string OriginalComment, string Detail, string Status, string AppliedAt);
+
 public class VerdictInput
 {
     public string Id { get; set; } = "";
