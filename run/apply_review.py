@@ -274,6 +274,8 @@ def step_f5(speaker: str) -> None:
         dest = WORK / "cands" / i
         dest.mkdir(parents=True, exist_ok=True)
         orig = float(row.get("original_duration_sec") or 0) or None
+        if orig is not None and orig < 1.0:
+            orig = None   # F5 returns silence when a one-word line is forced to a sub-second duration; let it speak naturally (the mastering fits the length)
         for seed in f5_seeds():
             out = dest / f"f5_s{seed}.wav"
             if out.is_file():
