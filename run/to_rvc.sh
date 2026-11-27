@@ -86,14 +86,17 @@ rvc_speaker() { # $1 speaker; returns 0 only when the conversion and the gate bo
     done
   fi
   [ -e "$MK/batch_$s.done" ] || { say "rvc $s: conversion FAILED"; return 1; }
-  if [ ! -e "$MK/gate_$s.done" ]; then
+  # Owner decision 2026-11-27: the RVC quality gate is OFF (the clips were listened to and are all good; the Whisper WER
+  # verdicts were false rejects).  RVC_GATE=1 turns the (slow) gate back on.
+  if [ "${RVC_GATE:-0}" = 1 ] && [ ! -e "$MK/gate_$s.done" ]; then
     for n in 1 2; do
       wait_gpu; say "rvc $s: gate attempt $n"
       if timeout 3h nice -n 15 "$RVC_PY" -m pipeline.rvc_gate --speaker "$s"; then touch "$MK/gate_$s.done"; break; fi
       sleep 30
     done
+    [ -e "$MK/gate_$s.done" ] || { say "rvc $s: gate FAILED (clips are converted, only the score is missing)"; return 1; }
   fi
-  [ -e "$MK/gate_$s.done" ] || { say "rvc $s: gate FAILED (clips are converted, only the score is missing)"; return 1; }
+  touch "$MK/gate_$s.done"   # gate off: the finished conversion completes the speaker
   return 0
 }
 s_rvc() {

@@ -8,7 +8,8 @@
     python -m run.rvc_preview --print-only          # list the picks, do not play
 
 Per clip: prints id, texts, gate verdict + reasons, then plays: original (English) -> Hungarian TTS (before RVC)
--> RVC result.  A speaker counts as finished when its rows are in ``state/rvc_prosody/<speaker>.tsv`` (the gate ran).
+-> RVC result.  Every speaker with converted clips (``state/rvc_batch/<speaker>.tsv``) is listed, also one still being converted;
+gate columns appear only for speakers whose gate ran (the gate is off since 2026-11-27).
 ``q`` in ffplay skips the file that is playing; Ctrl-C stops the preview.
 """
 
@@ -25,12 +26,22 @@ import paths
 from run.tts_batch import is_speech_tts, output_path, read_rows
 
 
-def gate_rows(speaker: str) -> list[dict]:
-    table = paths.STATE / "rvc_prosody" / f"{speaker}.tsv"
+def read_tsv(table: Path) -> list[dict]:
     if not table.is_file():
         return []
     with table.open(encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh, delimiter="\t"))
+
+
+def converted_rows(speaker: str) -> list[dict]:
+    """Converted clips of a speaker: ``state/rvc_batch`` sidecar (id, out_path), plus gate columns when the gate ran."""
+    gate = {r["id"]: r for r in read_tsv(paths.STATE / "rvc_prosody" / f"{speaker}.tsv")}
+    rows = []
+    for r in read_tsv(paths.STATE / "rvc_batch" / f"{speaker}.tsv"):
+        g = gate.get(r["id"], {})
+        rows.append({"id": r["id"], "path": r["out_path"], "verdict": g.get("verdict", "-"), "reasons": g.get("reasons", ""),
+                     "sim_z": g.get("sim_z", "-"), "wer": g.get("wer", ""), "f0_corr": g.get("f0_corr", "")})
+    return rows
 
 
 def play(path: Path) -> None:
@@ -51,20 +62,21 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     lines = {r["id"]: r for r in read_rows(paths.STATE / "lines.tsv")}
-    speakers = sorted(p.stem for p in (paths.STATE / "rvc_prosody").glob("*.tsv") if not p.stem.endswith(".asr")) if (paths.STATE / "rvc_prosody").is_dir() else []
+    batch_dir = paths.STATE / "rvc_batch"
+    speakers = sorted(p.stem for p in batch_dir.glob("*.tsv")) if batch_dir.is_dir() else []
     if args.speaker:
         speakers = [s for s in speakers if s == args.speaker]
     rng = random.Random(args.seed)
     picks: list[tuple[str, dict, dict]] = []
     for speaker in speakers:
-        pool = [r for r in gate_rows(speaker) if r["id"] in lines and Path(r["path"]).is_file()]
+        pool = [r for r in converted_rows(speaker) if r["id"] in lines and Path(r["path"]).is_file()]
         if args.good_only:
             pool = [r for r in pool if r["verdict"] == "ok"]
         elif args.bad_only:
             pool = [r for r in pool if r["verdict"] != "ok"]
         picks += [(speaker, g, lines[g["id"]]) for g in rng.sample(pool, min(args.n, len(pool)))]
     if not picks:
-        print("no converted + gated clips yet (a speaker appears here after its gate step finished)", file=sys.stderr)
+        print("no converted clips yet", file=sys.stderr)
         return 1
     print(f"finished speakers: {', '.join(sorted({p[0] for p in picks}))}; {len(picks)} clips\n")
     try:
