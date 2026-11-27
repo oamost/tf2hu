@@ -10,6 +10,9 @@ public record Verdict(string Id, string Speaker, [property: System.Text.Json.Ser
 /// <summary>A fix applied to a rejected clip by run/apply_review.py (written to the same SQLite database).</summary>
 public record Fix(string Id, string Speaker, string Action, string OriginalComment, string Detail, string Status, string AppliedAt);
 
+/// <summary>A clip the review wave finalized (run/apply_review.py finalize): locked for the owner, protected from later pipeline changes.</summary>
+public record Final(string Id, string Speaker, string FinalizedAt, string Source, string Files);
+
 public class VerdictInput
 {
     public string Id { get; set; } = "";

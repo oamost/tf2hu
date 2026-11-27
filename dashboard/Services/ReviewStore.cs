@@ -24,7 +24,9 @@ public class ReviewStore
                   CREATE INDEX IF NOT EXISTS ix_verdicts_speaker ON verdicts(speaker, verdict);
                   CREATE TABLE IF NOT EXISTS fixes(
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, action TEXT NOT NULL, original_comment TEXT NOT NULL,
-                    detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, applied_at TEXT NOT NULL);");
+                    detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, applied_at TEXT NOT NULL);
+                  CREATE TABLE IF NOT EXISTS finals(
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');");
     }
 
     /// <summary>Tables created before the 'open' state existed (comment/tags without a decision) get the wider CHECK; the rows are kept.</summary>
@@ -58,6 +60,26 @@ public class ReviewStore
         return result;
     }
 
+    /// <summary>The finalized clips by id (written only by run/apply_review.py finalize, never by the dashboard).</summary>
+    public Dictionary<string, Final> Finals()
+    {
+        var result = new Dictionary<string, Final>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT clip_id, speaker, finalized_at, source, files FROM finals";
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) result[r.GetString(0)] = new Final(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4));
+        return result;
+    }
+
+    bool IsFinal(SqliteConnection c, string id)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT 1 FROM finals WHERE clip_id=$id";
+        cmd.Parameters.AddWithValue("$id", id);
+        return cmd.ExecuteScalar() is not null;
+    }
+
     /// <summary>The fixes applied after the owner's rejections (run/apply_review.py), by clip id.</summary>
     public Dictionary<string, Fix> Fixes()
     {
@@ -80,6 +102,7 @@ public class ReviewStore
         var comment = v.Comment.Length > 2000 ? v.Comment[..2000] : v.Comment;
         var now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz");
         using var c = Open();
+        if (IsFinal(c, v.Id)) throw new InvalidOperationException("A klip véglegesítve van, nem módosítható.");
         using var tx = c.BeginTransaction();
         void Run(string sql, params (string, object)[] ps)
         {

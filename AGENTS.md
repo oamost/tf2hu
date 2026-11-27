@@ -41,7 +41,8 @@ do not restart finished tasks.
 `bash run/apply_review.sh <speaker>` (needs the GPU: pause the RVC chain first) classifies the rejected clips by their comments (`run/apply_review.py`:
 keep_original / f5 / drama3 / drama3_tags), builds candidates, picks the best by Whisper + low-band share, installs it, re-converts only those clips with `rvc_batch --lines`
 and records the fixes in the `fixes` table of `state/review/review.db` (the dashboard shows them yellow = re-listen). Rules: accepted clips are never touched; the owner's
-rejection beats the Whisper gate (never let `tts_verify` swap a rejected take back); `keep_original` = `rule=copy` via `mapping/keep_original.tsv` (also applied by `mapping/lines.py`).
+rejection beats the Whisper gate (never let `tts_verify` swap a rejected take back); **finalizing is done only by the LLM** after the owner closes a review wave and hands over the report:
+`python -m run.apply_review finalize --speaker X` (accepted + applied keep_original -> `finals` table with SHA-256 of the delivered files; the dashboard locks them, the API answers 409; `finals-check` detects drift; `unfinalize` only on the owner's explicit request); `keep_original` = `rule=copy` via `mapping/keep_original.tsv` (also applied by `mapping/lines.py`).
 
 ## Conventions
 - Code, comments, commit messages in English; README and talking to the user in Hungarian. Small commits, push finished work (see the global rules).

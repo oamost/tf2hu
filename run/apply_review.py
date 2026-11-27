@@ -47,6 +47,8 @@ def connect() -> sqlite3.Connection:
     con.execute("""CREATE TABLE IF NOT EXISTS fixes(
         clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, action TEXT NOT NULL, original_comment TEXT NOT NULL,
         detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, applied_at TEXT NOT NULL)""")
+    con.execute("""CREATE TABLE IF NOT EXISTS finals(
+        clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}')""")
     return con
 
 
@@ -68,9 +70,10 @@ def classify(comment: str) -> str:
 
 
 def rejected(speaker: str) -> list[tuple[str, str]]:
-    """(clip id, comment) of the clips the owner rejected and that are not accepted since."""
+    """(clip id, comment) of the clips the owner rejected and that are not finalized."""
     con = connect()
-    rows = con.execute("SELECT clip_id, comment FROM verdicts WHERE speaker=? AND verdict='reject' ORDER BY clip_id", (speaker,)).fetchall()
+    rows = con.execute("""SELECT clip_id, comment FROM verdicts WHERE speaker=? AND verdict='reject'
+                          AND clip_id NOT IN (SELECT clip_id FROM finals) ORDER BY clip_id""", (speaker,)).fetchall()
     con.close()
     return rows
 
@@ -355,7 +358,79 @@ def step_record(speaker: str) -> None:
     print(f"recorded {n} fixes")
 
 
-STEPS = {"plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record}
+def deliverable_files(speaker: str, row: dict, kept: bool) -> dict[str, Path]:
+    """The files that make up the clip as delivered: the English original (kept), or the Hungarian take and its RVC conversion."""
+    rel = relative_clip(row["path"])
+    if kept:
+        return {"original": paths.INPUT / row["path"]}
+    files = {"tts": output_path(speaker, row["path"]), "rvc": paths.CONVERTED / speaker / (rel + ".wav")}
+    return {k: v for k, v in files.items() if v.is_file()}
+
+
+def sha256_of(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def step_finalize(speaker: str) -> None:
+    """Finalize the accepted clips and the applied keep-original fixes: locked in the dashboard, content hashes recorded.
+
+    Run by the LLM after a review wave, on the owner's report - the owner cannot finalize from the dashboard."""
+    con = connect()
+    lines = lines_of(speaker)
+    done = {r[0] for r in con.execute("SELECT clip_id FROM finals")}
+    todo: list[tuple[str, str]] = [(i, "accepted") for (i,) in con.execute(
+        "SELECT clip_id FROM verdicts WHERE speaker=? AND verdict='accept'", (speaker,))]
+    todo += [(i, "keep_original") for (i,) in con.execute(
+        """SELECT f.clip_id FROM fixes f LEFT JOIN verdicts v ON v.clip_id=f.clip_id
+           WHERE f.speaker=? AND f.action='keep_original' AND f.status='applied' AND (v.updated_at IS NULL OR v.updated_at<=f.applied_at)""", (speaker,))]
+    n = 0
+    for clip_id, source in todo:
+        if clip_id in done or clip_id not in lines:
+            continue
+        files = {k: sha256_of(p) for k, p in deliverable_files(speaker, lines[clip_id], source == "keep_original").items()}
+        con.execute("INSERT INTO finals(clip_id, speaker, finalized_at, source, files) VALUES(?,?,?,?,?)",
+                    (clip_id, speaker, now(), source, json.dumps(files)))
+        done.add(clip_id); n += 1
+    con.commit(); con.close()
+    print(f"finalized {n} clips of {speaker}")
+
+
+def step_unfinalize(speaker: str) -> None:
+    """Unlock clips again (explicit owner request only): UNFINALIZE_IDS=ID,ID,..."""
+    ids = [i for i in os.environ.get("UNFINALIZE_IDS", "").split(",") if i]
+    if not ids:
+        raise SystemExit("set UNFINALIZE_IDS=ID1,ID2 (only on the owner's explicit request)")
+    con = connect()
+    con.executemany("DELETE FROM finals WHERE clip_id=? AND speaker=?", [(i, speaker) for i in ids])
+    con.commit(); con.close()
+    print(f"unfinalized {len(ids)} clips")
+
+
+def step_finals_check(speaker: str) -> None:
+    """Verify that the delivered files of every finalized clip are still byte-identical to what was finalized."""
+    con = connect()
+    lines = lines_of(speaker)
+    bad = 0
+    for clip_id, source, files in con.execute("SELECT clip_id, source, files FROM finals WHERE speaker=?", (speaker,)).fetchall():
+        row = lines.get(clip_id)
+        if row is None:
+            continue
+        now_files = deliverable_files(speaker, row, source == "keep_original")
+        for name, digest in json.loads(files).items():
+            if name not in now_files or sha256_of(now_files[name]) != digest:
+                print(f"CHANGED {clip_id} {name}"); bad += 1
+    con.close()
+    print(f"finals check {speaker}: {bad} changed files")
+    if bad:
+        raise SystemExit(1)
+
+
+STEPS = {"finalize": step_finalize, "unfinalize": step_unfinalize, "finals-check": step_finals_check, "plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record}
 
 
 def main(argv: list[str] | None = None) -> int:

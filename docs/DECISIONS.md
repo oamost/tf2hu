@@ -18,6 +18,7 @@ A projekt stratégiája és az owner döntései egy helyen. A feladatlista és a
 * **Az RVC-minőségkapu ki van kapcsolva** (2026-11-27): az owner meghallgatta a heavy, scout és soldier konvertált klipjeit, mind kiváló; a Whisper-WER-alapú ítéletek hamis elutasítások voltak (a hasonlóság és az f0 jó). A **sweep marad** (8 rácspont × 40 klip + pitch-becslés): a maximális minőség a cél, semmit nem hagyunk el. `RVC_GATE=1` visszakapcsolja a kaput.
 * **Mind az 5 Drama 3 újrapróba-kör lefutott** (owner döntés), a jó klipek aránya 76,3 % → 80,6 %.
 * **A végső QA emberi, a legvégén, a dashboardon** (`./review.sh`): elfogad / elutasít + megjegyzés, az elutasítottakat javítjuk. A dashboardon nincs billentyűparancs (véletlen módosítás ellen). Backend: ASP.NET Core MVC + SQLite.
+* **Véglegesítés (2026-11-27):** az owner elfogadása még nem végleges; a klipet az LLM véglegesíti (zárolja) egy review-hullám lezárása után, az owner jelentésére. A véglegesített klip a dashboardon nem módosítható, a javító folyamat nem nyúl hozzá, a leszállított fájlok SHA-256 lenyomata rögzül (`finals` tábla). Az „angol marad” klipek `rule=copy` (`mapping/keep_original.tsv`).
 * **Egy RVC-sáv** egyszerre (a GPU-t nem osztjuk meg): a két párhuzamos sáv CUDA OOM-ot okozott.
 * A repó gyökerében csak belépési pontok vannak (nincs `.py`, nincs `.txt`): `common/paths.py`, `requirements/`.
 * A Qwen (helyi LLM) leállítva marad, a VRAM kell a Drama 3-nak, Whispernek, F5-nek.

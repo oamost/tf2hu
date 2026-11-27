@@ -26,6 +26,9 @@ public class ApiController : Controller
         return Json(new { fix, detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En) });
     }
 
+    [HttpGet("/api/finals")]
+    public IActionResult Finals() => Json(_store.Finals());
+
     [HttpGet("/api/fixes")]
     public IActionResult Fixes() => Json(_store.Fixes());
 
@@ -48,6 +51,7 @@ public class ApiController : Controller
     {
         try { return Json(_store.Save(input) ?? new Verdict(input.Id, input.Speaker, "clear", "", new(), "")); }
         catch (ArgumentException e) { return BadRequest(new { error = e.Message }); }
+        catch (InvalidOperationException e) { return Conflict(new { error = e.Message }); }   // finalized clip
     }
 
     /// <summary>Audio with HTTP range support (seeking); only files the catalog found.</summary>
