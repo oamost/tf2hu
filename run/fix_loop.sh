@@ -59,26 +59,34 @@ fi
 if [ "${SKIP_RETAKE:-0}" != 1 ]; then
   for k in $(seq "${ROUND_START:-1}" "$ROUNDS"); do
     say "Drama 3 retake round $k"
+    mkdir -p "$STATE/pause"; echo "$k" > "$STATE/pause/current_round.txt"
     any=0
     for s in $SPEAKERS; do
       [ -s "$STATE/pron_check/$s.retake.txt" ] || continue
       # ids of the retake list that are STILL bad (newest verdict)
       $RVC_PY -m run.tts_verify --speaker "$s" --max-attempts 99 --emit-only --emit-retry "/tmp/bad_$s.txt" >/dev/null 2>&1
       grep -Fxf "$STATE/pron_check/$s.retake.txt" "/tmp/bad_$s.txt" > "/tmp/retake_ids_$s.txt"
+      [ -s "/tmp/retake_ids_$s.txt" ] && any=1   # the round has work even if a resume already did all of it
       # resume after a pause: clips already retaken in this round (run/resume_repairs.sh) are not retaken again
       if [ "${RESUME_DONE_ROUND:-}" = "$k" ] && [ -s "$STATE/pause/round${k}_done_$s.txt" ]; then
         grep -vFxf "$STATE/pause/round${k}_done_$s.txt" "/tmp/retake_ids_$s.txt" > "/tmp/retake_ids_$s.tmp"; mv "/tmp/retake_ids_$s.tmp" "/tmp/retake_ids_$s.txt"
       fi
       if [ -s "/tmp/retake_ids_$s.txt" ]; then
         any=1; say "retake $s: $(wc -l < /tmp/retake_ids_$s.txt) clips (round $k)"
-        $PY -m run.tts_batch --speaker "$s" --only-ids "/tmp/retake_ids_$s.txt" --attempt $((30 + k)) --batch-size 48 --threads 8 --cpu-expert-layers "$LAYERS" || say "retake $s FAILED rc=$?"
+        $PY -m run.tts_batch --speaker "$s" --only-ids "/tmp/retake_ids_$s.txt" --attempt $((30 + k)) --batch-size 48 --threads 8 --cpu-expert-layers "$LAYERS"
+        rc=$?
+        [ "$rc" -le 1 ] || say "retake $s FAILED rc=$rc"
+        # crash-safe resume: a speaker whose retake ended normally (rc 0, or 1 = a few generation_limit lines) is not retaken again in this round
+        [ "$rc" -le 1 ] && cat "/tmp/retake_ids_$s.txt" >> "$STATE/pause/round${k}_done_$s.txt"
       fi
     done
     [ "$any" = 0 ] && break
     verify_ids "/tmp/retake_ids_{}.txt"
+    touch "$STATE/pause/round_${k}_finished"
   done
   say "final pass: pronunciation errors that appeared after the retakes"
   pron_check
   f5_pass 9 "--redo"
 fi
+touch "$STATE/pause/fix_loop_done"
 say "fix_loop done"

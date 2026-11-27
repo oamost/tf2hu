@@ -1,46 +1,137 @@
 #!/bin/bash
-# One unattended chain (owner 2026-11-27): finish Drama 3 retake rounds 4-5, close the repairs, then the RVC conversion stage.
+# Failsafe unattended chain (owner 2026-11-27): finish Drama 3 retake rounds 4-5, close the repairs, then the RVC conversion stage.
 # Stops BEFORE mastering / encoding / install (install needs the owner's approval).  Background priority (nice 15).
-#   setsid nohup bash run/to_rvc.sh > /tmp/to_rvc.log 2>&1 &
-# Steps: 1 resume_repairs (restore, verify paused retakes, rounds 4..5, final pron_check + F5 pass 9)
-#        2 restore_missing  3 reeval_verify  4 gap_compact on clips that never had a cut (+ Whisper check)
-#        5 final classification (pron_check)  6 reeval_verify  7 ./rebuild.sh --only convert (RVC sweep + conversion + gate).
+#   setsid nohup bash run/to_rvc_supervisor.sh > /tmp/to_rvc.log 2>&1 &      (the supervisor restarts this script if it dies)
+# Failsafe design:
+#   * every step has a marker in state/to_rvc/<step>.done: a restart skips finished steps (the whole chain is resumable);
+#   * every step is retried (with a wait for a free GPU); a step that still fails is recorded and the chain goes on;
+#   * the RVC stage runs per speaker with timeouts: a failing sweep falls back to the default parameters, a failing
+#     speaker never blocks the others, failed speakers get a second pass;  state/to_rvc/SUMMARY.txt lists what is open;
+#   * the retake rounds resume at the first unfinished round (state/pause/round_<k>_finished, round<k>_done_<speaker>.txt).
 cd "$(dirname "$0")/.." || exit 1
-DATA="${TF2HU_DATA:-/data/project/tf2hu}"; THIRD="$DATA/thirdparty"
-PY="$THIRD/venv/bin/python"; RVC_PY="$THIRD/rvc_env/bin/python"
+ROOT="$(pwd)"
+DATA="${TF2HU_DATA:-/data/project/tf2hu}"; THIRD="$DATA/thirdparty"; STATE="$DATA/state"; MK="$STATE/to_rvc"
+PY="$THIRD/venv/bin/python"; RVC_PY="$THIRD/rvc_env/bin/python"; GATE_PY="$THIRD/gate_env/bin/python"
 WHISPER_JOBS="${WHISPER_JOBS:-3}"; GAP_IDS="$DATA/tmp_gap_ids"
 SPEAKERS="${SPEAKERS:-heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers}"
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export TF2HU_DATA="$DATA" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True UV_CACHE_DIR="$THIRD/uv-cache" TMPDIR="$THIRD/tmp"
+mkdir -p "$MK"
 say() { echo "[$(date -Is)] to_rvc: $*"; }
+FAILED=""
 
-say "1/7 resume_repairs (rounds 4..5)"
-ROUNDS=5 bash run/resume_repairs.sh
+gpu_used() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1; }
+wait_gpu() { # wait (<= 20 min) until the GPU holds < 6000 MiB (a dead job may still release its memory)
+  local i=0 used
+  while used=$(gpu_used); [ -n "$used" ] && [ "$used" -ge 6000 ] && [ "$i" -lt 40 ]; do
+    [ "$i" = 0 ] && say "waiting for the GPU (${used} MiB used)"; sleep 30; i=$((i + 1))
+  done
+}
+# step <name> <tries> <function>: skip when done, retry, record failure, never abort the chain
+step() {
+  local name="$1" tries="$2" fn="$3" n=0
+  [ -e "$MK/$name.done" ] && { say "step $name: already done"; return 0; }
+  while [ "$n" -lt "$tries" ]; do
+    n=$((n + 1)); say "step $name: attempt $n/$tries"
+    wait_gpu
+    if "$fn"; then touch "$MK/$name.done"; rm -f "$MK/$name.failed"; say "step $name: ok"; return 0; fi
+    say "step $name: attempt $n failed"; sleep 30
+  done
+  echo "$(date -Is)" > "$MK/$name.failed"; FAILED="$FAILED $name"; say "step $name: GIVING UP (the chain goes on)"; return 1
+}
 
-say "2/7 restore_missing"
-"$PY" -m run.restore_missing --all
+s_repairs() { # rounds 4..5; resume at the first round without a finished marker
+  local r=4
+  [ -e "$STATE/pause/round_4_finished" ] && r=5
+  [ -e "$STATE/pause/round_5_finished" ] && r=6
+  rm -f "$STATE/pause/fix_loop_done"
+  say "retake rounds: resume at round $r"
+  ROUND_START="$r" ROUNDS=5 bash run/resume_repairs.sh
+  [ -e "$STATE/pause/fix_loop_done" ]   # fix_loop reached its end (a kill / crash leaves no marker -> retry)
+}
+s_restore() { "$PY" -m run.restore_missing --all; }
+s_reeval() { "$PY" -m run.reeval_verify; }
+s_gap() {
+  rm -rf "$GAP_IDS"; mkdir -p "$GAP_IDS"
+  "$PY" -m pipeline.gap_compact --all --emit-ids-dir "$GAP_IDS" || return 1
+  ls "$GAP_IDS"/*.txt 2>/dev/null | xargs -r -P "$WHISPER_JOBS" -I{} sh -c \
+    's=$(basename {} .txt); [ -s {} ] && nice -n 15 '"$RVC_PY"' -m run.tts_verify --speaker $s --max-attempts 99 --batch-size 8 --only-ids {} 2>&1 | grep -E "^speaker=|swapped" || true'
+}
+s_classify() { # final classification: Hungarian Whisper in WHISPER_JOBS shards (feeds statistics only)
+  local shard i s mine
+  for shard in $(seq 0 $((WHISPER_JOBS - 1))); do
+    mine=""; i=0
+    for s in $SPEAKERS; do [ $((i % WHISPER_JOBS)) = "$shard" ] && mine="$mine $s"; i=$((i + 1)); done
+    [ -n "$mine" ] && nice -n 15 "$RVC_PY" -m run.pron_check --speakers $mine --batch-size 8 2>&1 | grep -v "attention\|forced" &
+  done
+  wait; return 0
+}
+s_status() { "$PY" -m run.tts_status | tail -40; return 0; }
+s_calibrate() { "$GATE_PY" -m pipeline.speaker_sim calibrate; }
 
-say "3/7 reeval_verify"
-"$PY" -m run.reeval_verify
+# --- RVC stage, per speaker: sweep (fallback = default parameters) -> batch conversion -> gate
+rvc_speaker() { # $1 speaker; returns 0 only when the conversion and the gate both finished
+  local s="$1" n rc
+  if [ ! -e "$MK/sweep_$s.done" ]; then
+    for n in 1 2; do
+      wait_gpu; say "rvc $s: sweep attempt $n"
+      if timeout 3h nice -n 15 "$RVC_PY" -m pipeline.rvc_sweep --speaker "$s"; then touch "$MK/sweep_$s.done"; break; fi
+    done
+    [ -e "$MK/sweep_$s.done" ] || say "rvc $s: sweep FAILED -> default parameters (state/rvc_params/$s.json absent or previous)"
+  fi
+  if [ ! -e "$MK/batch_$s.done" ]; then
+    for n in 1 2 3; do
+      wait_gpu; say "rvc $s: conversion attempt $n"
+      if timeout 5h nice -n 15 "$PY" -m pipeline.rvc_batch --speaker "$s"; then touch "$MK/batch_$s.done"; break; fi
+      sleep 30
+    done
+  fi
+  [ -e "$MK/batch_$s.done" ] || { say "rvc $s: conversion FAILED"; return 1; }
+  if [ ! -e "$MK/gate_$s.done" ]; then
+    for n in 1 2; do
+      wait_gpu; say "rvc $s: gate attempt $n"
+      if timeout 3h nice -n 15 "$RVC_PY" -m pipeline.rvc_gate --speaker "$s"; then touch "$MK/gate_$s.done"; break; fi
+      sleep 30
+    done
+  fi
+  [ -e "$MK/gate_$s.done" ] || { say "rvc $s: gate FAILED (clips are converted, only the score is missing)"; return 1; }
+  return 0
+}
+s_rvc() {
+  local s pass open
+  for pass in 1 2; do
+    open=""
+    for s in $SPEAKERS; do
+      [ -e "$MK/gate_$s.done" ] && continue
+      rvc_speaker "$s" || open="$open $s"
+    done
+    [ -z "$open" ] && return 0
+    say "rvc pass $pass: open speakers:$open"
+  done
+  echo "$open" > "$MK/rvc_open_speakers.txt"
+  return 1
+}
 
-say "4/7 gap compaction of clips not cut before + Whisper check (the verifier keeps the better take)"
-rm -rf "$GAP_IDS"; mkdir -p "$GAP_IDS"
-"$PY" -m pipeline.gap_compact --all --emit-ids-dir "$GAP_IDS"
-ls "$GAP_IDS"/*.txt 2>/dev/null | xargs -r -P "$WHISPER_JOBS" -I{} sh -c \
-  's=$(basename {} .txt); [ -s {} ] && nice -n 15 '"$RVC_PY"' -m run.tts_verify --speaker $s --max-attempts 99 --batch-size 8 --only-ids {} 2>&1 | grep -E "^speaker=|swapped" || true'
+say "start (GPU used: $(gpu_used) MiB)"
+step repairs 4 s_repairs
+step restore 3 s_restore
+step reeval 3 s_reeval
+step gap 2 s_gap
+step classify 2 s_classify
+step reeval2 3 s_reeval
+step status 1 s_status
+step calibrate 3 s_calibrate
+step rvc 2 s_rvc
 
-say "5/7 final classification (Hungarian Whisper, $WHISPER_JOBS shards)"
-for shard in $(seq 0 $((WHISPER_JOBS - 1))); do
-  mine=""; i=0
-  for s in $SPEAKERS; do [ $((i % WHISPER_JOBS)) = "$shard" ] && mine="$mine $s"; i=$((i + 1)); done
-  [ -n "$mine" ] && nice -n 15 "$RVC_PY" -m run.pron_check --speakers $mine --batch-size 8 2>&1 | grep -v "attention\|forced" &
-done
-wait
-
-say "6/7 reeval_verify + dashboard"
-"$PY" -m run.reeval_verify
-"$PY" -m run.tts_status | tail -40
-
-say "7/7 RVC conversion stage"
-nice -n 15 ./rebuild.sh --only convert
-rc=$?
-say "done (convert rc=$rc); next: mastering / encoding / install (owner approval) are NOT started"
+{
+  echo "to_rvc summary $(date -Is)"
+  for f in repairs restore reeval gap classify reeval2 calibrate rvc; do
+    if [ -e "$MK/$f.done" ]; then echo "  $f: done"; else echo "  $f: OPEN"; fi
+  done
+  for s in $SPEAKERS; do
+    printf '  %-14s sweep=%s batch=%s gate=%s\n' "$s" "$([ -e "$MK/sweep_$s.done" ] && echo ok || echo no)" \
+      "$([ -e "$MK/batch_$s.done" ] && echo ok || echo no)" "$([ -e "$MK/gate_$s.done" ] && echo ok || echo no)"
+  done
+} > "$MK/SUMMARY.txt"
+cat "$MK/SUMMARY.txt"
+touch "$MK/FINISHED"
+say "finished (failed steps:${FAILED:- none}); mastering / encoding / install are NOT started"
