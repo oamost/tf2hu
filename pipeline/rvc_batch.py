@@ -47,7 +47,7 @@ import numpy as np
 import paths
 from pipeline import rvc_convert, rvc_seed
 from run.tts_batch import output_path as tts_output_path
-from run.tts_batch import relative_clip
+from run.tts_batch import relative_clip, row_key
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 CHUNK_SIZE = 200
@@ -130,7 +130,7 @@ def select_clips(table, speaker: str, *, tts_root=None, input_root=None,
         row_speaker = (row.get("speaker") or "").strip()
         if row_speaker and row_speaker != speaker:
             continue
-        row_id = (row.get("id") or "").strip()
+        row_id = row_key(row)
         row_path = (row.get("path") or "").strip()
         if not row_id or not row_path or row_id in seen:
             continue

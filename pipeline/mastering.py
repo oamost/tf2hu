@@ -49,7 +49,7 @@ from pathlib import Path
 import numpy as np
 
 import paths
-from run.tts_batch import relative_clip
+from run.tts_batch import relative_clip, row_key
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 SAMPLE_RATE = 48000
@@ -424,7 +424,7 @@ def select_clips(table, speaker: str, *, src_root: Path, input_root: Path,
         row_speaker = (row.get("speaker") or "").strip()
         if row_speaker and row_speaker != speaker:
             continue
-        row_id, row_path = (row.get("id") or "").strip(), (row.get("path") or "").strip()
+        row_id, row_path = row_key(row), (row.get("path") or "").strip()
         if not row_id or not row_path or row_id in seen:
             continue
         category = (row.get("category") or ("speech" if "category" not in row else "")).strip()

@@ -66,6 +66,16 @@ def load_english(path: Path) -> dict[str, str]:
             for row in read_rows(path) if row.get("path")}
 
 
+def row_key(row: dict) -> str:
+    """The row id; a row without one (584 of the 913 nonspeech/rvc_only rows have an empty id) gets the stable id
+    ``NS-<sha1(path)[:10]>`` so that the RVC conversion and the mastering do not silently skip it."""
+    row_id = (row.get("id") or "").strip()
+    if row_id:
+        return row_id
+    path = (row.get("path") or "").strip()
+    return "NS-" + hashlib.sha1(path.encode("utf-8")).hexdigest()[:10] if path else ""
+
+
 def is_speech_tts(row: dict) -> bool:
     """Only speech rows with the tts rule are synthesised.
 
