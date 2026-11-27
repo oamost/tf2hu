@@ -43,7 +43,7 @@ Arch: `pacman -S uv git curl ffmpeg rubberband cmake ninja gcc cuda` (a CUDA 13.
 | 6 | `rvc` | 17 RVC-modell betanítása (`run/rvc_all.sh`) | 25–30 óra GPU |
 | 7 | `tts` | Drama 3 szintézis + Whisper-kapu (`run/tts_all.sh`) | ~12 óra GPU |
 | 8 | `repair` | csendvágás, kétféle ASR besorolás, F5 anyanyelvi referenciával, Drama 3 újrapróba (`run/repair_all.sh`) | 10–15 óra GPU |
-| 9 | `convert` | RVC paraméter-sweep + konverzió + kapu | 3–4 óra GPU |
+| 9 | `convert` | RVC paraméter-sweep + konverzió (a kapu a 2026-11-27-i owner döntés óta kikapcsolva; `RVC_GATE=1` visszakapcsolja). A hibatűrő futtatás: `run/to_rvc_supervisor.sh` (jelzőfájlok, újrapróbák); a `rebuild.sh --only convert` az egyszerű, soros változat | 3–4 óra GPU |
 | 10 | `isolate` | voice isolator (opcionális, `ISOLATE=1`) | ~1 óra |
 | 11 | `master` | hangerő + gyorsítás (≤ +20 %) az eredeti hosszra + Whisper-ellenőrzés | ~1 óra CPU |
 | 12 | `package` | kódolás az eredeti formátumra és útvonalra (`pack/`) | ~30 perc |

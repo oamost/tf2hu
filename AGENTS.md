@@ -1,9 +1,43 @@
 # tf2hu agent notes
 
-- Start every session by reading `README.md` (task table, data layout) and then `agent/STATE.md` (current state, running
-  jobs, next steps). "Continue the work" means: resume from `agent/STATE.md`, do not restart finished tasks.
+Hungarian dub of Team Fortress 2 (Drama 3 TTS + F5 fallback + per-speaker RVC). Read `README.md` (state, task table, data layout, commands)
+and then `agent/STATE.md` (running jobs, next steps) at the start of every session. "Continue the work" means: resume from `agent/STATE.md`,
+do not restart finished tasks.
+
+## Layout (the repository root holds entry points only)
+- Root: `README.md`, `AGENTS.md`, `rebuild.sh` (rebuild from scratch), `review.sh` + `review.html` (review dashboard). **No `.py` and no `.txt` files in the root.**
+- `common/paths.py` (every path; `from common import paths`), `mapping/` (extraction, per-line table), `pipeline/` (synthesis, RVC, mastering, encoding),
+  `run/` (runners, repair scripts, monitors), `dashboard/` (ASP.NET Core MVC + SQLite backend), `requirements/*.txt` (pinned env lists),
+  `tests/` (pytest), `translation/` (the Hungarian corpus), `docs/` (REBUILD, ENVIRONMENT, DECISIONS, DONE), `agent/` (STATE, specs, reports; `agent/notes/` is not committed).
+- Nothing generated or downloaded goes into the repo: all data lives under `paths.DATA` (`/data/project/tf2hu`, override `TF2HU_DATA`), the .NET build under `$TF2HU_DATA/dotnet-artifacts`.
+
+## Running things
 - Python: always `/data/project/tf2hu/thirdparty/venv/bin/python` (`python3` has no numpy/pytest). Run tools as `-m` modules from the repo root.
-- Nothing generated or downloaded goes into the repo; all data lives under `paths.DATA` (`/data/project/tf2hu`).
-- The GPU is shared with the local Qwen server; do not run Drama 3 / RVC GPU jobs without the owner's approval to stop Qwen.
+  Whisper/RVC use `thirdparty/rvc_env/bin/python`, F5 `alt_tts_env`, similarity `gate_env`, isolator `isolator_env` (separate torch versions: never mix).
+- Tests: `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` (296 pass). Tests must be hermetic: never read the real `state/` (a test that did broke once the sweep wrote `state/rvc_params/heavy.json`).
+- `pgrep`/`pkill -f` patterns match your own shell command line too: use the `[p]attern` form in a separate call, or kill by PID. Never put `pkill -f` and the script path in one command.
+
+## The GPU (one 24 GB card, ~23.5 GB usable, shared)
+- One GPU pipeline step at a time. The local Qwen server stays stopped; the GPU is not to be shared with Drama 3 / Whisper / RVC jobs without the owner's approval.
+- Measured VRAM: Drama 3 ~21 GB (alone), Whisper 5.6 GB at batch 8 (3 shards), F5 1.4 GB (8 processes), RVC training 10-11 GB, RVC conversion up to ~11 GB,
+  **RVC sweep up to ~13 GB** (Whisper + RVC call). **Two RVC lanes hit CUDA OOM** (2026-11-27): keep `RVC_LANES=1`; measure before ever raising it.
+- Background jobs run `nice -n 15`; the desktop must stay responsive (F5 <= 8 processes, Whisper 3 shards).
+
+## Current pipeline state and the RVC chain
+- Repairs (5 Drama 3 retake rounds, F5 passes) are finished. The RVC conversion runs as a failsafe chain: `run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`
+  (step markers in `state/to_rvc/*.done|*.failed`, `SUMMARY.txt`, `FINISHED`; log `/tmp/to_rvc.log`). Live view: `watch -n 10 .../python -m run.to_rvc_status`.
+  Restart (resumable, single instance): `(setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)`. Edit a running script only after stopping it (bash reads scripts incrementally).
+- Owner decisions: the RVC quality gate is OFF (`RVC_GATE=1` re-enables); the sweep stays (max quality, nothing is dropped); **do not start mastering, encoding or install
+  without the owner's approval**; the final QA is done by the owner on the dashboard at the very end.
+- A sweep must never write parameters from failed grid points (guard in `rvc_sweep`); a speaker without a valid sweep falls back to the default parameters.
+- Rows of `state/lines.tsv` without an id (584 nonspeech `rvc_only` rows) get `NS-<sha1(path)[:10]>` via `run/tts_batch.py: row_key` - use it everywhere ids are needed.
+
+## Review dashboard
+`./review.sh` toggles the server (`start|stop|restart|status|build`), `http://127.0.0.1:8765/`. Backend: ASP.NET Core MVC (`dashboard/`, .NET 10) + SQLite
+(`state/review/review.db`), front end `review.html` (single file, no keyboard shortcuts by owner request, text via `textContent`). Rejected clips export to
+`state/review/rejected.tsv` + `rejected_<speaker>.txt` (feed for `--only-ids`). To test the UI in a real browser: `thirdparty/pw_env` (Playwright, `PLAYWRIGHT_BROWSERS_PATH=thirdparty/pw_browsers`).
+
+## Conventions
+- Code, comments, commit messages in English; README and talking to the user in Hungarian. Small commits, push finished work (see the global rules).
 - Keep `agent/STATE.md` (<= 80 lines) current after every step; mark README rows `kész` only after re-running the acceptance command yourself.
-- Code, comments, commit messages in English; README and talking to the user in Hungarian.
+- Home Assistant, GitHub, Serena, Context7: use the MCP/tools described in the global rules; durable findings go to ONE concise Serena memory.

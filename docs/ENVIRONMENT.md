@@ -13,6 +13,13 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA t
 | `isolator_env` | 3.12, torch cu128 | `inworld-voice-isolation` | `python -m run.isolator_env` | `requirements/isolator.txt` |
 | `piper_env` | 3.12 | Piper, csak az anyanyelvi referencia legyártásához | `python -m run.piper_env` | `requirements/piper.txt` |
 
+## Dashboard (nem Python)
+| Mi | Verzió | Megjegyzés |
+|---|---|---|
+| .NET SDK | 10.0 (`dotnet`, pacman `dotnet-sdk-10.0`, `aspnet-runtime-10.0`) | a `dashboard/` ASP.NET Core MVC projekthez; build: `./review.sh build`, kimenet: `<TF2HU_DATA>/dotnet-artifacts` |
+| `Microsoft.Data.Sqlite.Core` + `SQLitePCLRaw.bundle_sqlite3` | 10.0.0 / 2.1.11 | a rendszer `libsqlite3`-át használja (a csomagolt `e_sqlite3` 2.1.11-nek biztonsági figyelmeztetése van) |
+| Playwright + Chromium (opcionális) | `thirdparty/pw_env`, `thirdparty/pw_browsers` (`PLAYWRIGHT_BROWSERS_PATH`) | csak a dashboard böngészős tesztjéhez |
+
 ## Modellek és külső kód (mind a `run/bootstrap.py` `DECLARED_ARTIFACTS`-ban hash-pinelve, kivéve a forrásból épülőket)
 | Mi | Honnan | Hová |
 |---|---|---|

@@ -15,6 +15,11 @@ A projekt stratégiája és az owner döntései egy helyen. A feladatlista és a
 * **Hossz (mastering):** az eredetinél hosszabb klip **felgyorsul** az eredeti hosszra, legfeljebb **+20 %-ig** (Rubber Band R3, pitch megtartva); a rövidebb klipekhez nem nyúlunk; a gyorsított klipeket a Whisper újra ellenőrzi, a rontók gyorsítatlanok maradnak.
 * **A TF2 hangcsere működik secure hivatalos szervereken is** (az owner tapasztalata): `tf/custom/<név>/sound/vo/…`, az eredeti útvonal és kiterjesztés megtartásával, VPK nem kell.
 * **Hardver:** a VRAM-ot ~22–23 GB-ig, a GPU-t ~100 %-ig ki kell használni (több párhuzamos folyamat); az asztal reagálóképessége viszont számít: háttérfutás `nice -n 15`, F5 legfeljebb 8 folyamat, Whisper 3 shard, CPU-terhelés ne menjen a magok száma fölé.
+* **Az RVC-minőségkapu ki van kapcsolva** (2026-11-27): az owner meghallgatta a heavy, scout és soldier konvertált klipjeit, mind kiváló; a Whisper-WER-alapú ítéletek hamis elutasítások voltak (a hasonlóság és az f0 jó). A **sweep marad** (8 rácspont × 40 klip + pitch-becslés): a maximális minőség a cél, semmit nem hagyunk el. `RVC_GATE=1` visszakapcsolja a kaput.
+* **Mind az 5 Drama 3 újrapróba-kör lefutott** (owner döntés), a jó klipek aránya 76,3 % → 80,6 %.
+* **A végső QA emberi, a legvégén, a dashboardon** (`./review.sh`): elfogad / elutasít + megjegyzés, az elutasítottakat javítjuk. A dashboardon nincs billentyűparancs (véletlen módosítás ellen). Backend: ASP.NET Core MVC + SQLite.
+* **Egy RVC-sáv** egyszerre (a GPU-t nem osztjuk meg): a két párhuzamos sáv CUDA OOM-ot okozott.
+* A repó gyökerében csak belépési pontok vannak (nincs `.py`, nincs `.txt`): `common/paths.py`, `requirements/`.
 * A Qwen (helyi LLM) leállítva marad, a VRAM kell a Drama 3-nak, Whispernek, F5-nek.
 
 ## Mérések és tanulságok (miért van így)
@@ -27,8 +32,13 @@ A projekt stratégiája és az owner döntései egy helyen. A feladatlista és a
 * **Drama 3 futtatás:** 10 CPU-ra kiszervezett réteg ~21 GB, ~0,85× valós idő; 8 réteg ~24 GB (OOM-határ, a batch-ek fele elbukott); egy folyamat fér a kártyára. Egy hibás sor (`Drama 3 ended before producing an audio frame`) a batch többi sorát is vitte: a futtató felezéssel újrapróbálja, így csak a hibás sor marad ki.
 * **A verifier „jobb take marad” logikája** a take-ek archív nevére épül (`_takes/<klip>.attempt<N>.wav`): ugyanaz a hang több sorban szerepelhet, ezért a keresés a *létező* archívumok közül választ (a visszacserélt `swapped=1` sorok kimaradnak a jelöltekből). Egy korábbi hiba emiatt ~350 jó klipet rontott el; javítva és tesztelve.
 
+* **RVC-sweep VRAM:** a sweep egy pontja ~13 GB-ot használ (Whisper + RVC-hívás együtt), a konverzió ≤ ~11 GB; két sáv ~24 GB → CUDA OOM, és a sweep az összes pontot 0/40-nel zárta, ráadásul „nyertest” írt. Ezért: egy sáv, és a sweep csak ≥ 90 %-ban sikeres pontból választ.
+* **Üres azonosítójú sorok:** 584 / 913 nem-beszéd `rvc_only` sornak nincs id-ja a `lines.tsv`-ben; az id-re épülő lépések csendben kihagyták (az `rvc_batch` és a `mastering`). Azóta `NS-<sha1(út)[:10]>` (`row_key`).
+* **Nem hermetikus teszt:** egy teszt a valódi `state/rvc_params/heavy.json`-t olvasta, és elbukott, amint a sweep megírta. A tesztek soha nem olvashatják a valódi `state/`-et.
+
 ## Gyakori buktatók
 * `pgrep`/`pkill -f` mintája a saját shell parancssorát is eltalálja: `[r]vc_train` alakot használj, külön hívásban.
 * Egy leállított F5/retake menet után előbb a klipeket ellenőrizni kell (`run/native_f5.sh` 0. lépése), különben az új menet az archív név ütközése miatt kihagyja őket.
 * Az `rvc_env` torch 2.7.1+cu118, az F5/gate torch 2.9.1+cu128: külön környezetek, ne keverd.
+* Futó bash-scriptet nem szerkesztünk (a bash menet közben olvassa): előbb leállítjuk, javítjuk, újraindítjuk (a lánc jelzőfájlokkal folytatható).
 * A `tts_batch` a hibás sorokat a retake előtt félreteszi (`_takes/`): megszakítás után `python -m run.restore_missing --all`.

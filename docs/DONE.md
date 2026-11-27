@@ -8,7 +8,7 @@ A README feladattáblájából kikerült, `kész` státuszú sorok. Az aktuális
 | # | Mit | Kimenet | Státusz |
 |---|---|---|---|
 | 0.1 | Repó takarítása: QA-kód, markdown és a régi pipeline törlése | 34 fájlos repó; visszaállítási pont: `pre-cleanup-2026-11-24` tag | kész |
-| 0.2 | Központi útvonalkezelés, külső adatkönyvtár, TF2 felfedezése Steam-metaadatból | `paths.py`; `python3 -m run.bootstrap --init --discover-game` rc=0 | kész |
+| 0.2 | Központi útvonalkezelés, külső adatkönyvtár, TF2 felfedezése Steam-metaadatból | `common/paths.py`; `python3 -m run.bootstrap --init --discover-game` rc=0 | kész |
 | 0.3 | Drama 3 GGUF + `audiocpp` letöltése pinelt hash-sel | `thirdparty/drama3-gguf/…`, `thirdparty/audio.cpp-drama3/…`; `bootstrap --check` ok | kész |
 | 0.4 | RVC checkout + `rvc_env` telepítése (`run/rvc_env.py`) | `thirdparty/rvc`, `thirdparty/rvc_env`; `bootstrap --check` ok | kész |
 | 0.5 | `inworld/voice-isolator` vizsgálata (licenc, futtatás, VRAM, sample rate), deklarálása a bootstrapben | döntési jegyzet a commit üzenetében + a bootstrap `DECLARED_ARTIFACTS` bejegyzése | kész |
@@ -71,3 +71,13 @@ A README feladattáblájából kikerült, `kész` státuszú sorok. Az aktuális
 |---|---|---|---|
 | R.1 | Egy kattintásos újraépítés a nulláról: főszkript, az audio.cpp forrásból építése + `pins.json`, Piper-env és anyanyelvi referencia, a javító lánc szkriptje, a teljes letöltés-deklaráció, dokumentáció | `rebuild.sh`, `run/{build_audiocpp.sh,audiocpp_pins.py,piper_env.py,make_native_refs.py,repair_all.sh}`, `docs/{REBUILD,ENVIRONMENT,DECISIONS}.md` (a `check`/`--dry-run` tesztelt; a teljes nulláról-futás nem) | kész |
 
+
+### 2026-11-27: javítási lánc lezárása, RVC-lánc, dashboard, takarítás
+
+| # | Mit | Kimenet | Státusz |
+|---|---|---|---|
+| III.10 | Drama 3 újrapróba mind az 5 körben + záró besorolás + F5 pass 9 (80,6 % jó klip) | `state/pause/fix_loop_done`, `round_{4,5}_finished` | kész |
+| IV.0 | Hibatűrő RVC-lánc (jelzőfájlok, újrapróbák, felügyelő, beszélőnkénti sweep→konverzió, élő állapot) | `run/to_rvc.sh`, `run/to_rvc_supervisor.sh`, `run/to_rvc_status.py` | kész (fut) |
+| IV.4 | Nem-beszéd klipek üres azonosítójának javítása (`row_key`), a kész beszélők pótlása | `run/tts_batch.py`, `pipeline/{rvc_batch,mastering}.py` | kész |
+| D.1 | Értékelő dashboard: ASP.NET Core MVC + SQLite, lejátszók (eredeti, Drama 3/F5, RVC, isolator, master, pack), mérőszámok, átiratok, élő állapot; böngészőben (Chromium) tesztelve | `dashboard/`, `review.html`, `review.sh` | kész |
+| 0.7 | A repó gyökerének takarítása: `paths.py` → `common/paths.py`, `requirements*.txt` → `requirements/` | 296 teszt zöld | kész |
