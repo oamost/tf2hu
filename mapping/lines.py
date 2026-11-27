@@ -40,7 +40,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import paths
+from common import paths
 from mapping.roster import classify
 
 MANIFEST = paths.ROOT / "mapping" / "manifest_audio.tsv"

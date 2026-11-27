@@ -63,7 +63,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import paths
+from common import paths
 
 
 LINES = paths.STATE / "lines.tsv"

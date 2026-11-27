@@ -33,7 +33,7 @@ import zlib
 
 import srctools.vpk
 
-import paths
+from common import paths
 
 INPUT = str(paths.INPUT)
 MANIFEST = "mapping/manifest_audio.tsv"

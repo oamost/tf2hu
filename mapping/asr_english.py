@@ -20,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-import paths
+from common import paths
 
 MODEL_DIR = paths.THIRDPARTY / "whisper-large-v3"
 COLUMNS = ("path", "english", "duration_sec")
