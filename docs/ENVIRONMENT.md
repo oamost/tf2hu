@@ -18,7 +18,7 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA t
 |---|---|---|
 | .NET SDK | 10.0 (`dotnet`, pacman `dotnet-sdk-10.0`, `aspnet-runtime-10.0`) | a `dashboard/` ASP.NET Core MVC projekthez; build: `./review.sh build`, kimenet: `<TF2HU_DATA>/dotnet-artifacts` |
 | `Microsoft.Data.Sqlite.Core` + `SQLitePCLRaw.bundle_sqlite3` | 10.0.0 / 2.1.11 | a rendszer `libsqlite3`-át használja (a csomagolt `e_sqlite3` 2.1.11-nek biztonsági figyelmeztetése van) |
-| Playwright + Chromium (opcionális) | `thirdparty/pw_env`, `thirdparty/pw_browsers` (`PLAYWRIGHT_BROWSERS_PATH`) | csak a dashboard böngészős tesztjéhez |
+| Playwright + Chromium (opcionális) | `thirdparty/pw_env`, `thirdparty/pw_browsers` (`PLAYWRIGHT_BROWSERS_PATH`) | a dashboard böngészős tesztjéhez és a README-folyamatábra (`docs/pipeline.mmd` → `docs/img/pipeline.png`, Mermaid 11 a CDN-ről, 2× felbontás) renderelésére |
 
 ## Modellek és külső kód (mind a `run/bootstrap.py` `DECLARED_ARTIFACTS`-ban hash-pinelve, kivéve a forrásból épülőket)
 | Mi | Honnan | Hová |
