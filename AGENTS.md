@@ -37,6 +37,12 @@ do not restart finished tasks.
 (`state/review/review.db`), front end `review.html` (single file, no keyboard shortcuts by owner request, text via `textContent`). Rejected clips export to
 `state/review/rejected.tsv` + `rejected_<speaker>.txt` (feed for `--only-ids`). To test the UI in a real browser: `thirdparty/pw_env` (Playwright, `PLAYWRIGHT_BROWSERS_PATH=thirdparty/pw_browsers`).
 
+## Applying the owner's review
+`bash run/apply_review.sh <speaker>` (needs the GPU: pause the RVC chain first) classifies the rejected clips by their comments (`run/apply_review.py`:
+keep_original / f5 / drama3 / drama3_tags), builds candidates, picks the best by Whisper + low-band share, installs it, re-converts only those clips with `rvc_batch --lines`
+and records the fixes in the `fixes` table of `state/review/review.db` (the dashboard shows them yellow = re-listen). Rules: accepted clips are never touched; the owner's
+rejection beats the Whisper gate (never let `tts_verify` swap a rejected take back); `keep_original` = `rule=copy` via `mapping/keep_original.tsv` (also applied by `mapping/lines.py`).
+
 ## Conventions
 - Code, comments, commit messages in English; README and talking to the user in Hungarian. Small commits, push finished work (see the global rules).
 - Keep `agent/STATE.md` (<= 80 lines) current after every step; mark README rows `kész` only after re-running the acceptance command yourself.

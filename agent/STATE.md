@@ -1,10 +1,11 @@
 # STATE (2026-11-27 ~12:35 CET)
 
-## SZÜNETEL (owner kérésére, a GPU kellett): az RVC-lánc leállítva 12:30 körül
-- Ott tartott: demoman kész (6 beszélő kész: heavy, scout, soldier, merasmus, administrator, demoman); a sniper sweep-je kész (`sweep_sniper.done`), a konverziója félbeszakadt (folytatható, hash-kötött).
-- FOLYTATÁS pontosan innen: `cd /project/tf2hu && (setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)` ÉS a watchdog automation `tools.automation.resume` (jelenleg szüneteltetve). Jelzőfájl: `state/to_rvc/PAUSED` (törölni a folytatáskor).
+## SZÜNETEL: az RVC-lánc (owner kérésére, a heavy review-javításáig)
+- 14/17 beszélő kész (sniper, spy, engineer, medic, pauling, wheatley, blutarch, redmond is); hátra: bombinomicon (a sweep félbeszakadt), pyro, mann_brothers.
+- Most fut: `bash run/apply_review.sh heavy` (log `/tmp/apply_review_heavy.log`): a heavy elutasításainak javítása (keep_original kész: 107 klip rule=copy; F5 jelöltek kész; Drama 3 jelöltek 61-63; utána select -> rvc -> record).
+- FOLYTATÁS az RVC-lánccal, ha az apply_review kész: `rm state/to_rvc/PAUSED; (setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)` ÉS a watchdog `tools.automation.resume` (aut_21b2105ec001DBo6eS0KNIneyc, jelenleg szüneteltetve). Szólni az ownernek, hogy a heavy kész.
 
-## Fut most: az RVC-lánc (hibatűrő)
+## Az RVC-lánc (hibatűrő; most szünetel)
 - `run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`, log `/tmp/to_rvc.log`, jelzőfájlok `state/to_rvc/` (`*.done`, `*.failed`, a végén `SUMMARY.txt` + `FINISHED`).
 - Élő nézet: `watch -n 10 /data/project/tf2hu/thirdparty/venv/bin/python -m run.to_rvc_status` (RUN k/8 = sweep, RUN = konverzió).
 - Újraindítás (folytatható, egy példány): `(setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)`.

@@ -134,6 +134,16 @@ python -m pytest -q tests                                                       
 
 `http://127.0.0.1:8765/` (csak loopback). Klipenként külön lejátszó: eredeti, Drama 3 / F5 TTS, RVC-zett, isolator-ozott, masterelt, végleges játékfájl; mérőszámok (Whisper-kapu, 2. ASR, időzítés, csendvágás, RVC-hasonlóság, mastering), angol és magyar átiratok, a TTS-motor (Drama 3 vagy F5 fallback), szűrők (beszélő, motor, Whisper-ítélet, MvM, véletlen minta), **élő állapot** fül (RVC-lánc, GPU). Elfogad / elutasít + megjegyzés + okcímkék a `state/review/review.db` SQLite-ba kerül; az „Elutasítottak exportja” `rejected.tsv`-t és beszélőnkénti id-listát (`rejected_<beszélő>.txt`, `--only-ids`) ír, ezekből indítható a javítás. Billentyűparancs nincs. A build a `$TF2HU_DATA/dotnet-artifacts` alá kerül (.NET 10 SDK kell).
 
+**Minden módosítás azonnal mentődik** (gombok, címkék; a megjegyzés gépelés után 0,7 s-sal), submit nincs; a döntés később átírható. Állapotok: 🟢 **végleges** (elfogadott, vagy „az angol eredeti marad”), 🟡 **javítva – újrahallgatandó** (az elutasítás megjegyzése alapján alkalmaztuk a javítást; a klip részleteiben az eredeti komment és az alkalmazott javítás látszik), 🔴 elutasított (javításra vár), nem értékelt. A véglegesek a listában a „Véglegek mutatása” kapcsolóhoz kötöttek (alapból rejtve; a „Véglegek” szűrő mindig mutatja őket). Az újrahallgatás után az „Elfogadom” zöldre, egy új elutasítás újra pirosra állítja a klipet.
+
+### A review alkalmazása (elutasítások → javítás)
+
+```bash
+setsid nohup bash run/apply_review.sh heavy > /tmp/apply_review_heavy.log 2>&1 &   # egy beszélő összes elutasítása; GPU kell (az RVC-láncot előbb szüneteltetni)
+```
+
+A megjegyzések osztályai (`run/apply_review.py`): „maradjon az (eredeti) angol” → `keep_original` (`rule=copy`: `mapping/keep_original.tsv` + `state/lines.tsv`, az RVC és a mastering kihagyja, a csomagba bájtazonosan kerül); „drama 3” → új Drama 3 take (soha nem F5); „f5” → F5-TTS fallback (az owner kifejezett kérésére a csendvágott klipekre is); tag/érzelem/„nem kiabál” → más tagekkel és hangsúllyal újragenerált Drama 3 take; minden más „újra kell generálni” → friss seedes Drama 3 take. Klipenként 3 (Drama 3) vagy 4 (F5) jelölt készül; a Whisper-ítélet, a hossz és a **vékonyság-mérték** (a 300 Hz alatti spektrális energia aránya: a „túl vékony” klipeknél ~0,02, az elfogadottaknál ~0,10) alapján a legjobb kerül be, a régi, elutasított take a `tts/<beszélő>/…/_takes/review/` alá. Utána az érintett klipek RVC-újrakonvertálása (hash-kötött, csak a cserélt klipek), és a javítás az adatbázisba kerül (`fixes` tábla), amit a dashboard sárgával jelez. **Az elfogadott klipekhez a folyamat soha nem nyúl.**
+
 Python: a projekt-venv (`thirdparty/venv/bin/python`), a Whisper/RVC/torch-os lépések `thirdparty/rvc_env/bin/python`, az F5 `alt_tts_env`, a hasonlóság `gate_env`, az isolator `isolator_env`. Modulként, a repó gyökeréből futtatunk (`python -m run.x`); a közös útvonalmodul: `from common import paths`.
 
 ## Feladatok (nyitott munka)
