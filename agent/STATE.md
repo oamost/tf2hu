@@ -1,4 +1,8 @@
-# STATE (2026-11-27 ~11:45 CET)
+# STATE (2026-11-27 ~12:35 CET)
+
+## SZÜNETEL (owner kérésére, a GPU kellett): az RVC-lánc leállítva 12:30 körül
+- Ott tartott: demoman kész (6 beszélő kész: heavy, scout, soldier, merasmus, administrator, demoman); a sniper sweep-je kész (`sweep_sniper.done`), a konverziója félbeszakadt (folytatható, hash-kötött).
+- FOLYTATÁS pontosan innen: `cd /project/tf2hu && (setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)` ÉS a watchdog automation `tools.automation.resume` (jelenleg szüneteltetve). Jelzőfájl: `state/to_rvc/PAUSED` (törölni a folytatáskor).
 
 ## Fut most: az RVC-lánc (hibatűrő)
 - `run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`, log `/tmp/to_rvc.log`, jelzőfájlok `state/to_rvc/` (`*.done`, `*.failed`, a végén `SUMMARY.txt` + `FINISHED`).
