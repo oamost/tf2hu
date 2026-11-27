@@ -25,6 +25,9 @@ public class ReviewStore
                   CREATE TABLE IF NOT EXISTS fixes(
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, action TEXT NOT NULL, original_comment TEXT NOT NULL,
                     detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, applied_at TEXT NOT NULL);
+                  CREATE TABLE IF NOT EXISTS fix_log(
+                    clip_id TEXT NOT NULL, applied_at TEXT NOT NULL, PRIMARY KEY(clip_id, applied_at));
+                  INSERT OR IGNORE INTO fix_log(clip_id, applied_at) SELECT clip_id, applied_at FROM fixes;
                   CREATE TABLE IF NOT EXISTS finals(
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');");
     }
@@ -71,6 +74,40 @@ public class ReviewStore
         while (r.Read()) result[r.GetString(0)] = new Final(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4));
         return result;
     }
+
+    static DateTimeOffset ParseTs(string s)
+    {
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"([+-]\d{2})(\d{2})$", "$1:$2");   // +0100 -> +01:00
+        return DateTimeOffset.TryParse(s, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var t) ? t : DateTimeOffset.MinValue;
+    }
+
+    /// <summary>Listening rounds per clip: the number of review epochs in which the owner gave a decision (accept/reject).
+    /// An epoch ends whenever a fix is applied to the clip, so one clip = 1x after its first decision and 2x after it was re-judged post-fix.</summary>
+    public Dictionary<string, int> Listens()
+    {
+        var fixTimes = new Dictionary<string, List<DateTimeOffset>>();
+        var decisions = new Dictionary<string, List<DateTimeOffset>>();
+        using var c = Open();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT clip_id, applied_at FROM fix_log";
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) { var id = r.GetString(0); if (!fixTimes.TryGetValue(id, out var l)) fixTimes[id] = l = new(); l.Add(ParseTs(r.GetString(1))); }
+        }
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT clip_id, at FROM verdict_log WHERE verdict IN ('accept','reject')";
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) { var id = r.GetString(0); if (!decisions.TryGetValue(id, out var l)) decisions[id] = l = new(); l.Add(ParseTs(r.GetString(1))); }
+        }
+        return decisions.ToDictionary(kv => kv.Key, kv =>
+        {
+            var fx = fixTimes.GetValueOrDefault(kv.Key) ?? new();
+            return kv.Value.Select(t => fx.Count(f => f <= t)).Distinct().Count();   // distinct epochs with a decision
+        });
+    }
+
+    public int ListensOf(string id) => Listens().GetValueOrDefault(id);
 
     bool IsFinal(SqliteConnection c, string id)
     {

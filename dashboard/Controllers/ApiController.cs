@@ -26,6 +26,9 @@ public class ApiController : Controller
         return Json(new { fix, detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En) });
     }
 
+    [HttpGet("/api/listens")]
+    public IActionResult Listens() => Json(_store.Listens());
+
     [HttpGet("/api/finals")]
     public IActionResult Finals() => Json(_store.Finals());
 
@@ -49,7 +52,11 @@ public class ApiController : Controller
     [HttpPost("/api/verdict")]
     public IActionResult Save([FromBody] VerdictInput input)
     {
-        try { return Json(_store.Save(input) ?? new Verdict(input.Id, input.Speaker, "clear", "", new(), "")); }
+        try
+        {
+            var saved = _store.Save(input) ?? new Verdict(input.Id, input.Speaker, "clear", "", new(), "");
+            return Json(new { saved.Id, saved.Speaker, verdict = saved.Value, saved.Comment, saved.Tags, saved.Ts, listens = _store.ListensOf(saved.Id) });
+        }
         catch (ArgumentException e) { return BadRequest(new { error = e.Message }); }
         catch (InvalidOperationException e) { return Conflict(new { error = e.Message }); }   // finalized clip
     }

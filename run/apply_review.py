@@ -47,13 +47,16 @@ def connect() -> sqlite3.Connection:
     con.execute("""CREATE TABLE IF NOT EXISTS fixes(
         clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, action TEXT NOT NULL, original_comment TEXT NOT NULL,
         detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, applied_at TEXT NOT NULL)""")
+    con.execute("CREATE TABLE IF NOT EXISTS fix_log(clip_id TEXT NOT NULL, applied_at TEXT NOT NULL, PRIMARY KEY(clip_id, applied_at))")
+    con.execute("INSERT OR IGNORE INTO fix_log(clip_id, applied_at) SELECT clip_id, applied_at FROM fixes")
     con.execute("""CREATE TABLE IF NOT EXISTS finals(
         clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}')""")
     return con
 
 
 def now() -> str:
-    return time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    return stamp[:-2] + ":" + stamp[-2:]   # +01:00 (the dashboard parses both, the colon form is portable)
 
 
 def classify(comment: str) -> str:
@@ -91,9 +94,11 @@ def planned(speaker: str) -> dict[str, list[tuple[str, str]]]:
 
 
 def write_fix(con: sqlite3.Connection, clip_id: str, speaker: str, action: str, comment: str, detail: str, status: str = "applied") -> None:
+    stamp = now()
+    con.execute("INSERT OR IGNORE INTO fix_log(clip_id, applied_at) VALUES(?,?)", (clip_id, stamp))   # an epoch boundary for the listening counter
     con.execute("""INSERT INTO fixes(clip_id, speaker, action, original_comment, detail, status, applied_at) VALUES(?,?,?,?,?,?,?)
                    ON CONFLICT(clip_id) DO UPDATE SET action=?, original_comment=?, detail=?, status=?, applied_at=?""",
-                (clip_id, speaker, action, comment, detail, status, now(), action, comment, detail, status, now()))
+                (clip_id, speaker, action, comment, detail, status, stamp, action, comment, detail, status, stamp))
 
 
 # --------------------------------------------------------------------------- steps
