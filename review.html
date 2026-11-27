@@ -46,6 +46,7 @@
   .bar { background:#0f1217; border:1px solid var(--line); border-radius:4px; height:12px; width:160px; overflow:hidden; display:inline-block; vertical-align:middle; } .bar > i { display:block; height:100%; background:var(--acc); }
   pre.log { background:#0f1217; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; overflow:auto; white-space:pre-wrap; }
   .dot.open, .dot.note { background:var(--warn); } .dot.final { background:var(--ok); } .dot.relisten { background:#f2d13b; box-shadow:0 0 0 2px #6b5a10; } .dot.rejected { background:var(--bad); }
+  .badge.hub { color:#e9a0b0; border-color:#e9a0b0; }
   .badge.relb { color:#f2d13b; border-color:#f2d13b; } .badge.finb { color:var(--ok); border-color:var(--ok); } .badge.enb { color:#9ad; border-color:#9ad; }
   .fixbox { background:#3a3314; border:1px solid #f2d13b; border-radius:8px; padding:10px 14px; margin:10px 0; } .fixbox.final { background:#14301f; border-color:var(--ok); }
   .fixbox h4 { margin:0 0 6px; font-size:14px; } .fixbox .q { color:var(--dim); font-size:13px; } .fixbox .c { background:#0f1217; border-radius:6px; padding:6px 10px; margin:4px 0 8px; }
@@ -175,8 +176,9 @@ function renderList(){
     d.append(dot, id, hu);
     if (c.engine) d.append(el("span", "badge "+(c.engine==="f5"?"f5":"d3"), c.engine==="f5"?"F5":"D3"));
     if (c.gate) d.append(el("span", "badge "+(c.gate==="ok"?"okb":"bad"), c.gate));
-    if (fixes[c.id]?.action === "keep_original") d.append(el("span", "badge enb", "EN"));
-    else if (fixes[c.id]) d.append(el("span", "badge relb", "javítva"));
+    const kept = fixes[c.id]?.action === "keep_original";
+    d.append(el("span", "badge " + (kept ? "enb" : "hub"), kept ? "EN" : "HU"));   // a leszállított hang nyelve: angol eredeti vagy magyar
+    if (fixes[c.id] && !kept) d.append(el("span", "badge relb", "javítva"));
     d.onclick = () => select(i); frag.append(d);
   });
   $("list").replaceChildren(frag);
