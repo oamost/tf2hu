@@ -20,9 +20,11 @@ say() { echo "[$(date -Is)] to_rvc: $*"; }
 FAILED=""
 
 gpu_used() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1; }
-wait_gpu() { # wait (<= 20 min) until the GPU holds < 6000 MiB (a dead job may still release its memory)
+LANES="${RVC_LANES:-2}"   # speakers converted in parallel (the GPU is only ~50 % busy: every RVC call reloads its models)
+GPU_WAIT_MIB="${GPU_WAIT_MIB:-6000}"
+wait_gpu() { # wait (<= 20 min) until the GPU holds < GPU_WAIT_MIB (a dead job may still release its memory)
   local i=0 used
-  while used=$(gpu_used); [ -n "$used" ] && [ "$used" -ge 6000 ] && [ "$i" -lt 40 ]; do
+  while used=$(gpu_used); [ -n "$used" ] && [ "$used" -ge "$GPU_WAIT_MIB" ] && [ "$i" -lt 40 ]; do
     [ "$i" = 0 ] && say "waiting for the GPU (${used} MiB used)"; sleep 30; i=$((i + 1))
   done
 }
@@ -99,16 +101,27 @@ rvc_speaker() { # $1 speaker; returns 0 only when the conversion and the gate bo
   touch "$MK/gate_$s.done"   # gate off: the finished conversion completes the speaker
   return 0
 }
-s_rvc() {
-  local s pass open
+s_rvc() { # LANES parallel lanes; a per-speaker flock keeps two lanes off the same speaker
+  local pass l open
+  export RVC_GPU_LIMIT_MIB=13000   # sweep/gate refuse to start above this (default 8000); one lane never holds more than ~11 GB
+  [ "$LANES" -gt 1 ] && GPU_WAIT_MIB=12500
   for pass in 1 2; do
-    open=""
-    for s in $SPEAKERS; do
-      [ -e "$MK/gate_$s.done" ] && continue
-      rvc_speaker "$s" || open="$open $s"
+    rm -f "$MK/rvc_open.$pass"
+    for l in $(seq 1 "$LANES"); do
+      (
+        sleep $(( (l - 1) * 60 ))
+        for s in $SPEAKERS; do
+          [ -e "$MK/gate_$s.done" ] && continue
+          exec 8>"$MK/lock_$s"; flock -n 8 || continue
+          [ -e "$MK/gate_$s.done" ] || rvc_speaker "$s" || echo "$s" >> "$MK/rvc_open.$pass"
+          flock -u 8
+        done
+      ) &
     done
+    wait
+    open=$(cat "$MK/rvc_open.$pass" 2>/dev/null | tr '\n' ' ')
     [ -z "$open" ] && return 0
-    say "rvc pass $pass: open speakers:$open"
+    say "rvc pass $pass: open speakers: $open"
   done
   echo "$open" > "$MK/rvc_open_speakers.txt"
   return 1
