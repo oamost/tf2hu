@@ -2,6 +2,7 @@
 
     python -m run.rvc_preview                       # 15 random clips of EVERY finished speaker
     python -m run.rvc_preview -n 15 --speaker heavy --seed 3
+    python -m run.rvc_preview --no-mvm              # without the Mann vs. Machine clips
     python -m run.rvc_preview --good-only           # only clips whose RVC gate verdict is ok
     python -m run.rvc_preview --bad-only            # only clips the gate rejected (see what "bad" sounds like)
     python -m run.rvc_preview --no-tts              # skip the pre-RVC Hungarian take
@@ -57,6 +58,9 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--good-only", action="store_true", help="only gate verdict ok")
     group.add_argument("--bad-only", action="store_true", help="only gate verdict not ok")
+    parser.add_argument("--no-mvm", action="store_true", help="leave out the Mann vs. Machine clips (path contains /mvm/)")
+    parser.add_argument("--exclude", action="append", default=[], metavar="TEXT",
+                        help="leave out clips whose path contains TEXT (repeatable, e.g. --exclude /taunts/)")
     parser.add_argument("--no-tts", action="store_true", help="do not play the pre-RVC Hungarian take")
     parser.add_argument("--print-only", action="store_true", help="list, do not play")
     args = parser.parse_args(argv)
@@ -70,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
     picks: list[tuple[str, dict, dict]] = []
     for speaker in speakers:
         pool = [r for r in converted_rows(speaker) if r["id"] in lines and Path(r["path"]).is_file()]
+        skip = list(args.exclude) + (["/mvm/"] if args.no_mvm else [])
+        pool = [r for r in pool if not any(text in r["path"] for text in skip)]
         if args.good_only:
             pool = [r for r in pool if r["verdict"] == "ok"]
         elif args.bad_only:
