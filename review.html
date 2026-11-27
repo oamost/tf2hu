@@ -46,6 +46,7 @@
   .bar { background:#0f1217; border:1px solid var(--line); border-radius:4px; height:12px; width:160px; overflow:hidden; display:inline-block; vertical-align:middle; } .bar > i { display:block; height:100%; background:var(--acc); }
   pre.log { background:#0f1217; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; overflow:auto; white-space:pre-wrap; }
   .dot.open, .dot.note { background:var(--warn); } .dot.final { background:var(--ok); } .dot.relisten { background:#f2d13b; box-shadow:0 0 0 2px #6b5a10; } .dot.rejected { background:var(--bad); }
+  .lock { font-size:12px; min-width:14px; text-align:center; }
   .badge.hub { color:#e9a0b0; border-color:#e9a0b0; }
   .badge.relb { color:#f2d13b; border-color:#f2d13b; } .badge.finb { color:var(--ok); border-color:var(--ok); } .badge.enb { color:#9ad; border-color:#9ad; }
   .fixbox { background:#3a3314; border:1px solid #f2d13b; border-radius:8px; padding:10px 14px; margin:10px 0; } .fixbox.final { background:#14301f; border-color:var(--ok); }
@@ -179,6 +180,7 @@ function renderList(){
     const kept = fixes[c.id]?.action === "keep_original";
     d.append(el("span", "badge " + (kept ? "enb" : "hub"), kept ? "EN" : "HU"));   // a leszállított hang nyelve: angol eredeti vagy magyar
     if (fixes[c.id] && !kept) d.append(el("span", "badge relb", "javítva"));
+    const lock = el("span", "lock", statusOf(c)==="final" ? "🔒" : ""); lock.title = "Végleges"; d.append(lock);
     d.onclick = () => select(i); frag.append(d);
   });
   $("list").replaceChildren(frag);
@@ -205,6 +207,7 @@ function renderCard(){
   draft = {id:c.id, speaker:c.speaker, verdict: (v && v.verdict!=="open") ? v.verdict : "", comment: v?.comment || "", tags: new Set(v?.tags || [])};
   const root = el("div");
   const meta = el("div","meta");
+  if (statusOf(c)==="final") meta.append(el("b",null,"🔒 Végleges"), "  ·  ");
   [["", `${cur+1} / ${view.length}`], ["beszélő ", c.speaker], ["azonosító ", c.id], ["hangulat ", c.tags||"–"], ["eredeti hossz ", c.dur? c.dur+" s":"–"], ["", c.path]].forEach(([k,t],i)=>{
     if(i) meta.append("  ·  "); if(k) meta.append(k); meta.append(el("b",null,t)); });
   root.append(meta);
@@ -332,7 +335,7 @@ async function persist(body){
 function updateRow(id){
   const row = document.querySelector(`.row[data-id="${CSS.escape(id)}"] .dot`);
   const c = clips.find(x => x.id === id);
-  if (row && c) row.className = "dot " + statusOf(c);
+  if (row && c) { row.className = "dot " + statusOf(c); const lk = row.parentElement.querySelector(".lock"); if (lk) lk.textContent = statusOf(c)==="final" ? "🔒" : ""; }
 }
 function nextOpen(){
   flushSave();
