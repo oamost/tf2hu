@@ -19,7 +19,7 @@ import random
 import subprocess
 import sys
 
-import paths
+from common import paths
 from run.tts_batch import is_speech_tts, load_english, output_path, read_rows
 
 

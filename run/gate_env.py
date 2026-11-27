@@ -7,7 +7,7 @@ checks an already-installed environment without installing anything.
 The environment is separate from ``thirdparty/venv`` (project tooling) and
 ``thirdparty/rvc_env`` (RVC CUDA 11.8): the speaker-similarity gate needs
 SpeechBrain, which needs a much newer torch than RVC's pinned 2.7.1.  The pinned
-versions live in ``requirements-gate.txt``; the torch wheel is cu128, but the
+versions live in ``requirements/gate.txt``; the torch wheel is cu128, but the
 gate runs on the CPU while the GPU is busy (``pipeline.speaker_sim`` caps
 ``torch.set_num_threads`` so the parallel TTS job keeps its cores).
 
@@ -29,12 +29,12 @@ import shutil
 import subprocess
 import sys
 
-import paths
+from common import paths
 
 THIRD = paths.THIRDPARTY
 ENV = THIRD / "gate_env"
 UV = Path(shutil.which("uv") or "uv")
-REQUIREMENTS = paths.ROOT / "requirements-gate.txt"
+REQUIREMENTS = paths.ROOT / "requirements" / "gate.txt"
 
 MODEL_ID = "speechbrain/spkrec-ecapa-voxceleb"
 MODEL_REVISION = "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286"

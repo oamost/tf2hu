@@ -32,7 +32,7 @@ import subprocess
 
 import numpy
 
-import paths
+from common import paths
 
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -9,7 +9,7 @@ the GPU memory from nvidia-smi.
 import re
 import subprocess
 
-import paths
+from common import paths
 
 FIELD = re.compile(r'(\w+)=(\S+)')
 

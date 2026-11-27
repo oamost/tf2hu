@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import wave
 
-import paths
+from common import paths
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RVC_ROOT = paths.THIRDPARTY / "rvc"

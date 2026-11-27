@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-import paths
+from common import paths
 from pipeline import rvc_batch, rvc_gate
 from run import tts_verify
 

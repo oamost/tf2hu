@@ -15,7 +15,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-import paths  # noqa: E402
+from common import paths  # noqa: E402
 from run import fallback_run, tts_batch, tts_verify  # noqa: E402
 
 SPEAKER = "heavy"

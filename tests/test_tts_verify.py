@@ -18,7 +18,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-import paths  # noqa: E402
+from common import paths  # noqa: E402
 import run.tts_verify as verify  # noqa: E402
 
 HEADER = ("speaker", "path", "id", "hungarian", "tags", "original_duration_sec",

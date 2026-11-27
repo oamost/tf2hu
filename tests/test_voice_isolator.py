@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import paths
+from common import paths
 from pipeline import voice_isolator as vi
 
 ISOLATOR_PYTHON = paths.THIRDPARTY / "isolator_env" / "bin" / "python"

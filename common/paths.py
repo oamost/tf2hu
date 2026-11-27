@@ -23,7 +23,7 @@ import os
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent   # repository root (this file lives in common/)
 DATA = Path(os.environ.get("TF2HU_DATA", "/data/project/tf2hu"))
 
 THIRDPARTY = DATA / "thirdparty"

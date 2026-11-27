@@ -34,7 +34,7 @@ import threading
 import time
 
 
-import paths
+from common import paths
 
 MODEL_ROOT = paths.RVC_MODELS
 HEARTBEAT_SECONDS = 30

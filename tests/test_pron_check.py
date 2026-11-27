@@ -26,7 +26,7 @@ def test_other_failures_are_retaken():
 
 
 def test_run_speaker_writes_lists(tmp_path, monkeypatch):
-    import paths
+    from common import paths
     monkeypatch.setattr(paths, "STATE", tmp_path / "state")
     (paths.STATE / "tts_verify").mkdir(parents=True)
     wav = tmp_path / "a.wav"
@@ -43,7 +43,7 @@ def test_run_speaker_writes_lists(tmp_path, monkeypatch):
 
 
 def test_scan_finds_hidden_errors_among_passing_clips(tmp_path, monkeypatch):
-    import paths
+    from common import paths
     monkeypatch.setattr(paths, "STATE", tmp_path / "state")
     (paths.STATE / "tts_verify").mkdir(parents=True)
     wav = tmp_path / "a.wav"

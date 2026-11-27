@@ -22,7 +22,7 @@ import urllib.request
 import zlib
 
 
-import paths
+from common import paths
 
 THIRD = paths.THIRDPARTY
 SOURCE = THIRD / "rvc"

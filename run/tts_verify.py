@@ -55,7 +55,7 @@ import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
-import paths
+from common import paths
 from run import tts_batch as batch
 
 COLUMNS = ("id", "path", "ref_text", "hyp_text", "wer", "metric", "verdict",

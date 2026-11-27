@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import paths
+from common import paths
 
 TEXT = ("A siker kulcsa a pontos beszéd. Szép szavak, csendes zsongás, gyors nyúl, tüzes lövés, "
         "őszinte ürügy és sűrű köd.")

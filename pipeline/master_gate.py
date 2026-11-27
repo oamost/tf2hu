@@ -25,7 +25,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import paths
+from common import paths
 from pipeline import mastering
 from run import tts_verify
 from run.tts_batch import relative_clip

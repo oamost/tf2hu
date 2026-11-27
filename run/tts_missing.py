@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import paths
+from common import paths
 from run.tts_batch import is_speech_tts, output_path, read_rows
 
 

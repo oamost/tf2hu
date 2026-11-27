@@ -48,7 +48,7 @@ from pathlib import Path
 
 import numpy as np
 
-import paths
+from common import paths
 from run.tts_batch import relative_clip, row_key
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")

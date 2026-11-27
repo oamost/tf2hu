@@ -16,7 +16,7 @@ import os
 import re
 from pathlib import Path
 
-import paths
+from common import paths
 from run import tts_batch as batch
 
 ARCHIVE = re.compile(r"\.attempt(\d+)(?:-\d+)?$")

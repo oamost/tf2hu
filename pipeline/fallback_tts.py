@@ -34,7 +34,7 @@ import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
-import paths
+from common import paths
 
 ENGINE = "f5"
 OUT_RATE = 48000

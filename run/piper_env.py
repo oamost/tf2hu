@@ -1,7 +1,7 @@
 """Explicit, pinned CPU environment for the Piper Hungarian voices (never on import).
 
 Run ``python -m run.piper_env`` to create ``thirdparty/piper_env`` (Python 3.12, ``piper-tts``) from
-``requirements-piper.txt``; ``--verify`` checks an installed environment without installing anything.
+``requirements/piper.txt``; ``--verify`` checks an installed environment without installing anything.
 Piper only produces the two short NATIVE-Hungarian reference readings that F5 clones the pronunciation from
 (``run/make_native_refs.py``); the voice weights are declared in ``run/bootstrap.py`` (``piper_hu_hu_*``).
 Licence note: the Piper Hungarian voices inherit a non-commercial dataset licence; personal use only.
@@ -16,11 +16,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import paths
+from common import paths
 
 ENV = paths.THIRDPARTY / "piper_env"
 UV = Path(shutil.which("uv") or "uv")
-REQUIREMENTS = paths.ROOT / "requirements-piper.txt"
+REQUIREMENTS = paths.ROOT / "requirements" / "piper.txt"
 
 
 def environment() -> dict[str, str]:

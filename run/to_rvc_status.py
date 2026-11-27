@@ -11,7 +11,7 @@ from __future__ import annotations
 import csv
 import subprocess
 
-import paths
+from common import paths
 from run.tts_batch import read_rows
 
 SPEAKERS = "heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers".split()

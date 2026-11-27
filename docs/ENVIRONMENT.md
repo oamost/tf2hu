@@ -6,12 +6,12 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA t
 ## Python-környezetek (`<TF2HU_DATA>/thirdparty/`)
 | Környezet | Python | Mire | Építő | Pinek |
 |---|---|---|---|---|
-| `venv` | 3.13 | projekt-eszközök, tesztek (srctools, numpy, pytest) | `rebuild.sh init` | `requirements.txt` |
+| `venv` | 3.13 | projekt-eszközök, tesztek (srctools, numpy, pytest) | `rebuild.sh init` | `requirements/base.txt` |
 | `rvc_env` | 3.12, torch 2.7.1+cu118 | RVC tanítás/inferencia, Whisper large-v3 (transformers) | `python -m run.rvc_env` | sha256-lock a modulban |
-| `alt_tts_env` | 3.12, torch 2.9.1+cu128 | F5-TTS (magyar fallback) | `python -m run.alt_tts_env` | `requirements-alt-tts.txt` |
-| `gate_env` | 3.12, torch 2.9.1+cu128 | ECAPA-TDNN beszélő-hasonlóság (CPU) | `python -m run.gate_env` | `requirements-gate.txt` |
-| `isolator_env` | 3.12, torch cu128 | `inworld-voice-isolation` | `python -m run.isolator_env` | `requirements-isolator.txt` |
-| `piper_env` | 3.12 | Piper, csak az anyanyelvi referencia legyártásához | `python -m run.piper_env` | `requirements-piper.txt` |
+| `alt_tts_env` | 3.12, torch 2.9.1+cu128 | F5-TTS (magyar fallback) | `python -m run.alt_tts_env` | `requirements/alt-tts.txt` |
+| `gate_env` | 3.12, torch 2.9.1+cu128 | ECAPA-TDNN beszélő-hasonlóság (CPU) | `python -m run.gate_env` | `requirements/gate.txt` |
+| `isolator_env` | 3.12, torch cu128 | `inworld-voice-isolation` | `python -m run.isolator_env` | `requirements/isolator.txt` |
+| `piper_env` | 3.12 | Piper, csak az anyanyelvi referencia legyártásához | `python -m run.piper_env` | `requirements/piper.txt` |
 
 ## Modellek és külső kód (mind a `run/bootstrap.py` `DECLARED_ARTIFACTS`-ban hash-pinelve, kivéve a forrásból épülőket)
 | Mi | Honnan | Hová |

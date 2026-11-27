@@ -35,7 +35,7 @@ from pathlib import Path
 
 import numpy as np
 
-import paths
+from common import paths
 from run import tts_batch as batch
 
 FRAME_S = 0.010

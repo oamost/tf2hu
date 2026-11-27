@@ -23,7 +23,7 @@ import csv
 import sys
 from pathlib import Path
 
-import paths
+from common import paths
 from pipeline import pron_class
 from pipeline.gap_compact import read_sidecar
 from run import tts_batch as batch

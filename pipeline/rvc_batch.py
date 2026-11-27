@@ -44,7 +44,7 @@ from pathlib import Path
 
 import numpy as np
 
-import paths
+from common import paths
 from pipeline import rvc_convert, rvc_seed
 from run.tts_batch import output_path as tts_output_path
 from run.tts_batch import relative_clip, row_key

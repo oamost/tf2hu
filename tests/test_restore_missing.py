@@ -6,7 +6,7 @@ import run.restore_missing as rm  # noqa: E402
 
 
 def test_restores_the_best_verified_archived_take(tmp_path, monkeypatch):
-    import paths
+    from common import paths
     monkeypatch.setattr(paths, "STATE", tmp_path / "state")
     monkeypatch.setattr(paths, "TTS", tmp_path / "tts")
     (paths.STATE / "tts_verify").mkdir(parents=True)

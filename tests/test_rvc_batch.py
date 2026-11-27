@@ -21,7 +21,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-import paths  # noqa: E402
+from common import paths  # noqa: E402
 from pipeline import rvc_batch, rvc_convert  # noqa: E402
 
 HEADER = ("speaker", "path", "id", "hungarian", "tags", "original_duration_sec",
@@ -383,9 +383,10 @@ def test_params_file_rejects_unknown_keys_and_bad_values(env):
         rvc_batch.load_params("heavy", path)
 
 
-def test_params_hash_follows_the_parameters():
+def test_params_hash_follows_the_parameters(tmp_path):
     base = rvc_batch.params_hash(rvc_batch.DEFAULT_PARAMS)
-    assert base == rvc_batch.params_hash(rvc_batch.load_params("heavy"))
+    # an empty params root: the real state/rvc_params/heavy.json (written by the sweep) must not leak into the test
+    assert base == rvc_batch.params_hash(rvc_batch.load_params("heavy", params_root=tmp_path))
     changed = rvc_convert.RvcParams(rms_mix_rate=0.25, seed=0, pitch=3)
     assert rvc_batch.params_hash(changed) != base
 

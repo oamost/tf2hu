@@ -6,7 +6,7 @@ import run.tts_missing as tm  # noqa: E402
 
 
 def test_missing_ids_lists_only_rows_without_wav(tmp_path, monkeypatch):
-    import paths
+    from common import paths
     monkeypatch.setattr(paths, "TTS", tmp_path / "tts")
     lines = tmp_path / "lines.tsv"
     lines.write_text(

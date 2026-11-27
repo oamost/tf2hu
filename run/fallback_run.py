@@ -53,7 +53,7 @@ import sys
 import time
 from pathlib import Path
 
-import paths
+from common import paths
 from pipeline import fallback_tts
 from run import tts_batch as batch
 from run import tts_verify as verify

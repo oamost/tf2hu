@@ -13,7 +13,7 @@ import wave
 from dataclasses import replace as dataclass_replace
 from pathlib import Path
 
-import paths
+from common import paths
 from pipeline import drama3_binding, take_lineage
 from pipeline.synthesis_request import Request
 

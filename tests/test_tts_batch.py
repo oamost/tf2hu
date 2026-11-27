@@ -20,7 +20,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-import paths  # noqa: E402
+from common import paths  # noqa: E402
 from pipeline import take_lineage  # noqa: E402
 import run.tts_batch as batch  # noqa: E402
 

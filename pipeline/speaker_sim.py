@@ -66,7 +66,7 @@ from pathlib import Path
 
 import numpy as np
 
-import paths
+from common import paths
 from run import gate_env
 
 MODEL_ID = gate_env.MODEL_ID

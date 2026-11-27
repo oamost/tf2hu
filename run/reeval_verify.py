@@ -13,7 +13,7 @@ import argparse
 import csv
 from pathlib import Path
 
-import paths
+from common import paths
 from run import tts_verify as verify
 
 

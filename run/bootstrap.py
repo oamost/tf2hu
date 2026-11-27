@@ -15,7 +15,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-import paths
+from common import paths
 
 LARGE_ARTIFACT_BYTES = 500 * 1024 * 1024
 

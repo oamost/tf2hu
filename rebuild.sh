@@ -73,7 +73,7 @@ stage_check() {
   if command -v nvidia-smi >/dev/null; then
     echo "  GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | head -1)  (developed on 24 GB: the VRAM plans in README assume it)"
   fi
-  python3 -c "import paths; print('  TF2 :', paths.game_root())" 2>/dev/null || { echo "  MISSING: Team Fortress 2 not found via Steam libraryfolders.vdf (set TF2HU_GAME / TF2HU_STEAM_VDF)"; MISSING=1; }
+  python3 -c "from common import paths; print('  TF2 :', paths.game_root())" 2>/dev/null || { echo "  MISSING: Team Fortress 2 not found via Steam libraryfolders.vdf (set TF2HU_GAME / TF2HU_STEAM_VDF)"; MISSING=1; }
   df -h "$(dirname "$TF2HU_DATA")" | tail -1 | awk '{print "  disk: " $4 " free on the data volume (need ~300 GB: models 45 GB, RVC checkpoints 80 GB, dataset/clips 20 GB, env caches)"}'
   [ "$MISSING" = 0 ] || { echo "prerequisites missing (see above); install them and run again"; return 1; }
   echo "  prerequisites ok"
@@ -83,7 +83,7 @@ stage_init() {
   run mkdir -p "$THIRD/tmp" "$UV_CACHE_DIR" "$UV_PYTHON_INSTALL_DIR"
   run python3 -m run.bootstrap --init --discover-game
   [ -x "$PY" ] || run uv venv --python 3.13 "$THIRD/venv"   # the development venv is Python 3.13; the other envs are 3.12
-  run uv pip install --python "$PY" -r requirements.txt
+  run uv pip install --python "$PY" -r requirements/base.txt
 }
 
 # Order matters: the RVC checkout must exist before the RVC weights are downloaded INTO it, the F5 env builder

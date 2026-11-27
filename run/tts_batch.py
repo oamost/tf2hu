@@ -33,7 +33,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-import paths
+from common import paths
 from pipeline import drama3_adapter, take_lineage, two_voice
 from pipeline.synthesis_request import Reference, Request, Sampling
 

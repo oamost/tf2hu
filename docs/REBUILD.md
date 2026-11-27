@@ -35,7 +35,7 @@ Arch: `pacman -S uv git curl ffmpeg rubberband cmake ninja gcc cuda` (a CUDA 13.
 | # | Lépés | Mit csinál | Idő |
 |---|---|---|---|
 | 0 | `check` | csak olvas: eszközök, GPU, TF2 megtalálása, lemez | 1 perc |
-| 1 | `init` | adatkönyvtárak, TF2-felfedezés, projekt-venv (Python 3.13, `requirements.txt`) | 2 perc |
+| 1 | `init` | adatkönyvtárak, TF2-felfedezés, projekt-venv (Python 3.13, `requirements/base.txt`) | 2 perc |
 | 2 | `envs` | `rvc_env` (+RVC-checkout), `gate_env` (ECAPA), `isolator_env`, `piper_env` | ~10 perc |
 | 3 | `audiocpp` | `run/build_audiocpp.sh`: audio.cpp v0.9.6 (04a37f2) fordítása CUDA-val, kitelepítés, **`pins.json`** | ~30 perc |
 | 4 | `download` | `run.bootstrap --download`: hash-pinelt modellek (Drama 3 GGUF 25,6 GB, Whisper large-v3 és -hu, F5 magyar, RVC előtanított, voice-isolator, ECAPA, Piper hangok), majd az F5-env | 1–3 óra |

@@ -17,7 +17,7 @@ import hashlib
 import json
 from pathlib import Path
 
-import paths
+from common import paths
 
 PINS_FILE = paths.THIRDPARTY / "audio.cpp-drama3" / "pins.json"
 # pin name -> path relative to paths.THIRDPARTY

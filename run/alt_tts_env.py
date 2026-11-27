@@ -1,7 +1,7 @@
 """Explicit, pinned F5-TTS (Hungarian) environment bootstrap for the III.9 fallback.
 
 Run ``python3 run/alt_tts_env.py`` to create ``thirdparty/alt_tts_env`` and
-install ``requirements-alt-tts.txt``; ``--offline`` only uses the local uv cache,
+install ``requirements/alt-tts.txt``; ``--offline`` only uses the local uv cache,
 and ``--verify`` checks an already-installed environment without uv.
 
 The environment is separate from the project venv because F5-TTS pulls a second
@@ -20,12 +20,12 @@ from pathlib import Path
 import shutil
 import subprocess
 
-import paths
+from common import paths
 from run import bootstrap
 
 THIRD = paths.THIRDPARTY
 ENV = THIRD / "alt_tts_env"
-REQUIREMENTS = paths.ROOT / "requirements-alt-tts.txt"
+REQUIREMENTS = paths.ROOT / "requirements" / "alt-tts.txt"
 UV = Path(shutil.which("uv") or "uv")
 ARTIFACTS = ("f5_tts_hungarian_checkpoint", "f5_tts_hungarian_vocab",
              "f5_tts_hungarian_config", "f5_vocos_config", "f5_vocos_weights")

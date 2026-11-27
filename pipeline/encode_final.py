@@ -38,7 +38,7 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-import paths  # noqa: E402
+from common import paths  # noqa: E402
 from run.tts_batch import read_rows, relative_clip  # noqa: E402
 
 PACK_HEADER = ("path", "codec", "rate", "channels", "bytes", "sha256", "source")

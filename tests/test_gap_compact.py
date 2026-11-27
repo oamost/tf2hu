@@ -57,7 +57,7 @@ def test_quiet_clip_threshold_is_lowered():
 
 
 def test_wav_roundtrip_and_process_speaker(tmp_path, monkeypatch):
-    import paths
+    from common import paths
     from run import tts_batch as batch
     monkeypatch.setattr(paths, "STATE", tmp_path / "state")
     monkeypatch.setattr(paths, "TTS", tmp_path / "tts")

@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-import paths
+from common import paths
 
 MODEL_RATE = 48000
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")

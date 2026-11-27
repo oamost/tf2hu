@@ -7,7 +7,7 @@ uv cache and ``--verify`` checks an installed environment without installing.
 The model weights are NOT downloaded by the package: ``thirdparty/voice-isolator/
 denoiser.safetensors`` is declared in ``run/bootstrap.py`` (size + SHA-256, pinned
 Hugging Face revision) and ``pipeline.voice_isolator`` hands that local path to
-``VoiceIsolator(...)``.  Pinned versions live in ``requirements-isolator.txt``.
+``VoiceIsolator(...)``.  Pinned versions live in ``requirements/isolator.txt``.
 """
 
 from __future__ import annotations
@@ -20,12 +20,12 @@ import shutil
 import subprocess
 import sys
 
-import paths
+from common import paths
 
 THIRD = paths.THIRDPARTY
 ENV = THIRD / "isolator_env"
 UV = Path(shutil.which("uv") or "uv")
-REQUIREMENTS = paths.ROOT / "requirements-isolator.txt"
+REQUIREMENTS = paths.ROOT / "requirements" / "isolator.txt"
 TORCH_INDEX = "https://download.pytorch.org/whl/cu128"
 WEIGHTS = THIRD / "voice-isolator" / "denoiser.safetensors"
 WEIGHTS_BYTES = 256_260_128
