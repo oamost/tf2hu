@@ -39,6 +39,7 @@ KEEP_FILE = paths.ROOT / "mapping" / "keep_original.tsv"
 D3_ATTEMPTS = (61, 62, 63)
 F5_SEEDS = (41, 42, 43, 44)
 LONG_RATIO = 1.35
+LOW_CAP, LOW_SUSPECT = 0.20, 0.69   # energy share below 300 Hz: accepted takes median 0.09, p90 0.34, p99 0.69; thin takes ~0.02. Credit up to 0.20; above p99 = rumble or distortion
 
 
 # --------------------------------------------------------------------------- database
@@ -285,8 +286,9 @@ def step_select(speaker: str) -> None:
                            "low": round(low, 4), "seconds": round(seconds, 3), "ratio": round(ratio, 3)})
         thin = "vékony" in comment.lower()
         def key(s):
-            base = (0 if s["verdict"] == "ok" else 1, 1 if s["ratio"] > LONG_RATIO else 0)
-            return base + ((-s["low"], s["wer"]) if thin else (s["wer"], -s["low"]))
+            base = (0 if s["verdict"] == "ok" else 1, 1 if s["low"] > LOW_SUSPECT else 0, 1 if s["ratio"] > LONG_RATIO else 0)
+            low = min(s["low"], LOW_CAP)   # a deeper voice is better only up to the natural range
+            return base + ((-low, s["wer"]) if thin else (s["wer"], -low))
         scored.sort(key=key)
         results[clip_id] = {"best": scored[0], "all": scored, "thin": thin, "action": action, "comment": comment}
         print(f"{clip_id} {action:12s} best={scored[0]['file']} verdict={scored[0]['verdict']} wer={scored[0]['wer']:.2f} low={scored[0]['low']:.3f} ({len(scored)} cands)", flush=True)

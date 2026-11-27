@@ -1,9 +1,9 @@
 # STATE (2026-11-27 ~12:35 CET)
 
-## SZÜNETEL: az RVC-lánc (owner kérésére, a heavy review-javításáig)
-- 14/17 beszélő kész (sniper, spy, engineer, medic, pauling, wheatley, blutarch, redmond is); hátra: bombinomicon (a sweep félbeszakadt), pyro, mann_brothers.
-- Most fut: `bash run/apply_review.sh heavy` (log `/tmp/apply_review_heavy.log`): a heavy elutasításainak javítása (keep_original kész: 107 klip rule=copy; F5 jelöltek kész; Drama 3 jelöltek 61-63; utána select -> rvc -> record).
-- FOLYTATÁS az RVC-lánccal, ha az apply_review kész: `rm state/to_rvc/PAUSED; (setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)` ÉS a watchdog `tools.automation.resume` (aut_21b2105ec001DBo6eS0KNIneyc, jelenleg szüneteltetve). Szólni az ownernek, hogy a heavy kész.
+## 2026-11-27 15:45: a heavy review-javítás KÉSZ, az RVC-lánc folytatódik
+- `run.apply_review` a heavyre: 107 klip rule=copy (angol marad), 136 klip új take (114 Drama 3, 6 Drama 3 más tagekkel, 16 F5), RVC újrakonvertálva, a javítások a `fixes` táblában (a dashboardon sárga = újrahallgatandó). 43 klipnél a legjobb jelölt sem ok a Whisper szerint (`state/review/fix_work/heavy.whisper_not_ok.txt`).
+- Véglegesítve: 627 klip (520 elfogadott + 107 angol marad), `finals` tábla; `finals-check heavy`: 0 változott fájl. Véglegesíteni csak az LLM (a review-hullám után, az owner jelentésére).
+- Az RVC-lánc folytatódik (bombinomicon, pyro, mann_brothers hátra); a watchdog automation visszakapcsolva.
 
 ## Az RVC-lánc (hibatűrő; most szünetel)
 - `run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`, log `/tmp/to_rvc.log`, jelzőfájlok `state/to_rvc/` (`*.done`, `*.failed`, a végén `SUMMARY.txt` + `FINISHED`).
