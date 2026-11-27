@@ -54,3 +54,19 @@ def test_low_band_share_tells_a_deep_voice_from_a_thin_one(tmp_path):
     _, thin = ar.wav_stats(tmp_path / "thin.wav")
     assert seconds == pytest.approx(1.0)
     assert deep > 0.9 and thin < 0.05
+
+
+def test_drop_looping_keeps_plausible_takes_only():
+    cands = [{"file": "d3_a61.wav", "ratio": 2.01}, {"file": "d3_a62.wav", "ratio": 1.12}, {"file": "d3_a63.wav", "ratio": 3.65}]
+    kept = ar.drop_looping(cands, orig=5.83)
+    assert [c["file"] for c in kept] == ["d3_a62.wav"]
+
+
+def test_drop_looping_keeps_the_least_bad_when_every_take_loops():
+    cands = [{"file": "d3_a61.wav", "ratio": 2.4}, {"file": "d3_a62.wav", "ratio": 1.9}]
+    assert ar.drop_looping(cands, orig=6.07) == cands
+
+
+def test_drop_looping_ignores_sub_second_lines():
+    cands = [{"file": "d3_a61.wav", "ratio": 2.41}, {"file": "d3_a62.wav", "ratio": 1.26}]
+    assert ar.drop_looping(cands, orig=0.71) == cands

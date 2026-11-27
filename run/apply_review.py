@@ -65,7 +65,20 @@ def also_f5(speaker: str) -> list[str]:
     path = WORK / f"{speaker}.r{ROUND}.also_f5.txt"
     return [x.strip() for x in path.read_text(encoding="utf-8").splitlines() if x.strip()] if path.is_file() else []
 LONG_RATIO = 1.35
+HARD_RATIO = 1.6   # a take this much longer than the original almost always loops the line: never install it when a plausible take exists
 LOW_CAP, LOW_SUSPECT = 0.20, 0.69   # energy share below 300 Hz: accepted takes median 0.09, p90 0.34, p99 0.69; thin takes ~0.02. Credit up to 0.20; above p99 = rumble or distortion
+
+
+def drop_looping(candidates: list[dict], orig: float | None) -> list[dict]:
+    """Drop candidates far longer than the original (Drama 3 sometimes repeats the whole line).
+
+    Duration ratios are only meaningful from about a second on; for very short lines the take is kept as is.
+    When every candidate looks looped the caller still needs one, so the list is returned unchanged.
+    """
+    if not orig or orig < 1.0:
+        return candidates
+    plausible = [c for c in candidates if c["ratio"] <= HARD_RATIO]
+    return plausible or candidates
 
 
 # --------------------------------------------------------------------------- database
@@ -326,6 +339,10 @@ def step_select(speaker: str) -> None:
             scored.append({"file": path.name, "wer": ev["wer"], "metric": ev.get("metric"), "verdict": ev["verdict"], "hyp": ev["hyp_text"], "ref": ev["ref_text"],
                            "low": round(low, 4), "seconds": round(seconds, 3), "ratio": round(ratio, 3)})
         thin = "vékony" in comment.lower()
+        kept = drop_looping(scored, orig)
+        if len(kept) < len(scored):
+            print(f"{clip_id}: dropped {len(scored) - len(kept)} looping candidate(s) (ratio > {HARD_RATIO})", flush=True)
+        scored = kept
         def key(s):
             base = (0 if s["verdict"] == "ok" else 1, 1 if s["low"] > LOW_SUSPECT else 0, 1 if s["ratio"] > LONG_RATIO else 0)
             low = min(s["low"], LOW_CAP)   # a deeper voice is better only up to the natural range
