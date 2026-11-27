@@ -1,11 +1,13 @@
 # STATE (2026-11-27 ~12:35 CET)
 
-## 2026-11-27 15:45: a heavy review-javítás KÉSZ, az RVC-lánc folytatódik
-- `run.apply_review` a heavyre: 107 klip rule=copy (angol marad), 136 klip új take (114 Drama 3, 6 Drama 3 más tagekkel, 16 F5), RVC újrakonvertálva, a javítások a `fixes` táblában (a dashboardon sárga = újrahallgatandó). 43 klipnél a legjobb jelölt sem ok a Whisper szerint (`state/review/fix_work/heavy.whisper_not_ok.txt`).
-- Véglegesítve: 627 klip (520 elfogadott + 107 angol marad), `finals` tábla; `finals-check heavy`: 0 változott fájl. Véglegesíteni csak az LLM (a review-hullám után, az owner jelentésére).
-- Az RVC-lánc folytatódik (bombinomicon, pyro, mann_brothers hátra); a watchdog automation visszakapcsolva.
+## 2026-11-27 16:35: RVC KÉSZ (mind a 17 beszélő, `state/to_rvc/FINISHED`, hiba nincs); a heavy review 3 körön át lezárult
+- Heavy (nem-MvM): 749 klip véglegesítve (642 elfogadott + 107 angol marad), `finals-check`: 0 változás. A MvM klipek még nem voltak értékelve. Az owner most a TÖBBI beszélő review-jét csinálja.
+- Folyamat egy review-hullámra (beszélőnként): az owner jelentése -> `python -m run.apply_review finalize --speaker X` (elfogadottak) -> a maradék elutasításra `plan` / szükség esetén `retext` (text_overrides: `state/review/fix_work/<s>.r<N>.text_overrides.tsv`, also_f5) -> `bash run/apply_review.sh <s> <kör>` (GPU kell) -> sárga -> újrahallgatás -> újra finalize.
+- Tanulságok: F5 egyszavas <1 s sorokra csendet ad hosszkényszerrel (javítva); a Whisper-ítélet rövid kiabált szavakon megbízhatatlan; a vékonyság-mérték (300 Hz alatti energia) csak irányt mutat.
+- Hátra az RVC után: voice isolator (csak ha mérhetően javít), mastering, kódolás, a többi beszélő review-ja, telepítés (owner jóváhagyás).
+- A watchdog automation törölve (FINISHED).
 
-## Az RVC-lánc (hibatűrő; most szünetel)
+## Az RVC-lánc (hibatűrő; lefutott)
 - `run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`, log `/tmp/to_rvc.log`, jelzőfájlok `state/to_rvc/` (`*.done`, `*.failed`, a végén `SUMMARY.txt` + `FINISHED`).
 - Élő nézet: `watch -n 10 /data/project/tf2hu/thirdparty/venv/bin/python -m run.to_rvc_status` (RUN k/8 = sweep, RUN = konverzió).
 - Újraindítás (folytatható, egy példány): `(setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)`.
