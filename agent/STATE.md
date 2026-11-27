@@ -1,6 +1,12 @@
-# STATE (2026-11-27 ~16:45 CET)
+# STATE (2026-11-27 ~17:30 CET)
 
 **HANDOFF: `agent/HANDOFF.md` (read it first): the review-wave loop, dashboard semantics, gotchas, next steps.** Claude -> DeepSeek handover at 16:45.
+
+## 2026-11-27 17:30: wheatley review 1. kör FUT (owner átnézte mind a 231 klipet: 194 elfogad / 37 elutasít)
+- Finalize: 194 klip zárolva, `finals-check wheatley`: 0 változás. Plan: 30 drama3 + 7 keep_original (a 7 angol már a `mapping/keep_original.tsv`-ban).
+- Indítva: `setsid nohup bash run/apply_review.sh wheatley 1 >> /tmp/apply_review_wheatley_r1.log` (Drama 3, 30 klip x 3 seed).
+- **Új védelem** (`7abadd4`): `apply_review.drop_looping` eldobja a hurkolt take-et (hossz > 1.6x az eredetihez, ha van értelmes jelölt); a wheatley elutasítások 17 klipjénél a take 2-12x hosszú volt (pl. WHEAT-0188: 1,8 s helyett 22,4 s).
+- Szövegmódosítás 2 klipre (`wheatley.r1.text_overrides.tsv`): WHEAT-0166 „Szevasz” -> „Szia”/„Szevasz”/„Helló” (sévas-nak hangzott), WHEAT-0204 magyar átirat + 3 tag-változat (a take angolul szólt).
 
 ## 2026-11-27 16:35: RVC KÉSZ (mind a 17 beszélő, `state/to_rvc/FINISHED`, hiba nincs); a heavy review 3 körön át lezárult
 - Heavy (nem-MvM): 749 klip véglegesítve (642 elfogadott + 107 angol marad), `finals-check`: 0 változás. A MvM klipek még nem voltak értékelve. Az owner most a TÖBBI beszélő review-jét csinálja.
