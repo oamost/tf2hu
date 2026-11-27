@@ -14,13 +14,29 @@ public class ReviewStore
         _conn = new SqliteConnectionStringBuilder { DataSource = p.DbFile, Pooling = true }.ToString();
         using var c = Open();
         Exec(c, "PRAGMA journal_mode=WAL;");
+        MigrateOldSchema(c);
         Exec(c, @"CREATE TABLE IF NOT EXISTS verdicts(
-                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, verdict TEXT NOT NULL CHECK(verdict IN ('accept','reject')),
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, verdict TEXT NOT NULL CHECK(verdict IN ('accept','reject','open')),
                     comment TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]', updated_at TEXT NOT NULL);
                   CREATE TABLE IF NOT EXISTS verdict_log(
                     id INTEGER PRIMARY KEY AUTOINCREMENT, clip_id TEXT NOT NULL, speaker TEXT NOT NULL, verdict TEXT NOT NULL,
                     comment TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]', at TEXT NOT NULL);
                   CREATE INDEX IF NOT EXISTS ix_verdicts_speaker ON verdicts(speaker, verdict);");
+    }
+
+    /// <summary>Tables created before the 'open' state existed (comment/tags without a decision) get the wider CHECK; the rows are kept.</summary>
+    static void MigrateOldSchema(SqliteConnection c)
+    {
+        using var q = c.CreateCommand();
+        q.CommandText = "SELECT sql FROM sqlite_master WHERE type='table' AND name='verdicts'";
+        var sql = q.ExecuteScalar() as string;
+        if (sql is null || sql.Contains("'open'")) return;
+        Exec(c, @"ALTER TABLE verdicts RENAME TO verdicts_old;
+                  CREATE TABLE verdicts(
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, verdict TEXT NOT NULL CHECK(verdict IN ('accept','reject','open')),
+                    comment TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]', updated_at TEXT NOT NULL);
+                  INSERT INTO verdicts SELECT clip_id, speaker, verdict, comment, tags, updated_at FROM verdicts_old;
+                  DROP TABLE verdicts_old;");
     }
 
     SqliteConnection Open() { var c = new SqliteConnection(_conn); c.Open(); return c; }
@@ -39,11 +55,11 @@ public class ReviewStore
         return result;
     }
 
-    /// <summary>accept | reject | clear (clear removes the current verdict; the log keeps the history).</summary>
+    /// <summary>accept | reject | open (a note/tags without a decision) | clear (removes the current row; the log keeps the whole history).</summary>
     public Verdict? Save(VerdictInput v)
     {
-        if (string.IsNullOrWhiteSpace(v.Id) || v.Verdict is not ("accept" or "reject" or "clear"))
-            throw new ArgumentException("id and verdict (accept|reject|clear) required");
+        if (string.IsNullOrWhiteSpace(v.Id) || v.Verdict is not ("accept" or "reject" or "open" or "clear"))
+            throw new ArgumentException("id and verdict (accept|reject|open|clear) required");
         var tags = JsonSerializer.Serialize(v.Tags.Take(12).Select(t => t.Length > 40 ? t[..40] : t));
         var comment = v.Comment.Length > 2000 ? v.Comment[..2000] : v.Comment;
         var now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz");
