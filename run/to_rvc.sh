@@ -20,7 +20,7 @@ say() { echo "[$(date -Is)] to_rvc: $*"; }
 FAILED=""
 
 gpu_used() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1; }
-LANES="${RVC_LANES:-2}"   # speakers converted in parallel (the GPU is only ~50 % busy: every RVC call reloads its models)
+LANES="${RVC_LANES:-1}"   # 2 lanes ran into CUDA OOM on the 24 GB GPU (2026-11-27 10:55): keep 1 unless the VRAM use is measured first
 GPU_WAIT_MIB="${GPU_WAIT_MIB:-6000}"
 wait_gpu() { # wait (<= 20 min) until the GPU holds < GPU_WAIT_MIB (a dead job may still release its memory)
   local i=0 used

@@ -283,7 +283,13 @@ def run(*, speaker: str, clips: int = DEFAULT_CLIPS, lines=None, state_root=None
 
     ranked = rank_points(points)
     write_table(state / "rvc_sweep" / f"{speaker}.tsv", ranked)
-    winner = ranked[0]
+    # a point whose conversion mostly failed (CUDA OOM, crashed RVC call) must never win: its 0 ok_share would tie with real results
+    complete = [p for p in ranked if p["converted"] >= 0.9 * len(chosen)]
+    if not complete:
+        print(f"sweep FAILED: no grid point converted >= 90 % of the {len(chosen)} clips (CUDA OOM?); "
+              f"state/rvc_params/{speaker}.json is NOT written")
+        return 3
+    winner = complete[0]
     previous = write_params(state / "rvc_params" / f"{speaker}.json", winner)
     # the file must be loadable by the batch converter
     rvc_batch.load_params(speaker, params_root=state / "rvc_params")
