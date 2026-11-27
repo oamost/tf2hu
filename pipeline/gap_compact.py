@@ -175,8 +175,10 @@ def process_speaker(speaker: str, *, dry_run: bool = False, emit_ids: Path | Non
         orig_s, new_s = len(samples) / rate, len(out) / rate
         if not dry_run:
             archive = target.parent / batch.TAKES_DIR / f"{target.stem}.attempt{attempt - 1}.wav"
-            if archive.exists():
-                raise FileExistsError(f"{archive} exists; refusing to overwrite a preserved take")
+            k = 0   # a preserved take of this attempt number may exist already: never overwrite it, use the ``-k`` suffix
+            while archive.exists():
+                k += 1
+                archive = target.parent / batch.TAKES_DIR / f"{target.stem}.attempt{attempt - 1}-{k}.wav"
             archive.parent.mkdir(parents=True, exist_ok=True)
             os.replace(target, archive)
             write_wav(target, out, rate)
