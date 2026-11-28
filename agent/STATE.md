@@ -1,67 +1,44 @@
-# STATE (2026-11-28 ~03:30 CET)
+# STATE (2026-11-28 ~05:00 CET)
 
-**HANDOFF: `agent/HANDOFF.md` (read it first): the review-wave loop, dashboard semantics, gotchas, next steps.**
+**HANDOFF: `agent/HANDOFF.md` (read first): the review-wave loop, dashboard semantics, gotchas, next steps.**
 
-## 2026-11-28 03:30: wheatley - 212 klip VÉGLEGES, a 3. kör FUT (19 elutasított)
-- Véglegesítve: 194 (1. hullám) + 7 angol (`keep_original`, rule=copy) + 11 új elfogadás = **212**; `finals-check wheatley`: 0 változás.
-- A 2. kör félbeszakadt (az owner közben elfogadta a 0105/0154/0204/0227-et, a Drama 3 már felülírta a fájljaikat): a 17 érintett take visszaállítva (`cands/` + `_takes/review/`), `rvc_batch` 17/17 **skipped** (hash egyezik) -> a rögzített hash a helyes, hallott take-é.
-- A 0105/0154 szövegét visszaállítottam a kör-1 változatra (a felvett hang a régi szöveggel készült): a korpusz és a hang nem térhet el (`d4c0845`).
-- **3. kör (fut)**: mind a 19 elutasított (`/tmp/wheatley_r3_ids.txt`), `also_f5` mind a 19-re (`wheatley.r3.also_f5.txt`). Szövegmódosítás 2 klipre (`wheatley.r3.text_overrides.tsv`): 0081 (angolnak hallatszott) + 0216.
-- A „csend van benne, vágni kell" (0001, 0125) NEM `gap_compact`: a szünetek halk zajok, nem digitális csend (0125-nél csak 1 s vágható) -> a javítás az F5, ami az eredeti hosszra céloz (39,7 s / 5,8 s).
-- Log: `/tmp/apply_review_wheatley_r3.log`; indítás: `APPLY_ONLY_IDS=/tmp/wheatley_r3_ids.txt setsid nohup bash run/apply_review.sh wheatley 3 >> ... &`.
-- Védelem (`5698a00`): `drop_looping` + `install_blocked` (ha minden jelölt hurkol, nem telepít) + `APPLY_ONLY_IDS`; `gap_compact --only-ids`.
+## 2026-11-28 05:00: 4 beszélő VÉGLEGES, 3 GPU-hullám készen (unattended runner)
+- **Véglegesítve (zárolva)**: bombinomicon **59** (4 új a újrahallgatás után), blutarch **99**, mann_brothers **28** (mind), wheatley **228** (16 új re-approved).
+- **BOMBI r1 hullám 03:59:54-kor TELJESSEN lefutott** (plan→f5→d3→select→rvc→record, mind a 7 klip): owner 04:17-kor újrahallgatta az ÚJ take-eket → 4 elfogadva (0009/0010/0018/0048), 3 újra elutasítva (0051 „2x", 0052, 0058 „2x") -> **r2** friss seedekkel (f5 s45-48 + d3 a64-66, mindkét motor mind a 3-ra).
+- **BLUTA r1**: 33 elutasít (első review, mind drama3). `also_f5` = 14 hurló/vékony (ratio≥1.6 vagy low<0.02; 0035 explicit „2x", 0104 4.28x).
+- **WHEAT r4**: 3 elutasít (0215/0216/0218, generikus „újra kell generálni") -> drama3; `also_f5` mind a 3-ra (0215/0218 hurló, 0216 eredeti „f5 fallback" kérés).
+- **Runner (unattended) KÉSZ**: `/tmp/run_waves.sh` — GPU szabadulását várja (≤15 perc), majd sorban: bombinomicon r2 → blutarch r1 → wheatley r4 (`APPLY_ONLY_IDS` fájlok a /tmp-ben, `also_f5` a `state/review/fix_work/`-ban), log `/tmp/waves.log`, jelző `/tmp/waves.done`, `trap EXIT` → `llm-control start`. Egy hullám hiba nem állítja meg a többit.
+- **Owner, más terminálból**: `llm-control stop`, majd `setsid nohup bash /tmp/run_waves.sh >/tmp/waves.nohup 2>&1 &` (GPU ~40-80 perc).
+- **MEDIC**: az owner épp review-zza (04:47-kor 91 verdict). Ha kész: finalize + r1 hullám, ugyanaz a minta.
+- Hullámok után: sárga = újrahallgatás -> a LLM finalizál újra (csak a LLM finalizál).
 
-## 2026-11-28 03:45: bombinomicon 1. kör - 55/62 VÉGLEGES, a 7 elutasított javítása sorban
-- Finalize: **55 klip zárolva**, `finals-check bombinomicon`: 0 változás. Plan: 7 drama3.
-- A 7 elutasított (0009, 0010, 0018, 0048, 0051, 0052, 0058): generikus „újra kell generálni", a 0058-nál „2x". Mérés: 0018 1,82x, 0051 2,03x, 0058 1,72x és low=0,007 (nagyon vékony) -> hurkolás/vékonyság.
-- `also_f5` mind a 7-re (`bombinomicon.r1.also_f5.txt`); szövegváltozat nem kell (nincs kiejtési panasz). Indítás a wheatley 3. kör UTÁN (GPU): `APPLY_ONLY_IDS=/tmp/bombi_r1_ids.txt setsid nohup bash run/apply_review.sh bombinomicon 1 >> /tmp/apply_review_bombi_r1.log 2>&1 &`.
-
-## 2026-11-27 17:30: wheatley review 1. kör indult (owner: 231 klip, 194 elfogad / 37 elutasít)
-- Finalize: 194 klip zárolva, `finals-check wheatley`: 0 változás. Plan: 30 drama3 + 7 keep_original.
-
-## 2026-11-27 16:35: RVC KÉSZ (mind a 17 beszélő, `state/to_rvc/FINISHED`, hiba nincs); a heavy review 3 körön át lezárult
-- Heavy (nem-MvM): 749 klip véglegesítve (642 elfogadott + 107 angol marad), `finals-check`: 0 változás. A MvM klipek még nem voltak értékelve. Az owner most a TÖBBI beszélő review-jét csinálja.
-- Folyamat egy review-hullámra (beszélőnként): az owner jelentése -> `python -m run.apply_review finalize --speaker X` (elfogadottak) -> a maradék elutasításra `plan` / szükség esetén `retext` (text_overrides: `state/review/fix_work/<s>.r<N>.text_overrides.tsv`, also_f5) -> `bash run/apply_review.sh <s> <kör>` (GPU kell) -> sárga -> újrahallgatás -> újra finalize.
-- Tanulságok: F5 egyszavas <1 s sorokra csendet ad hosszkényszerrel (javítva); a Whisper-ítélet rövid kiabált szavakon megbízhatatlan; a vékonyság-mérték (300 Hz alatti energia) csak irányt mutat.
-- Hátra az RVC után: voice isolator (csak ha mérhetően javít), mastering, kódolás, a többi beszélő review-ja, telepítés (owner jóváhagyás).
-- A watchdog automation törölve (FINISHED).
-
-## Az RVC-lánc (hibatűrő; lefutott)
-- `run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`, log `/tmp/to_rvc.log`, jelzőfájlok `state/to_rvc/` (`*.done`, `*.failed`, a végén `SUMMARY.txt` + `FINISHED`).
-- Élő nézet: `watch -n 10 /data/project/tf2hu/thirdparty/venv/bin/python -m run.to_rvc_status` (RUN k/8 = sweep, RUN = konverzió).
-- Újraindítás (folytatható, egy példány): `(setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)`.
-- Állás: heavy, scout, soldier, merasmus kész (a nem-beszéd klipekkel együtt); az administrator sweep-je fut; 12 beszélő hátra. Beszélőnként ~25-40 perc (sweep ~10 + konverzió).
-- 90 percenként a watchdog automation ébreszt (lejár ~2026-11-28 13:00); FINISHED esetén jelent és törli magát.
-- A lánc az RVC végén megáll: mastering / kódolás / telepítés NEM indul (owner jóváhagyás kell).
-
-## Kész (a lánc előtt)
-- TTS (11 668 / 11 669 klip), Whisper-kapu, csendvágás (1581), hibabesorolás, F5 passok, **mind az 5 Drama 3 újrapróba-kör** (`state/pause/fix_loop_done`).
-- Jó klip a Whisper-kapu szerint: 80,6 % (9408 / 11 668); hang: Drama 3 88 %, F5 12 %.
-- Értékelő dashboard kész és tesztelt (`./review.sh`); a repó gyökere kitakarítva (`common/paths.py`, `requirements/`).
+## Kész eddig
+- RVC-lánc: `state/to_rvc/FINISHED` (17 beszélő, hiba nincs). Heavy review lezárva (763 végleges).
+- wheatley: 228 végleges (194 w1 + 7 keep_original + 11 + 16 r3 re-listen); r3 hullám 03:56:30-kor kész (19 fix).
+- bombinomicon: 59 végleges; 1. kör hullám teljesen kész (fenti r2-re 3 maradt).
+- Dashboard él (`./review.sh`, :8765); a `review.db`-t élőben olvassa, a finalize után újratöltéskor mutatja a lockokat (újraindítás nem kell).
 
 ## Owner döntések (érvényesek)
-- Az RVC-kapu KI van kapcsolva (a hallgatás szerint minden klip jó); a sweep MARAD (max. minőség). `RVC_GATE=1` visszakapcsolja.
-- Egy RVC-sáv (`RVC_LANES=1`): két sáv CUDA OOM-ot okozott (sweep csúcs ~13 GB).
-- Végső QA: az owner a legvégén, a dashboardon (elfogad / elutasít + megjegyzés); az elutasítottakat javítjuk.
-- Mind az 5 retake-kör kellett (kész). Nincs pilot, nincs kézi meghallgatás a láncban; hhh, monoculus, robotok, sfx = copy; 913 nem-beszéd klip RVC-n megy át.
-- Qwen leállítva; a GPU a pipeline-é. DeepSeek keret gyorsan kimerül (60 perc cooldown), olyankor Claude `general` alügynök.
+- RVC-kapu KI; a sweep MARAD. `RVC_LANES=1` (2 sáv = CUDA OOM). Egy GPU-lépés egyszerre; `nice -n 15`.
+- Mastering / kódolás / telepítés CSAK owner jóváhagyással; a végső QA a legvégén, dashboardon.
+- Véglegesítést csak a LLM csinálja (`run.apply_review finalize --speaker X`); elfogadott klipet soha nem érünk; az owner elutasítása ver a Whisper-kapunál.
+- Qwen-szerver: a GPU-hullámhoz az owner állítja le (más terminálból); a runner újjaindítja.
 
-## Tanulságok ebből a szakaszból
-- 584 nem-beszéd sor üres azonosítóval csendben kimaradt az RVC-ből/masteringből -> `row_key` (NS-<sha1>) javította; a kész beszélők pótlása megtörtént (batch újrafuttatás).
-- Az `rvc_sweep` csak teljes (>= 90 %) rácspontból írhat nyertest; az `rvc_batch` hash-kötött, a megváltozott klipeket újra konvertálja.
-- A `gap_compact` archív név ütközése már nem hiba (`-k` utótag).
+## Gotcha-k
+- `/tmp` rebooton törlődik: id-listák + runner újrakészítendő (a 3 hullámé most kész van).
+- `APPLY_ONLY_IDS` = plan-félkorlát (plan ∩ ids): közben elfogadott klipet a hullám automatikusan kihagy.
+- Kör-szintaxis: r1 = f5 s41-44 + d3 a61-63; r2 = s45-48 + a64-66; r3 = s49-52 + a67-69; r4 = s53-56 + a70-72. A `select` csak a saját kör jelöltjeit pontozza.
+- A `select` WER>1 take-t is telepíthet, ha minden más hurl (bom 0051 r1: F5 duplikátum, WER 1.15) -> owner „2x" megjegyzés rövid take-nél = hurok; a javítás a friss seed.
+- WHEAT-0231: ismétlődő Drama 3 OOM (r1, r3) -> ha újra elutasítják, F5-only fedés.
+- `_takes/review/<stem>.rejected[_rN].wav` = az adott kör előtti telepített take; a `tts_verify`/`fallback_run` sorokat a `select` appolja.
 
 ## Következő lépések
-1. A lánc vége (`SUMMARY.txt`, `FINISHED`): a hibás lépések / beszélők (`*.failed`, `rvc_open_speakers.txt`) ellenőrzése.
-2. Voice isolator CSAK ha az RVC-kimeneten mérhetően javít (`ISOLATE=1 ./rebuild.sh --only isolate`).
-3. Mastering (gyorsítás <= +20 %): `./rebuild.sh --only master`; a kódolás: `--only package`; telepítés: csak owner jóváhagyással (`--install --yes`).
-4. Végső QA a dashboardon; az elutasított klipek javítása (`state/review/rejected_<beszélő>.txt`).
-
-## Nyitott
-- A ±15 %-on kívüli LONG klipek (mastering időillesztés + needs_retake), ENGIN-0483 (F5-tel pótolható), a `different_words` osztály (2033 klip) tágabb kiejtési hiba lehet.
-- `run.tts_status` "FUT" sora és a 5-6. lépés jelzése a retake utáni állapotot nem tükrözi pontosan (kozmetikai).
+1. Owner: `llm-control stop` → `/tmp/run_waves.sh` indítása. Utána: `/tmp/waves.log` tail + `finals-check` beszélőnként.
+2. Owner újrahallgatja a sárgákat (bom 3, bluta 33, wheat 3) -> LLM: `finalize` az elfogadottakhoz; az újra elutasítottak -> következő kör (friss seedek).
+3. Medic review kész -> finalize + r1 hullám (GPU, ugyanaz a minta).
+4. Minden beszélő után: mastering → kódolás → telepítés (owner jóváhagyás), végső QA.
 
 ## Parancsok
-- Python: `/data/project/tf2hu/thirdparty/venv/bin/python`; Whisper/RVC: `thirdparty/rvc_env/bin/python`; F5: `alt_tts_env`; hasonlóság: `gate_env`; isolator: `isolator_env`.
-- Minták: `python -m run.rvc_preview --no-mvm --speaker heavy -n 10` (eredeti -> TTS -> RVC), `python -m run.tts_preview --per-speaker 5 --good-only`.
-- pgrep/pkill -f mintája a saját shellt is eltalálja: `[r]vc_train` alakot használj, külön hívásban, vagy PID-del ölj.
+- Python: `/data/project/tf2hu/thirdparty/venv/bin/python`; Whisper/RVC: `rvc_env`; F5: `alt_tts_env`.
+- Hullám kézzel (folytatható): `APPLY_ONLY_IDS=<ids> bash run/apply_review.sh <speaker> <round>`.
+- Dashboard: http://127.0.0.1:8765/ ; RVC-állás: `python -m run.to_rvc_status`.

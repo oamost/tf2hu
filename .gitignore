@@ -12,3 +12,4 @@ __pycache__/
 *.vpk
 dashboard/bin/
 dashboard/obj/
+agent/notes/
