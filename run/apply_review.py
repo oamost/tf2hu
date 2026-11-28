@@ -81,6 +81,14 @@ def drop_looping(candidates: list[dict], orig: float | None) -> list[dict]:
     return plausible or candidates
 
 
+def install_blocked(best: dict, orig: float | None) -> bool:
+    """True when even the best candidate loops (every take is far longer than the original).
+
+    Such a clip keeps its rejected take: a new text variant is needed, not another seed.
+    """
+    return bool(orig) and orig >= 1.0 and best["ratio"] > HARD_RATIO
+
+
 # --------------------------------------------------------------------------- database
 def connect() -> sqlite3.Connection:
     con = sqlite3.connect(DB, timeout=30)
@@ -221,7 +229,12 @@ def tag_variants(row: dict, comment: str, k: int) -> str:
 
 def work_ids(speaker: str, actions: tuple[str, ...]) -> list[tuple[str, str, str]]:
     by = planned(speaker)
-    return [(i, c, a) for a in actions for i, c in by.get(a, [])]
+    items = [(i, c, a) for a in actions for i, c in by.get(a, [])]
+    only = os.environ.get("APPLY_ONLY_IDS")
+    if only:   # a later round often concerns a subset: the fixed clips must not be regenerated
+        wanted = {line.strip() for line in Path(only).read_text(encoding="utf-8").splitlines() if line.strip()}
+        items = [item for item in items if item[0] in wanted]
+    return items
 
 
 def step_drama3(speaker: str) -> None:
@@ -348,12 +361,18 @@ def step_select(speaker: str) -> None:
             low = min(s["low"], LOW_CAP)   # a deeper voice is better only up to the natural range
             return base + ((-low, s["wer"]) if thin else (s["wer"], -low))
         scored.sort(key=key)
+        if install_blocked(scored[0], orig):
+            print(f"{clip_id}: every candidate loops (best ratio {scored[0]['ratio']:.2f}); the rejected take stays", flush=True)
+            results[clip_id] = {"best": scored[0], "all": scored, "thin": thin, "action": action, "comment": comment, "skip": True}
+            continue
         results[clip_id] = {"best": scored[0], "all": scored, "thin": thin, "action": action, "comment": comment}
         print(f"{clip_id} {action:12s} best={scored[0]['file']} verdict={scored[0]['verdict']} wer={scored[0]['wer']:.2f} low={scored[0]['low']:.3f} ({len(scored)} cands)", flush=True)
     (WORK / f"{speaker}.select.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     # install: the rejected take goes to _takes/review/, the chosen candidate becomes the final file
     state_rows: dict[str, list[tuple]] = {"verify": [], "fallback": []}
     for clip_id, res in results.items():
+        if res.get("skip"):   # every candidate loops: a text change is needed, not another take
+            continue
         row = lines[clip_id]
         final = output_path(speaker, row["path"])
         keep_dir = final.parent / "_takes" / "review"
@@ -431,6 +450,8 @@ def step_record(speaker: str) -> None:
     con = connect()
     n = 0
     for clip_id, res in sel.items():
+        if res.get("skip"):
+            continue
         b, row = res["best"], lines.get(clip_id, {})
         rel = relative_clip(row["path"]) if row else ""
         low_rvc = None

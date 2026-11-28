@@ -155,16 +155,20 @@ def read_sidecar(speaker: str) -> dict[str, dict]:
 
 
 def process_speaker(speaker: str, *, dry_run: bool = False, emit_ids: Path | None = None,
-                    tts_root: Path | None = None, state_root: Path | None = None) -> dict:
+                    tts_root: Path | None = None, state_root: Path | None = None,
+                    only_ids: set[str] | None = None) -> dict:
     rows = [r for r in batch.read_rows(paths.STATE / "lines.tsv")
             if r["speaker"] == speaker and batch.is_speech_tts(r)]
+    if only_ids is not None:
+        rows = [r for r in rows if r["id"] in only_ids]
     done = read_sidecar(speaker)
     attempt = next_attempt(speaker)
     changed, scanned, skipped = [], 0, 0
     new_rows = []
     for row in rows:
         target = batch.output_path(speaker, row["path"], tts_root)
-        if not target.is_file() or row["id"] in done:
+        # an explicit id list overrides the sidecar: a replaced take has to be compacted again
+        if not target.is_file() or (only_ids is None and row["id"] in done):
             skipped += 1 if row["id"] in done else 0
             continue
         scanned += 1
@@ -200,6 +204,8 @@ def main(argv=None) -> int:
     group.add_argument("--speaker")
     group.add_argument("--all", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--only-ids", type=Path, default=None,
+                        help="single speaker: only these ids (one per line); the sidecar is ignored, so a replaced take is compacted again")
     parser.add_argument("--emit-ids", type=Path, default=None, help="ids changed (single speaker)")
     parser.add_argument("--emit-ids-dir", type=Path, default=None, help="with --all: one <speaker>.txt each")
     args = parser.parse_args(argv)
@@ -214,7 +220,10 @@ def main(argv=None) -> int:
         if args.emit_ids_dir is not None:
             args.emit_ids_dir.mkdir(parents=True, exist_ok=True)
             emit = args.emit_ids_dir / f"{speaker}.txt"
-        report = process_speaker(speaker, dry_run=args.dry_run, emit_ids=emit)
+        only = None
+        if args.only_ids is not None:
+            only = {line.strip() for line in args.only_ids.read_text(encoding="utf-8").splitlines() if line.strip()}
+        report = process_speaker(speaker, dry_run=args.dry_run, emit_ids=emit, only_ids=only)
         total += report["changed"]
         print(f"{speaker:<14} scanned={report['scanned']:>5} changed={report['changed']:>4} "
               f"removed={report['seconds_removed']:.0f}s attempt={report['attempt']} "

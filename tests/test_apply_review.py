@@ -70,3 +70,13 @@ def test_drop_looping_keeps_the_least_bad_when_every_take_loops():
 def test_drop_looping_ignores_sub_second_lines():
     cands = [{"file": "d3_a61.wav", "ratio": 2.41}, {"file": "d3_a62.wav", "ratio": 1.26}]
     assert ar.drop_looping(cands, orig=0.71) == cands
+
+
+def test_work_ids_honours_apply_only_ids(tmp_path, monkeypatch):
+    monkeypatch.setattr(ar, "planned", lambda speaker: {"drama3": [("WHEAT-0001", "újra"), ("WHEAT-0002", "újra")],
+                                                        "keep_original": [("WHEAT-0003", "maradjon az angol")]})
+    assert [i for i, _, _ in ar.work_ids("wheatley", ("drama3", "keep_original"))] == ["WHEAT-0001", "WHEAT-0002", "WHEAT-0003"]
+    ids = tmp_path / "ids.txt"
+    ids.write_text("WHEAT-0002\n\n", encoding="utf-8")
+    monkeypatch.setenv("APPLY_ONLY_IDS", str(ids))
+    assert ar.work_ids("wheatley", ("drama3", "keep_original")) == [("WHEAT-0002", "újra", "drama3")]

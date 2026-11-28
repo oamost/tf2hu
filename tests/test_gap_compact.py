@@ -79,3 +79,29 @@ def test_wav_roundtrip_and_process_speaker(tmp_path, monkeypatch):
     assert len(new) / rate < 1.3
     # resumable: a second run changes nothing and does not touch the archive
     assert gc.process_speaker("heavy")["changed"] == 0
+
+
+def test_only_ids_restricts_and_overrides_the_sidecar(tmp_path, monkeypatch):
+    from common import paths
+    from run import tts_batch as batch
+    monkeypatch.setattr(paths, "STATE", tmp_path / "state")
+    monkeypatch.setattr(paths, "TTS", tmp_path / "tts")
+    (paths.STATE).mkdir()
+    (paths.STATE / "lines.tsv").write_text(
+        "speaker\tpath\tid\thungarian\ttags\toriginal_duration_sec\ttiming_risk\ttts_text\tcategory\trule\n"
+        "heavy\tsound/vo/a.mp3\tH-1\tx\t\t1\tLOW\tx\tspeech\ttts\n"
+        "heavy\tsound/vo/b.mp3\tH-2\tx\t\t1\tLOW\tx\tspeech\ttts\n", encoding="utf-8")
+    gapped = np.concatenate([tone(0.3), silence(2.0), tone(0.3)])
+    a, b = batch.output_path("heavy", "sound/vo/a.mp3"), batch.output_path("heavy", "sound/vo/b.mp3")
+    a.parent.mkdir(parents=True)
+    gc.write_wav(a, gapped, RATE)
+    gc.write_wav(b, gapped, RATE)
+    # only H-2 is touched
+    assert gc.process_speaker("heavy", only_ids={"H-2"})["changed"] == 1
+    assert len(gc.read_wav(a)[0]) / RATE > 2.0 and len(gc.read_wav(b)[0]) / RATE < 1.3
+    # H-2 is in the sidecar now: a plain run only picks up H-1, an explicit request compacts H-2 again
+    gc.write_wav(b, gapped, RATE)
+    assert gc.process_speaker("heavy")["changed"] == 1
+    assert len(gc.read_wav(b)[0]) / RATE > 2.0                    # skipped by the sidecar
+    assert gc.process_speaker("heavy", only_ids={"H-2"})["changed"] == 1
+    assert len(gc.read_wav(b)[0]) / RATE < 1.3
