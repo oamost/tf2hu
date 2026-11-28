@@ -1,14 +1,15 @@
-# STATE (2026-11-28 ~03:20 CET)
+# STATE (2026-11-28 ~03:30 CET)
 
 **HANDOFF: `agent/HANDOFF.md` (read it first): the review-wave loop, dashboard semantics, gotchas, next steps.**
 
-## 2026-11-28 03:20: wheatley 1. kör LEZÁRVA (8 jó klip), a 2. kör FUT (17 klip, F5 jelöltekkel)
-- 1. kör eredménye: 30-ból **8 klip jó** (0068, 0145, 0166, 0188, 0198, 0215, 0218, 0223 - zöld/sárga, a Whisper szerint rendben).
-- **12 hurkoló klip visszaállítva** (0001, 0023, 0089, 0091, 0112, 0116, 0119, 0120, 0121, 0131, 0138, 0231): a `fixes` soruk törölve -> piros; az RVC újrakonvertálva. FIGYELEM: a `.rejected.wav` archívum korábbról létezett, ezért a visszaállított take NEM a tegnap esti, hanem egy régebbi (szintén hurkoló) take.
-- **Két új védelem** (`5698a00`): `drop_looping` (jelölt szűrés) + `install_blocked` (ha MINDEN jelölt hurkol, nem telepít, a klip piros marad) + `APPLY_ONLY_IDS` szűrő a körökhöz; `gap_compact --only-ids` (`5698a00`).
-- Tanulság: a `gap_compact` a wheatley „csendjein" nem segít (halk zaj, nem néma: 0110-nél 0,18 s), a vékonyság/hossz mérés helyett a Whisper-szöveg ismétlődése a biztos hurkolás-jel.
-- 2. kör (fut): 17 klip = a 12 hurkoló + 0105 („megértelek"), 0154 („feltöltem"), 0204 („zsebben eh"), 0216 („sebesz"), 0227 („lappakodunk"). Szövegmódosítás 5 klipre (`wheatley.r2.text_overrides.tsv`), **also_f5 mind a 17-re** (`wheatley.r2.also_f5.txt`): az F5 nem hurkol, az RVC úgyis wheatley hangra konvertál.
-- Log: `/tmp/apply_review_wheatley_r2.log`; indítás: `APPLY_ONLY_IDS=/tmp/wheatley_r2_ids.txt setsid nohup bash run/apply_review.sh wheatley 2 >> ... &`.
+## 2026-11-28 03:30: wheatley - 212 klip VÉGLEGES, a 3. kör FUT (19 elutasított)
+- Véglegesítve: 194 (1. hullám) + 7 angol (`keep_original`, rule=copy) + 11 új elfogadás = **212**; `finals-check wheatley`: 0 változás.
+- A 2. kör félbeszakadt (az owner közben elfogadta a 0105/0154/0204/0227-et, a Drama 3 már felülírta a fájljaikat): a 17 érintett take visszaállítva (`cands/` + `_takes/review/`), `rvc_batch` 17/17 **skipped** (hash egyezik) -> a rögzített hash a helyes, hallott take-é.
+- A 0105/0154 szövegét visszaállítottam a kör-1 változatra (a felvett hang a régi szöveggel készült): a korpusz és a hang nem térhet el (`d4c0845`).
+- **3. kör (fut)**: mind a 19 elutasított (`/tmp/wheatley_r3_ids.txt`), `also_f5` mind a 19-re (`wheatley.r3.also_f5.txt`). Szövegmódosítás 2 klipre (`wheatley.r3.text_overrides.tsv`): 0081 (angolnak hallatszott) + 0216.
+- A „csend van benne, vágni kell" (0001, 0125) NEM `gap_compact`: a szünetek halk zajok, nem digitális csend (0125-nél csak 1 s vágható) -> a javítás az F5, ami az eredeti hosszra céloz (39,7 s / 5,8 s).
+- Log: `/tmp/apply_review_wheatley_r3.log`; indítás: `APPLY_ONLY_IDS=/tmp/wheatley_r3_ids.txt setsid nohup bash run/apply_review.sh wheatley 3 >> ... &`.
+- Védelem (`5698a00`): `drop_looping` + `install_blocked` (ha minden jelölt hurkol, nem telepít) + `APPLY_ONLY_IDS`; `gap_compact --only-ids`.
 
 ## 2026-11-27 17:30: wheatley review 1. kör indult (owner: 231 klip, 194 elfogad / 37 elutasít)
 - Finalize: 194 klip zárolva, `finals-check wheatley`: 0 változás. Plan: 30 drama3 + 7 keep_original.
