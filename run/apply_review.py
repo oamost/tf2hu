@@ -237,10 +237,30 @@ def work_ids(speaker: str, actions: tuple[str, ...]) -> list[tuple[str, str, str
     return items
 
 
-def step_drama3(speaker: str) -> None:
+def also_d3_ids() -> set[str]:
+    """``APPLY_ALSO_D3``: ids that must get Drama 3 candidates although their comment classified them as F5-only.
+
+    The owner's "f5 fallback" means "regenerate, F5 is the fallback", not "F5 only": when every F5 seed mis-says a
+    very short line there has to be another engine to fall back on."""
+    path = os.environ.get("APPLY_ALSO_D3")
+    if not path:
+        return set()
+    return {x.strip() for x in Path(path).read_text(encoding="utf-8").splitlines() if x.strip()}
+
+
+def drama3_items(speaker: str) -> list[tuple[str, str, str]]:
+    """The clips the Drama 3 step works on: drama3/drama3_tags plus the forced F5-classified ones, rule=tts only."""
     items = work_ids(speaker, ("drama3", "drama3_tags"))
+    forced = also_d3_ids()
+    if forced:
+        items += [item for item in work_ids(speaker, ("f5",)) if item[0] in forced]
     lines = lines_of(speaker)
-    items = [(i, c, a) for i, c, a in items if i in lines and lines[i]["rule"] == "tts"]
+    return [(i, c, a) for i, c, a in items if i in lines and lines[i]["rule"] == "tts"]
+
+
+def step_drama3(speaker: str) -> None:
+    items = drama3_items(speaker)
+    lines = lines_of(speaker)
     over = text_overrides(speaker)
     print(f"drama3 candidates (round {ROUND}): {len(items)} clips x {len(d3_attempts())} attempts")
     WORK.mkdir(parents=True, exist_ok=True)

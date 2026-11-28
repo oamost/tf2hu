@@ -80,3 +80,15 @@ def test_work_ids_honours_apply_only_ids(tmp_path, monkeypatch):
     ids.write_text("WHEAT-0002\n\n", encoding="utf-8")
     monkeypatch.setenv("APPLY_ONLY_IDS", str(ids))
     assert ar.work_ids("wheatley", ("drama3", "keep_original")) == [("WHEAT-0002", "újra", "drama3")]
+
+
+def test_drama3_items_adds_the_forced_f5_clips(tmp_path, monkeypatch):
+    """A "f5 fallback" clip still needs Drama 3 candidates when every F5 seed mis-says the line (APPLY_ALSO_D3)."""
+    monkeypatch.setattr(ar, "planned", lambda speaker: {"drama3": [("WHEAT-0001", "2x")],
+                                                        "f5": [("WHEAT-0215", "újra kell generálni - f5 fallback")]})
+    monkeypatch.setattr(ar, "lines_of", lambda speaker: {"WHEAT-0001": {"rule": "tts"}, "WHEAT-0215": {"rule": "tts"}})
+    assert [i for i, _, _ in ar.drama3_items("wheatley")] == ["WHEAT-0001"]
+    ids = tmp_path / "d3.txt"
+    ids.write_text("WHEAT-0215\n\n", encoding="utf-8")
+    monkeypatch.setenv("APPLY_ALSO_D3", str(ids))
+    assert [i for i, _, _ in ar.drama3_items("wheatley")] == ["WHEAT-0001", "WHEAT-0215"]
