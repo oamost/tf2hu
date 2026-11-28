@@ -36,12 +36,12 @@ SOLDI-0034	compmode/cm_soldier_pregamefirst_10.mp3	A háború pokol! Az én pokl
 SOLDI-0035	compmode/cm_soldier_pregamefirst_11.mp3	Jelen! Harcra kész!	[determined][shouting]	1.149	5	4.35	LOW	[determined][shouting] Jelen! Harcra kész!		
 SOLDI-0036	compmode/cm_soldier_pregamefirst_12.mp3	Csőre töltve!	[determined][shouting]	1.332	4	3.00	LOW	[determined][shouting] Csőre töltve!		
 SOLDI-0037	compmode/cm_soldier_pregamefirst_13.mp3	Gyertek csak, férgek!	[determined][shouting]	1.254	5	3.99	LOW	[determined][shouting] Gyertek csak, férgek!		
-SOLDI-0038	compmode/cm_soldier_pregamefirst_comp_02.mp3	Le a partedlivel, férgek!	[determined][shouting]	2.351	8	3.40	LOW	[determined][shouting] Le a partedlivel, férgek!		
-SOLDI-0039	compmode/cm_soldier_pregamefirst_comp_03.mp3	Ki a pocket?	[determined][shouting][curious]	1.411	4	2.83	LOW	[determined][shouting] [curious] Ki a pocket?		
-SOLDI-0040	compmode/cm_soldier_pregamefirst_comp_04.mp3	Ki a roamer?	[determined][shouting][curious]	1.567	5	3.19	LOW	[determined][shouting] [curious] Ki a roamer?		
-SOLDI-0041	compmode/cm_soldier_pregamefirst_comp_05.mp3	Ki a Pocket?	[determined][shouting][curious]	1.149	4	3.48	LOW	[determined][shouting] [curious] Ki a Pocket?		
-SOLDI-0042	compmode/cm_soldier_pregamefirst_comp_06.mp3	Pocket vagy? Rakétát kapsz!	[determined][shouting]	2.011	7	3.48	LOW	[determined][shouting] [curious] Pocket vagy? Rakétát kapsz!		
-SOLDI-0043	compmode/cm_soldier_pregamefirst_comp_07.mp3	A Szanitéc az enyém!	[determined][shouting]	1.411	7	4.96	REVIEW	[determined][shouting] A Szanitéc az enyém!		
+SOLDI-0038	compmode/cm_soldier_pregamefirst_comp_02.mp3	Le a szalvétákkal, férgek!	[determined][shouting]	2.351	8	3.40	LOW	[determined][shouting] Le a szalvétákkal, férgek!		
+SOLDI-0039	compmode/cm_soldier_pregamefirst_comp_03.mp3	Ki a zsebkatonánk?	[determined][shouting][curious]	1.411	4	2.83	LOW	[determined][shouting] [curious] Ki a zsebkatonánk?		
+SOLDI-0040	compmode/cm_soldier_pregamefirst_comp_04.mp3	Ki a kóválónk?	[determined][shouting][curious]	1.567	5	3.19	LOW	[determined][shouting] [curious] Ki a kóválónk?		
+SOLDI-0041	compmode/cm_soldier_pregamefirst_comp_05.mp3	Ki a zsebkatonánk?	[determined][shouting][curious]	1.149	4	3.48	LOW	[determined][shouting] [curious] Ki a zsebkatonánk?		
+SOLDI-0042	compmode/cm_soldier_pregamefirst_comp_06.mp3	Zsebkatonát játszol? Rakétát kapsz!	[determined][shouting]	2.011	7	3.48	LOW	[determined][shouting] [curious] Zsebkatonát játszol? Rakétát kapsz!		
+SOLDI-0043	compmode/cm_soldier_pregamefirst_comp_07.mp3	A doki az enyém!	[determined][shouting]	1.411	7	4.96	REVIEW	[determined][shouting] A doki az enyém!		
 SOLDI-0044	compmode/cm_soldier_pregamefirst_rare_01.mp3	Tigrisszemünk van, oroszlánszívünk, sasszárnyunk, egy párducember hatalmas izmos karja és egy kraken néma méltósága!	[determined][shouting]	9.430	35	3.71	LOW	[determined][shouting] Tigrisszemünk van, oroszlánszívünk, sasszárnyunk, egy párducember hatalmas izmos karja és egy kraken néma méltósága!		
 SOLDI-0045	compmode/cm_soldier_pregamefirst_rare_02.mp3	Felállni! Isten áldja Amerikát, az amerikai földet, ahol Amerika van! Meg a többit is! MENET!	[determined][shouting]	10.057	33	3.28	LOW	[determined][shouting] Felállni! Isten áldja Amerikát, az amerikai földet, ahol Amerika van! Meg a többit is! MENET!		
 SOLDI-0046	compmode/cm_soldier_pregamefirst_rare_03.mp3	A háború olyan, mint a sakk! Csak tele van belekkel! És a bábuk vérszomjas őrültek, akik IMÁDJÁK A HÁBORÚT!	[determined][shouting]	8.620	35	4.06	LOW	[determined][shouting] A háború olyan, mint a sakk! Csak tele van belekkel! És a bábuk vérszomjas őrültek, akik IMÁDJÁK A HÁBORÚT!		
@@ -738,7 +738,7 @@ SOLDI-0736	soldier_cloakedspyidentify02.mp3	Az a katona Kém!	[angry][shouting]	
 SOLDI-0737	soldier_cloakedspyidentify03.mp3	Az a Gépágyús Kém!	[angry][shouting]	1.523	6	3.94	LOW	[angry][shouting] Az a Gépágyús Kém!		
 SOLDI-0738	soldier_cloakedspyidentify04.mp3	Az a Piró Kém!	[angry][shouting]	1.601	5	3.12	LOW	[angry][shouting] Az a Piró Kém!		
 SOLDI-0739	soldier_cloakedspyidentify05.mp3	Az a Robbantós Kém!	[angry][shouting]	1.837	6	3.27	LOW	[angry][shouting] Az a Robbantós Kém!		
-SOLDI-0740	soldier_cloakedspyidentify06.mp3	Az a Szanitéc Kém!	[angry][shouting]	1.706	6	3.52	LOW	[angry][shouting] Az a Szanitéc Kém!		
+SOLDI-0740	soldier_cloakedspyidentify06.mp3	Az a doki Kém!	[angry][shouting]	1.706	6	3.52	LOW	[angry][shouting] Az a doki Kém!		
 SOLDI-0741	soldier_cloakedspyidentify07.mp3	Az a Mérnök Kém!	[angry][shouting]	1.915	5	2.61	LOW	[angry][shouting] Az a Mérnök Kém!		
 SOLDI-0742	soldier_cloakedspyidentify08.mp3	Az a Mesterlövész Kém!	[angry][shouting]	1.810	7	3.87	LOW	[angry][shouting] Az a Mesterlövész Kém!		
 SOLDI-0743	soldier_cloakedspyidentify09.mp3	Az a Kém nem közénk tartozik!	[angry][shouting]	2.150	9	4.19	LOW	[angry][shouting] Az a Kém nem közénk tartozik!		

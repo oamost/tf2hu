@@ -1,58 +1,50 @@
-# STATE (2026-11-28 ~17:30 CET)
+# STATE (2026-11-28 ~17:50 CET)
 
 **HANDOFF: `agent/HANDOFF.md` (read first): the review-wave loop, dashboard semantics, gotchas, next steps.**
 
-## 2026-11-28 17:30: hullám 3 kész, engineer review feldolgozva, 4. HULLÁM ELKÉSZÜLT
-- **Hullám 3 LEFUTOTT (14:53, rc=0):** medic r3 8/8, spy r2 103/105, redmond r1 59/60.
-  - **SPY-0354/0551 „no candidates”** → ok kifogva + javítva: a `nonspeech_rules.tsv` nevetés-regex `rule=rvc_only`-t
-    adott nekik → új `mapping/speech_overrides.tsv` mechanizmus (owner override → `rule=tts`; a keep_original ver rajta;
-    a hash-tábla és a build-report figyeli) → a D3 most referencia nélkül szintetizálja (nincs angol sor; az RVC adja vissza a hangot). pytest 324.
-  - **REDMO-0111 install_blocked** (minden jelölt hurl, best ratio 1.90) → owner: „újra kell generálni” → r2-ben D3+F5 backup (PIROS).
-- **Engineer = ÚJ speaker** (961 sor, infra teljes): 291 accept / 369 reject. A rejectekből 124 = keep_original
-  (`keep` lefutott: keep_original.tsv +124 → 410 sor), a többi a 4. hullámba.
-- **Finalize:** engineer **415** (291 accept + 124 keep), medic +5 (→ **525**), spy +57 (→ **635**), redmond +35 (→ **86**).
-  `finals-check`: 0/0/0/0.
-- **Állandó retextek (commit 920efbb):** engineer: 0133/0134/0135 le→lent!, 0161/0310/0332 szanitéc→doki,
-  0364 „Szapper a roboton!” → **„Mentesítő a roboton!”** (owner: a szapper hivatalos wiki-neve a „mentesítő”);
-  SPY-0726 „Haha! Igen!” → „Ha ha! Igen!” (rebuild + check OK).
-  FIGYELEM: az MVM-variánsok (ENGIN-0493/0494/0495/0521/0660) még a régi „le”/„szanitéc” szöveggel vannak (nincs még verdictjük).
-- **4. hullám ELKÉSZÜLT (engineer r1 + spy r3 + redmond r2 + medic r4):**
-  - **engineer r1 (245 D3 a61–63):** első hullám; 0284/0462 (owner: újragenerálni), 5 „angolt hallom” (0122/0123/0294/0373/0805) = sima D3.
-  - **spy r3 (48 D3 a67–69):** benne a SPY-0354/0551 (most már szintetizálható) + SPY-0726 (retext megvan, +F5 s49–52: `spy.r3.also_f5.txt`).
-  - **redmond r2 (25 D3 a64–66):** 0013/0019/0023/0111 +F5 s45–48 (`redmond.r2.also_f5.txt`).
-  - **medic r4 (3 D3 a70–72):** MEDIC-0163/0246/0276 (a 0303-ot az owner elfogadta → nem a hullámba).
-  - Id-listák: `/tmp/{engineer_r1,spy_r3,redmond_r2,medic_r4}_ids.txt` — a finalize utáni plan és a listák tökéletesen egyeznek (245/48/25/3, keep=0).
-- **Runner ELKÉSZÜLT:** `/tmp/run_wave_eng1_sp3_rd2_med4.sh` (bash -n OK): GPU-wait ≤15 min, engineer→spy→redmond→medic,
-  `trap EXIT → llm-control start`, log `/tmp/wave_eng1_sp3_rd2_med4.log`, marker `/tmp/wave_eng1_sp3_rd2_med4.done`.
+## 2026-11-28 17:50: hullám 4 lefutott, soldier review feldolgozva, soldier r1 hullám ELKÉSZÜLT
+- **Hullám 4 LEFUTOTT (17:00, rc=0): 316/321 telepítve** — engineer 242, spy 47, redmond 24, medic 3. `mapping --check` OK.
+  - **PIROS (install_blocked, régi take maradt): ENGIN-0206 (1.87) / 0299 (1.86) / 0768 (8.81), SPY-0551 (3.15), REDMO-0084 (2.59)** —
+    új fix-sor NINCS; REDMO-0084-en r1-ből megvan a fix-sor → ha sárga, az a régi. Terv: wave 5-ben D3+F5 (REDMO-0111 precedens).
+  - SPY-0354: referencia nélküli D3, Whisper „bad” (wer 1.0) — ha rossz: r4-be F5. MEDIC-0246 (wer .33) / 0276 (wer .50): a füled dönt.
+  - SPY-0726 + REDMO-0013/0019/0023/0111: F5 backup nyert mind; ENGIN-0284/0462/0364 (Mentesítő) wer 0.00.
+- **SOLDIER = ÚJ speaker (1452 sor, infra teljes: 1447 converted, 4241 tts): 100 accept / 232 reject (review kész, 16:34 óta stabil).**
+  - 64 keep_original („angol maradjon” — 21 rvc_only nonspeech köztük: RVC-nevetés stb. → nyers angol) → `keep` lefutott:
+    keep_original.tsv +64 → 474 sor.
+  - 7 állandó retext (`soldier.r1.text_overrides.tsv`, translation/soldier.tsv-ben, rebuild + check OK):
+    partedli→**szalvéta** (0038), pocket→**zsebkatonánk** (0039/0041/0042), roamer→**kóválónk** (0040), szanitéc→**doki** (0043/0740).
+    **Terminológia owner-döntésre vár** (owner: „magyar megfelelő az átiratban” — delegált).
+  - 3 „2x hallatszik” hurok → D3+F5 s41–44: SOLDI-0045/0059/0074 (`soldier.r1.also_f5.txt`).
+  - Finalize soldier **164** (100 accept + 64 keep); finals-check: 0.
+- **Soldier r1 hullám ELKÉSZÜLT (168 D3 a61–63):** id-lista `/tmp/soldier_r1_ids.txt` (== plan, diff: none),
+  runner `/tmp/run_wave_soldi1.sh` (bash -n OK; GPU-wait ≤15 min, `trap EXIT → llm-control start`, log `/tmp/wave_soldi1.log`,
+  marker `/tmp/wave_soldi1.done`). A hullám a retext/keep-et újból lefuttatja (no-op, az értékek ugyanazok).
 
 ## Owner döntések (érvényesek)
 - RVC-kapu KI; sweep MARAD; `RVC_LANES=1`; egy GPU-lépés egyszerre; `nice -n 15`.
 - Mastering/kódolás/telepítés CSAK owner jóváhagyással; végső QA a legvégén.
 - Véglegesítést csak a LLM; elfogadott klipet soha nem érünk; owner elutasítása ver a Whisper-kapunál.
 - Qwen-szerver: GPU-hullámhoz owner állítja le (más terminálból); a runner újjaindítja.
-- ENGIN-0364: a szapper helyett „mentesítő” (hivatalos név); ENGIN-0284/0462: újragenerálni.
+- ENGIN-0364: „mentesítő” (hivatalos név); ENGIN-0284/0462: újragenerálni. REDMO-0111: újragenerálni (r2 D3+F5).
 
 ## Gotcha-k
-- `install_blocked` (minden jelölt hurl): ÚJ fix-sor NINCS, de a RÉGIBB kör fix-sora megmarad a DB-ben → a klip PIROS,
-  a sárga listából kiesik → KÜLÖN jelezni az ownernek! (MEDIC-0303, REDMO-0111)
-- `select` log: „installed N takes” = az N work-id (skip-ekkel együtt!); a ténylegesen telepítetteket a „recorded M fixes” mutatja.
-- A `verdicts`/`fixes` LEFT JOIN-ból számolt „blocked” lista a soha nem futott hullámú rejecteket is blokkoltnak mutatja.
-  A valódi blokkoltak a wave log „every candidate loops” sorából jönnek ki.
-- `APPLY_ONLY_IDS` a d3/f5/select/rvc/record lépésekre szűkít; a keep lépés MIND a keep_original-t feldolgozza. Keep-et finalize ELŐTT alkalmazni.
+- `install_blocked` (minden jelölt hurl): ÚJ fix-sor NINCS, a RÉGIBB kör fix-sora megmarad → a klip PIROS, a sárga listából kiesik
+  → KÜLÖN jelezni! (hullám 4: ENGIN-0206/0299/0768, SPY-0551, REDMO-0084)
+- `select` log: „installed N takes” = work-id skip-ekkel; a telepítettet a „recorded M fixes” mutatja.
+- `APPLY_ONLY_IDS` a d3/f5/select/rvc/record-re szűkít; a keep lépés MIND a keep_original-t feldolgozza. Keep-et finalize ELŐTT.
 - `classify()`: „angol+maradjon” → keep_original; „drama” → drama3 (előbb, mint a „tag” szabály!).
-- `speech_overrides.tsv`: owner override → `rule=tts` (D3 angol nélkül referencia nélkül szintetizál); a keep_original ver rajta;
-  a build bejelenti a typo-s path-et (nem kitalál).
+- `speech_overrides.tsv`: owner override → `rule=tts`; a keep_original ver rajta; a build bejelenti a typo-s path-et.
 - `/tmp` rebooton törlődik: id-listák + runner újrakészítendő review.db + plan.json-ból. Körök: r1=a61-63/s41-44, r2=a64-66/s45-48,
-  r3=a67-69/s49-52, r4=a70-72/s53-56.
+  r3=a67-69/s49-52, r4=a70-72/s53-56, r5=a73-75/s57-60.
 - `/audio` most `no-store`: ha mégis „régi” hang: hard refresh.
-- A `select` WER>1 take-t is telepíthet, ha minden más hurl; „2x hangzik el” megjegyzés = hurok → +F5 backup.
+- „2x hangzik el” megjegyzés = hurok → +F5 backup (SOLDI-0045/0059/0074).
 
 ## Következő lépések
-1. **Owner indítja a hullámot** (más terminál): `llm-control stop` majd
-   `setsid nohup bash /tmp/run_wave_eng1_sp3_rd2_med4.sh >/tmp/wave_eng1_sp3_rd2_med4.nohup 2>&1 &`
-   (engineer r1 245, spy r3 48, redmond r2 25, medic r4 3; ~321 klip, pár óra).
-2. Hullám után: `python -m mapping.lines` rebuild + `--check`; wave log ellenőrzése (install_blocked-ek!); fixes/dash ellenőrzés.
-3. Owner újrahallgatja a sárgákat → LLM finalize + következő kör vagy kész. (Az engineernek még ~300 sor verdictje hiányzik.)
+1. **Owner indítja a soldier r1 hullámot** (más terminál; a GPU most free, de Qwen fut): `llm-control stop` majd
+   `setsid nohup bash /tmp/run_wave_soldi1.sh >/tmp/wave_soldi1.nohup 2>&1 &` (~171 klip, ~2 óra).
+2. Hullám után: wave log (install_blocked-ek!), `mapping.lines` rebuild + `--check`, report az ownernek (sárga + piros).
+3. Owner hullám 4-es reportja (eng/spy/red/medic sárgák) → finalize a 4 speaker + wave 5 az új rejectekre
+   (a 5 blokkolt is D3+F5-be).
 4. Minden beszélő után: mastering → kódolás → telepítés (owner jóváhagyás), végső QA.
 
 ## Parancsok
