@@ -68,9 +68,9 @@ PAULI-0066	pauling/plng_contract_complete_heavy_08.mp3	Köszi, Gépágyús. Tén
 PAULI-0067	pauling/plng_contract_complete_heavy_09.mp3	Szép, Gépágyús!	[satisfied]	0.792	4	5.05	REVIEW	[satisfied] Szép, Gépágyús!		
 PAULI-0068	pauling/plng_contract_complete_medic_01.mp3	Szép, Doktor!	[satisfied]	0.713	3	4.21	LOW	[satisfied] Szép, Doktor!		
 PAULI-0069	pauling/plng_contract_complete_medic_02.mp3	Kösz, Doktor.	[satisfied]	0.792	3	3.79	LOW	[satisfied] Kösz, Doktor.		
-PAULI-0070	pauling/plng_contract_complete_medic_03.mp3	Szerződés kész. Szép volt, Szanitéc!	[happy]	1.810	9	4.97	REVIEW	[happy] Szerződés kész. Szép volt, Szanitéc!		
-PAULI-0071	pauling/plng_contract_complete_medic_04.mp3	Szép volt, Szanitéc. Még hívlak.	[satisfied]	1.654	8	4.84	REVIEW	[satisfied] Szép volt, Szanitéc. Még hívlak.		
-PAULI-0072	pauling/plng_contract_complete_medic_05.mp3	Megvan! Köszi, Szanitéc!	[satisfied]	1.680	7	4.17	LOW	[satisfied] Megvan! Köszi, Szanitéc!		
+PAULI-0070	pauling/plng_contract_complete_medic_03.mp3	Szerződés kész. Szép volt, Doktor!	[happy]	1.810	9	4.97	REVIEW	[happy] Szerződés kész. Szép volt, Doktor!		
+PAULI-0071	pauling/plng_contract_complete_medic_04.mp3	Szép volt, Doktor. Még hívlak.	[satisfied]	1.654	8	4.84	REVIEW	[satisfied] Szép volt, Doktor. Még hívlak.		
+PAULI-0072	pauling/plng_contract_complete_medic_05.mp3	Megvan! Köszi, Doktor!	[satisfied]	1.680	7	4.17	LOW	[satisfied] Megvan! Köszi, Doktor!		
 PAULI-0073	pauling/plng_contract_complete_medic_06.mp3	Legalább te tudod, Doktor!	[satisfied]	1.863	8	4.29	LOW	[satisfied] Legalább te tudod, Doktor!		
 PAULI-0074	pauling/plng_contract_complete_pyro_01.mp3	Ügyes, Piró!	[satisfied]	0.896	4	4.46	LOW	[satisfied] Ügyes, Piró!		
 PAULI-0075	pauling/plng_contract_complete_pyro_02.mp3	Szép volt, Piró! Köszi!	[happy]	1.445	6	4.15	LOW	[happy] Szép volt, Piró! Köszi!		
@@ -180,18 +180,18 @@ PAULI-0178	pauling/plng_give_contract_heavy_16.mp3	Munka neked és Szásának.	[
 PAULI-0179	pauling/plng_give_contract_heavy_17.mp3	Gépágyús, Pauling vagyok. Csak rád bíznám.	[confident]	2.699	12	4.45	LOW	[confident] Gépágyús, Póling vagyok. Csak rád bíznám.		
 PAULI-0180	pauling/plng_give_contract_heavy_18.mp3	Gépágyús, Pauling. Maradjon köztünk.	[confident]	2.463	11	4.47	LOW	[confident] Gépágyús, Póling. Maradjon köztünk.		
 PAULI-0181	pauling/plng_give_contract_medic_01.mp3	Doktor? Pauling.	[confident]	1.079	5	4.63	REVIEW	[confident] [curious] Doktor? Póling.		
-PAULI-0182	pauling/plng_give_contract_medic_02.mp3	Szanitéc?	[curious]	1.079	3	2.78	LOW	[curious] Szanitéc?		
+PAULI-0182	pauling/plng_give_contract_medic_02.mp3	Doki?	[curious]	1.079	3	2.78	LOW	[curious] Doki?		
 PAULI-0183	pauling/plng_give_contract_medic_03.mp3	Doktor? Pauling.	[calm]	1.027	5	4.87	REVIEW	[calm] [curious] Doktor? Póling.		
-PAULI-0184	pauling/plng_give_contract_medic_04.mp3	Szanitéc?	[confident][curious]	1.001	3	3.00	LOW	[confident] [curious] Szanitéc?		
-PAULI-0185	pauling/plng_give_contract_medic_05.mp3	Szanitéc, Pauling. Ezt nézd meg.	[confident]	2.437	9	3.69	LOW	[confident] Szanitéc, Póling. Ezt nézd meg.		
-PAULI-0186	pauling/plng_give_contract_medic_06.mp3	Szanitéc, Pauling. Ránéznél erre?	[calm]	2.646	11	4.16	LOW	[calm] Szanitéc, Póling. [curious] Ránéznél erre?		
+PAULI-0184	pauling/plng_give_contract_medic_04.mp3	Doki?	[confident][curious]	1.001	3	3.00	LOW	[confident][curious] Doki?		
+PAULI-0185	pauling/plng_give_contract_medic_05.mp3	Doki, Póling. Ezt nézd meg.	[confident]	2.437	9	3.69	LOW	[confident] Doki, Póling. Ezt nézd meg.		
+PAULI-0186	pauling/plng_give_contract_medic_06.mp3	Doki, Póling. Ránéznél erre?	[calm]	2.646	11	4.16	LOW	[calm] Doki, Póling. [curious] Ránéznél erre?		
 PAULI-0187	pauling/plng_give_contract_medic_07.mp3	Doktor? Pauling. Nézd csak ezt.	[confident]	2.098	8	3.81	LOW	[confident] [curious] Doktor? Póling. Nézd csak ezt.		
-PAULI-0188	pauling/plng_give_contract_medic_08.mp3	Szanitéc, rád gondoltam.	[confident]	2.307	7	3.03	LOW	[confident] Szanitéc, rád gondoltam.		
-PAULI-0189	pauling/plng_give_contract_medic_09.mp3	Szanitéc, itt a szerződés.	[calm]	1.915	8	4.18	LOW	[calm] Szanitéc, itt a szerződés.		
+PAULI-0188	pauling/plng_give_contract_medic_08.mp3	Doki, rád gondoltam.	[confident]	2.307	7	3.03	LOW	[confident] Doki, rád gondoltam.		
+PAULI-0189	pauling/plng_give_contract_medic_09.mp3	Doki, itt a szerződés.	[calm]	1.915	8	4.18	LOW	[calm] Doki, itt a szerződés.		
 PAULI-0190	pauling/plng_give_contract_medic_10.mp3	Pauling. Ez köztünk marad.	[curious]	2.202	8	3.63	LOW	[curious] Póling. Ez köztünk marad.		
 PAULI-0191	pauling/plng_give_contract_medic_11.mp3	Pont elég őrült vagy, Doktor!	[determined]	2.046	8	3.91	LOW	[determined] Pont elég őrült vagy, Doktor!		
 PAULI-0192	pauling/plng_give_contract_medic_12.mp3	Doktor! Pauling. Szerződés van. Bármit lehet.	[determined]	3.169	13	4.10	LOW	[determined] Doktor! Póling. Szerződés van. Bármit lehet.		
-PAULI-0193	pauling/plng_give_contract_medic_13.mp3	Szanitéc, Pauling. Mocskos munka lesz.	[confident]	2.960	11	3.72	LOW	[confident] Szanitéc, Póling. Mocskos munka lesz.		
+PAULI-0193	pauling/plng_give_contract_medic_13.mp3	Doki, Póling. Mocskos munka lesz.	[confident]	2.960	11	3.72	LOW	[confident] Doki, Póling. Mocskos munka lesz.		
 PAULI-0194	pauling/plng_give_contract_medic_14.mp3	Doktor? Pauling. Friss szerződés.	[curious]	2.046	9	4.40	LOW	[curious] Doktor? Póling. Friss szerződés.		
 PAULI-0195	pauling/plng_give_contract_pyro_01.mp3	Piró? Pauling.	[calm]	1.131	5	4.42	LOW	[calm] [curious] Piró? Póling.		
 PAULI-0196	pauling/plng_give_contract_pyro_02.mp3	Piró, ezt neked szántam.	[confident]	2.411	7	2.90	LOW	[confident] Piró, ezt neked szántam.		
@@ -224,8 +224,8 @@ PAULI-0222	pauling/plng_give_contract_rare_engie_08.mp3	Mérnök? Pauling. Ehhez
 PAULI-0223	pauling/plng_give_contract_rare_engie_09.mp3	Szevasz, pajtás! Én... ó, istenem, bocsánat.	[embarrassed]	2.751	12	4.36	LOW	[embarrassed] Szevasz, pajtás! Én... ó, istenem, [embarrassed] bocsánat.		
 PAULI-0224	pauling/plng_give_contract_rare_heavy_01.mp3	Gépágyús? Pauling. Tudom, hogy dolgozol, és épp mindenkit kinyírsz, de ez most jött.	[confident]	5.781	23	3.98	LOW	[confident] [curious] Gépágyús? Póling. Tudom, hogy dolgozol, és épp mindenkit kinyírsz, de ez most jött.		
 PAULI-0225	pauling/plng_give_contract_rare_heavy_02.mp3	Gépágyús, ez titok. Tudom, te amúgy is hallgatsz. Most még jobban!	[sarcastic]	3.534	18	5.09	REVIEW	[sarcastic] Gépágyús, ez titok. Tudom, te amúgy is hallgatsz. Most még jobban!		
-PAULI-0226	pauling/plng_give_contract_rare_medic_01.mp3	SZANITÉC! Bocs, csak utánoztam valakit. Rossz vicc. Akik ezt kiabálják, többnyire haldokolnak. Most, hogy belegondolok...	[embarrassed][shouting]	9.125	35	3.84	LOW	[embarrassed][shouting] SZANITÉC! [embarrassed] Bocs, csak utánoztam valakit. Rossz vicc. Akik ezt kiabálják, többnyire haldokolnak. Most, hogy belegondolok...		
-PAULI-0227	pauling/plng_give_contract_rare_medic_02.mp3	Szanitéc, Pauling. Ne finomkodj! Kesztyű marad. Mocskos meló.	[determined]	4.684	18	3.84	LOW	[determined] Szanitéc, Póling. Ne finomkodj! Kesztyű marad. Mocskos meló.		
+PAULI-0226	pauling/plng_give_contract_rare_medic_01.mp3	DOKI! Bocs, csak utánoztam valakit. Rossz vicc. Akik ezt kiabálják, többnyire haldokolnak. Most, hogy belegondolok...	[embarrassed][shouting]	9.125	35	3.84	LOW	[embarrassed][shouting] DOKI! [embarrassed] Bocs, csak utánoztam valakit. Rossz vicc. Akik ezt kiabálják, többnyire haldokolnak. Most, hogy belegondolok...		
+PAULI-0227	pauling/plng_give_contract_rare_medic_02.mp3	Doki, Póling. Ne finomkodj! Kesztyű marad. Mocskos meló.	[determined]	4.684	18	3.84	LOW	[determined] Doki, Póling. Ne finomkodj! Kesztyű marad. Mocskos meló.		
 PAULI-0228	pauling/plng_give_contract_rare_pyro_01.mp3	Hé, pajtás! Itt Pauling!	[happy]	1.758	7	3.98	LOW	[happy] Hé, pajtás! Itt Póling!		
 PAULI-0229	pauling/plng_give_contract_rare_pyro_02.mp3	Szia, Piró! Van egy kis munkám neked, jó, pajtás?	[happy]	3.090	14	4.53	REVIEW	[happy] Szia, Piró! [curious] Van egy kis munkám neked, jó, pajtás?		
 PAULI-0230	pauling/plng_give_contract_rare_pyro_03.mp3	Hé, Piró! Nagy szívességet kérnék!	[happy]	3.613	10	2.77	LOW	[happy] Hé, Piró! Nagy szívességet kérnék!		
