@@ -1,31 +1,31 @@
-# STATE (2026-11-28 ~07:50 CET)
+# STATE (2026-11-28 ~14:30 CET)
 
 **HANDOFF: `agent/HANDOFF.md` (read first): the review-wave loop, dashboard semantics, gotchas, next steps.**
 
-## 2026-11-28 07:50: re-review feldolgozva + KÖVETKEZŐ HULLÁM ELKÉSZÜLT
-- **Finalize:** medic 44 (→ **495**), blutarch 1 (BLUTA-0104 → **132/132 KÉSZ**), spy 310 (234 accept + 76 keep_original).
-  `finals-check` mindhárom: 0. Finals: blutarch 132, bombinomicon 62, heavy 763, mann_brothers 28, medic 495, spy 310, wheatley 231.
-- **Szaniték-ügy (0156/0157/0173) FELOLDVA:** a lemezi take-ek HIBÁTLANOK (Whisper CPU-ver: „Doki!” / „Doktii~” / „A Doki halott.”
-  — RVC-változat is). Az owner a **böngésző-cache-ből** hallotta a régi RVC fájlt: `/audio`-on nem volt Cache-Control (stabil URL,
-  05:46-kor cached). **Javítva:** `/audio` → `Cache-Control: no-store` (ApiController.cs, rebuild + restart lefutott).
-  Az ownernek **hard refresh** (Ctrl+Shift+R) kell; a 3 klip r2-ben újak lesznek mindenképp.
-- **Archív-quirk (r1) + FIX:** r1-ben a `_takes/review/*.rejected.wav` a ÚJ a63 jelölt copy-ja lett (tts_batch a szintézis előtt
-  a `_takes/`-be mossa a régi fájlt, `restore_missing` csak hiányzót állít vissza). T_orig veszteség NINCS (`_takes/` attempt-fájlban).
-  **`snapshot_rejected()`** (apply_review.py): a drama3 lépés elején snapshotolja az elutasított take-et; teszt: test_apply_review.py.
-- **medic r2 (33):** minden reject drama3-os; 0156/0157/0173 már retextelt szöveggel („Doki!”/„Dokiiiiii!”/„a doki halott”) friss seeddel.
-  **MEDIC-0288** („2x hangzik el”) +F5 s45–48 (`fix_work/medic.r2.also_f5.txt`). Id: `/tmp/medic_r2_ids.txt`.
-- **spy r1 (111 reject):** 76 keep_original **ALKALMAZVA+FINALIZÁLVA a hullám előtt** (`keep_original.tsv` +76 → 278 sor, commit);
-  35 D3 a61–63, ebből 3 retext (SPY-0408/0433/0524: szanitéc→doki, `fix_work/spy.r1.text_overrides.tsv`, a hullám retext-lépése
-  patcheli a `translation/spy.tsv`-t → hullám után commitolni). Id: `/tmp/spy_r1_ids.txt`.
-- **Runner ELKÉSZÜLT:** `/tmp/run_wave_medic_r2.sh` (bash -n OK): GPU-wait ≤15 min, medic r2 → spy r1, `trap EXIT → llm-control start`,
-  log `/tmp/wave_medic_r2.log`, marker `/tmp/wave_medic_r2.done`.
-- `review.sh` fix: `set -o pipefail` + build-sikertelnessen NEM indul a régi dll (ezt a hibát éli: a NoStore build elbukott, a régi dll indult).
+## 2026-11-28 14:30: medic+spy+redmond review feldolgozva, KÖVETKEZŐ HULLÁM ELKÉSZÜLT
+- **Hullám LEFUTOTT (07:55, rc=0)** medic r2 + spy r1: medic 32 fix (MEDIC-0288 → **F5 s46 nyert**, accept;
+  **MEDIC-0303 MIND hurok → install_blocked, PIROS**, r1-es F5-s43 fix-sorja maradt a DB-ben → a sárga listából kiesik, KÜLÖN jelezni!),
+  spy 34 fix. Log `/tmp/wave_medic_r2.log`, marker `.done`.
+- **redmond = Redmond Mann** (Halloween, REDMO-####, 111 klip) — eddig nem review-zott speaker; az owner most lefuttatta.
+  Infra teljes: 111 converted wav, sweep/gate/batch done, rvc_params/redmond.json.
+- **Finalize (owner report után):** medic +25 (→ **520**), spy +268 (→ **578**, ebből 8 új keep_original,
+  ami az ELŐBB lefutott `keep` lépésként: keep_original.tsv +8 → 286 sor), redmond +51. `finals-check`: 0/0/0.
+  Finals: blutarch 132, bombinomicon 62, heavy 763, mann_brothers 28, medic 520, redmond 51, spy 578, wheatley 231.
+- **Következő hullám ELKÉSZÜLT (medic r3 + spy r2 + redmond r1):**
+  - **medic r3 (8):** 0143/0163/0242/0246/0276/0563/0589 („újra kell generálni”) + **0303 „drama 3-al”** → +F5 s49–52
+    (D3 kétszer is hurcolt rajta: r1, r2 → `fix_work/medic.r3.also_f5.txt`). Id: `/tmp/medic_r3_ids.txt`.
+  - **spy r2 (105 D3 a64–66):** 2 retext (SPY-0882/0883: „gúnyos tag” → `[sarcastic]`, `fix_work/spy.r2.text_overrides.tsv`);
+    SPY-0011/0726 „magyar átiratból” = sima D3. 8 keep_original a hullám ELŐTT alkalmazva+finalizálva. Id: `/tmp/spy_r2_ids.txt`.
+  - **redmond r1 (60 D3 a61–63):** REDMO-0013/0019/0023 („2x hallatszódik pedig 1x kellene”) +F5 s41–44
+    (`fix_work/redmond.r1.also_f5.txt`); REDMO-0059 („vágni kell - csendes rész a végén”) = sima D3 friss take. Id: `/tmp/redmond_r1_ids.txt`.
+- **Runner ELKÉSZÜLT:** `/tmp/run_wave_med3_sp2_rd1.sh` (bash -n OK): GPU-wait ≤15 min, medic r3 → spy r2 → redmond r1,
+  `trap EXIT → llm-control start`, log `/tmp/wave_med3_sp2_rd1.log`, marker `/tmp/wave_med3_sp2_rd1.done`.
+- Hullám után rebuild: `python -m mapping.lines` (0 sor diff) + `--check: OK`; spy retext commit (`translation/spy.tsv`).
 
-## 2026-11-28 06:35: hullám LEFUTOTT (medic r1 + blutarch r3), rc=0
-- Log `/tmp/wave_medic_r1.log`, marker `/tmp/wave_medic_r1.done`; a runner a Qwen-t újra elindította.
-- medic r1: 76 D3-fix telepítve (21 hurokosból 6 F5-nyertes), 4 retext (commit). BLUTA-0104: F5 s49 nyert.
-- MEDIC-0288: minden jelölt hurcolt → `install_blocked` (PIROS, nem sárga) → **r2-ben újból** (F5-tal).
-- 17 telepített take `verdict=bad` (WER≥0.33); WER≥1: 0020, 0036, 0077, 0234, 0310, 0542 (0036/0077/0542 azóta accept).
+## 2026-11-28 07:50: re-review feldolgozva (medic r1 sárgák + spy 76 keep + blutarch kész)
+- Finalize: medic 44, blutarch 1 (BLUTA-0104, F5 s49 → blutarch 132/132 KÉSZ), spy 310. Szaniték-ügy FELOLDVA (böngésző-cache;
+  `/audio` → `Cache-Control: no-store`, hard refresh kell). `review.sh` pipefail-fix (buildhibára nem indul a régi dll).
+  `snapshot_rejected()` (tts_batch elmozdítja a régi take-et a szintézis előtt; teszt: test_apply_review.py).
 
 ## Owner döntések (érvényesek)
 - RVC-kapu KI; sweep MARAD; `RVC_LANES=1`; egy GPU-lépés egyszerre; `nice -n 15`.
@@ -34,18 +34,26 @@
 - Qwen-szerver: GPU-hullámhoz owner állítja le (más terminálból); a runner újjaindítja.
 
 ## Gotcha-k
-- `install_blocked` (minden jelölt hurl): fix-sor NINCS → PIROS marad, a sárga listából kiesik → KÜLÖN jelezni az ownernek!
-- `/tmp` rebooton törlődik: id-listák + runner újrakészítendő (medic r2: a fenti szekció szerint; körök: r2=s45-48+a64-66, r3=s49-52+a67-69).
-- `APPLY_ONLY_IDS` a d3/f5 lépésekre szűkít; a keep lépés MIND a keep_original-t feldolgozza.
+- `install_blocked` (minden jelölt hurl): ÚJ fix-sor NINCS, de a RÉGIBB kör fix-sora megmarad a DB-ben (pl. MEDIC-0303)
+  → a klip PIROS, a sárga listából kiesik → KÜLÖN jelezni az ownernek!
+- `select` log: „installed N takes” = az N work-id (skip-ekkel együtt!); a ténylegesen telepítetteket a „recorded M fixes” mutatja.
+- A `verdicts`/`fixes` LEFT JOIN-ből számolt „blocked” lista a soha nem futott hullámú rejecteket is blokkoltnak mutatja
+  (pl. spy r2 előtt: 83 „fix=N” = csak elbírálásra váró). A blokkoltak a wave log „every candidate loops” sorából jönnek ki.
+- `APPLY_ONLY_IDS` a d3/f5 lépésekre szűkít; a keep lépés MIND a keep_original-t feldolgozza. Keep-et finalize ELŐTT alkalmazni
+  (a deliverable az angol eredeti legyen, ne a magyar take!).
+- `classify()`: „angol+maradjon” → keep_original; „drama” → drama3 (előbb, mint a „tag” szabály!); „gúnyos drama3 tag” ezért
+  sima drama3 → text_overrides kell hozzá.
+- `/tmp` rebooton törlődik: id-listák + runner újrakészítendő. Körök: r1=a61-63/s41-44, r2=a64-66/s45-48, r3=a67-69/s49-52.
 - `/audio` most `no-store`: cache-probléma nem maradhat; ha mégis „régi” hang: hard refresh.
-- r1 medic `_takes/review/*.rejected.wav` félrejelölt (a63 copy); a valódi régi take-ek `_takes/*.attemptN.wav`-ban.
-- A `select` WER>1 take-t is telepíthet, ha minden más hurl; „2x” megjegyzés = hurok.
+- A `select` WER>1 take-t is telepíthet, ha minden más hurl; „2x hangzik el” megjegyzés = hurok → +F5 backup.
 
 ## Következő lépések
 1. **Owner indítja a hullámot** (más terminál): `llm-control stop` majd
-   `setsid nohup bash /tmp/run_wave_medic_r2.sh >/tmp/wave_medic_r2.nohup 2>&1 &`. (medic r2 33 + 0288 F5; spy r1 35.)
-2. Hullám után: `python -m mapping.lines` rebuild + `--check`; spy retextek commitja (`translation/spy.tsv`); fixes/dash ellenőrzés.
-3. Owner újrahallgatja a sárgákat (medic 33 + spy 35 + MEDIC-0288 ha sárga) → LLM finalize + következő kör vagy kész.
+   `setsid nohup bash /tmp/run_wave_med3_sp2_rd1.sh >/tmp/wave_med3_sp2_rd1.nohup 2>&1 &`
+   (medic r3 8, spy r2 105, redmond r1 60).
+2. Hullám után: `python -m mapping.lines` rebuild + `--check`; spy retext commit (`translation/spy.tsv`); wave log ellenőrzése
+   (install_blocked-ek!); fixes/dash ellenőrzés.
+3. Owner újrahallgatja a sárgákat → LLM finalize + következő kör vagy kész.
 4. Minden beszélő után: mastering → kódolás → telepítés (owner jóváhagyás), végső QA.
 
 ## Parancsok
