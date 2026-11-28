@@ -77,6 +77,14 @@ def make_corpus(root: Path, orphan: bool = False) -> dict:
     }
 
 
+def all_durations() -> dict:
+    """One second for every synthetic file; the override tests do not care about values."""
+    return {name: 1.0 for name in (
+        "scout_idle01.mp3", "scout_laugh01.mp3", "announcer_alert.mp3",
+        "puff.mp3", "tinybot_crosspaths_01.mp3", "soldier_mumble01.mp3",
+        "zombie.mp3")}
+
+
 def make_probe(durations: dict, calls: list | None = None):
     def probe(path: Path) -> float:
         key = Path(path).name
@@ -263,3 +271,77 @@ def test_keep_original_override_forces_copy(tmp_path):
     assert rows["SCOUT-0002"][HEADER.index("tags")] == "[EN] [laughing]"   # [EN] marks the English original
     assert rows["SCOUT-0001"][HEADER.index("rule")] == "tts"       # untouched
     assert rows["SCOUT-0001"][HEADER.index("tags")] == "[greet]"   # untouched
+
+
+def test_speech_override_forces_tts(tmp_path):
+    """Owner review: a line the laughter rule classifies rvc_only is synthesised as Hungarian speech (rule=tts)."""
+    make_corpus(tmp_path)
+    ov = tmp_path / "speech_overrides.tsv"
+    ov.write_text(
+        "path\tspeaker\tid\tnote\n"
+        "sound/vo/taunts/scout/scout_laugh01.mp3\tscout\tSCOUT-0002\towner review\n",
+        encoding="utf-8")
+    report = build(tmp_path / "manifest.tsv", tmp_path / "translation", RULES,
+                   ROSTER, tmp_path / "vo", tmp_path / "out.tsv",
+                   tmp_path / "meta.json", probe=make_probe(all_durations()),
+                   speech_overrides_path=ov)
+    rows = {line.split("\t")[1]: line.split("\t")
+            for line in (tmp_path / "out.tsv").read_text(encoding="utf-8").splitlines()[1:]}
+    r = rows["sound/vo/taunts/scout/scout_laugh01.mp3"]
+    assert (r[8], r[9]) == ("speech", "tts")    # was nonspeech / rvc_only
+    assert report.speech_overrides_applied == 1
+    assert report.speech_overrides_missing == []
+    # a line that was already speech stays untouched
+    assert rows["sound/vo/taunts/scout/scout_idle01.mp3"][9] == "tts"
+
+
+def test_keep_original_beats_speech_override(tmp_path):
+    """A line listed in both override files is delivered as the English original."""
+    make_corpus(tmp_path)
+    keep = tmp_path / "keep_original.tsv"
+    keep.write_text("path\tspeaker\tid\tnote\nsound/vo/taunts/scout/scout_laugh01.mp3\tscout\tSCOUT-0002\ten wins\n",
+                    encoding="utf-8")
+    ov = tmp_path / "speech_overrides.tsv"
+    ov.write_text("path\tspeaker\tid\tnote\nsound/vo/taunts/scout/scout_laugh01.mp3\tscout\tSCOUT-0002\thu wanted\n",
+                  encoding="utf-8")
+    build(tmp_path / "manifest.tsv", tmp_path / "translation", RULES, ROSTER,
+          tmp_path / "vo", tmp_path / "out.tsv", tmp_path / "meta.json",
+          probe=make_probe(all_durations()), keep_original_path=keep,
+          speech_overrides_path=ov)
+    rows = {line.split("\t")[2]: line.split("\t")
+            for line in (tmp_path / "out.tsv").read_text(encoding="utf-8").splitlines()[1:]}
+    r = rows["SCOUT-0002"]
+    assert r[HEADER.index("rule")] == "copy"
+    assert "[EN]" in r[HEADER.index("tags")]
+
+
+def test_unknown_override_path_is_reported(tmp_path):
+    """A path in speech_overrides.tsv that is not in the manifest is a typo: listed, not guessed."""
+    make_corpus(tmp_path)
+    ov = tmp_path / "speech_overrides.tsv"
+    ov.write_text("path\tspeaker\tid\tnote\nsound/vo/nope.mp3\tscout\tX-0001\ttypo\n",
+                  encoding="utf-8")
+    report = build(tmp_path / "manifest.tsv", tmp_path / "translation", RULES,
+                   ROSTER, tmp_path / "vo", tmp_path / "out.tsv",
+                   tmp_path / "meta.json", probe=make_probe(all_durations()),
+                   speech_overrides_path=ov)
+    assert report.speech_overrides_missing == ["sound/vo/nope.mp3"]
+    assert report.speech_overrides_applied == 0
+
+
+def test_check_detects_override_change(tmp_path):
+    """An edit of speech_overrides.tsv makes the built table stale."""
+    make_corpus(tmp_path)
+    ov = tmp_path / "speech_overrides.tsv"
+    ov.write_text("path\tspeaker\tid\tnote\nsound/vo/taunts/scout/scout_laugh01.mp3\tscout\tSCOUT-0002\ta\n",
+                  encoding="utf-8")
+    build(tmp_path / "manifest.tsv", tmp_path / "translation", RULES, ROSTER,
+          tmp_path / "vo", tmp_path / "out.tsv", tmp_path / "meta.json",
+          probe=make_probe(all_durations()), speech_overrides_path=ov)
+    ov.write_text("path\tspeaker\tid\tnote\nsound/vo/taunts/scout/scout_laugh01.mp3\tscout\tSCOUT-0002\tb\n",
+                  encoding="utf-8")
+    ok, _out, problems = check(tmp_path / "manifest.tsv", tmp_path / "translation",
+                               RULES, ROSTER, tmp_path / "out.tsv",
+                               tmp_path / "meta.json", speech_overrides_path=ov)
+    assert not ok
+    assert any("stale" in p for p in problems)

@@ -17,6 +17,10 @@ rule      what phase I-VI do with the original file:
                robots)
 - ``tts``      full Drama 3 TTS + RVC (everything with real words)
 
+Owner review overrides: a line listed in ``mapping/speech_overrides.tsv`` is
+always ``speech``/``tts`` (a real line the nonspeech rules misclassified);
+``mapping/keep_original.tsv`` is always ``copy`` and beats the speech override.
+
 ``original_duration_sec`` is taken from the translation row when present,
 otherwise it is measured from the extracted clip with ffprobe and rounded to
 three decimals, so every row carries the timing budget for TTS (I.4).
@@ -48,6 +52,7 @@ MANIFEST = paths.ROOT / "mapping" / "manifest_audio.tsv"
 TRANSLATION_DIR = paths.ROOT / "translation"
 RULES = paths.ROOT / "mapping" / "nonspeech_rules.tsv"
 KEEP_ORIGINAL = paths.ROOT / "mapping" / "keep_original.tsv"   # owner review: clips whose English original stays (rule=copy)
+SPEECH_OVERRIDES = paths.ROOT / "mapping" / "speech_overrides.tsv"   # owner review: real lines the nonspeech rules misclassify (rule=tts)
 ROSTER = paths.ROOT / "mapping" / "roster.py"
 OUTPUT = paths.STATE / "lines.tsv"
 META = paths.STATE / "lines.meta.json"
@@ -103,6 +108,8 @@ class Report:
     stray_examples: list[str] = field(default_factory=list)
     total_duration: float = 0.0
     rule_hits: list[tuple[Rule, int]] = field(default_factory=list)
+    speech_overrides_applied: int = 0
+    speech_overrides_missing: list[str] = field(default_factory=list)
     unknown_paths: list[str] = field(default_factory=list)
     probe_failures: list[str] = field(default_factory=list)
 
@@ -206,14 +213,20 @@ def _sha256(path: Path) -> str:
 
 
 def input_hashes(manifest: Path, rules: Path, roster: Path,
-                 translation_dir: Path) -> dict:
-    return {
+                 translation_dir: Path, keep_original_path: Path | None = None,
+                 speech_overrides_path: Path | None = None) -> dict:
+    hashes = {
         "manifest_sha256": _sha256(manifest),
         "rules_sha256": _sha256(rules),
         "roster_sha256": _sha256(roster),
         "translations_sha256": {f.name: _sha256(f)
                                 for f in sorted(translation_dir.glob("*.tsv"))},
     }
+    for key, path in (("keep_original", keep_original_path),
+                      ("speech_overrides", speech_overrides_path)):
+        p = Path(path) if path is not None else None
+        hashes[f"{key}_sha256"] = _sha256(p) if p is not None and p.is_file() else ""
+    return hashes
 
 
 # ---------------------------------------------------------------------------
@@ -296,13 +309,24 @@ def load_keep_original(path: Path | None) -> set[str]:
         return {row["path"].strip() for row in csv.DictReader(fh, delimiter="\t") if row.get("path")}
 
 
+def load_speech_overrides(path: Path | None) -> set[str]:
+    """Paths (``sound/vo/...``) the owner decided are real speech: synthesise
+    the Hungarian take even when the nonspeech rules match; absent file = none."""
+    if path is None or not Path(path).is_file():
+        return set()
+    with Path(path).open(encoding="utf-8", newline="") as fh:
+        return {row["path"].strip() for row in csv.DictReader(fh, delimiter="\t") if row.get("path")}
+
+
 def build(manifest: Path, translation_dir: Path, rules_path: Path,
           roster_path: Path, input_root: Path, output: Path, meta_out: Path,
-          probe=probe_duration_ffprobe, keep_original_path: Path | None = None) -> Report:
+          probe=probe_duration_ffprobe, keep_original_path: Path | None = None,
+          speech_overrides_path: Path | None = None) -> Report:
     manifest_rows, duplicates = load_manifest(manifest)
     trans_by_path, strays, stray_examples = load_translations(translation_dir)
     rules = load_rules(rules_path)
     keep_original = load_keep_original(keep_original_path)
+    speech_overrides = load_speech_overrides(speech_overrides_path)
 
     known = {p for p, _, _ in manifest_rows}
     orphans = sorted(set(trans_by_path) - known)
@@ -318,6 +342,10 @@ def build(manifest: Path, translation_dir: Path, rules_path: Path,
         trans = trans_by_path.get(full)
         category, rule_value, applied = decide(speaker, rel, trans, rules)
         tags = trans.tags if trans else ""
+        if full in speech_overrides and full not in keep_original:
+            # owner review override: a real line the nonspeech rules misclassified
+            category, rule_value, applied = "speech", "tts", None
+            report.speech_overrides_applied += 1
         if full in keep_original:
             rule_value = "copy"   # owner review override: the clip is delivered as the English original
             if "[EN]" not in tags:
@@ -358,6 +386,7 @@ def build(manifest: Path, translation_dir: Path, rules_path: Path,
             speaker, {c: 0 for c in CATEGORIES})
         per[category] += 1
     report.total_duration = round(report.total_duration, 3)
+    report.speech_overrides_missing = sorted(speech_overrides - known)
     report.probe_failures = failures
     if failures:
         raise RuntimeError("duration probe failures: " + "; ".join(failures))
@@ -370,7 +399,8 @@ def build(manifest: Path, translation_dir: Path, rules_path: Path,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "row_count": report.rows,
         "total_duration_sec": report.total_duration,
-        "inputs": input_hashes(manifest, rules_path, roster_path, translation_dir),
+        "inputs": input_hashes(manifest, rules_path, roster_path, translation_dir,
+                               keep_original_path, speech_overrides_path),
     }
     meta_out.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     return report
@@ -381,7 +411,9 @@ def build(manifest: Path, translation_dir: Path, rules_path: Path,
 # ---------------------------------------------------------------------------
 
 def check(manifest: Path, translation_dir: Path, rules_path: Path,
-          roster_path: Path, output: Path, meta_out: Path):
+          roster_path: Path, output: Path, meta_out: Path,
+          keep_original_path: Path | None = None,
+          speech_overrides_path: Path | None = None):
     """Return (ok, list of report lines, list of problems)."""
     problems: list[str] = []
     out_lines: list[str] = []
@@ -409,10 +441,13 @@ def check(manifest: Path, translation_dir: Path, rules_path: Path,
         problems.append(f"missing table {output}")
     else:
         meta = json.loads(meta_out.read_text(encoding="utf-8"))
-        current = input_hashes(manifest, rules_path, roster_path, translation_dir)
+        current = input_hashes(manifest, rules_path, roster_path,
+                               translation_dir, keep_original_path,
+                               speech_overrides_path)
         if meta.get("inputs") != current:
             problems.append("stale table: input hashes do not match "
-                            "(manifest, rules, roster or translation changed)")
+                            "(manifest, rules, roster, translation or "
+                            "override file changed)")
         else:
             out_lines.append("input hashes: OK")
         with open(output, encoding="utf-8") as fh:
@@ -452,6 +487,10 @@ def print_report(report: Report, output: Path) -> None:
           + ("  " + ", ".join(f"{k}={v}" for k, v in
                               sorted(report.no_translation_by_speaker.items()))
              if report.no_translation_by_speaker else ""))
+    print(f"speech overrides applied: {report.speech_overrides_applied}")
+    if report.speech_overrides_missing:
+        print("unknown speech override paths (typo?): "
+              + ", ".join(report.speech_overrides_missing))
     print(f"orphan translation rows (path not in manifest): {len(report.orphans)}")
     for p in report.orphans[:10]:
         print(f"  {p}")
@@ -481,7 +520,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check:
         ok, out_lines, problems = check(MANIFEST, TRANSLATION_DIR, RULES,
-                                        ROSTER, OUTPUT, META)
+                                        ROSTER, OUTPUT, META,
+                                        keep_original_path=KEEP_ORIGINAL,
+                                        speech_overrides_path=SPEECH_OVERRIDES)
         for line in out_lines:
             print(f"check: {line}")
         if problems:
@@ -492,7 +533,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     report = build(MANIFEST, TRANSLATION_DIR, RULES, ROSTER, INPUT_ROOT,
-                   OUTPUT, META, keep_original_path=KEEP_ORIGINAL)
+                   OUTPUT, META, keep_original_path=KEEP_ORIGINAL,
+                   speech_overrides_path=SPEECH_OVERRIDES)
     print_report(report, OUTPUT)
     return 0
 
