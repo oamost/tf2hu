@@ -18,6 +18,7 @@ from run import apply_review as ar  # noqa: E402
 @pytest.mark.parametrize("comment, action", [
     ("maradjon az eredeti angol", "keep_original"),
     ("az angol maradjon", "keep_original"),
+    ("az eredeti angolt tartsuk meg", "keep_original"),
     ("maradjon az angol eredeti", "keep_original"),
     ("zsepágyús - f5 fallback", "f5"),
     ("drama 3-al kell újragenerálni", "drama3"),

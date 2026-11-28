@@ -115,7 +115,7 @@ def now() -> str:
 
 def classify(comment: str) -> str:
     low = comment.lower()
-    if re.search(r"angol", low) and re.search(r"maradjon|marad\b", low) and "angolul" not in low:
+    if re.search(r"angol", low) and re.search(r"maradjon|marad\b|tartsuk meg", low) and "angolul" not in low:
         return "keep_original"
     if "drama" in low:
         return "drama3"
@@ -192,11 +192,14 @@ def step_keep(speaker: str) -> None:
     table = paths.STATE / "lines.tsv"
     with table.open(encoding="utf-8", newline="") as fh:
         reader = csv.reader(fh, delimiter="\t"); header = next(reader); rows = list(reader)
-    ip, ir = header.index("path"), header.index("rule")
+    ip, ir, it = header.index("path"), header.index("rule"), header.index("tags")
     changed = 0
     for r in rows:
-        if r[ip] in keep_paths and r[ir] != "copy":
-            r[ir] = "copy"; changed += 1
+        if r[ip] in keep_paths:
+            if r[ir] != "copy":
+                r[ir] = "copy"; changed += 1
+            if "[EN]" not in r[it]:   # mark the English original on the dashboard (mapping/lines.py does the same on rebuild)
+                r[it] = "[EN] " + r[it] if r[it] else "[EN]"
     tmp = table.with_suffix(".tsv.tmp")
     with tmp.open("w", encoding="utf-8", newline="") as fh:
         fh.write("\t".join(header) + "\n")

@@ -260,4 +260,6 @@ def test_keep_original_override_forces_copy(tmp_path):
           probe=probe, keep_original_path=keep)
     rows = {line.split("\t")[2]: line.rstrip("\n").split("\t") for line in (tmp_path / "out.tsv").read_text(encoding="utf-8").splitlines()[1:]}
     assert rows["SCOUT-0002"][HEADER.index("rule")] == "copy"      # overridden
+    assert rows["SCOUT-0002"][HEADER.index("tags")] == "[EN] [laughing]"   # [EN] marks the English original
     assert rows["SCOUT-0001"][HEADER.index("rule")] == "tts"       # untouched
+    assert rows["SCOUT-0001"][HEADER.index("tags")] == "[greet]"   # untouched

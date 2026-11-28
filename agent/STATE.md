@@ -1,23 +1,30 @@
-# STATE (2026-11-28 ~05:55 CET)
+# STATE (2026-11-28 ~06:25 CET)
 
 **HANDOFF: `agent/HANDOFF.md` (read first): the review-wave loop, dashboard semantics, gotchas, next steps.**
 
-## 2026-11-28 05:55: blutarch re-review lezárva: 122/132 VÉGLEGES, r2 kész (10, D3-only)
-- Owner újrahallgatta az r1 32 fixét: **23 elfogadva** (közöttük a 0063 eredeti take!) → finalizálva (blutarch **122**, finals-check 0). **10 elutasítva → r2**, mind D3-only (a64–66), F5 NEM: 8 explicit „drama3-al kell újragenerálni” (r1-ben F5-take nyert, azt elutasították), 2 generikus (0080 1.55x, 0081 1.30x — hurok-küszöb alatti).
-- **Runner KÉSZ**: `/tmp/run_wave_bluta_r2.sh` (GPU-várakozás ≤15 p, blutarch ROUND=2, `APPLY_ONLY_IDS=/tmp/blutarch_r2_ids.txt`, log `/tmp/wave_bluta_r2.log`, marker `/tmp/wave_bluta_r2.done`, `trap EXIT` → `llm-control start`). Plan ellenőrizve: drama3 10.
-- Owner: `llm-control stop` → `setsid nohup bash /tmp/run_wave_bluta_r2.sh >/tmp/wave_bluta_r2.nohup 2>&1 &`. Utána: 10 sárga -> újrahallgatás.
-- **Dashboard-hiba javítva**: az `fStatus` szűrő alapértelmezése „Még nem értékelt” volt -> újraterheléskor az értékelt klipek (sárga/piros/kék) rejtve maradtak (ezért volt üres a blutarch lista). Most **alapból „Mind”** (Playwright-vel ellenőrizve: 10 piros látszik). Régi tabban: elavult adat (Újratöltés) + a localStorage-ba mentett szűrő felülírhatja az új alapértelmezést.
+## 2026-11-28 06:25: hullám ELKÉSZÜLT az indításhoz (medic r1 + blutarch r3)
+- **Indítás — más terminálból:** `llm-control stop` → `setsid nohup bash /tmp/run_wave_medic_r1.sh >/tmp/wave_medic_r1.nohup 2>&1 &`
+  (log `/tmp/wave_medic_r1.log`, marker `/tmp/wave_medic_r1.done`, végén `llm-control start`. Becsült ~40–50 p.)
+- **medic r1:** 77 regen → D3 a61–63, a 21 hurokos/vékony közülük +F5 s41–44 (`fix_work/medic.r1.also_f5.txt`);
+  4 retext (`fix_work/medic.r1.text_overrides.tsv`: 0065 „doktor”, 0156 „Doki!”, 0157 „Dokiiiiii!”, 0173 „doki”);
+  87 keep_original (rule=copy, EN tag). Id-lista: `/tmp/medic_r1_ids.txt`.
+- **blutarch r3:** 1 klip (BLUTA-0104, „2x hangzik el”): D3 a67–69 + F5 s49–52 (D3 mindkét korban hurcolt). Id: `/tmp/blutarch_r3_ids.txt`, also_f5: `fix_work/blutarch.r3.also_f5.txt`.
+- Hullám után: 77+1 sárga + 87 EN-tágú zöld (keep) → owner újrahallgat → LLM finalize. Commitelni a hullám után: `translation/medic.tsv` (retext), `mapping/keep_original.tsv` (+87 sor), majd `python -m mapping.lines --check`-t rebuildtel tisztázni (stale a meta, l. gotcha).
 
-## 2026-11-28 05:25: 3 GPU-hullám lefutott (bom r2, bluta r1, wheat r4), azóta mind VÉGLEGES
-- **bombinomicon 62/62** (a 3 r2-t 05:29-kor elfogadta, köztük a 0051 F5-duplikátum — owner füle ver a WER-nél), **wheatley 231/231** (a 3 r4-t elfogadta).
-- bluta r1: 32/33 telepítve (0063-nél minden jelölt hurcolt -> nem változott, az owner aztán elfogadta az eredetit).
+## 2026-11-28 06:10: medic + blutarch re-review feldolgozva
+- **medic 364/528 VÉGLEGES** (363 + 0158: az owner elütötte a rejectet, elfogadni → visszaállítva, finalizálva). finals-check 0.
+- **blutarch 131/132 VÉGLEGES** (r2: 8 fix elfogadva + 0116 az r1-es take-jével). 0104 elutasítva („2x hangzik el”) → r3.
+- `classify()`: „tartsuk meg” is keep_original most (`run/apply_review.py`, teszt: `tests/test_apply_review.py`) — MEDIC-0572 miatt.
 
-## MEDIC (owner épp review-zza)
-- 05:47-kor **306 elfogadott** (még nincs finalizálva). Ha kész: finalize + **r1 hullám** (f5 s41-44 a hurlókra + d3 a61-63), hurok-mérés a 127+ elutasítotttake-en előbb.
+## [EN] tag a keep_original klippeken (2026-11-28)
+- A tiszta angol maradandó klipek `[EN]` taggal jelölve a dashboardon. A tag a `keep_original.tsv` tagadója:
+  `mapping/lines.py build()` hozzáadja a tags oszlophoz; `run/apply_review.py step_keep` azonnal is (lines.tsv), a hullám futásakor.
+- Retroaktívan: 114 meglévő sor (107 heavy + 7 wheatley) jelölve; a 87 medic-et a hullám jelöli. Teszt: `tests/test_lines.py`.
 
 ## Kész eddig
-- RVC-lánc: `state/to_rvc/FINISHED` (17 beszélő). Heavy: 763 végleges. mann_brothers: 28 végleges.
+- Finals: blutarch 131, bombinomicon 62, heavy 763, mann_brothers 28, medic 364, wheatley 231. (528 medic klipből 164 javítandó/keep.)
 - Dashboard él (:8765); Playwright chromium telepítve (`thirdparty/pw_browsers`) -> UI tényleges böngészőben ellenőrizhető.
+- Tesztek: 319 passed.
 
 ## Owner döntések (érvényesek)
 - RVC-kapu KI; sweep MARAD; `RVC_LANES=1`; egy GPU-lépés egyszerre; `nice -n 15`.
@@ -26,17 +33,17 @@
 - Qwen-szerver: GPU-hullámhoz owner állítja le (más terminálból); a runner újjaindítja.
 
 ## Gotcha-k
-- `/tmp` rebooton törlődik: id-listák + runner újrakészítendő (most a bluta r2-é van).
-- `APPLY_ONLY_IDS` = plan-félkorlát; közben elfogadott klipet a hullám kihagy.
+- `/tmp` rebooton törlődik: id-listák + runner újrakészítendő (most a medic r1 + bluta r3-é van).
+- `APPLY_ONLY_IDS` a d3/f5 lépésekre szűkít; a keep lépés MIND a keep_original-t feldolgozza.
 - Kör-szintaxis: r1=f5 s41-44+d3 a61-63; r2=s45-48+a64-66; r3=s49-52+a67-69; r4=s53-56+a70-72; r5=s57-60+a73-75.
-- A `select` WER>1 take-t is telepíthet, ha minden más hurl; „2x” megjegyzés rövid take-nél = hurok.
-- `install_blocked`: minden jelölt hurcol -> nem telepít (0063 r1).
-- WHEAT-0231: ismétlődő D3 OOM -> F5-only fedés, ha újra kell.
+- `install_blocked`: minden jelölt hurcol -> nem telepít (bluta 0104 r2: 2.24x, r1: 1.91x).
+- `state/lines.tsv` a meta szerint STALE (wheatley/heavy retextek után nem rebuildelve) — a hullám után rebuild: `python -m mapping.lines` (az [EN] tag és a rule=copy is azóta a build része).
+- A `select` WER>1 take-t is telepíthet, ha minden más hurl; „2x” megjegyzés = hurok.
 - `_takes/review/<stem>.rejected[_rN].wav` = adott kör előtti take.
 
 ## Következő lépések
-1. Owner: `llm-control stop` -> blutarch r2 runner. Hullám után: 10 sárga -> LLM finalize az elfogadottakhoz; újra elutasítottak -> r3 (s49-52 + a67-69).
-2. Medic review kész -> finalize + r1 hullám (GPU).
+1. Owner: `llm-control stop` -> `/tmp/run_wave_medic_r1.sh`. Hullám után: 78 sárga -> owner újrahallgat -> LLM finalize.
+2. Ha bluta 0104 ismét elutasítva: r4 (s53-56 + a70-72) — az már csak 1 F5-take-es esély.
 3. Minden beszélő után: mastering -> kódolás -> telepítés (owner jóváhagyás), végső QA.
 
 ## Parancsok

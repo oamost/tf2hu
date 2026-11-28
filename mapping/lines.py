@@ -317,8 +317,11 @@ def build(manifest: Path, translation_dir: Path, rules_path: Path,
         speaker = classify(rel)
         trans = trans_by_path.get(full)
         category, rule_value, applied = decide(speaker, rel, trans, rules)
+        tags = trans.tags if trans else ""
         if full in keep_original:
             rule_value = "copy"   # owner review override: the clip is delivered as the English original
+            if "[EN]" not in tags:
+                tags = "[EN] " + tags if tags else "[EN]"
         if applied is not None:
             for i, (rule, count) in enumerate(report.rule_hits):
                 if rule is applied:
@@ -341,7 +344,7 @@ def build(manifest: Path, translation_dir: Path, rules_path: Path,
         cells = (speaker, full,
                  trans.id if trans else "",
                  trans.hungarian if trans else "",
-                 trans.tags if trans else "",
+                 tags,
                  f"{duration:.3f}",
                  trans.timing_risk if trans else "",
                  trans.tts_text if trans else "",
