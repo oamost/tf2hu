@@ -474,3 +474,127 @@ sound/vo/soldier_sf13_spell_uber01.mp3	soldier	SOLDI-1178	owner review: the Engl
 sound/vo/soldier_sf13_spell_zombie_horde01.mp3	soldier	SOLDI-1179	owner review: the English original stays
 sound/vo/engineer_mvm_tank_alert01.mp3	engineer	ENGIN-0371	owner review: the English original stays
 sound/vo/engineer_mvm_tank_dead01.mp3	engineer	ENGIN-0372	owner review: the English original stays
+sound/vo/spy_mvm_resurrect09.mp3	spy	SPY-0551	owner review: the English original stays
+sound/vo/spy_sf12_badmagic05.mp3	spy	SPY-0614	owner review: the English original stays
+sound/vo/soldier_negativevocalization06.mp3	soldier		owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_head_pain_02.mp3	soldier		owner review: the English original stays
+sound/vo/soldier_jeers01.mp3	soldier	SOLDI-0912	owner review: the English original stays
+sound/vo/soldier_mvm_get_upgrade03.mp3	soldier	SOLDI-0960	owner review: the English original stays
+sound/vo/soldier_mvm_tank_alert02.mp3	soldier	SOLDI-0993	owner review: the English original stays
+sound/vo/soldier_positivevocalization01.mp3	soldier	SOLDI-1047	owner review: the English original stays
+sound/vo/soldier_sf12_goodmagic01.mp3	soldier	SOLDI-1108	owner review: the English original stays
+sound/vo/soldier_specialcompleted03.mp3	soldier	SOLDI-1183	owner review: the English original stays
+sound/vo/soldier_specialcompleted05.mp3	soldier	SOLDI-1185	owner review: the English original stays
+sound/vo/soldier_yes01.mp3	soldier	SOLDI-1208	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_aerobic_04.mp3	soldier	SOLDI-1212	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_aerobic_07.mp3	soldier	SOLDI-1213	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_aerobic_13.mp3	soldier	SOLDI-1214	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_tank_01.wav	soldier	SOLDI-1216	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_tank_02.wav	soldier	SOLDI-1217	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_tank_warcry_01.wav	soldier	SOLDI-1229	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_tank_warcry_02.wav	soldier	SOLDI-1230	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_tank_warcry_03.wav	soldier	SOLDI-1231	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_tank_warcry_04.wav	soldier	SOLDI-1232	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_tank_warcry_13.wav	soldier	SOLDI-1239	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_bos_pain_01.mp3	soldier	SOLDI-1250	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_bos_pain_02.mp3	soldier	SOLDI-1251	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_bos_pain_06.mp3	soldier	SOLDI-1252	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_cong_fun_04.mp3	soldier	SOLDI-1254	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_cong_fun_29.mp3	soldier	SOLDI-1260	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_cong_int_02.mp3	soldier	SOLDI-1261	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_cong_int_03.mp3	soldier	SOLDI-1262	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_cong_int_04.mp3	soldier	SOLDI-1263	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_dosi_fun_05.mp3	soldier	SOLDI-1268	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_dosi_fun_06.mp3	soldier	SOLDI-1269	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_dosi_fun_09.mp3	soldier	SOLDI-1270	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_dosi_fun_11.mp3	soldier	SOLDI-1271	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_dosi_fun_29.mp3	soldier	SOLDI-1272	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_dosi_fun_30.mp3	soldier	SOLDI-1273	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_dosi_fun_32.mp3	soldier	SOLDI-1274	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_dosi_int_05.mp3	soldier	SOLDI-1276	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_exert_02.mp3	soldier	SOLDI-1278	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_exert_06.mp3	soldier	SOLDI-1279	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_flip_exert_21.mp3	soldier	SOLDI-1289	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_flip_exert_31.mp3	soldier	SOLDI-1290	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_flip_fun_04.mp3	soldier	SOLDI-1291	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_flip_fun_06.mp3	soldier	SOLDI-1292	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_flip_fun_08.mp3	soldier	SOLDI-1293	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_head_end_01.mp3	soldier	SOLDI-1303	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_head_exert_02.mp3	soldier	SOLDI-1307	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_head_pain_13.mp3	soldier	SOLDI-1312	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_kill_16.mp3	soldier	SOLDI-1329	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_kill_18.mp3	soldier	SOLDI-1330	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_rps_lose_01.mp3	soldier	SOLDI-1338	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_rps_lose_05.mp3	soldier	SOLDI-1339	owner review: the English original stays
+sound/vo/taunts/soldier/soldier_taunt_rps_lose_14.mp3	soldier	SOLDI-1341	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_head_pain_21.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_paincrticialdeath02.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_laughevil01.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_laughevil02.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_ballon_07.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_trade_02.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_cong_fun_05.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro_highfive_success03.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_int_05.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_int_13.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_laughevil03.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_ballon_11.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_end_06.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_cong_fun_11.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_cong_fun_10.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_head_int_03.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_fun_03.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_cong_fun_09.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_trade_06.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_paincrticialdeath03.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_painsevere02.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_laughlong01.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_fun_04.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_int_02.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_fun_05.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_int_24.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_rps_lose_03.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_head_pain_22.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_head_int_04.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_cong_fun_13.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_fun_06.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_sf13_influx_big01.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_laughevil04.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_sf13_influx_small01.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_ballon_06.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_trade_09.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_cong_fun_12.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro_lollichop.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_fun_02.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_dosi_end_08.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_head_pain_03.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_paincrticialdeath01.mp3	pyro		owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_cong_fun_08.mp3	pyro		owner review: the English original stays
+sound/vo/pyro_laugh_addl04.mp3	pyro	PYRO-0148	owner review: the English original stays
+sound/vo/pyro_laughhappy01.mp3	pyro	PYRO-0149	owner review: the English original stays
+sound/vo/pyro_laughshort01.mp3	pyro	PYRO-0150	owner review: the English original stays
+sound/vo/pyro_painsevere01.mp3	pyro	PYRO-0159	owner review: the English original stays
+sound/vo/pyro_painsevere03.mp3	pyro	PYRO-0160	owner review: the English original stays
+sound/vo/pyro_painsevere04.mp3	pyro	PYRO-0161	owner review: the English original stays
+sound/vo/pyro_painsevere05.mp3	pyro	PYRO-0162	owner review: the English original stays
+sound/vo/pyro_painsevere06.mp3	pyro	PYRO-0163	owner review: the English original stays
+sound/vo/pyro_painsharp01.mp3	pyro	PYRO-0164	owner review: the English original stays
+sound/vo/pyro_painsharp02.mp3	pyro	PYRO-0165	owner review: the English original stays
+sound/vo/pyro_painsharp03.mp3	pyro	PYRO-0166	owner review: the English original stays
+sound/vo/pyro_painsharp04.mp3	pyro	PYRO-0167	owner review: the English original stays
+sound/vo/pyro_painsharp05.mp3	pyro	PYRO-0168	owner review: the English original stays
+sound/vo/pyro_painsharp06.mp3	pyro	PYRO-0169	owner review: the English original stays
+sound/vo/pyro_painsharp07.mp3	pyro	PYRO-0170	owner review: the English original stays
+sound/vo/pyro_yes01.mp3	pyro	PYRO-0188	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_exert_12.mp3	pyro	PYRO-0196	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_flip_admire_01.mp3	pyro	PYRO-0197	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_flip_admire_02.mp3	pyro	PYRO-0198	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_flip_exert_02.mp3	pyro	PYRO-0202	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_flip_exert_04.mp3	pyro	PYRO-0203	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_flip_exert_05.mp3	pyro	PYRO-0204	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_flip_fun_09.mp3	pyro	PYRO-0210	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_flip_fun_10.mp3	pyro	PYRO-0211	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_flip_fun_11.mp3	pyro	PYRO-0212	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_head_exert_03.mp3	pyro	PYRO-0216	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_head_pain_04.mp3	pyro	PYRO-0218	owner review: the English original stays
+sound/vo/taunts/pyro/pyro_taunt_int_05.mp3	pyro	PYRO-0219	owner review: the English original stays

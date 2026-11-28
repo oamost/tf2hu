@@ -120,7 +120,7 @@ ENGIN-0118	engineer_autobuildingdispenser01.mp3	Adagolót építek.	[confident]	
 ENGIN-0119	engineer_autobuildingdispenser02.mp3	Adagoló!	[confident]	1.105	4	3.62	LOW	[confident] Adagoló!		
 ENGIN-0120	engineer_autobuildingsentry01.mp3	Őrtorony jön!	[confident]	1.105	4	3.62	LOW	[confident] Őrtorony jön!		
 ENGIN-0121	engineer_autobuildingsentry02.mp3	Őrtorony!	[confident]	1.053	3	2.85	LOW	[confident] Őrtorony!		
-ENGIN-0122	engineer_autobuildingteleporter01.mp3	Teleport épül!	[confident]	1.497	5	3.34	LOW	[confident] Teleport épül!		
+ENGIN-0122	engineer_autobuildingteleporter01.mp3	Jóvá, jő a teleport!	[confident]	1.497	5	3.34	LOW	[confident] Jóvá, jő a teleport!		
 ENGIN-0123	engineer_autobuildingteleporter02.mp3	Teleport épül.	[confident]	1.288	5	3.88	LOW	[confident] Teleport épül.		
 ENGIN-0124	engineer_autocappedcontrolpoint01.mp3	Megvan!	[satisfied]	0.792	2	2.53	LOW	[satisfied] Megvan!		
 ENGIN-0125	engineer_autocappedcontrolpoint02.mp3	Ez most a miénk!	[satisfied]	1.314	5	3.81	LOW	[satisfied] Ez most a miénk!		
@@ -307,19 +307,19 @@ ENGIN-0305	engineer_laughshort04.mp3	Haha!	[laughing]	1.053	2	1.90	UNMEASURABLE	
 ENGIN-0306	engineer_littlesentry01.mp3	Néha kevesebb fegyver is elég.	[proud]	2.934	10	3.41	LOW	[proud] Néha kevesebb fegyver is elég.		
 ENGIN-0307	engineer_littlesentry02.mp3	Hát nem cuki kis gép?	[proud][chuckling][doubtful]	1.628	6	3.69	LOW	[proud][chuckling] [doubtful] Hát nem cuki kis gép?		
 ENGIN-0308	engineer_littlesentry03.mp3	Imádom ezt a fegyvert!	[proud]	1.654	7	4.23	LOW	[proud] Imádom ezt a fegyvert!		
-ENGIN-0309	engineer_medic01.mp3	Doktor!	[determined][shouting]	0.687	2	2.91	LOW	[determined][shouting] Doktor!		
+ENGIN-0309	engineer_medic01.mp3	Doki!	[determined][shouting]	0.687	2	2.91	LOW	[determined][shouting] Doki!		
 ENGIN-0310	engineer_medic02.mp3	Doki!	[determined][shouting]	0.765	3	3.92	LOW	[determined][shouting] Doki!		
 ENGIN-0311	engineer_medic03.mp3	Doktooor!	[determined][shouting]	1.001	4	4.00	LOW	[determined][shouting] Doktooor!		
 ENGIN-0312	engineer_medicfollow01.mp3	Utánam, Doktor!	[determined][shouting]	1.288	5	3.88	LOW	[determined][shouting] Utánam, Doktor!		
-ENGIN-0313	engineer_medicfollow02.mp3	Erre, Doktor!	[determined][shouting]	1.523	4	2.63	LOW	[determined][shouting] Erre, Doktor!		
-ENGIN-0314	engineer_medicfollow03.mp3	Erre, Doktor!	[determined][shouting]	0.896	4	4.46	LOW	[determined][shouting] Erre, Doktor!		
+ENGIN-0313	engineer_medicfollow02.mp3	Erre, Doki!	[determined][shouting]	1.523	4	2.63	LOW	[determined][shouting] Erre, Doki!		
+ENGIN-0314	engineer_medicfollow03.mp3	Erre, Doki!	[determined][shouting]	0.896	4	4.46	LOW	[determined][shouting] Erre, Doki!		
 ENGIN-0315	engineer_meleedare01.mp3	Intézzük el texasi módra!	[confident]	2.176	9	4.14	LOW	[confident] Intézzük el texasi módra!		
 ENGIN-0316	engineer_meleedare02.mp3	Te meg én, pajtás.	[confident]	1.445	5	3.46	LOW	[confident] Te meg én, pajtás.		
 ENGIN-0317	engineer_meleedare03.mp3	Te meg én, haver.	[confident]	1.706	5	2.93	LOW	[confident] Te meg én, haver.		
 ENGIN-0318	engineer_moveup01.mp3	Indulás, fiúk!	[determined]	1.288	5	3.88	LOW	[determined] Indulás, fiúk!		
 ENGIN-0319	engineer_mvm_ask_ready01.mp3	Mindenki kész?	[curious]	1.419	4	2.82	LOW	[curious] Mindenki kész?		
 ENGIN-0320	engineer_mvm_ask_ready02.mp3	Készen vagytok?	[curious]	1.053	4	3.80	LOW	[curious] Készen vagytok?		
-ENGIN-0321	engineer_mvm_bomb_destroyed01.mp3	Bombás robot le!	[satisfied][shouting]	1.366	5	3.66	LOW	[satisfied][shouting] Bombás robot le!		
+ENGIN-0321	engineer_mvm_bomb_destroyed01.mp3	Bombás robot lent!	[satisfied][shouting]	1.366	5	3.66	LOW	[satisfied][shouting] Bombás robot lent!		
 ENGIN-0322	engineer_mvm_bomb_destroyed02.mp3	Bomba le!	[satisfied][shouting]	1.262	3	2.38	LOW	[satisfied][shouting] Bomba le!		
 ENGIN-0323	engineer_mvm_bomb_see01.mp3	Bomba!	[worried][shouting]	0.948	2	2.11	LOW	[worried][shouting] Bomba!		
 ENGIN-0324	engineer_mvm_bomb_see02.mp3	Bombájuk van!	[worried][shouting]	1.288	4	3.11	LOW	[worried][shouting] Bombájuk van!		
@@ -329,8 +329,8 @@ ENGIN-0327	engineer_mvm_bomb_upgrade02.mp3	Erősödik a bombás robot, fiúk!	[w
 ENGIN-0328	engineer_mvm_class_is_dead01.mp3	Felderítő le!	[worried][shouting]	1.340	5	3.73	LOW	[worried][shouting] Felderítő le!		
 ENGIN-0329	engineer_mvm_class_is_dead02.mp3	A Kémnek vége.	[worried][shouting]	1.601	5	3.12	LOW	[worried][shouting] A Kémnek vége.		
 ENGIN-0330	engineer_mvm_class_is_dead03.mp3	Gépágyús le!	[worried][shouting]	1.340	4	2.99	LOW	[worried][shouting] Gépágyús le!		
-ENGIN-0331	engineer_mvm_class_is_dead04.mp3	Katona le!	[worried][shouting]	1.366	4	2.93	LOW	[worried][shouting] Katona le!		
-ENGIN-0332	engineer_mvm_class_is_dead05.mp3	Doki le!	[worried][shouting]	1.210	4	3.31	LOW	[worried][shouting] Doki le!		
+ENGIN-0331	engineer_mvm_class_is_dead04.mp3	Katona lent!	[worried][shouting]	1.366	4	2.93	LOW	[worried][shouting] Katona lent!		
+ENGIN-0332	engineer_mvm_class_is_dead05.mp3	Doki lent!	[worried][shouting]	1.210	4	3.31	LOW	[worried][shouting] Doki lent!		
 ENGIN-0333	engineer_mvm_class_is_dead06.mp3	Robbantós le!	[worried][shouting]	1.288	4	3.11	LOW	[worried][shouting] Robbantós le!		
 ENGIN-0334	engineer_mvm_class_is_dead07.mp3	Pirónak vége.	[worried][shouting]	1.366	5	3.66	LOW	[worried][shouting] Pirónak vége.		
 ENGIN-0335	engineer_mvm_class_is_dead08.mp3	Mesterlövésznek vége!	[worried][shouting]	1.575	5	3.17	LOW	[worried][shouting] Mesterlövésznek vége!		
@@ -366,7 +366,7 @@ ENGIN-0364	engineer_mvm_robot_sapped02.mp3	Mentesítő a roboton!	[satisfied][sh
 ENGIN-0365	engineer_mvm_say_ready01.mp3	Kész vagyok.	[confident]	1.131	3	2.65	LOW	[confident] Kész vagyok.		
 ENGIN-0366	engineer_mvm_say_ready02.mp3	Készüljetek, fiúk!	[confident]	1.497	6	4.01	LOW	[confident] Készüljetek, fiúk!		
 ENGIN-0367	engineer_mvm_sentry_buster01.mp3	Őrtorony-robbantó!	[worried][shouting]	1.732	6	3.46	LOW	[worried][shouting] Őrtorony-robbantó!		
-ENGIN-0368	engineer_mvm_sentry_buster02.mp3	Robbantó le!	[worried][shouting]	1.706	4	2.34	LOW	[worried][shouting] Robbantó le!		
+ENGIN-0368	engineer_mvm_sentry_buster02.mp3	Robbantó lent!	[worried][shouting]	1.706	4	2.34	LOW	[worried][shouting] Robbantó lent!		
 ENGIN-0369	engineer_mvm_sniper01.mp3	Mesterlövész!	[worried][shouting]	1.053	4	3.80	LOW	[worried][shouting] Mesterlövész!		
 ENGIN-0370	engineer_mvm_stand_alone01.mp3	Akkor most rajtam a sor.	[determined]	1.732	7	4.04	LOW	[determined] Akkor most rajtam a sor.		
 ENGIN-0371	engineer_mvm_tank_alert01.mp3	Taaank!	[worried][shouting]	1.027	3	2.92	LOW	[worried][shouting] Taaank!		
