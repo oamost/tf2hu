@@ -113,3 +113,90 @@ sound/vo/items/wheatley_sapper/wheatley_sapper_hacking11.mp3	wheatley	WHEAT-0098
 sound/vo/items/wheatley_sapper/wheatley_sapper_pulledout23.mp3	wheatley	WHEAT-0182	owner review: the English original stays
 sound/vo/items/wheatley_sapper/wheatley_sapper_pulledout26.mp3	wheatley	WHEAT-0185	owner review: the English original stays
 sound/vo/items/wheatley_sapper/wheatley_sapper_putback44.mp3	wheatley	WHEAT-0221	owner review: the English original stays
+sound/vo/medic_autodejectedtie03.mp3	medic	MEDIC-0015	owner review: the English original stays
+sound/vo/medic_autodejectedtie06.mp3	medic	MEDIC-0018	owner review: the English original stays
+sound/vo/medic_autodejectedtie07.mp3	medic	MEDIC-0019	owner review: the English original stays
+sound/vo/medic_go01.mp3	medic	MEDIC-0068	owner review: the English original stays
+sound/vo/medic_item_zombiebird_dominated01.mp3	medic	MEDIC-0125	owner review: the English original stays
+sound/vo/medic_item_zombiebird_got_briefcase01.mp3	medic	MEDIC-0126	owner review: the English original stays
+sound/vo/medic_jeers05.mp3	medic	MEDIC-0144	owner review: the English original stays
+sound/vo/medic_jeers07.mp3	medic	MEDIC-0146	owner review: the English original stays
+sound/vo/medic_laughevil01.mp3	medic	MEDIC-0152	owner review: the English original stays
+sound/vo/medic_laughevil04.mp3	medic	MEDIC-0153	owner review: the English original stays
+sound/vo/medic_laughshort01.mp3	medic	MEDIC-0154	owner review: the English original stays
+sound/vo/medic_negativevocalization01.mp3	medic	MEDIC-0236	owner review: the English original stays
+sound/vo/medic_negativevocalization04.mp3	medic	MEDIC-0239	owner review: the English original stays
+sound/vo/medic_negativevocalization05.mp3	medic	MEDIC-0240	owner review: the English original stays
+sound/vo/medic_no01.mp3	medic	MEDIC-0245	owner review: the English original stays
+sound/vo/medic_no03.mp3	medic	MEDIC-0247	owner review: the English original stays
+sound/vo/medic_positivevocalization02.mp3	medic	MEDIC-0249	owner review: the English original stays
+sound/vo/medic_positivevocalization03.mp3	medic	MEDIC-0250	owner review: the English original stays
+sound/vo/medic_positivevocalization05.mp3	medic	MEDIC-0251	owner review: the English original stays
+sound/vo/medic_positivevocalization06.mp3	medic	MEDIC-0252	owner review: the English original stays
+sound/vo/medic_sf13_spell_bombhead01.mp3	medic	MEDIC-0312	owner review: the English original stays
+sound/vo/medic_sf13_spell_devil_bargain01.mp3	medic	MEDIC-0313	owner review: the English original stays
+sound/vo/medic_sf13_spell_earthquake01.mp3	medic	MEDIC-0314	owner review: the English original stays
+sound/vo/medic_sf13_spell_generic04.mp3	medic	MEDIC-0315	owner review: the English original stays
+sound/vo/medic_sf13_spell_invisibility01.mp3	medic	MEDIC-0316	owner review: the English original stays
+sound/vo/medic_sf13_spell_lightning_bolt01.mp3	medic	MEDIC-0317	owner review: the English original stays
+sound/vo/medic_sf13_spell_summon_monoculous01.mp3	medic	MEDIC-0318	owner review: the English original stays
+sound/vo/medic_sf13_spell_super_jump01.mp3	medic	MEDIC-0319	owner review: the English original stays
+sound/vo/medic_sf13_spell_super_speed01.mp3	medic	MEDIC-0320	owner review: the English original stays
+sound/vo/medic_sf13_spell_teleport_self01.mp3	medic	MEDIC-0321	owner review: the English original stays
+sound/vo/medic_sf13_spell_uber01.mp3	medic	MEDIC-0322	owner review: the English original stays
+sound/vo/medic_sf13_spell_zombie_horde01.mp3	medic	MEDIC-0323	owner review: the English original stays
+sound/vo/medic_yes01.mp3	medic	MEDIC-0357	owner review: the English original stays
+sound/vo/medic_yes02.mp3	medic	MEDIC-0358	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_admire_01.mp3	medic	MEDIC-0519	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_admire_02.mp3	medic	MEDIC-0520	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_cong_fun_08.mp3	medic	MEDIC-0531	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_cong_fun_09.mp3	medic	MEDIC-0532	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_cong_fun_12.mp3	medic	MEDIC-0533	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_cong_fun_15.mp3	medic	MEDIC-0534	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_dosi_fun_01.mp3	medic	MEDIC-0535	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_dosi_fun_08.mp3	medic	MEDIC-0539	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_dosi_int_03.mp3	medic	MEDIC-0545	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_exert_01.mp3	medic	MEDIC-0548	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_exert_02.mp3	medic	MEDIC-0549	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_exert_08.mp3	medic	MEDIC-0550	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_exert_09.mp3	medic	MEDIC-0551	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_flip_exert_01.mp3	medic	MEDIC-0558	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_flip_exert_03.mp3	medic	MEDIC-0559	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_flip_exert_09.mp3	medic	MEDIC-0565	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_flip_exert_10.mp3	medic	MEDIC-0566	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_head_end_03.mp3	medic	MEDIC-0572	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_head_end_20.mp3	medic	MEDIC-0575	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_head_exert_01.mp3	medic	MEDIC-0576	owner review: the English original stays
+sound/vo/taunts/medic/medic_taunt_head_exert_04.mp3	medic	MEDIC-0577	owner review: the English original stays
+sound/vo/medic_laughshort02.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughevil03.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsevere04.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsevere01.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughlong02.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsharp04.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsharp06.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughshort03.mp3	medic		owner review: the English original stays
+sound/vo/medic_sf12_taunts02.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsevere03.mp3	medic		owner review: the English original stays
+sound/vo/medic_paincrticialdeath03.mp3	medic		owner review: the English original stays
+sound/vo/medic_paincrticialdeath01.mp3	medic		owner review: the English original stays
+sound/vo/medic_sf12_taunts03.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsharp01.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsevere02.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughhappy03.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsharp02.mp3	medic		owner review: the English original stays
+sound/vo/medic_paincrticialdeath02.mp3	medic		owner review: the English original stays
+sound/vo/toughbreak/medic_quest_complete_easy_05.mp3	medic		owner review: the English original stays
+sound/vo/medic_sf12_falling01.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughhappy02.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughevil05.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughevil02.mp3	medic		owner review: the English original stays
+sound/vo/medic_paincrticialdeath04.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsharp05.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughhappy01.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsharp07.mp3	medic		owner review: the English original stays
+sound/vo/medic_laughlong01.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsharp08.mp3	medic		owner review: the English original stays
+sound/vo/toughbreak/medic_quest_complete_easy_04.mp3	medic		owner review: the English original stays
+sound/vo/medic_painsharp03.mp3	medic		owner review: the English original stays
+sound/vo/medic_sf13_influx_big03.mp3	medic		owner review: the English original stays
