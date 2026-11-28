@@ -131,9 +131,9 @@ ENGIN-0129	engineer_autocappedintelligence03.mp3	Ez nem volt semmi!	[satisfied]	
 ENGIN-0130	engineer_autodejectedtie01.mp3	Ez nem lehet igaz!	[frustrated]	1.392	6	4.31	LOW	[frustrated] Ez nem lehet igaz!		
 ENGIN-0131	engineer_autodejectedtie02.mp3	Már mindent láttam!	[frustrated]	1.706	5	2.93	LOW	[frustrated] Már mindent láttam!		
 ENGIN-0132	engineer_autodejectedtie03.mp3	Neee!	[frustrated]	0.765	3	3.92	LOW	[frustrated] Neee!		
-ENGIN-0133	engineer_autodestroyeddispenser01.mp3	Adagoló le!	[upset][shouting]	1.314	5	3.81	LOW	[upset][shouting] Adagoló le!		
-ENGIN-0134	engineer_autodestroyedsentry01.mp3	Őrtorony le!	[upset][shouting]	1.027	4	3.89	LOW	[upset][shouting] Őrtorony le!		
-ENGIN-0135	engineer_autodestroyedteleporter01.mp3	Teleport le!	[upset][shouting]	1.392	4	2.87	LOW	[upset][shouting] Teleport le!		
+ENGIN-0133	engineer_autodestroyeddispenser01.mp3	Adagoló lent!	[upset][shouting]	1.314	5	3.81	LOW	[upset][shouting] Adagoló lent!		
+ENGIN-0134	engineer_autodestroyedsentry01.mp3	Őrtorony lent!	[upset][shouting]	1.027	4	3.89	LOW	[upset][shouting] Őrtorony lent!		
+ENGIN-0135	engineer_autodestroyedteleporter01.mp3	Teleport lent!	[upset][shouting]	1.392	4	2.87	LOW	[upset][shouting] Teleport lent!		
 ENGIN-0136	engineer_autoonfire01.mp3	Égek! Jaj, ég a gatyám!	[scared][screaming]	2.620	7	2.67	LOW	[scared][screaming] Égek! Jaj, ég a gatyám!		
 ENGIN-0137	engineer_autoonfire02.mp3	Tűz!	[scared][screaming]	0.609	1	1.64	LOW	[scared][screaming] Tűz!		
 ENGIN-0138	engineer_autoonfire03.mp3	Égek!	[scared][screaming]	0.870	2	2.30	LOW	[scared][screaming] Égek!		
@@ -159,7 +159,7 @@ ENGIN-0157	engineer_cloakedspyidentify03.mp3	Az a Gépágyús Kém!	[worried][sh
 ENGIN-0158	engineer_cloakedspyidentify04.mp3	Az a Piró Kém!	[worried][shouting]	1.706	5	2.93	LOW	[worried][shouting] Az a Piró Kém!		
 ENGIN-0159	engineer_cloakedspyidentify05.mp3	Az a Robbantós Kém!	[worried][shouting]	1.601	6	3.75	LOW	[worried][shouting] Az a Robbantós Kém!		
 ENGIN-0160	engineer_cloakedspyidentify06.mp3	A Kém Kém!	[worried][shouting]	1.236	3	2.43	LOW	[worried][shouting] A Kém Kém!		
-ENGIN-0161	engineer_cloakedspyidentify07.mp3	Az a Szanitéc Kém!	[worried][shouting]	1.654	6	3.63	LOW	[worried][shouting] Az a Szanitéc Kém!		
+ENGIN-0161	engineer_cloakedspyidentify07.mp3	Az a Doki Kém!	[worried][shouting]	1.654	6	3.63	LOW	[worried][shouting] Az a Doki Kém!		
 ENGIN-0162	engineer_cloakedspyidentify08.mp3	Az a Mérnök Kém!	[worried][shouting]	1.810	5	2.76	LOW	[worried][shouting] Az a Mérnök Kém!		
 ENGIN-0163	engineer_cloakedspyidentify09.mp3	Az a Mesterlövész Kém!	[worried][shouting]	1.628	7	4.30	LOW	[worried][shouting] Az a Mesterlövész Kém!		
 ENGIN-0164	engineer_cloakedspyidentify10.mp3	Az a Kém nem a miénk!	[worried][shouting]	1.810	7	3.87	LOW	[worried][shouting] Az a Kém nem a miénk!		
@@ -308,7 +308,7 @@ ENGIN-0306	engineer_littlesentry01.mp3	Néha kevesebb fegyver is elég.	[proud]	
 ENGIN-0307	engineer_littlesentry02.mp3	Hát nem cuki kis gép?	[proud][chuckling][doubtful]	1.628	6	3.69	LOW	[proud][chuckling] [doubtful] Hát nem cuki kis gép?		
 ENGIN-0308	engineer_littlesentry03.mp3	Imádom ezt a fegyvert!	[proud]	1.654	7	4.23	LOW	[proud] Imádom ezt a fegyvert!		
 ENGIN-0309	engineer_medic01.mp3	Doktor!	[determined][shouting]	0.687	2	2.91	LOW	[determined][shouting] Doktor!		
-ENGIN-0310	engineer_medic02.mp3	Szanitéc!	[determined][shouting]	0.765	3	3.92	LOW	[determined][shouting] Szanitéc!		
+ENGIN-0310	engineer_medic02.mp3	Doki!	[determined][shouting]	0.765	3	3.92	LOW	[determined][shouting] Doki!		
 ENGIN-0311	engineer_medic03.mp3	Doktooor!	[determined][shouting]	1.001	4	4.00	LOW	[determined][shouting] Doktooor!		
 ENGIN-0312	engineer_medicfollow01.mp3	Utánam, Doktor!	[determined][shouting]	1.288	5	3.88	LOW	[determined][shouting] Utánam, Doktor!		
 ENGIN-0313	engineer_medicfollow02.mp3	Erre, Doktor!	[determined][shouting]	1.523	4	2.63	LOW	[determined][shouting] Erre, Doktor!		
@@ -330,7 +330,7 @@ ENGIN-0328	engineer_mvm_class_is_dead01.mp3	Felderítő le!	[worried][shouting]	
 ENGIN-0329	engineer_mvm_class_is_dead02.mp3	A Kémnek vége.	[worried][shouting]	1.601	5	3.12	LOW	[worried][shouting] A Kémnek vége.		
 ENGIN-0330	engineer_mvm_class_is_dead03.mp3	Gépágyús le!	[worried][shouting]	1.340	4	2.99	LOW	[worried][shouting] Gépágyús le!		
 ENGIN-0331	engineer_mvm_class_is_dead04.mp3	Katona le!	[worried][shouting]	1.366	4	2.93	LOW	[worried][shouting] Katona le!		
-ENGIN-0332	engineer_mvm_class_is_dead05.mp3	Szanitéc le!	[worried][shouting]	1.210	4	3.31	LOW	[worried][shouting] Szanitéc le!		
+ENGIN-0332	engineer_mvm_class_is_dead05.mp3	Doki le!	[worried][shouting]	1.210	4	3.31	LOW	[worried][shouting] Doki le!		
 ENGIN-0333	engineer_mvm_class_is_dead06.mp3	Robbantós le!	[worried][shouting]	1.288	4	3.11	LOW	[worried][shouting] Robbantós le!		
 ENGIN-0334	engineer_mvm_class_is_dead07.mp3	Pirónak vége.	[worried][shouting]	1.366	5	3.66	LOW	[worried][shouting] Pirónak vége.		
 ENGIN-0335	engineer_mvm_class_is_dead08.mp3	Mesterlövész le!	[worried][shouting]	1.575	5	3.17	LOW	[worried][shouting] Mesterlövész le!		
@@ -362,7 +362,7 @@ ENGIN-0360	engineer_mvm_resurrect01.mp3	Köszönöm, Doktor!	[surprised]	1.549	5
 ENGIN-0361	engineer_mvm_resurrect02.mp3	Nincs időm meghalni!	[determined]	2.150	6	2.79	LOW	[determined] Nincs időm meghalni!		
 ENGIN-0362	engineer_mvm_resurrect03.mp3	A halál csak feldühített!	[determined]	2.594	8	3.08	LOW	[determined] A halál csak feldühített!		
 ENGIN-0363	engineer_mvm_robot_sapped01.mp3	Robot lebénítva!	[satisfied][shouting]	1.419	6	4.23	LOW	[satisfied][shouting] Robot lebénítva!		
-ENGIN-0364	engineer_mvm_robot_sapped02.mp3	Szapper a roboton!	[satisfied][shouting]	2.176	6	2.76	LOW	[satisfied][shouting] Szapper a roboton!		
+ENGIN-0364	engineer_mvm_robot_sapped02.mp3	Mentesítő a roboton!	[satisfied][shouting]	2.176	6	2.76	LOW	[satisfied][shouting] Mentesítő a roboton!		
 ENGIN-0365	engineer_mvm_say_ready01.mp3	Kész vagyok.	[confident]	1.131	3	2.65	LOW	[confident] Kész vagyok.		
 ENGIN-0366	engineer_mvm_say_ready02.mp3	Készüljetek, fiúk!	[confident]	1.497	6	4.01	LOW	[confident] Készüljetek, fiúk!		
 ENGIN-0367	engineer_mvm_sentry_buster01.mp3	Őrtorony-robbantó!	[worried][shouting]	1.732	6	3.46	LOW	[worried][shouting] Őrtorony-robbantó!		
