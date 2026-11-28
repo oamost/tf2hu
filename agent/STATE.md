@@ -6,8 +6,9 @@
 - **Indítás — más terminálból:** `llm-control stop` → `setsid nohup bash /tmp/run_wave_medic_r1.sh >/tmp/wave_medic_r1.nohup 2>&1 &`
   (log `/tmp/wave_medic_r1.log`, marker `/tmp/wave_medic_r1.done`, végén `llm-control start`. Becsült ~40–50 p.)
 - **medic r1:** 77 regen → D3 a61–63, a 21 hurokos/vékony közülük +F5 s41–44 (`fix_work/medic.r1.also_f5.txt`);
-  4 retext (`fix_work/medic.r1.text_overrides.tsv`: 0065 „doktor”, 0156 „Doki!”, 0157 „Dokiiiiii!”, 0173 „doki”);
-  87 keep_original (rule=copy, EN tag). Id-lista: `/tmp/medic_r1_ids.txt`.
+  4 retext (`fix_work/medic.r1.text_overrides.tsv`: 0065 „doktor”, 0156 „Doki!”, 0157 „Dokiiiiii!”, 0173 „doki”). Id-lista: `/tmp/medic_r1_ids.txt`.
+- **87 keep_original már LEZÁRVA a hullám előtt** (owner: az angol eredeti a végleges): `keep` + `finalize` lefutott (06:35),
+  EN-tag + rule=copy a lines.tsv-ben, `mapping/keep_original.tsv` +87 (commit `ad8f127`). A hullám keep lépése no-op.
 - **blutarch r3:** 1 klip (BLUTA-0104, „2x hangzik el”): D3 a67–69 + F5 s49–52 (D3 mindkét korban hurcolt). Id: `/tmp/blutarch_r3_ids.txt`, also_f5: `fix_work/blutarch.r3.also_f5.txt`.
 - Hullám után: 77+1 sárga + 87 EN-tágú zöld (keep) → owner újrahallgat → LLM finalize. Commitelni a hullám után: `translation/medic.tsv` (retext), `mapping/keep_original.tsv` (+87 sor), majd `python -m mapping.lines --check`-t rebuildtel tisztázni (stale a meta, l. gotcha).
 
@@ -22,7 +23,8 @@
 - Retroaktívan: 114 meglévő sor (107 heavy + 7 wheatley) jelölve; a 87 medic-et a hullám jelöli. Teszt: `tests/test_lines.py`.
 
 ## Kész eddig
-- Finals: blutarch 131, bombinomicon 62, heavy 763, mann_brothers 28, medic 364, wheatley 231. (528 medic klipből 164 javítandó/keep.)
+- Finals: blutarch 131, bombinomicon 62, heavy 763, mann_brothers 28, **medic 451** (364 accept + 87 keep_original), wheatley 231.
+- 528 medic klipből 77 marad javításra (a hullámban), 451 végleges.
 - Dashboard él (:8765); Playwright chromium telepítve (`thirdparty/pw_browsers`) -> UI tényleges böngészőben ellenőrizhető.
 - Tesztek: 319 passed.
 
