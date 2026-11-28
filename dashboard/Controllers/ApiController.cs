@@ -67,6 +67,8 @@ public class ApiController : Controller
     {
         var file = _catalog.AudioFile(id, v);
         if (file is null) return NotFound(new { error = "no such audio" });
+        // takes are re-generated under a stable URL between review rounds: never let the browser cache them
+        HttpContext.Response.Headers.CacheControl = "no-store";
         return PhysicalFile(file, file.EndsWith(".mp3") ? "audio/mpeg" : "audio/wav", enableRangeProcessing: true);
     }
 
