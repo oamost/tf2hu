@@ -406,7 +406,7 @@ SPY-0404	spy_cloakedspyidentify04.mp3	A Piró egy Kém!	[determined][shouting]	1
 SPY-0405	spy_cloakedspyidentify05.mp3	A Robbantós egy Kém!	[determined][shouting]	1.523	6	3.94	LOW	[determined][shouting] A Robbantós egy Kém!		
 SPY-0406	spy_cloakedspyidentify06.mp3	Ellenséges Kém!	[determined][shouting]	1.314	5	3.81	LOW	[determined][shouting] Ellenséges Kém!		
 SPY-0407	spy_cloakedspyidentify07.mp3	Az a Kém nem a miénk!	[determined][shouting]	1.419	7	4.93	REVIEW	[determined][shouting] Az a Kém nem a miénk!		
-SPY-0408	spy_cloakedspyidentify08.mp3	A Szanitéc egy Kém!	[determined][shouting]	1.419	6	4.23	LOW	[determined][shouting] A Szanitéc egy Kém!		
+SPY-0408	spy_cloakedspyidentify08.mp3	A Doki egy Kém!	[determined][shouting]	1.419	6	4.23	LOW	[determined][shouting] A Doki egy Kém!		
 SPY-0409	spy_cloakedspyidentify09.mp3	A Mérnök egy Kém!	[determined][shouting]	1.497	5	3.34	LOW	[determined][shouting] A Mérnök egy Kém!		
 SPY-0410	spy_cloakedspyidentify10.mp3	A Mesterlövész egy Kém!	[determined][shouting]	1.471	7	4.76	REVIEW	[determined][shouting] A Mesterlövész egy Kém!		
 SPY-0411	spy_dominationdemoman01.mp3	Bumm? Bumm, maga részeges nyomorult!	[disdainful][sarcastic]	3.090	10	3.24	LOW	[disdainful][sarcastic] [doubtful] Bumm? Bumm, maga részeges nyomorult!		
@@ -431,7 +431,7 @@ SPY-0429	spy_dominationheavy06.mp3	A szendvicse sem menti meg, hájas uram!	[con
 SPY-0430	spy_dominationheavy07.mp3	Kár, hogy ez nem piteevő verseny!	[disdainful][sarcastic]	3.717	10	2.69	LOW	[disdainful][sarcastic] Kár, hogy ez nem piteevő verseny!		
 SPY-0431	spy_dominationheavy08.mp3	Mi az? A háj elvette a szavát?	[sarcastic][chuckling]	4.370	10	2.29	LOW	[sarcastic][chuckling] [doubtful] Mi az? [doubtful] A háj elvette a szavát?		
 SPY-0432	spy_dominationmedic01.mp3	A nevetés a legjobb orvosság!	[sarcastic][chuckling]	4.370	10	2.29	LOW	[sarcastic][chuckling] A nevetés a legjobb orvosság!		
-SPY-0433	spy_dominationmedic02.mp3	Szanitéc! Szanitéc! Szanitéc!	[sarcastic][shouting]	3.900	9	2.31	LOW	[sarcastic][shouting] Szanitéc! Szanitéc! Szanitéc!		
+SPY-0433	spy_dominationmedic02.mp3	Doki! Doki! Doki!	[sarcastic][shouting]	3.900	9	2.31	LOW	[sarcastic][shouting] Doki! Doki! Doki!		
 SPY-0434	spy_dominationmedic03.mp3	Ó, majdnem halálra gyógyított!	[disdainful][sarcastic]	4.109	9	2.19	LOW	[disdainful][sarcastic] Ó, majdnem halálra gyógyított!		
 SPY-0435	spy_dominationmedic04.mp3	Láttam a röntgenképét. Ön kontár!	[contemptuous][sarcastic]	3.874	10	2.58	LOW	[contemptuous][sarcastic] Láttam a röntgenképét. Ön kontár!		
 SPY-0436	spy_dominationmedic05.mp3	Maga förtelmes orvos!	[contemptuous]	4.214	7	1.66	LOW	[contemptuous] Maga förtelmes orvos!		
@@ -522,7 +522,7 @@ SPY-0520	spy_laughshort04.mp3	Hahaha!	[delighted][chuckling]	0.975	3	3.08	LOW	[d
 SPY-0521	spy_laughshort05.mp3	Huhuhu!	[delighted][chuckling]	0.870	3	3.45	LOW	[delighted][chuckling] Huhuhu!		
 SPY-0522	spy_medic01.mp3	Doktor!	[worried][shouting]	0.870	2	2.30	LOW	[worried][shouting] Doktor!		
 SPY-0523	spy_medic02.mp3	Doktor!	[worried][shouting]	0.739	2	2.71	LOW	[worried][shouting] Doktor!		
-SPY-0524	spy_medic03.mp3	Szanitéc!	[worried][shouting]	0.635	3	4.72	REVIEW	[worried][shouting] Szanitéc!		
+SPY-0524	spy_medic03.mp3	Doki!	[worried][shouting]	0.635	3	4.72	REVIEW	[worried][shouting] Doki!		
 SPY-0525	spy_medicfollow01.mp3	Erre, Doktor!	[determined]	1.053	4	3.80	LOW	[determined] Erre, Doktor!		
 SPY-0526	spy_medicfollow02.mp3	Kövessen, Doktor!	[determined]	1.105	5	4.52	REVIEW	[determined] Kövessen, Doktor!		
 SPY-0527	spy_meleedare01.mp3	Intézzük el úriemberként!	[sarcastic]	1.941	9	4.64	REVIEW	[sarcastic] Intézzük el úriemberként!		
