@@ -200,3 +200,79 @@ sound/vo/medic_painsharp08.mp3	medic		owner review: the English original stays
 sound/vo/toughbreak/medic_quest_complete_easy_04.mp3	medic		owner review: the English original stays
 sound/vo/medic_painsharp03.mp3	medic		owner review: the English original stays
 sound/vo/medic_sf13_influx_big03.mp3	medic		owner review: the English original stays
+sound/vo/spy_painsevere03.mp3	spy		owner review: the English original stays
+sound/vo/spy_painsharp01.mp3	spy		owner review: the English original stays
+sound/vo/spy_laughevil01.mp3	spy		owner review: the English original stays
+sound/vo/spy_paincrticialdeath01.mp3	spy		owner review: the English original stays
+sound/vo/spy_painsharp02.mp3	spy		owner review: the English original stays
+sound/vo/spy_sf13_influx_small06.mp3	spy		owner review: the English original stays
+sound/vo/spy_laughhappy03.mp3	spy		owner review: the English original stays
+sound/vo/spy_painsharp03.mp3	spy		owner review: the English original stays
+sound/vo/spy_paincrticialdeath02.mp3	spy		owner review: the English original stays
+sound/vo/spy_painsevere04.mp3	spy		owner review: the English original stays
+sound/vo/spy_sf13_influx_small05.mp3	spy		owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_bos_kick_02.mp3	spy		owner review: the English original stays
+sound/vo/taunts/spy_taunts05.mp3	spy		owner review: the English original stays
+sound/vo/spy_sf12_goodmagic07.mp3	spy		owner review: the English original stays
+sound/vo/spy_painsevere05.mp3	spy		owner review: the English original stays
+sound/vo/spy_paincrticialdeath03.mp3	spy		owner review: the English original stays
+sound/vo/spy_laughhappy02.mp3	spy		owner review: the English original stays
+sound/vo/spy_painsevere02.mp3	spy		owner review: the English original stays
+sound/vo/spy_laughhappy01.mp3	spy		owner review: the English original stays
+sound/vo/spy_painsevere01.mp3	spy		owner review: the English original stays
+sound/vo/spy_laughlong01.mp3	spy		owner review: the English original stays
+sound/vo/spy_laughevil02.mp3	spy		owner review: the English original stays
+sound/vo/spy_painsharp04.mp3	spy		owner review: the English original stays
+sound/vo/spy_laughshort06.mp3	spy		owner review: the English original stays
+sound/vo/spy_battlecry04.mp3	spy	SPY-0361	owner review: the English original stays
+sound/vo/spy_jeers01.mp3	spy	SPY-0511	owner review: the English original stays
+sound/vo/spy_laughshort01.mp3	spy	SPY-0517	owner review: the English original stays
+sound/vo/spy_laughshort02.mp3	spy	SPY-0518	owner review: the English original stays
+sound/vo/spy_laughshort03.mp3	spy	SPY-0519	owner review: the English original stays
+sound/vo/spy_laughshort04.mp3	spy	SPY-0520	owner review: the English original stays
+sound/vo/spy_laughshort05.mp3	spy	SPY-0521	owner review: the English original stays
+sound/vo/spy_medic01.mp3	spy	SPY-0522	owner review: the English original stays
+sound/vo/spy_medic02.mp3	spy	SPY-0523	owner review: the English original stays
+sound/vo/spy_mvm_loot_common03.mp3	spy	SPY-0533	owner review: the English original stays
+sound/vo/spy_sf13_spell_bombhead01.mp3	spy	SPY-0652	owner review: the English original stays
+sound/vo/spy_sf13_spell_devil_bargain01.mp3	spy	SPY-0653	owner review: the English original stays
+sound/vo/spy_sf13_spell_earthquake01.mp3	spy	SPY-0654	owner review: the English original stays
+sound/vo/spy_sf13_spell_generic04.mp3	spy	SPY-0655	owner review: the English original stays
+sound/vo/spy_sf13_spell_invisibility01.mp3	spy	SPY-0656	owner review: the English original stays
+sound/vo/spy_sf13_spell_lightning_bolt01.mp3	spy	SPY-0657	owner review: the English original stays
+sound/vo/spy_sf13_spell_summon_monoculous01.mp3	spy	SPY-0658	owner review: the English original stays
+sound/vo/spy_sf13_spell_super_jump01.mp3	spy	SPY-0659	owner review: the English original stays
+sound/vo/spy_sf13_spell_super_speed01.mp3	spy	SPY-0660	owner review: the English original stays
+sound/vo/spy_sf13_spell_teleport_self01.mp3	spy	SPY-0661	owner review: the English original stays
+sound/vo/spy_sf13_spell_uber01.mp3	spy	SPY-0662	owner review: the English original stays
+sound/vo/spy_sf13_spell_zombie_horde01.mp3	spy	SPY-0663	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_cong_fun_01.mp3	spy	SPY-0739	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_cong_fun_02.mp3	spy	SPY-0740	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_cong_fun_06.mp3	spy	SPY-0743	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_cong_fun_08.mp3	spy	SPY-0744	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_cong_fun_09.mp3	spy	SPY-0745	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_cong_fun_14.mp3	spy	SPY-0747	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_cong_fun_15.mp3	spy	SPY-0748	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_cong_fun_17.mp3	spy	SPY-0749	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_dosi_end_17.mp3	spy	SPY-0758	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_dosi_end_18.mp3	spy	SPY-0759	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_dosi_end_19.mp3	spy	SPY-0760	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_dosi_int_01.mp3	spy	SPY-0764	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_dosi_int_02.mp3	spy	SPY-0765	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_dosi_int_03.mp3	spy	SPY-0766	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_exert_11.mp3	spy	SPY-0775	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_exert_12.mp3	spy	SPY-0776	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_exert_13.mp3	spy	SPY-0777	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_exert_14.mp3	spy	SPY-0778	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_exert_15.mp3	spy	SPY-0779	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_exert_16.mp3	spy	SPY-0780	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_flip_end_16.mp3	spy	SPY-0788	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_flip_exert_01.mp3	spy	SPY-0789	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_flip_exert_02.mp3	spy	SPY-0790	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_flip_fun_01.mp3	spy	SPY-0795	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_flip_fun_02.mp3	spy	SPY-0796	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_head_doctor_pain.mp3	spy	SPY-0811	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_head_exert_01.mp3	spy	SPY-0812	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_head_exert_15.mp3	spy	SPY-0813	owner review: the English original stays
+sound/vo/taunts/spy/spy_taunt_head_pain_01.mp3	spy	SPY-0819	owner review: the English original stays
+sound/vo/taunts/spy/spy_tnt_nutkick_kick04.mp3	spy	SPY-0845	owner review: the English original stays
