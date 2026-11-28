@@ -1,35 +1,37 @@
-# STATE (2026-11-28 ~17:50 CET)
+# STATE (2026-11-28 ~18:50 CET)
 
 **HANDOFF: `agent/HANDOFF.md` (read first): the review-wave loop, dashboard semantics, gotchas, next steps.**
 
-## 2026-11-28 17:50: hullám 4 lefutott, soldier review feldolgozva, soldier r1 hullám ELKÉSZÜLT
-- **Hullám 4 LEFUTOTT (17:00, rc=0): 316/321 telepítve** — engineer 242, spy 47, redmond 24, medic 3. `mapping --check` OK.
-  - **PIROS (install_blocked, régi take maradt): ENGIN-0206 (1.87) / 0299 (1.86) / 0768 (8.81), SPY-0551 (3.15), REDMO-0084 (2.59)** —
-    új fix-sor NINCS; REDMO-0084-en r1-ből megvan a fix-sor → ha sárga, az a régi. Terv: wave 5-ben D3+F5 (REDMO-0111 precedens).
-  - SPY-0354: referencia nélküli D3, Whisper „bad” (wer 1.0) — ha rossz: r4-be F5. MEDIC-0246 (wer .33) / 0276 (wer .50): a füled dönt.
-  - SPY-0726 + REDMO-0013/0019/0023/0111: F5 backup nyert mind; ENGIN-0284/0462/0364 (Mentesítő) wer 0.00.
-- **SOLDIER = ÚJ speaker (1452 sor, infra teljes: 1447 converted, 4241 tts): 100 accept / 232 reject (review kész, 16:34 óta stabil).**
-  - 64 keep_original („angol maradjon” — 21 rvc_only nonspeech köztük: RVC-nevetés stb. → nyers angol) → `keep` lefutott:
-    keep_original.tsv +64 → 474 sor.
-  - 7 állandó retext (`soldier.r1.text_overrides.tsv`, translation/soldier.tsv-ben, rebuild + check OK):
-    partedli→**szalvéta** (0038), pocket→**zsebkatonánk** (0039/0041/0042), roamer→**kóválónk** (0040), szanitéc→**doki** (0043/0740).
-    **Terminológia owner-döntésre vár** (owner: „magyar megfelelő az átiratban” — delegált).
-  - 3 „2x hallatszik” hurok → D3+F5 s41–44: SOLDI-0045/0059/0074 (`soldier.r1.also_f5.txt`).
-  - Finalize soldier **164** (100 accept + 64 keep); finals-check: 0.
-- **Soldier r1 hullám ELKÉSZÜLT (168 D3 a61–63):** id-lista `/tmp/soldier_r1_ids.txt` (== plan, diff: none),
-  runner `/tmp/run_wave_soldi1.sh` (bash -n OK; GPU-wait ≤15 min, `trap EXIT → llm-control start`, log `/tmp/wave_soldi1.log`,
-  marker `/tmp/wave_soldi1.done`). A hullám a retext/keep-et újból lefuttatja (no-op, az értékek ugyanazok).
+## 2026-11-28 18:50: wave 4 review feldolgozva (4 speaker), soldier-javítás, 5. HULLÁM ELKÉSZÜLT
+- **Owner review (18:23-ig):** engineer 145, spy 17, redmond 9 új accept; medic 0 (mind a 3 jelölt reject).
+  - **Finalize:** engineer **562** (+147: 145 accept + 2 keep), spy **652** (+17), redmond **95** (+9), medic **525** (+0); finals-check: 0.
+  - **Új keep_original (2):** ENGIN-0371/0372 („az eredeti angol maradjon” — Taaank!/Húúú!) → keep_original.tsv 474→**476**, rule=copy.
+  - **Új retext (1, állandó):** ENGIN-0335 „Mesterlövész le!” → **„Mesterlövésznek vége!”** (owner: „így legyen”), translation/engineer.tsv.
+  - A többi „angolt hallok…” megjegyzés (ENGIN-0122/0123/0294/0332/0334/0373, SPY-0011): az átirat már magyar → sima d3.
+- **Soldier terminológia owner-jóváhagyva, javítva:** pocket→**zsebes** (0039/0041 „Ki a zsebes?”, 0042 „Zsebes vagy? Rakétát kapsz!”),
+  roamer→**járőr** (0040 „Ki a járőr?”); szalvéta (0038) + doki (0043/0740) változatlan. Retext újra lefutva, rebuild + check OK.
+- **5. HULLÁM ELKÉSZÜLT (316 D3 + 12 also-F5):**
+  - engineer r2: 98 d3 a64–66 + F5 s45–48: 0206/0299/0768 (r1-ben install_blocked — REDMO-0111 precedens).
+  - spy r4: 31 d3 a70–72 + F5 s53–56: 0354 (referencia nélküli D3-reject) / 0551 (install_blocked). 0726 D3-only (owner: „drama3-al”).
+  - redmond r3: 16 d3 a67–69 + F5 s49–52: 0084 (install_blocked). 0019/0023/0111 D3-only.
+  - medic r5: 3 d3 a73–75, mind3 F5 s57–60 (r4 Whisper-badok).
+  - soldier r1: 168 d3 a61–63 + F5 s41–44: 0045/0059/0074 (hurok); 7 retext; 164 finalize.
+  - Id-listák: `/tmp/{engineer_r2,spy_r4,redmond_r3,medic_r5,soldier_r1}_ids.txt` (plan.json == listák, diff: none);
+    also_f5 fájlok: `fix_work/<sp>.r<N>.also_f5.txt` (mind d3 részhalmaz).
+  - Runner: `/tmp/run_wave5.sh` (bash -n OK; GPU-wait ≤15 min, `trap EXIT → llm-control start`, log `/tmp/wave5.log`, marker `/tmp/wave5.done`).
+    Indítás (owner, más terminál): `llm-control stop` majd `setsid nohup bash /tmp/run_wave5.sh >/tmp/wave5.nohup 2>&1 &` (~370 szintézis, ~2.5 óra).
 
 ## Owner döntések (érvényesek)
 - RVC-kapu KI; sweep MARAD; `RVC_LANES=1`; egy GPU-lépés egyszerre; `nice -n 15`.
 - Mastering/kódolás/telepítés CSAK owner jóváhagyással; végső QA a legvégén.
 - Véglegesítést csak a LLM; elfogadott klipet soha nem érünk; owner elutasítása ver a Whisper-kapunál.
 - Qwen-szerver: GPU-hullámhoz owner állítja le (más terminálból); a runner újjaindítja.
-- ENGIN-0364: „mentesítő” (hivatalos név); ENGIN-0284/0462: újragenerálni. REDMO-0111: újragenerálni (r2 D3+F5).
+- Terminológia: partedli→szalvéta (bibs=csecsemőkötény), pocket→**zsebes**, roamer→**járőr**, szanitéc→**doki**, ENGIN-0364 „mentesítő”.
+- Install_blocked-ek a következő hullámba D3+F5-backuppal (REDMO-0111 precedens); az owner „drama3-al”-es kérelme D3-only-t jelent.
 
 ## Gotcha-k
 - `install_blocked` (minden jelölt hurl): ÚJ fix-sor NINCS, a RÉGIBB kör fix-sora megmarad → a klip PIROS, a sárga listából kiesik
-  → KÜLÖN jelezni! (hullám 4: ENGIN-0206/0299/0768, SPY-0551, REDMO-0084)
+  → KÜLÖN jelezni! (wave 5-ben újból generálódnak: ENGIN-0206/0299/0768, SPY-0551, REDMO-0084)
 - `select` log: „installed N takes” = work-id skip-ekkel; a telepítettet a „recorded M fixes” mutatja.
 - `APPLY_ONLY_IDS` a d3/f5/select/rvc/record-re szűkít; a keep lépés MIND a keep_original-t feldolgozza. Keep-et finalize ELŐTT.
 - `classify()`: „angol+maradjon” → keep_original; „drama” → drama3 (előbb, mint a „tag” szabály!).
@@ -40,11 +42,9 @@
 - „2x hangzik el” megjegyzés = hurok → +F5 backup (SOLDI-0045/0059/0074).
 
 ## Következő lépések
-1. **Owner indítja a soldier r1 hullámot** (más terminál; a GPU most free, de Qwen fut): `llm-control stop` majd
-   `setsid nohup bash /tmp/run_wave_soldi1.sh >/tmp/wave_soldi1.nohup 2>&1 &` (~171 klip, ~2 óra).
+1. **Owner indítja a 5. hullámot** (lásd fent). A 5 PIROS (install_blocked) a hullámban újból generálódik D3+F5-szel.
 2. Hullám után: wave log (install_blocked-ek!), `mapping.lines` rebuild + `--check`, report az ownernek (sárga + piros).
-3. Owner hullám 4-es reportja (eng/spy/red/medic sárgák) → finalize a 4 speaker + wave 5 az új rejectekre
-   (a 5 blokkolt is D3+F5-be).
+3. Owner wave-5 reportja → finalize a 5 speaker + wave 6 az új rejectekre, ha marad.
 4. Minden beszélő után: mastering → kódolás → telepítés (owner jóváhagyás), végső QA.
 
 ## Parancsok
