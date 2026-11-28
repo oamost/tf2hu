@@ -11,6 +11,11 @@
 - Log: `/tmp/apply_review_wheatley_r3.log`; indítás: `APPLY_ONLY_IDS=/tmp/wheatley_r3_ids.txt setsid nohup bash run/apply_review.sh wheatley 3 >> ... &`.
 - Védelem (`5698a00`): `drop_looping` + `install_blocked` (ha minden jelölt hurkol, nem telepít) + `APPLY_ONLY_IDS`; `gap_compact --only-ids`.
 
+## 2026-11-28 03:45: bombinomicon 1. kör - 55/62 VÉGLEGES, a 7 elutasított javítása sorban
+- Finalize: **55 klip zárolva**, `finals-check bombinomicon`: 0 változás. Plan: 7 drama3.
+- A 7 elutasított (0009, 0010, 0018, 0048, 0051, 0052, 0058): generikus „újra kell generálni", a 0058-nál „2x". Mérés: 0018 1,82x, 0051 2,03x, 0058 1,72x és low=0,007 (nagyon vékony) -> hurkolás/vékonyság.
+- `also_f5` mind a 7-re (`bombinomicon.r1.also_f5.txt`); szövegváltozat nem kell (nincs kiejtési panasz). Indítás a wheatley 3. kör UTÁN (GPU): `APPLY_ONLY_IDS=/tmp/bombi_r1_ids.txt setsid nohup bash run/apply_review.sh bombinomicon 1 >> /tmp/apply_review_bombi_r1.log 2>&1 &`.
+
 ## 2026-11-27 17:30: wheatley review 1. kör indult (owner: 231 klip, 194 elfogad / 37 elutasít)
 - Finalize: 194 klip zárolva, `finals-check wheatley`: 0 változás. Plan: 30 drama3 + 7 keep_original.
 
