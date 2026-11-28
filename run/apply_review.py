@@ -261,6 +261,29 @@ def drama3_items(speaker: str) -> list[tuple[str, str, str]]:
     return [(i, c, a) for i, c, a in items if i in lines and lines[i]["rule"] == "tts"]
 
 
+def snapshot_rejected(speaker: str, lines: dict[str, dict], items: list[tuple[str, str, str]],
+                      tts_root: Path | None = None) -> int:
+    """Copy the rejected take (the current final file) to ``_takes/review/`` before ``tts_batch`` moves it away.
+
+    ``tts_batch`` archives the current file to ``_takes/`` before every synthesis, and ``restore_missing``
+    only restores MISSING files, so by ``step_select`` the final file holds the last Drama 3 candidate, not
+    the take the owner rejected -- capture the rejected take up front, at the start of the Drama 3 step.
+    """
+    n = 0
+    for clip_id, _, _ in items:
+        row = lines.get(clip_id)
+        if row is None:
+            continue
+        wav = output_path(speaker, row["path"], tts_root)
+        name = f"{wav.stem}.rejected.wav" if ROUND == 1 else f"{wav.stem}.rejected_r{ROUND}.wav"
+        marker = wav.parent / "_takes" / "review" / name
+        if wav.is_file() and not marker.exists():
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(wav, marker)
+            n += 1
+    return n
+
+
 def step_drama3(speaker: str) -> None:
     items = drama3_items(speaker)
     lines = lines_of(speaker)
@@ -269,6 +292,7 @@ def step_drama3(speaker: str) -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     ids_file = WORK / f"{speaker}.d3_ids.txt"
     ids_file.write_text("".join(f"{i}\n" for i, _, _ in items), encoding="utf-8")
+    print(f"drama3: rejected-take snapshots {snapshot_rejected(speaker, lines, items)}")
     py = sys.executable
     for k, attempt in enumerate(d3_attempts()):
         tmp = WORK / f"{speaker}.d3_lines_{attempt}.tsv"

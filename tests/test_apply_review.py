@@ -83,6 +83,24 @@ def test_work_ids_honours_apply_only_ids(tmp_path, monkeypatch):
     assert ar.work_ids("wheatley", ("drama3", "keep_original")) == [("WHEAT-0002", "újra", "drama3")]
 
 
+def test_snapshot_rejected_captures_the_current_take(tmp_path):
+    """The rejected take is copied to _takes/review/ up front; an existing snapshot is never overwritten."""
+    path_text = "sound/vo/medic/medic_x.mp3"
+    wav = ar.output_path("medic", path_text, tmp_path)
+    wav.parent.mkdir(parents=True)
+    wav.write_bytes(b"rejected take bytes")
+    lines = {"MEDIC-0001": {"path": path_text}}
+    items = [("MEDIC-0001", "újra kell generálni", "drama3")]
+    assert ar.snapshot_rejected("medic", lines, items, tts_root=tmp_path) == 1
+    name = f"medic_x.rejected.wav" if ar.ROUND == 1 else f"medic_x.rejected_r{ar.ROUND}.wav"
+    marker = wav.parent / "_takes" / "review" / name
+    assert marker.read_bytes() == b"rejected take bytes"
+    wav.write_bytes(b"replaced by a candidate")
+    assert ar.snapshot_rejected("medic", lines, items, tts_root=tmp_path) == 0
+    assert marker.read_bytes() == b"rejected take bytes"
+    assert ar.snapshot_rejected("medic", {}, items, tts_root=tmp_path) == 0  # unknown id: skipped
+
+
 def test_drama3_items_adds_the_forced_f5_clips(tmp_path, monkeypatch):
     """A "f5 fallback" clip still needs Drama 3 candidates when every F5 seed mis-says the line (APPLY_ALSO_D3)."""
     monkeypatch.setattr(ar, "planned", lambda speaker: {"drama3": [("WHEAT-0001", "2x")],
