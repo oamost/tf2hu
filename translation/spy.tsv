@@ -880,8 +880,8 @@ SPY-0878	taunts/spy_taunts02.mp3	Úgy kibelezem, mint egy sült csirkét!	[angry
 SPY-0879	taunts/spy_taunts03.mp3	Gyáva kontárok!	[sarcastic]	2.150	5	2.33	LOW	[sarcastic] Gyáva kontárok!		
 SPY-0880	taunts/spy_taunts04.mp3	Még találkozunk!	[confident]	2.359	5	2.12	LOW	[confident] Még találkozunk!		
 SPY-0881	taunts/spy_taunts06.mp3	Kukucs!	[confident]	0.713	2	2.81	LOW	[confident] Kukucs!		
-SPY-0882	taunts/spy_taunts07.mp3	Miért nem adja fel, pajtás?	[confident][doubtful]	1.967	8	4.07	LOW	[confident] [doubtful] Miért nem adja fel, pajtás?		
-SPY-0883	taunts/spy_taunts08.mp3	Irány vissza a bázisra, pajtás!	[confident]	2.359	10	4.24	LOW	[confident] Irány vissza a bázisra, pajtás!		
+SPY-0882	taunts/spy_taunts07.mp3	Miért nem adja fel, pajtás?	[confident][doubtful]	1.967	8	4.07	LOW	[sarcastic] Miért nem adja fel, pajtás?		
+SPY-0883	taunts/spy_taunts08.mp3	Irány vissza a bázisra, pajtás!	[confident]	2.359	10	4.24	LOW	[sarcastic] Irány vissza a bázisra, pajtás!		
 SPY-0884	taunts/spy_taunts09.mp3	Tegyék le a fegyvert, és kotródjanak!	[angry][shouting]	2.699	11	4.08	LOW	[angry][shouting] Tegyék le a fegyvert, és kotródjanak!		
 SPY-0885	taunts/spy_taunts10.mp3	Magáért jövök!	[confident]	1.967	5	2.54	LOW	[confident] Magáért jövök!		
 SPY-0886	taunts/spy_taunts11.mp3	Egy jó tanács: fusson!	[determined][confident]	2.463	6	2.44	LOW	[determined][confident] Egy jó tanács: fusson!		
