@@ -284,3 +284,127 @@ sound/vo/taunts/spy/spy_aerobic_pos_09.mp3	spy	SPY-0722	owner review: the Englis
 sound/vo/taunts/spy/spy_aerobic_pos_10.mp3	spy	SPY-0723	owner review: the English original stays
 sound/vo/taunts/spy/spy_taunt_cry.mp3	spy	SPY-0753	owner review: the English original stays
 sound/vo/taunts/spy/spy_taunt_flip_fun_09.mp3	spy	SPY-0798	owner review: the English original stays
+sound/vo/compmode/cm_engie_matchwon_01.mp3	engineer	ENGIN-0019	owner review: the English original stays
+sound/vo/compmode/cm_engie_matchwon_02.mp3	engineer	ENGIN-0020	owner review: the English original stays
+sound/vo/compmode/cm_engie_matchwon_05.mp3	engineer	ENGIN-0023	owner review: the English original stays
+sound/vo/engineer_autodejectedtie03.mp3	engineer	ENGIN-0132	owner review: the English original stays
+sound/vo/engineer_battlecry01.mp3	engineer	ENGIN-0139	owner review: the English original stays
+sound/vo/engineer_battlecry06.mp3	engineer	ENGIN-0143	owner review: the English original stays
+sound/vo/engineer_battlecry07.mp3	engineer	ENGIN-0144	owner review: the English original stays
+sound/vo/engineer_cheers01.mp3	engineer	ENGIN-0145	owner review: the English original stays
+sound/vo/engineer_cheers02.mp3	engineer	ENGIN-0146	owner review: the English original stays
+sound/vo/engineer_gunslingerpunch01.mp3	engineer	ENGIN-0263	owner review: the English original stays
+sound/vo/engineer_gunslingerpunch02.mp3	engineer	ENGIN-0264	owner review: the English original stays
+sound/vo/engineer_gunslingerpunch03.mp3	engineer	ENGIN-0265	owner review: the English original stays
+sound/vo/engineer_gunslingertriplepunchfinal01.mp3	engineer	ENGIN-0266	owner review: the English original stays
+sound/vo/engineer_gunslingertriplepunchfinal02.mp3	engineer	ENGIN-0267	owner review: the English original stays
+sound/vo/engineer_gunslingertriplepunchfinal03.mp3	engineer	ENGIN-0268	owner review: the English original stays
+sound/vo/engineer_jeers01.mp3	engineer	ENGIN-0296	owner review: the English original stays
+sound/vo/engineer_jeers02.mp3	engineer	ENGIN-0297	owner review: the English original stays
+sound/vo/engineer_laughevil03.mp3	engineer	ENGIN-0300	owner review: the English original stays
+sound/vo/engineer_laughevil04.mp3	engineer	ENGIN-0301	owner review: the English original stays
+sound/vo/engineer_laughshort01.mp3	engineer	ENGIN-0302	owner review: the English original stays
+sound/vo/engineer_laughshort02.mp3	engineer	ENGIN-0303	owner review: the English original stays
+sound/vo/engineer_laughshort03.mp3	engineer	ENGIN-0304	owner review: the English original stays
+sound/vo/engineer_laughshort04.mp3	engineer	ENGIN-0305	owner review: the English original stays
+sound/vo/engineer_mvm_wave_end07.mp3	engineer	ENGIN-0383	owner review: the English original stays
+sound/vo/engineer_negativevocalization07.mp3	engineer	ENGIN-0395	owner review: the English original stays
+sound/vo/engineer_negativevocalization08.mp3	engineer	ENGIN-0396	owner review: the English original stays
+sound/vo/engineer_sentryplanting03.mp3	engineer	ENGIN-0419	owner review: the English original stays
+sound/vo/engineer_sf13_spell_bombhead01.mp3	engineer	ENGIN-0433	owner review: the English original stays
+sound/vo/engineer_sf13_spell_devil_bargain01.mp3	engineer	ENGIN-0434	owner review: the English original stays
+sound/vo/engineer_sf13_spell_earthquake01.mp3	engineer	ENGIN-0435	owner review: the English original stays
+sound/vo/engineer_sf13_spell_generic04.mp3	engineer	ENGIN-0436	owner review: the English original stays
+sound/vo/engineer_sf13_spell_invisibility01.mp3	engineer	ENGIN-0437	owner review: the English original stays
+sound/vo/engineer_sf13_spell_lightning_bolt01.mp3	engineer	ENGIN-0438	owner review: the English original stays
+sound/vo/engineer_sf13_spell_summon_monoculous01.mp3	engineer	ENGIN-0439	owner review: the English original stays
+sound/vo/engineer_sf13_spell_super_jump01.mp3	engineer	ENGIN-0440	owner review: the English original stays
+sound/vo/engineer_sf13_spell_super_speed01.mp3	engineer	ENGIN-0441	owner review: the English original stays
+sound/vo/engineer_sf13_spell_teleport_self01.mp3	engineer	ENGIN-0442	owner review: the English original stays
+sound/vo/engineer_sf13_spell_uber01.mp3	engineer	ENGIN-0443	owner review: the English original stays
+sound/vo/engineer_sf13_spell_zombie_horde01.mp3	engineer	ENGIN-0444	owner review: the English original stays
+sound/vo/taunts/engy/eng_aerobic_02.mp3	engineer	ENGIN-0742	owner review: the English original stays
+sound/vo/taunts/engy/eng_bronco_01.mp3	engineer	ENGIN-0754	owner review: the English original stays
+sound/vo/taunts/engy/eng_bronco_03.mp3	engineer	ENGIN-0756	owner review: the English original stays
+sound/vo/taunts/engy/eng_bronco_04.mp3	engineer	ENGIN-0757	owner review: the English original stays
+sound/vo/taunts/engy/eng_bronco_05.mp3	engineer	ENGIN-0758	owner review: the English original stays
+sound/vo/taunts/engy/eng_bronco_07.mp3	engineer	ENGIN-0759	owner review: the English original stays
+sound/vo/taunts/engy/eng_bronco_09.mp3	engineer	ENGIN-0760	owner review: the English original stays
+sound/vo/taunts/engy/eng_guzzle_02.mp3	engineer	ENGIN-0763	owner review: the English original stays
+sound/vo/taunts/engy/eng_guzzle_05.mp3	engineer	ENGIN-0765	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_02.mp3	engineer	ENGIN-0767	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_08.mp3	engineer	ENGIN-0769	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_09.mp3	engineer	ENGIN-0770	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_10.mp3	engineer	ENGIN-0771	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_13.mp3	engineer	ENGIN-0772	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_14.mp3	engineer	ENGIN-0773	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_16.mp3	engineer	ENGIN-0774	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_20.mp3	engineer	ENGIN-0775	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_26.mp3	engineer	ENGIN-0776	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_34.mp3	engineer	ENGIN-0779	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_35.mp3	engineer	ENGIN-0780	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_36.mp3	engineer	ENGIN-0781	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_cong_fun_42.mp3	engineer	ENGIN-0782	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_dosi_end_02.mp3	engineer	ENGIN-0784	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_05.mp3	engineer	ENGIN-0786	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_07.mp3	engineer	ENGIN-0787	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_08.mp3	engineer	ENGIN-0788	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_10.mp3	engineer	ENGIN-0789	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_12.mp3	engineer	ENGIN-0790	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_15.mp3	engineer	ENGIN-0791	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_19.mp3	engineer	ENGIN-0792	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_24.mp3	engineer	ENGIN-0793	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_29.mp3	engineer	ENGIN-0794	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_30.mp3	engineer	ENGIN-0795	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_44.mp3	engineer	ENGIN-0796	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_46.mp3	engineer	ENGIN-0797	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_exert_47.mp3	engineer	ENGIN-0798	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_admire_01.mp3	engineer	ENGIN-0799	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_admire_02.mp3	engineer	ENGIN-0800	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_admire_03.mp3	engineer	ENGIN-0801	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_admire_04.mp3	engineer	ENGIN-0802	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_admire_07.mp3	engineer	ENGIN-0804	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_admire_12.mp3	engineer	ENGIN-0808	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_end_01.mp3	engineer	ENGIN-0811	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_end_04.mp3	engineer	ENGIN-0812	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_end_08.mp3	engineer	ENGIN-0813	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_fun_01.mp3	engineer	ENGIN-0818	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_fun_06.mp3	engineer	ENGIN-0819	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_flip_fun_07.mp3	engineer	ENGIN-0820	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_head_end_07.mp3	engineer	ENGIN-0828	owner review: the English original stays
+sound/vo/taunts/engy/eng_taunt_head_end_08.mp3	engineer	ENGIN-0829	owner review: the English original stays
+sound/vo/taunts/engy/engineer_cheers02.mp3	engineer	ENGIN-0868	owner review: the English original stays
+sound/vo/toughbreak/eng_quest_complete_hard_07.mp3	engineer	ENGIN-0885	owner review: the English original stays
+sound/vo/engineer_laughevil01.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsevere06.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsharp05.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsevere03.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_paincrticialdeath01.mp3	engineer		owner review: the English original stays
+sound/vo/taunts/engy/eng_guzzle_03.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsevere02.mp3	engineer		owner review: the English original stays
+sound/vo/taunts/engy/engineer_laughhappy03.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsharp02.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_laughhappy03.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsevere05.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_laughevil06.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsevere04.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_laughevil02.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsevere07.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsharp06.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_laughlong01.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_paincrticialdeath05.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsharp08.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_laughevil05.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsevere01.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsharp03.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_paincrticialdeath04.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_laughhappy01.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsharp01.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_paincrticialdeath02.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_laughlong02.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsharp04.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_negativevocalization09.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_paincrticialdeath03.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_painsharp07.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_laughhappy02.mp3	engineer		owner review: the English original stays
+sound/vo/engineer_paincrticialdeath06.mp3	engineer		owner review: the English original stays
