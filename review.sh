@@ -5,6 +5,7 @@
 # Server: http://127.0.0.1:8765/   verdicts: $TF2HU_DATA/state/review/review.db (SQLite)
 # The pipeline is not touched: the server only reads the audio and writes its own database.
 cd "$(dirname "$0")" || exit 1
+set -o pipefail   # a failed dotnet build must not be masked by the "| tail" below
 ROOT="$(pwd)"
 DATA="${TF2HU_DATA:-/data/project/tf2hu}"
 RUN="$DATA/state/review"; PIDFILE="$RUN/server.pid"; LOG="$RUN/server.log"
@@ -21,7 +22,9 @@ do_start() {
   if is_running; then echo "already running (pid $(cat "$PIDFILE")): $URL"; return 0; fi
   dll="$ART/bin/Dashboard/release/Tf2huDashboard.dll"
   if [ ! -f "$dll" ] || [ -n "$(find "$ROOT/dashboard" -name '*.cs' -newer "$dll" -print -quit)" ]; then
-    echo "building..."; do_build; [ -f "$dll" ] || { echo "build failed (see above)"; return 1; }
+    echo "building..."
+    do_build || return 1    # never start a stale binary after a failed build
+    [ -f "$dll" ] || { echo "build failed (see above)"; return 1; }
   fi
   nice -n 10 setsid nohup dotnet "$dll" > "$LOG" 2>&1 &
   echo $! > "$PIDFILE"
