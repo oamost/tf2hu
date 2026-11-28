@@ -63,7 +63,7 @@ MEDIC-0061	medic_cloakedspyidentify03.mp3	Az a Gépágyús kém!	[worried][shout
 MEDIC-0062	medic_cloakedspyidentify04.mp3	Az a Piró kém!	[worried][shouting]	1.993	5	2.51	LOW	[worried][shouting] Az a Piró kém!		
 MEDIC-0063	medic_cloakedspyidentify05.mp3	Az a Robbantós kém!	[worried][shouting]	1.915	6	3.13	LOW	[worried][shouting] Az a Robbantós kém!		
 MEDIC-0064	medic_cloakedspyidentify06.mp3	Az a Kém... kém!	[worried][shouting]	2.046	4	1.96	LOW	[worried][shouting] Az a Kém... kém!		
-MEDIC-0065	medic_cloakedspyidentify07.mp3	Az a Szanitéc kém!	[worried][shouting]	1.601	6	3.75	LOW	[worried][shouting] Az a Szanitéc kém!		
+MEDIC-0065	medic_cloakedspyidentify07.mp3	Az a doktor kém!	[worried][shouting]	1.601	6	3.75	LOW	[worried][shouting] Az a doktor kém!		
 MEDIC-0066	medic_cloakedspyidentify08.mp3	Az a Mérnök kém!	[worried][shouting]	1.784	5	2.80	LOW	[worried][shouting] Az a Mérnök kém!		
 MEDIC-0067	medic_cloakedspyidentify09.mp3	Az a Mesterlövész kém!	[worried][shouting]	1.915	7	3.66	LOW	[worried][shouting] Az a Mesterlövész kém!		
 MEDIC-0068	medic_go01.mp3	Schnell! Schnell!	[determined][in a hurry tone]	1.001	2	2.00	LOW	[determined][in a hurry tone] Snel! Snel!		
@@ -154,8 +154,8 @@ MEDIC-0152	medic_laughevil01.mp3	Hahaha!	[delighted][laughing]	1.001	3	3.00	UNME
 MEDIC-0153	medic_laughevil04.mp3	Hahahaha, hahahaha, hahaha!	[delighted][laughing]	4.370	11	2.52	UNMEASURABLE	[delighted][laughing] Hahahaha, hahahaha, hahaha!		
 MEDIC-0154	medic_laughshort01.mp3	Haha!	[delighted][laughing]	0.661	2	3.03	UNMEASURABLE	[delighted][laughing] Haha!		
 MEDIC-0155	medic_medic01.mp3	Doktor!	[excited]	1.314	2	1.52	LOW	[excited] Doktor!		
-MEDIC-0156	medic_medic02.mp3	Szanitéc!	[excited]	0.818	3	3.67	LOW	[excited] Szanitéc!		
-MEDIC-0157	medic_medic03.mp3	Szanitéééc!	[excited]	1.601	5	3.12	LOW	[excited] Szanitéééc!		
+MEDIC-0156	medic_medic02.mp3	Doki!	[excited]	0.818	3	3.67	LOW	[excited] Doki!		
+MEDIC-0157	medic_medic03.mp3	Dokiiiiii!	[excited]	1.601	5	3.12	LOW	[excited] Dokiiiiii!		
 MEDIC-0158	medic_moveup01.mp3	Mozgás a kocsival! Schnell!	[determined]	2.072	7	3.38	LOW	[determined] Mozgás a kocsival! Snel!		
 MEDIC-0159	medic_moveup02.mp3	Előre vele!	[determined]	1.758	5	2.84	LOW	[determined] Előre vele!		
 MEDIC-0160	medic_mvm_ask_ready01.mp3	Ki nem készült még el?!	[curious]	1.549	6	3.87	LOW	[curious] Ki nem készült még el?!		
@@ -171,7 +171,7 @@ MEDIC-0169	medic_mvm_class_is_dead01.mp3	A Felderítő halott!	[excited][shoutin
 MEDIC-0170	medic_mvm_class_is_dead02.mp3	A Kém halott!	[excited][shouting]	1.628	4	2.46	LOW	[excited][shouting] A Kém halott!		
 MEDIC-0171	medic_mvm_class_is_dead03.mp3	A Gépágyús halott!	[excited][shouting]	1.523	6	3.94	LOW	[excited][shouting] A Gépágyús halott!		
 MEDIC-0172	medic_mvm_class_is_dead04.mp3	A Katona halott!	[excited][shouting]	1.601	6	3.75	LOW	[excited][shouting] A Katona halott!		
-MEDIC-0173	medic_mvm_class_is_dead05.mp3	A Szanitéc halott!	[excited][shouting]	1.680	6	3.57	LOW	[excited][shouting] A Szanitéc halott!		
+MEDIC-0173	medic_mvm_class_is_dead05.mp3	A doki halott!	[excited][shouting]	1.680	6	3.57	LOW	[excited][shouting] A doki halott!		
 MEDIC-0174	medic_mvm_class_is_dead06.mp3	A Robbantós halott!	[excited][shouting]	1.837	6	3.27	LOW	[excited][shouting] A Robbantós halott!		
 MEDIC-0175	medic_mvm_class_is_dead07.mp3	A Piró halott!	[excited][shouting]	1.392	5	3.59	LOW	[excited][shouting] A Piró halott!		
 MEDIC-0176	medic_mvm_class_is_dead08.mp3	A Mesterlövész halott!	[excited][shouting]	1.654	7	4.23	LOW	[excited][shouting] A Mesterlövész halott!		
