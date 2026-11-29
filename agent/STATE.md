@@ -1,4 +1,4 @@
-# STATE (2026-11-29 ~02:45 CET)
+# STATE (2026-11-29 ~03:15 CET)
 
 **HANDOFF: `agent/HANDOFF.md` (read first): the review-wave loop, dashboard semantics, gotchas, next steps.**
 
@@ -9,19 +9,20 @@
 - **Megjavult ebben a körben:** ENGIN-0393, PYRO-0221, PAULI-0264, PAULI-0311 (wave-6 blocked-ek).
 - **Post-wave:** rebuild + check OK (12728); Qwent a runner újraindította.
 
-## 2026-11-29: DEMOMAN R1 ELŐKÉSZÍTVE (első hullám; review kész 02:35, stabil)
-- **213 pending reject = 112 keep + 101 d3 synth** (plan==DB ✓; a 112 keepben 47 NS id van).
-- **Keep (keep_original.tsv 602→714 data-sor):** 112 („maradjon az angol eredeti”) — az angol eredeti szól.
-- **Retext (állandó translation/demoman.tsv, 2, applied):** DEMOM-0089 francba→**rossebbe**, DEMOM-0287 őrtorony→**őrgépágyú**.
-- **Also_F5 (2):** DEMOM-0186 („2x hangzik el” — TTS-artefaktum, a szöveg egységes), DEMOM-0891 (angol D3 take).
-- **„f5 fallback” comment NINCS → demomanra NEM kell APPLY_ALSO_D3 (unset).** Ids: `/tmp/wave8_demoman_ids.txt` (101).
-- **Owner a wave-7 sárgákat review-zi (eng 1 elfogadva 02:36); a másik 6 speaker wave-8 id-jei azt követően jönnek.**
+## 2026-11-29 03:15: WAVE 8 ELŐKÉSZÍTVE (5 section, 206 synth + 115 keep) — OWNER INDÍTJA
+- **Owner jelzett ~03:0x:** wave-7 sárgák review-izve; mind 8 speaker STABLE (eng 520, spy 588, sold 654, pauling 325, demoman 357 accept).
+- **Pending rejects:** eng 14 f5, spy 9 f5, sold 67 (64 d3 + 3 keep), pauling 18 f5, demoman 213 (101 d3 + 112 keep). **Medic/pyro/redmond: 0** → nem kerül a hullámba.
+- **Classes:** „f5-el újragenerálni - fallback” → D3+F5 (also_d3: eng 14, spy 9, pauling 18 = minden synth id). Soldier 64 D3-only + **3 also_F5 (SOLDI-0903/1114/1227, r3-ban blocked, újra reject)**. Demoman 101 D3 + 2 also_F5 (0186 „2x”, 0891 „angolul”).
+- **Keeps:** sold 1020/1029/1093 (wave 7) + demoman 112 (r1 prep; 47 NS id) — mind éles; a keep-step a runnerben idempotens (keep_original.tsv + rule=copy már van).
+- **Retext:** új NINCS; demoman 2 (DEMOM-0089 rossebbe, DEMOM-0287 őrgepágyú) forrásban (translation/demoman.tsv).
+- **Plan==DB ✓ mind 5-en;** id-fájlok /tmp/wave8_<sp>_ids.txt (14/9/64/18/101); runner /tmp/run_wave8.sh (bash -n OK).
+- **F5 native referencia ✓ mind 5-en** (demoman első F5: native_imre). **RVC chain DONE** (11-27, 17/17 ok, nincs proc) → GPU a hullámé.
+- **Indítás (owner, másik terminál):** `llm-control stop` + `setsid nohup bash /tmp/run_wave8.sh >/tmp/wave8.nohup 2>&1 &` → log /tmp/wave8.log, marker /tmp/wave8.done.
 
 ## Következő
-- Owner a wave-7 sárgákat (~202 take) review-zi, utána **jelzi** (02:45: „még most nézem az előző kör eredményeit, jelzek utána”) → akkor jön a runner.
-- Döntés a jelzésnél: demoman r1 magának, vagy mind a 7 speaker egyben (round-ok: eng r5, spy r7, med r8, sold r4, pyro r3, pauling r3, demoman r1 a61-63/s41-44).
-- Ids a review utáni DB-állapotból (stabilitási watch); demoman plan/also_f5 (0186/0891) friss.
-- A 3 blocked (SOLDI-0903/1114/1227) review közben: accept → finalize-re; reject → wave-ben again also_f5.
+- Wave 8 lefutása után: log ellenőrzés (recorded M fixes, „every candidate loops” = új blocked lista + ratio-k), rebuild + check, magyar report.
+- Owner a wave-8 sárgákat + a keep-take-eket (112 demoman angol + 3 sold angol) review-zi → jelzés után **LLM finalize** (benne SOLDI-0074, PAULI-0129/0143 wave-6 blocked accepts).
+- A 3 blocked (SOLDI-0903/1114/1227) wave 8-ban D3+F5-jel: ha ismét blocked → 3. kör, ownerrel döntés (másik szövegváltozat).
 
 ## Owner döntések (érvényesek)
 - RVC-kapu KI; sweep MARAD; `RVC_LANES=1`; egy GPU-lépés egyszerre; `nice -n 15`.
@@ -37,6 +38,6 @@
 - SPY-0354 nincs angol referenciája (rule=tts): D3+F5 referencia nélkül is szintetizál, hang az RVC-tól jön.
 - Owner közben review-zik → finalize/keep ELŐTT mindig újra számolni a verdicteket (stabilitási watch).
 - `/tmp` törlődik reboot után: id-listák + runner review.db + `fix_work/*.plan.json`-ból újra építendők.
-- keep_original.tsv sorai DATA sorok (714); NS-keep-ek üres id-sorai (187); a `keep` step automatikus.
+- keep_original.tsv sorai DATA sorok (714); NS-keep-ek üres id-sorai (187); a `keep` step automatikus + idempotens (restore_missing csak hiányzó fájlt állít vissza).
 - APPLY_ALSO_D3 env a runnerban section-onként: ahol nincs, `unset` (hiányzó fájlra throw-olna); also_f5 automatikus `fix_work/<sp>.r<N>.also_f5.txt`-ből.
-- Wave-7 blocked (3): SOLDI-0903/1114/1227 — wave 5-6-7 óta loopolnak (a „2x hangzik el” családba tartoznak); ha ismét reject, wave 8-ban again also_f5.
+- Zsh: `set -- "$var"` NEM szórja a stringet (SH_WORD_SPLIT ki) — explicit paramétereket írni.
