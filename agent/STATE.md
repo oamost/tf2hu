@@ -2,6 +2,11 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30 ~00:50: PREVIEW v5 TELEPÍTVE (owner kérésére)
+- Owner: v3 halk + egyenetlen, robbanás mellett hallható legyen, kis basszus. Mérés: robbanás I −7,5 / Mmax −2,4 LUFS; EN hang I −12,6 / Mmax −10,4.
+- `run/preview_master.py` v5: MINDEN klip (keep-angol is) PRE −18 → azonos 2 fokozatú kompresszor → fix −10 LUFS (iterált gain+limiter, −1 dBTP); +3 dB basszuspolc (200 Hz), +2 dB presence (3,2 kHz), 60 Hz HP; tempó+beszélő-EQ mint v3.
+- Eredmény: LUFS median −10,4 (p5 −11,1 / p95 −10,1), 103 klip < −11,5; pakk 12727 fájl, `--check` 0 hiba (copy-sorok `out/preview/lines_v4.tsv`-ben tts-re címkézve, hogy a szintezett változat kerüljön be).
+- Telepítve: `/game/.../tf/custom/tf2hu_hungarian_vo` (diff -rq azonos); a régi telepített v3 → `out/preview/installed_backup_v3`. Visszaállítás: mappacsere.
 ## 2026-11-29: PREVIEW v3 (CPU, owner: hangerő+tempó = angol, nem halk/lassú)
 - Ok: v2 (csak LUFS-gain) a limiternél megakadt (10 473 klip limitelt, 3813 > 1 dB-lel halkabb), mert az angol brickwall-limitált, a HU crest-faktora nagyobb.
 - `run/preview_master.py` (GPU nélkül): acompressor + iterált gain/limiter → EN LUFS +1 dB; tempó min 1,05×, cél az EN mmag 95 %-a, max 1,35× (rubberband R3); beszélőnkénti EQ-görbe (EN/HU hosszú spektrum, −3..+6 dB) a vékony hangokra. Kimenet `out/preview/src_v3`, tábla `out/preview/v3_table.tsv`.
