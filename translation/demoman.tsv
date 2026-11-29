@@ -87,7 +87,7 @@ DEMOM-0085	demoman_cartgoingbackdefense01.mp3	Gurulj vissza a pokolba, te kocsi!
 DEMOM-0086	demoman_cartgoingbackdefense02.mp3	Vissza, a fenébe is!	[determined][shouting]	2.150	7	3.26	LOW	[determined][shouting] Vissza, a fenébe is!		
 DEMOM-0087	demoman_cartgoingbackdefense03.mp3	Visszagurul, fiúk!	[determined][shouting]	2.411	6	2.49	LOW	[determined][shouting] Visszagurul, fiúk!		
 DEMOM-0088	demoman_cartgoingbackoffense01.mp3	Visszagurul az a rohadt kocsi!	[worried][shouting]	2.255	10	4.43	LOW	[worried][shouting] Visszagurul az a rohadt kocsi!		
-DEMOM-0089	demoman_cartgoingbackoffense02.mp3	A francba, visszagurul!	[worried][shouting]	2.777	7	2.52	LOW	[worried][shouting] A francba, visszagurul!		
+DEMOM-0089	demoman_cartgoingbackoffense02.mp3	A rossebbe, visszagurul!	[worried][shouting]	2.777	7	2.52	LOW	[worried][shouting] A rossebbe, visszagurul!		
 DEMOM-0090	demoman_cartgoingbackoffense03.mp3	Hé! Visszagurul a kocsi!	[worried][shouting]	2.072	8	3.86	LOW	[worried][shouting] Hé! Visszagurul a kocsi!		
 DEMOM-0091	demoman_cartgoingbackoffense04.mp3	A kocsi visszagurul, fiúk!	[worried][shouting]	2.176	9	4.14	LOW	[worried][shouting] A kocsi visszagurul, fiúk!		
 DEMOM-0092	demoman_cartgoingforwarddefense01.mp3	Állítsátok meg a kocsit!	[worried][shouting]	2.359	8	3.39	LOW	[worried][shouting] Állítsátok meg a kocsit!		
@@ -285,7 +285,7 @@ DEMOM-0283	demoman_positivevocalization02.mp3	Hát jó, legyen!	[delighted]	1.99
 DEMOM-0284	demoman_positivevocalization03.mp3	Ez az! Így kell hozzáállni!	[delighted]	1.863	8	4.29	LOW	[delighted] Ez az! Így kell hozzáállni!		
 DEMOM-0285	demoman_positivevocalization04.mp3	Na, ez az!	[delighted]	1.680	3	1.79	LOW	[delighted] Na, ez az!		
 DEMOM-0286	demoman_positivevocalization05.mp3	Pont így kell!	[delighted]	1.967	3	1.53	LOW	[delighted] Pont így kell!		
-DEMOM-0287	demoman_sentryahead01.mp3	Őrtorony!	[worried][shouting]	1.157	3	2.59	LOW	[worried][shouting] Őrtorony!		
+DEMOM-0287	demoman_sentryahead01.mp3	Őrgépágyú!	[worried][shouting]	1.157	3	2.59	LOW	[worried][shouting] Őrgépágyú!		
 DEMOM-0288	demoman_sentryahead02.mp3	Vigyázz! Őrtorony!	[worried][shouting]	1.340	5	3.73	LOW	[worried][shouting] Vigyázz! Őrtorony!		
 DEMOM-0289	demoman_sentryahead03.mp3	Ott egy őrtorony!	[worried][shouting]	1.445	5	3.46	LOW	[worried][shouting] Ott egy őrtorony!		
 DEMOM-0290	demoman_sf12_badmagic01.mp3	Áú! A fejem!	[frustrated][shouting]	1.758	5	2.84	LOW	[frustrated][shouting] Áú! A fejem!		

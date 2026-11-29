@@ -601,3 +601,115 @@ sound/vo/taunts/pyro/pyro_taunt_int_05.mp3	pyro	PYRO-0219	owner review: the Engl
 sound/vo/soldier_negativevocalization02.mp3	soldier	SOLDI-1020	owner review: the English original stays
 sound/vo/soldier_no03.mp3	soldier	SOLDI-1029	owner review: the English original stays
 sound/vo/soldier_sf12_badmagic07.mp3	soldier	SOLDI-1093	owner review: the English original stays
+sound/vo/demoman_autodejectedtie03.mp3	demoman	DEMOM-0073	owner review: the English original stays
+sound/vo/demoman_jeers01.mp3	demoman	DEMOM-0224	owner review: the English original stays
+sound/vo/demoman_jeers02.mp3	demoman	DEMOM-0225	owner review: the English original stays
+sound/vo/demoman_laughshort03.mp3	demoman	DEMOM-0235	owner review: the English original stays
+sound/vo/demoman_laughshort06.mp3	demoman	DEMOM-0236	owner review: the English original stays
+sound/vo/demoman_mvm_resurrect07.mp3	demoman	DEMOM-0261	owner review: the English original stays
+sound/vo/demoman_mvm_resurrect09.mp3	demoman	DEMOM-0263	owner review: the English original stays
+sound/vo/demoman_negativevocalization02.mp3	demoman	DEMOM-0270	owner review: the English original stays
+sound/vo/demoman_negativevocalization03.mp3	demoman	DEMOM-0271	owner review: the English original stays
+sound/vo/demoman_negativevocalization06.mp3	demoman	DEMOM-0274	owner review: the English original stays
+sound/vo/demoman_sf13_influx_big02.mp3	demoman	DEMOM-0326	owner review: the English original stays
+sound/vo/demoman_sf13_spell_bombhead01.mp3	demoman	DEMOM-0341	owner review: the English original stays
+sound/vo/demoman_sf13_spell_devil_bargain01.mp3	demoman	DEMOM-0342	owner review: the English original stays
+sound/vo/demoman_sf13_spell_earthquake01.mp3	demoman	DEMOM-0343	owner review: the English original stays
+sound/vo/demoman_sf13_spell_generic04.mp3	demoman	DEMOM-0344	owner review: the English original stays
+sound/vo/demoman_sf13_spell_invisibility01.mp3	demoman	DEMOM-0345	owner review: the English original stays
+sound/vo/demoman_sf13_spell_lightning_bolt01.mp3	demoman	DEMOM-0346	owner review: the English original stays
+sound/vo/demoman_sf13_spell_summon_monoculous01.mp3	demoman	DEMOM-0347	owner review: the English original stays
+sound/vo/demoman_sf13_spell_summon_monoculous02.mp3	demoman	DEMOM-0348	owner review: the English original stays
+sound/vo/demoman_sf13_spell_super_jump01.mp3	demoman	DEMOM-0349	owner review: the English original stays
+sound/vo/demoman_sf13_spell_super_speed01.mp3	demoman	DEMOM-0350	owner review: the English original stays
+sound/vo/demoman_sf13_spell_teleport_self01.mp3	demoman	DEMOM-0351	owner review: the English original stays
+sound/vo/demoman_sf13_spell_uber01.mp3	demoman	DEMOM-0352	owner review: the English original stays
+sound/vo/demoman_sf13_spell_zombie_horde01.mp3	demoman	DEMOM-0353	owner review: the English original stays
+sound/vo/demoman_specialcompleted11.mp3	demoman	DEMOM-0366	owner review: the English original stays
+sound/vo/demoman_specialcompleted12.mp3	demoman	DEMOM-0367	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_24.mp3	demoman	DEMOM-0831	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_29.mp3	demoman	DEMOM-0832	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_31.mp3	demoman	DEMOM-0834	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_32.mp3	demoman	DEMOM-0835	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_33.mp3	demoman	DEMOM-0836	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_34.mp3	demoman	DEMOM-0837	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_35.mp3	demoman	DEMOM-0838	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_39.mp3	demoman	DEMOM-0840	owner review: the English original stays
+sound/vo/taunts/demo/demo_taunt_wild_40.mp3	demoman	DEMOM-0841	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_fun_08.mp3	demoman	DEMOM-0848	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_fun_10.mp3	demoman	DEMOM-0849	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_fun_11.mp3	demoman	DEMOM-0850	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_fun_12.mp3	demoman	DEMOM-0851	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_fun_18.mp3	demoman	DEMOM-0852	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_fun_19.mp3	demoman	DEMOM-0853	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_int_02.mp3	demoman	DEMOM-0856	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_int_04.mp3	demoman	DEMOM-0857	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_int_05.mp3	demoman	DEMOM-0858	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_conga_int_06.mp3	demoman	DEMOM-0859	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_dose_end_01.mp3	demoman	DEMOM-0861	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_dose_end_02.mp3	demoman	DEMOM-0862	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_dose_end_03.mp3	demoman	DEMOM-0863	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_dose_end_04.mp3	demoman	DEMOM-0864	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_dose_end_05.mp3	demoman	DEMOM-0865	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_dose_fun_07.mp3	demoman	DEMOM-0866	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_exert_04.mp3	demoman	DEMOM-0870	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_exert_06.mp3	demoman	DEMOM-0871	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_exert_08.mp3	demoman	DEMOM-0872	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_flip_exert_03.mp3	demoman	DEMOM-0873	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_flip_fun_01.mp3	demoman	DEMOM-0874	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_flip_fun_03.mp3	demoman	DEMOM-0875	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_flip_neg_02.mp3	demoman	DEMOM-0886	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_head_exert_05.mp3	demoman	DEMOM-0894	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_rps_win_25.mp3	demoman	DEMOM-0918	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_rps_win_27.mp3	demoman	DEMOM-0919	owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_strike_01.mp3	demoman	DEMOM-0921	owner review: the English original stays
+sound/vo/taunts/demo_guzzle_01.mp3	demoman	DEMOM-0922	owner review: the English original stays
+sound/vo/taunts/demoman_taunts17.mp3	demoman	DEMOM-0940	owner review: the English original stays
+sound/vo/demoman_snore1.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughshort05.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_gibberish08.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughhappy01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_paincrticialdeath03.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughevil05.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo_taunt_wild_27.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_snore2.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_dose_fun_08.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_burp_03.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsharp06.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughevil01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsharp02.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo/demo_aerobic_37.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsevere02.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_paincrticialdeath02.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo/demo_aerobic_38.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_sf13_bosses04.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsharp01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_sf13_bosses06.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo/taunt_demo_flip_neg_01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsharp03.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsevere04.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughevil02.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_paincrticialdeath04.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo/demo_trade_18.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demoman_laughevil01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_sf13_bosses03.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsevere03.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughevil03.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsevere01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughshort02.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughevil04.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughlong01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_paincrticialdeath05.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughlong02.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughshort01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_paincrticialdeath01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughhappy02.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo/demoman_laughhappy02.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo_taunt_wild_25.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demoman_laughshort01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_sf13_bosses05.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsharp05.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_sf12_falling01.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_laughshort04.mp3	demoman		owner review: the English original stays
+sound/vo/demoman_painsharp04.mp3	demoman		owner review: the English original stays
+sound/vo/taunts/demo/demo_trade_20.mp3	demoman		owner review: the English original stays
