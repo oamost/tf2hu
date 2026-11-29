@@ -2,17 +2,22 @@
 
 Fixes three in-game problems of the first preview packs:
 
-* **Loudness.**  The English originals are brickwall-limited (peak 0 dBFS, speech RMS about -12.5 dB); the dubbed
-  clips have a larger crest factor, so a pure gain to the original LUFS hit the -1 dBTP limiter and stayed
-  quiet (3813 clips > 1 dB below, spread of several dB).  Here every clip gets a gentle compressor first and an
-  iterated gain + limiter loop until its integrated loudness is ``EN LUFS + BOOST_DB``.
+* **Loudness.**  Matching each clip to its English original (v2/v3) copied the originals' own spread (about
+  +-2.5 dB per clip) and sounded uneven and quiet next to explosions (measured: explosions -7.5 LUFS integrated,
+  -2.4 LUFS momentary max; English voice -12.6 / -10.4).  Now EVERY clip, kept-English (rule=copy) ones included,
+  is normalised to ``PRE_LUFS``, run through the same two-stage compressor (so all clips are treated alike) and
+  brought to the fixed ``TARGET_LUFS`` by an iterated gain + limiter loop under the -1 dBTP ceiling.
 * **Tempo.**  The dubbed speech core (between its edges) is sped up (rubberband R3, pitch kept) to
   ``TARGET_FIT`` x the original core, at least ``MIN_SPEEDUP`` and at most ``MAX_SPEEDUP``.
-* **Thin voices.**  Per speaker a smooth EQ curve (dubbed -> original long-term spectrum, 1/3-octave bands,
-  clamped to ``EQ_MIN_DB..EQ_MAX_DB``) is derived from a sample of clips and applied to every clip of the speaker.
+* **Thin / colourless voices.**  Per speaker a smooth EQ curve (dubbed -> original long-term spectrum,
+  1/3-octave bands, clamped to ``EQ_MIN_DB..EQ_MAX_DB``) plus a fixed tone: a ``BASS_DB`` low shelf (body),
+  a ``PRESENCE_DB`` bell at ``PRESENCE_HZ`` (cuts through explosions) and a ``HIGHPASS_HZ`` roll-off.
+  Kept-English clips get no EQ.
 
-Reads ``converted/`` and ``input/`` only; writes under ``--out`` (default ``out/preview/src_v3``) and the table
-``--out/../v3_table.tsv``.  No GPU.  Run: ``python -m run.preview_master [--limit N] [--speaker X] [--jobs 10]``.
+Reads ``converted/`` and ``input/`` only; writes under ``--out`` (default ``out/preview/src_v5``) and the table
+``<out>_table.tsv`` next to it.  No GPU.  Run: ``python -m run.preview_master [--limit N] [--speaker X] [--jobs 12]``.
+The pack is built with a lines table whose ``copy`` rows are relabelled ``tts`` (``out/preview/lines_v4.tsv``),
+so ``encode_final`` encodes the levelled kept-English clips instead of copying the originals.
 """
 from __future__ import annotations
 
@@ -30,7 +35,15 @@ from pipeline.mastering import (LIMITER_LIMIT, SAMPLE_RATE, TRUE_PEAK_CEILING_DB
                                 _write_pcm16_atomic, decode, edges, fit_length, measure, stretch_audio)
 from run.tts_batch import read_rows, relative_clip
 
-BOOST_DB = 1.0            # target = original LUFS + this (owner: clips were too quiet in game)
+TARGET_LUFS = -10.0       # every clip lands here (owner: uniform, louder than EN median -12.6, cuts through explosions)
+LOUD_TOLERANCE = 0.3      # accepted deviation, dB
+PRE_LUFS = -18.0          # every clip is normalised here first, so the compressor treats all clips alike
+COMPRESSOR = ("acompressor=threshold=0.063:ratio=3:attack=10:release=120:knee=6:makeup=1,"   # levelling
+              "acompressor=threshold=0.2:ratio=4:attack=2:release=50:knee=3:makeup=1")        # peak control
+BASS_DB, BASS_HZ = 3.0, 200.0         # owner: "a little bass" (low shelf, 100-200 Hz body)
+PRESENCE_DB, PRESENCE_HZ = 2.0, 3200.0  # intelligibility band, helps speech cut through broadband explosions
+HIGHPASS_HZ = 60.0                    # no rumble boost below this
+TONE_MIN_DB, TONE_MAX_DB = -6.0, 8.0  # clamp of the combined EQ
 TARGET_FIT = 0.95         # dubbed core aims at this fraction of the original core
 MIN_SPEEDUP = 1.05        # every tts clip is at least this much faster
 MAX_SPEEDUP = 1.35        # rubberband stays clean up to about this
@@ -90,14 +103,26 @@ def speaker_curve(pairs: list[tuple[Path, Path]]) -> tuple[np.ndarray, int]:
     return np.clip(smooth * (1 - taper), EQ_MIN_DB, EQ_MAX_DB), used
 
 
-def apply_eq(x: np.ndarray, curve_db: np.ndarray, rate: int = SAMPLE_RATE) -> np.ndarray:
-    if not np.any(np.abs(curve_db) > 0.05) or x.size == 0:
+def tone_db(freqs: np.ndarray, curve_db: np.ndarray, tone: bool = True) -> np.ndarray:
+    """Combined EQ in dB at ``freqs``: speaker curve + bass shelf + presence bell, high-passed and clamped."""
+    logf = np.log(np.maximum(freqs, 1.0))
+    gains = np.interp(logf, np.log(BANDS), curve_db)          # flat beyond the band ends
+    if tone:
+        gains = gains + BASS_DB / (1.0 + (np.maximum(freqs, 1.0) / BASS_HZ) ** 4)
+        gains = gains + PRESENCE_DB * np.exp(-0.5 * (np.log2(np.maximum(freqs, 1.0) / PRESENCE_HZ) / 0.6) ** 2)
+    gains = np.clip(gains, TONE_MIN_DB, TONE_MAX_DB)
+    below = freqs < HIGHPASS_HZ
+    gains[below] -= 12.0 * np.log2(HIGHPASS_HZ / np.maximum(freqs[below], 1.0))   # 12 dB/oct roll-off
+    return gains
+
+
+def apply_eq(x: np.ndarray, curve_db: np.ndarray, rate: int = SAMPLE_RATE, tone: bool = True) -> np.ndarray:
+    if x.size == 0 or (not tone and not np.any(np.abs(curve_db) > 0.05)):
         return x
     size = 1 << int(np.ceil(np.log2(x.size + 4096)))
     spectrum = np.fft.rfft(x, size)
     freqs = np.fft.rfftfreq(size, 1 / rate)
-    gains = np.interp(np.log(np.maximum(freqs, 1.0)), np.log(BANDS), curve_db)   # flat beyond the ends
-    out = np.fft.irfft(spectrum * 10 ** (gains / 20), size)[:x.size]
+    out = np.fft.irfft(spectrum * 10 ** (tone_db(freqs, curve_db, tone) / 20), size)[:x.size]
     return out.astype(np.float32)
 
 
@@ -105,9 +130,9 @@ def apply_eq(x: np.ndarray, curve_db: np.ndarray, rate: int = SAMPLE_RATE) -> np
 # One clip
 # ---------------------------------------------------------------------------
 
-def _compress(x: np.ndarray) -> np.ndarray:
+def _compress(x: np.ndarray, chain: str) -> np.ndarray:
     result = _run(["ffmpeg", "-v", "error", "-nostdin", "-f", "f32le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "-",
-                   "-af", "acompressor=threshold=0.125:ratio=3:attack=5:release=80:makeup=1:knee=4",
+                   "-af", chain,
                    "-f", "f32le", "-"], np.ascontiguousarray(x, dtype="<f4").tobytes())
     if result.returncode != 0:
         raise RuntimeError("compressor failed: " + result.stderr.decode("utf-8", "replace")[-200:])
@@ -115,24 +140,27 @@ def _compress(x: np.ndarray) -> np.ndarray:
 
 
 def loud_match(x: np.ndarray, target: float) -> tuple[np.ndarray, float | None, float | None, int]:
-    """Compress, then iterate gain + limiter until the integrated loudness reaches ``target`` (+-0.3 dB)."""
-    base = _compress(x)
+    """Normalise to ``PRE_LUFS``, compress (same chain for every clip), then iterate gain + limiter to ``target``."""
+    lufs, _ = measure(x)
+    if lufs is None:
+        return x, None, None, 0
+    base = _compress(x * np.float32(10 ** ((PRE_LUFS - lufs) / 20)), COMPRESSOR)
     lufs, _ = measure(base)
     if lufs is None:
         return x, None, None, 0
-    gain, out, last, tp = target - lufs, base, None, None
-    for step in range(1, 6):
+    gain, out, last, tp, steps = target - lufs, base, None, None, 0
+    for steps in range(1, 7):
         out = base * np.float32(10 ** (gain / 20))
         if float(np.max(np.abs(out))) > LIMITER_LIMIT:
             out = _limit(out)
         last, tp = measure(out)
-        if last is None or abs(target - last) <= 0.3 or gain > 30:
+        if last is None or abs(target - last) <= LOUD_TOLERANCE or gain > 36:
             break
-        gain += (target - last) * 1.0
+        gain += 1.5 * (target - last)       # the limiter eats part of every step
     if tp is not None and tp > TRUE_PEAK_CEILING_DBTP:
         out = out * np.float32(10 ** ((TRUE_PEAK_CEILING_DBTP - tp - 0.02) / 20))
         last, tp = measure(out)
-    return np.clip(out, -1.0, 1.0).astype(np.float32), last, tp, step
+    return np.clip(out, -1.0, 1.0).astype(np.float32), last, tp, steps
 
 
 def tempo(core: np.ndarray, target_core: int) -> tuple[np.ndarray, float]:
@@ -144,7 +172,8 @@ def tempo(core: np.ndarray, target_core: int) -> tuple[np.ndarray, float]:
     return fit_length(out, count), speed
 
 
-def master(en_path: Path, hu_path: Path, curve: np.ndarray, speech: bool) -> tuple[np.ndarray, dict]:
+def master(en_path: Path, hu_path: Path, curve: np.ndarray, speech: bool,
+           tone: bool = True) -> tuple[np.ndarray, dict]:
     original, clip = decode(en_path), decode(hu_path)
     info = {"f_in": "", "speed": "1.000", "note": ""}
     en_lufs, _ = measure(original)
@@ -164,8 +193,8 @@ def master(en_path: Path, hu_path: Path, curve: np.ndarray, speech: bool) -> tup
         body = np.concatenate([np.zeros(min(lead_o, 9600), np.float32), core, np.zeros(min(trail_o, 4800), np.float32)])
     else:
         body = clip
-    body = apply_eq(body, curve)
-    out, lufs_out, tp, iters = loud_match(body, en_lufs + BOOST_DB)
+    body = apply_eq(body, curve, tone=tone)
+    out, lufs_out, tp, iters = loud_match(body, TARGET_LUFS)
     info.update(lufs_out=lufs_out, tp_out=tp, iters=iters)
     return out, info
 
@@ -181,7 +210,7 @@ def _fmt(v) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--src", default=str(paths.DATA / "converted"))
-    parser.add_argument("--out", default=str(paths.DATA / "out/preview/src_v3"))
+    parser.add_argument("--out", default=str(paths.DATA / "out/preview/src_v5"))
     parser.add_argument("--speaker")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--jobs", type=int, default=10)
@@ -190,10 +219,10 @@ def main(argv=None) -> int:
     src, out_root = Path(args.src), Path(args.out)
     jobs, per_speaker = [], {}
     for r in read_rows(paths.STATE / "lines.tsv"):
-        if r["rule"] not in ("tts", "rvc_only") or (args.speaker and r["speaker"] != args.speaker):
+        if r["rule"] not in ("tts", "rvc_only", "copy") or (args.speaker and r["speaker"] != args.speaker):
             continue
         en = paths.INPUT / r["path"]
-        hu = src / r["speaker"] / (relative_clip(r["path"]) + ".wav")
+        hu = en if r["rule"] == "copy" else src / r["speaker"] / (relative_clip(r["path"]) + ".wav")
         if en.is_file() and hu.is_file():
             jobs.append((r, en, hu, out_root / r["speaker"] / (relative_clip(r["path"]) + ".wav")))
             if r["rule"] == "tts":
@@ -215,7 +244,9 @@ def main(argv=None) -> int:
     def work(job):
         r, en, hu, out = job
         try:
-            audio, info = master(en, hu, curves.get(r["speaker"], np.zeros(len(BANDS))), r["rule"] == "tts")
+            kept = r["rule"] == "copy"
+            curve = np.zeros(len(BANDS)) if kept else curves.get(r["speaker"], np.zeros(len(BANDS)))
+            audio, info = master(en, hu, curve, r["rule"] == "tts" and not kept, tone=not kept)
             _write_pcm16_atomic(out, audio)
             note = info["note"]
         except Exception as error:   # one bad clip must not stop the batch
@@ -232,7 +263,7 @@ def main(argv=None) -> int:
     with ThreadPoolExecutor(args.jobs) as pool:
         list(pool.map(work, jobs))
     rows.sort(key=lambda row: row[1])
-    table = out_root.parent / "v3_table.tsv"
+    table = out_root.parent / f"{out_root.name}_table.tsv"
     with table.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
         writer.writerow(HEADER)
