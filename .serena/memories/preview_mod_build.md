@@ -1,0 +1,6 @@
+tf2hu preview mod build (2026-11-29) — minden sor jelenlegi take-je modpakkba, review közben, az éles lánc érintése nélkül.
+- Forrás: `converted/` (ezt játssza a dashboard "rvc" variáns; a finalize is ezt hash-ezi). A `mastered/` nem jó (csak smoke file-ja van).
+- Build (CPU-only, ~3 perc, 12 job, 565 MB): `python -m pipeline.encode_final --all --src-root <DATA>/converted --input-root <DATA>/input --pack-root <DATA>/out/preview/tf2hu_hungarian_vo --lines <DATA>/state/lines.tsv --state <DATA>/out/preview/state --jobs 12`. A `--state`-et a preview alá adni (pack.tsv/pack_missing.tsv odakerül); `--lines` explicit!
+- Ellenőrzés: `--check` (ffprobe: codec/rate/channels + sha vs pack.tsv + byte-identical copy-k) → 12727 file, 0 problems, rc=0.
+- Ismert hiány: ENGIN-0483 (MVM autobuildingteleporter02): D3 5x failed "ended before producing an audio frame", TTS/konvert/verdict sincs → packban hiányzik, a játék stock angolját játssza. GPU-s szabad ablakban D3 retry vagy F5.
+- Telepítés: `cp -a out/preview/tf2hu_hungarian_vo "/game/Steam/steamapps/common/Team Fortress 2/tf/custom/"`; loose-file override, stock épp; eltávolítás = mappa törlése. Proton alatt is működik (ld. `mem:tf2_install_and_research`).
