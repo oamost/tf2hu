@@ -2,6 +2,11 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-29: PREVIEW v3 (CPU, owner: hangerő+tempó = angol, nem halk/lassú)
+- Ok: v2 (csak LUFS-gain) a limiternél megakadt (10 473 klip limitelt, 3813 > 1 dB-lel halkabb), mert az angol brickwall-limitált, a HU crest-faktora nagyobb.
+- `run/preview_master.py` (GPU nélkül): acompressor + iterált gain/limiter → EN LUFS +1 dB; tempó min 1,05×, cél az EN mmag 95 %-a, max 1,35× (rubberband R3); beszélőnkénti EQ-görbe (EN/HU hosszú spektrum, −3..+6 dB) a vékony hangokra. Kimenet `out/preview/src_v3`, tábla `out/preview/v3_table.tsv`.
+- Pakk: `out/preview/tf2hu_hungarian_vo` (v3; régi: `_v2_loud`, `_v1`), `--check` 12727 fájl, 0 hiba. 100-as minta: LUFS-eltérés median +0,3 dB, hossz-arány median 0,95. 2303 klip a 1,35× plafonon (még hosszabb az angolnál), 258 klip > 1 dB-lel halkabb (csúcsos, limiter-kötött).
+- Nyitott (GPU-s ablak): a vékony hangok valódi javítása RVC-újrakonverzióval; ENGIN-0483 hiányzik; 5 csendes take.
 ## 2026-11-29 06:1x: PREVIEW HANGERŐ (owner kérésére)
 - Owner: a preview klipek halkak → **klipenkénti LUFS-match az angol eredetihez** (a copy-sorok byte-azonosan maradnak, ők a referencia). Szabvány = a mastering (VI.1) gain-szakasza: ebur128, ±24 dB clamp, `alimiter`, −1 dBTP true-peak plafon (`pipeline/mastering.py` `master_clip` 325–337 tükre).
 - **Kész:** `out/preview/src_matched/` (11 867 take → 11 860 fájl; a 7 különbség = scout mp3+wav duplikátpárok, ugyanazon take). Gain: median **+2,40 dB** (p10 −0,1 / p90 +5,2; min −16,9 / max +24 clamp), limiter 10 473-on. Match után |HU−EN LUFS| median 0,6 dB; 100-klipes minta: 0,5 dB, minden peak ≤ −1,0 dBTP. Szkript: `out/preview/match_loudness.py`, tábla: `out/preview/matched_gains.tsv`.
