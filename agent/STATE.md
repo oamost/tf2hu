@@ -18,9 +18,10 @@
 - **Owner a wave-7 sárgákat review-zi (eng 1 elfogadva 02:36); a másik 6 speaker wave-8 id-jei azt követően jönnek.**
 
 ## Következő
-- Owner dönt: A) demoman r1 CSAK MAGÁNAK most (GPU-hullám ~25 mp) → wave-7 review után wave 9 a 6 speakerre; B) **egy wave 8 mind a 7 speakerrel** (6 + demoman r1) a wave-7 review lezárása után.
-- Round-ok: eng r5, spy r7, med r8, sold r4, pyro r3, pauling r3, demoman r1 (d3 a61-63, f5 s41-44).
-- Wave-8 runner a wave-7 review után generálódik (ids review.db-ből, demoman a fenti id-filel).
+- Owner a wave-7 sárgákat (~202 take) review-zi, utána **jelzi** (02:45: „még most nézem az előző kör eredményeit, jelzek utána”) → akkor jön a runner.
+- Döntés a jelzésnél: demoman r1 magának, vagy mind a 7 speaker egyben (round-ok: eng r5, spy r7, med r8, sold r4, pyro r3, pauling r3, demoman r1 a61-63/s41-44).
+- Ids a review utáni DB-állapotból (stabilitási watch); demoman plan/also_f5 (0186/0891) friss.
+- A 3 blocked (SOLDI-0903/1114/1227) review közben: accept → finalize-re; reject → wave-ben again also_f5.
 
 ## Owner döntések (érvényesek)
 - RVC-kapu KI; sweep MARAD; `RVC_LANES=1`; egy GPU-lépés egyszerre; `nice -n 15`.
