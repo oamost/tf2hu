@@ -34,7 +34,7 @@ Folytatható és idempotens. **Őszintén:** a `check`, a `--list` és a `--dry-
 
 ## Aktuális állapot (2026-11-27, ~11:30)
 
-A magyar TTS szintézis és a **teljes minőségjavítás kész** (11 668 / 11 669 klip; az ENGIN-0483 sort a motor nem tudja kimondani). **Az RVC-konverzió fut**, hibatűrő láncban (`run/to_rvc_supervisor.sh`).
+A magyar TTS szintézis és a **teljes minőségjavítás kész** (11 668 / 11 669 klip; az ENGIN-0483 sort a motor nem tudja kimondani). **Az RVC-konverzió kész** (hibatűrő láncban futott: `run/to_rvc_supervisor.sh`), a végső QA az owner review-hullámaiban zajlik.
 
 | Lánc | Állapot |
 |---|---|
@@ -44,7 +44,7 @@ A magyar TTS szintézis és a **teljes minőségjavítás kész** (11 668 / 11 6
 | 4 Hibabesorolás (generikus + magyar finomhangolt Whisper) | kész (a végén újra lefutott) |
 | 5 F5-TTS javítás (anyanyelvi referencia, 4 + 1 seed) | kész |
 | 6 Drama 3 újrapróba (friss seed, 5 kör) | **kész, mind az 5 kör** |
-| 7 RVC-konverzió (sweep + konverzió, **kapu nélkül**) | **fut: heavy, scout, soldier, merasmus kész; 13 beszélő hátra** |
+| 7 RVC-konverzió (sweep + konverzió, **kapu nélkül**) | **kész (17/17)** |
 | 8 Mastering (gyorsítás ≤ +20 %) | kód kész, a teljes anyagon nem futott |
 | 9 Kódolás és telepítés | kód kész, a játékmappába még nem írtunk |
 
@@ -59,6 +59,8 @@ Az owner meghallgatta a heavy, scout és soldier RVC-kimenetét: **mind kiváló
 - A `gap_compact` nem hasal el, ha az archív take neve foglalt (`-k` utótag).
 
 **Következő lépések:** az RVC-lánc befejezése (`state/to_rvc/FINISHED`, `SUMMARY.txt`) → voice isolator csak akkor, ha mérhetően javít → mastering → kódolás → **telepítés a játékba (owner jóváhagyás után)** → végső QA az owner által a dashboardon.
+
+**Hangereő (owner-megfigyelés 2026-11-29, a preview mod alapján):** az RVC-konvertált magyar takes **átlagosan halkabbak az angol eredetinél** — 11 313 beszédklipen mért magyar–angol RMS-különbség mediana **−2,7 dB**, miközben a takes csúcsterhelése ~0,99 (a „halk” hatást a nagy csúcs/átlag-arány adja). **Szabály a végső buildre:** minden dubolt klip integreált hangerejének (ebur128 LUFS) az angol eredetivel kell egyeznie, klipenként eltérő gain-értékkel — ezt a mastering (VI.1) pontosan így csinálja (tiszta gain, ±24 dB clamp, `alimiter`, −1 dBTP true-peak plafon), **ezt a lépést ne hagyjuk ki a végső buildből**; a keep-original (angol) klipek byte-azonosak, ők a hangerő-referenciák. A preview pakk (`out/preview/tf2hu_hungarian_vo`) klipenkénti LUFS-matchtel készül: median gain **+2,40 dB** (p90 +5,20), limiter 10 473 klipen, matchelés után a |magyar–angol LUFS| különbség mediana 0,6 dB (100-klipes mintán 0,5 dB), true peak mindenhol ≤ −1,0 dBTP (forrás: `out/preview/src_matched`; szkript és gain-tábla: `out/preview/match_loudness.py`, `out/preview/matched_gains.tsv`). Ismert hibaállomány: **5 gyakorlatilag csendes take** (sikertelen TTS-kimenet: SCOUT-0676, SCOUT-1081, SCOUT-0534, MEDIC-0416, MERAS-0128) + az **ENGIN-0483** hiányzik a pakkból — ez a 6 sor a játékban csendes (vagy MVM-nél angol) lesz; javítandó a következő GPU-s szabad ablakban.
 ## Pipeline
 
 ```

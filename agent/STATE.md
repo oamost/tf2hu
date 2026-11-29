@@ -2,6 +2,14 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-29 06:1x: PREVIEW HANGERŐ (owner kérésére)
+- Owner: a preview klipek halkak → **klipenkénti LUFS-match az angol eredetihez** (a copy-sorok byte-azonosan maradnak, ők a referencia). Szabvány = a mastering (VI.1) gain-szakasza: ebur128, ±24 dB clamp, `alimiter`, −1 dBTP true-peak plafon (`pipeline/mastering.py` `master_clip` 325–337 tükre).
+- **Kész:** `out/preview/src_matched/` (11 867 take → 11 860 fájl; a 7 különbség = scout mp3+wav duplikátpárok, ugyanazon take). Gain: median **+2,40 dB** (p10 −0,1 / p90 +5,2; min −16,9 / max +24 clamp), limiter 10 473-on. Match után |HU−EN LUFS| median 0,6 dB; 100-klipes minta: 0,5 dB, minden peak ≤ −1,0 dBTP. Szkript: `out/preview/match_loudness.py`, tábla: `out/preview/matched_gains.tsv`.
+- **Új pakk:** `out/preview/tf2hu_hungarian_vo` (hangosított; régi v1 → `tf2hu_hungarian_vo_v1`). Build: `encode_final --src-root out/preview/src_matched --pack-root out/preview/tf2hu_hungarian_vo_loud --state out/preview/state_loud` → rows 12728, produced 12727, missing 1; `--check` → 0 problems (`build_loud.log`, `check_loud.log`).
+- **Owner:** az eredeti `cp -a` paranccsal újra kell másolni a pakkot.
+- **ÚJ hibajegyzék (6 sor: csendes/angol a játékban):** 5 gyakorlatilag csendes take (sikertelen TTS: SCOUT-0676, SCOUT-1081 [azonos mondat MVM+stock], SCOUT-0534, MEDIC-0416, MERAS-0128) + ENGIN-0483 (hiányzik). GPU-s ablakban: D3 retry vagy F5 → utána `src_matched` újratervezése + pakk újrakódolása.
+- README: „Hangereő”-tanulság bejegyezve (a végső build ne hagyja ki a loudness-matchet); + 2 faktikus állapotjavítás (RVC kész 17/17).
+
 ## 2026-11-29 04:4x: PREVIEW MOD BUILD (owner kérésére)
 - **Cél:** telepíthető modpakk, ami MINDEN sor jelenlegi legjobb take-jét tartalmazza (végleges + nem-végleges + keep-angol). Forrás: `converted/` (= amit a dashboard lejátszik = amit a review-ozott).
 - **Korlát:** írás CSAK `/data/project/tf2hu/out/preview/` alá (másolással); /game-ba az owner másol.
@@ -26,9 +34,10 @@
 - Keeps (112 demoman + 3 sold) már telepítve; owner accept-je után finalize.
 
 ## Következő
-1. Preview build + `--check` → owner-nek a telepítési instrukció (fent).
+1. Owner: a HANGOSÍTOTT pakkot újrakopialja (`cp -a out/preview/tf2hu_hungarian_vo ".../tf/custom/"`) → hangerő-teszt.
 2. Owner preview-teszt → jelez, ha kész a review folytatása.
 3. Review folytatás: f5-szabály kijavítása (fent) → wave 9 indítása (owner) → LLM finalize (a 3 wave-7 blocked soldier f5-ös commentjeivel: F5-only).
+4. GPU-s szabad ablak: a 6 csendes/hiányzó sor javítása (ENGIN-0483 + 5 csendes take, fent) → `src_matched` + pakk újrakódolása.
 
 ## Owner döntések (érvényesek)
 - RVC-kapu KI; sweep MARAD; `RVC_LANES=1`; egy GPU-lépés egyszerre; `nice -n 15`; GPU-t nem osztunk meg Qwen-nel jóváhagyás nélkül.
