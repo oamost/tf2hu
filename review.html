@@ -63,6 +63,10 @@
   table.m th { color:var(--dim); font-weight:normal; width:230px; } .bad { color:var(--bad); } .okc { color:var(--ok); }
   pre.log { background:#0f1217; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; overflow:auto; white-space:pre-wrap; }
   #toast { position:fixed; right:16px; bottom:16px; background:#26334a; padding:8px 14px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .mode { grid-column:1 / -1; display:flex; gap:8px; align-items:center; cursor:pointer; font-size:14px; padding:6px 10px; border-radius:8px; border:1px solid var(--line); }
+  .mode.live { background:#14301f; border-color:var(--ok); color:#bfe8d1; } .mode.browse { background:#2a2e37; color:var(--dim); }
+  .decide.off { opacity:.45; pointer-events:none; }
+  .resetbtn { margin-top:8px; font-size:13px; }
   .keys { color:var(--dim); font-size:12px; padding:8px 12px; border-top:1px solid var(--line); }
 </style>
 </head>
@@ -79,6 +83,8 @@
       <option value="suggested">Gépi javaslat: angol marad</option>
     </select>
     <input type="text" id="fSearch" placeholder="Keresés (szöveg vagy azonosító)">
+    <label class="mode" title="Csak nézelődés: semmi nem mentődik (nincs automatikus „rendben”, nincs lejátszás-számlálás, a gombok le vannak tiltva)">
+      <input type="checkbox" id="fLive"> <span id="modeText"></span></label>
   </div>
   <div class="progress" id="progress"></div>
   <div id="list"></div>
@@ -101,6 +107,7 @@
 const CHIPS = [["újra kell generálni", "c1", "Újragenerálás"], ["kiejtés / rossz szó", "c2", "Kiejtés"], ["érzelemszegény", "c3", "Érzelemszegény"]];
 const isPick = t => typeof t === "string" && t.startsWith("változat:");
 let clips = [], verdicts = {}, fixes = {}, finals = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
+const live = () => $("fLive").checked;   // "Éles review": only then are decisions and listening saved
 let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve(), played = new Set(), seq = null;
 const $ = id => document.getElementById(id);
 const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined && txt !== null) e.textContent = txt; return e; };
@@ -241,6 +248,7 @@ function renderCard(){
     r.append(lab, a);
     if (name.length === 1 && draft) {
       const b = el("button", "pick" + (picked ? " on" : ""), picked ? "✓ Ezt fogadom el" : "Ez a jó");
+      if (!live()) b.disabled = true;
       b.onclick = () => { [...draft.tags].filter(isPick).forEach(t => draft.tags.delete(t)); draft.tags.add("változat:" + name); played.add(c.id); pending = true; flushSave(); renderCard(); };
       r.append(b);
     } else r.append(el("span"));
@@ -250,7 +258,7 @@ function renderCard(){
 
   if (locked) root.append(el("div", "ready yes", "🔒 Véglegesítve – nem módosítható."));
   else {
-    const dec = el("div", "decide");
+    const dec = el("div", "decide" + (live() ? "" : " off"));
     dec.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Csak ha hibás: kattints a hibára, vagy írd le, mi a gond. Ha semmit nem jelölsz, rendben van."));
     if (!c.suggested) {
       const chips = el("div", "chips");
@@ -264,7 +272,15 @@ function renderCard(){
     const ta = el("textarea"); ta.id = "comment"; ta.rows = 2; ta.placeholder = c.suggested ? "pl. magyar legyen" : "Ha egyik gomb sem fedi: mi a hiba? (pl. „a »siker« szót »sziker«-nek mondja”, „vékony a hang”, „kétszer mondja”)";
     ta.value = draft.comment; ta.oninput = () => { draft.comment = ta.value; scheduleSave(false); }; ta.onblur = flushSave;
     const ss = el("div", "savestate", v && !fresh ? "Mentve ✓" : ""); ss.id = "saveState";
-    dec.append(ta, ss);
+    const rb = el("button", "resetbtn", "↺ Döntés törlése (vissza „nem hallgatott” állapotba)");
+    rb.onclick = async () => {
+      played.delete(c.id); draft.tags.clear(); draft.comment = ""; pending = false; clearTimeout(saveTimer);
+      delete verdicts[c.id];
+      try { await api("/api/verdict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:c.id, speaker:c.speaker, verdict:"clear", comment:"", tags:[]})}); toast("Döntés törölve"); }
+      catch (e) { toast("Nem sikerült: " + e.message); }
+      updateRow(c.id); progress(); renderCard();
+    };
+    dec.append(ta, ss, rb);
     root.append(dec);
   }
   const det = el("div"); det.id = "detail"; det.append(el("p", "head", "Mérések betöltése…"));
@@ -309,6 +325,7 @@ function bodyOf(d){
 function scheduleSave(immediate){ if (!draft) return; pending = true; setSaveState("Módosítva…", "dirty"); clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, immediate ? 0 : 700); }
 function flushSave(){
   clearTimeout(saveTimer);
+  if (!live()) { pending = false; return saveChain; }
   if (!pending || !draft) return saveChain;
   pending = false;
   const body = bodyOf(draft); body.ts = new Date().toISOString();
@@ -336,6 +353,7 @@ function updateRow(id){ const r = document.querySelector(`.row[data-id="${CSS.es
 
 // ---- lejátszás: kijelöléskor angol, majd a magyar (vagy A, B, C); a végighallgatott, jelöletlen klip rendben van
 function logListen(c, side, a){
+  if (!live()) return;
   const sec = Math.min(a.currentTime || 0, a.duration || 0);
   if (sec > 0.05 && !a.dataset.logged) { a.dataset.logged = "1";
     fetch("/api/listen", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:c.id, speaker:c.speaker, which:side === "en" ? "en" : "hu", seconds:sec})}).catch(() => {}); }
@@ -345,7 +363,7 @@ function onEnded(c, side){
   if (seq && seq.length) { playNext(); return; }
   seq = null;
   const s = sides(c);
-  if (side === s[s.length - 1] && draft && draft.id === c.id && !finals[c.id]) {
+  if (live() && side === s[s.length - 1] && draft && draft.id === c.id && !finals[c.id]) {
     played.add(c.id);
     if (![...draft.tags].some(t => !isPick(t)) && !draft.comment.trim() && !c.suggested) { pending = true; flushSave(); setSaveState("Rendben ✓ (végighallgatva)", "ok"); }
   }
@@ -395,6 +413,10 @@ async function pollStatus(){
 }
 
 ["fSpeaker", "fStatus"].forEach(id => $(id).onchange = () => applyFilters(true));
+function paintMode(){ const l = live(); const m = document.querySelector(".mode"); m.className = "mode " + (l ? "live" : "browse");
+  $("modeText").textContent = l ? "Éles review – a döntések és a végighallgatás mentődnek" : "Csak nézelődés – semmi nem mentődik"; }
+$("fLive").checked = localStorage.getItem("tf2hu_live") === "1"; paintMode();
+$("fLive").onchange = () => { localStorage.setItem("tf2hu_live", live() ? "1" : "0"); paintMode(); renderCard(); };
 $("fSearch").oninput = () => applyFilters(true);
 (function(){ const sp = $("split"), saved = localStorage.getItem("tf2hu_sidebar_w");
   if (saved) document.body.style.setProperty("--sw", saved + "px");
