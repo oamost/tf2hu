@@ -11,6 +11,7 @@ say() { echo "[$(date -Is)] apply_review $S: $*"; }
 step() { # step <interpreter> <name>
   say "$2"; nice -n 15 "$1" -m run.apply_review "$2" --speaker "$S" --round "$R" || { say "$2 FAILED rc=$?"; exit 1; }
 }
+step "$T/venv/bin/python" choose
 step "$T/venv/bin/python" plan
 step "$T/venv/bin/python" reword
 step "$T/venv/bin/python" retext
@@ -19,5 +20,6 @@ step "$T/venv/bin/python" revert-keep
 step "$T/venv/bin/python" drama3
 step "$T/rvc_env/bin/python" select
 step "$T/venv/bin/python" rvc
+step "$T/venv/bin/python" candidates
 step "$T/venv/bin/python" record
 say "done"

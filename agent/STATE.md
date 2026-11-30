@@ -2,6 +2,10 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30 ~07:30: DASHBOARD működés + 3 változat (owner)
+- Kijelöléskor auto-lejátszás (EN → HU vagy EN → A → B → C); Space = következő klip; végigszólt + nincs jelölés = rendben (módosítható). Hibagombok a v1 leggyakoribb hibái szerint (maradjon angol, újragenerálás, kiejtés, vékony, duplázott, torz, érthetetlen, angolos, érzelemszegény, levágott szóvég, lassú). Kör lezárása (finalize) csak az owner „xy kész” jelzésére.
+- Javításkor mindhárom Drama 3 változat végigmegy a pipeline-on: apply_review `candidates` (RVC → izolátor → preview mastering, `review_candidates/`, `out/preview/candidates/`, `state/review/candidates.json`, GPU) → dashboard A/B/C + „Ez a jó” (`változat:X` tag) → `choose` lépés telepíti. Második hiba → `reword` kapu (LLM 3 szóváltozat).
+- Mérők: hangerő (eredeti = baseline, cél +3 dB), vékonyság (`voice_metrics.tsv`, 1223 jelzés, két jel együtt), „⚠ szó” (628: kockázatos szó, levágott szóvég, angolos betű s→sz/gy→g/c→cs).
 ## 2026-11-30 ~06:30: DASHBOARD = v1 kinézet + v2 kérések (owner: az új v2 felület nem kellett)
 - review.html: a régi felület; csak EN (eredeti, baseline) + HU (pakk) lejátszó; Space = EN→HU, ↑/↓; csak hibát jelöl (okok + Érzelemszegény), végigszólt = rendben; „⚠ szó”, „vékony?” jelvény; hangerő-mérő (eredeti vs magyar, cél +3 dB); hangszín (félhang, mélyhang-arány); beszélő-idők; készültség; F5 rejtve; gépi angol-javaslatok: státusz-szűrő „EN · Gépi javaslat”.
 - Owner: hangerő baseline = az eredeti sor → preview v7 = klipenként EN LUFS +3 dB (`out/preview/run_v7.sh`, a végén atomikus csere + `src_current` → src_v7). Telepítés a játék bezárása után.
@@ -11,7 +15,7 @@
 - Backend: `listens2` tábla, `/api/listen`, `/api/listen-sums`, `/api/ready` (`run/review_ready.py` → `state/review/ready.json`, `pitch_offsets.json`). Python: `common/tts_lexicon.py` + `mapping/tts_lexicon.tsv` (30 jelölt), `run/word_flags.py` (545 klip), apply_review tag-alapú, F5 kivezetve.
 - Minden beszélő „készül” (izolátor, pitch, F5-csere = GPU). Utána: preview_master `--src final` → `src_current` + `FROM_FINAL` jelző → review_ready.
 ## 2026-11-30 ~02:40: REVIEW v2 INDUL (owner)
-- **Review-állapot RESETELVE** (mentés: `state/backup_review_reset_20261130_0225/review.db`); a keep-angol szabályok (lines.tsv rule=copy) maradtak.
+- **Review-állapot RESETELVE** (mentés: `state/backup_review_reset_20261130_0226/review.db`); a keep-angol szabályok (lines.tsv rule=copy) maradtak.
 - Terv + checklist (20 pont): `agent/tasks/review-v2-plan.md`; dashboard spec: `review-v2-dashboard.md` → MÉG NINCS ELINDÍTVA (DeepSeek limit, owner: ebben a sessionben Qwen tilos); két részre bontandó (A: Python, B: dashboard). F5 megszűnik; D3-hibák alternatív szavakkal.
 - Izolátor CPU-n 27,5 s/klip (~90 óra) → GPU-sor. Preview v6 kész (median −9,7 LUFS, check 0 hiba), TELEPÍTÉS a játék bezárása után.
 ## 2026-11-30 ~01:30: KIEJTÉS-SZÓTÁR TERV + PREVIEW v6

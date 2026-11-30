@@ -7,7 +7,7 @@ namespace Tf2hu.Dashboard.Services;
 /// <summary>The reviewable clips (rule tts / rvc_only with at least one produced Hungarian variant), cached for 20 s.</summary>
 public class CatalogService
 {
-    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu" };   // review v2 plays en + hu
+    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C" };   // review v2 plays en + hu
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
     readonly MetricsService _m;
@@ -52,6 +52,12 @@ public class CatalogService
             static double? Num(string v) => double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
             var voice = Tsv.Read(Path.Combine(_p.ReviewDir, "voice_metrics.tsv"))   // run.voice_metrics: pitch + low-band vs the original
                 .GroupBy(r => r.GetValueOrDefault("id", "")).ToDictionary(g => g.Key, g => g.First());
+            // review v2: every candidate of a fix round (run.apply_review candidates) -> variants A/B/C
+            var cands = new Dictionary<string, System.Text.Json.JsonElement>();
+            var cpath = Path.Combine(_p.ReviewDir, "candidates.json");
+            if (File.Exists(cpath))
+                try { foreach (var p in System.Text.Json.JsonDocument.Parse(File.ReadAllText(cpath)).RootElement.EnumerateObject()) cands[p.Name] = p.Value.Clone(); }
+                catch (System.Text.Json.JsonException) { }
             var loud = Tsv.Read(Path.Combine(preview, "src_current_table.tsv"))
                 .GroupBy(r => r.GetValueOrDefault("path", "")).ToDictionary(g => g.Key, g => g.First());
             var clips = new List<Clip>();
@@ -78,6 +84,21 @@ public class CatalogService
                 if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
                 else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack")) continue;
                 var id = RowKey(row.GetValueOrDefault("id", ""), path);
+                List<string>? takes = null; string installed = "", takeInfo = "";
+                if (!keepOriginal && cands.TryGetValue(id, out var ce) && ce.TryGetProperty("takes", out var tk))
+                {
+                    takes = new();
+                    var info = new List<string>();
+                    foreach (var t in tk.EnumerateArray())
+                    {
+                        var label = t.GetProperty("label").GetString() ?? "";
+                        var wav = t.GetProperty("wav").GetString() ?? "";
+                        if (label.Length == 1 && File.Exists(wav)) { found[label] = wav; takes.Add(label); }
+                        info.Add($"{label}: {(t.TryGetProperty("hyp", out var h) ? h.GetString() : "")}");
+                    }
+                    installed = ce.TryGetProperty("installed", out var ins) ? ins.GetString() ?? "" : "";
+                    takeInfo = string.Join(" · ", info);
+                }
                 files[id] = found;
                 var sum = _m.Summary(id);
                 clips.Add(new Clip(id, speaker, path, row.GetValueOrDefault("category", ""), rule, row.GetValueOrDefault("tags", ""),
@@ -91,7 +112,8 @@ public class CatalogService
                     voice.TryGetValue(id, out var vm) ? Num(vm.GetValueOrDefault("semitones", "")) : null,
                     voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_en", "")) : null,
                     voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_hu", "")) : null,
-                    voice.TryGetValue(id, out vm) && vm.GetValueOrDefault("thin", "") == "1"));
+                    voice.TryGetValue(id, out vm) && vm.GetValueOrDefault("thin", "") == "1",
+                    takes, installed, takeInfo));
             }
             (_clips, _files, _at) = (clips, files, DateTime.UtcNow);
         }

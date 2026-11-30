@@ -115,7 +115,8 @@ def now() -> str:
 
 # Review v2 reason chips (dashboard tags) -> action.  F5 is abolished (owner 2026-11-30): Drama 3 errors are fixed
 # with fresh seeds, varied tags or alternative wording (text overrides / tts_lexicon), never with F5.
-TAG_ACTIONS = {"érzelemszegény": "drama3_tags", "magyar legyen": "revert_keep", "angol maradjon": "keep_original"}
+TAG_ACTIONS = {"érzelemszegény": "drama3_tags", "magyar legyen": "revert_keep", "angol maradjon": "keep_original",
+               "maradjon angol": "keep_original"}
 
 
 def classify(comment: str, tags=None) -> str:
@@ -638,6 +639,102 @@ def step_rvc(speaker: str) -> None:
         raise SystemExit(rc)
 
 
+# ------------------------------------------------------------------ review v2: all 3 candidates go through the pipeline
+LABELS = "ABC"
+CAND_ROOT = paths.DATA / "review_candidates"            # <k>/{tts,converted,final}/<speaker>/<rel>.wav
+CAND_PREVIEW = paths.DATA / "out" / "preview" / "candidates"   # <k>/<speaker>/<rel>.wav (mastered like the preview pack)
+CAND_JSON = paths.STATE / "review" / "candidates.json"
+
+
+def ranked_candidates(res: dict) -> list[dict]:
+    """The round's candidates in the select order (best first), at most 3: A = the installed default."""
+    return list(res.get("all", []))[:len(LABELS)]
+
+
+def step_candidates(speaker: str) -> None:
+    """Owner rule (2026-11-30): every candidate of a fix round is shown, nobody knows the best take in advance.
+
+    Each of the (up to) 3 Drama 3 candidates runs RVC -> voice isolator -> preview mastering into its own root; the
+    dashboard plays A/B/C and the owner picks one (``choose`` installs it).  Needs the GPU (RVC + isolator)."""
+    results = json.loads((WORK / f"{speaker}.select.json").read_text(encoding="utf-8")) if (WORK / f"{speaker}.select.json").is_file() else {}
+    lines = lines_of(speaker)
+    todo = {i: ranked_candidates(r) for i, r in results.items() if i in lines and ranked_candidates(r)}
+    if not todo:
+        print("candidates: nothing"); return
+    rows = read_rows(paths.STATE / "lines.tsv")
+    env_py = {"rvc": paths.THIRDPARTY / "rvc_env" / "bin" / "python", "iso": paths.THIRDPARTY / "isolator_env" / "bin" / "python"}
+    for k, label in enumerate(LABELS):
+        ids = [i for i, c in todo.items() if len(c) > k]
+        if not ids:
+            continue
+        root = CAND_ROOT / str(k)
+        table = root / f"{speaker}.lines.tsv"
+        root.mkdir(parents=True, exist_ok=True)
+        with table.open("w", encoding="utf-8", newline="") as fh:
+            fh.write("\t".join(rows[0].keys()) + "\n")
+            for r in rows:
+                if r["speaker"] == speaker and row_key(r) in ids:
+                    fh.write("\t".join(r.values()) + "\n")
+        for i in ids:
+            dst = output_path(speaker, lines[i]["path"], root / "tts")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(WORK / "cands" / i / todo[i][k]["file"], dst)
+        for cmd in ([str(env_py["rvc"]), "-m", "pipeline.rvc_batch", "--speaker", speaker, "--lines", str(table),
+                     "--tts-root", str(root / "tts"), "--out-root", str(root / "converted")],
+                    [str(env_py["iso"]), "-m", "pipeline.voice_isolator", "--speaker", speaker,
+                     "--src-root", str(root / "converted"), "--dst-root", str(root / "final"), "--state-root", str(root / "state")],
+                    [sys.executable, "-m", "run.preview_master", "--speaker", speaker, "--src", str(root / "final"),
+                     "--out", str(CAND_PREVIEW / str(k)), "--no-copy"]):
+            print(f"candidates {label}: run", " ".join(cmd[2:5]), flush=True)
+            rc = subprocess.run(cmd, check=False).returncode
+            if rc != 0:
+                raise SystemExit(f"candidates {label}: {cmd[2]} rc={rc}")
+    data = json.loads(CAND_JSON.read_text(encoding="utf-8")) if CAND_JSON.is_file() else {}
+    for i, cands in todo.items():
+        rel = relative_clip(lines[i]["path"]) + ".wav"
+        data[i] = {"speaker": speaker, "round": ROUND, "installed": "A",
+                   "takes": [{"label": LABELS[k], "file": c["file"], "hyp": c.get("hyp", ""), "wer": c.get("wer"),
+                              "wav": str(CAND_PREVIEW / str(k) / speaker / rel)} for k, c in enumerate(cands)]}
+    CAND_JSON.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CAND_JSON.with_suffix(".json.tmp"); tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8"); os.replace(tmp, CAND_JSON)
+    print(f"candidates: {len(todo)} clips with {sum(len(c) for c in todo.values())} takes -> {CAND_JSON}")
+
+
+def chosen_label(tags) -> str | None:
+    """The owner's pick from the verdict tags (``változat:B``)."""
+    tags = json.loads(tags) if isinstance(tags, str) else (tags or [])
+    for tag in tags:
+        if isinstance(tag, str) and tag.startswith("változat:") and tag[-1:] in LABELS:
+            return tag[-1]
+    return None
+
+
+def step_choose(speaker: str) -> None:
+    """Install the take the owner picked (accept + tag ``változat:X``): its TTS take and its RVC conversion."""
+    if not CAND_JSON.is_file():
+        print("choose: no candidates"); return
+    data = json.loads(CAND_JSON.read_text(encoding="utf-8"))
+    con = connect()
+    picks = {i: chosen_label(t) for i, t in con.execute("SELECT clip_id, tags FROM verdicts WHERE speaker=? AND verdict='accept'", (speaker,))}
+    con.close()
+    lines, n = lines_of(speaker), 0
+    for clip_id, label in picks.items():
+        item = data.get(clip_id)
+        if not label or not item or item.get("installed") == label or clip_id not in lines:
+            continue
+        k = LABELS.index(label)
+        path = lines[clip_id]["path"]; rel = relative_clip(path) + ".wav"
+        for src, dst in ((output_path(speaker, path, CAND_ROOT / str(k) / "tts"), output_path(speaker, path)),
+                         (CAND_ROOT / str(k) / "converted" / speaker / rel, paths.CONVERTED / speaker / rel),
+                         (CAND_ROOT / str(k) / "final" / speaker / rel, paths.FINAL / speaker / rel)):
+            if src.is_file():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                tmp = dst.with_name(dst.name + ".choose.tmp"); shutil.copy2(src, tmp); os.replace(tmp, dst)
+        item["installed"] = label; n += 1
+    tmp = CAND_JSON.with_suffix(".json.tmp"); tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8"); os.replace(tmp, CAND_JSON)
+    print(f"choose: {n} clips switched to the owner's pick")
+
+
 def step_record(speaker: str) -> None:
     sel_path = WORK / f"{speaker}.select.json"
     sel = json.loads(sel_path.read_text(encoding="utf-8")) if sel_path.is_file() else {}
@@ -744,7 +841,8 @@ def step_finals_check(speaker: str) -> None:
 
 
 STEPS = {"retext": step_retext, "finalize": step_finalize, "unfinalize": step_unfinalize, "finals-check": step_finals_check, "plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record,
-         "suggest-keep": step_suggest_keep, "revert-keep": step_revert_keep, "reword": step_reword}
+         "suggest-keep": step_suggest_keep, "revert-keep": step_revert_keep, "reword": step_reword,
+         "candidates": step_candidates, "choose": step_choose}
 
 
 def main(argv: list[str] | None = None) -> int:

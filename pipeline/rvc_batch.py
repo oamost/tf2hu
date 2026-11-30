@@ -457,6 +457,8 @@ def main(argv=None) -> int:
                         help="converted root (default: paths.CONVERTED)")
     parser.add_argument("--lines", type=Path, default=None,
                         help="lines table (default: state/lines.tsv)")
+    parser.add_argument("--tts-root", type=Path, default=None,
+                        help="TTS take root (default: paths.TTS); review candidates use their own root")
     parser.add_argument("--chunk-size", type=int, default=CHUNK_SIZE,
                         help=f"clips per RVC CLI call (default {CHUNK_SIZE})")
     parser.add_argument("--dry-run", action="store_true",
@@ -473,7 +475,7 @@ def main(argv=None) -> int:
     if args.lines is not None and not args.lines.is_file():
         parser.error(f"lines table not found: {args.lines}")
     return run(speaker=args.speaker, lines=args.lines, limit=args.limit,
-               params_file=args.params, out_root=args.out_root,
+               params_file=args.params, out_root=args.out_root, tts_root=args.tts_root,
                chunk_size=args.chunk_size, dry_run=args.dry_run)
 
 

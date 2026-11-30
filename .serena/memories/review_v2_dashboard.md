@@ -1,5 +1,5 @@
 # Review v2 (2026-11-30): reset + QA dashboard
-- Review tables were reset (backup state/backup_review_reset_20261130_0225/review.db). keep-English rules live in
+- Review tables were reset (backup state/backup_review_reset_20261130_0226/review.db). keep-English rules live in
   mapping/keep_original.tsv (note "machine suggestion" = unconfirmed machine pick; apply_review.suggested_keeps reads it).
 - review.html v2 plays only two variants: "en" (out/preview/review_en, levelled by run.review_en) and "hu" (the newest
   preview pack out/preview/tf2hu_hungarian_vo = 1:1 with the game). HU length from out/preview/src_current (symlink).

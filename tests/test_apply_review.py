@@ -171,3 +171,9 @@ def test_needs_reword_only_second_failures_without_three_variants():
     rounds = {"B": 1, "C": 2, "D": 1}
     overrides = {"D": {"variants": ["x", "y", "z"]}, "C": {"variants": ["x"]}}
     assert ar.needs_reword(items, rounds, overrides) == ["B", "C"]
+
+
+def test_chosen_label_and_ranked_candidates():
+    assert ar.chosen_label('["változat:B"]') == "B"
+    assert ar.chosen_label(["kiejtés"]) is None
+    assert [c["file"] for c in ar.ranked_candidates({"all": [{"file": "a"}, {"file": "b"}, {"file": "c"}, {"file": "d"}]})] == ["a", "b", "c"]

@@ -219,11 +219,13 @@ def main(argv=None) -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--jobs", type=int, default=10)
     parser.add_argument("--no-eq", action="store_true")
+    parser.add_argument("--no-copy", action="store_true", help="skip the kept-English rows (review candidates)")
     args = parser.parse_args(argv)
     src, out_root = Path(args.src), Path(args.out)
     jobs, per_speaker = [], {}
     for r in read_rows(paths.STATE / "lines.tsv"):
-        if r["rule"] not in ("tts", "rvc_only", "copy") or (args.speaker and r["speaker"] != args.speaker):
+        if r["rule"] not in ("tts", "rvc_only", "copy") or (args.speaker and r["speaker"] != args.speaker) \
+                or (args.no_copy and r["rule"] == "copy"):
             continue
         en = paths.INPUT / r["path"]
         hu = en if r["rule"] == "copy" else src / r["speaker"] / (relative_clip(r["path"]) + ".wav")

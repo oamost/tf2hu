@@ -6,7 +6,7 @@ post-isolator take with the preview-pack mastering, levels 1:1 with the newest p
 
 | # | Request | Plan | Needs | Status |
 |---|---|---|---|---|
-| 1 | Reset all review state, no history shown | backup `state/backup_review_reset_20261130_0225/review.db`, 5 tables emptied | - | DONE |
+| 1 | Reset all review state, no history shown | backup `state/backup_review_reset_20261130_0226/review.db`, 5 tables emptied | - | DONE |
 | 2 | Simple, human-QA dashboard, little scrolling | spec `review-v2-dashboard.md` (compact rows, one focused item, details collapsed) | me | DONE (review.html v2) |
 | 3 | Feedback only on faulty clips; no feedback = passed | pass = HU played to the end AND no flag (owner choice) | dashboard | DONE |
 | 4 | Space plays EN then HU for the focused item | Space = EN then HU; arrows = prev/next (owner asked; overrides the old no-shortcut rule) | dashboard | DONE |
