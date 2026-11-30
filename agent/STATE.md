@@ -2,6 +2,10 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30 ~02:40: REVIEW v2 INDUL (owner)
+- **Review-állapot RESETELVE** (mentés: `state/backup_review_reset_20261130_0225/review.db`); a keep-angol szabályok (lines.tsv rule=copy) maradtak.
+- Terv + checklist (20 pont): `agent/tasks/review-v2-plan.md`; dashboard spec: `review-v2-dashboard.md` → impl-free fut (ses_dd5562d83ffeWMAUvYJQO07F8z). F5 megszűnik; D3-hibák alternatív szavakkal.
+- Izolátor CPU-n 27,5 s/klip (~90 óra) → GPU-sor. Preview v6 kész (median −9,7 LUFS, check 0 hiba), TELEPÍTÉS a játék bezárása után.
 ## 2026-11-30 ~01:30: KIEJTÉS-SZÓTÁR TERV + PREVIEW v6
 - Owner: kicsit hangosabb kell → v6 (TARGET −9 LUFS) épül háttérben (`out/preview/run_v6.sh`, régi pakk → `_v5`); TELEPÍTÉS CSAK HA A JÁTÉK NEM FUT (owner játszik).
 - Szóvégi „c” csak 27 %-ban jó (k/cs/g), őrtorony 21 %, francba 35 %, férgek 36 %. Terv: `mapping/tts_lexicon.tsv` + dashboard „⚠ szó” jelzés = `agent/tasks/word-lexicon-01.md` (impl-free, DeepSeek-cooldown miatt automatizálva 02:45-re), GPU A/B: `gpu-next.md` 2b.

@@ -12,7 +12,7 @@ post-isolator take with the preview-pack mastering, levels 1:1 with the newest p
 | 4 | Space plays EN then HU for the focused item | Space = EN then HU; arrows = prev/next (owner asked; overrides the old no-shortcut rule) | dashboard | spec |
 | 5 | Only EN + final HU per item (no Drama3/RVC stages) | HU = pack file of the newest preview build (isolator -> preview_master); EN = original levelled to the same target | pipeline + dashboard | spec |
 | 6 | Levels 1:1 with the newest preview pack | the dashboard plays the pack files themselves; EN reference levelled by the same chain (no tempo/EQ) | pipeline | todo |
-| 7 | Voice isolator on every RVC clip | `pipeline.voice_isolator` converted -> final/; CPU test running (looks too slow: GPU) | GPU likely | measuring |
+| 7 | Voice isolator on every RVC clip | `pipeline.voice_isolator` converted -> final/; CPU measured 27.5 s/clip (~90 h for 12k): GPU only | GPU | gpu queue |
 | 8 | Expandable details per item | collapsed panel: engine, ASR transcripts, WER, lexicon words, pitch, fix history | dashboard | spec |
 | 9 | Per speaker: total EN time, HU time, listened time | header: sum EN dur, sum HU dur, sum of played seconds (new listen log) | dashboard | spec |
 | 10 | English-only lines not shown | rule=copy rows hidden; machine suggestions (621, note "machine suggestion" in mapping/keep_original.tsv) in a collapsed quick list with "Legyen magyar" | dashboard + apply_review | spec |
@@ -23,7 +23,7 @@ post-isolator take with the preview-pack mastering, levels 1:1 with the newest p
 | 15 | Global pronunciation lexicon (férgek, francba, őrtorony, final -c) | `word-lexicon-01.md` (lexicon + respell/replace), A/B on GPU, owner approves; dashboard "⚠ szó" badge goes into v2 | worker + GPU | spec |
 | 16 | Truncated word endings (harminc -> harmin/harmink) visible on the dashboard | word_flags (both ASRs) -> "⚠ szó" badge with what the ASR heard | worker + GPU refresh | spec |
 | 17 | Thin / too high voices | RVC pitch fix (13/17 at the +4 clamp; heavy +10 st) | GPU | gpu-next 1 |
-| 18 | Slightly louder | preview v6 (-9 LUFS) | CPU | building |
+| 18 | Slightly louder | preview v6 (-9 LUFS): built, median -9.7 LUFS, check 0 problems | CPU | built, install when the game is closed |
 | 19 | Re-review old-accepted + never-reviewed clips in v2 | all clips start unheard after the reset; speaker unlocked when ready (#20) | - | by design |
 | 20 | Per-speaker readiness | `state/review/ready.json`: isolator done, pitch OK, no F5 take left, lexicon applied; the dashboard shows "kész / készül" | pipeline | todo |
 
