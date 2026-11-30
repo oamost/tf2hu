@@ -367,6 +367,54 @@ def work_ids(speaker: str, actions: tuple[str, ...]) -> list[tuple[str, str, str
     return items
 
 
+# ------------------------------------------------------------------ second failure -> the LLM rewords the line
+REWORD_MIN_VARIANTS = 3   # one reworded tts_text per Drama 3 candidate of the round
+
+
+def needs_reword(items, regen_rounds: dict[str, int], overrides: dict[str, dict]) -> list[str]:
+    """Ids rejected again after at least one regeneration round that still lack >= 3 reworded variants.
+
+    Owner rule (2026-11-30): a clip that is still faulty at its second review gets a WORD-LEVEL rewrite by the LLM
+    (alternative words / phrasing, same meaning, fitting the original length) and the 3 Drama 3 candidates of the
+    round use the 3 rewritten texts (``fix_work/<speaker>.r<N>.text_overrides.tsv``)."""
+    out = []
+    for clip_id, _comment, _action in items:
+        if regen_rounds.get(clip_id, 0) >= 1 and len(overrides.get(clip_id, {}).get("variants", [])) < REWORD_MIN_VARIANTS:
+            out.append(clip_id)
+    return out
+
+
+def step_reword(speaker: str) -> None:
+    """Gate before the Drama 3 step: list the second-failure clips that need the LLM's reworded variants and stop."""
+    items = work_ids(speaker, ("drama3", "drama3_tags"))
+    con = connect()
+    rounds = dict(con.execute("""SELECT clip_id, COUNT(*) FROM fix_log WHERE action IN ('drama3','drama3_tags','f5')
+                                 GROUP BY clip_id""").fetchall())
+    con.close()
+    missing = needs_reword(items, rounds, text_overrides(speaker))
+    path = WORK / f"{speaker}.r{ROUND}.reword_needed.tsv"
+    if not missing:
+        print("reword: nothing (no second failures without reworded variants)")
+        if path.is_file():
+            path.unlink()
+        return
+    lines, comments = lines_of(speaker), {i: c for i, c, _ in items}
+    english = {r["path"]: r["english"] for r in read_rows(paths.STATE / "english.tsv")} if (paths.STATE / "english.tsv").is_file() else {}
+    flags = {r["id"]: r.get("heard", "") or r.get("words", "") for r in read_rows(paths.STATE / "review" / "word_flags.tsv")} \
+        if (paths.STATE / "review" / "word_flags.tsv").is_file() else {}
+    WORK.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(("id", "failed_rounds", "hungarian", "tts_text", "english", "original_duration_sec", "comment", "word_flags"))
+        for i in missing:
+            r = lines.get(i, {})
+            w.writerow((i, rounds.get(i, 0), r.get("hungarian", ""), r.get("tts_text", ""), english.get(r.get("path", ""), ""),
+                        r.get("original_duration_sec", ""), comments.get(i, "").replace("\t", " "), flags.get(i, "")))
+    print(f"reword: {len(missing)} clips failed again after a fix -> the LLM must write {REWORD_MIN_VARIANTS} reworded tts_text "
+          f"variants each into {WORK / f'{speaker}.r{ROUND}.text_overrides.tsv'} (columns id, hungarian, variants, note); list: {path}")
+    raise SystemExit(3)
+
+
 def also_d3_ids() -> set[str]:
     """``APPLY_ALSO_D3``: ids that must get Drama 3 candidates although their comment classified them as F5-only.
 
@@ -696,7 +744,7 @@ def step_finals_check(speaker: str) -> None:
 
 
 STEPS = {"retext": step_retext, "finalize": step_finalize, "unfinalize": step_unfinalize, "finals-check": step_finals_check, "plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record,
-         "suggest-keep": step_suggest_keep, "revert-keep": step_revert_keep}
+         "suggest-keep": step_suggest_keep, "revert-keep": step_revert_keep, "reword": step_reword}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -164,3 +164,10 @@ def test_suggested_keeps_come_from_the_mapping_notes(tmp_path, monkeypatch):
                                         "heavy\ta.mp3\tH-1\t[EN]\tspeech\tcopy\n"
                                         "heavy\tb.mp3\tH-2\t[EN]\tspeech\tcopy\n", encoding="utf-8")
     assert ar.suggested_keeps(None, "heavy") == {"H-1"}
+
+
+def test_needs_reword_only_second_failures_without_three_variants():
+    items = [("A", "", "drama3"), ("B", "", "drama3"), ("C", "", "drama3_tags"), ("D", "", "drama3")]
+    rounds = {"B": 1, "C": 2, "D": 1}
+    overrides = {"D": {"variants": ["x", "y", "z"]}, "C": {"variants": ["x"]}}
+    assert ar.needs_reword(items, rounds, overrides) == ["B", "C"]

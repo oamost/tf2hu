@@ -44,6 +44,11 @@ and records the fixes in the `fixes` table of `state/review/review.db` (the dash
 rejection beats the Whisper gate (never let `tts_verify` swap a rejected take back); **finalizing is done only by the LLM** after the owner closes a review wave and hands over the report:
 `python -m run.apply_review finalize --speaker X` (accepted + applied keep_original -> `finals` table with SHA-256 of the delivered files; the dashboard locks them, the API answers 409; `finals-check` detects drift; `unfinalize` only on the owner's explicit request); `keep_original` = `rule=copy` via `mapping/keep_original.tsv` (also applied by `mapping/lines.py`).
 
+Review v2 rules (owner, 2026-11-30): F5 is abolished; every fix round makes 3 Drama 3 candidates with 3 seeds; a clip rejected
+AGAIN after a fix stops `apply_review.sh` at the `reword` step (exit 3, list in `fix_work/<sp>.r<N>.reword_needed.tsv`): the LLM writes
+3 word-level rewrites per clip (same meaning, fits the original length, avoids the risky words of `mapping/tts_lexicon.tsv`) into
+`fix_work/<sp>.r<N>.text_overrides.tsv` (id, hungarian, variants `a||b||c`, note) and reruns; each candidate uses one rewrite.
+
 ## Conventions
 - Code, comments, commit messages in English; README and talking to the user in Hungarian. Small commits, push finished work (see the global rules).
 - Keep `agent/STATE.md` (<= 80 lines) current after every step; mark README rows `kész` only after re-running the acceptance command yourself.

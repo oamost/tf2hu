@@ -12,6 +12,7 @@ step() { # step <interpreter> <name>
   say "$2"; nice -n 15 "$1" -m run.apply_review "$2" --speaker "$S" --round "$R" || { say "$2 FAILED rc=$?"; exit 1; }
 }
 step "$T/venv/bin/python" plan
+step "$T/venv/bin/python" reword
 step "$T/venv/bin/python" retext
 step "$T/venv/bin/python" keep
 step "$T/venv/bin/python" revert-keep

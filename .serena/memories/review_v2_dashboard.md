@@ -8,3 +8,5 @@
 - Played seconds: table listens2 (/api/listen, /api/listen-sums). Readiness: run.review_ready -> state/review/ready.json
   (isolator done, |pitch offset| <= 1.5 st from state/review/pitch_offsets.json, no F5 take, src_current/FROM_FINAL).
 - Word risk: mapping/tts_lexicon.tsv (only respell+approved rows change TTS input) + run.word_flags -> word_flags.tsv.
+- Second failure rule: apply_review.sh `reword` gate (exit 3) -> LLM writes 3 reworded tts_text variants per clip in
+  fix_work/<sp>.r<N>.text_overrides.tsv; the 3 Drama 3 candidates of the round use them (one each).
