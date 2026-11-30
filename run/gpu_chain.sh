@@ -15,6 +15,7 @@ M=$DATA/state/gpu_chain
 GAME="/game/Steam/steamapps/common/Team Fortress 2/tf/custom"
 mkdir -p "$M"
 cd "$ROOT"
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True   # long two-voice lines OOM'd the default allocator (mann_brothers)
 say() { echo "[$(date '+%F %T')] $*"; }
 step() { # step <name> <command...>
   local name=$1; shift
@@ -27,7 +28,7 @@ SPEAKERS=$(awk -F'\t' 'NR>1 && $NF=="tts"{print $1}' $DATA/state/lines.tsv | sor
 # 0. keep the v1 RVC output (hard links: instant, the batch replaces files atomically)
 step backup_converted bash -c "[ -d $DATA/converted_v1 ] || cp -al $DATA/converted $DATA/converted_v1"
 for S in $SPEAKERS; do
-  step "rvc_$S" nice -n 15 $T/rvc_env/bin/python -m pipeline.rvc_batch --speaker "$S"
+  step "rvc_$S" bash -c "nice -n 15 $T/rvc_env/bin/python -m pipeline.rvc_batch --speaker $S || nice -n 15 $T/rvc_env/bin/python -m pipeline.rvc_batch --speaker $S --chunk-size 2"
 done
 for S in $SPEAKERS; do
   step "iso_$S" nice -n 15 $T/isolator_env/bin/python -m pipeline.voice_isolator --speaker "$S" --device cuda
