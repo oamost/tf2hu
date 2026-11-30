@@ -404,7 +404,12 @@ async function pollStatus(){
     const rdy = Object.values(p.ready || {}).filter(r => r.ready).length, tot = Object.keys(p.ready || {}).length;
     $("chip").textContent = `${p.now} · újragenerálás ${done.length}/${p.speakers.length} beszélő (${ok}/${all} klip) · review-ra kész ${rdy}/${tot} beszélő`;
     const box = el("div");
-    box.append(el("h3", null, "Újragenerálás (3 változat / klip, mind végig a pipeline-on)"));
+    const q = p.queue || {};
+    box.append(el("h3", null, "GPU-sor (./gpu.sh status | pause | resume)"));
+    box.append(el("p", ["ok", "finished", "paused"].includes(q.health) ? "okc" : null,
+      `${q.health || "?"} · ${q.message || ""}${q.step ? " · lépés: " + q.step + (q.step_minutes != null ? " (" + q.step_minutes + " perce)" : "") : ""}`));
+    const qpre = el("pre", "log"); qpre.textContent = (p.queueTail || []).join("\n"); box.append(qpre);
+    box.append(el("h3", null, "Újragenerálás 1. kör (3 változat / klip, mind végig a pipeline-on)"));
     const t = el("table", "m"); const hd = el("tr"); ["Beszélő", "Klipek", "Állapot", "Review-ra kész?"].forEach(h => hd.append(el("th", null, h))); t.append(hd);
     for (const s of p.speakers) {
       const r = p.ready?.[s.speaker];

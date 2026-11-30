@@ -5,7 +5,7 @@ and then `agent/STATE.md` (running jobs, next steps) at the start of every sessi
 do not restart finished tasks.
 
 ## Layout (the repository root holds entry points only)
-- Root: `README.md`, `AGENTS.md`, `rebuild.sh` (rebuild from scratch), `review.sh` + `review.html` (review dashboard). **No `.py` and no `.txt` files in the root.**
+- Root: `README.md`, `AGENTS.md`, `rebuild.sh` (rebuild from scratch), `review.sh` + `review.html` (review dashboard), `gpu.sh` (GPU queue control). **No `.py` and no `.txt` files in the root.**
 - `common/paths.py` (every path; `from common import paths`), `mapping/` (extraction, per-line table), `pipeline/` (synthesis, RVC, mastering, encoding),
   `run/` (runners, repair scripts, monitors), `dashboard/` (ASP.NET Core MVC + SQLite backend), `requirements/*.txt` (pinned env lists),
   `tests/` (pytest), `translation/` (the Hungarian corpus), `docs/` (REBUILD, ENVIRONMENT, DECISIONS, DONE), `agent/` (STATE, specs, reports; `agent/notes/` is not committed).
@@ -31,6 +31,13 @@ do not restart finished tasks.
   without the owner's approval**; the final QA is done by the owner on the dashboard at the very end.
 - A sweep must never write parameters from failed grid points (guard in `rvc_sweep`); a speaker without a valid sweep falls back to the default parameters.
 - Rows of `state/lines.tsv` without an id (584 nonspeech `rvc_only` rows) get `NS-<sha1(path)[:10]>` via `run/tts_batch.py: row_key` - use it everywhere ids are needed.
+
+## The review-v2 GPU queue (2026-12-01)
+Everything left before the owner's review runs as ONE resumable job: `run/gpu_queue.sh` (steps + markers in `state/gpu_queue/`, log `/tmp/gpu_queue.log`;
+bulk round 1 -> human/robot RVC training -> pitch_tune -> waits for `FULL_REVIEW_DONE` -> round 2 -> +2 variants -> main reconvert + isolator ->
+round-30 candidates -> mastering to `out/preview/src_v11` (NO game pack, owner) -> measurements -> verify). Control ONLY via `./gpu.sh status|pause|resume`
+(pause kills the queue's process group, repairs set-aside takes and checks training checkpoints). Clip lists are frozen once written. A watchdog automation
+polls `/api/pipeline` every 30 min and wakes the LLM on failed / stalled / dead. The dashboard plays `src_current` WAVs (fallback: the old pack).
 
 ## Review dashboard
 `./review.sh` toggles the server (`start|stop|restart|status|build`), `http://127.0.0.1:8765/`. Backend: ASP.NET Core MVC (`dashboard/`, .NET 10) + SQLite

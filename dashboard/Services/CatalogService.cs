@@ -83,6 +83,7 @@ public class CatalogService
                 Add("pack", Path.Combine(_p.Data, "pack", path));
                 if (found.TryGetValue("original", out var orig)) found["en"] = orig;           // the untouched original = the loudness baseline
                 Add("hu", Path.Combine(preview, "tf2hu_hungarian_vo", path));            // the newest preview pack = what the game plays
+                Add("hu", Path.Combine(preview, "src_current", speaker, rel + ".wav"));   // the newest mastered take (no game pack is built any more)
                 if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
                 else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack")) continue;
                 var id = RowKey(row.GetValueOrDefault("id", ""), path);

@@ -82,7 +82,23 @@ public class ApiController : Controller
             catch (IOException) { }
         var readyFile = Path.Combine(_p.ReviewDir, "ready.json");
         var ready = System.IO.File.Exists(readyFile) ? System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(readyFile)).RootElement.Clone() : default;
-        return Json(new { now = DateTime.Now.ToString("HH:mm:ss"), speakers, tail, ready });
+        object? queue = null;   // run.gpu_queue status (health: ok / paused / finished / failed / stalled / dead)
+        try
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo("/data/project/tf2hu/thirdparty/venv/bin/python", "-m run.gpu_queue status --write")
+                { WorkingDirectory = _p.Root, RedirectStandardOutput = true, UseShellExecute = false };
+            using var proc = System.Diagnostics.Process.Start(psi)!;
+            var text = proc.StandardOutput.ReadToEnd();
+            proc.WaitForExit(120000);
+            queue = System.Text.Json.JsonDocument.Parse(text).RootElement.Clone();
+        }
+        catch (Exception e) { queue = new { health = "unknown", message = e.Message }; }
+        string[] qtail = Array.Empty<string>();
+        if (System.IO.File.Exists("/tmp/gpu_queue.log"))
+            try { using var fs = new FileStream("/tmp/gpu_queue.log", FileMode.Open, FileAccess.Read, FileShare.ReadWrite); using var sr = new StreamReader(fs);
+                  qtail = sr.ReadToEnd().Split('\n').Where(l => l.Trim().Length > 0).TakeLast(12).ToArray(); }
+            catch (IOException) { }
+        return Json(new { now = DateTime.Now.ToString("HH:mm:ss"), speakers, tail, ready, queue, queueTail = qtail });
     }
 
     [HttpGet("/api/clips")]

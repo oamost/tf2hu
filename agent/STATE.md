@@ -2,12 +2,14 @@
 
 **Review v2: minden lépés az LLM-é, az owner csak a legvégén jön (17 beszélő "kész" + végső pakk telepítve). Qwen/DeepSeek ebben a munkában tilos.**
 
-## 2026-12-01 00:10: ÁLLAPOT
-- FUT: bulk regen 1. kör (`run/bulk_regen.sh`, BULK_ROUND=30, `/tmp/bulk_regen.log`, `state/bulk_regen/*.done`): admin..engineer kész, heavy fut.
-- FUT (vár): `run/after_bulk2.sh` (`/tmp/after_bulk2.log`, `state/after_bulk2/`): human/robot RVC tréning (9 zsoldos) → robot pitch → vár `state/review/emotion/FULL_REVIEW_DONE`-ra → 2. kör (changed_ids_full) → +2 változat → teljes újrakonvertálás új modellekkel → pitch check → pakk v11 + telepítés + mérések. Az after_bulk.sh LEÁLLÍTVA (kiváltva).
-- Robothang-javítás: `rvc_batch` a `vo/mvm/norm|mght` klipeket a `<sp>_robot`, minden mást a `<sp>_human` modellel konvertálja (ha mindkettő létezik).
-- Mondatonkénti tagek (owner 12-01): `pipeline/sentence_tags.fill` (apply + tts_batch.line_text): 2836 sor kitöltve, 2094 id a 2. körbe (`changed_ids_full.txt` 3067; mentés `.pre_sentences.txt`).
-- Teljes tag-átnézés: heavy, medic, merasmus, mann kész; hátra: administrator, blutarch, bombinomicon, demoman, engineer, pauling, pyro, redmond, scout, sniper, soldier, spy, wheatley (mondatonként is nézni). A végén `touch FULL_REVIEW_DONE`.
+## 2026-12-01 00:30: EGYETLEN GPU-SOR (owner: nincs több pakk; biztonságos pause/resume)
+- FUT: `run/gpu_queue.sh`, vezérlés CSAK `./gpu.sh status|pause|resume` (log `/tmp/gpu_queue.log`, jelzők `state/gpu_queue/`). Kiváltja: bulk_regen.sh, after_bulk2.sh (leállítva).
+- Lépések: bulk1 (heavy-től) → train (18 modell, RESUME=1) → robot_params → pitch_tune (zárt hurok) → vár FULL_REVIEW_DONE → round2 → extra → rvc/iso mind a 17 → candidates (round 30) → master src_v11 (pakk NINCS) → measure → verify.
+- Pause/resume élesben tesztelve (Drama 3 fázis): 4 s, GPU szabad, restore_missing 48 klip; folytatás OK. Edzés-fázis teszt: automatizálva (90 perc tréning után ébreszt).
+- Watchdog automation 30 percenként (/api/pipeline queue.health), hibánál/elakadásnál ébreszt. Dashboard: "hu" = src_current WAV.
+- ÉN: teljes tag-átnézés 13 beszélő (round2 erre vár) → `touch state/review/emotion/FULL_REVIEW_DONE`.
+- Mondatonkénti tagek: `pipeline/sentence_tags.fill` (apply + tts_batch.line_text); 2836 sor, `changed_ids_full.txt` 3067.
+
 ## 2026-11-30 ~06:10: GPU AZ ENYÉM (owner: a végén jön review-zni; minden lépést én csinálok)
 - v7 TELEPÍTVE (klipenként EN +3 dB cél, median +2,4 dB; régi → `out/preview/installed_backup_v5`).
 - Hangmagasság: a sweep pyin-je oktávot tévedett (heavy EN 238 Hz pyin vs reális). `run/pitch_plan.py` (RMVPE) → új pitch beírva `state/rvc_params/*.json` (.prev megmaradt): heavy 4→0, medic 4→−2, pyro 4→−2, demoman 4→1, engineer 4→6, soldier −4→−2, scout 4→2 … Pilot rendben.

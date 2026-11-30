@@ -14,7 +14,7 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 
 **Hol tartunk (2026-11-27):** a magyar TTS és a minőségjavítás (mind az 5 Drama 3 újrapróba-kör) kész, **az RVC-konverzió fut** (17 beszélőből 4 kész), utána mastering → kódolás → telepítés (owner jóváhagyással). A végső minőségellenőrzést az owner a `./review.sh` dashboardon végzi a legvégén.
 
-**A repó gyökere** csak belépési pontokat tartalmaz: `README.md`, `AGENTS.md`, `rebuild.sh` (újraépítés), `review.sh` + `review.html` (értékelő dashboard); a kód a `common/`, `mapping/`, `pipeline/`, `run/`, `dashboard/`, `tests/` alatt, a függőséglisták a `requirements/` alatt van.
+**A repó gyökere** csak belépési pontokat tartalmaz: `README.md`, `AGENTS.md`, `rebuild.sh` (újraépítés), `review.sh` + `review.html` (értékelő dashboard), `gpu.sh` (a review v2 GPU-sor: `status|pause|resume`); a kód a `common/`, `mapping/`, `pipeline/`, `run/`, `dashboard/`, `tests/` alatt, a függőséglisták a `requirements/` alatt van.
 
 **Dokumentáció:** [docs/REBUILD.md](docs/REBUILD.md) (újraépítés a nulláról) · [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) (verziók, modellek, fájlhelyek, az audio.cpp build) ·
 [docs/DECISIONS.md](docs/DECISIONS.md) (owner döntések és mérési tanulságok) · [docs/DONE.md](docs/DONE.md) (kész feladatok) · `agent/STATE.md` (pillanatnyi munkaállapot).
@@ -131,6 +131,7 @@ python -m pytest -q tests                                                       
 ### Értékelő dashboard (ASP.NET Core MVC + SQLite)
 
 ```bash
+./gpu.sh status|pause|resume   # a review v2 GPU-sor (run/gpu_queue.sh): szüneteltetés játékhoz, folytatás onnan, ahol abbamaradt
 ./review.sh            # egy kattintás: elindítja (és megnyitja a böngészőt), ha fut, leállítja;  start|stop|restart|status|build
 ```
 
