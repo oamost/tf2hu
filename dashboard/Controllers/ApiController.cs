@@ -61,6 +61,30 @@ public class ApiController : Controller
         return Content(System.IO.File.Exists(f) ? System.IO.File.ReadAllText(f) : "{}", "application/json");
     }
 
+    /// <summary>Current pipeline (review v2): bulk regeneration per speaker + readiness + the last log lines.</summary>
+    [HttpGet("/api/pipeline")]
+    public IActionResult Pipeline()
+    {
+        var dir = Path.Combine(_p.State, "bulk_regen");
+        var speakers = new List<object>();
+        if (Directory.Exists(dir))
+            foreach (var ids in Directory.GetFiles(dir, "*.ids").OrderBy(f => f))
+            {
+                var sp = Path.GetFileNameWithoutExtension(ids);
+                speakers.Add(new { speaker = sp, clips = System.IO.File.ReadAllLines(ids).Count(l => l.Trim().Length > 0),
+                                   done = System.IO.File.Exists(Path.Combine(dir, sp + ".done")) });
+            }
+        string[] tail = Array.Empty<string>();
+        const string log = "/tmp/bulk_regen.log";
+        if (System.IO.File.Exists(log))
+            try { using var fs = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); using var sr = new StreamReader(fs);
+                  tail = sr.ReadToEnd().Split('\n').Where(l => l.Trim().Length > 0).TakeLast(12).ToArray(); }
+            catch (IOException) { }
+        var readyFile = Path.Combine(_p.ReviewDir, "ready.json");
+        var ready = System.IO.File.Exists(readyFile) ? System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(readyFile)).RootElement.Clone() : default;
+        return Json(new { now = DateTime.Now.ToString("HH:mm:ss"), speakers, tail, ready });
+    }
+
     [HttpGet("/api/clips")]
     public IActionResult Clips() => Json(_catalog.Clips());
 

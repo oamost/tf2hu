@@ -113,7 +113,7 @@ public class CatalogService
                     voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_en", "")) : null,
                     voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_hu", "")) : null,
                     voice.TryGetValue(id, out vm) && vm.GetValueOrDefault("thin", "") == "1",
-                    takes, installed, takeInfo));
+                    takes, installed, takeInfo, row.GetValueOrDefault("tts_text", "")));
             }
             (_clips, _files, _at) = (clips, files, DateTime.UtcNow);
         }

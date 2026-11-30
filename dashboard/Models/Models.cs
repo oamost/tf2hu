@@ -6,7 +6,7 @@ public record Clip(string Id, string Speaker, string Path, string Category, stri
                    string Wflags = "", bool Suggested = false, double? HuDur = null,
                    double? EnLufs = null, double? HuLufs = null, double? HuTp = null,
                    double? Semitones = null, double? LowEn = null, double? LowHu = null, bool Thin = false,
-                   List<string>? Takes = null, string Installed = "", string TakeInfo = "");
+                   List<string>? Takes = null, string Installed = "", string TakeInfo = "", string TtsText = "");
 
 /// <summary>Played seconds (review v2): what the owner actually listened to, per clip side.</summary>
 public class ListenInput

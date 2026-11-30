@@ -3,7 +3,7 @@
 For every tts row the delivered Hungarian clip (``out/preview/src_current/<speaker>/<rel>.wav``, the mastered take the
 dashboard plays) is compared with its English original:
 
-* ``f0_en`` / ``f0_hu`` - median f0 of the voiced, loud frames (librosa yin, 60..500 Hz), ``semitones`` = HU vs EN;
+* ``f0_en`` / ``f0_hu`` - median RMVPE f0 of the voiced frames, ``semitones`` = HU vs EN;
 * ``low_en`` / ``low_hu`` - share of 80..300 Hz energy in 80..4000 Hz (body of the voice);
 * ``thin`` = 1 only when BOTH cues agree: the HU voice is >= ``THIN_SEMITONES`` higher AND has < ``THIN_LOW_RATIO`` of the
   original's low share (one cue alone flagged ~40 % of the clips: per-line delivery and yin octave errors).
@@ -38,10 +38,8 @@ def measure(path: str):
     y, sr = librosa.load(path, sr=16000, mono=True)
     if len(y) < sr * 0.3:
         return None, None
-    f0 = librosa.yin(y, fmin=60, fmax=500, sr=sr, frame_length=1024)
-    rms = librosa.feature.rms(y=y, frame_length=1024, hop_length=256)[0]
-    n = min(len(f0), len(rms))
-    voiced = f0[:n][rms[:n] > rms.max() * 0.2]
+    from run.pitch_plan import _f0          # RMVPE (RVC's own extractor): yin/pyin made octave errors per clip
+    voiced = _f0(path)
     spec = np.abs(librosa.stft(y, n_fft=1024)) ** 2
     freqs = librosa.fft_frequencies(sr=sr, n_fft=1024)
     total = spec[(freqs >= 80) & (freqs < 4000)].sum()
@@ -87,6 +85,8 @@ def main(argv=None) -> int:
     with ProcessPoolExecutor(args.jobs) as pool:
         rows = [r for r in pool.map(work, jobs, chunksize=16) if r]
     target = paths.STATE / "review" / "voice_metrics.tsv"
+    if args.speaker and target.is_file():   # one speaker: keep the other speakers' rows
+        rows += [tuple(r[h] for h in HEADER) for r in read_rows(target) if r["speaker"] != args.speaker]
     handle, name = tempfile.mkstemp(dir=target.parent, suffix=".tmp")
     with os.fdopen(handle, "w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
