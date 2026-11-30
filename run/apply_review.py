@@ -398,6 +398,8 @@ def needs_reword(items, regen_rounds: dict[str, int], overrides: dict[str, dict]
 
 def step_reword(speaker: str) -> None:
     """Gate before the Drama 3 step: list the second-failure clips that need the LLM's reworded variants and stop."""
+    if os.environ.get("APPLY_BULK_FILE"):
+        print("reword: bulk regeneration (no owner rejection): skipped"); return
     items = work_ids(speaker, ("drama3", "drama3_tags"))
     con = connect()
     rounds = dict(con.execute("""SELECT clip_id, COUNT(*) FROM fix_log WHERE action IN ('drama3','drama3_tags','f5')
