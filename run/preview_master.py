@@ -6,7 +6,9 @@ Fixes three in-game problems of the first preview packs:
   +-2.5 dB per clip) and sounded uneven and quiet next to explosions (measured: explosions -7.5 LUFS integrated,
   -2.4 LUFS momentary max; English voice -12.6 / -10.4).  Now EVERY clip, kept-English (rule=copy) ones included,
   is normalised to ``PRE_LUFS``, run through the same two-stage compressor (so all clips are treated alike) and
-  brought to the fixed ``TARGET_LUFS`` by an iterated gain + limiter loop under the -1 dBTP ceiling.
+  brought to ITS OWN English original's loudness + ``BOOST_DB`` (owner 2026-11-30: the baseline is always the original
+  line, a whisper stays quieter than a shout) by an iterated gain + limiter loop under the -1 dBTP ceiling.
+  (v4-v6 used one fixed ``TARGET_LUFS`` for every clip, which flattened the original dynamics.)
 * **Tempo.**  The dubbed speech core (between its edges) is sped up (rubberband R3, pitch kept) to
   ``TARGET_FIT`` x the original core, at least ``MIN_SPEEDUP`` and at most ``MAX_SPEEDUP``.
 * **Thin / colourless voices.**  Per speaker a smooth EQ curve (dubbed -> original long-term spectrum,
@@ -14,7 +16,7 @@ Fixes three in-game problems of the first preview packs:
   a ``PRESENCE_DB`` bell at ``PRESENCE_HZ`` (cuts through explosions) and a ``HIGHPASS_HZ`` roll-off.
   Kept-English clips get no EQ.
 
-Reads ``converted/`` and ``input/`` only; writes under ``--out`` (default ``out/preview/src_v6``) and the table
+Reads ``converted/`` and ``input/`` only; writes under ``--out`` (default ``out/preview/src_v7``) and the table
 ``<out>_table.tsv`` next to it.  No GPU.  Run: ``python -m run.preview_master [--limit N] [--speaker X] [--jobs 12]``.
 The pack is built with a lines table whose ``copy`` rows are relabelled ``tts`` (``out/preview/lines_v4.tsv``),
 so ``encode_final`` encodes the levelled kept-English clips instead of copying the originals.
@@ -35,7 +37,9 @@ from pipeline.mastering import (LIMITER_LIMIT, SAMPLE_RATE, TRUE_PEAK_CEILING_DB
                                 _write_pcm16_atomic, decode, edges, fit_length, measure, stretch_audio)
 from run.tts_batch import read_rows, relative_clip
 
-TARGET_LUFS = -9.0        # every clip lands here (owner: uniform, louder than EN median -12.6, cuts through explosions)
+TARGET_LUFS = -9.0        # v4-v6 fixed target; still used by run.review_en
+BOOST_DB = 3.0            # v7+: target = the clip's English original LUFS + this (cuts through explosions)
+MAX_TARGET_LUFS = -6.0    # never push a clip above this (limiter artefacts)
 LOUD_TOLERANCE = 0.3      # accepted deviation, dB
 PRE_LUFS = -18.0          # every clip is normalised here first, so the compressor treats all clips alike
 COMPRESSOR = ("acompressor=threshold=0.063:ratio=3:attack=10:release=120:knee=6:makeup=1,"   # levelling
@@ -194,7 +198,7 @@ def master(en_path: Path, hu_path: Path, curve: np.ndarray, speech: bool,
     else:
         body = clip
     body = apply_eq(body, curve, tone=tone)
-    out, lufs_out, tp, iters = loud_match(body, TARGET_LUFS)
+    out, lufs_out, tp, iters = loud_match(body, min(MAX_TARGET_LUFS, en_lufs + BOOST_DB))
     info.update(lufs_out=lufs_out, tp_out=tp, iters=iters)
     return out, info
 
@@ -210,7 +214,7 @@ def _fmt(v) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--src", default=str(paths.DATA / "converted"))
-    parser.add_argument("--out", default=str(paths.DATA / "out/preview/src_v6"))
+    parser.add_argument("--out", default=str(paths.DATA / "out/preview/src_v7"))
     parser.add_argument("--speaker")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--jobs", type=int, default=10)

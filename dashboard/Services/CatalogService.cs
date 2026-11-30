@@ -48,6 +48,10 @@ public class CatalogService
                     return heard.Length > 0 ? $"{words} | {heard}".Trim(' ', '|') : words;
                 });
             var preview = Path.Combine(_p.Data, "out", "preview");
+            // loudness per clip (run.preview_master table of the pack the dashboard plays): baseline = the English original
+            static double? Num(string v) => double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
+            var loud = Tsv.Read(Path.Combine(preview, "src_current_table.tsv"))
+                .GroupBy(r => r.GetValueOrDefault("path", "")).ToDictionary(g => g.Key, g => g.First());
             var clips = new List<Clip>();
             var files = new Dictionary<string, Dictionary<string, string>>();
             foreach (var row in Tsv.Read(Path.Combine(_p.State, "lines.tsv")))
@@ -67,8 +71,7 @@ public class CatalogService
                 Add("isolated", Path.Combine(_p.Data, "final", speaker, rel + ".wav"));
                 Add("mastered", Path.Combine(_p.Data, "mastered", speaker, rel + ".wav"));
                 Add("pack", Path.Combine(_p.Data, "pack", path));
-                Add("en", Path.Combine(preview, "review_en", speaker, rel + ".wav"));       // EN levelled like the preview pack
-                if (!found.ContainsKey("en") && found.TryGetValue("original", out var orig)) found["en"] = orig;
+                if (found.TryGetValue("original", out var orig)) found["en"] = orig;           // the untouched original = the loudness baseline
                 Add("hu", Path.Combine(preview, "tf2hu_hungarian_vo", path));            // the newest preview pack = what the game plays
                 if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
                 else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack")) continue;
@@ -79,7 +82,10 @@ public class CatalogService
                     row.GetValueOrDefault("hungarian", ""), english.GetValueOrDefault(path, ""),
                     row.GetValueOrDefault("original_duration_sec", ""), path.Contains("/mvm/"),
                     Variants.Where(found.ContainsKey).ToList(), sum.Engine, sum.Gate, sum.Wer, sum.Cls,
-                    wflags.GetValueOrDefault(id, ""), keepOriginal, HuSeconds(Path.Combine(preview, "src_current", speaker, rel + ".wav"))));
+                    wflags.GetValueOrDefault(id, ""), keepOriginal, HuSeconds(Path.Combine(preview, "src_current", speaker, rel + ".wav")),
+                    loud.TryGetValue(path, out var lr) ? Num(lr.GetValueOrDefault("en_lufs", "")) : null,
+                    loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("lufs_out", "")) : null,
+                    loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("tp_out", "")) : null));
             }
             (_clips, _files, _at) = (clips, files, DateTime.UtcNow);
         }
