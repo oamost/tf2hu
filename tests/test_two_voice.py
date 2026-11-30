@@ -24,6 +24,8 @@ TWO_VOICE_TEXT = ("<redmond> [worried][shouting] Varázslatok! Ne nyúljanak "
 SLOT_TEXT = ("<|speaker:0|> [worried][shouting] Varázslatok! Ne nyúljanak "
              "hozzájuk! <|speaker:1|> [angry][shouting] Ne higgyenek az "
              "ostoba fivéremnek!")
+# what Drama 3 receives: every sentence carries its own tag group (pipeline.sentence_tags)
+SENT_SLOT_TEXT = SLOT_TEXT.replace("Varázslatok! Ne", "Varázslatok! [worried][shouting] Ne")
 
 
 def line(name, *, speaker, line_id, seconds=6.0, english="Kiss me.",
@@ -167,7 +169,7 @@ def test_mann_brothers_rows_get_slot_text_and_two_references(env):
 
     both, one = engine.requests[0]
     assert both.problems() == [] and len(both.references) == 2
-    assert both.text == SLOT_TEXT
+    assert both.text == SENT_SLOT_TEXT
     assert [Path(item.audio_path).name for item in both.references] == \
         ["r2.mp3", "b2.mp3"]
     assert [item.text for item in both.references] == \

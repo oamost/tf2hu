@@ -193,6 +193,13 @@ def apply(dry_run: bool) -> int:
             except (ValueError, KeyError) as error:
                 bad += 1
                 print(f"SKIP {path.name} {clip_id}: {error}")
+    # every sentence carries its own tag group (owner 2026-12-01): proposals and every other line alike
+    from pipeline.sentence_tags import fill
+    props = {i: (fill(t), h) for i, (t, h) in props.items()}
+    for clip_id, r in current.items():
+        tts = r.get("tts_text") or ""
+        if clip_id not in props and tts and fill(tts) != tts:
+            props[clip_id] = (fill(tts), "")
     changed: set[str] = set()
     worded: set[str] = set()
 

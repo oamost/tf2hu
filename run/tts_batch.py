@@ -148,9 +148,11 @@ def reference_decision(row: dict, english: dict[str, str],
 
 def line_text(row: dict) -> str:
     """The authored text of a row (``tts_text`` first, the plain line second) with the approved
-    respellings of ``mapping/tts_lexicon.tsv`` applied (TTS input only, the line itself is unchanged)."""
+    respellings of ``mapping/tts_lexicon.tsv`` applied (TTS input only, the line itself is unchanged); every
+    sentence gets its own tag group (``pipeline.sentence_tags``; a no-op on stored texts, a net for fix variants)."""
     from common import tts_lexicon
-    return tts_lexicon.apply(row.get("tts_text") or row.get("hungarian") or "")
+    from pipeline.sentence_tags import fill
+    return tts_lexicon.apply(fill(row.get("tts_text") or "") or row.get("hungarian") or "")
 
 
 def build_request(row: dict, *, english_text: str, use_reference: bool,
