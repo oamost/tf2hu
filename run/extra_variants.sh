@@ -1,5 +1,5 @@
 #!/bin/bash
-# +2 variants (owner 2026-11-30) for the clips the owner finalized in review v1 that are not regenerated anyway:
+# +2 variants (owner 2026-11-30) for EVERY clip that is not regenerated anyway (v1 finals first, then all others):
 # the current take stays A, two new Drama 3 takes (B, C) each go through RVC -> isolator -> mastering
 # (apply_review steps `drama3` + `extra` with APPLY_EXTRA_FILE, round 40 = takes 178/179).  Resumable per speaker.
 # ids: state/extra_variants/<speaker>.ids (written by this script from the v1 backup DB minus bulk ids minus copy rows)
@@ -18,13 +18,17 @@ finals = {r[0] for r in con.execute("select clip_id from finals")}
 redo = set()
 for f in glob.glob("/data/project/tf2hu/state/bulk_regen*/*.ids"):
     redo |= set(Path(f).read_text().split())
+full = Path("/data/project/tf2hu/state/review/emotion/changed_ids_full.txt")
+if full.is_file():
+    redo |= set(full.read_text().split())        # changed by the full tag review: they get 3 new takes (bulk round 2)
 by = collections.defaultdict(list)
 for r in read_rows(Path("/data/project/tf2hu/state/lines.tsv")):
     i = row_key(r)
-    if i in finals and i not in redo and r.get("rule") == "tts":
+    if i not in redo and r.get("rule") == "tts":
         by[r["speaker"]].append(i)
-for s, ids in by.items():
-    (m / f"{s}.ids").write_text("".join(f"{i}\n" for i in sorted(ids)))
+for s, ids in by.items():   # v1 finals first (owner's priority), then the rest
+    ids = sorted(ids, key=lambda i: (i not in finals, i))
+    (m / f"{s}.ids").write_text("".join(f"{i}\n" for i in ids))
 print({s: len(i) for s, i in sorted(by.items())}, sum(len(i) for i in by.values()))
 PY
 for F in "$M"/*.ids; do
