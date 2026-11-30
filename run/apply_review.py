@@ -140,11 +140,125 @@ def lines_of(speaker: str) -> dict[str, dict]:
     return {row_key(r): r for r in read_rows(paths.STATE / "lines.tsv") if r["speaker"] == speaker and row_key(r)}
 
 
+def suggested_keeps(con: sqlite3.Connection, speaker: str) -> set[str]:
+    """Clips whose English original was kept by a machine suggestion (``suggest-keep``), not by the owner."""
+    return {r[0] for r in con.execute(
+        "SELECT clip_id FROM fixes WHERE speaker=? AND action='keep_original' AND status='suggested'", (speaker,))}
+
+
 def planned(speaker: str) -> dict[str, list[tuple[str, str]]]:
+    """Rejected clips by action.  A rejected machine keep-suggestion is reverted to Hungarian first
+    (``revert_keep``) unless the comment itself asks to keep the English original."""
     by: dict[str, list[tuple[str, str]]] = {}
+    con = connect()
+    try:
+        suggested = suggested_keeps(con, speaker)
+    finally:
+        con.close()
     for clip_id, comment in rejected(speaker):
-        by.setdefault(classify(comment), []).append((clip_id, comment))
+        action = classify(comment)
+        if clip_id in suggested and action != "keep_original":
+            action = "revert_keep"
+        by.setdefault(action, []).append((clip_id, comment))
     return by
+
+
+# ------------------------------------------------------------------ machine keep-English suggestions
+SUGGEST_SPEAKERS = ("demoman", "engineer", "heavy", "medic", "pyro", "scout", "sniper", "soldier", "spy")
+_INTERJECTION = re.compile(r"^(?:(?:h[aáoóeé]+)+h*|[aáoóuúüűeéöő]+h*|hú+|uh+|ah+|jaj+|aj+|nyá+h*|hm+|öh+|éh+|juhú+|jé+|hé+|ugh|"
+                           r"grr+|hah[aá]*|hihi|hehe|ja+|na|hopp?|uff|puff|bumm)$")
+# words the owner usually kept Hungarian (<= 50 % kept English in the first 5580 decisions): never a suggestion
+_MEANINGFUL = re.compile(r"^(?:ja+|hé+|hahó+|na|puff)$")
+SUGGEST_COMMENT = "(gépi javaslat) maradjon az eredeti angol"
+SUGGEST_DETAIL = ("Gépi javaslat a korábbi döntéseid mintája alapján (nevetés / nyögés / taunt-hang / indulatszó): "
+                  "az angol eredeti szól. Elfogadod = angol marad; elutasítod (pl. „magyar legyen”) = visszaáll a magyar take.")
+
+
+def is_interjection(text: str) -> bool:
+    """True when every word of ``text`` is a laugh / grunt / interjection (``Haha!``, ``Hú hú!``, ``Nyááh!``)."""
+    words = re.findall(r"[\wáéíóöőúüű]+", (text or "").lower())
+    return (bool(words) and all(_INTERJECTION.match(w) for w in words)
+            and not any(_MEANINGFUL.match(w) for w in words))
+
+
+def suggest_keep_row(row: dict) -> bool:
+    """The owner's keep-English pattern (93 % precision on 5580 reviewed clips): non-speech or pure interjection."""
+    return row.get("rule") in ("tts", "rvc_only") and (row.get("category") == "nonspeech" or is_interjection(row.get("hungarian", "")))
+
+
+def _set_rule(paths_to_rule: dict[str, str], keep: bool) -> int:
+    """Patch ``state/lines.tsv``: rule and the ``[EN]`` tag of the given paths; returns the changed row count."""
+    table = paths.STATE / "lines.tsv"
+    with table.open(encoding="utf-8", newline="") as fh:
+        reader = csv.reader(fh, delimiter="\t"); header = next(reader); rows = list(reader)
+    ip, ir, it = header.index("path"), header.index("rule"), header.index("tags")
+    changed = 0
+    for r in rows:
+        if r[ip] not in paths_to_rule:
+            continue
+        rule = paths_to_rule[r[ip]]
+        tags = r[it] if keep else re.sub(r"^\[EN\]\s*", "", r[it])
+        if keep and "[EN]" not in tags:
+            tags = "[EN] " + tags if tags else "[EN]"
+        if (r[ir], r[it]) != (rule, tags):
+            r[ir], r[it] = rule, tags; changed += 1
+    tmp = table.with_suffix(".tsv.tmp")
+    with tmp.open("w", encoding="utf-8", newline="") as fh:
+        fh.write("\t".join(header) + "\n")
+        for r in rows:
+            fh.write("\t".join(r) + "\n")
+    os.replace(tmp, table)
+    return changed
+
+
+def step_suggest_keep(speaker: str, apply: bool = False) -> None:
+    """Machine keep-English suggestions for clips the owner has not judged yet (status ``suggested``:
+    yellow in the dashboard, never finalized without the owner's accept)."""
+    if speaker not in SUGGEST_SPEAKERS:
+        print(f"suggest-keep: {speaker} is not a validated speaker, nothing to do")
+        return
+    con = connect()
+    judged = {r[0] for r in con.execute("SELECT clip_id FROM verdicts")}
+    fixed = {r[0] for r in con.execute("SELECT clip_id FROM fixes")}
+    picks = [(i, r) for i, r in sorted(lines_of(speaker).items())
+             if i not in judged and i not in fixed and suggest_keep_row(r)]
+    print(f"suggest-keep {speaker}: {len(picks)} clips" + ("" if apply else " (dry run, --apply writes)"))
+    if not apply or not picks:
+        con.close(); return
+    existing = {r["path"] for r in read_rows(KEEP_FILE)} if KEEP_FILE.is_file() else set()
+    with KEEP_FILE.open("a", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerows((r["path"], speaker, r.get("id", ""), "machine suggestion (owner pattern), not yet confirmed")
+                    for _, r in picks if r["path"] not in existing)
+    changed = _set_rule({r["path"]: "copy" for _, r in picks}, keep=True)
+    for clip_id, _ in picks:
+        write_fix(con, clip_id, speaker, "keep_original", SUGGEST_COMMENT, SUGGEST_DETAIL, status="suggested")
+    con.commit(); con.close()
+    print(f"suggest-keep {speaker}: applied, lines.tsv rows changed: {changed}")
+
+
+def step_revert_keep(speaker: str) -> None:
+    """Rejected machine keep-suggestions go back to the Hungarian take (the converted clip is still there)."""
+    items = planned(speaker).get("revert_keep", [])
+    if not items:
+        print("revert_keep: nothing"); return
+    lines = lines_of(speaker)
+    rows = {i: lines[i] for i, _ in items if i in lines}
+    back = {r["path"]: ("rvc_only" if r.get("category") == "nonspeech" else "tts") for r in rows.values()}
+    if KEEP_FILE.is_file():
+        kept = [r for r in read_rows(KEEP_FILE) if r["path"] not in back]
+        with KEEP_FILE.open("w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+            w.writerow(("path", "speaker", "id", "note"))
+            w.writerows((r["path"], r["speaker"], r["id"], r["note"]) for r in kept)
+    changed = _set_rule(back, keep=False)
+    con = connect()
+    for clip_id, comment in items:
+        if clip_id in rows:
+            write_fix(con, clip_id, speaker, "revert_keep", comment,
+                      "A gépi „maradjon angol” javaslatot elutasítottad: újra a magyar take szól.")
+    con.commit(); con.close()
+    print(f"revert_keep: {len(rows)} clips back to Hungarian, lines.tsv rows changed: {changed}")
 
 
 def write_fix(con: sqlite3.Connection, clip_id: str, speaker: str, action: str, comment: str, detail: str, status: str = "applied") -> None:
@@ -555,7 +669,9 @@ def step_finalize(speaker: str) -> None:
     for clip_id, source in todo:
         if clip_id in done or clip_id not in lines:
             continue
-        files = {k: sha256_of(p) for k, p in deliverable_files(speaker, lines[clip_id], source == "keep_original").items()}
+        kept = source == "keep_original" or lines[clip_id].get("rule") == "copy"   # accepted machine keep-suggestion
+        files = {k: sha256_of(p) for k, p in deliverable_files(speaker, lines[clip_id], kept).items()}
+        source = "keep_original" if kept else source
         con.execute("INSERT INTO finals(clip_id, speaker, finalized_at, source, files) VALUES(?,?,?,?,?)",
                     (clip_id, speaker, now(), source, json.dumps(files)))
         done.add(clip_id); n += 1
@@ -593,7 +709,8 @@ def step_finals_check(speaker: str) -> None:
         raise SystemExit(1)
 
 
-STEPS = {"retext": step_retext, "finalize": step_finalize, "unfinalize": step_unfinalize, "finals-check": step_finals_check, "plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record}
+STEPS = {"retext": step_retext, "finalize": step_finalize, "unfinalize": step_unfinalize, "finals-check": step_finals_check, "plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record,
+         "suggest-keep": step_suggest_keep, "revert-keep": step_revert_keep}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -601,10 +718,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("step", choices=sorted(STEPS))
     parser.add_argument("--speaker", required=True)
     parser.add_argument("--round", type=int, default=int(os.environ.get("APPLY_ROUND", "1")), help="review round (candidate attempts / seeds / files differ per round)")
+    parser.add_argument("--apply", action="store_true", help="suggest-keep: write the suggestions (default: dry run)")
     args = parser.parse_args(argv)
     global ROUND
     ROUND = args.round
-    STEPS[args.step](args.speaker)
+    if args.step == "suggest-keep":
+        step_suggest_keep(args.speaker, apply=args.apply)
+    else:
+        STEPS[args.step](args.speaker)
     return 0
 
 

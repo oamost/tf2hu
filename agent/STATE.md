@@ -2,6 +2,9 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30: REVIEW-ELEMZÉS + ELŐKÉSZÍTÉS (CPU; GPU másik sessioné)
+- Gépi „maradjon angol” javaslat: `apply_review suggest-keep --speaker X --apply` (nonspeech vagy tiszta indulatszó, ja/hé/hahó/na/puff kivéve; pontosság a 5580 döntésen 93 %). Alkalmazva 9 zsoldos még nem ítélt klipjeire: **621 klip**, `fixes.status='suggested'`, dashboardon SÁRGA, angol szól; nem véglegesül magától; elutasítva → `revert-keep` lépés (apply_review.sh) visszaállítja magyarra. Mentés: `state/backup_suggest_keep_*`.
+- Vékony hang: a sweep 13/17 beszélőnél +4 félhangot (clamp) választott; heavy +10 st magasabb az EN-nél. A/B minták: `out/preview/thin_ab/`. GPU-sor: `agent/tasks/gpu-next.md`.
 ## 2026-11-30 ~00:50: PREVIEW v5 TELEPÍTVE (owner kérésére)
 - Owner: v3 halk + egyenetlen, robbanás mellett hallható legyen, kis basszus. Mérés: robbanás I −7,5 / Mmax −2,4 LUFS; EN hang I −12,6 / Mmax −10,4.
 - `run/preview_master.py` v5: MINDEN klip (keep-angol is) PRE −18 → azonos 2 fokozatú kompresszor → fix −10 LUFS (iterált gain+limiter, −1 dBTP); +3 dB basszuspolc (200 Hz), +2 dB presence (3,2 kHz), 60 Hz HP; tempó+beszélő-EQ mint v3.

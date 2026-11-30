@@ -713,3 +713,624 @@ sound/vo/demoman_sf12_falling01.mp3	demoman		owner review: the English original 
 sound/vo/demoman_laughshort04.mp3	demoman		owner review: the English original stays
 sound/vo/demoman_painsharp04.mp3	demoman		owner review: the English original stays
 sound/vo/taunts/demo/demo_trade_20.mp3	demoman		owner review: the English original stays
+sound/vo/mvm/mght/demoman_mvm_m_autodejectedtie03.mp3	demoman	DEMOM-0391	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughshort03.mp3	demoman	DEMOM-0520	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughshort06.mp3	demoman	DEMOM-0521	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_negativevocalization02.mp3	demoman	DEMOM-0532	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_negativevocalization03.mp3	demoman	DEMOM-0533	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_specialcompleted12.mp3	demoman	DEMOM-0565	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_autodejectedtie03.mp3	demoman	DEMOM-0605	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughshort03.mp3	demoman	DEMOM-0734	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughshort06.mp3	demoman	DEMOM-0735	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_negativevocalization02.mp3	demoman	DEMOM-0746	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_negativevocalization03.mp3	demoman	DEMOM-0747	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_specialcompleted12.mp3	demoman	DEMOM-0779	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsharp04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughlong02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsevere02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughevil04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsharp05.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughshort01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughevil04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_paincrticialdeath03.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsevere01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsharp03.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughhappy01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_paincrticialdeath05.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_paincrticialdeath01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsharp06.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_paincrticialdeath05.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsevere01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_paincrticialdeath01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsevere04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsharp03.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsharp02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughshort01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_paincrticialdeath04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughshort05.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughevil02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughshort02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughevil01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_paincrticialdeath04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughevil03.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughhappy02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughevil05.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughevil05.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsharp04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsharp06.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughhappy01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_paincrticialdeath02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_gibberish08.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughevil03.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughevil01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsevere03.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughshort02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsharp02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsevere02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsharp01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsevere03.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughlong01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_paincrticialdeath03.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_paincrticialdeath02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughevil02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_gibberish08.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughshort04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsharp05.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughlong02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughshort05.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_laughshort04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/demoman_mvm_painsevere04.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughlong01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_painsharp01.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/demoman_mvm_m_laughhappy02.mp3	demoman		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_battlecry01.mp3	engineer	ENGIN-0499	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_cheers01.mp3	engineer	ENGIN-0505	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_cheers02.mp3	engineer	ENGIN-0506	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_gunslingertriplepunchfinal02.mp3	engineer	ENGIN-0627	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_gunslingertriplepunchfinal03.mp3	engineer	ENGIN-0628	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_jeers02.mp3	engineer	ENGIN-0647	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughevil03.mp3	engineer	ENGIN-0650	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughevil04.mp3	engineer	ENGIN-0651	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughshort01.mp3	engineer	ENGIN-0652	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughshort02.mp3	engineer	ENGIN-0653	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughshort03.mp3	engineer	ENGIN-0654	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughshort04.mp3	engineer	ENGIN-0655	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_negativevocalization07.mp3	engineer	ENGIN-0679	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_negativevocalization08.mp3	engineer	ENGIN-0680	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughhappy03.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincrticialdeath06.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincrticialdeath05.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughevil02.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughevil05.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsevere01.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsevere02.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsharp01.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincriticaldeath03.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsharp08.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsharp02.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsharp05.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsharp07.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughlong02.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsevere04.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincrticialdeath01.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughevil01.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughlong01.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincriticaldeath06.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincrticialdeath02.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsharp04.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincriticaldeath04.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsevere07.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughlong02_work.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsharp06.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsevere03.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincriticaldeath01.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincrticialdeath04.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughhappy02.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincriticaldeath05.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_negativevocalization09.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsharp03.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincriticaldeath02.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughhappy01.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsevere05.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_paincrticialdeath03.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_painsevere06.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/engineer_mvm_laughevil06.mp3	engineer		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_cheers02.mp3	heavy	HEAVY-0678	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_cheers04.mp3	heavy	HEAVY-0680	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laugherbigsnort01.mp3	heavy	HEAVY-0754	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughshort01.mp3	heavy	HEAVY-0757	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughshort02.mp3	heavy	HEAVY-0758	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_cheers02.mp3	heavy	HEAVY-1018	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_cheers04.mp3	heavy	HEAVY-1020	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laugherbigsnort01.mp3	heavy	HEAVY-1094	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughshort01.mp3	heavy	HEAVY-1097	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughshort02.mp3	heavy	HEAVY-1098	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_paincrticialdeath02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughhappy02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughevil03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_painsharp01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughterbig04.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_paincrticialdeath03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_painsevere03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_singing02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_paincrticialdeath03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_singing01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_painsharp03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughterbig03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughhappy01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_painsevere01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_specialcompleted11.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughterbig01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_painsevere03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughevil02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_domination09.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_singing01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughhappy05.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_painsharp02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_painsharp01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughshort03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_singing02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughhappy02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_paincrticialdeath01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_painsharp04.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughlong01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughhappy03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_domination09.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_paincrticialdeath02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_specialcompleted11.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughterbig02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughevil02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_painsharp05.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughhappy05.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_painsharp03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughterbig04.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_painsharp04.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughterbig02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughhappy04.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughevil03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughhappy01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughterbig01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_painsharp05.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_painsevere01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_painsevere02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughshort03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughhappy03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_painsharp02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughhappy04.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughlong01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_laughevil01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/heavy_mvm_m_painsevere02.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughevil01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_paincrticialdeath01.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/heavy_mvm_laughterbig03.mp3	heavy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_autodejectedtie03.mp3	medic	MEDIC-0374	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_autodejectedtie06.mp3	medic	MEDIC-0377	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughevil01.mp3	medic	MEDIC-0444	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughevil04.mp3	medic	MEDIC-0445	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughshort01.mp3	medic	MEDIC-0446	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_positivevocalization03.mp3	medic	MEDIC-0469	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsharp01.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsharp06.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughhappy03.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughlong01.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_paincrticialdeath02.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughevil05.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughshort02.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsharp04.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughevil03.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsharp05.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsharp03.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughshort03.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_paincrticialdeath03.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsevere01.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsevere04.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughhappy02.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_paincrticialdeath01.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsevere03.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsharp07.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsevere02.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsharp08.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_painsharp02.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughhappy01.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_paincrticialdeath04.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughlong02.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/medic_mvm_laughevil02.mp3	medic		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsevere02.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_paincrticialdeath02.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_laughlong01.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_laughlong01.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_laughevil03.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_laughevil02.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_laughevil02.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_paincrticialdeath03.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_laughevil04.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_laughevil03.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_paincrticialdeath02.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_laughevil04.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_paincrticialdeath03.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_laughevil01.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_paincrticialdeath01.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_paincrticialdeath01.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/taunts/pyro_mvm_highfive_success03.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsevere02.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_laughevil01.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/taunts/pyro_mvm_m_highfive_success03.mp3	pyro		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_laugh_addl04.mp3	pyro	PYRO-0026	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_laughshort01.mp3	pyro	PYRO-0028	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsevere01.mp3	pyro	PYRO-0037	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsevere03.mp3	pyro	PYRO-0038	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsevere04.mp3	pyro	PYRO-0039	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsevere05.mp3	pyro	PYRO-0040	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsevere06.mp3	pyro	PYRO-0041	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsharp01.mp3	pyro	PYRO-0042	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsharp02.mp3	pyro	PYRO-0043	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsharp03.mp3	pyro	PYRO-0044	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsharp04.mp3	pyro	PYRO-0045	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsharp05.mp3	pyro	PYRO-0046	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsharp06.mp3	pyro	PYRO-0047	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/pyro_mvm_m_painsharp07.mp3	pyro	PYRO-0048	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/taunts/pyro_mvm_m_highfive_success01.mp3	pyro	PYRO-0060	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/taunts/pyro_mvm_m_highfive_success02.mp3	pyro	PYRO-0061	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_laugh_addl04.mp3	pyro	PYRO-0087	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_laughshort01.mp3	pyro	PYRO-0089	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsevere01.mp3	pyro	PYRO-0098	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsevere03.mp3	pyro	PYRO-0099	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsevere04.mp3	pyro	PYRO-0100	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsevere05.mp3	pyro	PYRO-0101	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsevere06.mp3	pyro	PYRO-0102	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsharp01.mp3	pyro	PYRO-0103	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsharp02.mp3	pyro	PYRO-0104	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsharp03.mp3	pyro	PYRO-0105	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsharp04.mp3	pyro	PYRO-0106	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsharp05.mp3	pyro	PYRO-0107	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsharp06.mp3	pyro	PYRO-0108	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/pyro_mvm_painsharp07.mp3	pyro	PYRO-0109	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/taunts/pyro_mvm_highfive_success01.mp3	pyro	PYRO-0121	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/taunts/pyro_mvm_highfive_success02.mp3	pyro	PYRO-0122	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughevil02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughshort04.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_paincrticialdeath02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughshort03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughhappy01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughlong02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_jeers03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_jeers03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_paincrticialdeath01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_nun_83.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughhappy03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_paincrticialdeath01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughevil02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughhappy03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughshort03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughhappy03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_paincrticialdeath03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughshort04.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughhappy04.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_paincrticialdeath02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_paincrticialdeath03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughlong02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_paincrticialdeath01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughhappy04.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_sf12_scared01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughshort04.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_beingshotinvincible28.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughshort03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_sf12_falling02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughshort01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_nun_81.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughhappy04.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_beingshotinvincible28.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughshort01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_paincrticialdeath02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_jeers03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_paincrticialdeath03.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughshort01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughlong02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughevil02.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughhappy01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughhappy01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/mtt_medic_punchnslaps.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_beingshotinvincible28.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_sf12_falling01.mp3	scout		machine suggestion (owner pattern), not yet confirmed
+sound/vo/compmode/cm_scout_rankup_09.mp3	scout	SCOUT-0131	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_apexofjump02.mp3	scout	SCOUT-0156	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_autodejectedtie04.mp3	scout	SCOUT-0170	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_battlecry04.mp3	scout	SCOUT-0187	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_beingshotinvincible01.mp3	scout	SCOUT-0189	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_beingshotinvincible08.mp3	scout	SCOUT-0196	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_beingshotinvincible09.mp3	scout	SCOUT-0197	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_beingshotinvincible12.mp3	scout	SCOUT-0200	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_beingshotinvincible17.mp3	scout	SCOUT-0205	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_beingshotinvincible25.mp3	scout	SCOUT-0213	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_cheers03.mp3	scout	SCOUT-0264	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughevil01.mp3	scout	SCOUT-0407	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughevil03.mp3	scout	SCOUT-0408	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughshort02.mp3	scout	SCOUT-0411	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_laughshort05.mp3	scout	SCOUT-0412	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_negativevocalization01.mp3	scout	SCOUT-0439	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_negativevocalization04.mp3	scout	SCOUT-0442	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsevere01.mp3	scout	SCOUT-0450	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsevere02.mp3	scout	SCOUT-0451	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsevere03.mp3	scout	SCOUT-0452	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsevere05.mp3	scout	SCOUT-0454	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsevere06.mp3	scout	SCOUT-0455	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsharp01.mp3	scout	SCOUT-0456	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsharp02.mp3	scout	SCOUT-0457	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsharp03.mp3	scout	SCOUT-0458	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsharp04.mp3	scout	SCOUT-0459	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_painsharp05.mp3	scout	SCOUT-0460	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_positivevocalization04.mp3	scout	SCOUT-0467	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_specialcompleted02.mp3	scout	SCOUT-0484	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_specialcompleted03.mp3	scout	SCOUT-0485	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_triplejump01.mp3	scout	SCOUT-0532	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/scout_mvm_m_triplejump03.mp3	scout	SCOUT-0534	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_apexofjump02.mp3	scout	SCOUT-0561	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_autodejectedtie04.mp3	scout	SCOUT-0575	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_battlecry04.mp3	scout	SCOUT-0592	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_beingshotinvincible01.mp3	scout	SCOUT-0594	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_beingshotinvincible08.mp3	scout	SCOUT-0601	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_beingshotinvincible09.mp3	scout	SCOUT-0602	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_beingshotinvincible12.mp3	scout	SCOUT-0605	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_beingshotinvincible17.mp3	scout	SCOUT-0610	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_beingshotinvincible25.mp3	scout	SCOUT-0618	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_cheers03.mp3	scout	SCOUT-0669	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughevil01.mp3	scout	SCOUT-0812	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughevil03.mp3	scout	SCOUT-0813	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughshort02.mp3	scout	SCOUT-0816	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_laughshort05.mp3	scout	SCOUT-0817	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_negativevocalization01.mp3	scout	SCOUT-0844	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_negativevocalization04.mp3	scout	SCOUT-0847	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsevere01.mp3	scout	SCOUT-0855	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsevere02.mp3	scout	SCOUT-0856	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsevere03.mp3	scout	SCOUT-0857	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsevere05.mp3	scout	SCOUT-0859	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsevere06.mp3	scout	SCOUT-0860	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsharp01.mp3	scout	SCOUT-0861	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsharp02.mp3	scout	SCOUT-0862	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsharp03.mp3	scout	SCOUT-0863	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsharp04.mp3	scout	SCOUT-0864	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_painsharp05.mp3	scout	SCOUT-0865	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_positivevocalization04.mp3	scout	SCOUT-0872	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_specialcompleted02.mp3	scout	SCOUT-0889	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_specialcompleted03.mp3	scout	SCOUT-0890	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_triplejump01.mp3	scout	SCOUT-0937	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/scout_mvm_triplejump03.mp3	scout	SCOUT-0939	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_apexofjump02.mp3	scout	SCOUT-0966	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_autodejectedtie04.mp3	scout	SCOUT-0980	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_battlecry04.mp3	scout	SCOUT-0997	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_beingshotinvincible01.mp3	scout	SCOUT-0999	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_beingshotinvincible08.mp3	scout	SCOUT-1006	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_beingshotinvincible09.mp3	scout	SCOUT-1007	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_beingshotinvincible12.mp3	scout	SCOUT-1010	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_beingshotinvincible17.mp3	scout	SCOUT-1015	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_beingshotinvincible25.mp3	scout	SCOUT-1023	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_cheers03.mp3	scout	SCOUT-1074	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughevil01.mp3	scout	SCOUT-1271	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughevil03.mp3	scout	SCOUT-1272	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughshort02.mp3	scout	SCOUT-1275	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_laughshort05.mp3	scout	SCOUT-1276	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_negativevocalization01.mp3	scout	SCOUT-1332	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_negativevocalization04.mp3	scout	SCOUT-1335	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsevere01.mp3	scout	SCOUT-1343	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsevere02.mp3	scout	SCOUT-1344	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsevere03.mp3	scout	SCOUT-1345	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsevere05.mp3	scout	SCOUT-1347	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsevere06.mp3	scout	SCOUT-1348	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsharp01.mp3	scout	SCOUT-1349	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsharp02.mp3	scout	SCOUT-1350	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsharp03.mp3	scout	SCOUT-1351	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsharp04.mp3	scout	SCOUT-1352	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_painsharp05.mp3	scout	SCOUT-1353	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_positivevocalization04.mp3	scout	SCOUT-1360	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_sf12_badmagic01.mp3	scout	SCOUT-1374	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_sf12_badmagic03.mp3	scout	SCOUT-1376	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_sf12_goodmagic05.mp3	scout	SCOUT-1407	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_specialcompleted02.mp3	scout	SCOUT-1474	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_specialcompleted03.mp3	scout	SCOUT-1475	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_triplejump01.mp3	scout	SCOUT-1522	machine suggestion (owner pattern), not yet confirmed
+sound/vo/scout_triplejump03.mp3	scout	SCOUT-1524	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_motorcycle_21.wav	scout	SCOUT-1566	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_dosi_fun_03.mp3	scout	SCOUT-1596	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_exert_05.mp3	scout	SCOUT-1608	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_exert_13.mp3	scout	SCOUT-1609	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_exert_21.mp3	scout	SCOUT-1610	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_exert_23.mp3	scout	SCOUT-1611	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_exert_30.mp3	scout	SCOUT-1612	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_flip_exert_09.mp3	scout	SCOUT-1626	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_flip_fun_01.mp3	scout	SCOUT-1629	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_flip_fun_02.mp3	scout	SCOUT-1630	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_flip_fun_05.mp3	scout	SCOUT-1633	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_flip_fun_06.mp3	scout	SCOUT-1634	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/scout/scout_taunt_head_pain_02.mp3	scout	SCOUT-1649	machine suggestion (owner pattern), not yet confirmed
+sound/vo/toughbreak/scout_quest_complete_hard_09.mp3	scout	SCOUT-1722	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_autodejectedtie03.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughlong01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_specialcompleted24.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_sf13_magic_reac02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_sf13_scared01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughevil01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_sf13_scared02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughlong02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughlong02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_paincrticialdeath02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughhappy02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughhappy02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughevil02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_sf13_scared03.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/taunts/sniper_mvm_taunts23.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/taunts/sniper_mvm_taunts01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_paincrticialdeath01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughevil02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughhappy01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_autodejectedtie03.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_specialcompleted02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughhappy01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughevil01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_paincrticialdeath01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_paincrticialdeath03.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_paincrticialdeath04.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_paincrticialdeath02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_specialcompleted24.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_paincrticialdeath04.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_specialcompleted02.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughlong01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper_taunts01.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper_taunts23.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_paincrticialdeath03.mp3	sniper		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_battlecry03.mp3	sniper	SNIPE-0150	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughevil03.mp3	sniper	SNIPE-0389	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughshort01.mp3	sniper	SNIPE-0390	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughshort02.mp3	sniper	SNIPE-0391	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughshort03.mp3	sniper	SNIPE-0392	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughshort04.mp3	sniper	SNIPE-0393	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_laughshort05.mp3	sniper	SNIPE-0394	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_negativevocalization04.mp3	sniper	SNIPE-0419	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_painsevere01.mp3	sniper	SNIPE-0432	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_painsevere02.mp3	sniper	SNIPE-0433	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_painsevere03.mp3	sniper	SNIPE-0434	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_painsevere04.mp3	sniper	SNIPE-0435	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_painsharp01.mp3	sniper	SNIPE-0436	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_painsharp02.mp3	sniper	SNIPE-0437	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/sniper_mvm_painsharp03.mp3	sniper	SNIPE-0438	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_battlecry03.mp3	sniper	SNIPE-0621	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_item_birdhead_round_start02.mp3	sniper	SNIPE-0858	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_item_birdhead_round_start06.mp3	sniper	SNIPE-0862	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_item_birdhead_uber01.mp3	sniper	SNIPE-0864	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughevil03.mp3	sniper	SNIPE-0887	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughshort01.mp3	sniper	SNIPE-0888	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughshort02.mp3	sniper	SNIPE-0889	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughshort03.mp3	sniper	SNIPE-0890	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughshort04.mp3	sniper	SNIPE-0891	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_laughshort05.mp3	sniper	SNIPE-0892	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_negativevocalization04.mp3	sniper	SNIPE-0940	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_painsevere01.mp3	sniper	SNIPE-0953	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_painsevere03.mp3	sniper	SNIPE-0955	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_painsharp01.mp3	sniper	SNIPE-0957	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_painsharp02.mp3	sniper	SNIPE-0958	machine suggestion (owner pattern), not yet confirmed
+sound/vo/sniper_painsharp03.mp3	sniper	SNIPE-0959	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_aerobic_02.mp3	sniper	SNIPE-1094	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_aerobic_06.mp3	sniper	SNIPE-1095	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_aerobic_10.mp3	sniper	SNIPE-1097	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_aerobic_14.mp3	sniper	SNIPE-1099	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_aerobic_16.mp3	sniper	SNIPE-1100	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_aerobic_17.mp3	sniper	SNIPE-1101	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_aerobic_19.mp3	sniper	SNIPE-1102	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_aerobic_21.mp3	sniper	SNIPE-1103	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_cong_fun_04.mp3	sniper	SNIPE-1122	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_cong_fun_06.mp3	sniper	SNIPE-1124	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_cong_fun_11.mp3	sniper	SNIPE-1126	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_cong_int_01.mp3	sniper	SNIPE-1132	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_dosi_fun_01.mp3	sniper	SNIPE-1137	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_dosi_fun_02.mp3	sniper	SNIPE-1138	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_dosi_fun_07.mp3	sniper	SNIPE-1142	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_exert_03.mp3	sniper	SNIPE-1148	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_exert_10.mp3	sniper	SNIPE-1150	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_flip_end_02.mp3	sniper	SNIPE-1152	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_flip_end_06.mp3	sniper	SNIPE-1155	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_flip_end_07.mp3	sniper	SNIPE-1156	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_flip_exert_05.mp3	sniper	SNIPE-1159	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_flip_exert_06.mp3	sniper	SNIPE-1160	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_flip_fun_06.mp3	sniper	SNIPE-1163	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_rps_lose_06.mp3	sniper	SNIPE-1202	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_rps_win_01.mp3	sniper	SNIPE-1206	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_rps_win_02.mp3	sniper	SNIPE-1207	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_rps_win_03.mp3	sniper	SNIPE-1208	machine suggestion (owner pattern), not yet confirmed
+sound/vo/taunts/sniper/sniper_taunt_rps_win_16.mp3	sniper	SNIPE-1215	machine suggestion (owner pattern), not yet confirmed
+sound/vo/toughbreak/sniper_quest_complete_hard_02.mp3	sniper	SNIPE-1274	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughshort02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_paincrticialdeath02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughshort01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsharp08.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_paincrticialdeath02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughshort02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughlong03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughlong01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughevil03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_paincrticialdeath01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_autodejectedtie03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughshort01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughevil02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughlong01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughevil02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughhappy02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughlong02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughhappy03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughevil01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_paincrticialdeath04.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughhappy03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughshort04.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughevil03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsharp08.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughshort04.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughhappy01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_paincrticialdeath01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughevil01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsharp05.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughlong02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughlong03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_negativevocalization06.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsharp05.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughhappy01.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_autodejectedtie03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_paincrticialdeath04.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_negativevocalization06.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_paincrticialdeath03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughhappy02.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_paincrticialdeath03.mp3	soldier		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_battlecry06.mp3	soldier	SOLDI-0121	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_directhittaunt01.mp3	soldier	SOLDI-0140	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_directhittaunt04.mp3	soldier	SOLDI-0143	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_kaboomalts01.mp3	soldier	SOLDI-0264	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_kaboomalts02.mp3	soldier	SOLDI-0265	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_laughshort03.mp3	soldier	SOLDI-0267	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsevere01.mp3	soldier	SOLDI-0288	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsevere02.mp3	soldier	SOLDI-0289	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsevere03.mp3	soldier	SOLDI-0290	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsevere04.mp3	soldier	SOLDI-0291	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsevere06.mp3	soldier	SOLDI-0293	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsharp03.mp3	soldier	SOLDI-0296	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_painsharp04.mp3	soldier	SOLDI-0297	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_positivevocalization01.mp3	soldier	SOLDI-0305	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/mght/soldier_mvm_m_yes01.mp3	soldier	SOLDI-0362	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_battlecry06.mp3	soldier	SOLDI-0406	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_directhittaunt01.mp3	soldier	SOLDI-0425	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_directhittaunt04.mp3	soldier	SOLDI-0428	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_kaboomalts01.mp3	soldier	SOLDI-0549	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_kaboomalts02.mp3	soldier	SOLDI-0550	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_laughshort03.mp3	soldier	SOLDI-0552	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsevere01.mp3	soldier	SOLDI-0573	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsevere02.mp3	soldier	SOLDI-0574	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsevere03.mp3	soldier	SOLDI-0575	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsevere04.mp3	soldier	SOLDI-0576	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsevere06.mp3	soldier	SOLDI-0578	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsharp03.mp3	soldier	SOLDI-0581	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_painsharp04.mp3	soldier	SOLDI-0582	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_positivevocalization01.mp3	soldier	SOLDI-0590	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/soldier_mvm_yes01.mp3	soldier	SOLDI-0647	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsevere05.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsevere03.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughevil02.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_paincrticialdeath03.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughevil01.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughhappy01.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_paincrticialdeath02.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsharp04.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsevere04.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/taunts/spy_mvm_taunts05.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsevere02.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughhappy02.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_paincrticialdeath01.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughhappy03.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsharp02.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughshort06.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsharp01.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsharp03.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_painsevere01.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughlong01.mp3	spy		machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_autodejectedtie03.mp3	spy	SPY-0113	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughshort01.mp3	spy	SPY-0236	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughshort02.mp3	spy	SPY-0237	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughshort03.mp3	spy	SPY-0238	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughshort04.mp3	spy	SPY-0239	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_laughshort05.mp3	spy	SPY-0240	machine suggestion (owner pattern), not yet confirmed
+sound/vo/mvm/norm/spy_mvm_negativevocalization07.mp3	spy	SPY-0259	machine suggestion (owner pattern), not yet confirmed

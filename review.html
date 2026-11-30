@@ -127,6 +127,7 @@ function statusOf(c){
   const v = verdicts[c.id], f = fixes[c.id];
   if (finals[c.id]) return "final";                       // véglegesítve (zárolt): csak az LLM végezheti a review-hullám lezárása után
   if (v?.verdict === "accept") return "accepted";          // a te elfogadásod; véglegessé a következő véglegesítésnél válik
+  if (f && f.action === "keep_original" && f.status === "suggested" && (!v || tsOf(v.ts) <= tsOf(f.appliedAt))) return "relisten";   // gépi „maradjon angol” javaslat: a te döntésedre vár
   if (f && f.action === "keep_original" && (!v || tsOf(v.ts) <= tsOf(f.appliedAt))) return "accepted";
   if (f && f.status === "applied" && v?.verdict === "reject" && tsOf(v.ts) <= tsOf(f.appliedAt)) return "relisten";
   if (v?.verdict === "reject") return "rejected";

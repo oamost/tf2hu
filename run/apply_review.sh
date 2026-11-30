@@ -14,6 +14,7 @@ step() { # step <interpreter> <name>
 step "$T/venv/bin/python" plan
 step "$T/venv/bin/python" retext
 step "$T/venv/bin/python" keep
+step "$T/venv/bin/python" revert-keep
 step "$T/alt_tts_env/bin/python" f5
 step "$T/venv/bin/python" drama3
 step "$T/rvc_env/bin/python" select

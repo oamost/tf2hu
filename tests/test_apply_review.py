@@ -111,3 +111,31 @@ def test_drama3_items_adds_the_forced_f5_clips(tmp_path, monkeypatch):
     ids.write_text("WHEAT-0215\n\n", encoding="utf-8")
     monkeypatch.setenv("APPLY_ALSO_D3", str(ids))
     assert [i for i, _, _ in ar.drama3_items("wheatley")] == ["WHEAT-0001", "WHEAT-0215"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Haha!", True), ("Hú hú!", True), ("Nyááh!", True), ("Ha ha ha!", True), ("Uhh!", True),
+    ("Hahaha!", True), ("Jaj!", True), ("", False), ("Nem!", False), ("Tolja!", False),
+    ("Caputus crepitus!", False), ("Ja, ja, ja!", False), ("Hé!", False), ("Ho-ho! A térdemet csapkodom!", False),
+])
+def test_is_interjection(text, expected):
+    assert ar.is_interjection(text) is expected
+
+
+def test_suggest_keep_row_only_tts_or_rvc_only_rows():
+    assert ar.suggest_keep_row({"rule": "rvc_only", "category": "nonspeech", "hungarian": ""})
+    assert ar.suggest_keep_row({"rule": "tts", "category": "speech", "hungarian": "Haha!"})
+    assert not ar.suggest_keep_row({"rule": "tts", "category": "speech", "hungarian": "Siker!"})
+    assert not ar.suggest_keep_row({"rule": "copy", "category": "nonspeech", "hungarian": ""})
+
+
+def test_set_rule_round_trip(tmp_path, monkeypatch):
+    monkeypatch.setattr(ar.paths, "STATE", tmp_path)
+    (tmp_path / "lines.tsv").write_text("speaker\tpath\tid\ttags\tcategory\trule\n"
+                                        "heavy\ta.mp3\tH-1\t[laughing]\tnonspeech\trvc_only\n"
+                                        "heavy\tb.mp3\tH-2\t\tspeech\ttts\n", encoding="utf-8")
+    assert ar._set_rule({"a.mp3": "copy"}, keep=True) == 1
+    text = (tmp_path / "lines.tsv").read_text(encoding="utf-8")
+    assert "[EN] [laughing]\tnonspeech\tcopy" in text and "b.mp3\tH-2\t\tspeech\ttts" in text
+    assert ar._set_rule({"a.mp3": "rvc_only"}, keep=False) == 1
+    assert "a.mp3\tH-1\t[laughing]\tnonspeech\trvc_only" in (tmp_path / "lines.tsv").read_text(encoding="utf-8")
