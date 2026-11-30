@@ -2,6 +2,9 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30 ~05:50: ÉRZELEM-TAGEK FELÜLVIZSGÁLATA (owner: a preview ~65 %-ban hozza az eredeti érzelmét)
+- 12 006 sorból csak 8 tag nélküli → a gond a gyenge/egyetlen tag. `run/emotion_cues.py` (fut) méri az EN eredeti csúcs-hangerejét és dallamát a HU-hoz képest → `state/review/emotion_cues.tsv`.
+- `run/emotion_tags.py prep|apply` (chunkok → LLM-javaslatok `state/review/emotion/proposals/` → tts_text tagek + `changed_ids.txt`). Spec: `agent/tasks/emotion-tags-01.md`; impl-free indítás automatizálva 06:35-re. A változott sorok új Drama 3 take-et kérnek (GPU, 3 változat/klip).
 ## 2026-11-30 ~07:30: DASHBOARD működés + 3 változat (owner)
 - Kijelöléskor auto-lejátszás (EN → HU vagy EN → A → B → C); Space = következő klip; végigszólt + nincs jelölés = rendben (módosítható). Hibagombok a v1 leggyakoribb hibái szerint (maradjon angol, újragenerálás, kiejtés, vékony, duplázott, torz, érthetetlen, angolos, érzelemszegény, levágott szóvég, lassú). Kör lezárása (finalize) csak az owner „xy kész” jelzésére.
 - Javításkor mindhárom Drama 3 változat végigmegy a pipeline-on: apply_review `candidates` (RVC → izolátor → preview mastering, `review_candidates/`, `out/preview/candidates/`, `state/review/candidates.json`, GPU) → dashboard A/B/C + „Ez a jó” (`változat:X` tag) → `choose` lépés telepíti. Második hiba → `reword` kapu (LLM 3 szóváltozat).
