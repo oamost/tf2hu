@@ -73,19 +73,30 @@ def plain(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", text or "")).strip()
 
 
-def validate_tts(tts: str, hungarian: str) -> str:
-    """A full tts_text: starts with a tag group, every tag group valid, the words equal the Hungarian line."""
+def validate_tts(tts: str, hungarian: str, current_tts: str = "") -> str:
+    """A full tts_text: starts with a tag group, every tag group valid, and its words match the (new) Hungarian line,
+    or the current tts_text (a tag-only change keeps a pronunciation respelling such as "Póling"), or are a close
+    respelling of the line (>= 0.85 similar)."""
+    import difflib
     tts = re.sub(r"\s+", " ", (tts or "").strip())
     if not tts.startswith("["):
         raise ValueError("tts_text must start with a tag group")
     for group in re.findall(r"(?:\[[^\]]+\]\s*)+", tts):
         validate(group)
-    if plain(tts) != plain(hungarian):
-        raise ValueError(f"words differ from the line: {plain(tts)!r} vs {plain(hungarian)!r}")
-    return tts
+    words = plain(tts)
+    if words in (plain(hungarian), plain(current_tts)):
+        return tts
+    if difflib.SequenceMatcher(None, words.lower(), plain(hungarian).lower()).ratio() >= 0.85:
+        return tts
+    raise ValueError(f"words differ from the line: {words!r} vs {plain(hungarian)!r}")
 
 
 _PLAIN = str.maketrans("áéíóöőúüű", "aeiooouuu")
+
+
+def _norm(word: str) -> str:
+    """Spelling-insensitive form: no accents, doubled letters collapsed (ASR spelling noise, not pronunciation)."""
+    return re.sub(r"(.)\1+", r"\1", word.translate(_PLAIN))
 
 
 def word_difficulty(state: Path) -> dict[str, tuple[int, int, str]]:
@@ -106,11 +117,11 @@ def word_difficulty(state: Path) -> dict[str, tuple[int, int, str]]:
         if not heard:
             continue
         joined, hs = "".join(heard), set(heard)
-        plain_h = {h.translate(_PLAIN) for h in heard}
-        plain_j = joined.translate(_PLAIN)
+        plain_h = {_norm(h) for h in heard}
+        plain_j = _norm(joined)
         for w in set(tok(ref)):
             st = stat[w]; st[0] += 1
-            pw = w.translate(_PLAIN)       # accent-only differences (gépágyús -> gépágyus) are ASR spelling, not D3
+            pw = _norm(w)       # accent / doubled-letter differences (gépágyús -> gépágyus, jobbra -> jobra) are ASR spelling
             if w in hs or w in joined or pw in plain_h or pw in plain_j:
                 st[1] += 1
             else:
@@ -166,7 +177,7 @@ def prep(chunk: int) -> None:
 
 
 def apply(dry_run: bool) -> int:
-    current = {r["id"]: r for t in sorted((paths.ROOT / "translation").glob("*.tsv")) for r in read_rows(t)}
+    current = {r["id"]: r for t in sorted((paths.ROOT / "translation").glob("*.tsv")) for r in read_rows(t) if "hungarian" in r}
     props: dict[str, tuple[str, str]] = {}
     bad = 0
     for path in sorted((ROOT / "proposals").glob("*.tsv")):
@@ -176,7 +187,8 @@ def apply(dry_run: bool) -> int:
                 if clip_id not in current:
                     raise ValueError("unknown id")
                 hu = plain(r.get("new_hungarian") or "") or current[clip_id]["hungarian"]
-                props[clip_id] = (validate_tts(r.get("new_tts_text") or "", hu), plain(r.get("new_hungarian") or ""))
+                props[clip_id] = (validate_tts(r.get("new_tts_text") or "", hu, current[clip_id].get("tts_text", "")),
+                                  plain(r.get("new_hungarian") or ""))
             except (ValueError, KeyError) as error:
                 bad += 1
                 print(f"SKIP {path.name} {clip_id}: {error}")
@@ -186,6 +198,8 @@ def apply(dry_run: bool) -> int:
     def patch(table: Path) -> int:
         text = table.read_text(encoding="utf-8").split("\n")
         header = text[0].split("\t")
+        if not {"id", "tts_text", "hungarian"} <= set(header):
+            return 0
         ii, ti, hi = header.index("id"), header.index("tts_text"), header.index("hungarian")
         n = 0
         for k in range(1, len(text)):
