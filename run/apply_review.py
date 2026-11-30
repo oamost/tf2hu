@@ -377,10 +377,14 @@ def needs_reword(items, regen_rounds: dict[str, int], overrides: dict[str, dict]
 
     Owner rule (2026-11-30): a clip that is still faulty at its second review gets a WORD-LEVEL rewrite by the LLM
     (alternative words / phrasing, same meaning, fitting the original length) and the 3 Drama 3 candidates of the
-    round use the 3 rewritten texts (``fix_work/<speaker>.r<N>.text_overrides.tsv``)."""
+    round use the 3 rewritten texts (``fix_work/<speaker>.r<N>.text_overrides.tsv``).  A clip flagged "érzelemszegény"
+    (action drama3_tags) always gets 3 LLM-written tag variants: stronger / different tags at the start AND where the
+    emotion changes inside the line (``[calm] Rendben. [angry][shouting] De most már elég!``), same words."""
     out = []
-    for clip_id, _comment, _action in items:
-        if regen_rounds.get(clip_id, 0) >= 1 and len(overrides.get(clip_id, {}).get("variants", [])) < REWORD_MIN_VARIANTS:
+    for clip_id, _comment, action in items:
+        second = regen_rounds.get(clip_id, 0) >= 1
+        emotion = action == "drama3_tags"   # flat emotion: the LLM writes 3 tag variants (also inside the line), not a fixed recipe
+        if (second or emotion) and len(overrides.get(clip_id, {}).get("variants", [])) < REWORD_MIN_VARIANTS:
             out.append(clip_id)
     return out
 

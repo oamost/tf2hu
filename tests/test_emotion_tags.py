@@ -18,7 +18,7 @@ def test_split_tags():
 
 def test_validate():
     assert et.validate("[Angry] [shouting]") == ["angry", "shouting"]
-    for bad in ("", "[foo]", "[angry][angry]", "[a][b][c][d]"):
+    for bad in ("", "[foo]", "[angry][angry]", "[angry][shouting][excited][proud]"):
         with pytest.raises(ValueError):
             et.validate(bad)
 
@@ -26,3 +26,14 @@ def test_validate():
 def test_cue_text():
     assert et.cue_text({"en_mmax": "4.5", "gap": "5", "en_range": "20", "hu_range": "10"}) == "EN kiabál/csúcsos, HU laposabb, dallam EN 20 / HU 10"
     assert et.cue_text(None) == ""
+
+
+def test_validate_tts_inline_tags_and_words():
+    assert et.validate_tts("[calm] Rendben.  [angry][shouting] De most már elég!", "Rendben. De most már elég!") \
+        == "[calm] Rendben. [angry][shouting] De most már elég!"
+    with pytest.raises(ValueError):
+        et.validate_tts("Rendben.", "Rendben.")                      # no leading tag
+    with pytest.raises(ValueError):
+        et.validate_tts("[calm] Rendben, doki.", "Rendben.")        # words differ from the line
+    with pytest.raises(ValueError):
+        et.validate_tts("[calm] Rendben. [furious] Elég!", "Rendben. Elég!")   # tag not in the vocabulary

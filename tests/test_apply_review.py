@@ -171,6 +171,7 @@ def test_needs_reword_only_second_failures_without_three_variants():
     rounds = {"B": 1, "C": 2, "D": 1}
     overrides = {"D": {"variants": ["x", "y", "z"]}, "C": {"variants": ["x"]}}
     assert ar.needs_reword(items, rounds, overrides) == ["B", "C"]
+    assert ar.needs_reword([("E", "", "drama3_tags")], {}, {}) == ["E"]   # flat emotion: LLM tag variants from round 1
 
 
 def test_chosen_label_and_ranked_candidates():

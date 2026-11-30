@@ -48,6 +48,8 @@ Review v2 rules (owner, 2026-11-30): F5 is abolished; every fix round makes 3 Dr
 AGAIN after a fix stops `apply_review.sh` at the `reword` step (exit 3, list in `fix_work/<sp>.r<N>.reword_needed.tsv`): the LLM writes
 3 word-level rewrites per clip (same meaning, fits the original length, avoids the risky words of `mapping/tts_lexicon.tsv`) into
 `fix_work/<sp>.r<N>.text_overrides.tsv` (id, hungarian, variants `a||b||c`, note) and reruns; each candidate uses one rewrite.
+The same gate asks for 3 LLM tag variants for every "érzelemszegény" clip (same words; tags at the start AND inside the line where
+the emotion changes - inline tags are supported everywhere: Drama 3, tts_lexicon, tts_verify, run.emotion_tags).
 
 ## Conventions
 - Code, comments, commit messages in English; README and talking to the user in Hungarian. Small commits, push finished work (see the global rules).
