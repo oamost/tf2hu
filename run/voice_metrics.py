@@ -5,7 +5,8 @@ dashboard plays) is compared with its English original:
 
 * ``f0_en`` / ``f0_hu`` - median f0 of the voiced, loud frames (librosa yin, 60..500 Hz), ``semitones`` = HU vs EN;
 * ``low_en`` / ``low_hu`` - share of 80..300 Hz energy in 80..4000 Hz (body of the voice);
-* ``thin`` = 1 when the HU voice is >= ``THIN_SEMITONES`` higher or has < ``THIN_LOW_RATIO`` of the original's low share.
+* ``thin`` = 1 only when BOTH cues agree: the HU voice is >= ``THIN_SEMITONES`` higher AND has < ``THIN_LOW_RATIO`` of the
+  original's low share (one cue alone flagged ~40 % of the clips: per-line delivery and yin octave errors).
 
 Run with the RVC env (librosa): ``thirdparty/rvc_env/bin/python -m run.voice_metrics [--jobs 12] [--speaker X]``.
 """
@@ -25,8 +26,8 @@ sys.path.insert(0, str(REPO))
 from common import paths  # noqa: E402
 from run.tts_batch import read_rows, relative_clip, row_key  # noqa: E402
 
-THIN_SEMITONES = 2.0
-THIN_LOW_RATIO = 0.6
+THIN_SEMITONES = 3.0
+THIN_LOW_RATIO = 0.8
 HEADER = ("id", "speaker", "f0_en", "f0_hu", "semitones", "low_en", "low_hu", "thin")
 
 
@@ -51,7 +52,7 @@ def measure(path: str):
 def classify(f0_en, f0_hu, low_en, low_hu) -> tuple[float | None, bool]:
     import math
     semis = 12 * math.log2(f0_hu / f0_en) if f0_en and f0_hu else None
-    thin = (semis is not None and semis >= THIN_SEMITONES) or \
+    thin = (semis is not None and semis >= THIN_SEMITONES) and \
            (low_en is not None and low_hu is not None and low_en > 0.02 and low_hu < THIN_LOW_RATIO * low_en)
     return semis, bool(thin)
 

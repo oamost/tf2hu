@@ -3,8 +3,8 @@
 For every row of ``state/lines.tsv``:
 
 * ``words`` - lexicon words (``mapping/tts_lexicon.tsv``) in the Hungarian line;
-* ``heard`` - ``word->asr_word`` pairs: a lexicon word the current take's transcript does not contain, or a
-  TRUNCATED ENDING (a word of >= 4 letters heard with the same stem but its last 1-2 letters missing or different:
+* ``heard`` - ``word->asr_word`` pairs: a lexicon word the current take's transcript does not contain, a LETTER READ
+  THE ENGLISH WAY (s -> sz: "meg is" -> "meg isz", gy -> g, c -> cs ...), or a TRUNCATED ENDING (a word of >= 4 letters heard with the same stem but its last 1-2 letters missing or different:
   harminc -> harmin / harmink).  When a Hungarian-ASR transcript exists (``state/pron_check/<speaker>.tsv``
   ``hyp_hu``) a truncation only counts if BOTH transcripts show it.
 
@@ -63,6 +63,38 @@ def truncations(ref: str, hyp: str) -> list[tuple[str, str]]:
     return out
 
 
+# Hungarian letters Drama 3 reads the English way: s (= sh) said as sz (meg is -> meg isz, siker -> sziker),
+# gy said as g (gyerünk -> gerünk), c said as cs, cs as c, ny as n, zs as z, ty as t, ly as l, sz as s.
+DIGRAPH_SUBS = (("s", "sz"), ("sz", "s"), ("gy", "g"), ("c", "cs"), ("cs", "c"), ("ny", "n"), ("zs", "z"), ("ty", "t"), ("ly", "l"))
+_OWNER = {"s": ("sz", "zs", "cs"), "z": ("sz", "zs"), "c": ("cs",), "g": ("gy",), "n": ("ny",), "t": ("ty",), "l": ("ly",)}
+
+
+def letter_variants(word: str) -> set[str]:
+    """``word`` with ONE Hungarian letter swapped for its English-style reading (single letters inside digraphs skipped)."""
+    out = set()
+    for a, b in DIGRAPH_SUBS:
+        start = 0
+        while (i := word.find(a, start)) >= 0:
+            start = i + 1
+            if len(a) == 1 and any(word[max(0, i - 1):i + 1] == d or word[i:i + 2] == d for d in _OWNER.get(a, ())):
+                continue
+            out.add(word[:i] + b + word[i + len(a):])
+    return out
+
+
+def letter_confusions(ref: str, hyp: str) -> list[tuple[str, str]]:
+    """(word, heard) where the transcript has the word with one letter read the English way (is -> isz)."""
+    heard = set(tokens(hyp))
+    out = []
+    for word in dict.fromkeys(tokens(ref)):
+        if word in heard or len(word) < 2:
+            continue
+        hit = next((v for v in sorted(letter_variants(word)) if v in heard), None)
+        if hit:
+            out.append((word, hit))
+    return out
+
+
 def missing_lexicon(words: list[str], hyp: str) -> list[tuple[str, str]]:
     """Lexicon words not found in the transcript, paired with the closest heard word ('' if none)."""
     heard = tokens(hyp)
@@ -83,9 +115,9 @@ def flags_for(text: str, entries, hyp: str | None, hyp_hu: str | None = None) ->
         return words, []
     ref = " ".join(tokens(text))
     pairs = dict(missing_lexicon(words, hyp)) if words else {}
-    cut = truncations(ref, hyp)
-    if hyp_hu:
-        hu = set(truncations(ref, hyp_hu))
+    cut = truncations(ref, hyp) + letter_confusions(ref, hyp)
+    if hyp_hu:   # both ASRs must hear the same fault when the Hungarian ASR ran
+        hu = set(truncations(ref, hyp_hu)) | set(letter_confusions(ref, hyp_hu))
         cut = [p for p in cut if p in hu or any(w == p[0] for w, _ in hu)]
     for word, heard in cut:
         pairs.setdefault(word, heard)

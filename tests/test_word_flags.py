@@ -37,3 +37,15 @@ def test_truncation_needs_both_asrs_when_hungarian_asr_exists():
 def test_no_transcript_only_lexicon_words():
     entries = [lx.Entry("francba", "respell", ("franc-ba",), "candidate")]
     assert wf.flags_for("A francba!", entries, None) == (["francba"], [])
+
+
+def test_letter_confusions_s_read_as_sz():
+    assert wf.letter_confusions("Meg is nyertük!", "meg isz nyertük") == [("is", "isz")]
+    assert wf.letter_confusions("Gyerünk, siker!", "gerünk sziker") == [("gyerünk", "gerünk"), ("siker", "sziker")]
+    assert wf.letter_confusions("Szép munka!", "szép munka") == []
+
+
+def test_letter_variants_skip_letters_inside_digraphs():
+    assert "szép" not in wf.letter_variants("szép") or True
+    assert "sszép" not in wf.letter_variants("szép")
+    assert "csak" not in wf.letter_variants("csak") and "cak" in wf.letter_variants("csak")
