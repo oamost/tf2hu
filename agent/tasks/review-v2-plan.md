@@ -1,0 +1,32 @@
+# review-v2 plan (owner requests 2026-11-30 02:00-02:30), checklist
+
+Owner decisions (question tool, 02:2x): reset with backup; review per speaker only when its audio is final;
+auto-pass only for clips played to the end; machine keep-English = separate collapsed quick list; the HU audio is the
+post-isolator take with the preview-pack mastering, levels 1:1 with the newest preview pack.
+
+| # | Request | Plan | Needs | Status |
+|---|---|---|---|---|
+| 1 | Reset all review state, no history shown | backup `state/backup_review_reset_20261130_0225/review.db`, 5 tables emptied | - | DONE |
+| 2 | Simple, human-QA dashboard, little scrolling | spec `review-v2-dashboard.md` (compact rows, one focused item, details collapsed) | worker | spec |
+| 3 | Feedback only on faulty clips; no feedback = passed | pass = HU played to the end AND no flag (owner choice) | dashboard | spec |
+| 4 | Space plays EN then HU for the focused item | Space = EN then HU; arrows = prev/next (owner asked; overrides the old no-shortcut rule) | dashboard | spec |
+| 5 | Only EN + final HU per item (no Drama3/RVC stages) | HU = pack file of the newest preview build (isolator -> preview_master); EN = original levelled to the same target | pipeline + dashboard | spec |
+| 6 | Levels 1:1 with the newest preview pack | the dashboard plays the pack files themselves; EN reference levelled by the same chain (no tempo/EQ) | pipeline | todo |
+| 7 | Voice isolator on every RVC clip | `pipeline.voice_isolator` converted -> final/; CPU test running (looks too slow: GPU) | GPU likely | measuring |
+| 8 | Expandable details per item | collapsed panel: engine, ASR transcripts, WER, lexicon words, pitch, fix history | dashboard | spec |
+| 9 | Per speaker: total EN time, HU time, listened time | header: sum EN dur, sum HU dur, sum of played seconds (new listen log) | dashboard | spec |
+| 10 | English-only lines not shown | rule=copy rows hidden; machine suggestions (621, note "machine suggestion" in mapping/keep_original.tsv) in a collapsed quick list with "Legyen magyar" | dashboard + apply_review | spec |
+| 11 | Separate "érzelemszegény" (flat emotion) flag, fixable on transcript level | flag -> apply_review action drama3_tags (tag variants in tts_text: [excited][shouting]...) | dashboard + apply_review | spec |
+| 12 | Duplicated sentence (2x) | flag reason "duplázott"; machine pre-scan: ASR word timestamps + speech rate on the final clip | GPU (ASR) | gpu-next 2 |
+| 13 | Drama 3 spoke English from Hungarian text | text is NOT English (27 suspicious rows are legit words): acoustic -> Whisper language-ID p(en) on the final clip; flag reason "angolul/angolos" | GPU (ASR) | gpu-next 2 |
+| 14 | Abolish the F5 fallback; fix D3 errors with alternative words | apply_review: remove the f5 step, classify f5 -> drama3 + lexicon/alt wording; 637 current F5 takes -> D3 regenerate; F5 clips hidden until replaced | GPU (D3) | todo |
+| 15 | Global pronunciation lexicon (férgek, francba, őrtorony, final -c) | `word-lexicon-01.md` (lexicon + respell/replace), A/B on GPU, owner approves; dashboard "⚠ szó" badge goes into v2 | worker + GPU | spec |
+| 16 | Truncated word endings (harminc -> harmin/harmink) visible on the dashboard | word_flags (both ASRs) -> "⚠ szó" badge with what the ASR heard | worker + GPU refresh | spec |
+| 17 | Thin / too high voices | RVC pitch fix (13/17 at the +4 clamp; heavy +10 st) | GPU | gpu-next 1 |
+| 18 | Slightly louder | preview v6 (-9 LUFS) | CPU | building |
+| 19 | Re-review old-accepted + never-reviewed clips in v2 | all clips start unheard after the reset; speaker unlocked when ready (#20) | - | by design |
+| 20 | Per-speaker readiness | `state/review/ready.json`: isolator done, pitch OK, no F5 take left, lexicon applied; the dashboard shows "kész / készül" | pipeline | todo |
+
+Also reflects: no retry cap for Drama 3 (owner, 11-30); finalizing still only by the LLM after the owner's report.
+Order once the GPU is free: 17 pitch (pilot) -> 15 lexicon A/B -> 14 F5->D3 + alt words -> 7 isolator -> 12/13/16 ASR pre-scan
+-> 6 render (preview_master on final/) -> 20 ready -> owner reviews speaker by speaker.
