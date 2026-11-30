@@ -4,7 +4,8 @@ namespace Tf2hu.Dashboard.Models;
 public record Clip(string Id, string Speaker, string Path, string Category, string Rule, string Tags, string Hu, string En,
                    string Dur, bool Mvm, List<string> Variants, string Engine, string Gate, double? Wer, string Cls,
                    string Wflags = "", bool Suggested = false, double? HuDur = null,
-                   double? EnLufs = null, double? HuLufs = null, double? HuTp = null);
+                   double? EnLufs = null, double? HuLufs = null, double? HuTp = null,
+                   double? Semitones = null, double? LowEn = null, double? LowHu = null, bool Thin = false);
 
 /// <summary>Played seconds (review v2): what the owner actually listened to, per clip side.</summary>
 public class ListenInput

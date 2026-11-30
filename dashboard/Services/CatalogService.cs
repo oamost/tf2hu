@@ -50,6 +50,8 @@ public class CatalogService
             var preview = Path.Combine(_p.Data, "out", "preview");
             // loudness per clip (run.preview_master table of the pack the dashboard plays): baseline = the English original
             static double? Num(string v) => double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
+            var voice = Tsv.Read(Path.Combine(_p.ReviewDir, "voice_metrics.tsv"))   // run.voice_metrics: pitch + low-band vs the original
+                .GroupBy(r => r.GetValueOrDefault("id", "")).ToDictionary(g => g.Key, g => g.First());
             var loud = Tsv.Read(Path.Combine(preview, "src_current_table.tsv"))
                 .GroupBy(r => r.GetValueOrDefault("path", "")).ToDictionary(g => g.Key, g => g.First());
             var clips = new List<Clip>();
@@ -85,7 +87,11 @@ public class CatalogService
                     wflags.GetValueOrDefault(id, ""), keepOriginal, HuSeconds(Path.Combine(preview, "src_current", speaker, rel + ".wav")),
                     loud.TryGetValue(path, out var lr) ? Num(lr.GetValueOrDefault("en_lufs", "")) : null,
                     loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("lufs_out", "")) : null,
-                    loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("tp_out", "")) : null));
+                    loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("tp_out", "")) : null,
+                    voice.TryGetValue(id, out var vm) ? Num(vm.GetValueOrDefault("semitones", "")) : null,
+                    voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_en", "")) : null,
+                    voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_hu", "")) : null,
+                    voice.TryGetValue(id, out vm) && vm.GetValueOrDefault("thin", "") == "1"));
             }
             (_clips, _files, _at) = (clips, files, DateTime.UtcNow);
         }

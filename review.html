@@ -64,6 +64,7 @@
   .badge.wf { color:var(--warn); border-color:var(--warn); }
   .ready { border-radius:8px; padding:6px 12px; margin:0 0 10px; font-size:13px; } .ready.no { background:#3a3314; color:#f2d98a; } .ready.yes { background:#14301f; color:#bfe8d1; }
   details.more > summary { cursor:pointer; color:var(--dim); margin:14px 0 4px; }
+  .warnc { color:var(--warn); }
   .loud { display:flex; gap:12px; align-items:center; margin:8px 0; flex-wrap:wrap; }
   .lbar { position:relative; width:320px; height:14px; background:#0f1217; border:1px solid var(--line); border-radius:4px; overflow:hidden; }
   .lbar .lhu { position:absolute; left:0; top:0; bottom:0; background:#3d6fb6; } .lbar .lhu.off { background:var(--warn); }
@@ -207,6 +208,7 @@ function renderList(){
     const id = el("span", "id", c.id);
     const hu = el("span", "hu", c.hu || c.path.split("/").pop());
     d.append(dot, id, hu);
+    if (c.thin) { const t = el("span", "badge wf", "vékony?"); t.title = voiceText(c); d.append(t); }
     if (c.wflags) { const w = el("span", "badge wf", "⚠ szó"); w.title = "Kockázatos szó / ASR hallotta: " + c.wflags; d.append(w); }
     if (c.gate) d.append(el("span", "badge "+(c.gate==="ok"?"okb":"bad"), c.gate));
     const kept = c.suggested || fixes[c.id]?.action === "keep_original";
@@ -270,6 +272,7 @@ function renderCard(){
   grid.append(en, hu); root.append(grid);
   if (c.wflags) root.append(el("div","meta","⚠ Kockázatos szó / amit az ASR hallott: " + c.wflags));
   root.append(loudMeter(c));
+  root.append(el("div", "meta" + (c.thin ? " warnc" : ""), voiceText(c)));
 
   const pl = el("div","players");
   shown(c).forEach(name=>{
@@ -313,6 +316,13 @@ function renderCard(){
   loadDetail(c);
 }
 
+// Hangvékonyság: hangmagasság és mélyhang-arány az eredeti angolhoz képest (run.voice_metrics)
+function voiceText(c){
+  if (c.semitones == null && c.lowHu == null) return "Hangszín: nincs mérés";
+  const st = c.semitones == null ? "–" : `${c.semitones >= 0 ? "+" : ""}${c.semitones.toFixed(1)} félhang`;
+  const low = (c.lowEn != null && c.lowHu != null) ? ` · mélyhang-arány ${Math.round(100*c.lowHu)}% (eredeti ${Math.round(100*c.lowEn)}%)` : "";
+  return `Hangszín · hangmagasság az eredetihez képest ${st}${low}` + (c.thin ? " · ⚠ valószínűleg vékonyabb / magasabb az eredetinél" : " · rendben");
+}
 // Hangerő-mérő: a baseline mindig az adott sor eredeti angol klipje; a magyar célja az eredeti + 3 dB.
 const LMIN = -30, LMAX = -3, BOOST = 3;
 function loudMeter(c){
