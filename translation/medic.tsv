@@ -96,7 +96,7 @@ MEDIC-0094	medic_incoming01.mp3	Jönnek!	[worried][shouting]	0.922	2	2.17	LOW	[w
 MEDIC-0095	medic_incoming02.mp3	Jönnek, jönnek!	[worried][shouting]	1.210	4	3.31	LOW	[worried][shouting] Jönnek, jönnek!		
 MEDIC-0096	medic_incoming03.mp3	Jönnek!	[worried][shouting]	0.792	2	2.53	LOW	[worried][shouting] Jönnek!		
 MEDIC-0097	medic_item_birdhead_domination01.mp3	Egy madárfej győzött le!	[proud]	2.255	7	3.10	LOW	[proud][emphasis] Egy madárfej győzött le!		
-MEDIC-0098	medic_item_birdhead_domination02.mp3	Madárfejem van, te meg alulmaradtál! Egyikünknek sem jó napja van!	[sarcastic]	5.337	21	3.93	LOW	[sarcastic] Madárfejem van, te meg alulmaradtál! [resigned] Egyikünknek sem jó napja van!		
+MEDIC-0098	medic_item_birdhead_domination02.mp3	Madárfejem van, te meg alulmaradtál! Egyikünknek sem jó napja van!	[sarcastic]	5.337	21	3.93	LOW	[sarcastic][emphasis] Madárfejem van, te meg alulmaradtál! [resigned] Egyikünknek sem jó napja van!		
 MEDIC-0099	medic_item_birdhead_round_start01.mp3	Én vagyok Arkhimédész, a madár!	[confident]	2.463	10	4.06	LOW	[confident][emphasis] Én vagyok Arkhimédész, a madár!		
 MEDIC-0100	medic_item_birdhead_round_start02.mp3	A saját fejemen kísérleteztem! Hah!	[excited]	3.952	12	3.04	LOW	[excited][shouting] A saját fejemen kísérleteztem! Hah!		
 MEDIC-0101	medic_item_birdhead_round_start03.mp3	A fejem! Jaj, a fejem!	[scared]	2.620	7	2.67	LOW	[scared][screaming] A fejem! [groaning] Jaj, a fejem!		
@@ -130,7 +130,7 @@ MEDIC-0128	medic_item_zombiebird_mvm_go_upgrade01.mp3	Brrr! Fejlesztőállomás!
 MEDIC-0129	medic_item_zombiebird_mvm_win01.mp3	Győztünk! Brrr! Öld meg őket! Ja, majdnem elfelejtettem!	[excited]	5.677	14	2.47	LOW	[excited][shouting] Győztünk! Brrr! Öld meg őket! [embarrassed] Ja, majdnem elfelejtettem!		
 MEDIC-0130	medic_item_zombiebird_on_fire01.mp3	Brrr! Égünk! Igen, tudom!	[scared]	2.986	6	2.01	LOW	[scared][emphasis] Brrr! Égünk! [frustrated] Igen, tudom!		
 MEDIC-0131	medic_item_zombiebird_round_start01.mp3	Brrr! Öld meg mindet! Pszt!	[angry]	2.908	4	1.38	LOW	[angry][shouting] Brrr! Öld meg mindet! [whispering] Pszt!		
-MEDIC-0132	medic_item_zombiebird_round_start02.mp3	Brrr! Pszt! Brrr! Csitt! Öld meg őket! Elég!	[frustrated]	5.180	7	1.35	LOW	[frustrated] Brrr! Pszt! Brrr! [frustrated] Csitt! Öld meg őket! [angry] Elég!		
+MEDIC-0132	medic_item_zombiebird_round_start02.mp3	Brrr! Pszt! Brrr! Csitt! Öld meg őket! Elég!	[frustrated]	5.180	7	1.35	LOW	[frustrated][emphasis] Brrr! Pszt! Brrr! [frustrated] Csitt! Öld meg őket! [angry] Elég!		
 MEDIC-0133	medic_item_zombiebird_round_start03.mp3	Brrr! Hajnalra meghalnak! Pszt! Csend!	[determined]	3.874	7	1.81	LOW	[determined][emphasis] Brrr! Hajnalra meghalnak! Pszt! Csend!		
 MEDIC-0134	medic_item_zombiebird_round_start04.mp3	Brrr! Arkhimédész agyat akar! Köszönöm, Arkhimédész!	[surprised]	5.624	15	2.67	LOW	[surprised][shouting] Brrr! Arkhimédész agyat akar! [grateful] Köszönöm, Arkhimédész!		
 MEDIC-0135	medic_item_zombiebird_round_start05.mp3	Brrr! Agyat! Pszt, Arkhimédész!	[confused]	4.240	6	1.42	LOW	[confused][shouting] Brrr! Agyat! Pszt, Arkhimédész!		
@@ -265,7 +265,7 @@ MEDIC-0263	medic_sf12_badmagic06.mp3	Ó, ez izgalmas!	[excited]	2.228	5	2.24	LOW
 MEDIC-0264	medic_sf12_badmagic07.mp3	Óhohó! Rossz szakmát választottam! Meg kell tanulnom varázsolni!	[excited]	4.997	19	3.80	LOW	[excited] Óhohó! Rossz szakmát választottam! [determined] Meg kell tanulnom varázsolni!		
 MEDIC-0265	medic_sf12_badmagic08.mp3	Ó, most mi történik?!	[confused]	2.411	6	2.49	LOW	[confused] Ó, most mi történik?!		
 MEDIC-0266	medic_sf12_badmagic09.mp3	Micsoda furcsa érzés!	[curious]	2.019	7	3.47	LOW	[curious][emphasis] Micsoda furcsa érzés!		
-MEDIC-0267	medic_sf12_badmagic10.mp3	Öö... jaj! Na, ez már tényleg rossz!	[worried]	4.344	9	2.07	LOW	[worried] Öö... jaj! [scared] Na, ez már tényleg rossz!		
+MEDIC-0267	medic_sf12_badmagic10.mp3	Öö... jaj! Na, ez már tényleg rossz!	[worried]	4.344	9	2.07	LOW	[worried][emphasis] Öö... jaj! [scared] Na, ez már tényleg rossz!		
 MEDIC-0268	medic_sf12_badmagic11.mp3	Az összes vérem kifolyt! Ó, milyen különös érzés!	[scared]	5.337	15	2.81	LOW	[scared][shouting] Az összes vérem kifolyt! Ó, milyen különös érzés!		
 MEDIC-0269	medic_sf12_badmagic12.mp3	Húhó! Micsoda furcsa érzés!	[curious]	3.352	9	2.68	LOW	[curious] Húhó! Micsoda furcsa érzés!		
 MEDIC-0270	medic_sf12_bombinomicon01.mp3	Hohó! Ez a könyv mérgesnek látszik!	[surprised]	3.090	10	3.24	LOW	[surprised][laughing] Hohó! [surprised] Ez a könyv mérgesnek látszik!		
@@ -305,7 +305,7 @@ MEDIC-0303	medic_sf13_magic_reac04.mp3	Ááá! Őrület!	[hysterical][shouting]	
 MEDIC-0304	medic_sf13_magic_reac05.mp3	Állítsa le valaki ezt a varázslatot!	[anxious]	2.986	13	4.35	LOW	[anxious][emphasis] Állítsa le valaki ezt a varázslatot!		
 MEDIC-0305	medic_sf13_magic_reac06.mp3	Túl sok ez a mágia!	[scared]	2.646	7	2.65	LOW	[scared] Túl sok ez a mágia!		
 MEDIC-0306	medic_sf13_magic_reac07.mp3	Nem bírom tovább!	[upset]	2.855	5	1.75	LOW	[upset][emphasis] Nem bírom tovább!		
-MEDIC-0307	medic_sf13_midnight01.mp3	Leomlott a híd!	[surprised]	1.445	5	3.46	LOW	[surprised] Leomlott a híd!		
+MEDIC-0307	medic_sf13_midnight01.mp3	Leomlott a híd!	[surprised]	1.445	5	3.46	LOW	[surprised][emphasis] Leomlott a híd!		
 MEDIC-0308	medic_sf13_midnight02.mp3	Mindenki a hídhoz!	[determined]	1.784	6	3.36	LOW	[determined] Mindenki a hídhoz!		
 MEDIC-0309	medic_sf13_midnight03.mp3	A híd!	[surprised]	0.896	2	2.23	LOW	[surprised] A híd!		
 MEDIC-0310	medic_sf13_midnight06.mp3	Éjfélt ütött! Schnell!	[anxious]	2.411	5	2.07	LOW	[anxious] Éjfélt ütött! Snel!		
@@ -409,8 +409,8 @@ MEDIC-0407	mvm/norm/medic_mvm_go01.mp3	Schnell! Schnell!	[determined][in a hurry
 MEDIC-0408	mvm/norm/medic_mvm_go02.mp3	Schnell! Előre, előre!	[determined][in a hurry tone]	1.989	7	3.52	LOW	[determined][in a hurry tone] Snel! Előre, előre!		
 MEDIC-0409	mvm/norm/medic_mvm_go03.mp3	Mozgás! Schnell!	[determined][in a hurry tone]	1.180	3	2.54	LOW	[determined][in a hurry tone] Mozgás! Snel!		
 MEDIC-0410	mvm/norm/medic_mvm_go04.mp3	Nyomás, tovább!	[determined][in a hurry tone]	1.099	4	3.64	LOW	[determined][in a hurry tone] Nyomás, tovább!		
-MEDIC-0411	mvm/norm/medic_mvm_go05.mp3	Nyomás, gyerünk!	[determined][in a hurry tone]	1.002	4	3.99	LOW	[determined][in a hurry tone] Nyomás, gyerünk!		
-MEDIC-0412	mvm/norm/medic_mvm_goodjob01.mp3	Szép munka!	[satisfied][in a hurry tone]	0.788	3	3.81	LOW	[satisfied][in a hurry tone] Szép munka!		
+MEDIC-0411	mvm/norm/medic_mvm_go05.mp3	Nyomás, gyerünk!	[determined][in a hurry tone]	1.002	4	3.99	LOW	[determined][in a hurry tone][emphasis] Nyomás, gyerünk!		
+MEDIC-0412	mvm/norm/medic_mvm_goodjob01.mp3	Szép munka!	[satisfied][in a hurry tone]	0.788	3	3.81	LOW	[satisfied][in a hurry tone][emphasis] Szép munka!		
 MEDIC-0413	mvm/norm/medic_mvm_goodjob02.mp3	Bámulatos!	[satisfied][in a hurry tone]	1.153	4	3.47	LOW	[satisfied][in a hurry tone][emphasis] Bámulatos!		
 MEDIC-0414	mvm/norm/medic_mvm_goodjob03.mp3	Csodás volt, barátom!	[satisfied][in a hurry tone]	1.569	6	3.82	LOW	[satisfied][in a hurry tone][emphasis] Csodás volt, barátom!		
 MEDIC-0415	mvm/norm/medic_mvm_headleft01.mp3	Balra!	[determined][shouting]	0.607	2	3.29	LOW	[determined][shouting] Balra!		
@@ -440,7 +440,7 @@ MEDIC-0438	mvm/norm/medic_mvm_jeers07.mp3	Csa-pat! Csa-pat!	[frustrated]	1.623	4
 MEDIC-0439	mvm/norm/medic_mvm_jeers08.mp3	Üdv a „már megint kikapunk” fesztiválon!	[sarcastic]	3.225	12	3.72	LOW	[sarcastic][emphasis] Üdv a „már megint kikapunk” fesztiválon!		
 MEDIC-0440	mvm/norm/medic_mvm_jeers09.mp3	Ach! Mi a fene van itt?!	[confused]	1.659	7	4.22	LOW	[confused][emphasis] Ach! [confused] Mi a fene van itt?!		
 MEDIC-0441	mvm/norm/medic_mvm_jeers10.mp3	Szép volt, ti idióták!	[sarcastic]	2.348	7	2.98	LOW	[sarcastic][emphasis] Szép volt, ti idióták!		
-MEDIC-0442	mvm/norm/medic_mvm_jeers11.mp3	Mostantól tilos veszíteni!	[angry]	2.879	9	3.13	LOW	[angry] Mostantól tilos veszíteni!		
+MEDIC-0442	mvm/norm/medic_mvm_jeers11.mp3	Mostantól tilos veszíteni!	[angry]	2.879	9	3.13	LOW	[angry][emphasis] Mostantól tilos veszíteni!		
 MEDIC-0443	mvm/norm/medic_mvm_jeers12.mp3	Mocskos disznók!	[disgusted]	1.088	4	3.68	LOW	[disgusted][emphasis] Mocskos disznók!		
 MEDIC-0444	mvm/norm/medic_mvm_laughevil01.mp3	Hahaha!	[delighted][laughing]	0.959	3	3.13	UNMEASURABLE	[delighted][laughing] Hahaha!		
 MEDIC-0445	mvm/norm/medic_mvm_laughevil04.mp3	Hahahaha, hahahaha, hahaha!	[delighted][laughing]	4.317	11	2.55	UNMEASURABLE	[delighted][laughing] Hahahaha, hahahaha, hahaha!		
@@ -454,7 +454,7 @@ MEDIC-0452	mvm/norm/medic_mvm_needdispenser01.mp3	Adagolót ide!	[excited]	1.757
 MEDIC-0453	mvm/norm/medic_mvm_needsentry01.mp3	Építs ide ágyút!	[excited]	1.890	7	3.70	LOW	[excited][emphasis] Építs ide ágyút!		
 MEDIC-0454	mvm/norm/medic_mvm_needteleporter01.mp3	Ide teleportot kérek!	[excited]	2.119	8	3.78	LOW	[excited] Ide teleportot kérek!		
 MEDIC-0455	mvm/norm/medic_mvm_negativevocalization01.mp3	Gah!	[frustrated][groaning]	0.792	1	1.26	UNMEASURABLE	[frustrated][groaning] Gah!		
-MEDIC-0456	mvm/norm/medic_mvm_negativevocalization02.mp3	Mocskos disznók!	[frustrated]	1.430	4	2.80	LOW	[frustrated] Mocskos disznók!		
+MEDIC-0456	mvm/norm/medic_mvm_negativevocalization02.mp3	Mocskos disznók!	[frustrated]	1.430	4	2.80	LOW	[frustrated][emphasis] Mocskos disznók!		
 MEDIC-0457	mvm/norm/medic_mvm_negativevocalization03.mp3	Hülyék!	[frustrated]	1.061	2	1.89	UNMEASURABLE	[frustrated][emphasis] Hülyék!		
 MEDIC-0458	mvm/norm/medic_mvm_negativevocalization04.mp3	Rááá!	[frustrated][groaning]	0.966	3	3.11	UNMEASURABLE	[frustrated][groaning] Rááá!		
 MEDIC-0459	mvm/norm/medic_mvm_negativevocalization05.mp3	Mnáá!	[frustrated][groaning]	0.723	2	2.77	UNMEASURABLE	[frustrated][groaning] Mnáá!		
@@ -468,16 +468,16 @@ MEDIC-0466	mvm/norm/medic_mvm_no03.mp3	Nichts da!	[excited]	0.645	2	3.10	LOW	[ex
 MEDIC-0467	mvm/norm/medic_mvm_positivevocalization01.mp3	Csodálatos!	[confident]	1.135	4	3.52	LOW	[confident] Csodálatos!		
 MEDIC-0468	mvm/norm/medic_mvm_positivevocalization02.mp3	Wunderbar!	[confident]	1.411	3	2.13	LOW	[confident][emphasis] Vunderbár!		
 MEDIC-0469	mvm/norm/medic_mvm_positivevocalization03.mp3	Ha!	[confident]	0.543	1	1.84	LOW	[confident] Ha!		
-MEDIC-0470	mvm/norm/medic_mvm_positivevocalization05.mp3	Dankeschön, na-na, Dankeschön!	[grateful]	3.673	8	2.18	LOW	[grateful] Dankesőn, na-na, Dankesőn!		
+MEDIC-0470	mvm/norm/medic_mvm_positivevocalization05.mp3	Dankeschön, na-na, Dankeschön!	[grateful]	3.673	8	2.18	LOW	[grateful][emphasis] Dankesőn, na-na, Dankesőn!		
 MEDIC-0471	mvm/norm/medic_mvm_positivevocalization06.mp3	Dankeschön, dankeschön.	[confident]	2.112	6	2.84	LOW	[confident] Dankesőn, Dankesőn.		
 MEDIC-0472	mvm/norm/medic_mvm_sentryahead01.mp3	Ágyú előttünk!	[worried]	1.421	6	4.22	LOW	[worried][emphasis] Ágyú előttünk!		
 MEDIC-0473	mvm/norm/medic_mvm_sentryahead02.mp3	Ágyú van előttünk!	[worried]	1.957	7	3.58	LOW	[worried] Ágyú van előttünk!		
-MEDIC-0474	mvm/norm/medic_mvm_specialcompleted-assistedkill01.mp3	Danke, barátom!	[grateful]	1.539	5	3.25	LOW	[grateful] Danke, barátom!		
+MEDIC-0474	mvm/norm/medic_mvm_specialcompleted-assistedkill01.mp3	Danke, barátom!	[grateful]	1.539	5	3.25	LOW	[grateful][emphasis] Danke, barátom!		
 MEDIC-0475	mvm/norm/medic_mvm_specialcompleted-assistedkill02.mp3	Megcsináltuk, barátom!	[proud]	1.614	7	4.34	LOW	[proud][emphasis] Megcsináltuk, barátom!		
 MEDIC-0476	mvm/norm/medic_mvm_specialcompleted01.mp3	Fájt? Ó, bocsánat!	[sarcastic]	2.955	5	1.69	LOW	[sarcastic] [doubtful] Fájt? Ó, bocsánat!		
 MEDIC-0477	mvm/norm/medic_mvm_specialcompleted02.mp3	Gyógyítani jó, de ártani még jobb!	[sad]	2.936	11	3.75	LOW	[sad][emphasis] Gyógyítani jó, de ártani még jobb!		
 MEDIC-0478	mvm/norm/medic_mvm_specialcompleted03.mp3	A gyógyítás mellett mikor öljek?!	[frustrated][doubtful]	2.720	10	3.68	LOW	[frustrated][doubtful][emphasis] A gyógyítás mellett mikor öljek?!		
-MEDIC-0479	mvm/norm/medic_mvm_specialcompleted04.mp3	Most! Indulás!	[determined]	0.912	4	4.39	LOW	[determined] Most! Indulás!		
+MEDIC-0479	mvm/norm/medic_mvm_specialcompleted04.mp3	Most! Indulás!	[determined]	0.912	4	4.39	LOW	[determined][emphasis] Most! Indulás!		
 MEDIC-0480	mvm/norm/medic_mvm_specialcompleted05.mp3	Kapjátok el őket! Előre!	[angry]	2.101	9	4.28	LOW	[angry][emphasis] Kapjátok el őket! Előre!		
 MEDIC-0481	mvm/norm/medic_mvm_specialcompleted06.mp3	Schnell! Kapjátok el őket!	[angry]	1.838	7	3.81	LOW	[angry] Snel! Kapjátok el őket!		
 MEDIC-0482	mvm/norm/medic_mvm_specialcompleted07.mp3	Mehetünk!	[confident]	1.158	3	2.59	LOW	[confident][emphasis] Mehetünk!		
@@ -497,7 +497,7 @@ MEDIC-0495	mvm/norm/medic_mvm_thanksfortheheal01.mp3	Köszönöm, Doktor!	[grate
 MEDIC-0496	mvm/norm/medic_mvm_thanksfortheheal02.mp3	Danke, Doktor!	[grateful]	1.786	4	2.24	LOW	[grateful][emphasis] Danke, Doktor!		
 MEDIC-0497	mvm/norm/medic_mvm_thanksfortheteleporter01.mp3	Danke, Mérnök!	[grateful]	1.443	4	2.77	LOW	[grateful] Danke, Mérnök!		
 MEDIC-0498	mvm/norm/medic_mvm_thanksfortheteleporter02.mp3	Danke, sisakos barátom!	[grateful]	2.384	8	3.36	LOW	[grateful] Danke, sisakos barátom!		
-MEDIC-0499	mvm/norm/medic_mvm_thanksfortheteleporter03.mp3	Köszönöm, Mérnök!	[grateful]	1.579	5	3.17	LOW	[grateful] Köszönöm, Mérnök!		
+MEDIC-0499	mvm/norm/medic_mvm_thanksfortheteleporter03.mp3	Köszönöm, Mérnök!	[grateful]	1.579	5	3.17	LOW	[grateful][emphasis] Köszönöm, Mérnök!		
 MEDIC-0500	mvm/norm/medic_mvm_yes01.mp3	Ja!	[confident]	0.520	1	1.92	LOW	[confident] Ja!		
 MEDIC-0501	mvm/norm/medic_mvm_yes02.mp3	Jawohl!	[confident]	0.658	2	3.04	LOW	[confident] Javól!		
 MEDIC-0502	mvm/norm/medic_mvm_yes03.mp3	Igen!	[confident]	0.588	2	3.40	LOW	[confident][emphasis] Igen!		
@@ -526,7 +526,7 @@ MEDIC-0524	taunts/medic/medic_taunt_admire_13.mp3	De jól szórakoztam! Haha!	[d
 MEDIC-0525	taunts/medic/medic_taunt_admire_14.mp3	Jó mulatság volt! Hó!	[delighted]	1.732	6	3.46	LOW	[delighted][emphasis] Jó mulatság volt! [laughing] Hó!		
 MEDIC-0526	taunts/medic/medic_taunt_admire_20.mp3	Nagyon szép!	[delighted]	1.131	3	2.65	LOW	[delighted][emphasis] Nagyon szép!		
 MEDIC-0527	taunts/medic/medic_taunt_admire_22.mp3	Hálás köszönetem!	[grateful]	1.419	6	4.23	LOW	[grateful][emphasis] Hálás köszönetem!		
-MEDIC-0528	taunts/medic/medic_taunt_cong_fun_01.mp3	Egy, kettő, három! Rúgd!	[excited]	1.471	6	4.08	LOW	[excited] Egy, kettő, három! Rúgd!		
+MEDIC-0528	taunts/medic/medic_taunt_cong_fun_01.mp3	Egy, kettő, három! Rúgd!	[excited]	1.471	6	4.08	LOW	[excited][emphasis] Egy, kettő, három! Rúgd!		
 MEDIC-0529	taunts/medic/medic_taunt_cong_fun_06.mp3	Imádok kongázni!	[delighted]	1.575	6	3.81	LOW	[delighted][emphasis] Imádok kongázni!		
 MEDIC-0530	taunts/medic/medic_taunt_cong_fun_07.mp3	Fel a lábbal! Nézd csak! Ja!	[proud]	2.646	7	2.65	LOW	[proud][shouting] Fel a lábbal! Nézd csak! Ja!		
 MEDIC-0531	taunts/medic/medic_taunt_cong_fun_08.mp3	Huhúú!	[delighted][chuckling]	1.471	3	2.04	LOW	[delighted][chuckling] Huhúú!		
@@ -538,7 +538,7 @@ MEDIC-0536	taunts/medic/medic_taunt_dosi_fun_02.mp3	Huhú! Dó-si-dó! Párban!	
 MEDIC-0537	taunts/medic/medic_taunt_dosi_fun_03.mp3	Balra fordulj! Jobbra fordulj!	[delighted]	2.986	8	2.68	LOW	[delighted][emphasis] Balra fordulj! Jobbra fordulj!		
 MEDIC-0538	taunts/medic/medic_taunt_dosi_fun_05.mp3	Ügyes!	[delighted]	0.792	2	2.53	LOW	[delighted] Ügyes!		
 MEDIC-0539	taunts/medic/medic_taunt_dosi_fun_08.mp3	Haha! Vuhú!	[delighted][chuckling]	1.001	4	4.00	LOW	[delighted][chuckling] Haha! Vuhú!		
-MEDIC-0540	taunts/medic/medic_taunt_dosi_fun_10.mp3	Ügyes!	[delighted]	0.896	2	2.23	LOW	[delighted] Ügyes!		
+MEDIC-0540	taunts/medic/medic_taunt_dosi_fun_10.mp3	Ügyes!	[delighted]	0.896	2	2.23	LOW	[delighted][emphasis] Ügyes!		
 MEDIC-0541	taunts/medic/medic_taunt_dosi_fun_11.mp3	Nagyon szép!	[delighted]	0.975	3	3.08	LOW	[delighted][emphasis] Nagyon szép!		
 MEDIC-0542	taunts/medic/medic_taunt_dosi_fun_12.mp3	Micsoda lábmunka!	[delighted]	2.019	6	2.97	LOW	[delighted][emphasis] Micsoda lábmunka!		
 MEDIC-0543	taunts/medic/medic_taunt_dosi_fun_13.mp3	Huhú! Micsoda móka! Haha!	[delighted][chuckling]	2.803	9	3.21	LOW	[delighted][chuckling] Huhú! Micsoda móka! [laughing] Haha!		
@@ -578,19 +578,19 @@ MEDIC-0576	taunts/medic/medic_taunt_head_exert_01.mp3	Ráááh, ugh!	[determined
 MEDIC-0577	taunts/medic/medic_taunt_head_exert_04.mp3	Ah ha ha ha rugh!	[determined][groaning]	2.072	5	2.41	UNMEASURABLE	[determined][groaning] Ah ha ha ha rugh!		
 MEDIC-0578	taunts/medic/medic_taunt_head_int_04.mp3	Kobakra!	[confident]	1.105	3	2.71	LOW	[confident] Kobakra!		
 MEDIC-0579	taunts/medic/medic_taunt_head_int_08.mp3	Fej a fejnek!	[excited]	1.628	4	2.46	LOW	[excited][shouting] Fej a fejnek!		
-MEDIC-0580	taunts/medic/medic_taunt_int_01.mp3	Nyomás!	[excited]	0.870	2	2.30	LOW	[excited] Nyomás!		
+MEDIC-0580	taunts/medic/medic_taunt_int_01.mp3	Nyomás!	[excited]	0.870	2	2.30	LOW	[excited][emphasis] Nyomás!		
 MEDIC-0581	taunts/medic/medic_taunt_int_02.mp3	Gyerünk.	[confident]	0.765	2	2.61	LOW	[confident] Gyerünk.		
 MEDIC-0582	taunts/medic/medic_taunt_int_03.mp3	Nyomás!	[excited]	0.948	2	2.11	LOW	[excited] Nyomás!		
 MEDIC-0583	taunts/medic/medic_taunt_int_05.mp3	Gyorsan!	[excited]	0.765	2	2.61	LOW	[excited][emphasis] Gyorsan!		
 MEDIC-0584	taunts/medic/medic_taunt_int_06.mp3	Gyorsan!	[excited]	0.844	2	2.37	LOW	[excited][emphasis] Gyorsan!		
-MEDIC-0585	taunts/medic/medic_taunt_int_07.mp3	Rajta!	[excited]	1.236	2	1.62	LOW	[excited] Rajta!		
+MEDIC-0585	taunts/medic/medic_taunt_int_07.mp3	Rajta!	[excited]	1.236	2	1.62	LOW	[excited][emphasis] Rajta!		
 MEDIC-0586	taunts/medic/medic_taunt_int_09.mp3	Kezdjük?	[curious]	0.765	2	2.61	LOW	[curious] Kezdjük?		
 MEDIC-0587	taunts/medic/medic_taunt_int_10.mp3	Kezdjük?	[curious]	0.583	2	3.43	LOW	[curious] Kezdjük?		
 MEDIC-0588	taunts/medic/medic_taunt_int_11.mp3	Kezdjük!	[excited]	1.131	2	1.77	LOW	[excited] Kezdjük!		
 MEDIC-0589	taunts/medic/medic_taunt_int_12.mp3	Kezdjük!	[excited]	1.027	2	1.95	LOW	[excited] Kezdjük!		
 MEDIC-0590	taunts/medic/medic_taunt_int_13.mp3	Ide!	[excited]	0.870	2	2.30	LOW	[excited][emphasis] Ide!		
 MEDIC-0591	taunts/medic/medic_taunt_int_14.mp3	Ide.	[confident]	0.765	2	2.61	LOW	[confident] Ide.		
-MEDIC-0592	taunts/medic/medic_taunt_int_15.mp3	Ó, már alig várom!	[excited]	1.445	6	4.15	LOW	[excited] Ó, már alig várom!		
+MEDIC-0592	taunts/medic/medic_taunt_int_15.mp3	Ó, már alig várom!	[excited]	1.445	6	4.15	LOW	[excited][emphasis] Ó, már alig várom!		
 MEDIC-0593	taunts/medic/medic_taunt_int_22.mp3	Óhohó! Húhú! Na, most kezdődik!	[excited]	2.960	10	3.38	LOW	[excited][laughing] Óhohó! Húhú! [excited][shouting] Na, most kezdődik!		
 MEDIC-0594	taunts/medic/medic_taunt_kill_12.mp3	Orvosi véleményem?	[sarcastic][doubtful]	1.601	7	4.37	LOW	[sarcastic] [doubtful] Orvosi véleményem?		
 MEDIC-0595	taunts/medic/medic_taunt_kill_16.mp3	A prognózis?	[curious]	1.027	4	3.89	LOW	[curious] A prognózis?		
@@ -606,11 +606,11 @@ MEDIC-0604	taunts/medic/medic_taunt_rps_exert_07.mp3	Kettő!	[excited]	0.426	2	4
 MEDIC-0605	taunts/medic/medic_taunt_rps_exert_24.mp3	Három!	[excited]	0.321	2	6.23	UNMEASURABLE	[excited] Három!		
 MEDIC-0606	taunts/medic/medic_taunt_rps_int_01.mp3	Kő, papír, olló!	[excited]	1.628	5	3.07	LOW	[excited][emphasis] Kő, papír, olló!		
 MEDIC-0607	taunts/medic/medic_taunt_rps_lose_12.mp3	Bah.	[frustrated][groaning]	0.478	1	2.09	LOW	[frustrated][groaning] Bah.		
-MEDIC-0608	taunts/medic/medic_taunt_rps_lose_14.mp3	Nevetséges!	[frustrated]	1.001	4	4.00	LOW	[frustrated] Nevetséges!		
+MEDIC-0608	taunts/medic/medic_taunt_rps_lose_14.mp3	Nevetséges!	[frustrated]	1.001	4	4.00	LOW	[frustrated][emphasis] Nevetséges!		
 MEDIC-0609	taunts/medic/medic_taunt_rps_lose_16.mp3	Hihetetlen!	[surprised]	1.105	4	3.62	LOW	[surprised][emphasis] Hihetetlen!		
 MEDIC-0610	taunts/medic/medic_taunt_rps_lose_17.mp3	Lehetetlen!	[frustrated]	1.053	4	3.80	LOW	[frustrated] Lehetetlen!		
 MEDIC-0611	taunts/medic/medic_taunt_rps_lose_19.mp3	Mi?!	[surprised][groaning][confused]	0.452	1	2.21	LOW	[surprised][groaning] [confused] Mi?!		
-MEDIC-0612	taunts/medic/medic_taunt_rps_win_04.mp3	Én nyertem!	[proud]	1.941	3	1.55	LOW	[proud] Én nyertem!		
+MEDIC-0612	taunts/medic/medic_taunt_rps_win_04.mp3	Én nyertem!	[proud]	1.941	3	1.55	LOW	[proud][emphasis] Én nyertem!		
 MEDIC-0613	taunts/medic/medic_taunt_rps_win_05.mp3	Ah ha ha ha ha!	[delighted][laughing]	1.236	5	4.05	LOW	[delighted][laughing] Ah ha ha ha ha!		
 MEDIC-0614	taunts/medic/medic_taunt_rps_win_06.mp3	A győztes én vagyok!	[proud]	2.098	6	2.86	LOW	[proud] A győztes én vagyok!		
 MEDIC-0615	taunts/medic/medic_taunt_rps_win_08.mp3	Igen!	[happy]	1.001	2	2.00	LOW	[happy][emphasis] Igen!		
@@ -629,7 +629,7 @@ MEDIC-0627	taunts/medic_taunt_kill_17.mp3	Diagnózis?	[sarcastic][doubtful]	1.05
 MEDIC-0628	taunts/medic_taunt_kill_21.mp3	Halott vagy!	[sarcastic]	0.818	3	3.67	LOW	[sarcastic] Halott vagy!		
 MEDIC-0629	taunts/medic_taunt_kill_22.mp3	Hahaha! Igen! Én öltelek meg!	[sarcastic][chuckling]	3.064	10	3.26	LOW	[sarcastic][chuckling] Hahaha! Igen! [proud] Én öltelek meg!		
 MEDIC-0630	taunts/medic_taunt_kill_23.mp3	Halott vagy!	[sarcastic]	0.922	3	3.25	LOW	[sarcastic][emphasis] Halott vagy!		
-MEDIC-0631	taunts/medic_taunt_kill_24.mp3	Halott vagy!	[sarcastic]	0.896	3	3.35	LOW	[sarcastic] Halott vagy!		
+MEDIC-0631	taunts/medic_taunt_kill_24.mp3	Halott vagy!	[sarcastic]	0.896	3	3.35	LOW	[sarcastic][emphasis] Halott vagy!		
 MEDIC-0632	taunts/medic_taunts01.mp3	Maradj nyugton, disznó! Csak egy picit fog csípni!	[sarcastic]	4.161	13	3.12	LOW	[sarcastic] Maradj nyugton, disznó! Csak egy picit fog csípni!		
 MEDIC-0633	taunts/medic_taunts02.mp3	Eins, zwei, drei! Ach! Kevés lesz a hullazsák!	[sarcastic]	5.311	14	2.64	LOW	[sarcastic][shouting] Eins, zwei, drei! Ach! [sarcastic] Kevés lesz a hullazsák!		
 MEDIC-0634	taunts/medic_taunts03.mp3	Auf Wiedersehen, idióták!	[disdainful]	2.986	11	3.68	LOW	[disdainful][emphasis] Áuf Víderzéen, idióták!		
@@ -648,7 +648,7 @@ MEDIC-0646	taunts/medic_taunts15.mp3	Még fél perced van!	[confident]	2.568	8	3
 MEDIC-0647	taunts/medic_taunts16.mp3	Hahaha! Oktoberfest!	[delighted][laughing]	3.561	7	1.97	LOW	[delighted][laughing] Hahaha! [delighted] Októberfeszt!		
 MEDIC-0648	toughbreak/medic_quest_complete_easy_01.mp3	Nagyszerű!	[satisfied]	1.442	3	2.08	LOW	[satisfied][emphasis] Nagyszerű!		
 MEDIC-0649	toughbreak/medic_quest_complete_easy_02.mp3	Ez aztán jó móka! Haha!	[delighted]	2.462	8	3.25	LOW	[delighted][shouting] Ez aztán jó móka! [laughing] Haha!		
-MEDIC-0650	toughbreak/medic_quest_complete_easy_03.mp3	Szép munka!	[satisfied]	1.103	3	2.72	LOW	[satisfied] Szép munka!		
+MEDIC-0650	toughbreak/medic_quest_complete_easy_03.mp3	Szép munka!	[satisfied]	1.103	3	2.72	LOW	[satisfied][emphasis] Szép munka!		
 MEDIC-0651	toughbreak/medic_quest_complete_hard_01.mp3	Ó, mein Gott, igen!	[delighted]	2.200	6	2.73	LOW	[delighted][emphasis] Ó, mein Gott, igen!		
 MEDIC-0652	toughbreak/medic_quest_complete_hard_02.mp3	Tökéletes!	[satisfied]	1.260	4	3.17	LOW	[satisfied][emphasis] Tökéletes!		
 MEDIC-0653	toughbreak/medic_quest_complete_hard_05.mp3	Ja!	[excited]	1.364	1	0.73	LOW	[excited] Ja!		

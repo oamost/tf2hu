@@ -72,7 +72,7 @@ WHEAT-0070	items/wheatley_sapper/wheatley_sapper_hacked24.mp3	Tádáá! Ó, igaz
 WHEAT-0071	items/wheatley_sapper/wheatley_sapper_hacked25.mp3	Kész! Profi munka. Én törtem fel!	[proud][confident]	2.019	9	4.46	LOW	[proud][confident] Kész! Profi munka. Én törtem fel!		
 WHEAT-0072	items/wheatley_sapper/wheatley_sapper_hacked26.mp3	Megvan! Megint feltörtem. Profi munka! Technikás!	[proud][satisfied]	3.874	14	3.61	LOW	[proud][satisfied][shouting] Megvan! Megint feltörtem. Profi munka! Technikás!		
 WHEAT-0073	items/wheatley_sapper/wheatley_sapper_hacked27.mp3	Kész! Feltörtem! Nem volt egyszerű, ám!	[proud]	2.359	10	4.24	LOW	[proud] Kész! Feltörtem! Nem volt egyszerű, ám!		
-WHEAT-0074	items/wheatley_sapper/wheatley_sapper_hacked28.mp3	Kész! Feltörve! Bonyolult volt, de megoldottam. Mint mindig!	[proud][confident]	4.684	16	3.42	LOW	[proud][confident] Kész! Feltörve! Bonyolult volt, de megoldottam. Mint mindig!		
+WHEAT-0074	items/wheatley_sapper/wheatley_sapper_hacked28.mp3	Kész! Feltörve! Bonyolult volt, de megoldottam. Mint mindig!	[proud][confident]	4.684	16	3.42	LOW	[proud][confident][emphasis] Kész! Feltörve! Bonyolult volt, de megoldottam. Mint mindig!		
 WHEAT-0075	items/wheatley_sapper/wheatley_sapper_hacked29.mp3	Ennyi volt!	[satisfied]	1.053	3	2.85	LOW	[satisfied] Ennyi volt!		
 WHEAT-0076	items/wheatley_sapper/wheatley_sapper_hacked32.mp3	Ha-ha!	[delighted][laughing]	1.131	2	1.77	LOW	[delighted][laughing] Ha-ha!		
 WHEAT-0077	items/wheatley_sapper/wheatley_sapper_hacked33.mp3	Sikerült! He-he!	[delighted][chuckling]	1.863	5	2.68	LOW	[delighted][chuckling] Sikerült! [laughing] He-he!		
@@ -143,7 +143,7 @@ WHEAT-0141	items/wheatley_sapper/wheatley_sapper_idle20.mp3	Ó! Vigyázz!	[scare
 WHEAT-0142	items/wheatley_sapper/wheatley_sapper_idle21.mp3	Vigyázz! VIGYÁZZ!	[scared][screaming]	0.844	4	4.74	REVIEW	[scared][screaming] Vigyázz! VIGYÁZZ!	Vigyázz!	2.37
 WHEAT-0143	items/wheatley_sapper/wheatley_sapper_idle22.mp3	Tovább!	[determined]	0.870	2	2.30	LOW	[determined] Tovább!		
 WHEAT-0144	items/wheatley_sapper/wheatley_sapper_idle26.mp3	Vigyázz!	[worried][shouting]	0.661	2	3.03	LOW	[worried][shouting] Vigyázz!		
-WHEAT-0145	items/wheatley_sapper/wheatley_sapper_idle28.mp3	Higgy magadban! Célozd meg a csillagokat! Bármi lehetsz!	[optimistic][happy]	4.736	16	3.38	LOW	[optimistic][happy] Higgy magadban! Célozd meg a csillagokat! Bármi lehetsz!		
+WHEAT-0145	items/wheatley_sapper/wheatley_sapper_idle28.mp3	Higgy magadban! Célozd meg a csillagokat! Bármi lehetsz!	[optimistic][happy]	4.736	16	3.38	LOW	[optimistic][happy][emphasis] Higgy magadban! Célozd meg a csillagokat! Bármi lehetsz!		
 WHEAT-0146	items/wheatley_sapper/wheatley_sapper_idle29.mp3	Ó, csak fogj engem jó szorosan, kérlek. Szegény kis Wheatley, tudod... meglepően törékeny.	[nervous][worried]	7.505	26	3.46	LOW	[nervous][worried] Ó, csak fogj engem jó szorosan, kérlek. Szegény kis Wheatley, tudod... meglepően törékeny.		
 WHEAT-0147	items/wheatley_sapper/wheatley_sapper_idle30.mp3	Öö, ha nem gond, fognál egy kicsit erősebben? Rendesen, jó szorosan. Csak ezt akartam mondani. Tudod, én... nos, meglepően könnyen eltörök.	[nervous][uncertain]	10.770	42	3.90	LOW	[nervous][uncertain] Öö, ha nem gond, fognál egy kicsit erősebben? Rendesen, jó szorosan. Csak ezt akartam mondani. [nervous] Tudod, én... nos, meglepően könnyen eltörök.		
 WHEAT-0148	items/wheatley_sapper/wheatley_sapper_idle31.mp3	Hú! Ez közel volt!	[surprised][worried]	1.366	5	3.66	LOW	[surprised][worried] Hú! Ez közel volt!		
@@ -194,7 +194,7 @@ WHEAT-0192	items/wheatley_sapper/wheatley_sapper_pulledout41.mp3	Helló!	[happy]
 WHEAT-0193	items/wheatley_sapper/wheatley_sapper_pulledout44.mp3	Hahó!	[happy]	0.792	2	2.53	LOW	[happy] Hahó!		
 WHEAT-0194	items/wheatley_sapper/wheatley_sapper_pulledout46.mp3	Igen!	[excited]	0.948	2	2.11	LOW	[excited][emphasis] Igen!		
 WHEAT-0195	items/wheatley_sapper/wheatley_sapper_pulledout59.mp3	Á! Ó! Helló!	[surprised][happy]	1.053	4	3.80	LOW	[groaning] Á! [surprised][happy] Ó! Helló!		
-WHEAT-0196	items/wheatley_sapper/wheatley_sapper_pulledout60.mp3	Helló! De jó látni!	[happy]	1.523	6	3.94	LOW	[happy] Helló! De jó látni!		
+WHEAT-0196	items/wheatley_sapper/wheatley_sapper_pulledout60.mp3	Helló! De jó látni!	[happy]	1.523	6	3.94	LOW	[happy][emphasis] Helló! De jó látni!		
 WHEAT-0197	items/wheatley_sapper/wheatley_sapper_pulledout64.mp3	Helló!	[happy]	0.739	2	2.71	LOW	[happy] Helló!		
 WHEAT-0198	items/wheatley_sapper/wheatley_sapper_pulledoutagain03.mp3	Hé, megint én!	[excited][happy]	1.001	4	4.00	LOW	[excited][happy] Hé, megint én!		
 WHEAT-0199	items/wheatley_sapper/wheatley_sapper_pulledoutagain04.mp3	Újra!	[happy]	0.557	2	3.59	LOW	[happy] Újra!		

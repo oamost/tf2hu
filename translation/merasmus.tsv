@@ -210,7 +210,7 @@ MERAS-0208	halloween_merasmus/sf12_bcon_headbomb45.mp3	Utálom a varázslót! Ro
 MERAS-0209	halloween_merasmus/sf12_bcon_headbomb46.mp3	Ó, utálom a varázslót! Robbantsa!	[excited]	2.646	11	4.16	LOW	[excited][emphasis] Ó, utálom a varázslót! Robbantsa!		
 MERAS-0210	halloween_merasmus/sf12_bcon_headbomb47.mp3	A varázslót! Robbantsa fel! Pá!	[excited][shouting]	2.098	9	4.29	LOW	[excited][shouting] A varázslót! Robbantsa fel! Pá!		
 MERAS-0211	halloween_merasmus/sf12_bcon_headbomb48.mp3	Hé, öreg! A feje most bomba! Rendben!	[excited]	2.751	11	4.00	LOW	[excited][emphasis] Hé, öreg! A feje most bomba! Rendben!		
-MERAS-0212	halloween_merasmus/sf12_bcon_headbomb49.mp3	Hé, haver! A feje most bomba! Klassz!	[confident]	3.038	10	3.29	LOW	[confident] Hé, haver! A feje most bomba! Klassz!		
+MERAS-0212	halloween_merasmus/sf12_bcon_headbomb49.mp3	Hé, haver! A feje most bomba! Klassz!	[confident]	3.038	10	3.29	LOW	[confident][emphasis] Hé, haver! A feje most bomba! Klassz!		
 MERAS-0213	halloween_merasmus/sf12_bcon_headbomb50.mp3	Bombafej! Ez az, ez az!	[excited]	2.150	7	3.26	LOW	[excited] Bombafej! Ez az, ez az!		
 MERAS-0214	halloween_merasmus/sf12_bcon_headbomb51.mp3	Bombafej! Imádni fogja!	[excited]	2.594	8	3.08	LOW	[excited][emphasis] Bombafej! Imádni fogja!		
 MERAS-0215	halloween_merasmus/sf12_bcon_headbomb52.mp3	Bombafej magának!	[excited][shouting]	1.601	6	3.75	LOW	[excited][shouting] Bombafej magának!		
@@ -275,7 +275,7 @@ MERAS-0273	halloween_merasmus/sf12_found03.mp3	Varázsmeglepetés!	[angry][shout
 MERAS-0274	halloween_merasmus/sf12_found04.mp3	Mágia!	[upset]	1.628	3	1.84	LOW	[upset] Mágia!		
 MERAS-0275	halloween_merasmus/sf12_found05.mp3	Emergisz Exmortisz!	[upset]	1.601	6	3.75	LOW	[upset] Emergisz Exmortisz!		
 MERAS-0276	halloween_merasmus/sf12_found07.mp3	Bú!	[angry][shouting]	1.340	1	0.75	LOW	[angry][shouting] Bú!		
-MERAS-0277	halloween_merasmus/sf12_found08.mp3	Bú!	[upset]	1.314	1	0.76	LOW	[upset] Bú!		
+MERAS-0277	halloween_merasmus/sf12_found08.mp3	Bú!	[upset]	1.314	1	0.76	LOW	[upset][emphasis] Bú!		
 MERAS-0278	halloween_merasmus/sf12_found09.mp3	Bulazbo!	[upset]	1.758	3	1.71	LOW	[upset] Bulazbo!		
 MERAS-0279	halloween_merasmus/sf12_grenades03.mp3	Vigyázzanak!	[angry][shouting]	1.392	4	2.87	LOW	[angry][shouting] Vigyázzanak!		
 MERAS-0280	halloween_merasmus/sf12_grenades04.mp3	Tűz a lyukba!	[upset][shouting]	1.732	4	2.31	LOW	[upset][shouting] Tűz a lyukba!		
@@ -384,7 +384,7 @@ MERAS-0382	halloween_merasmus/sf12_magicwords07.mp3	Leszbó Barrabusz!	[determin
 MERAS-0383	halloween_merasmus/sf12_magicwords08.mp3	Barraparraf Brubusz!	[determined]	2.490	6	2.41	LOW	[determined] Barraparraf Brubusz!		
 MERAS-0384	halloween_merasmus/sf12_magicwords09.mp3	Bintó Bartum!	[determined][shouting]	2.202	4	1.82	LOW	[determined][shouting] Bintó Bartum!		
 MERAS-0385	halloween_merasmus/sf12_magicwords10.mp3	Bemilusz Bronté!	[determined]	2.019	5	2.48	LOW	[determined] Bemilusz Bronté!		
-MERAS-0386	halloween_merasmus/sf12_magicwords11.mp3	Miktor Áté!	[determined]	2.176	4	1.84	LOW	[determined] Miktor Áté!		
+MERAS-0386	halloween_merasmus/sf12_magicwords11.mp3	Miktor Áté!	[determined]	2.176	4	1.84	LOW	[determined][emphasis] Miktor Áté!		
 MERAS-0387	halloween_merasmus/sf12_pain01.mp3	Üüü!	[determined][shouting]	1.314	3	2.28	UNMEASURABLE	[determined][shouting] Üüü!		
 MERAS-0388	halloween_merasmus/sf12_pain02.mp3	Áááá!	[determined][shouting]	1.366	4	2.93	UNMEASURABLE	[determined][shouting] Áááá!		
 MERAS-0389	halloween_merasmus/sf12_pain03.mp3	Óóóó!	[determined][shouting]	1.706	4	2.34	UNMEASURABLE	[determined][shouting] Óóóó!		

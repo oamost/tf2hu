@@ -24,17 +24,17 @@ ENGIN-0022	compmode/cm_engie_matchwon_04.mp3	Hát, nem rossz!	[proud]	1.907	3	1.
 ENGIN-0023	compmode/cm_engie_matchwon_05.mp3	Jíháá!	[excited][shouting]	1.254	3	2.39	UNMEASURABLE	[excited][shouting] Jíháá!		
 ENGIN-0024	compmode/cm_engie_matchwon_06.mp3	Így kell ezt csinálni!	[proud]	1.620	6	3.70	LOW	[proud] Így kell ezt csinálni!		
 ENGIN-0025	compmode/cm_engie_matchwon_08.mp3	Megnyertük, fiúk!	[proud]	1.567	5	3.19	LOW	[proud] Megnyertük, fiúk!		
-ENGIN-0026	compmode/cm_engie_matchwon_09.mp3	Úgy bizony, nyertünk!	[proud]	1.593	5	3.14	LOW	[proud] Úgy bizony, nyertünk!		
+ENGIN-0026	compmode/cm_engie_matchwon_09.mp3	Úgy bizony, nyertünk!	[proud]	1.593	5	3.14	LOW	[proud][emphasis] Úgy bizony, nyertünk!		
 ENGIN-0027	compmode/cm_engie_matchwon_10.mp3	Naná, hogy nyertünk!	[proud]	1.881	5	2.66	LOW	[proud] Naná, hogy nyertünk!		
 ENGIN-0028	compmode/cm_engie_matchwon_11.mp3	Én találtam fel a győzelmet!	[proud]	2.064	9	4.36	LOW	[proud] Én találtam fel a győzelmet!		
 ENGIN-0029	compmode/cm_engie_pregamefirst_01.mp3	Készen vagytok? Mert én igen!	[confident]	2.038	8	3.93	LOW	[confident] [curious] Készen vagytok? Mert én igen!		
 ENGIN-0030	compmode/cm_engie_pregamefirst_02.mp3	A kulcs nem lendül magától!	[confident]	2.168	8	3.69	LOW	[confident][emphasis] A kulcs nem lendül magától!		
 ENGIN-0031	compmode/cm_engie_pregamefirst_03.mp3	Balhét csapunk!	[confident]	1.254	4	3.19	LOW	[confident][emphasis] Balhét csapunk!		
-ENGIN-0032	compmode/cm_engie_pregamefirst_04.mp3	Na, kezdődjön a buli!	[confident]	2.011	7	3.48	LOW	[confident] Na, kezdődjön a buli!		
+ENGIN-0032	compmode/cm_engie_pregamefirst_04.mp3	Na, kezdődjön a buli!	[confident]	2.011	7	3.48	LOW	[confident][emphasis] Na, kezdődjön a buli!		
 ENGIN-0033	compmode/cm_engie_pregamefirst_05.mp3	Csináljunk bajt!	[confident]	1.254	4	3.19	LOW	[confident] Csináljunk bajt!		
 ENGIN-0034	compmode/cm_engie_pregamefirst_06.mp3	Kész vagyok! Jöhetnek!	[confident]	1.567	6	3.83	LOW	[confident] Kész vagyok! Jöhetnek!		
 ENGIN-0035	compmode/cm_engie_pregamefirst_07.mp3	Na, akkor induljunk!	[confident]	1.515	6	3.96	LOW	[confident][emphasis] Na, akkor induljunk!		
-ENGIN-0036	compmode/cm_engie_pregamefirst_08.mp3	Nyomás!	[confident]	0.862	2	2.32	LOW	[confident] Nyomás!		
+ENGIN-0036	compmode/cm_engie_pregamefirst_08.mp3	Nyomás!	[confident]	0.862	2	2.32	LOW	[confident][emphasis] Nyomás!		
 ENGIN-0037	compmode/cm_engie_pregamefirst_09.mp3	Táncolsz velem?	[confident][curious]	1.385	4	2.89	LOW	[confident] [curious] Táncolsz velem?		
 ENGIN-0038	compmode/cm_engie_pregamefirst_10.mp3	Mindjárt elszabadulok!	[confident]	1.855	7	3.77	LOW	[confident] Mindjárt elszabadulok!		
 ENGIN-0039	compmode/cm_engie_pregamefirst_11.mp3	Rajta, emberek!	[confident]	1.306	5	3.83	LOW	[confident][emphasis] Rajta, emberek!		
@@ -148,7 +148,7 @@ ENGIN-0146	engineer_cheers02.mp3	Húúúú-húú!	[delighted]	1.967	6	3.05	LOW	[
 ENGIN-0147	engineer_cheers03.mp3	Szép!	[delighted]	1.157	1	0.86	LOW	[delighted] Szép!		
 ENGIN-0148	engineer_cheers04.mp3	Nem is volt szoros!	[delighted]	1.262	5	3.96	LOW	[delighted][emphasis] Nem is volt szoros!		
 ENGIN-0149	engineer_cheers05.mp3	Ez aztán szép munka volt.	[delighted]	2.255	7	3.10	LOW	[delighted] Ez aztán szép munka volt.		
-ENGIN-0150	engineer_cheers06.mp3	Ez az!	[delighted]	1.001	2	2.00	LOW	[delighted] Ez az!		
+ENGIN-0150	engineer_cheers06.mp3	Ez az!	[delighted]	1.001	2	2.00	LOW	[delighted][emphasis] Ez az!		
 ENGIN-0151	engineer_cheers07.mp3	Jippí-kajé, pajtások!	[delighted]	3.430	7	2.04	LOW	[delighted] Jippí-kajé, pajtások!		
 ENGIN-0152	engineer_cloakedspy01.mp3	Hé, fiúk! Kém van itt!	[worried][shouting]	1.680	6	3.57	LOW	[worried][shouting] Hé, fiúk! Kém van itt!		
 ENGIN-0153	engineer_cloakedspy02.mp3	Kém a közelben!	[worried][shouting]	1.445	5	3.46	LOW	[worried][shouting] Kém a közelben!		
@@ -169,7 +169,7 @@ ENGIN-0167	engineer_dominationdemoman03.mp3	Megvagy, félszemű!	[disdainful]	1.
 ENGIN-0168	engineer_dominationdemoman04.mp3	Ezt jól benézted, mi?	[sarcastic][doubtful]	1.758	6	3.41	LOW	[sarcastic] [doubtful] Ezt jól benézted, mi?		
 ENGIN-0169	engineer_dominationdemoman05.mp3	Kezem gyorsabb a szemednél!	[disdainful]	2.019	8	3.96	LOW	[disdainful][emphasis] Kezem gyorsabb a szemednél!		
 ENGIN-0170	engineer_dominationdemoman06.mp3	Elkaptalak, félszemű!	[disdainful]	1.601	7	4.37	LOW	[disdainful] Elkaptalak, félszemű!		
-ENGIN-0171	engineer_dominationengineer01.mp3	Nem megy, fiam!	[disdainful]	1.601	4	2.50	LOW	[disdainful] Nem megy, fiam!		
+ENGIN-0171	engineer_dominationengineer01.mp3	Nem megy, fiam!	[disdainful]	1.601	4	2.50	LOW	[disdainful][emphasis] Nem megy, fiam!		
 ENGIN-0172	engineer_dominationengineer02.mp3	Benézted, sisak!	[disdainful]	1.340	5	3.73	LOW	[disdainful][shouting] Benézted, sisak!		
 ENGIN-0173	engineer_dominationengineer03.mp3	Ezt egy texasi kikerülte volna.	[disdainful]	2.594	11	4.24	LOW	[disdainful] Ezt egy texasi kikerülte volna.		
 ENGIN-0174	engineer_dominationengineer04.mp3	Egy texasi lehajtja a fejét, ha kell.	[disdainful]	3.534	12	3.40	LOW	[disdainful] Egy texasi lehajtja a fejét, ha kell.		
@@ -177,17 +177,17 @@ ENGIN-0175	engineer_dominationengineer05.mp3	Na, most magadra haragítottál!	[d
 ENGIN-0176	engineer_dominationengineer06.mp3	Most aztán felbőszítettél, te mocsok!	[disdainful]	2.803	11	3.92	LOW	[disdainful][shouting] Most aztán felbőszítettél, te mocsok!		
 ENGIN-0177	engineer_dominationengineer07.mp3	Ez nem hencegés, ha igaz!	[disdainful]	2.046	8	3.91	LOW	[disdainful][emphasis] Ez nem hencegés, ha igaz!		
 ENGIN-0178	engineer_dominationengineer08.mp3	Csak a kalapod nagy, fiam.	[disdainful]	2.176	8	3.68	LOW	[disdainful] Csak a kalapod nagy, fiam.		
-ENGIN-0179	engineer_dominationengineer09.mp3	Hozhattál volna több puskát!	[disdainful]	1.967	8	4.07	LOW	[disdainful] Hozhattál volna több puskát!		
+ENGIN-0179	engineer_dominationengineer09.mp3	Hozhattál volna több puskát!	[disdainful]	1.967	8	4.07	LOW	[disdainful][emphasis] Hozhattál volna több puskát!		
 ENGIN-0180	engineer_dominationheavy01.mp3	Felejtsd el a golyókat. Koporsóra gyűjts!	[disdainful]	4.188	12	2.87	LOW	[disdainful][emphasis] Felejtsd el a golyókat. Koporsóra gyűjts!		
 ENGIN-0181	engineer_dominationheavy02.mp3	Még a kombájn elé esett marha is szebb nálad.	[disdainful]	3.717	14	3.77	LOW	[disdainful] Még a kombájn elé esett marha is szebb nálad.		
 ENGIN-0182	engineer_dominationheavy03.mp3	Gyere, nagyfiú!	[disdainful]	1.392	5	3.59	LOW	[disdainful] Gyere, nagyfiú!		
-ENGIN-0183	engineer_dominationheavy04.mp3	Szép volt, hájas!	[disdainful]	1.392	4	2.87	LOW	[disdainful] Szép volt, hájas!		
+ENGIN-0183	engineer_dominationheavy04.mp3	Szép volt, hájas!	[disdainful]	1.392	4	2.87	LOW	[disdainful][emphasis] Szép volt, hájas!		
 ENGIN-0184	engineer_dominationheavy05.mp3	Megvagy, vasbika!	[disdainful]	1.654	5	3.02	LOW	[disdainful] Megvagy, vasbika!		
 ENGIN-0185	engineer_dominationheavy06.mp3	Megvagy, te zsíros disznó!	[disdainful]	1.837	7	3.81	LOW	[disdainful][shouting] Megvagy, te zsíros disznó!		
 ENGIN-0186	engineer_dominationheavy07.mp3	Na, ki a nagy dagadék?	[sarcastic][doubtful]	2.437	7	2.87	LOW	[sarcastic] [doubtful] Na, ki a nagy dagadék?		
 ENGIN-0187	engineer_dominationheavy08.mp3	Megjelöltelek, marha!	[disdainful]	1.863	7	3.76	LOW	[disdainful][emphasis] Megjelöltelek, marha!		
 ENGIN-0188	engineer_dominationheavy09.mp3	És még ronda is vagy.	[disdainful]	2.620	6	2.29	LOW	[disdainful] És még ronda is vagy.		
-ENGIN-0189	engineer_dominationheavy10.mp3	Butább vagy egy vödör sárnál!	[disdainful]	1.863	8	4.29	LOW	[disdainful] Butább vagy egy vödör sárnál!		
+ENGIN-0189	engineer_dominationheavy10.mp3	Butább vagy egy vödör sárnál!	[disdainful]	1.863	8	4.29	LOW	[disdainful][emphasis] Butább vagy egy vödör sárnál!		
 ENGIN-0190	engineer_dominationheavy11.mp3	Egy kavics okosabb nálad!	[disdainful]	2.150	8	3.72	LOW	[disdainful][shouting] Egy kavics okosabb nálad!		
 ENGIN-0191	engineer_dominationheavy12.mp3	Gyere csak vissza! Jut még belőlem!	[disdainful]	2.777	10	3.60	LOW	[disdainful] Gyere csak vissza! Jut még belőlem!		
 ENGIN-0192	engineer_dominationheavy13.mp3	Ennyi volt, hájas!	[disdainful]	1.628	5	3.07	LOW	[disdainful][shouting] Ennyi volt, hájas!		
@@ -296,7 +296,7 @@ ENGIN-0294	engineer_item_unicorn_round_start02.mp3	Jippí-kajé, egyszarvú!	[ex
 ENGIN-0295	engineer_item_unicorn_uber01.mp3	A rózsaszín póniisten vagyok!	[excited]	3.247	10	3.08	LOW	[excited] A rózsaszín póniisten vagyok!		
 ENGIN-0296	engineer_jeers01.mp3	Búúúú!	[frustrated]	1.445	4	2.77	LOW	[frustrated] Búúúú!		
 ENGIN-0297	engineer_jeers02.mp3	Grrrrrrr!	[screaming]	1.810	0	0.00	UNMEASURABLE	[screaming] Grrrrrrr!		
-ENGIN-0298	engineer_jeers03.mp3	Na, gyertek, fiúk!	[frustrated]	1.340	5	3.73	LOW	[frustrated] Na, gyertek, fiúk!		
+ENGIN-0298	engineer_jeers03.mp3	Na, gyertek, fiúk!	[frustrated]	1.340	5	3.73	LOW	[frustrated][emphasis] Na, gyertek, fiúk!		
 ENGIN-0299	engineer_jeers04.mp3	Na szép! Jó éjt, Irén!	[frustrated]	2.046	6	2.93	LOW	[frustrated] Na szép! Jó éjt, Irén!		
 ENGIN-0300	engineer_laughevil03.mp3	Hahahaha!	[laughing]	1.262	4	3.17	UNMEASURABLE	[laughing] Hahahaha!		
 ENGIN-0301	engineer_laughevil04.mp3	Hahahaha!	[laughing]	1.419	4	2.82	UNMEASURABLE	[laughing] Hahahaha!		
@@ -341,7 +341,7 @@ ENGIN-0339	engineer_mvm_collect_credits02.mp3	Szedjétek a pénzt!	[determined][
 ENGIN-0340	engineer_mvm_collect_credits03.mp3	Hú, mennyi pénz!	[determined][shouting]	2.829	4	1.41	LOW	[determined][shouting] Hú, mennyi pénz!		
 ENGIN-0341	engineer_mvm_encourage_upgrade01.mp3	Fiúk, irány a fejlesztőállomás!	[satisfied]	2.803	11	3.92	LOW	[satisfied] Fiúk, irány a fejlesztőállomás!		
 ENGIN-0342	engineer_mvm_get_upgrade01.mp3	Na, ez jobb lesz.	[satisfied]	2.202	4	1.82	LOW	[satisfied] Na, ez jobb lesz.		
-ENGIN-0343	engineer_mvm_get_upgrade02.mp3	Húha! Olyan fitt vagyok, mint a makk!	[satisfied]	2.568	10	3.89	LOW	[satisfied] Húha! Olyan fitt vagyok, mint a makk!		
+ENGIN-0343	engineer_mvm_get_upgrade02.mp3	Húha! Olyan fitt vagyok, mint a makk!	[satisfied]	2.568	10	3.89	LOW	[satisfied][emphasis] Húha! Olyan fitt vagyok, mint a makk!		
 ENGIN-0344	engineer_mvm_giant_robot01.mp3	Hatalmas robot!	[worried][shouting]	1.236	5	4.05	LOW	[worried][shouting] Hatalmas robot!		
 ENGIN-0345	engineer_mvm_giant_robot02.mp3	Átkozott nagy robot!	[worried][shouting]	1.445	5	3.46	LOW	[worried][shouting] Átkozott nagy robot!		
 ENGIN-0346	engineer_mvm_giant_robot03.mp3	Az óriásnál a bomba!	[worried][shouting]	2.150	8	3.72	LOW	[worried][shouting] Az óriásnál a bomba!		
@@ -358,7 +358,7 @@ ENGIN-0356	engineer_mvm_mannhattan_gate_atk01.mp3	Támadják a kaput!	[worried][
 ENGIN-0357	engineer_mvm_mannhattan_gate_atk02.mp3	Robotok támadják a kaput!	[worried][shouting]	2.046	9	4.40	LOW	[worried][shouting] Robotok támadják a kaput!		
 ENGIN-0358	engineer_mvm_mannhattan_gate_atk03.mp3	Robotok a kapunál!	[worried][shouting]	1.784	7	3.92	LOW	[worried][shouting] Robotok a kapunál!		
 ENGIN-0359	engineer_mvm_mannhattan_gate_take01.mp3	A fenébe! Övék a kapu!	[worried][shouting]	2.490	8	3.21	LOW	[worried][shouting] A fenébe! Övék a kapu!		
-ENGIN-0360	engineer_mvm_resurrect01.mp3	Köszönöm, Doktor!	[surprised]	1.549	5	3.23	LOW	[surprised] Köszönöm, Doktor!		
+ENGIN-0360	engineer_mvm_resurrect01.mp3	Köszönöm, Doktor!	[surprised]	1.549	5	3.23	LOW	[surprised][emphasis] Köszönöm, Doktor!		
 ENGIN-0361	engineer_mvm_resurrect02.mp3	Nincs időm meghalni!	[determined]	2.150	6	2.79	LOW	[determined][emphasis] Nincs időm meghalni!		
 ENGIN-0362	engineer_mvm_resurrect03.mp3	A halál csak feldühített!	[determined]	2.594	8	3.08	LOW	[determined] A halál csak feldühített!		
 ENGIN-0363	engineer_mvm_robot_sapped01.mp3	Robot lebénítva!	[satisfied][shouting]	1.419	6	4.23	LOW	[satisfied][shouting] Robot lebénítva!		
@@ -404,7 +404,7 @@ ENGIN-0402	engineer_niceshot03.mp3	Szép lövés, Tex!	[delighted]	1.628	4	2.46	
 ENGIN-0403	engineer_no01.mp3	Nem.	[indifferent]	0.452	1	2.21	LOW	[indifferent] Nem.		
 ENGIN-0404	engineer_no02.mp3	Dehogyis!	[indifferent]	0.765	3	3.92	LOW	[indifferent][emphasis] Dehogyis!		
 ENGIN-0405	engineer_no03.mp3	Dehogy.	[indifferent]	0.792	2	2.53	LOW	[indifferent] Dehogy.		
-ENGIN-0406	engineer_positivevocalization01.mp3	Hát ez mindent visz!	[delighted]	1.497	5	3.34	LOW	[delighted] Hát ez mindent visz!		
+ENGIN-0406	engineer_positivevocalization01.mp3	Hát ez mindent visz!	[delighted]	1.497	5	3.34	LOW	[delighted][emphasis] Hát ez mindent visz!		
 ENGIN-0407	engineer_revenge01.mp3	Letöröm a szarvad!	[satisfied]	2.437	6	2.46	LOW	[satisfied][emphasis] Letöröm a szarvad!		
 ENGIN-0408	engineer_revenge02.mp3	Na, nagyot estél a lóról!	[satisfied]	2.411	8	3.32	LOW	[satisfied] Na, nagyot estél a lóról!		
 ENGIN-0409	engineer_sentryahead01.mp3	Ágyú elöl!	[worried][shouting]	1.497	5	3.34	LOW	[worried][shouting] Ágyú elöl!		
@@ -413,7 +413,7 @@ ENGIN-0411	engineer_sentrymoving01.mp3	Jön a nehézvas!	[determined][shouting]	
 ENGIN-0412	engineer_sentrymoving02.mp3	Félre az útból! Nyomás!	[determined][shouting]	1.810	7	3.87	LOW	[determined][shouting] Félre az útból! Nyomás!		
 ENGIN-0413	engineer_sentrymoving03.mp3	Félre!	[determined][shouting]	0.896	2	2.23	LOW	[determined][shouting] Félre!		
 ENGIN-0414	engineer_sentrypacking01.mp3	Pakolok!	[confident]	0.765	3	3.92	LOW	[confident] Pakolok!		
-ENGIN-0415	engineer_sentrypacking02.mp3	Indulok!	[confident]	0.870	3	3.45	LOW	[confident] Indulok!		
+ENGIN-0415	engineer_sentrypacking02.mp3	Indulok!	[confident]	0.870	3	3.45	LOW	[confident][emphasis] Indulok!		
 ENGIN-0416	engineer_sentrypacking03.mp3	Viszem!	[confident]	1.131	2	1.77	LOW	[confident] Viszem!		
 ENGIN-0417	engineer_sentryplanting01.mp3	Hű, ez nehéz!	[confident]	1.314	4	3.04	LOW	[confident] Hű, ez nehéz!		
 ENGIN-0418	engineer_sentryplanting02.mp3	Nem lett könnyebb!	[confident]	1.784	4	2.24	LOW	[confident] Nem lett könnyebb!		
@@ -451,7 +451,7 @@ ENGIN-0449	engineer_specialcompleted03.mp3	Gyáva!	[disdainful]	0.765	2	2.61	LOW
 ENGIN-0450	engineer_specialcompleted04.mp3	Te sárgahasú, gerinctelen nyápic!	[satisfied]	3.587	11	3.07	LOW	[satisfied][shouting] Te sárgahasú, gerinctelen nyápic!		
 ENGIN-0451	engineer_specialcompleted05.mp3	Hú, ebből szalonna lesz!	[satisfied]	2.803	7	2.50	LOW	[satisfied] Hú, ebből szalonna lesz!		
 ENGIN-0452	engineer_specialcompleted06.mp3	Saját munka!	[satisfied]	1.027	4	3.89	LOW	[satisfied] Saját munka!		
-ENGIN-0453	engineer_specialcompleted07.mp3	Viseld férfiként, fiam!	[disdainful]	1.706	7	4.10	LOW	[disdainful] Viseld férfiként, fiam!		
+ENGIN-0453	engineer_specialcompleted07.mp3	Viseld férfiként, fiam!	[disdainful]	1.706	7	4.10	LOW	[disdainful][emphasis] Viseld férfiként, fiam!		
 ENGIN-0454	engineer_specialcompleted08.mp3	Erre találtam ki!	[satisfied]	1.575	6	3.81	LOW	[satisfied] Erre találtam ki!		
 ENGIN-0455	engineer_specialcompleted09.mp3	Mondtam, hogy ne piszkáld a vacakot!	[disdainful]	2.463	10	4.06	LOW	[disdainful] Mondtam, hogy ne piszkáld a vacakot!		
 ENGIN-0456	engineer_specialcompleted10.mp3	Na, hogy vált be a terved, marha?	[disdainful][doubtful]	2.124	9	4.24	LOW	[disdainful] [doubtful] Na, hogy vált be a terved, marha?		
@@ -527,7 +527,7 @@ ENGIN-0525	mvm/norm/engineer_mvm_dominationdemoman01.mp3	Nem láttál még ekkor
 ENGIN-0526	mvm/norm/engineer_mvm_dominationdemoman02.mp3	Részegen ne állj csatába, fiam!	[disdainful]	2.965	10	3.37	LOW	[disdainful][emphasis] Részegen ne állj csatába, fiam!		
 ENGIN-0527	mvm/norm/engineer_mvm_dominationdemoman03.mp3	Megvagy, félszemű!	[disdainful]	1.386	5	3.61	LOW	[disdainful][emphasis] Megvagy, félszemű!		
 ENGIN-0528	mvm/norm/engineer_mvm_dominationdemoman04.mp3	Ezt jól benézted, mi?	[sarcastic][doubtful]	1.626	6	3.69	LOW	[sarcastic] [doubtful] Ezt jól benézted, mi?		
-ENGIN-0529	mvm/norm/engineer_mvm_dominationdemoman05.mp3	Kezem gyorsabb a szemednél!	[disdainful]	1.911	8	4.19	LOW	[disdainful] Kezem gyorsabb a szemednél!		
+ENGIN-0529	mvm/norm/engineer_mvm_dominationdemoman05.mp3	Kezem gyorsabb a szemednél!	[disdainful]	1.911	8	4.19	LOW	[disdainful][emphasis] Kezem gyorsabb a szemednél!		
 ENGIN-0530	mvm/norm/engineer_mvm_dominationdemoman06.mp3	Megvagy, félszemű!	[disdainful]	1.433	5	3.49	LOW	[disdainful][emphasis] Megvagy, félszemű!		
 ENGIN-0531	mvm/norm/engineer_mvm_dominationengineer_mvm01.mp3	Nem megy, fiam!	[disdainful]	1.550	4	2.58	LOW	[disdainful][emphasis] Nem megy, fiam!		
 ENGIN-0532	mvm/norm/engineer_mvm_dominationengineer_mvm02.mp3	Benézted, sisak!	[disdainful]	1.313	5	3.81	LOW	[disdainful][emphasis] Benézted, sisak!		
@@ -553,7 +553,7 @@ ENGIN-0551	mvm/norm/engineer_mvm_dominationheavy12.mp3	Gyere csak vissza! Jut m�
 ENGIN-0552	mvm/norm/engineer_mvm_dominationheavy13.mp3	Ennyi volt, hájas!	[disdainful]	1.513	5	3.30	LOW	[disdainful][emphasis] Ennyi volt, hájas!		
 ENGIN-0553	mvm/norm/engineer_mvm_dominationheavy14.mp3	Egész ménesnyi rondság vagy.	[disdainful]	2.201	8	3.63	LOW	[disdainful] Egész ménesnyi rondság vagy.		
 ENGIN-0554	mvm/norm/engineer_mvm_dominationheavy15.mp3	Megvagy, dagadék!	[disdainful]	1.367	5	3.66	LOW	[disdainful][emphasis] Megvagy, dagadék!		
-ENGIN-0555	mvm/norm/engineer_mvm_dominationmedic01.mp3	Doktor! Jobb ember vagyok!	[disdainful]	2.135	7	3.28	LOW	[disdainful] Doktor! Jobb ember vagyok!		
+ENGIN-0555	mvm/norm/engineer_mvm_dominationmedic01.mp3	Doktor! Jobb ember vagyok!	[disdainful]	2.135	7	3.28	LOW	[disdainful][emphasis] Doktor! Jobb ember vagyok!		
 ENGIN-0556	mvm/norm/engineer_mvm_dominationmedic02.mp3	Nem tanítottak bukni az orvosin!	[disdainful]	2.909	11	3.78	LOW	[disdainful][emphasis] Nem tanítottak bukni az orvosin!		
 ENGIN-0557	mvm/norm/engineer_mvm_dominationmedic03.mp3	Gyere csak, doki! Egyszer még tanulsz belőle!	[disdainful]	4.026	13	3.23	LOW	[mocking][shouting] Gyere csak, doki! [mocking] Egyszer még tanulsz belőle!		
 ENGIN-0558	mvm/norm/engineer_mvm_dominationmedic04.mp3	Törődj a saját dolgoddal, Doktor!	[disdainful]	2.822	10	3.54	LOW	[disdainful][emphasis] Törődj a saját dolgoddal, Doktor!		
@@ -590,26 +590,26 @@ ENGIN-0588	mvm/norm/engineer_mvm_dominationsniper05.mp3	Senki se bír, kempinges
 ENGIN-0589	mvm/norm/engineer_mvm_dominationsniper06.mp3	Hazaküldtelek vonattal!	[disdainful]	2.418	8	3.31	LOW	[disdainful][emphasis] Hazaküldtelek vonattal!		
 ENGIN-0590	mvm/norm/engineer_mvm_dominationsniper07.mp3	Nem nézel ki boldog kempingezőnek.	[disdainful]	2.966	11	3.71	LOW	[disdainful] Nem nézel ki boldog kempingezőnek.		
 ENGIN-0591	mvm/norm/engineer_mvm_dominationsniper08.mp3	Lentről jöttél? Most hat láb mélyen vagy!	[sarcastic]	3.530	10	2.83	LOW	[curious] Lentről jöttél? [mocking][chuckling] Most hat láb mélyen vagy!		
-ENGIN-0592	mvm/norm/engineer_mvm_dominationsoldier01.mp3	Ezt kapd, rakétás!	[disdainful]	2.094	5	2.39	LOW	[disdainful] Ezt kapd, rakétás!		
+ENGIN-0592	mvm/norm/engineer_mvm_dominationsoldier01.mp3	Ezt kapd, rakétás!	[disdainful]	2.094	5	2.39	LOW	[disdainful][emphasis] Ezt kapd, rakétás!		
 ENGIN-0593	mvm/norm/engineer_mvm_dominationsoldier02.mp3	Elég siralmas műsor, fiam.	[disdainful]	2.757	9	3.26	LOW	[disdainful] Elég siralmas műsor, fiam.		
 ENGIN-0594	mvm/norm/engineer_mvm_dominationsoldier03.mp3	Ne feszítsd a húrt, fiam!	[disdainful]	1.739	7	4.03	LOW	[disdainful][emphasis] Ne feszítsd a húrt, fiam!		
 ENGIN-0595	mvm/norm/engineer_mvm_dominationsoldier04.mp3	Leuralt, átkozott jenki!	[disdainful]	2.205	8	3.63	LOW	[disdainful] Leuralt, átkozott jenki!		
 ENGIN-0596	mvm/norm/engineer_mvm_dominationsoldier05.mp3	Besoroztalak a háborúmba!	[disdainful]	2.367	10	4.22	LOW	[disdainful][emphasis] Besoroztalak a háborúmba!		
 ENGIN-0597	mvm/norm/engineer_mvm_dominationsoldier06.mp3	Hát így sír az amerikai sas, fiam!	[disdainful]	3.127	12	3.84	LOW	[disdainful][emphasis] Hát így sír az amerikai sas, fiam!		
 ENGIN-0598	mvm/norm/engineer_mvm_dominationsoldier07.mp3	Nézz fel! Már jön is!	[disdainful]	2.346	5	2.13	LOW	[mocking] Nézz fel! [excited][shouting] Már jön is!		
-ENGIN-0599	mvm/norm/engineer_mvm_dominationsoldier08.mp3	Így jár, aki velem kezd!	[disdainful]	2.426	7	2.89	LOW	[disdainful] Így jár, aki velem kezd!		
+ENGIN-0599	mvm/norm/engineer_mvm_dominationsoldier08.mp3	Így jár, aki velem kezd!	[disdainful]	2.426	7	2.89	LOW	[disdainful][emphasis] Így jár, aki velem kezd!		
 ENGIN-0600	mvm/norm/engineer_mvm_dominationspy01.mp3	Szállj le a gépeimről, te rohadék!	[disdainful]	2.875	11	3.83	LOW	[disdainful][emphasis] Szállj le a gépeimről, te rohadék!		
 ENGIN-0601	mvm/norm/engineer_mvm_dominationspy02.mp3	Téged könnyű kinyírni.	[disdainful]	1.968	7	3.56	LOW	[disdainful] Téged könnyű kinyírni.		
 ENGIN-0602	mvm/norm/engineer_mvm_dominationspy03.mp3	Legközelebb Franciaországban bújj el!	[disdainful]	3.941	12	3.04	LOW	[disdainful][emphasis] Legközelebb Franciaországban bújj el!		
 ENGIN-0603	mvm/norm/engineer_mvm_dominationspy04.mp3	Megvagy, te áruló!	[disdainful]	1.755	6	3.42	LOW	[disdainful][emphasis] Megvagy, te áruló!		
-ENGIN-0604	mvm/norm/engineer_mvm_dominationspy05.mp3	Ennyi volt, te kígyó!	[disdainful]	1.744	6	3.44	LOW	[disdainful] Ennyi volt, te kígyó!		
+ENGIN-0604	mvm/norm/engineer_mvm_dominationspy05.mp3	Ennyi volt, te kígyó!	[disdainful]	1.744	6	3.44	LOW	[disdainful][emphasis] Ennyi volt, te kígyó!		
 ENGIN-0605	mvm/norm/engineer_mvm_dominationspy06.mp3	Érzem a bűzödet, te sunyi borz!	[disdainful]	2.285	10	4.38	LOW	[disdainful][emphasis] Érzem a bűzödet, te sunyi borz!		
 ENGIN-0606	mvm/norm/engineer_mvm_dominationspy07.mp3	Kússz vissza a pokolba!	[disdainful]	2.217	7	3.16	LOW	[disdainful][emphasis] Kússz vissza a pokolba!		
 ENGIN-0607	mvm/norm/engineer_mvm_dominationspy08.mp3	Apám így bánt a hátbaszúrókkal!	[disdainful]	3.002	10	3.33	LOW	[disdainful][emphasis] Apám így bánt a hátbaszúrókkal!		
 ENGIN-0608	mvm/norm/engineer_mvm_dominationspy09.mp3	Messze kerültél Franciaországtól, fiam.	[disdainful]	3.268	13	3.98	LOW	[disdainful] Messze kerültél Franciaországtól, fiam.		
 ENGIN-0609	mvm/norm/engineer_mvm_dominationspy10.mp3	Ne üsd az orrod bele!	[disdainful]	2.020	7	3.47	LOW	[disdainful][emphasis] Ne üsd az orrod bele!		
 ENGIN-0610	mvm/norm/engineer_mvm_dominationspy11.mp3	Gyáva, sunyi gazember vagy!	[disdainful]	2.509	8	3.19	LOW	[disdainful][emphasis] Gyáva, sunyi gazember vagy!		
-ENGIN-0611	mvm/norm/engineer_mvm_dominationspy12.mp3	Több fegyver kellene neked, kevesebb bujkálás!	[disdainful]	3.662	14	3.82	LOW	[disdainful] Több fegyver kellene neked, kevesebb bujkálás!		
+ENGIN-0611	mvm/norm/engineer_mvm_dominationspy12.mp3	Több fegyver kellene neked, kevesebb bujkálás!	[disdainful]	3.662	14	3.82	LOW	[disdainful][emphasis] Több fegyver kellene neked, kevesebb bujkálás!		
 ENGIN-0612	mvm/norm/engineer_mvm_dominationspy13.mp3	Úgy elvertelek, mint a rossz öszvért!	[disdainful]	2.986	10	3.35	LOW	[disdainful] Úgy elvertelek, mint a rossz öszvért!		
 ENGIN-0613	mvm/norm/engineer_mvm_go01.mp3	Indulás!	[determined][shouting]	1.013	3	2.96	LOW	[determined][shouting] Indulás!		
 ENGIN-0614	mvm/norm/engineer_mvm_go02.mp3	Hajtsátok!	[determined][shouting]	0.827	3	3.63	LOW	[determined][shouting] Hajtsátok!		
@@ -619,7 +619,7 @@ ENGIN-0617	mvm/norm/engineer_mvm_goldenwrenchkill02.mp3	Nekem bizony aranykezem 
 ENGIN-0618	mvm/norm/engineer_mvm_goldenwrenchkill03.mp3	Legalább most már érsz valamit!	[proud]	2.429	9	3.71	LOW	[proud] Legalább most már érsz valamit!		
 ENGIN-0619	mvm/norm/engineer_mvm_goldenwrenchkill04.mp3	Aranyszobrot csináltam egy hülyéből!	[proud]	2.847	11	3.86	LOW	[proud] Aranyszobrot csináltam egy hülyéből!		
 ENGIN-0620	mvm/norm/engineer_mvm_goodjob01.mp3	Szép munka!	[satisfied]	1.016	3	2.95	LOW	[satisfied][emphasis] Szép munka!		
-ENGIN-0621	mvm/norm/engineer_mvm_goodjob02.mp3	Ügyes!	[satisfied]	0.600	2	3.33	LOW	[satisfied] Ügyes!		
+ENGIN-0621	mvm/norm/engineer_mvm_goodjob02.mp3	Ügyes!	[satisfied]	0.600	2	3.33	LOW	[satisfied][emphasis] Ügyes!		
 ENGIN-0622	mvm/norm/engineer_mvm_goodjob03.mp3	Szép munka!	[satisfied]	0.728	3	4.12	LOW	[satisfied][emphasis] Szép munka!		
 ENGIN-0623	mvm/norm/engineer_mvm_gunslingerpunch01.mp3	Paff!	[determined][groaning]	0.509	1	1.96	UNMEASURABLE	[determined][groaning] Paff!		
 ENGIN-0624	mvm/norm/engineer_mvm_gunslingerpunch02.mp3	Bamm!	[determined][groaning]	0.775	1	1.29	UNMEASURABLE	[determined][groaning] Bamm!		
@@ -656,7 +656,7 @@ ENGIN-0654	mvm/norm/engineer_mvm_laughshort03.mp3	Haha!	[laughing]	1.241	2	1.61	
 ENGIN-0655	mvm/norm/engineer_mvm_laughshort04.mp3	Haha!	[laughing]	1.001	2	2.00	UNMEASURABLE	[laughing] Haha!		
 ENGIN-0656	mvm/norm/engineer_mvm_littlesentry01.mp3	Néha kevesebb fegyver is elég.	[proud]	2.731	10	3.66	LOW	[proud] Néha kevesebb fegyver is elég.		
 ENGIN-0657	mvm/norm/engineer_mvm_littlesentry02.mp3	Hát nem cuki kis gép?	[proud][chuckling][doubtful]	1.574	6	3.81	LOW	[proud][chuckling] [doubtful] Hát nem cuki kis gép?		
-ENGIN-0658	mvm/norm/engineer_mvm_littlesentry03.mp3	Imádom ezt a fegyvert!	[proud]	1.626	7	4.31	LOW	[proud] Imádom ezt a fegyvert!		
+ENGIN-0658	mvm/norm/engineer_mvm_littlesentry03.mp3	Imádom ezt a fegyvert!	[proud]	1.626	7	4.31	LOW	[proud][emphasis] Imádom ezt a fegyvert!		
 ENGIN-0659	mvm/norm/engineer_mvm_medic01.mp3	Doktor!	[determined][shouting]	0.626	2	3.19	LOW	[determined][shouting] Doktor!		
 ENGIN-0660	mvm/norm/engineer_mvm_medic02.mp3	Doki!	[determined][shouting]	0.696	3	4.31	LOW	[determined][shouting] Doki!		
 ENGIN-0661	mvm/norm/engineer_mvm_medic03.mp3	Doktooor!	[determined][shouting]	0.946	4	4.23	LOW	[determined][shouting] Doktooor!		
@@ -686,7 +686,7 @@ ENGIN-0684	mvm/norm/engineer_mvm_niceshot01.mp3	Micsoda lövés, fiam!	[delighte
 ENGIN-0685	mvm/norm/engineer_mvm_niceshot02.mp3	Szép lövés!	[delighted]	0.888	3	3.38	LOW	[delighted] Szép lövés!		
 ENGIN-0686	mvm/norm/engineer_mvm_niceshot03.mp3	Szép lövés, Tex!	[delighted]	1.558	4	2.57	LOW	[delighted] Szép lövés, Tex!		
 ENGIN-0687	mvm/norm/engineer_mvm_no01.mp3	Nem.	[indifferent]	0.405	1	2.47	LOW	[indifferent] Nem.		
-ENGIN-0688	mvm/norm/engineer_mvm_no02.mp3	Dehogyis!	[indifferent]	0.716	3	4.19	LOW	[indifferent] Dehogyis!		
+ENGIN-0688	mvm/norm/engineer_mvm_no02.mp3	Dehogyis!	[indifferent]	0.716	3	4.19	LOW	[indifferent][emphasis] Dehogyis!		
 ENGIN-0689	mvm/norm/engineer_mvm_no03.mp3	Dehogy.	[indifferent]	0.745	2	2.68	LOW	[indifferent] Dehogy.		
 ENGIN-0690	mvm/norm/engineer_mvm_positivevocalization01.mp3	Hát ez mindent visz!	[delighted]	1.457	5	3.43	LOW	[delighted] Hát ez mindent visz!		
 ENGIN-0691	mvm/norm/engineer_mvm_revenge01.mp3	Letöröm a szarvad!	[satisfied]	2.338	6	2.57	LOW	[satisfied][emphasis] Letöröm a szarvad!		
@@ -722,12 +722,12 @@ ENGIN-0720	mvm/norm/engineer_mvm_thanksfortheheal01.mp3	Kösz, Doktor!	[grateful
 ENGIN-0721	mvm/norm/engineer_mvm_thanksfortheheal02.mp3	Köszi, Doktor.	[grateful]	1.106	4	3.62	LOW	[grateful] Köszi, Doktor.		
 ENGIN-0722	mvm/norm/engineer_mvm_thanksfortheteleporter01.mp3	Köszönöm, pajtás!	[grateful]	1.325	5	3.77	LOW	[grateful][emphasis] Köszönöm, pajtás!		
 ENGIN-0723	mvm/norm/engineer_mvm_thanksfortheteleporter02.mp3	Kösz a fuvart, pajtás!	[grateful]	1.681	6	3.57	LOW	[grateful][emphasis] Kösz a fuvart, pajtás!		
-ENGIN-0724	mvm/norm/engineer_mvm_wranglekills01.mp3	Nem magától céloz, fiam!	[satisfied]	1.983	8	4.03	LOW	[satisfied] Nem magától céloz, fiam!		
-ENGIN-0725	mvm/norm/engineer_mvm_wranglekills02.mp3	Én lőttem, pajtás!	[satisfied]	1.793	5	2.79	LOW	[satisfied] Én lőttem, pajtás!		
+ENGIN-0724	mvm/norm/engineer_mvm_wranglekills01.mp3	Nem magától céloz, fiam!	[satisfied]	1.983	8	4.03	LOW	[satisfied][emphasis] Nem magától céloz, fiam!		
+ENGIN-0725	mvm/norm/engineer_mvm_wranglekills02.mp3	Én lőttem, pajtás!	[satisfied]	1.793	5	2.79	LOW	[satisfied][emphasis] Én lőttem, pajtás!		
 ENGIN-0726	mvm/norm/engineer_mvm_wranglekills03.mp3	Megvagy.	[satisfied]	0.767	2	2.61	LOW	[satisfied] Megvagy.		
 ENGIN-0727	mvm/norm/engineer_mvm_wranglekills04.mp3	Megvagy!	[satisfied]	0.614	2	3.26	LOW	[satisfied] Megvagy!		
 ENGIN-0728	mvm/norm/engineer_mvm_yes01.mp3	Igen!	[confident]	0.503	2	3.98	LOW	[confident][emphasis] Igen!		
-ENGIN-0729	mvm/norm/engineer_mvm_yes02.mp3	Naná!	[confident]	0.844	2	2.37	LOW	[confident] Naná!		
+ENGIN-0729	mvm/norm/engineer_mvm_yes02.mp3	Naná!	[confident]	0.844	2	2.37	LOW	[confident][emphasis] Naná!		
 ENGIN-0730	mvm/norm/engineer_mvm_yes03.mp3	Rendben, akkor.	[confident]	0.921	4	4.34	LOW	[confident] Rendben, akkor.		
 ENGIN-0731	taunts/engineer_taunts01.mp3	Elverlek, mint egy bérelt öszvért, fiú.	[confident]	2.908	11	3.78	LOW	[confident] Elverlek, mint egy bérelt öszvért, fiú.		
 ENGIN-0732	taunts/engineer_taunts02.mp3	Hölgyeim, hozhattak volna férfiakat!	[confident]	3.117	12	3.85	LOW	[confident] Hölgyeim, hozhattak volna férfiakat!		
@@ -871,7 +871,7 @@ ENGIN-0869	toughbreak/eng_quest_complete_easy_01.mp3	Szép munka!	[proud]	0.870	
 ENGIN-0870	toughbreak/eng_quest_complete_easy_02.mp3	Kész, és kész.	[satisfied]	1.706	3	1.76	LOW	[satisfied] Kész, és kész.		
 ENGIN-0871	toughbreak/eng_quest_complete_easy_04.mp3	Szép!	[proud]	0.948	1	1.05	LOW	[proud] Szép!		
 ENGIN-0872	toughbreak/eng_quest_complete_easy_07.mp3	A szerződés semmi!	[proud]	1.601	6	3.75	LOW	[proud][emphasis] A szerződés semmi!		
-ENGIN-0873	toughbreak/eng_quest_complete_easy_08.mp3	A szerződés kalap, marha nélkül!	[proud]	2.672	10	3.74	LOW	[proud] A szerződés kalap, marha nélkül!		
+ENGIN-0873	toughbreak/eng_quest_complete_easy_08.mp3	A szerződés kalap, marha nélkül!	[proud]	2.672	10	3.74	LOW	[proud][emphasis] A szerződés kalap, marha nélkül!		
 ENGIN-0874	toughbreak/eng_quest_complete_easy_09.mp3	Ágyúim elintézik!	[proud]	2.228	8	3.59	LOW	[proud][emphasis] Ágyúim elintézik!		
 ENGIN-0875	toughbreak/eng_quest_complete_easy_11.mp3	Gyorsabb volt, mint bunyó a fülkében!	[proud]	2.908	10	3.44	LOW	[proud] Gyorsabb volt, mint bunyó a fülkében!		
 ENGIN-0876	toughbreak/eng_quest_complete_easy_13.mp3	A fene, csak most kezdtem bele!	[proud]	2.281	9	3.95	LOW	[proud][emphasis] A fene, csak most kezdtem bele!		
