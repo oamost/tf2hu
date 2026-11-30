@@ -147,8 +147,10 @@ def reference_decision(row: dict, english: dict[str, str],
 
 
 def line_text(row: dict) -> str:
-    """The authored text of a row: ``tts_text`` first, the plain line second."""
-    return row.get("tts_text") or row.get("hungarian") or ""
+    """The authored text of a row (``tts_text`` first, the plain line second) with the approved
+    respellings of ``mapping/tts_lexicon.tsv`` applied (TTS input only, the line itself is unchanged)."""
+    from common import tts_lexicon
+    return tts_lexicon.apply(row.get("tts_text") or row.get("hungarian") or "")
 
 
 def build_request(row: dict, *, english_text: str, use_reference: bool,

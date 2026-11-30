@@ -1,0 +1,31 @@
+word	kind	tts_forms	status	note
+őrtorony	respell	őr-torony||őrtoroony	candidate	D3: őrtoroni / őrt arany (21 % right)
+őrtornyot	respell	őr-tornyot	candidate	D3: őrtornyat (23 %)
+őrtornyok	respell	őr-tornyok	candidate	
+őrgépágyú	respell	őr-gépágyú	candidate	D3: örgépágyú (~4 %)
+őrgépágyút	respell	őr-gépágyút	candidate	
+férgek	respell	fér-gek||férrgek	candidate	D3: fervek / ferrek (36 %)
+férgeket	respell	fér-geket	candidate	
+francba	respell	franc-ba||frantsba	candidate	D3: frankba / framba (35 %)
+szanitéc	replace	doki	candidate	owner fixed one clip with 'doki'; D3: szaniték / szanité
+harc	respell	harts||harcc	candidate	final -c (D3 reads it as k; 27 % right overall), 16 lines
+másodperc	respell	másodperts||másodpercc	candidate	final -c (D3 reads it as k; 27 % right overall), 16 lines
+nyápic	respell	nyápits||nyápicc	candidate	final -c (D3 reads it as k; 27 % right overall), 16 lines
+tánc	respell	tánts||táncc	candidate	final -c (D3 reads it as k; 27 % right overall), 15 lines
+perc	respell	perts||percc	candidate	final -c (D3 reads it as k; 27 % right overall), 12 lines
+harminc	respell	harmints||harmincc	candidate	final -c (D3 reads it as k; 27 % right overall), 11 lines
+franc	respell	frants||francc	candidate	final -c (D3 reads it as k; 27 % right overall), 10 lines
+agykukac	respell	agykukats||agykukacc	candidate	final -c (D3 reads it as k; 27 % right overall), 9 lines
+bohóc	respell	bohóts||bohócc	candidate	final -c (D3 reads it as k; 27 % right overall), 8 lines
+bukfenc	respell	bukfents||bukfencc	candidate	final -c (D3 reads it as k; 27 % right overall), 6 lines
+nyolc	respell	nyolts||nyolcc	candidate	final -c (D3 reads it as k; 27 % right overall), 5 lines
+kukac	respell	kukats||kukacc	candidate	final -c (D3 reads it as k; 27 % right overall), 5 lines
+kilenc	respell	kilents||kilencc	candidate	final -c (D3 reads it as k; 27 % right overall), 3 lines
+kudarc	respell	kudarts||kudarcc	candidate	final -c (D3 reads it as k; 27 % right overall), 3 lines
+piperkőc	respell	piperkőts||piperkőcc	candidate	final -c (D3 reads it as k; 27 % right overall), 3 lines
+vajasgombóc	respell	vajasgombóts||vajasgombócc	candidate	final -c (D3 reads it as k; 27 % right overall), 2 lines
+suhanc	respell	suhants||suhancc	candidate	final -c (D3 reads it as k; 27 % right overall), 2 lines
+ökölharc	respell	ökölharts||ökölharcc	candidate	final -c (D3 reads it as k; 27 % right overall), 2 lines
+szanitéééc	respell	szanitéééts||szanitééécc	candidate	final -c (D3 reads it as k; 27 % right overall), 1 lines
+kupac	respell	kupats||kupacc	candidate	final -c (D3 reads it as k; 27 % right overall), 1 lines
+kedvenc	respell	kedvents||kedvencc	candidate	final -c (D3 reads it as k; 27 % right overall), 1 lines

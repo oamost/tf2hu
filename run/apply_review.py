@@ -113,23 +113,34 @@ def now() -> str:
     return stamp[:-2] + ":" + stamp[-2:]   # +01:00 (the dashboard parses both, the colon form is portable)
 
 
-def classify(comment: str) -> str:
-    low = comment.lower()
+# Review v2 reason chips (dashboard tags) -> action.  F5 is abolished (owner 2026-11-30): Drama 3 errors are fixed
+# with fresh seeds, varied tags or alternative wording (text overrides / tts_lexicon), never with F5.
+TAG_ACTIONS = {"érzelemszegény": "drama3_tags", "magyar legyen": "revert_keep", "angol maradjon": "keep_original"}
+
+
+def classify(comment: str, tags=None) -> str:
+    """Action for a rejected clip: the v2 reason tags decide first, then the free comment (v1 wording)."""
+    tags = [str(t).strip().lower() for t in (json.loads(tags) if isinstance(tags, str) and tags.startswith("[") else (tags or []))]
+    for tag in tags:
+        if tag in TAG_ACTIONS and TAG_ACTIONS[tag] != "drama3_tags":
+            return TAG_ACTIONS[tag]
+    low = (comment or "").lower()
     if re.search(r"angol", low) and re.search(r"maradjon|marad\b|tartsuk meg", low) and "angolul" not in low:
         return "keep_original"
-    if "drama" in low:
-        return "drama3"
-    if "f5" in low:
-        return "f5"
-    if re.search(r"\btag|érzelem|kiabál", low):
+    if re.search(r"magyar legyen|legyen magyar", low):
+        return "revert_keep"
+    other = [t for t in tags if t not in TAG_ACTIONS]
+    if "érzelemszegény" in tags and not other:
+        return "drama3_tags"
+    if not other and re.search(r"\btag|érzelem|kiabál", low):
         return "drama3_tags"
     return "drama3"
 
 
-def rejected(speaker: str) -> list[tuple[str, str]]:
-    """(clip id, comment) of the clips the owner rejected and that are not finalized."""
+def rejected(speaker: str) -> list[tuple[str, str, str]]:
+    """(clip id, comment, tags JSON) of the clips the owner rejected and that are not finalized."""
     con = connect()
-    rows = con.execute("""SELECT clip_id, comment FROM verdicts WHERE speaker=? AND verdict='reject'
+    rows = con.execute("""SELECT clip_id, comment, tags FROM verdicts WHERE speaker=? AND verdict='reject'
                           AND clip_id NOT IN (SELECT clip_id FROM finals) ORDER BY clip_id""", (speaker,)).fetchall()
     con.close()
     return rows
@@ -140,23 +151,25 @@ def lines_of(speaker: str) -> dict[str, dict]:
     return {row_key(r): r for r in read_rows(paths.STATE / "lines.tsv") if r["speaker"] == speaker and row_key(r)}
 
 
-def suggested_keeps(con: sqlite3.Connection, speaker: str) -> set[str]:
-    """Clips whose English original was kept by a machine suggestion (``suggest-keep``), not by the owner."""
-    return {r[0] for r in con.execute(
-        "SELECT clip_id FROM fixes WHERE speaker=? AND action='keep_original' AND status='suggested'", (speaker,))}
+def suggested_keeps(con: sqlite3.Connection | None, speaker: str) -> set[str]:
+    """Clips whose English original was kept by a machine suggestion (``suggest-keep``), not by the owner.
+
+    The source of truth is ``mapping/keep_original.tsv`` (note starts with "machine suggestion"): the review
+    tables were reset for review v2, the mapping file survives."""
+    if not KEEP_FILE.is_file():
+        return set()
+    paths_ = {r["path"] for r in read_rows(KEEP_FILE)
+              if r.get("speaker") == speaker and (r.get("note") or "").startswith("machine suggestion")}
+    return {i for i, r in lines_of(speaker).items() if r["path"] in paths_}
 
 
 def planned(speaker: str) -> dict[str, list[tuple[str, str]]]:
     """Rejected clips by action.  A rejected machine keep-suggestion is reverted to Hungarian first
     (``revert_keep``) unless the comment itself asks to keep the English original."""
     by: dict[str, list[tuple[str, str]]] = {}
-    con = connect()
-    try:
-        suggested = suggested_keeps(con, speaker)
-    finally:
-        con.close()
-    for clip_id, comment in rejected(speaker):
-        action = classify(comment)
+    suggested = suggested_keeps(None, speaker)
+    for clip_id, comment, tags in rejected(speaker):
+        action = classify(comment, tags)
         if clip_id in suggested and action != "keep_original":
             action = "revert_keep"
         by.setdefault(action, []).append((clip_id, comment))
@@ -442,37 +455,10 @@ def step_drama3(speaker: str) -> None:
 
 
 def step_f5(speaker: str) -> None:
-    from run import fallback_run as fr
-    items = [(i, c) for i, c, _ in work_ids(speaker, ("f5",))]
-    extra = set(also_f5(speaker))
-    items += [(i, c) for i, c, _ in work_ids(speaker, ("drama3", "drama3_tags")) if i in extra]
-    lines = lines_of(speaker)
-    state, root = paths.STATE, paths.TTS
-    rows = read_rows(state / "lines.tsv")
-    reference = fr.reference_for_speaker(speaker, state_root=state, tts_root=root, mode="native", lines=rows, duration=fr.duration_of)
-    if reference is None:
-        raise SystemExit("no native reference for F5")
-    synth = fr._default_synth(None)
-    print(f"f5 candidates (round {ROUND}): {len(items)} clips x {len(f5_seeds())} seeds, reference {reference.id}")
-    for i, _ in items:
-        row = lines.get(i)
-        if row is None or row["rule"] != "tts":
-            continue
-        dest = WORK / "cands" / i
-        dest.mkdir(parents=True, exist_ok=True)
-        orig = float(row.get("original_duration_sec") or 0) or None
-        if orig is not None and orig < 1.0:
-            orig = None   # F5 returns silence when a one-word line is forced to a sub-second duration; let it speak naturally (the mastering fits the length)
-        for seed in f5_seeds():
-            out = dest / f"f5_s{seed}.wav"
-            if out.is_file():
-                continue
-            synth(text=row.get("tts_text") or row.get("hungarian"), out_wav=out, reference=reference.path,
-                  reference_text=reference.text, seed=seed, target_seconds=orig)
-        print(f"  {i}: {len(list(dest.glob('f5_s*.wav')))} f5 candidates", flush=True)
+    """Abolished (owner 2026-11-30): Drama 3 errors are fixed with alternative wording, not with F5."""
+    print("f5: abolished (owner decision 2026-11-30); nothing to do")
 
 
-# --------------------------------------------------------------------------- scoring + install
 def wav_stats(path: Path) -> tuple[float, float]:
     """(seconds, share of the spectral energy below 300 Hz): a thin, head-voice take has almost none of it."""
     import numpy as np

@@ -20,7 +20,8 @@ from run import apply_review as ar  # noqa: E402
     ("az angol maradjon", "keep_original"),
     ("az eredeti angolt tartsuk meg", "keep_original"),
     ("maradjon az angol eredeti", "keep_original"),
-    ("zsepágyús - f5 fallback", "f5"),
+    ("zsepágyús - f5 fallback", "drama3"),                        # F5 abolished (owner 2026-11-30)
+    ("magyar legyen", "revert_keep"),
     ("drama 3-al kell újragenerálni", "drama3"),
     ("kiejtés hiba de próbáljuk meg drama 3-al újra", "drama3"),
     ("túl vékony a hangja - újra kell generálni", "drama3"),
@@ -139,3 +140,27 @@ def test_set_rule_round_trip(tmp_path, monkeypatch):
     assert "[EN] [laughing]\tnonspeech\tcopy" in text and "b.mp3\tH-2\t\tspeech\ttts" in text
     assert ar._set_rule({"a.mp3": "rvc_only"}, keep=False) == 1
     assert "a.mp3\tH-1\t[laughing]\tnonspeech\trvc_only" in (tmp_path / "lines.tsv").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("tags, comment, action", [
+    ('["érzelemszegény"]', "", "drama3_tags"),
+    ('["kiejtés"]', "", "drama3"),
+    ('["érzelemszegény", "levágott szóvég"]', "", "drama3"),
+    ('["magyar legyen"]', "", "revert_keep"),
+    ('[]', "maradjon az eredeti angol", "keep_original"),
+])
+def test_classify_v2_tags(tags, comment, action):
+    assert ar.classify(comment, tags) == action
+
+
+def test_suggested_keeps_come_from_the_mapping_notes(tmp_path, monkeypatch):
+    monkeypatch.setattr(ar.paths, "STATE", tmp_path)
+    keep = tmp_path / "keep.tsv"
+    keep.write_text("path\tspeaker\tid\tnote\n"
+                    "a.mp3\theavy\tH-1\tmachine suggestion (owner pattern), not yet confirmed\n"
+                    "b.mp3\theavy\tH-2\towner review: the English original stays\n", encoding="utf-8")
+    monkeypatch.setattr(ar, "KEEP_FILE", keep)
+    (tmp_path / "lines.tsv").write_text("speaker\tpath\tid\ttags\tcategory\trule\n"
+                                        "heavy\ta.mp3\tH-1\t[EN]\tspeech\tcopy\n"
+                                        "heavy\tb.mp3\tH-2\t[EN]\tspeech\tcopy\n", encoding="utf-8")
+    assert ar.suggested_keeps(None, "heavy") == {"H-1"}
