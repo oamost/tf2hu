@@ -169,6 +169,10 @@ def planned(speaker: str) -> dict[str, list[tuple[str, str]]]:
     (``revert_keep``) unless the comment itself asks to keep the English original."""
     by: dict[str, list[tuple[str, str]]] = {}
     suggested = suggested_keeps(None, speaker)
+    extra = os.environ.get("APPLY_EXTRA_FILE")   # +2 variants for clips that keep their current take as A
+    if extra:
+        by["extra"] = [(i.strip(), "extra variants (v1 final)") for i in Path(extra).read_text(encoding="utf-8").splitlines() if i.strip()]
+        return by
     bulk = os.environ.get("APPLY_BULK_FILE")   # review v2 bulk regeneration: ids from a file, no verdict needed
     if bulk:
         for line in Path(bulk).read_text(encoding="utf-8").splitlines():
@@ -474,7 +478,8 @@ def snapshot_rejected(speaker: str, lines: dict[str, dict], items: list[tuple[st
 
 
 def step_drama3(speaker: str) -> None:
-    items = drama3_items(speaker)
+    extra_mode = bool(os.environ.get("APPLY_EXTRA_FILE"))
+    items = [(i, c, "extra") for i, c in planned(speaker).get("extra", [])] if extra_mode else drama3_items(speaker)
     lines = lines_of(speaker)
     over = text_overrides(speaker)
     print(f"drama3 candidates (round {ROUND}): {len(items)} clips x {len(d3_attempts())} attempts")
@@ -483,7 +488,7 @@ def step_drama3(speaker: str) -> None:
     ids_file.write_text("".join(f"{i}\n" for i, _, _ in items), encoding="utf-8")
     print(f"drama3: rejected-take snapshots {snapshot_rejected(speaker, lines, items)}")
     py = sys.executable
-    for k, attempt in enumerate(d3_attempts()):
+    for k, attempt in enumerate(d3_attempts()[:EXTRA_TAKES] if extra_mode else d3_attempts()):
         tmp = WORK / f"{speaker}.d3_lines_{attempt}.tsv"
         all_rows = read_rows(paths.STATE / "lines.tsv")
         variants = {i: c for i, c, a in items if a == "drama3_tags"}
@@ -666,6 +671,68 @@ def ranked_candidates(res: dict) -> list[dict]:
     return list(res.get("all", []))[:len(LABELS)]
 
 
+EXTRA_TAKES = 2   # owner 2026-11-30: v1-final clips keep their take as A and get two new ones (B, C)
+
+
+def run_candidate_pipeline(speaker: str, k: int, sources: dict[str, Path], lines: dict[str, dict]) -> None:
+    """Candidate slot ``k`` (A=0, B=1, C=2): TTS takes -> RVC -> voice isolator -> preview mastering in its own roots."""
+    label = LABELS[k]
+    rows = read_rows(paths.STATE / "lines.tsv")
+    env_py = {"rvc": paths.THIRDPARTY / "rvc_env" / "bin" / "python", "iso": paths.THIRDPARTY / "isolator_env" / "bin" / "python"}
+    root = CAND_ROOT / str(k)
+    table = root / f"{speaker}.lines.tsv"
+    root.mkdir(parents=True, exist_ok=True)
+    with table.open("w", encoding="utf-8", newline="") as fh:
+        fh.write("\t".join(rows[0].keys()) + "\n")
+        for r in rows:
+            if r["speaker"] == speaker and row_key(r) in sources:
+                fh.write("\t".join(r.values()) + "\n")
+    for i, src in sources.items():
+        dst = output_path(speaker, lines[i]["path"], root / "tts")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+    for cmd in ([str(env_py["rvc"]), "-m", "pipeline.rvc_batch", "--speaker", speaker, "--lines", str(table),
+                 "--tts-root", str(root / "tts"), "--out-root", str(root / "converted")],
+                [str(env_py["iso"]), "-m", "pipeline.voice_isolator", "--speaker", speaker,
+                 "--src-root", str(root / "converted"), "--dst-root", str(root / "final"), "--state-root", str(root / "state")],
+                [sys.executable, "-m", "run.preview_master", "--speaker", speaker, "--src", str(root / "final"),
+                 "--out", str(CAND_PREVIEW / str(k)), "--no-copy"]):
+        print(f"candidates {label}: run", " ".join(cmd[2:5]), flush=True)
+        rc = subprocess.run(cmd, check=False).returncode
+        if rc != 0 and "pipeline.rvc_batch" in cmd:   # long lines can OOM a big chunk: retry small
+            rc = subprocess.run(cmd + ["--chunk-size", "2"], check=False).returncode
+        if rc != 0:
+            raise SystemExit(f"candidates {label}: {cmd[2]} rc={rc}")
+
+
+def step_extra(speaker: str) -> None:
+    """+2 variants: the current take stays A (the mastered clip the game plays), the two new Drama 3 takes become B and C,
+    each through RVC -> isolator -> mastering; the owner may pick B or C on the dashboard (``choose`` installs it)."""
+    items = [i for i, _ in planned(speaker).get("extra", [])]
+    lines = lines_of(speaker)
+    attempts = d3_attempts()[:EXTRA_TAKES]
+    todo = {i: [WORK / "cands" / i / f"d3_a{a}.wav" for a in attempts] for i in items if i in lines}
+    todo = {i: [p for p in ps if p.is_file()] for i, ps in todo.items()}
+    todo = {i: ps for i, ps in todo.items() if ps}
+    if not todo:
+        print("extra: nothing"); return
+    for k in range(1, EXTRA_TAKES + 1):
+        ids = {i: ps[k - 1] for i, ps in todo.items() if len(ps) >= k}
+        if ids:
+            run_candidate_pipeline(speaker, k, ids, lines)
+    current = paths.DATA / "out" / "preview" / "src_current"      # symlink: always the newest mastered current take
+    data = json.loads(CAND_JSON.read_text(encoding="utf-8")) if CAND_JSON.is_file() else {}
+    for i, ps in todo.items():
+        rel = relative_clip(lines[i]["path"]) + ".wav"
+        takes = [{"label": "A", "file": "current", "hyp": "", "wer": None, "wav": str(current / speaker / rel)}]
+        takes += [{"label": LABELS[k], "file": p.name, "hyp": "", "wer": None, "wav": str(CAND_PREVIEW / str(k) / speaker / rel)}
+                  for k, p in enumerate(ps, start=1)]
+        data[i] = {"speaker": speaker, "round": ROUND, "installed": "A", "takes": takes}
+    CAND_JSON.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CAND_JSON.with_suffix(".json.tmp"); tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8"); os.replace(tmp, CAND_JSON)
+    print(f"extra: {len(todo)} clips now have A (current) + {sum(len(p) for p in todo.values())} new takes -> {CAND_JSON}")
+
+
 def step_candidates(speaker: str) -> None:
     """Owner rule (2026-11-30): every candidate of a fix round is shown, nobody knows the best take in advance.
 
@@ -676,36 +743,10 @@ def step_candidates(speaker: str) -> None:
     todo = {i: ranked_candidates(r) for i, r in results.items() if i in lines and ranked_candidates(r)}
     if not todo:
         print("candidates: nothing"); return
-    rows = read_rows(paths.STATE / "lines.tsv")
-    env_py = {"rvc": paths.THIRDPARTY / "rvc_env" / "bin" / "python", "iso": paths.THIRDPARTY / "isolator_env" / "bin" / "python"}
     for k, label in enumerate(LABELS):
         ids = [i for i, c in todo.items() if len(c) > k]
-        if not ids:
-            continue
-        root = CAND_ROOT / str(k)
-        table = root / f"{speaker}.lines.tsv"
-        root.mkdir(parents=True, exist_ok=True)
-        with table.open("w", encoding="utf-8", newline="") as fh:
-            fh.write("\t".join(rows[0].keys()) + "\n")
-            for r in rows:
-                if r["speaker"] == speaker and row_key(r) in ids:
-                    fh.write("\t".join(r.values()) + "\n")
-        for i in ids:
-            dst = output_path(speaker, lines[i]["path"], root / "tts")
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(WORK / "cands" / i / todo[i][k]["file"], dst)
-        for cmd in ([str(env_py["rvc"]), "-m", "pipeline.rvc_batch", "--speaker", speaker, "--lines", str(table),
-                     "--tts-root", str(root / "tts"), "--out-root", str(root / "converted")],
-                    [str(env_py["iso"]), "-m", "pipeline.voice_isolator", "--speaker", speaker,
-                     "--src-root", str(root / "converted"), "--dst-root", str(root / "final"), "--state-root", str(root / "state")],
-                    [sys.executable, "-m", "run.preview_master", "--speaker", speaker, "--src", str(root / "final"),
-                     "--out", str(CAND_PREVIEW / str(k)), "--no-copy"]):
-            print(f"candidates {label}: run", " ".join(cmd[2:5]), flush=True)
-            rc = subprocess.run(cmd, check=False).returncode
-            if rc != 0 and "pipeline.rvc_batch" in cmd:   # long lines can OOM a big chunk: retry small
-                rc = subprocess.run(cmd + ["--chunk-size", "2"], check=False).returncode
-            if rc != 0:
-                raise SystemExit(f"candidates {label}: {cmd[2]} rc={rc}")
+        if ids:
+            run_candidate_pipeline(speaker, k, {i: WORK / "cands" / i / todo[i][k]["file"] for i in ids}, lines)
     # A = the take `select` installed: its isolator output becomes the main final/ clip (the pack is built from final/)
     for i in todo:
         rel = relative_clip(lines[i]["path"]) + ".wav"
@@ -867,7 +908,7 @@ def step_finals_check(speaker: str) -> None:
 
 STEPS = {"retext": step_retext, "finalize": step_finalize, "unfinalize": step_unfinalize, "finals-check": step_finals_check, "plan": step_plan, "keep": step_keep, "drama3": step_drama3, "f5": step_f5, "select": step_select, "rvc": step_rvc, "record": step_record,
          "suggest-keep": step_suggest_keep, "revert-keep": step_revert_keep, "reword": step_reword,
-         "candidates": step_candidates, "choose": step_choose}
+         "candidates": step_candidates, "choose": step_choose, "extra": step_extra}
 
 
 def main(argv: list[str] | None = None) -> int:
