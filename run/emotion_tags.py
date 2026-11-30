@@ -85,6 +85,9 @@ def validate_tts(tts: str, hungarian: str) -> str:
     return tts
 
 
+_PLAIN = str.maketrans("áéíóöőúüű", "aeiooouuu")
+
+
 def word_difficulty(state: Path) -> dict[str, tuple[int, int, str]]:
     """word -> (takes, takes heard right, most common wrong hearing) over every ASR transcript of every take."""
     import collections
@@ -103,9 +106,12 @@ def word_difficulty(state: Path) -> dict[str, tuple[int, int, str]]:
         if not heard:
             continue
         joined, hs = "".join(heard), set(heard)
+        plain_h = {h.translate(_PLAIN) for h in heard}
+        plain_j = joined.translate(_PLAIN)
         for w in set(tok(ref)):
             st = stat[w]; st[0] += 1
-            if w in hs or w in joined:
+            pw = w.translate(_PLAIN)       # accent-only differences (gépágyús -> gépágyus) are ASR spelling, not D3
+            if w in hs or w in joined or pw in plain_h or pw in plain_j:
                 st[1] += 1
             else:
                 st[2][max(heard, key=lambda h: difflib.SequenceMatcher(None, w, h).ratio())] += 1
