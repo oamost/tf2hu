@@ -229,6 +229,8 @@ def main(argv=None) -> int:
             continue
         en = paths.INPUT / r["path"]
         hu = en if r["rule"] == "copy" else src / r["speaker"] / (relative_clip(r["path"]) + ".wav")
+        if r["rule"] != "copy" and not hu.is_file() and src.resolve() == Path(paths.FINAL).resolve():
+            hu = Path(paths.CONVERTED) / r["speaker"] / (relative_clip(r["path"]) + ".wav")   # not isolated (yet): RVC take
         if en.is_file() and hu.is_file():
             jobs.append((r, en, hu, out_root / r["speaker"] / (relative_clip(r["path"]) + ".wav")))
             if r["rule"] == "tts":

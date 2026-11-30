@@ -362,6 +362,11 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
     table = _read_table(source_table)
     clips, missing = select_clips(table, speaker, tts_root=tts_root,
                                   input_root=input_root, converted_root=converted)
+    skip_file = Path(paths.STATE) / "gpu_chain" / "skip_ids.txt"
+    if lines is None and out_root is None and tts_root is None and skip_file.is_file():
+        # review-v2 GPU chain: clips about to be regenerated (bulk_regen) are not converted twice
+        skip = set(skip_file.read_text(encoding="utf-8").split())
+        clips = [clip for clip in clips if clip.row_id not in skip]
     if limit is not None:
         clips = clips[:limit]
 

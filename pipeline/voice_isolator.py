@@ -193,6 +193,11 @@ def run_speaker(speaker: str, *, src_root=None, dst_root=None, limit=None, devic
     dst_dir = Path(dst_root if dst_root is not None else paths.FINAL) / speaker
     tsv = Path(state_root if state_root is not None else paths.STATE) / "isolator" / f"{speaker}.tsv"
     clips = list_clips(src_dir)
+    skip_file = Path(paths.STATE) / "gpu_chain" / "skip_rel.txt"
+    if src_root is None and dst_root is None and skip_file.is_file():
+        # review-v2 GPU chain: clips about to be regenerated (bulk_regen) are not isolated twice
+        skip = {line for line in skip_file.read_text(encoding="utf-8").splitlines() if line.startswith(speaker + "/")}
+        clips = [c for c in clips if f"{speaker}/{c.relative_to(src_dir).as_posix()}" not in skip]
     counts = {"total": len(clips), "done": 0, "skipped": 0, "failed": 0, "seconds": 0.0}
     for src in clips:
         dst = map_destination(src, src_dir, dst_dir)
