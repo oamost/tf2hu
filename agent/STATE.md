@@ -5,7 +5,7 @@
 ## 2026-11-30 16:00: ÁLLAPOT
 - gpu_chain KÉSZ 09:05 (új pitch RVC + izolátor mindre, v8 pakk TELEPÍTVE, mérések); prescan KÉSZ 09:47 (duplázás 196; az angol-nyelv pontszám használhatatlan: 6262/11205 → kivéve).
 - Bulk regen 1. futás HIBÁS volt (v1 d3_done_61..63 jelzők → régi jelöltek; hamis angol-lista) → leállítva, fix_log/fixes takarítva (mentés `review.db.pre-bulk-cleanup`), owner 10 verdiktje érintetlen.
-- **FUT: bulk regen újra, BULK_ROUND=30** (take 148–150), 4027 klip × 3 (`/tmp/bulk_regen.log`, `state/bulk_regen/`), a végén pakk v9 + telepítés + mérések. Várható vége ~éjfél.
+- **SZÜNETEL (16:50, owner játszik; folytatás az owner szavára):** `cd /project/tf2hu && (BULK_ROUND=30 setsid nohup bash run/bulk_regen.sh >> /tmp/bulk_regen.log 2>&1 &)` — az administrator 148/149 kész (jelzők), a 150 újrafut. Korábban: bulk regen újra, BULK_ROUND=30 (take 148–150), 4027 klip × 3 (`/tmp/bulk_regen.log`, `state/bulk_regen/`), a végén pakk v9 + telepítés + mérések. Várható vége ~éjfél.
 ## 2026-11-30 ~06:10: GPU AZ ENYÉM (owner: a végén jön review-zni; minden lépést én csinálok)
 - v7 TELEPÍTVE (klipenként EN +3 dB cél, median +2,4 dB; régi → `out/preview/installed_backup_v5`).
 - Hangmagasság: a sweep pyin-je oktávot tévedett (heavy EN 238 Hz pyin vs reális). `run/pitch_plan.py` (RMVPE) → új pitch beírva `state/rvc_params/*.json` (.prev megmaradt): heavy 4→0, medic 4→−2, pyro 4→−2, demoman 4→1, engineer 4→6, soldier −4→−2, scout 4→2 … Pilot rendben.
