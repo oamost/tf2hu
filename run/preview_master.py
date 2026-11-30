@@ -14,7 +14,7 @@ Fixes three in-game problems of the first preview packs:
   a ``PRESENCE_DB`` bell at ``PRESENCE_HZ`` (cuts through explosions) and a ``HIGHPASS_HZ`` roll-off.
   Kept-English clips get no EQ.
 
-Reads ``converted/`` and ``input/`` only; writes under ``--out`` (default ``out/preview/src_v5``) and the table
+Reads ``converted/`` and ``input/`` only; writes under ``--out`` (default ``out/preview/src_v6``) and the table
 ``<out>_table.tsv`` next to it.  No GPU.  Run: ``python -m run.preview_master [--limit N] [--speaker X] [--jobs 12]``.
 The pack is built with a lines table whose ``copy`` rows are relabelled ``tts`` (``out/preview/lines_v4.tsv``),
 so ``encode_final`` encodes the levelled kept-English clips instead of copying the originals.
@@ -35,7 +35,7 @@ from pipeline.mastering import (LIMITER_LIMIT, SAMPLE_RATE, TRUE_PEAK_CEILING_DB
                                 _write_pcm16_atomic, decode, edges, fit_length, measure, stretch_audio)
 from run.tts_batch import read_rows, relative_clip
 
-TARGET_LUFS = -10.0       # every clip lands here (owner: uniform, louder than EN median -12.6, cuts through explosions)
+TARGET_LUFS = -9.0        # every clip lands here (owner: uniform, louder than EN median -12.6, cuts through explosions)
 LOUD_TOLERANCE = 0.3      # accepted deviation, dB
 PRE_LUFS = -18.0          # every clip is normalised here first, so the compressor treats all clips alike
 COMPRESSOR = ("acompressor=threshold=0.063:ratio=3:attack=10:release=120:knee=6:makeup=1,"   # levelling
@@ -210,7 +210,7 @@ def _fmt(v) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--src", default=str(paths.DATA / "converted"))
-    parser.add_argument("--out", default=str(paths.DATA / "out/preview/src_v5"))
+    parser.add_argument("--out", default=str(paths.DATA / "out/preview/src_v6"))
     parser.add_argument("--speaker")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--jobs", type=int, default=10)
