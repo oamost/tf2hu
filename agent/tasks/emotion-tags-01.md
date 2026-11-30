@@ -19,7 +19,8 @@ in note (owner: "doki" for szanitéc). Commit it.
 Input `state/review/emotion/chunks/<speaker>_NN.tsv` (build once: `python -m run.emotion_tags prep` after
 `/data/project/tf2hu/out/preview/emotion_cues.log` says "done"). Columns: id, english (original), hungarian, tts_text
 (current Drama 3 input), cue ("EN kiabál/csúcsos" = original shouts; "HU laposabb" = Hungarian take flatter), risk
-(words Drama 3 got wrong before: `word ok% ->what the ASR heard`).
+(words with P(Drama 3 right) < 60 % from `state/review/d3_pronunciation.tsv`, 8024 words: `word p% ->what the ASR heard`;
+look up any replacement word there too and prefer words with p >= 0.8).
 Output `state/review/emotion/proposals/<same name>.tsv`, header `id	new_tts_text	new_hungarian	reason`, ONLY changed lines
 (header-only file when none change):
 - new_tts_text = the full Drama 3 input: a tag group at the start and a new group wherever the emotion changes; 1..3 tags

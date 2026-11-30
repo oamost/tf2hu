@@ -112,11 +112,16 @@ def word_difficulty(state: Path) -> dict[str, tuple[int, int, str]]:
     return {w: (n, ok, c.most_common(1)[0][0] if c else "") for w, (n, ok, c) in stat.items()}
 
 
-def risk_text(text: str, diff: dict[str, tuple[int, int, str]], lexicon: set[str]) -> str:
-    """Words of ``text`` Drama 3 got wrong in >= 40 % of >= 5 takes (or listed in the TTS lexicon): ``word 35% ->heard``."""
+def risk_text(text: str, diff: dict[str, tuple[int, int, str]], lexicon: set[str], p_map: dict[str, float] | None = None) -> str:
+    """Risky words of ``text``: P(Drama 3 right) < 0.6 in ``state/review/d3_pronunciation.tsv`` (run.d3_lexicon), else
+    wrong in >= 40 % of >= 5 takes, or listed in the TTS lexicon: ``word 35% ->heard``."""
     out = []
     for w in dict.fromkeys(re.findall(r"[a-záéíóöőúüű]+", (text or "").lower())):
         n, ok, heard = diff.get(w, (0, 0, ""))
+        if p_map and w in p_map:
+            if p_map[w] < 0.6 or w in lexicon:
+                out.append(f"{w} {round(100 * p_map[w])}%" + (f" ->{heard}" if heard else ""))
+            continue
         if w in lexicon or (n >= 5 and len(w) >= 3 and ok / n < 0.6):
             out.append(f"{w} {round(100 * ok / n) if n else '?'}% ->{heard}" if n else f"{w} (szótár)")
     return "; ".join(out)
@@ -130,6 +135,8 @@ def prep(chunk: int) -> None:
     diff = word_difficulty(paths.STATE)
     from common import tts_lexicon
     lexicon = {e.word for e in tts_lexicon.load() if e.status != "rejected"}
+    from run import d3_lexicon
+    p_map = d3_lexicon.load()
     out = ROOT / "chunks"
     out.mkdir(parents=True, exist_ok=True)
     total = 0
@@ -141,7 +148,7 @@ def prep(chunk: int) -> None:
                 continue
             tags, _ = split_tags(r.get("tts_text", ""))
             rows.append((r["id"], english.get(line["path"], ""), r["hungarian"], r.get("tts_text", ""),
-                         cue_text(cues.get(r["id"])), risk_text(r["hungarian"], diff, lexicon)))
+                         cue_text(cues.get(r["id"])), risk_text(r["hungarian"], diff, lexicon, p_map)))
         for n in range(0, len(rows), chunk):
             path = out / f"{table.stem}_{n // chunk + 1:02d}.tsv"
             with path.open("w", encoding="utf-8", newline="") as fh:

@@ -37,3 +37,8 @@ def test_validate_tts_inline_tags_and_words():
         et.validate_tts("[calm] Rendben, doki.", "Rendben.")        # words differ from the line
     with pytest.raises(ValueError):
         et.validate_tts("[calm] Rendben. [furious] Elég!", "Rendben. Elég!")   # tag not in the vocabulary
+
+
+def test_risk_text_uses_the_probability_table():
+    diff = {"harminc": (60, 17, "harming"), "perc": (24, 24, "")}
+    assert et.risk_text("Harminc perc!", diff, set(), {"harminc": 0.30, "perc": 0.94}) == "harminc 30% ->harming"

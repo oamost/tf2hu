@@ -30,3 +30,7 @@ post-isolator take with the preview-pack mastering, levels 1:1 with the newest p
 Also reflects: no retry cap for Drama 3 (owner, 11-30); finalizing still only by the LLM after the owner's report.
 Order once the GPU is free: 17 pitch (pilot) -> 15 lexicon A/B -> 14 F5->D3 + alt words -> 7 isolator -> 12/13/16 ASR pre-scan
 -> 6 render (preview_master on final/) -> 20 ready -> owner reviews speaker by speaker.
+
+Owner 2026-11-30 (latest): EVERY step is done by the LLM, including the decisions (pitch direction from measurement,
+lexicon A/B winners, wording changes); the owner only reviews at the very end (and the iterative LLM fix rounds after it).
+Pronunciation dictionary: `python -m run.d3_lexicon` -> state/review/d3_pronunciation.tsv (8024 words, P(right), basis).
