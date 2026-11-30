@@ -27,6 +27,16 @@ Prepared 2026-11-30 (CPU only). Order matters; one GPU step at a time (AGENTS.md
   ~2-6 GB). Use disagreement (ROVER-style) only as a flag, never as a verdict.
 - Flagged clips go to regeneration (apply_review drama3/f5) only if the owner has not accepted them.
 
+## 2b. Pronunciation lexicon A/B (after word-lexicon-01 is merged)
+- Finding (44k ASR transcripts): word-final "c" is right in only 27 % of takes (heard k 90x, cs 44x, g 23x):
+  harminc, szanitéc, harc, nyápic... Also őrtorony 21 %, francba 35 %, férgek 36 %, őrgépágyú ~4 %.
+- For every `mapping/tts_lexicon.tsv` row with respell candidates: Drama 3, 2 carrier sentences x each tts_form x 4 seeds
+  (one speaker voice each, e.g. engineer + soldier), score with BOTH ASRs (generic + whisper-large-v3-hu); give the owner
+  a short A/B page/folder; he approves -> status approved -> `common/tts_lexicon.apply` uses it in every new synthesis.
+- `replace` rows (synonyms like szanitéc -> doki) change the line: owner approval per word.
+- Then regenerate the affected not-yet-accepted clips; accepted/finalized ones only with the owner's explicit go-ahead
+  (`state/review/suspect_accepted.tsv` = rough CPU list, noisy: names and ASR spelling inflate it; re-check with both ASRs).
+
 ## 3. Owner's review waves
 - 198 open rejects now (administrator 72, sniper 43, soldier 41, demoman 21, engineer 10, spy 8, pauling 3) + new waves:
   `bash run/apply_review.sh <speaker> <round>` per speaker. No retry cap (owner: Drama 3 sometimes needs many seeds).

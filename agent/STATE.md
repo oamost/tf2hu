@@ -2,6 +2,9 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30 ~01:30: KIEJTÉS-SZÓTÁR TERV + PREVIEW v6
+- Owner: kicsit hangosabb kell → v6 (TARGET −9 LUFS) épül háttérben (`out/preview/run_v6.sh`, régi pakk → `_v5`); TELEPÍTÉS CSAK HA A JÁTÉK NEM FUT (owner játszik).
+- Szóvégi „c” csak 27 %-ban jó (k/cs/g), őrtorony 21 %, francba 35 %, férgek 36 %. Terv: `mapping/tts_lexicon.tsv` + dashboard „⚠ szó” jelzés = `agent/tasks/word-lexicon-01.md` (impl-free, DeepSeek-cooldown miatt automatizálva 02:45-re), GPU A/B: `gpu-next.md` 2b.
 ## 2026-11-30: REVIEW-ELEMZÉS + ELŐKÉSZÍTÉS (CPU; GPU másik sessioné)
 - Gépi „maradjon angol” javaslat: `apply_review suggest-keep --speaker X --apply` (nonspeech vagy tiszta indulatszó, ja/hé/hahó/na/puff kivéve; pontosság a 5580 döntésen 93 %). Alkalmazva 9 zsoldos még nem ítélt klipjeire: **621 klip**, `fixes.status='suggested'`, dashboardon SÁRGA, angol szól; nem véglegesül magától; elutasítva → `revert-keep` lépés (apply_review.sh) visszaállítja magyarra. Mentés: `state/backup_suggest_keep_*`.
 - Vékony hang: a sweep 13/17 beszélőnél +4 félhangot (clamp) választott; heavy +10 st magasabb az EN-nél. A/B minták: `out/preview/thin_ab/`. GPU-sor: `agent/tasks/gpu-next.md`.
