@@ -79,10 +79,11 @@ def main(argv=None) -> int:
     plan = []
     with ProcessPoolExecutor(args.jobs) as pool:
         for spk in speakers:
+            human = lambda r: not any(d in r["path"] for d in ("vo/mvm/norm/", "vo/mvm/mght/"))   # robot lines have their own model
             refs = [(r["id"], paths.INPUT / r["path"]) for r in table if r["speaker"] == spk and r.get("category") == "speech"
-                    and r.get("id") and (paths.INPUT / r["path"]).is_file()]
+                    and r.get("id") and human(r) and (paths.INPUT / r["path"]).is_file()]
             refs = [str(p) for _, p in pick_clips(refs, args.clips)]
-            rows = [r for r in table if r["speaker"] == spk and r.get("rule") == "tts"]
+            rows = [r for r in table if r["speaker"] == spk and r.get("rule") == "tts" and human(r)]
             tts = [str(output_path(spk, r["path"])) for r in rows if output_path(spk, r["path"]).is_file()][:args.clips]
             conv = [str(paths.CONVERTED / spk / (relative_clip(r["path"]) + ".wav")) for r in rows]
             conv = [c for c in conv if Path(c).is_file()][:args.clips]
