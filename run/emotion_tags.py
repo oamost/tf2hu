@@ -70,7 +70,8 @@ def validate(new_tags: str) -> list[str]:
 
 
 def plain(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", text or "")).strip()
+    """The spoken words: tags ``[...]`` and two-voice markers ``<redmond>`` removed."""
+    return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]|<[a-z_]+>", " ", text or "")).strip()
 
 
 def validate_tts(tts: str, hungarian: str, current_tts: str = "") -> str:
@@ -79,8 +80,8 @@ def validate_tts(tts: str, hungarian: str, current_tts: str = "") -> str:
     respelling of the line (>= 0.85 similar)."""
     import difflib
     tts = re.sub(r"\s+", " ", (tts or "").strip())
-    if not tts.startswith("["):
-        raise ValueError("tts_text must start with a tag group")
+    if not (tts.startswith("[") or re.match(r"^<[a-z_]+>\s*\[", tts)):
+        raise ValueError("tts_text must start with a tag group (two-voice lines: after the first speaker marker)")
     for group in re.findall(r"(?:\[[^\]]+\]\s*)+", tts):
         validate(group)
     words = plain(tts)
@@ -227,6 +228,8 @@ def apply(dry_run: bool) -> int:
     if not dry_run:
         ROOT.mkdir(parents=True, exist_ok=True)
         (ROOT / "changed_ids.txt").write_text("".join(f"{i}\n" for i in sorted(changed)), encoding="utf-8")
+        from run import tts_inputs
+        tts_inputs.main()   # the dashboard shows exactly what Drama 3 receives
     print(f"proposals {len(props)} (invalid {bad}); translation rows {n1}, lines rows {n2}, changed ids {len(changed)}"
           f" (new wording {len(worded)})" + (" (dry run)" if dry_run else ""))
     return 1 if bad else 0

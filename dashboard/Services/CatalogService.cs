@@ -58,6 +58,8 @@ public class CatalogService
             if (File.Exists(cpath))
                 try { foreach (var p in System.Text.Json.JsonDocument.Parse(File.ReadAllText(cpath)).RootElement.EnumerateObject()) cands[p.Name] = p.Value.Clone(); }
                 catch (System.Text.Json.JsonException) { }
+            var ttsInput = Tsv.Read(Path.Combine(_p.ReviewDir, "tts_input.tsv"))   // run.tts_inputs: exactly what Drama 3 receives
+                .GroupBy(r => r.GetValueOrDefault("id", "")).ToDictionary(g => g.Key, g => g.First().GetValueOrDefault("tts_input", ""));
             var loud = Tsv.Read(Path.Combine(preview, "src_current_table.tsv"))
                 .GroupBy(r => r.GetValueOrDefault("path", "")).ToDictionary(g => g.Key, g => g.First());
             var clips = new List<Clip>();
@@ -113,7 +115,7 @@ public class CatalogService
                     voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_en", "")) : null,
                     voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_hu", "")) : null,
                     voice.TryGetValue(id, out vm) && vm.GetValueOrDefault("thin", "") == "1",
-                    takes, installed, takeInfo, row.GetValueOrDefault("tts_text", "")));
+                    takes, installed, takeInfo, ttsInput.GetValueOrDefault(id, row.GetValueOrDefault("tts_text", ""))));
             }
             (_clips, _files, _at) = (clips, files, DateTime.UtcNow);
         }

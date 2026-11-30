@@ -39,6 +39,13 @@
   .texts small { display:block; color:var(--dim); font-size:12px; } .texts .hu { font-size:20px; } .texts .tts { font-family:ui-monospace, monospace; font-size:13px; color:#c9d1d9; }
   .gauges { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; }
   .gauge { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .verdict { font-size:16px; font-weight:700; } .verdict.ok { color:var(--ok); } .verdict.warn { color:var(--warn); } .verdict.bad { color:var(--bad); } .verdict.na { color:var(--dim); font-weight:400; }
+  .gauge .num { font-size:12px; color:var(--dim); margin:2px 0 6px; }
+  .scale { position:relative; height:26px; border-top:3px solid #3a424e; margin-top:12px; }
+  .scale .lab { position:absolute; top:6px; font-size:11px; color:var(--dim); } .scale .lab.l { left:0; } .scale .lab.r { right:0; } .scale .lab.c { left:50%; transform:translateX(-50%); }
+  .scale .zero { position:absolute; left:50%; top:-9px; width:2px; height:14px; margin-left:-1px; background:var(--dim); }
+  .scale .pin { position:absolute; top:-10px; width:16px; height:16px; margin-left:-8px; border-radius:50%; border:2px solid #fff; }
+  .scale .pin.ok { background:var(--ok); } .scale .pin.warn { background:var(--warn); } .scale .pin.bad { background:var(--bad); }
   .gauge .t { display:flex; justify-content:space-between; font-size:12px; color:var(--dim); }
   .gauge .t b { color:var(--fg); font-size:13px; }
   .track { position:relative; height:12px; margin:8px 0 2px; border-radius:99px;
@@ -191,21 +198,18 @@ function select(i){
 const audioUrl = (c, v) => `/audio?id=${encodeURIComponent(c.id)}&v=${v}`;
 
 // ---- egyszerű, azonnal érthető mérők: hangszín és hangerő az eredeti angolhoz képest
-function gauge(title, leftLabel, rightLabel, value, range, unit, okBand, words){
+// Egyértelmű ítélet: nagy színes mondat + egy sáv, középen az eredeti.  value < 0 = bal oldal (vékonyabb / halkabb).
+function gauge(title, leftWord, rightWord, value, range, okBand, numberText, okText, versus){
   const g = el("div", "gauge");
-  const t = el("div", "t");
-  const a0 = value === null ? 0 : Math.abs(value);
-  const say = value === null ? `${title}: nincs mérés` : a0 < 0.3 ? `${title}: mint az eredeti` : `${title}: ${a0.toFixed(1).replace(".", ",")} ${unit} ${value < 0 ? words[0] : words[1]}`;
-  t.append(el("span", null, "◀ " + leftLabel), el("b", null, say), el("span", null, rightLabel + " ▶"));
-  const tr = el("div", "track"); tr.append(el("i", "mid"));
-  if (value !== null) {
-    const pin = el("i", "pin");
-    pin.style.left = (50 + 50 * Math.max(-1, Math.min(1, value / range))) + "%";
-    const a = Math.abs(value);
-    pin.style.background = a <= okBand ? "var(--ok)" : a <= 2 * okBand ? "var(--warn)" : "var(--bad)";
-    tr.append(pin);
-  }
-  g.append(t, tr);
+  if (value === null) { g.append(el("div", "verdict na", `${title}: nincs mérés`)); return g; }
+  const a = Math.abs(value), lvl = a <= okBand ? "ok" : a <= 2 * okBand ? "warn" : "bad";
+  const say = lvl === "ok" ? `✓ ${okText}` : `⚠ ${value < 0 ? leftWord : rightWord} ${versus}`;
+  g.append(el("div", "verdict " + lvl, say), el("div", "num", numberText));
+  const tr = el("div", "scale");
+  tr.append(el("span", "lab l", leftWord), el("span", "lab c", "eredeti"), el("span", "lab r", rightWord));
+  const pin = el("i", "pin " + lvl); pin.style.left = (50 + 50 * Math.max(-1, Math.min(1, value / range))) + "%";
+  tr.append(el("i", "zero"), pin);
+  g.append(tr);
   return g;
 }
 
@@ -225,14 +229,17 @@ function renderCard(){
   // szövegek: eredeti angol, magyar (tagek nélkül), a TTS-bemenet (tagekkel)
   const tx = el("div", "texts");
   const row = (label, text, cls) => { const d = el("div"); d.append(el("small", null, label), el("span", cls, text || "–")); return d; };
-  tx.append(row("Eredeti angol szöveg", c.en), row("Magyar szöveg", c.hu || "(nem beszéd)", "hu"), row("TTS-bemenet (ebből készült a hang)", c.ttsText || c.hu, "tts"));
+  tx.append(row("Eredeti angol szöveg", c.en), row("Magyar szöveg", c.hu || "(nem beszéd)", "hu"), row("Drama 3 bemenet (pontosan ezt a szöveget kapja)", c.ttsText || "–", "tts"));
   root.append(tx);
   if (c.wflags) root.append(el("div", "head", "⚠ Kockázatos szó / amit a gépi hallás hallott: " + c.wflags));
 
   const g = el("div", "gauges");
   const target = c.enLufs != null ? c.enLufs + (c.suggested ? 0 : 3) : null;
-  g.append(gauge("Hangszín", "vékonyabb", "mélyebb", c.semitones == null ? null : -c.semitones, 6, "félhanggal", 1.5, ["vékonyabb (magasabb)", "mélyebb"]),
-           gauge("Hangerő", "halkabb", "hangosabb", (c.huLufs != null && target != null) ? c.huLufs - target : null, 6, "dB-lel", 1.5, ["halkabb", "hangosabb"]));
+  const st = c.semitones == null ? null : -c.semitones;        // + félhang = magasabb = vékonyabb -> bal oldal
+  const ld = (c.huLufs != null && target != null) ? c.huLufs - target : null;
+  const f1 = x => Math.abs(x).toFixed(1).replace(".", ",");
+  g.append(gauge("Hangszín", "Vékonyabb", "Mélyebb", st, 6, 1.5, st === null ? "" : (Math.abs(st) < 0.3 ? "ugyanaz a hangmagasság" : `${f1(st)} félhanggal ${st < 0 ? "magasabb" : "mélyebb"}`), "Hangszín: olyan, mint az eredeti", "az eredetinél"),
+           gauge("Hangerő", "Halkabb", "Hangosabb", ld, 6, 1.5, ld === null ? "" : (Math.abs(ld) < 0.3 ? "pont a cél (eredeti + 3 dB)" : `${f1(ld)} dB-lel ${ld < 0 ? "halkabb" : "hangosabb"} a célnál (eredeti + 3 dB)`), "Hangerő rendben", "a kelleténél"));
   root.append(g);
 
   const pl = el("div", "players");
