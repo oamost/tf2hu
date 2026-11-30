@@ -148,12 +148,17 @@ def hu_transcripts(state: Path) -> dict[str, str]:
 def build(state: Path, lexicon: Path | None = None) -> list[tuple[str, str, str, str]]:
     entries = tts_lexicon.load(lexicon)
     cur, hu = current_transcripts(state), hu_transcripts(state)
+    scan = {r["id"]: r for r in read_rows(state / "review" / "prescan.tsv")} if (state / "review" / "prescan.tsv").is_file() else {}
+    for clip_id, r in scan.items():   # run.asr_prescan: both ASRs on the FINAL audio beat the older take transcripts
+        cur[clip_id], hu[clip_id] = r.get("hyp_gen", ""), r.get("hyp_hu", "")
     rows = []
     for row in read_rows(state / "lines.tsv"):
         if row.get("rule") != "tts":
             continue
         clip_id = row_key(row)
         words, heard = flags_for(row.get("hungarian", ""), entries, cur.get(clip_id), hu.get(clip_id))
+        sc = scan.get(clip_id, {})
+        heard = (["DUPLÁZOTT?"] if sc.get("dup") == "1" else []) + (["ANGOLOS?"] if sc.get("english") == "1" else []) + heard
         if words or heard:
             rows.append((clip_id, row["speaker"], " ".join(words), " ".join(heard)))
     return sorted(rows)

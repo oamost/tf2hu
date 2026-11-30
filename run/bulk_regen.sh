@@ -11,8 +11,10 @@ $DATA/thirdparty/venv/bin/python - "$M" <<'PY'
 import json, sys, collections
 from pathlib import Path
 m = Path(sys.argv[1]); clips = json.loads((m / "clips.json").read_text())
-changed = set((Path("/data/project/tf2hu/state/review/emotion/changed_ids.txt").read_text().split())
-              if Path("/data/project/tf2hu/state/review/emotion/changed_ids.txt").is_file() else [])
+changed = set()
+for f in ("/data/project/tf2hu/state/review/emotion/changed_ids.txt", "/data/project/tf2hu/state/review/prescan_ids.txt"):
+    if Path(f).is_file():
+        changed |= set(Path(f).read_text().split())   # line-review changes + machine pre-scan hits (duplicated / English)
 by = collections.defaultdict(set)
 for c in clips:
     if c["rule"] == "tts" and (c["id"] in changed or c.get("engine") == "f5"):
