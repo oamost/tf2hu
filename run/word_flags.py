@@ -158,7 +158,7 @@ def build(state: Path, lexicon: Path | None = None) -> list[tuple[str, str, str,
         clip_id = row_key(row)
         words, heard = flags_for(row.get("hungarian", ""), entries, cur.get(clip_id), hu.get(clip_id))
         sc = scan.get(clip_id, {})
-        heard = (["DUPLÁZOTT?"] if sc.get("dup") == "1" else []) + (["ANGOLOS?"] if sc.get("english") == "1" else []) + heard
+        heard = (["DUPLÁZOTT?"] if sc.get("dup") == "1" else []) + heard   # the English-language score proved useless
         if words or heard:
             rows.append((clip_id, row["speaker"], " ".join(words), " ".join(heard)))
     return sorted(rows)

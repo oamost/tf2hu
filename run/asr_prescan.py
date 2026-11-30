@@ -10,7 +10,8 @@ accent from Hungarian text.  For every tts clip's current audio (``final/`` = is
   line's words (lines of >= 3 words), in either transcript;
 * ``english`` = 1 when ``p_en`` >= 0.5.
 
-Writes ``state/review/prescan.tsv`` and ``state/review/prescan_ids.txt`` (dup or english: regenerate them).
+Writes ``state/review/prescan.tsv`` and ``state/review/prescan_ids.txt`` (dup: regenerate them).  ``english`` is NOT
+used: on the 2026-11-30 run Whisper's language token called 6262 of 11205 Hungarian clips English.
 ``run.word_flags`` uses these transcripts (both ASRs on the FINAL audio) when present.
 
     thirdparty/rvc_env/bin/python -m run.asr_prescan [--speaker X] [--batch 16]
@@ -108,7 +109,7 @@ def main(argv=None) -> int:
         dup = duplicated(line, hg) or duplicated(line, hh)
         eng = pe >= 0.5
         rows.append((clip_id, speaker, f"{pe:.3f}", "1" if dup else "0", "1" if eng else "0", hg.replace("\t", " "), hh.replace("\t", " ")))
-        if dup or eng:
+        if dup:   # p_en is informational only: Whisper calls ~half of the Hungarian RVC clips English (bimodal, useless)
             flagged.append(clip_id)
     review = paths.STATE / "review"
     handle, name = tempfile.mkstemp(dir=review, suffix=".tmp")

@@ -5,7 +5,7 @@
 # Resumable per speaker: $DATA/state/bulk_regen/<speaker>.done ; log /tmp/bulk_regen.log
 set -u
 ROOT=/project/tf2hu; DATA=/data/project/tf2hu; M=$DATA/state/bulk_regen; mkdir -p "$M"; cd "$ROOT"
-ROUND=${BULK_ROUND:-1}
+ROUND=${BULK_ROUND:-30}   # a round of its own: v1 review rounds left d3_done_61..81 markers and old candidates
 curl -fs http://127.0.0.1:8765/api/clips > "$M/clips.json" || { echo "dashboard not running"; exit 1; }
 $DATA/thirdparty/venv/bin/python - "$M" <<'PY'
 import json, sys, collections
