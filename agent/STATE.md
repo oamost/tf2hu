@@ -2,6 +2,10 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30 ~06:30: DASHBOARD = v1 kinézet + v2 kérések (owner: az új v2 felület nem kellett)
+- review.html: a régi felület; csak EN (eredeti, baseline) + HU (pakk) lejátszó; Space = EN→HU, ↑/↓; csak hibát jelöl (okok + Érzelemszegény), végigszólt = rendben; „⚠ szó”, „vékony?” jelvény; hangerő-mérő (eredeti vs magyar, cél +3 dB); hangszín (félhang, mélyhang-arány); beszélő-idők; készültség; F5 rejtve; gépi angol-javaslatok: státusz-szűrő „EN · Gépi javaslat”.
+- Owner: hangerő baseline = az eredeti sor → preview v7 = klipenként EN LUFS +3 dB (`out/preview/run_v7.sh`, a végén atomikus csere + `src_current` → src_v7). Telepítés a játék bezárása után.
+- `run/voice_metrics.py` (rvc_env) → `state/review/voice_metrics.tsv` (fut). Hibás klip javítása már most 3 seeddel (apply_review attempts 61+3(N-1)..).
 ## 2026-11-30 ~05:40: REVIEW v2 DASHBOARD KÉSZ (magam csináltam; Qwen tilos itt, DeepSeek limit)
 - `review.html` v2: kompakt sorok, Space = EN→HU, ↑/↓, végigszólt + nincs jelölés = rendben (auto accept), „Hibás” + okok, „Érzelemszegény”, Részletek összecsukva, beszélő-fejléc (EN/HU/meghallgatott idő), F5-klipek rejtve, gépi angol-javaslatok összecsukott blokkban. HU = preview pakk (v6), EN = `out/preview/review_en` (szintezett; háttérben épül), HU-hossz `out/preview/src_current` (→ src_v6).
 - Backend: `listens2` tábla, `/api/listen`, `/api/listen-sums`, `/api/ready` (`run/review_ready.py` → `state/review/ready.json`, `pitch_offsets.json`). Python: `common/tts_lexicon.py` + `mapping/tts_lexicon.tsv` (30 jelölt), `run/word_flags.py` (545 klip), apply_review tag-alapú, F5 kivezetve.
