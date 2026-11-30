@@ -43,6 +43,24 @@ public class ApiController : Controller
         return Json(_status.Snapshot(v.Count(x => x.Value == "accept"), v.Count(x => x.Value == "reject"), _catalog.Clips().Count));
     }
 
+    [HttpPost("/api/listen")]
+    public IActionResult Listen([FromBody] ListenInput input)
+    {
+        try { _store.AddListen(input); return Json(new { ok = true }); }
+        catch (ArgumentException e) { return BadRequest(new { error = e.Message }); }
+    }
+
+    [HttpGet("/api/listen-sums")]
+    public IActionResult ListenSums() => Json(_store.ListenSums());
+
+    /// <summary>Per-speaker readiness for review v2 (state/review/ready.json, written by run.review_ready); {} when missing.</summary>
+    [HttpGet("/api/ready")]
+    public IActionResult Ready()
+    {
+        var f = Path.Combine(_p.ReviewDir, "ready.json");
+        return Content(System.IO.File.Exists(f) ? System.IO.File.ReadAllText(f) : "{}", "application/json");
+    }
+
     [HttpGet("/api/clips")]
     public IActionResult Clips() => Json(_catalog.Clips());
 

@@ -32,7 +32,39 @@ public class ReviewStore
                   INSERT OR IGNORE INTO fix_log(clip_id, applied_at, action, original_comment, detail)
                     SELECT clip_id, applied_at, action, original_comment, detail FROM fixes;
                   CREATE TABLE IF NOT EXISTS finals(
-                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');");
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');
+                  CREATE TABLE IF NOT EXISTS listens2(
+                    clip_id TEXT NOT NULL, speaker TEXT NOT NULL, which TEXT NOT NULL CHECK(which IN ('en','hu')), seconds REAL NOT NULL, at TEXT NOT NULL);");
+    }
+
+    /// <summary>Review v2: one played stretch of audio (EN or HU side of a clip).</summary>
+    public void AddListen(ListenInput l)
+    {
+        if (string.IsNullOrWhiteSpace(l.Id) || l.Which is not ("en" or "hu") || !(l.Seconds > 0) || l.Seconds > 120)
+            throw new ArgumentException("id, which (en|hu) and 0 < seconds <= 120 required");
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "INSERT INTO listens2(clip_id, speaker, which, seconds, at) VALUES($id,$sp,$w,$s,$at)";
+        cmd.Parameters.AddWithValue("$id", l.Id); cmd.Parameters.AddWithValue("$sp", l.Speaker);
+        cmd.Parameters.AddWithValue("$w", l.Which); cmd.Parameters.AddWithValue("$s", Math.Round(l.Seconds, 3));
+        cmd.Parameters.AddWithValue("$at", DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz"));
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Listened seconds per speaker and side: {speaker: {en: s, hu: s}}.</summary>
+    public Dictionary<string, Dictionary<string, double>> ListenSums()
+    {
+        var result = new Dictionary<string, Dictionary<string, double>>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT speaker, which, SUM(seconds) FROM listens2 GROUP BY speaker, which";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            if (!result.TryGetValue(r.GetString(0), out var d)) result[r.GetString(0)] = d = new();
+            d[r.GetString(1)] = Math.Round(r.GetDouble(2), 1);
+        }
+        return result;
     }
 
     /// <summary>fix_log first had only (clip_id, applied_at): add the columns that make it a full fix history.</summary>

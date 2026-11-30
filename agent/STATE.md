@@ -2,6 +2,10 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30 ~05:40: REVIEW v2 DASHBOARD KÉSZ (magam csináltam; Qwen tilos itt, DeepSeek limit)
+- `review.html` v2: kompakt sorok, Space = EN→HU, ↑/↓, végigszólt + nincs jelölés = rendben (auto accept), „Hibás” + okok, „Érzelemszegény”, Részletek összecsukva, beszélő-fejléc (EN/HU/meghallgatott idő), F5-klipek rejtve, gépi angol-javaslatok összecsukott blokkban. HU = preview pakk (v6), EN = `out/preview/review_en` (szintezett; háttérben épül), HU-hossz `out/preview/src_current` (→ src_v6).
+- Backend: `listens2` tábla, `/api/listen`, `/api/listen-sums`, `/api/ready` (`run/review_ready.py` → `state/review/ready.json`, `pitch_offsets.json`). Python: `common/tts_lexicon.py` + `mapping/tts_lexicon.tsv` (30 jelölt), `run/word_flags.py` (545 klip), apply_review tag-alapú, F5 kivezetve.
+- Minden beszélő „készül” (izolátor, pitch, F5-csere = GPU). Utána: preview_master `--src final` → `src_current` + `FROM_FINAL` jelző → review_ready.
 ## 2026-11-30 ~02:40: REVIEW v2 INDUL (owner)
 - **Review-állapot RESETELVE** (mentés: `state/backup_review_reset_20261130_0225/review.db`); a keep-angol szabályok (lines.tsv rule=copy) maradtak.
 - Terv + checklist (20 pont): `agent/tasks/review-v2-plan.md`; dashboard spec: `review-v2-dashboard.md` → MÉG NINCS ELINDÍTVA (DeepSeek limit, owner: ebben a sessionben Qwen tilos); két részre bontandó (A: Python, B: dashboard). F5 megszűnik; D3-hibák alternatív szavakkal.

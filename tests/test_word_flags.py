@@ -14,7 +14,7 @@ from run import word_flags as wf  # noqa: E402
 
 @pytest.mark.parametrize("word, heard, expected", [
     ("harminc", "harmin", True), ("harminc", "harmink", True), ("szanitéc", "szaniték", True),
-    ("szanitéc", "szanité", True), ("harminc", "harminc", False), ("ház", "há", False), ("doktor", "taktor", False),
+    ("szanitéc", "szanité", True), ("harminc", "harminc", False), ("ház", "há", False), ("doktor", "taktor", False), ("riadó", "riado", False),
 ])
 def test_truncated(word, heard, expected):
     assert wf.truncated(word, heard) is expected

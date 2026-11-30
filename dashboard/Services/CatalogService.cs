@@ -7,7 +7,7 @@ namespace Tf2hu.Dashboard.Services;
 /// <summary>The reviewable clips (rule tts / rvc_only with at least one produced Hungarian variant), cached for 20 s.</summary>
 public class CatalogService
 {
-    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack" };   // last existing = the deliverable
+    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu" };   // review v2 plays en + hu
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
     readonly MetricsService _m;
@@ -38,14 +38,22 @@ public class CatalogService
             var english = Tsv.Read(Path.Combine(_p.State, "english.tsv"))
                 .Where(r => r.GetValueOrDefault("path", "").Trim().Length > 0)
                 .GroupBy(r => r["path"].Trim()).ToDictionary(g => g.Key, g => g.First().GetValueOrDefault("english", "").Trim());
-            var kept = _store.Fixes().Values.Where(f => f.Action == "keep_original").Select(f => f.Id).ToHashSet();   // rule=copy since the owner's review
+            // review v2: copy rows are hidden, except the machine keep-English suggestions (quick check list)
+            var suggested = Tsv.Read(Path.Combine(_p.Root, "mapping", "keep_original.tsv"))
+                .Where(r => r.GetValueOrDefault("note", "").StartsWith("machine suggestion")).Select(r => r.GetValueOrDefault("path", "").Trim()).ToHashSet();
+            var wflags = Tsv.Read(Path.Combine(_p.ReviewDir, "word_flags.tsv"))
+                .GroupBy(r => r.GetValueOrDefault("id", "")).ToDictionary(g => g.Key, g =>
+                {
+                    var r = g.First(); var words = r.GetValueOrDefault("words", ""); var heard = r.GetValueOrDefault("heard", "");
+                    return heard.Length > 0 ? $"{words} | {heard}".Trim(' ', '|') : words;
+                });
+            var preview = Path.Combine(_p.Data, "out", "preview");
             var clips = new List<Clip>();
             var files = new Dictionary<string, Dictionary<string, string>>();
             foreach (var row in Tsv.Read(Path.Combine(_p.State, "lines.tsv")))
             {
                 var rule = row.GetValueOrDefault("rule", "");
-                var keepId = RowKey(row.GetValueOrDefault("id", ""), row.GetValueOrDefault("path", "").Trim());
-                var keepOriginal = rule == "copy" && kept.Contains(keepId);
+                var keepOriginal = rule == "copy" && suggested.Contains(row.GetValueOrDefault("path", "").Trim());
                 if (rule != "tts" && rule != "rvc_only" && !keepOriginal) continue;   // other copy rows are untouched originals nobody reviews
                 var path = row.GetValueOrDefault("path", "").Trim();
                 var rel = RelativeClip(path);
@@ -59,7 +67,10 @@ public class CatalogService
                 Add("isolated", Path.Combine(_p.Data, "final", speaker, rel + ".wav"));
                 Add("mastered", Path.Combine(_p.Data, "mastered", speaker, rel + ".wav"));
                 Add("pack", Path.Combine(_p.Data, "pack", path));
-                if (keepOriginal) found = found.Where(kv => kv.Key == "original").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
+                Add("en", Path.Combine(preview, "review_en", speaker, rel + ".wav"));       // EN levelled like the preview pack
+                if (!found.ContainsKey("en") && found.TryGetValue("original", out var orig)) found["en"] = orig;
+                Add("hu", Path.Combine(preview, "tf2hu_hungarian_vo", path));            // the newest preview pack = what the game plays
+                if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
                 else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack")) continue;
                 var id = RowKey(row.GetValueOrDefault("id", ""), path);
                 files[id] = found;
@@ -67,10 +78,18 @@ public class CatalogService
                 clips.Add(new Clip(id, speaker, path, row.GetValueOrDefault("category", ""), rule, row.GetValueOrDefault("tags", ""),
                     row.GetValueOrDefault("hungarian", ""), english.GetValueOrDefault(path, ""),
                     row.GetValueOrDefault("original_duration_sec", ""), path.Contains("/mvm/"),
-                    Variants.Where(found.ContainsKey).ToList(), sum.Engine, sum.Gate, sum.Wer, sum.Cls));
+                    Variants.Where(found.ContainsKey).ToList(), sum.Engine, sum.Gate, sum.Wer, sum.Cls,
+                    wflags.GetValueOrDefault(id, ""), keepOriginal, HuSeconds(Path.Combine(preview, "src_current", speaker, rel + ".wav"))));
             }
             (_clips, _files, _at) = (clips, files, DateTime.UtcNow);
         }
+    }
+
+    /// <summary>Length of the mastered HU clip (48 kHz mono PCM16 WAV written by run.preview_master); null when absent.</summary>
+    static double? HuSeconds(string wav)
+    {
+        var f = new FileInfo(wav);
+        return f.Exists && f.Length > 44 ? Math.Round((f.Length - 44) / 96000.0, 3) : null;
     }
 
     /// <summary>Same as run.tts_batch.relative_clip: clip path without the sound/vo/ prefix and the extension; null when unsafe.</summary>

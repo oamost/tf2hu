@@ -36,9 +36,16 @@ def tokens(text: str) -> list[str]:
     return TOKEN.findall((text or "").lower())
 
 
+_PLAIN = str.maketrans("áéíóöőúüű", "aeiooouuu")
+
+
 def truncated(word: str, heard: str) -> bool:
-    """``heard`` is ``word`` with its last 1-2 letters missing or replaced (harminc -> harmin / harmink)."""
+    """``heard`` is ``word`` with its last 1-2 letters missing or replaced (harminc -> harmin / harmink).
+
+    Accent-only differences (riadó -> riado) are ASR spelling noise, not a cut ending."""
     if len(word) < 4 or not heard or heard == word or len(heard) < 3:
+        return False
+    if word.translate(_PLAIN) == heard.translate(_PLAIN):
         return False
     if word.startswith(heard) and 1 <= len(word) - len(heard) <= 2:
         return True

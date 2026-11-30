@@ -2,7 +2,17 @@ namespace Tf2hu.Dashboard.Models;
 
 /// <summary>One reviewable clip: a speech/tts or nonspeech/rvc_only row of state/lines.tsv with its existing audio variants.</summary>
 public record Clip(string Id, string Speaker, string Path, string Category, string Rule, string Tags, string Hu, string En,
-                   string Dur, bool Mvm, List<string> Variants, string Engine, string Gate, double? Wer, string Cls);
+                   string Dur, bool Mvm, List<string> Variants, string Engine, string Gate, double? Wer, string Cls,
+                   string Wflags = "", bool Suggested = false, double? HuDur = null);
+
+/// <summary>Played seconds (review v2): what the owner actually listened to, per clip side.</summary>
+public class ListenInput
+{
+    public string Id { get; set; } = "";
+    public string Speaker { get; set; } = "";
+    public string Which { get; set; } = "";
+    public double Seconds { get; set; }
+}
 
 public record Verdict(string Id, string Speaker, [property: System.Text.Json.Serialization.JsonPropertyName("verdict")] string Value,
                       string Comment, List<string> Tags, string Ts);
