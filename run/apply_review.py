@@ -645,6 +645,8 @@ def step_rvc(speaker: str) -> None:
     cmd = [sys.executable, "-m", "pipeline.rvc_batch", "--speaker", speaker, "--lines", str(tmp)]
     print("run:", " ".join(cmd[2:]), flush=True)
     rc = subprocess.run(cmd, check=False).returncode
+    if rc != 0:   # long lines can OOM a big chunk: retry small
+        rc = subprocess.run(cmd + ["--chunk-size", "2"], check=False).returncode
     print(f"rvc_batch rc={rc}")
     if rc != 0:
         raise SystemExit(rc)
@@ -698,6 +700,8 @@ def step_candidates(speaker: str) -> None:
                      "--out", str(CAND_PREVIEW / str(k)), "--no-copy"]):
             print(f"candidates {label}: run", " ".join(cmd[2:5]), flush=True)
             rc = subprocess.run(cmd, check=False).returncode
+            if rc != 0 and "pipeline.rvc_batch" in cmd:   # long lines can OOM a big chunk: retry small
+                rc = subprocess.run(cmd + ["--chunk-size", "2"], check=False).returncode
             if rc != 0:
                 raise SystemExit(f"candidates {label}: {cmd[2]} rc={rc}")
     # A = the take `select` installed: its isolator output becomes the main final/ clip (the pack is built from final/)
