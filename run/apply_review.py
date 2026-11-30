@@ -169,6 +169,13 @@ def planned(speaker: str) -> dict[str, list[tuple[str, str]]]:
     (``revert_keep``) unless the comment itself asks to keep the English original."""
     by: dict[str, list[tuple[str, str]]] = {}
     suggested = suggested_keeps(None, speaker)
+    bulk = os.environ.get("APPLY_BULK_FILE")   # review v2 bulk regeneration: ids from a file, no verdict needed
+    if bulk:
+        for line in Path(bulk).read_text(encoding="utf-8").splitlines():
+            clip_id = line.strip()
+            if clip_id:
+                by.setdefault("drama3", []).append((clip_id, "bulk regeneration (line review / F5 replacement)"))
+        return by
     for clip_id, comment, tags in rejected(speaker):
         action = classify(comment, tags)
         if clip_id in suggested and action != "keep_original":
@@ -693,6 +700,14 @@ def step_candidates(speaker: str) -> None:
             rc = subprocess.run(cmd, check=False).returncode
             if rc != 0:
                 raise SystemExit(f"candidates {label}: {cmd[2]} rc={rc}")
+    # A = the take `select` installed: its isolator output becomes the main final/ clip (the pack is built from final/)
+    for i in todo:
+        rel = relative_clip(lines[i]["path"]) + ".wav"
+        src = CAND_ROOT / "0" / "final" / speaker / rel
+        if src.is_file():
+            dst = paths.FINAL / speaker / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dst.with_name(dst.name + ".cand.tmp"); shutil.copy2(src, tmp); os.replace(tmp, dst)
     data = json.loads(CAND_JSON.read_text(encoding="utf-8")) if CAND_JSON.is_file() else {}
     for i, cands in todo.items():
         rel = relative_clip(lines[i]["path"]) + ".wav"
