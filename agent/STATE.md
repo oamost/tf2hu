@@ -2,6 +2,13 @@
 
 **HANDOFF: `agent/HANDOFF.md` (read first). A REVIEW-SZÜNETEL, amíg az owner a preview modot teszteli.**
 
+## 2026-11-30 ~06:10: GPU AZ ENYÉM (owner: a végén jön review-zni; minden lépést én csinálok)
+- v7 TELEPÍTVE (klipenként EN +3 dB cél, median +2,4 dB; régi → `out/preview/installed_backup_v5`).
+- Hangmagasság: a sweep pyin-je oktávot tévedett (heavy EN 238 Hz pyin vs reális). `run/pitch_plan.py` (RMVPE) → új pitch beírva `state/rvc_params/*.json` (.prev megmaradt): heavy 4→0, medic 4→−2, pyro 4→−2, demoman 4→1, engineer 4→6, soldier −4→−2, scout 4→2 … Pilot rendben.
+- **FUT: `run/gpu_chain.sh`** (`/tmp/gpu_chain.log`, jelzők `state/gpu_chain/`): converted→`converted_v1` (hardlink), RVC minden beszélőre új pitch-csel → izolátor mindre → preview_master final/-ból (src_v8, FROM_FINAL) → pakk v8 + telepítés → mérések + review_ready. FUTÓ SZKRIPTET NE SZERKESZD.
+- Utána `run/after_chain.sh` (vár, majd `run/asr_prescan.py`: duplázás + angol beszéd + friss 2 ASR átirat → word_flags).
+- Majd (a sor-felülvizsgálat beírása után): `run/bulk_regen.sh` = changed_ids + F5-klipek + prescan-találatok → apply_review.sh (3 változat, mind pipeline-on) → pakk v9 + telepítés + mérések.
+- Kiejtési szótár: `run/d3_lexicon.py` → `state/review/d3_pronunciation.tsv` (8024 szó, P(helyes)); a sor-átnézés `risk` oszlopa ebből jön.
 ## 2026-11-30 ~05:50: SOR-FELÜLVIZSGÁLAT (érzelem-tagek + Drama 3-barát szavak, egy menetben) (owner: a preview ~65 %-ban hozza az eredeti érzelmét)
 - 12 006 sorból csak 8 tag nélküli → a gond a gyenge/egyetlen tag. `run/emotion_cues.py` (fut) méri az EN eredeti csúcs-hangerejét és dallamát a HU-hoz képest → `state/review/emotion_cues.tsv`.
 - `run/emotion_tags.py prep|apply` (chunkok → LLM-javaslatok `state/review/emotion/proposals/` → tts_text tagek + `changed_ids.txt`). Spec: `agent/tasks/emotion-tags-01.md` (glosszárium a magyar TF2 wikiből, mondatközi tagek, kockázatos szavak átírása: szanitéc→doki, harminc másodperc→fél perc); impl-free indítás automatizálva 06:35-re. Owner: preview build egy darabig nem kell (v7 az utolsó). A változott sorok új Drama 3 take-et kérnek (GPU, 3 változat/klip).
