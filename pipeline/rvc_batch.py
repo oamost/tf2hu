@@ -337,6 +337,34 @@ class VramPeak:
 # Run
 # ---------------------------------------------------------------------------
 
+ROBOT_DIRS = ("/mvm/norm/", "/mvm/mght/")
+
+
+def is_robot_clip(clip) -> bool:
+    """A line spoken by an MvM robot (``vo/mvm/norm`` / ``vo/mvm/mght``), not by the human mercenary."""
+    text = str(clip.target).replace("\\", "/")
+    return any(d in text for d in ROBOT_DIRS)
+
+
+def split_models(models: Path, speaker: str):
+    """``(human_dir, robot_dir)`` when ``<speaker>_human`` and ``<speaker>_robot`` models both exist, else None."""
+    human, robot = Path(models) / f"{speaker}_human", Path(models) / f"{speaker}_robot"
+    return (human, robot) if (human / "model.pth").is_file() and (robot / "model.pth").is_file() else None
+
+
+def model_tag(model_dir: Path) -> str:
+    """Short identity of a trained model (provenance model_hash), part of the conversion key."""
+    try:
+        return json.loads((Path(model_dir) / "provenance.txt").read_text(encoding="utf-8"))["model_hash"][:12]
+    except (OSError, ValueError, KeyError):
+        return Path(model_dir).name
+
+
+def _has_params(name: str, params_root=None) -> bool:
+    root = Path(params_root) if params_root is not None else Path(paths.STATE) / "rvc_params"
+    return (root / f"{name}.json").is_file()
+
+
 def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = None,
         params_file: str | Path | None = None, out_root: str | Path | None = None,
         chunk_size: int = CHUNK_SIZE, dry_run: bool = False, state_root=None,
@@ -359,6 +387,7 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
 
     params = load_params(speaker, params_file, params_root)
     key = params_hash(params)
+    split = split_models(models, speaker)        # (human_dir, robot_dir) when the speaker has separate models
     table = _read_table(source_table)
     clips, missing = select_clips(table, speaker, tts_root=tts_root,
                                   input_root=input_root, converted_root=converted)
@@ -372,15 +401,26 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
 
     sidecar = sidecar_path(speaker, state)
     records = read_sidecar(sidecar)
+    # review v2: the robot lines of the MvM robots (vo/mvm/norm|mght) go through the robot model, every other line
+    # through the human model; the model identity is part of the key, so a retrained model re-converts its clips
+    variants = {}
+    if split:
+        robot_params = load_params(speaker + "_robot", None, params_root) if _has_params(speaker + "_robot", params_root) else params
+        variants = {"human": (split[0], params, params_hash(params) + ":" + model_tag(split[0])),
+                    "robot": (split[1], robot_params, params_hash(robot_params) + ":" + model_tag(split[1]))}
     pending = []
     for clip in clips:
         digest = _sha256(clip.source)
-        if is_current(records.get(clip.row_id), clip, digest, key):
+        variant = ("robot" if is_robot_clip(clip) else "human") if split else ""
+        clip_key = variants[variant][2] if split else key
+        if is_current(records.get(clip.row_id), clip, digest, clip_key):
             continue
-        pending.append((clip, digest))
+        pending.append((clip, digest, variant))
 
-    chunks = [pending[index:index + chunk_size]
-              for index in range(0, len(pending), chunk_size)]
+    chunks = []
+    for variant in sorted({v for _c, _d, v in pending}):
+        group = [item for item in pending if item[2] == variant]
+        chunks += [group[index:index + chunk_size] for index in range(0, len(group), chunk_size)]
     summary = (f"speaker={speaker} rows={len(table)} selected={len(clips)} "
                f"pending={len(pending)} skipped={len(clips) - len(pending)} "
                f"missing={len(missing)} chunks={len(chunks)} params_hash={key}")
@@ -389,7 +429,7 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
         return 0
 
     model_dir = models / speaker
-    if pending and converter is None and not model_dir.is_dir():
+    if pending and converter is None and not split and not model_dir.is_dir():
         raise FileNotFoundError(f"RVC model directory not found: {model_dir}")
     convert = converter or rvc_cli_converter
     sampler = VramPeak(vram_sampler or nvidia_smi_used)
@@ -401,14 +441,16 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
         for index, chunk in enumerate(chunks):
             stage = stage_root / f"chunk-{index:04d}"
             out = stage / "out"
-            seed = (rvc_seed.derive_line_seed(chunk[0][0].row_id, params.seed)
-                    if params.seed is not None else None)
-            digests = {clip.row_id: digest for clip, digest in chunk}
+            variant = chunk[0][2]
+            c_model, c_params, c_key = variants[variant] if variant else (model_dir, params, key)
+            seed = (rvc_seed.derive_line_seed(chunk[0][0].row_id, c_params.seed)
+                    if c_params.seed is not None else None)
+            digests = {clip.row_id: digest for clip, digest, _v in chunk}
             chunk_start = time.monotonic()
             try:
-                staged = stage_chunk([clip for clip, _digest in chunk], stage)
+                staged = stage_chunk([clip for clip, _digest, _v in chunk], stage)
                 out.mkdir(parents=True, exist_ok=True)
-                convert(stage, out, params=params, model_dir=model_dir, seed=seed)
+                convert(stage, out, params=c_params, model_dir=c_model, seed=seed)
             except Exception as exc:  # a dead chunk must not stop the rest
                 failed += len(chunk)
                 print(f"chunk={index + 1}/{len(chunks)} failed: {exc}")
@@ -434,7 +476,7 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
                 records[clip.row_id] = {
                     "id": clip.row_id, "source_path": str(clip.source),
                     "source_sha256": digest, "out_path": str(clip.target),
-                    "params_hash": key, "seconds": f"{seconds:.3f}"}
+                    "params_hash": c_key, "seconds": f"{seconds:.3f}"}
                 done += 1
             write_sidecar(sidecar, records)
             shutil.rmtree(stage, ignore_errors=True)
