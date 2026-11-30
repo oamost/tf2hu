@@ -77,5 +77,4 @@
 - **Explicit „f5” comment → CSAK F5, soha Drama 3** („amikor explicit odairom hogy f5 akkor ténylegesen f5-el kell”). A régi „f5 fallback = D3 fő + F5 fallback” értelmezés és az `APPLY_ALSO_D3` mechanizmus ELHÁGYANDÓ.
 - **Root cause (bizonyított):** `run/apply_review.py`: `also_d3_ids()` (243–251) + `drama3_items()` (254–261) a f5-os id-ket D3-ben is futtatta; rossz docstring. Wave-8-ban 41 id-en használtam (APPLY_ALSO_D3) — de a wave-8 41 f5-os klipjának MIND a take-je F5 lett (fixes.detail: „motor: F5-TTS fallback”); a D3-take-s panasz a korábbi körökre visszavezethető.
 - **Kijavítás (tennivaló, review folytatásakor):** docstring átírása; `fix_work/{engineer.r5,spy.r7,pauling.r3}.also_d3.txt` törlése; wave-9 runner NÉLKÜL APPLY_ALSO_D3; e sor + HANDOFF + Serena memory `review_wave_workflow` javítása (most hiba van bennük).
-
 ## Korábbi bejegyzések (preview v1–v6, wave 1–8): lásd a git történetet (`git log -p agent/STATE.md`).
