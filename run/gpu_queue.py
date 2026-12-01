@@ -86,6 +86,21 @@ def our_gpu_pids() -> list[int]:
     return pids
 
 
+MIN_FREE_MIB = 21500
+
+
+def gpu_free_mib() -> tuple[int | None, list[str]]:
+    """Free VRAM (MiB) and the compute processes holding it (name, MiB)."""
+    try:
+        free = int(subprocess.run(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                                  capture_output=True, text=True, timeout=30).stdout.split()[0])
+        apps = subprocess.run(["nvidia-smi", "--query-compute-apps=process_name,used_memory", "--format=csv,noheader"],
+                              capture_output=True, text=True, timeout=30).stdout.strip().split("\n")
+    except (OSError, subprocess.TimeoutExpired, ValueError, IndexError):
+        return None, []
+    return free, [a.strip() for a in apps if a.strip()]
+
+
 def last_activity_min() -> float:
     newest = max([Path(p).stat().st_mtime for p in LOGS if Path(p).is_file()] + [0.0])
     age = (time.time() - newest) / 60
@@ -214,6 +229,10 @@ def resume() -> int:
         print("a sor már fut"); write_status(); return 0
     if our_gpu_pids():
         print(f"a GPU-n még fut egy folyamatunk ({our_gpu_pids()}): előbb ./gpu.sh pause"); return 1
+    free, users = gpu_free_mib()
+    if free is not None and free < MIN_FREE_MIB:   # Drama 3 needs ~21 GB: starting now would only fail with OOM
+        print(f"a GPU foglalt ({free} MiB szabad, kell {MIN_FREE_MIB}): {users or '?'}; előbb szabadítsd fel (pl. játék / llama-server)")
+        return 1
     for f in ("PAUSED", "FAILED"):
         (Q / f).unlink(missing_ok=True)
     with LOG.open("a", encoding="utf-8") as fh:
