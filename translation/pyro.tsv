@@ -1,5 +1,5 @@
 id	path	hungarian	tags	original_duration_sec	estimated_hu_syllables	required_syllables_per_second	timing_risk	tts_text	suggested_shorter_hungarian	suggested_syllables_per_second
-PYRO-0001	compmode/cm_pyro_pregamelostlast_01.mp3	Jaj, ne!	[frustrated]	1.045	2	1.91	LOW	[frustrated][emphasis] Jaj, ne!		
+PYRO-0001	compmode/cm_pyro_pregamelostlast_01.mp3	Jaj, ne!	[frustrated]	1.045	2	1.91	LOW	[scared][screaming] Jaj, ne!		
 PYRO-0002	compmode/cm_pyro_pregamelostlast_02.mp3	Ezt még visszahozzuk!	[determined]	1.855	6	3.23	LOW	[determined] Ezt még visszahozzuk!		
 PYRO-0003	compmode/cm_pyro_pregamelostlast_03.mp3	Nyomás, mutassuk meg nekik!	[determined][shouting]	2.508	8	3.19	LOW	[determined][shouting] Nyomás, mutassuk meg nekik!		
 PYRO-0004	compmode/cm_pyro_pregamewonlast_01.mp3	Na, így kell ezt!	[satisfied]	1.802	4	2.22	LOW	[satisfied][shouting] Na, így kell ezt!		
@@ -79,12 +79,12 @@ PYRO-0077	mvm/norm/pyro_mvm_go01.mp3	Nyomás, indulás!	[determined][shouting]	1
 PYRO-0078	mvm/norm/pyro_mvm_goodjob01.mp3	Szép volt!	[satisfied]	1.090	2	1.83	LOW	[satisfied][emphasis] Szép volt!		
 PYRO-0079	mvm/norm/pyro_mvm_headleft01.mp3	Balra!	[determined][shouting]	0.942	2	2.12	LOW	[determined][shouting] Balra!		
 PYRO-0080	mvm/norm/pyro_mvm_headright01.mp3	Jobbra!	[determined][shouting]	1.249	2	1.60	LOW	[determined][shouting] Jobbra!		
-PYRO-0081	mvm/norm/pyro_mvm_helpme01.mp3	Segítség!	[worried][shouting]	1.292	3	2.32	LOW	[worried][shouting] Segítség!		
+PYRO-0081	mvm/norm/pyro_mvm_helpme01.mp3	Segítség!	[worried][shouting]	1.292	3	2.32	LOW	[scared][screaming] Segítség!		
 PYRO-0082	mvm/norm/pyro_mvm_helpmecapture01.mp3	Foglaljuk el!	[worried][shouting]	1.035	4	3.86	LOW	[worried][shouting] Foglaljuk el!		
 PYRO-0083	mvm/norm/pyro_mvm_helpmedefend01.mp3	Védd a pontot!	[worried][shouting]	1.075	4	3.72	LOW	[worried][shouting] Védd a pontot!		
 PYRO-0084	mvm/norm/pyro_mvm_incoming01.mp3	Jönnek! Vigyázz!	[worried][shouting]	1.470	4	2.72	LOW	[worried][shouting] Jönnek! [worried][shouting] Vigyázz!		
 PYRO-0085	mvm/norm/pyro_mvm_jeers01.mp3	Csak ennyit tudtok?	[sarcastic][doubtful]	1.430	5	3.50	LOW	[sarcastic] [doubtful] Csak ennyit tudtok?		
-PYRO-0086	mvm/norm/pyro_mvm_jeers02.mp3	Bénák!	[sarcastic]	0.973	2	2.06	LOW	[sarcastic][emphasis] Bénák!		
+PYRO-0086	mvm/norm/pyro_mvm_jeers02.mp3	Bénák!	[sarcastic]	0.973	2	2.06	LOW	[laughing][mocking] Bénák!		
 PYRO-0087	mvm/norm/pyro_mvm_laugh_addl04.mp3	Háháháháhá!	[delighted][laughing]	4.915	5	1.02	UNMEASURABLE	[delighted][laughing] Háháháháhá!		
 PYRO-0088	mvm/norm/pyro_mvm_laughhappy01.mp3	Hahaha! Ez az!	[delighted][laughing]	2.343	5	2.13	UNMEASURABLE	[delighted][laughing] Hahaha! [delighted] Ez az!		
 PYRO-0089	mvm/norm/pyro_mvm_laughshort01.mp3	Hehe!	[delighted][laughing]	0.538	2	3.72	UNMEASURABLE	[delighted][laughing] Hehe!		
