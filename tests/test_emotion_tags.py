@@ -57,3 +57,9 @@ def test_load_tempo_reads_f_in_per_id(tmp_path):
     table.write_text("id\tf_in\nA-1\t1.5\nA-2\t\nA-3\tnan\n", encoding="utf-8")
     assert et.load_tempo(table) == {"A-1": 1.5}
     assert et.load_tempo(tmp_path / "missing.tsv") == {}
+
+
+def test_clean_hungarian_keeps_speaker_markers_and_drops_tags():
+    assert et.clean_hungarian("<redmond> [angry] Nem! <blutarch> Ne hallgassanak!") == "<redmond> Nem! <blutarch> Ne hallgassanak!"
+    assert et.clean_hungarian("  [calm]  Rendben.  ") == "Rendben."
+    assert et.clean_hungarian("") == ""

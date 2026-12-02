@@ -91,6 +91,11 @@ def validate(new_tags: str) -> list[str]:
     return tags
 
 
+def clean_hungarian(text: str) -> str:
+    """The line text as stored in ``translation/*.tsv``: emotion tags removed, two-voice markers (``<redmond>``) kept."""
+    return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", text or "")).strip()
+
+
 def plain(text: str) -> str:
     """The spoken words: tags ``[...]`` and two-voice markers ``<redmond>`` removed."""
     return re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]|<[a-z_]+>", " ", text or "")).strip()
@@ -211,9 +216,9 @@ def apply(dry_run: bool) -> int:
             try:
                 if clip_id not in current:
                     raise ValueError("unknown id")
-                hu = plain(r.get("new_hungarian") or "") or current[clip_id]["hungarian"]
+                hu = clean_hungarian(r.get("new_hungarian") or "") or current[clip_id]["hungarian"]
                 props[clip_id] = (validate_tts(r.get("new_tts_text") or "", hu, current[clip_id].get("tts_text", "")),
-                                  plain(r.get("new_hungarian") or ""))
+                                  clean_hungarian(r.get("new_hungarian") or ""))
             except (ValueError, KeyError) as error:
                 bad += 1
                 print(f"SKIP {path.name} {clip_id}: {error}")
