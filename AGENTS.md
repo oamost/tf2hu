@@ -14,7 +14,7 @@ do not restart finished tasks.
 ## Running things
 - Python: always `/data/project/tf2hu/thirdparty/venv/bin/python` (`python3` has no numpy/pytest). Run tools as `-m` modules from the repo root.
   Whisper/RVC use `thirdparty/rvc_env/bin/python`, F5 `alt_tts_env`, similarity `gate_env`, isolator `isolator_env` (separate torch versions: never mix).
-- Tests: `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` (394 pass). Tests must be hermetic: never read the real `state/` (a test that did broke once the sweep wrote `state/rvc_params/heavy.json`).
+- Tests: `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` (446 pass). Tests must be hermetic: never read the real `state/` (a test that did broke once the sweep wrote `state/rvc_params/heavy.json`).
 - `pgrep`/`pkill -f` patterns match your own shell command line too: use the `[p]attern` form in a separate call, or kill by PID. Never put `pkill -f` and the script path in one command.
 
 ## The GPU (one 24 GB card, ~23.5 GB usable, shared)

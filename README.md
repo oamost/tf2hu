@@ -128,7 +128,7 @@ python -m run.tts_preview --per-speaker 5                                       
 bash run/repair_all.sh                                                               # a teljes javítási lánc (folytatható)
 python -m run.restore_missing --all                                                  # félbehagyott retake után: hiányzó klipek visszaállítása
 python -m run.bootstrap --check                                                      # függőségek hash-ellenőrzése
-python -m pytest -q tests                                                            # 394 egységteszt (a projekt-venv Pythonjával)
+python -m pytest -q tests                                                            # 446 egységteszt (a projekt-venv Pythonjával)
 ```
 
 **A hibatűrő RVC-lánc** (`run/to_rvc.sh`): a lépések (`repairs`, `restore`, `reeval`, `gap`, `classify`, `calibrate`, `rvc`) jelzőfájlt írnak a `state/to_rvc/` alá, és újraindításkor kimaradnak; minden lépés újrapróbálja magát, a végleg hibás lépést feljegyzi és a lánc megy tovább; az RVC beszélőnként fut (sweep → konverzió; sweep-hibánál alapparaméter), időkorláttal, a hibás beszélők második kört kapnak; a végén `SUMMARY.txt` + `FINISHED`. Naplója: `/tmp/to_rvc.log`. A mastering, kódolás és telepítés **nem** része (owner jóváhagyás kell). `RVC_GATE=1`-gyel az RVC-kapu visszakapcsolható; `RVC_LANES=2` csak a VRAM előzetes mérése után.
