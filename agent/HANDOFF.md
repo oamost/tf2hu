@@ -40,3 +40,4 @@ merasmus_04, spy_01, scout 01-07, sniper_01. When reopened: check which files ex
 ## Notes
 - Serena memory: none written yet this session; write ONE after step 3 (gotcha: chunks need the tempo column, glossary from tf_hungarian.txt).
 - Reddit (anecdotal, 2026-12-02): r/LocalLLaMA dub-anything uses zero-shot cloning of the original actor's voice; r/speechtech: emotion-DPO drifts to "louder = better".
+- Spot-check flags from finished subagents: BLUTA-0081 "harminc méterrel" became "néhány méterrel" (distance lost: maybe "fél száz méterrel"/keep and respell), BLUTA-0102 fixed a typo; subagents wrote their proposals with generator scripts (scratchpad), so review the wording of shortened lines (reason "shortened") before `apply`.
