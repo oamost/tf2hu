@@ -1,30 +1,42 @@
-# HANDOFF (2026-11-30 ~06:40 CET) - read AGENTS.md, README.md, agent/STATE.md first
+# HANDOFF (2026-12-02 ~15:30 CET) - read AGENTS.md, README.md, agent/STATE.md first
 
-## Situation
-Review v2. The owner reset the review (backup `state/backup_review_reset_20261130_0226/review.db`) and will only come back
-at the very end to review speaker by speaker on the dashboard (`./review.sh`, http://127.0.0.1:8765). EVERY step until then
-is ours (LLM), including decisions. The GPU is ours (owner, 2026-11-30). No Qwen and no DeepSeek in the master session
-(owner); do the work yourself.
+Work normally under the global harness rules (workers, skills, MCP); nothing in this repo overrides them.
 
-## What runs (chained, resumable, do NOT edit running bash scripts)
-1. `run/gpu_chain.sh` (/tmp/gpu_chain.log, markers `state/gpu_chain/*.done`): RVC re-conversion of every speaker with the
-   RMVPE pitch (`run/pitch_plan.py`, new values in `state/rvc_params/*.json`, `.prev` kept) -> voice isolator -> preview
-   mastering from final/ (`src_v8`, per clip original LUFS + 3 dB) -> pack v8 + install -> measurements + readiness.
-   `state/gpu_chain/skip_ids.txt|skip_rel.txt` = 3995 clips the bulk regeneration redoes (rvc_batch / voice_isolator skip them).
-2. `run/after_chain.sh` (/tmp/after_chain.log): `run/asr_prescan.py` (duplicated sentence, English speech, both ASRs on the
-   final audio) -> word_flags -> review_ready.
-3. `run/finish_all.sh` (/tmp/finish_all.log) -> `run/bulk_regen.sh` (/tmp/bulk_regen.log, markers `state/bulk_regen/`):
-   ids = line-review changes (`state/review/emotion/changed_ids.txt`, 3633) + F5 takes (619) + pre-scan hits, per speaker
-   `APPLY_BULK_FILE=... bash run/apply_review.sh <sp> 1` (3 Drama 3 candidates, select, rvc, `candidates` = all 3 through
-   RVC -> isolator -> mastering, record) -> pack v9 + install -> measurements.
-When "ALL DONE" appears in /tmp/finish_all.log: check `python -m run.review_ready` (all speakers "kész"?), then tell the owner.
+## Context
+The owner asked: what can be done without the GPU, is anything missing, how many Earth technologies did we use. Answer given
+(Hungarian summary): the GPU queue is paused because the local Qwen llama-server holds 23.7 GB; docs are stale (README says
+2026-11-27, 296 tests; now 388); untested modules: preview_master, gpu_queue, pitch_plan, pitch_tune; no backup of RVC models /
+review.db; biggest unused lever = length-fitted translation (2807 clips > 1.2x the English length, 2116 pinned at the 1.35x tempo cap,
+worst: mann_brothers, wheatley, pauling, scout) and the original's performance (prosody) is barely transferred; no learned
+emotion/MOS meters; lip-sync of the in-game mouth movement vs the Hungarian audio was never checked (ask the owner).
+The owner approved points 1-3 (CPU work); point 4 (stop Qwen so `./gpu.sh resume` can start the queue) only when the owner says so.
 
-## Done today (details in agent/STATE.md, agent/tasks/review-v2-plan.md)
-Dashboard = v1 layout + v2 behaviour (auto-play EN -> HU / A-B-C on select, Space = next, fault chips from the v1 top faults,
-played-to-end = passed, loudness meter vs the original, thinness, word flags, readiness). F5 abolished; fix rounds make 3
-candidates that all go through the pipeline, the owner picks; second failure -> `reword` gate (LLM writes 3 rewordings);
-"érzelemszegény" -> LLM tag variants with inline tags. Line review applied to translation/ (tags from the measured delivery
-of the originals, inline tags, D3-safe wording from `state/review/d3_pronunciation.tsv`, 8024 words with P(right)).
+## Done this session (committed)
+- `run/tf2_glossary.py` + `mapping/tf2_glossary_hu.tsv` (438 official terms from the game's tf_hungarian.txt, d3_safe flag) + tests.
+- `run.emotion_tags prep` adds a `tempo` column (HU take / EN length) to the chunks; `tempo_text`, `load_tempo` + tests (388 tests green).
+- `agent/tasks/emotion-tags-02.md`: spec for the full line review (tags + D3-safe wording + length-fit shortening).
+- Downloaded (not yet declared in bootstrap): `thirdparty/audeering-emotion/` (wav2vec2 arousal/valence/dominance, rev 6eba34a, CC-BY-NC-SA).
 
-## Owner rules to keep
-Finalize a speaker only when the owner says "<speaker> kész". Tests hermetic. Small commits, push. STATE.md <= 80 lines.
+## In flight when this handoff was written (background `general` subagents, results arrive as messages)
+12 subagents, output `state/review/emotion/proposals/manual_full_<chunk>.tsv` (header-only file = no change). Chunks: administrator 01-04,
+blutarch_01, bombinomicon_01, redmond_01, mann_brothers_01, pyro_01, demoman 01-04, wheatley_01, engineer 01-04, pauling 01-02, heavy_06,
+merasmus_04, spy_01, scout 01-07, sniper_01. When reopened: check which files exist (`ls proposals/manual_full_*`), re-run
+`python -m run.emotion_tags apply --dry-run` (no SKIP lines allowed), spot-check ~20 proposals per speaker yourself.
+
+## Next steps (in order)
+1. 3rd wave of the same review: sniper_02-05, soldier_01-06, spy_02-04 (batches of ~2 chunks per subagent, same prompt shape as wave 1).
+2. Shortening-only pass for the already reviewed heavy_01-05, medic_01-03, merasmus_01-03: lines with a `tempo` value (heavy 301, medic 145,
+   merasmus 132); build `short_*` chunk files from the chunks + rule 3 of the spec.
+3. `apply` (not dry-run) -> `changed_ids.txt` grows -> `touch state/review/emotion/FULL_REVIEW_DONE` (the GPU queue's round2 waits for it);
+   commit translation/ + state changes; `python -m run.tts_inputs` is run by apply.
+4. CPU meters: `run/emotion_meter.py` in rvc_env (CPU): audeering arousal/dominance/valence for EN vs HU clip -> `state/review/emotion_meter.tsv`;
+   compare as a DELTA (a Reddit thread warned that emotion rewards drift to "louder = better"); declare the model in `run/bootstrap.py`
+   (3 files, sha256 of model.safetensors efa5ac1a13b2d2f42182738e44794b1eb4c0cdd221a8b4ae11304c3a5f5fae95); then use it to rank the 3 D3 candidates.
+   Optional: MOS estimator; Rubber Band `--timemap` phrase-wise tempo prototype (needs word alignment, CPU).
+5. Docs: README (state, 388 tests, status table), docs/DECISIONS.md (line 24 says the Qwen stays stopped; AGENTS.md line 21 too: reconcile with the owner),
+   tests for preview_master / gpu_queue / pitch_plan / pitch_tune, backup copy of `rvc/models` + `state/review/review.db`.
+6. Owner decision pending: stop the local Qwen (`llm-control stop`, lease holder only) so `./gpu.sh resume` can run; ask the owner when the CPU work is done.
+
+## Notes
+- Serena memory: none written yet this session; write ONE after step 3 (gotcha: chunks need the tempo column, glossary from tf_hungarian.txt).
+- Reddit (anecdotal, 2026-12-02): r/LocalLLaMA dub-anything uses zero-shot cloning of the original actor's voice; r/speechtech: emotion-DPO drifts to "louder = better".
