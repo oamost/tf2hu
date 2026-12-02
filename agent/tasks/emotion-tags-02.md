@@ -19,7 +19,7 @@ Output: `/data/project/tf2hu/state/review/emotion/proposals/manual_full_<name>.t
   changes; 1..3 distinct tags per group, only from: angry, anxious, bored, calm, chuckling, clear throat, confident,
   confused, contemptuous, curious, delighted, determined, disappointed, disdainful, disgusted, doubtful, embarrassed,
   empathetic, emphasis, excited, frustrated, gasping, grateful, groaning, happy, hopeful, hysterical, in a hurry tone,
-  indifferent, jealous, laughing, laughs, mocking, moved, nervous, nostalgic, optimistic, panicked, speaking fast,
+  indifferent, jealous, laughing, laughs, mocking, moved, nervous, nostalgic, optimistic, "panicked, speaking fast" (ONE tag: [panicked, speaking fast]),
   panting, proud, regretful, relaxed, resigned, sad, sarcastic, satisfied, scared, screaming, shaky breath, shouting,
   sighing, sighs, singing, sobbing, surprised, sympathetic, tired, uncertain, upset, whispering, worried.
   Two-voice lines (`<redmond>` ...) keep their markers. Its words must equal new_hungarian (or the current line).
