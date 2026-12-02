@@ -42,3 +42,18 @@ def test_validate_tts_inline_tags_and_words():
 def test_risk_text_uses_the_probability_table():
     diff = {"harminc": (60, 17, "harming"), "perc": (24, 24, "")}
     assert et.risk_text("Harminc perc!", diff, set(), {"harminc": 0.30, "perc": 0.94}) == "harminc 30% ->harming"
+
+
+def test_tempo_text_flags_only_clips_that_run_long():
+    assert et.tempo_text(None) == ""
+    assert et.tempo_text(1.1) == ""
+    assert et.tempo_text(1.2) == ""
+    assert et.tempo_text(1.35) == "HU 1.35x hosszabb"
+    assert et.tempo_text(1.8) == "HU 1.80x hosszabb (RÖVIDÍTENI)"
+
+
+def test_load_tempo_reads_f_in_per_id(tmp_path):
+    table = tmp_path / "t.tsv"
+    table.write_text("id\tf_in\nA-1\t1.5\nA-2\t\nA-3\tnan\n", encoding="utf-8")
+    assert et.load_tempo(table) == {"A-1": 1.5}
+    assert et.load_tempo(tmp_path / "missing.tsv") == {}

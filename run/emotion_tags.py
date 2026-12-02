@@ -55,6 +55,28 @@ def cue_text(c: dict | None) -> str:
     return ", ".join(parts)
 
 
+def tempo_text(f_in: float | None) -> str:
+    """How much longer the Hungarian take runs than the original (``out/preview`` ``f_in``); only long ones are flagged."""
+    if f_in is None or f_in <= 1.2:
+        return ""
+    return f"HU {f_in:.2f}x hosszabb" + (" (RÖVIDÍTENI)" if f_in >= 1.5 else "")
+
+
+def load_tempo(table: Path) -> dict[str, float]:
+    """id -> f_in from the preview master table (empty when the table is missing)."""
+    if not Path(table).is_file():
+        return {}
+    out = {}
+    for r in read_rows(Path(table)):
+        try:
+            v = float(r.get("f_in", ""))
+        except ValueError:
+            continue
+        if v == v:                      # not NaN
+            out[r["id"]] = v
+    return out
+
+
 def split_tags(tts_text: str) -> tuple[list[str], str]:
     m = TAGS.match(tts_text or "")
     head = m.group(1) if m else ""
@@ -157,6 +179,7 @@ def prep(chunk: int) -> None:
     p_map = d3_lexicon.load()
     out = ROOT / "chunks"
     out.mkdir(parents=True, exist_ok=True)
+    tempo = load_tempo(paths.DATA / "out" / "preview" / "src_current_table.tsv")
     total = 0
     for table in sorted((paths.ROOT / "translation").glob("*.tsv")):
         rows = []
@@ -166,12 +189,13 @@ def prep(chunk: int) -> None:
                 continue
             tags, _ = split_tags(r.get("tts_text", ""))
             rows.append((r["id"], english.get(line["path"], ""), r["hungarian"], r.get("tts_text", ""),
-                         cue_text(cues.get(r["id"])), risk_text(r["hungarian"], diff, lexicon, p_map)))
+                         cue_text(cues.get(r["id"])), risk_text(r["hungarian"], diff, lexicon, p_map),
+                         tempo_text(tempo.get(r["id"]))))
         for n in range(0, len(rows), chunk):
             path = out / f"{table.stem}_{n // chunk + 1:02d}.tsv"
             with path.open("w", encoding="utf-8", newline="") as fh:
                 w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-                w.writerow(("id", "english", "hungarian", "tts_text", "cue", "risk"))
+                w.writerow(("id", "english", "hungarian", "tts_text", "cue", "risk", "tempo"))
                 w.writerows(rows[n:n + chunk])
             total += 1
     print(f"chunks: {total} -> {out}")
