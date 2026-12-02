@@ -21,7 +21,7 @@ A projekt stratégiája és az owner döntései egy helyen. A feladatlista és a
 * **Véglegesítés (2026-11-27):** az owner elfogadása még nem végleges; a klipet az LLM véglegesíti (zárolja) egy review-hullám lezárása után, az owner jelentésére. A véglegesített klip a dashboardon nem módosítható, a javító folyamat nem nyúl hozzá, a leszállított fájlok SHA-256 lenyomata rögzül (`finals` tábla). Az „angol marad” klipek `rule=copy` (`mapping/keep_original.tsv`).
 * **Egy RVC-sáv** egyszerre (a GPU-t nem osztjuk meg): a két párhuzamos sáv CUDA OOM-ot okozott.
 * A repó gyökerében csak belépési pontok vannak (nincs `.py`, nincs `.txt`): `common/paths.py`, `requirements/`.
-* A Qwen (helyi LLM) leállítva marad, a VRAM kell a Drama 3-nak, Whispernek, F5-nek.
+* A helyi Qwen (llama-server) a GPU-t foglalja (~24 GB): a Drama 3, a Whisper és az RVC futásához **le kell állítani** (`llm-control stop`, csak az owner jelére, csak a lease-tulajdonos). A GPU-sor ezért a munka végére marad; CPU-s munkához a Qwen használható worker (`impl-local`).
 
 ## Mérések és tanulságok (miért van így)
 * **A Whisper-kapu hosszfüggő** (1 szó CER ≤ 0,2; 2–3 szó WER ≤ 0,34; 4–8 szó ≤ 0,25; 9+ szó WER ≤ 0,2 és CER ≤ 0,15), mert a klipenkénti WER rövid szövegen kvantált, és a Whisper large-v3 magyar saját hibája ~17,5 % (FLEURS). Azonos betűk eltérő szóelválasztással (`ellenőrzőpont`/`ellenőrző pont`) jók (`nospace`).

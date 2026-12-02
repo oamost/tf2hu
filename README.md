@@ -12,7 +12,11 @@ Jelmagyarázat: zöld = kész, sárga = fut, szürke = hátra (a kép forrása: 
 A repó csak a szerzői kódot, a fordítási korpuszt (`translation/*.tsv`) és a szabályokat tartalmazza. Minden letöltött, kinyert, tanított vagy generált adat a repón
 kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf2hu`).
 
-**Hol tartunk (2026-11-27):** a magyar TTS és a minőségjavítás (mind az 5 Drama 3 újrapróba-kör) kész, **az RVC-konverzió fut** (17 beszélőből 4 kész), utána mastering → kódolás → telepítés (owner jóváhagyással). A végső minőségellenőrzést az owner a `./review.sh` dashboardon végzi a legvégén.
+**Hol tartunk (2026-12-02):** a magyar TTS, az RVC-konverzió és a minőségjavítás kész, az owner v1-es review-ja után a **review v2** fut: az LLM
+egy teljes sor-átnézést végez (érzelem-tagek, Drama 3-barát szavak, hosszra illesztett rövidítés; `agent/tasks/emotion-tags-02.md`), utána egyetlen
+GPU-sor (`run/gpu_queue.sh`, `./gpu.sh`) újragenerálja a változott sorokat (3 Drama 3 változat/klip) és végigviszi a pipeline-on. A GPU-s lépések
+**a legvégére maradnak**: a helyi Qwen (llama-server) foglalja a kártyát, az owner jelére állítjuk le. A végső minőségellenőrzést az owner a
+`./review.sh` dashboardon végzi.
 
 **A repó gyökere** csak belépési pontokat tartalmaz: `README.md`, `AGENTS.md`, `rebuild.sh` (újraépítés), `review.sh` + `review.html` (értékelő dashboard), `gpu.sh` (a review v2 GPU-sor: `status|pause|resume`); a kód a `common/`, `mapping/`, `pipeline/`, `run/`, `dashboard/`, `tests/` alatt, a függőséglisták a `requirements/` alatt van.
 
@@ -110,6 +114,7 @@ A TF2 helyét a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game
 | IV–VI | `pipeline/{rvc_convert,rvc_batch,rvc_sweep,rvc_gate,speaker_sim,voice_isolator,mastering,master_gate,encode_final}.py`, `run/install_dub.py` |
 | Hibatűrő lánc | `run/to_rvc_supervisor.sh` (újraindítja) → `run/to_rvc.sh` (jelzőfájlok, újrapróbák, beszélőnkénti RVC); állapot: `run/to_rvc_status.py` |
 | Monitor, minták | `run/tts_status.py` (kezelőpult), `run/rvc_status.py`, `run/tts_preview.py`, `run/rvc_preview.py` (RVC-klipek lejátszása) |
+| Review v2 (sor-átnézés, mérők, GPU-sor) | `run/emotion_tags.py` (chunkok `tempo` oszloppal, `prep`/`apply`), `run/tf2_glossary.py` (hivatalos TF2-szószedet a játék lokalizációjából: `mapping/tf2_glossary_hu.tsv`), `run/d3_lexicon.py` (kiejtési valószínűségek), `run/emotion_meter.py` (CPU-s érzelemmérő: arousal/dominance/valence, EN↔HU különbség, `state/review/emotion_meter.tsv`), `run/preview_master.py`, `run/pitch_plan.py`, `run/pitch_tune.py`, `run/gpu_queue.{py,sh}` (`./gpu.sh status\|pause\|resume`) |
 | Értékelő dashboard | `dashboard/` (ASP.NET Core MVC + SQLite), `review.html`, `review.sh` |
 
 ## Parancsok
@@ -123,7 +128,7 @@ python -m run.tts_preview --per-speaker 5                                       
 bash run/repair_all.sh                                                               # a teljes javítási lánc (folytatható)
 python -m run.restore_missing --all                                                  # félbehagyott retake után: hiányzó klipek visszaállítása
 python -m run.bootstrap --check                                                      # függőségek hash-ellenőrzése
-python -m pytest -q tests                                                            # 296 egységteszt (a projekt-venv Pythonjával)
+python -m pytest -q tests                                                            # 394 egységteszt (a projekt-venv Pythonjával)
 ```
 
 **A hibatűrő RVC-lánc** (`run/to_rvc.sh`): a lépések (`repairs`, `restore`, `reeval`, `gap`, `classify`, `calibrate`, `rvc`) jelzőfájlt írnak a `state/to_rvc/` alá, és újraindításkor kimaradnak; minden lépés újrapróbálja magát, a végleg hibás lépést feljegyzi és a lánc megy tovább; az RVC beszélőnként fut (sweep → konverzió; sweep-hibánál alapparaméter), időkorláttal, a hibás beszélők második kört kapnak; a végén `SUMMARY.txt` + `FINISHED`. Naplója: `/tmp/to_rvc.log`. A mastering, kódolás és telepítés **nem** része (owner jóváhagyás kell). `RVC_GATE=1`-gyel az RVC-kapu visszakapcsolható; `RVC_LANES=2` csak a VRAM előzetes mérése után.

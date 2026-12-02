@@ -14,11 +14,11 @@ do not restart finished tasks.
 ## Running things
 - Python: always `/data/project/tf2hu/thirdparty/venv/bin/python` (`python3` has no numpy/pytest). Run tools as `-m` modules from the repo root.
   Whisper/RVC use `thirdparty/rvc_env/bin/python`, F5 `alt_tts_env`, similarity `gate_env`, isolator `isolator_env` (separate torch versions: never mix).
-- Tests: `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` (296 pass). Tests must be hermetic: never read the real `state/` (a test that did broke once the sweep wrote `state/rvc_params/heavy.json`).
+- Tests: `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` (394 pass). Tests must be hermetic: never read the real `state/` (a test that did broke once the sweep wrote `state/rvc_params/heavy.json`).
 - `pgrep`/`pkill -f` patterns match your own shell command line too: use the `[p]attern` form in a separate call, or kill by PID. Never put `pkill -f` and the script path in one command.
 
 ## The GPU (one 24 GB card, ~23.5 GB usable, shared)
-- One GPU pipeline step at a time. The local Qwen server stays stopped; the GPU is not to be shared with Drama 3 / Whisper / RVC jobs without the owner's approval.
+- One GPU pipeline step at a time. The local Qwen server holds the GPU when it runs (~24 GB): Drama 3 / Whisper / RVC jobs start only after the owner stops it (`./gpu.sh status` shows the queue; never share the GPU without the owner's approval).
 - Measured VRAM: Drama 3 ~21 GB (alone), Whisper 5.6 GB at batch 8 (3 shards), F5 1.4 GB (8 processes), RVC training 10-11 GB, RVC conversion up to ~11 GB,
   **RVC sweep up to ~13 GB** (Whisper + RVC call). **Two RVC lanes hit CUDA OOM** (2026-11-27): keep `RVC_LANES=1`; measure before ever raising it.
 - Background jobs run `nice -n 15`; the desktop must stay responsive (F5 <= 8 processes, Whisper 3 shards).
