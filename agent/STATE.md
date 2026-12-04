@@ -19,6 +19,7 @@ skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja 
 - Mérés: 2807 klip (22 %) HU take > 1,2x az EN-nél, 1068 > 1,5x; a legrosszabbak: mann_brothers, wheatley, pauling, scout.
 
 ## 2026-12-01: EGYETLEN GPU-SOR
+- 12-04: train fut (13:24-tól; hiba volt: symlink-adatkészlet -> hardlink, db23e5a). Éles pause/resume teszt tréning közben OK: checkpoint ep. 80 -> folytatás ep. 81-től, epoch-szám változatlan. Tréning-napló: state/log.txt + rvc/logs/tf2hu_<m>/train.log.
 - `run/gpu_queue.sh`, vezérlés CSAK `./gpu.sh status|pause|resume` (log `/tmp/gpu_queue.log`, jelzők `state/gpu_queue/`).
 - Lépések: bulk1 (heavy-től) -> train (18 modell) -> robot_params -> pitch_tune -> vár FULL_REVIEW_DONE -> round2 -> extra -> rvc/iso mind a 17 -> candidates
   (round 30) -> master src_v11 (pakk NINCS) -> measure -> verify. Watchdog automation 30 percenként (/api/pipeline).
