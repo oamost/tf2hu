@@ -2,7 +2,7 @@
 
 The original sets mixed 25-50 % MvM robot clips (``vo/mvm/norm`` / ``vo/mvm/mght``) into every mercenary's voice:
 the robot timbre leaked into the ordinary lines.  This writes ``rvc/dataset/<speaker>_human`` and
-``rvc/dataset/<speaker>_robot`` (``train/`` + ``val/`` symlinks to the existing clips, ``index.tsv``); training them
+``rvc/dataset/<speaker>_robot`` (``train/`` + ``val/`` hardlinks to the existing clips, ``index.tsv``); training them
 (``run.rvc_train <speaker>_human <speaker>_robot``) gives ``rvc/models/<speaker>_human|_robot``, which
 ``pipeline.rvc_batch`` then uses automatically (robot lines -> robot model, everything else -> human model).
 
@@ -35,7 +35,7 @@ def main() -> int:
                     old.unlink()
             for r in want:
                 link = dst / r["split"] / r["file"]
-                os.symlink((src / r["split"] / r["file"]).resolve(), link)
+                os.link((src / r["split"] / r["file"]).resolve(), link)   # hardlink: rvc_train rejects symlinks
             with (dst / "index.tsv").open("w", encoding="utf-8", newline="") as fh:
                 w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), delimiter="\t", lineterminator="\n")
                 w.writeheader()
