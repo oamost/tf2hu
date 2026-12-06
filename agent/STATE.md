@@ -11,7 +11,10 @@ skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja 
 - **Hivatalos angol szöveg**: a TF2 closecaption NEM tartalmaz VO-sorokat; a valódi szöveg a `tf2_misc_dir.vpk` ->
   `scripts/game_sounds_vo_phonemes.txt` `PLAINTEXT` blokkjaiban van. Az `english.tsv` Whisper-átirat, HIBÁZIK: 4 gyanús sorból 2-ben tévedett
   (`soldier_trade_12` = "all mine", nem "Oh, man!"; `soldier_mvm_tank_dead01` = "Tank is DOWN, men!"). A Whisper-angolra "javítani" tilos.
-  Új tool: `run/tf2_phonemes.py` -> `state/tf2_phonemes_en.tsv`.
+  Új tool: `run/tf2_phonemes.py` -> `state/tf2_phonemes_en.tsv` (5686 sor; a beszédsorok 43 %-a fedett, az MvM/compmode/items hangoknak nincs
+  phoneme-bejegyzése). Gépi ellenőrző: `run/tf2_line_audit.py` -> `state/review/line_audit.tsv` (3899 vizsgált sor, 438 jelölt:
+  number 70, negation 123, question 159, term 109; a term-jelöltek a hivatalos osztálynevek hiányát mutatják, pl. Heavy -> Gépágyús).
+  A jelölteket EGY későbbi, kis javító körben kell átnézni (`--only-ids` + RVC), NEM a futó round2 alatt, mert a kliplista fagyott.
 - Javítva: SOLDI-0873 ("Visszatér a nagy sas-ostor, hippik!", a féreg-témájú sor helyett). SOLDI-0994 és SOLDI-1349 magyarja HELYES.
   SPY-0261 nyitott: angolul tiszta sikoly, magyarul szarkasztikus mondat; helyes megoldás `rule=rvc_only`, de a fagyott kliplisták miatt később.
 - `state/lines.tsv` 25 sorban elavult volt (a `translation/*.tsv` tag-módosításai nem voltak levezetve). `python -m mapping.lines` újraépítette,
