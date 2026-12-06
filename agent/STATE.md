@@ -1,7 +1,22 @@
-# STATE (2026-12-02 ~15:30 CET)
+# STATE (2026-12-06 ~17:10 CET)
 
 Review v2: az owner csak a legvégén jön (17 beszélő "kész" + végső telepítés). A harness-szabályok (worker-használat, Qwen/DeepSeek,
 skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja őket felül. Részletek: `agent/HANDOFF.md`.
+
+## 2026-12-06: GPU-sor a tanítás végén, fordítás-ellenőrzés, dashboard-szabály
+- Sor: `train` fut, 15/18 modell kész; `medic_human`+`pyro_human` zárult/zárul, utána `pyro_robot` (~18:30), majd `models_check` -> `robot_params`
+  -> `pitch_tune` -> `round2`. Nincs hiba. A `/tmp/gpu_queue.log` éjjel kiürült, a train 04:48-kor újraindult checkpointból (modell nem veszett el).
+- Dashboard-szerver (owner, 12-05): CSAK akkor indul, ha az owner review-zni akar (`./review.sh start`); automatikusan soha. A watchdog
+  (`aut_24721ea3d001MB3bNnz9vgfA7B`, 30 perc) a `./gpu.sh status`-ból olvas, dashboard nélkül, és csak a `/tmp/gpu_watchdog_alert.log`-ba ír.
+- **Hivatalos angol szöveg**: a TF2 closecaption NEM tartalmaz VO-sorokat; a valódi szöveg a `tf2_misc_dir.vpk` ->
+  `scripts/game_sounds_vo_phonemes.txt` `PLAINTEXT` blokkjaiban van. Az `english.tsv` Whisper-átirat, HIBÁZIK: 4 gyanús sorból 2-ben tévedett
+  (`soldier_trade_12` = "all mine", nem "Oh, man!"; `soldier_mvm_tank_dead01` = "Tank is DOWN, men!"). A Whisper-angolra "javítani" tilos.
+  Új tool: `run/tf2_phonemes.py` -> `state/tf2_phonemes_en.tsv`.
+- Javítva: SOLDI-0873 ("Visszatér a nagy sas-ostor, hippik!", a féreg-témájú sor helyett). SOLDI-0994 és SOLDI-1349 magyarja HELYES.
+  SPY-0261 nyitott: angolul tiszta sikoly, magyarul szarkasztikus mondat; helyes megoldás `rule=rvc_only`, de a fagyott kliplisták miatt később.
+- `state/lines.tsv` 25 sorban elavult volt (a `translation/*.tsv` tag-módosításai nem voltak levezetve). `python -m mapping.lines` újraépítette,
+  `--check` OK, 26 sor változott (25 + SOLDI-0873), id nem. Kliplisták 16:55-kor lefagytak: a SZÖVEG javítható (futásidőben olvassuk), a
+  `rule` oszlopot TILOS átírni.
 
 ## 2026-12-02: CPU-s munka (GPU nélkül) - tag-átnézés, hosszillesztés, mérők
 - A GPU-sor ÁLL (`./gpu.sh status` = paused, done_steps üres): a helyi Qwen `llama-server` (PID 2166) 23,7 GB-ot foglal, ezért a `resume` nem indul.
