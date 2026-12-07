@@ -1,26 +1,28 @@
 flowchart TD
     subgraph S1["1 · Adat és modellek"]
         A["<b>I. Extrakció</b><br/>TF2 VPK → input/ (12 728 angol klip)<br/>soronkénti tábla, angol Whisper-átirat"]:::done
-        B["<b>II. RVC-tanítás</b><br/>1 modell / beszélő (17 db, ~15 000 lépés)"]:::done
+        B["<b>II. RVC-tanítás</b><br/>26 modell (8 beszélő + a 9 zsoldos külön ember- és robotmodellje), ~15 000 lépés"]:::done
         X["hhh, monoculus, robotok, sfx<br/>(rule=copy: változatlan)"]:::done
     end
     subgraph S2["2 · Magyar TTS és automatikus javítás"]
         C["<b>III. TTS szintézis</b><br/>Drama 3 (érzelem-tag + referencia)<br/>11 668 magyar klip"]:::done
         D{"Whisper-kapu<br/>(hosszfüggő küszöb)"}:::done
         E["<b>Javítás</b><br/>csendvágás → két-ASR besorolás"]:::done
-        F["kiejtési hiba → F5-TTS<br/>(anyanyelvi referencia, több seed)"]:::done
+        F["kiejtési hiba → F5-TTS<br/>(anyanyelvi referencia, több seed)<br/>(a review v2-ben megszűnt)"]:::done
         G["minden más hiba → Drama 3 újrapróba<br/>(friss seed, 5 kör)"]:::done
-        H["klipenként a jobb take marad<br/><b>80,6 % jó</b>"]:::done
+        H["klipenként a jobb take marad"]:::done
+        R1["<b>Sor-átnézés (LLM)</b><br/>érzelem-tagek, Drama 3-barát szavak, hosszra illesztett rövidítés<br/>4109 sor átírva"]:::done
+        R2["<b>GPU-sor</b> (./gpu.sh)<br/>bulk1 → round2 → extra:<br/>3 Drama 3 változat / klip"]:::run
     end
     subgraph S3["3 · Konverzió és utómunka"]
-        I["<b>IV. RVC-konverzió</b><br/>beszélőnként: sweep (8 rácspont + pitch) → batch<br/>TTS-klipek + 913 nem-beszéd klip; kapu nélkül"]:::run
-        J["<b>V. Voice isolator</b><br/>csak ha mérhetően javít"]:::todo
-        K["<b>VI. Mastering</b><br/>hangerő (LUFS), gyorsítás ≤ +20 % az eredeti hosszra"]:::todo
+        I["<b>IV. RVC-konverzió</b><br/>az új ember/robot modellekkel, pitch-hangolt; TTS-klipek + 913 nem-beszéd klip; kapu nélkül"]:::todo
+        J["<b>V. Voice isolator</b><br/>csak ha mérhetően javít (a sorban fut: mind a 17 beszélő)"]:::todo
+        K["<b>VI. Mastering</b><br/>hangerő (LUFS), gyorsítás ≤ +20 % az eredeti hosszra (src_v11, játékcsomag nélkül)"]:::todo
         L["<b>Kódolás</b><br/>eredeti formátum és útvonal (mp3 / wav)"]:::todo
     end
     subgraph S4["4 · Átvétel és telepítés"]
         M{"<b>Végső QA</b> (owner)<br/>dashboard: ./review.sh"}:::todo
-        N["<b>Telepítés</b><br/>tf/custom/tf2hu_hungarian_vo<br/>(owner jóváhagyással)"]:::todo
+        N["<b>Telepítés</b><br/>tf/custom/tf2hu_hungarian_vo<br/>(owner jóváhagyással, nem része a sornak)"]:::todo
     end
 
     A --> B
@@ -33,16 +35,18 @@ flowchart TD
     E --> G
     F --> H
     G --> H
-    H --> I
+    H --> R1
+    R1 --> R2
+    R2 --> I
     B --> I
     I --> J
-    I -. "isolator nélkül" .-> K
+    I -- "isolator nélkül" --> K
     J --> K
     K --> L
     X --> L
     L --> M
     M -- "elfogad" --> N
-    M -. "elutasít + megjegyzés: javítás" .-> E
+    M -. "elutasít + megjegyzés: javítás" .-> R2
 
     style S1 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
     style S2 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
