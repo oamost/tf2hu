@@ -21,7 +21,10 @@ A projekt stratégiája és az owner döntései egy helyen. A feladatlista és a
 * **Véglegesítés (2026-11-27):** az owner elfogadása még nem végleges; a klipet az LLM véglegesíti (zárolja) egy review-hullám lezárása után, az owner jelentésére. A véglegesített klip a dashboardon nem módosítható, a javító folyamat nem nyúl hozzá, a leszállított fájlok SHA-256 lenyomata rögzül (`finals` tábla). Az „angol marad” klipek `rule=copy` (`mapping/keep_original.tsv`).
 * **Egy RVC-sáv** egyszerre (a GPU-t nem osztjuk meg): a két párhuzamos sáv CUDA OOM-ot okozott.
 * A repó gyökerében csak belépési pontok vannak (nincs `.py`, nincs `.txt`): `common/paths.py`, `requirements/`.
-* A helyi Qwen (llama-server) a GPU-t foglalja (~24 GB): a Drama 3, a Whisper és az RVC futásához **le kell állítani** (`llm-control stop`, csak az owner jelére, csak a lease-tulajdonos). A GPU-sor ezért a munka végére marad; CPU-s munkához a Qwen használható worker (`impl-local`).
+* A helyi Qwen (llama-server) a GPU-t foglalja (~24 GB): a Drama 3, a Whisper és az RVC futásához **nem futhat**; a Qwent csak az owner indítja és állítja le (`llm-control`), az LLM nem. A GPU-sor (`./gpu.sh`) akkor fut, ha a Qwen áll; szüneteltetni és folytatni **csak az owner szavára** lehet.
+* **A dashboard-szerver nem indul magától** (2026-12-05): csak az owner kérésére, és csak az LLM indítja (`./review.sh start`); a GPU-sor watchdogja a `./gpu.sh status`-ból olvas, nem a dashboardból.
+* **A review v2-ben az F5 megszűnt** (2026-11-30): minden javítókör 3 Drama 3 jelöltet (3 seed) készít; a második elutasításnál az LLM szószintű átfogalmazást ír. A klipid-listák (`bulk_regen*`, `extra_variants`) az első írás után fagyottak; a `rule` oszlopot ilyenkor nem írjuk át.
+* **Az `english.tsv` Whisper-átirat, nem hivatalos szöveg** (2026-12-06): fordítást csak a játék `game_sounds_vo_phonemes.txt`-jéből kinyert szöveg (`state/tf2_phonemes_en.tsv`) alapján javítunk.
 
 ## Mérések és tanulságok (miért van így)
 * **A Whisper-kapu hosszfüggő** (1 szó CER ≤ 0,2; 2–3 szó WER ≤ 0,34; 4–8 szó ≤ 0,25; 9+ szó WER ≤ 0,2 és CER ≤ 0,15), mert a klipenkénti WER rövid szövegen kvantált, és a Whisper large-v3 magyar saját hibája ~17,5 % (FLEURS). Azonos betűk eltérő szóelválasztással (`ellenőrzőpont`/`ellenőrző pont`) jók (`nospace`).
