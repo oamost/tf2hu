@@ -281,12 +281,12 @@ function renderCard(){
   if (c.wflags) root.append(el("div", "head", "⚠ Kockázatos szó / amit a gépi hallás hallott: " + c.wflags));
 
   const g = el("div", "gauges");
-  const target = c.enLufs != null ? c.enLufs + (c.suggested ? 0 : 3) : null;
+  const target = c.enLufs != null ? c.enLufs : null;      // owner 2026-12-08: the target is the original's loudness (was +3 dB)
   const st = c.semitones == null ? null : -c.semitones;        // + félhang = magasabb = vékonyabb -> bal oldal
   const ld = (c.huLufs != null && target != null) ? c.huLufs - target : null;
   const f1 = x => Math.abs(x).toFixed(1).replace(".", ",");
   g.append(gauge("Hangszín", "Vékonyabb", "Mélyebb", st, 6, 1.5, st === null ? "" : (Math.abs(st) < 0.3 ? "ugyanaz a hangmagasság" : `${f1(st)} félhanggal ${st < 0 ? "magasabb" : "mélyebb"}`), "Hangszín: olyan, mint az eredeti", "az eredetinél"),
-           gauge("Hangerő", "Halkabb", "Hangosabb", ld, 6, 1.5, ld === null ? "" : (Math.abs(ld) < 0.3 ? "pont a cél (eredeti + 3 dB)" : `${f1(ld)} dB-lel ${ld < 0 ? "halkabb" : "hangosabb"} a célnál (eredeti + 3 dB)`), "Hangerő rendben", "a kelleténél"));
+           gauge("Hangerő", "Halkabb", "Hangosabb", ld, 6, 1.5, ld === null ? "" : (Math.abs(ld) < 0.3 ? "pont, mint az eredeti" : `${f1(ld)} dB-lel ${ld < 0 ? "halkabb" : "hangosabb"} az eredetinél`), "Hangerő rendben", "a kelleténél"));
   root.append(g);
 
   const pl = el("div", "players");

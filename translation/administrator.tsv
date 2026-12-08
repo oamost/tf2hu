@@ -1,7 +1,7 @@
 id	path	hungarian	tags	original_duration_sec	estimated_hu_syllables	required_syllables_per_second	timing_risk	tts_text	suggested_shorter_hungarian	suggested_syllables_per_second
-ADMIN-0001	announcer_alert.mp3	Riadó!	[worried][shouting]	1.445	3	2.08	LOW	[anxious][shouting] Riadó!		
+ADMIN-0001	announcer_alert.mp3	Riadó!	[worried][shouting]	1.445	3	2.08	LOW	[anxious][emphasis] Riadó!		
 ADMIN-0002	announcer_alert_center_control_being_captured.mp3	Riadó! Foglalják a középső pontot!	[worried][shouting]	3.430	12	3.50	LOW	[anxious][emphasis] Riadó! [determined][emphasis] Foglalják a középső pontot!		
-ADMIN-0003	announcer_alert_center_control_being_contested.mp3	Riadó! Harc folyik a középső pontért!	[worried][shouting]	3.613	12	3.32	LOW	[anxious][shouting] Riadó! [determined][shouting] Harc folyik a középső pontért!		
+ADMIN-0003	announcer_alert_center_control_being_contested.mp3	Riadó! Harc folyik a középső pontért!	[worried][shouting]	3.613	12	3.32	LOW	[anxious] Riadó! [determined] Harc folyik a középső pontért!		
 ADMIN-0004	announcer_am_capenabled01.mp3	Az ellenőrzőpont mostantól aktív.	[confident]	3.613	11	3.04	LOW	[confident] Az ellenőrzőpont mostantól aktív.		
 ADMIN-0005	announcer_am_capenabled02.mp3	Az ellenőrzőpont mostantól elfoglalható.	[confident]	4.135	14	3.39	LOW	[confident][emphasis] Az ellenőrzőpont mostantól elfoglalható.		
 ADMIN-0006	announcer_am_capenabled03.mp3	Az ellenőrzőpont aktív. Munkára!	[confident]	5.337	11	2.06	LOW	[confident][emphasis] Az ellenőrzőpont aktív. [confident][emphasis] Munkára!		
@@ -17,20 +17,20 @@ ADMIN-0015	announcer_am_firstblood02.mp3	Első vér!	[excited]	3.247	3	0.92	LOW	
 ADMIN-0016	announcer_am_firstblood03.mp3	Végre! Első vér!	[excited]	3.900	5	1.28	LOW	[excited] Végre! [excited][shouting] Első vér!		
 ADMIN-0017	announcer_am_firstblood04.mp3	Első vér!	[excited]	2.463	3	1.22	LOW	[excited] Első vér!		
 ADMIN-0018	announcer_am_firstblood05.mp3	Első vér.	[excited]	2.725	3	1.10	LOW	[excited][emphasis] Első vér.		
-ADMIN-0019	announcer_am_firstblood06.mp3	Első vér! Milyen gyorsan.	[excited]	4.188	7	1.67	LOW	[excited][shouting] Első vér! [surprised] Milyen gyorsan.		
+ADMIN-0019	announcer_am_firstblood06.mp3	Első vér! Milyen gyorsan.	[excited]	4.188	7	1.67	LOW	[excited][emphasis] Első vér! [surprised] Milyen gyorsan.		
 ADMIN-0020	announcer_am_flawlessdefeat01.mp3	Hibátlan vereség!	[disdainful]	4.318	16	3.71	LOW	[disdainful][emphasis] Hibátlan vereség!		
 ADMIN-0021	announcer_am_flawlessdefeat02.mp3	Megalázó vereség. Gratulálok.	[disdainful]	4.867	11	2.26	LOW	[disdainful][emphasis] Megalázó vereség. [sarcastic] Gratulálok.		
-ADMIN-0022	announcer_am_flawlessdefeat03.mp3	Még egyet sem sikerült megölniük!	[disdainful][shouting]	3.299	11	3.33	LOW	[disdainful][shouting] Még egyet sem sikerült megölniük!		
+ADMIN-0022	announcer_am_flawlessdefeat03.mp3	Még egyet sem sikerült megölniük!	[disdainful][shouting]	3.299	11	3.33	LOW	[disdainful][emphasis] Még egyet sem sikerült megölniük!		
 ADMIN-0023	announcer_am_flawlessdefeat04.mp3	Legközelebb egyet azért próbáljanak megölni.	[disdainful]	4.971	15	3.02	LOW	[sarcastic][disdainful] Legközelebb egyet azért próbáljanak megölni.		
 ADMIN-0024	announcer_am_flawlessvictory01.mp3	Hibátlan győzelem!	[satisfied]	3.613	6	1.66	LOW	[proud][emphasis] Hibátlan győzelem!		
-ADMIN-0025	announcer_am_flawlessvictory02.mp3	Hibátlan győzelem! Szép munka. Végre.	[satisfied]	5.572	11	1.97	LOW	[proud][shouting] Hibátlan győzelem! [satisfied] Szép munka. [sarcastic] Végre.		
+ADMIN-0025	announcer_am_flawlessvictory02.mp3	Hibátlan győzelem! Szép munka. Végre.	[satisfied]	5.572	11	1.97	LOW	[proud][emphasis] Hibátlan győzelem! [satisfied] Szép munka. [sarcastic] Végre.		
 ADMIN-0026	announcer_am_flawlessvictory03.mp3	Hibátlan győzelem! Most ismételjék meg.	[satisfied]	5.415	12	2.22	LOW	[satisfied][emphasis] Hibátlan győzelem! [determined][emphasis] Most ismételjék meg.		
 ADMIN-0027	announcer_am_gamestarting01.mp3	A kocsihoz, indulás!	[confident]	2.908	7	2.41	LOW	[determined][emphasis] A kocsihoz, indulás!		
 ADMIN-0028	announcer_am_gamestarting02.mp3	Irány a bombás kocsi!	[confident]	2.881	7	2.43	LOW	[confident] Irány a bombás kocsi!		
 ADMIN-0029	announcer_am_gamestarting03.mp3	Védjék a kocsinkat!	[confident]	2.881	6	2.08	LOW	[confident] Védjék a kocsinkat!		
 ADMIN-0030	announcer_am_gamestarting04.mp3	Kezdődjék a játék!	[confident]	4.814	6	1.25	LOW	[confident][emphasis] Kezdődjék a játék!		
-ADMIN-0031	announcer_am_gamestarting05.mp3	Ideje harcolni!	[confident]	2.699	6	2.22	LOW	[determined][shouting] Ideje harcolni!		
-ADMIN-0032	announcer_am_killstreak01.mp3	Igen! Igen! Igen!	[excited]	4.318	6	1.39	LOW	[excited][shouting] Igen! [excited][shouting] Igen! [excited][shouting] Igen!		
+ADMIN-0031	announcer_am_gamestarting05.mp3	Ideje harcolni!	[confident]	2.699	6	2.22	LOW	[determined][emphasis] Ideje harcolni!		
+ADMIN-0032	announcer_am_killstreak01.mp3	Igen! Igen! Igen!	[excited]	4.318	6	1.39	LOW	[excited][emphasis] Igen! [excited][emphasis] Igen! [excited][emphasis] Igen!		
 ADMIN-0033	announcer_am_killstreak02.mp3	Szép munka!	[excited]	2.725	3	1.10	LOW	[excited] Szép munka!		
 ADMIN-0034	announcer_am_killstreak03.mp3	Elképesztő!	[excited]	3.430	4	1.17	LOW	[excited] Elképesztő!		
 ADMIN-0035	announcer_am_killstreak04.mp3	Maga egy vérszomjas őrült!	[excited]	4.214	8	1.90	LOW	[satisfied][chuckling] Maga egy vérszomjas őrült!		
@@ -45,18 +45,18 @@ ADMIN-0043	announcer_am_lastmanalive01.mp3	Minden társa halott. Sok szerencsét
 ADMIN-0044	announcer_am_lastmanalive02.mp3	Maga maradt életben. Egyedül.	[sarcastic]	3.744	10	2.67	LOW	[sarcastic][calm] Maga maradt életben. [mocking] Egyedül.		
 ADMIN-0045	announcer_am_lastmanalive03.mp3	Most minden magán múlik.	[sarcastic]	4.214	7	1.66	LOW	[sarcastic][mocking] Most minden magán múlik.		
 ADMIN-0046	announcer_am_lastmanalive04.mp3	A csapata odaveszett. Sok sikert.	[disdainful]	5.415	11	2.03	LOW	[disdainful] A csapata odaveszett. [mocking] Sok sikert.		
-ADMIN-0047	announcer_am_lastmanforfeit01.mp3	Gyáva!	[disdainful][shouting]	3.299	2	0.61	LOW	[contemptuous][shouting] Gyáva!		
+ADMIN-0047	announcer_am_lastmanforfeit01.mp3	Gyáva!	[disdainful][shouting]	3.299	2	0.61	LOW	[contemptuous] Gyáva!		
 ADMIN-0048	announcer_am_lastmanforfeit02.mp3	Maga mindig is csalódást okozott.	[disdainful]	5.650	11	1.95	LOW	[disappointed][disdainful] Maga mindig is csalódást okozott.		
 ADMIN-0049	announcer_am_lastmanforfeit03.mp3	Maga egy szégyenfolt.	[disdainful]	4.318	6	1.39	LOW	[disdainful][contemptuous] Maga egy szégyenfolt.		
 ADMIN-0050	announcer_am_lastmanforfeit04.mp3	Undorítónak találom magát.	[disdainful]	4.083	10	2.45	LOW	[disgusted][disdainful] Undorítónak találom magát.		
-ADMIN-0051	announcer_am_roundstart01.mp3	Küzdjenek!	[calm][shouting]	2.411	4	1.66	LOW	[determined][shouting] Küzdjenek!		
-ADMIN-0052	announcer_am_roundstart02.mp3	Küzdjenek! Most!	[calm][shouting]	3.561	5	1.40	LOW	[determined][shouting] Küzdjenek! [angry][shouting] Most!		
-ADMIN-0053	announcer_am_roundstart03.mp3	Kezdődhet!	[calm][shouting]	3.143	3	0.95	LOW	[confident][shouting] Kezdődhet!		
-ADMIN-0054	announcer_am_roundstart04.mp3	Küzdjenek a végsőkig!	[calm][shouting]	3.247	13	4.00	LOW	[determined][shouting] Küzdjenek a végsőkig!		
+ADMIN-0051	announcer_am_roundstart01.mp3	Küzdjenek!	[calm][shouting]	2.411	4	1.66	LOW	[determined] Küzdjenek!		
+ADMIN-0052	announcer_am_roundstart02.mp3	Küzdjenek! Most!	[calm][shouting]	3.561	5	1.40	LOW	[determined][emphasis] Küzdjenek! [angry][emphasis] Most!		
+ADMIN-0053	announcer_am_roundstart03.mp3	Kezdődhet!	[calm][shouting]	3.143	3	0.95	LOW	[confident] Kezdődhet!		
+ADMIN-0054	announcer_am_roundstart04.mp3	Küzdjenek a végsőkig!	[calm][shouting]	3.247	13	4.00	LOW	[determined] Küzdjenek a végsőkig!		
 ADMIN-0055	announcer_am_teamscramble01.mp3	Egyenlő esélyek kellenek. Csapatkeverés!	[indifferent]	5.415	14	2.59	LOW	[calm] Egyenlő esélyek kellenek. [determined][emphasis] Csapatkeverés!		
 ADMIN-0056	announcer_am_teamscramble02.mp3	Megkezdődik a csapatkeverés.	[indifferent]	3.848	10	2.60	LOW	[indifferent] Megkezdődik a csapatkeverés.		
 ADMIN-0057	announcer_am_teamscramble03.mp3	A csapatok átrendezése folyamatban.	[indifferent]	4.214	13	3.08	LOW	[indifferent] A csapatok átrendezése folyamatban.		
-ADMIN-0058	announcer_attack_controlpoints.mp3	Támadják az ellenség ellenőrzőpontjait!	[confident][shouting]	3.534	14	3.96	LOW	[confident][shouting] Támadják az ellenség ellenőrzőpontjait!		
+ADMIN-0058	announcer_attack_controlpoints.mp3	Támadják az ellenség ellenőrzőpontjait!	[confident][shouting]	3.534	14	3.96	LOW	[confident] Támadják az ellenség ellenőrzőpontjait!		
 ADMIN-0059	announcer_attention.mp3	Figyelem.	[worried]	1.758	3	1.71	LOW	[determined][emphasis] Figyelem.		
 ADMIN-0060	announcer_begins_10sec.mp3	Tíz másodperc múlva kezdődik a küldetés.	[calm]	2.934	13	4.43	LOW	[calm] Tíz másodperc múlva kezdődik a küldetés.		
 ADMIN-0061	announcer_begins_1sec.mp3	Egy.	[calm]	1.445	1	0.69	LOW	[confident][emphasis] Egy.		
@@ -67,100 +67,100 @@ ADMIN-0065	announcer_begins_3sec.mp3	Három.	[calm]	1.001	2	2.00	LOW	[confident]
 ADMIN-0066	announcer_begins_4sec.mp3	Négy.	[calm]	1.131	1	0.88	LOW	[confident][emphasis] Négy.		
 ADMIN-0067	announcer_begins_5sec.mp3	Öt.	[calm]	1.079	1	0.93	LOW	[confident][emphasis] Öt.		
 ADMIN-0068	announcer_begins_60sec.mp3	Egy perc múlva kezdődik a küldetés.	[calm]	2.908	11	3.78	LOW	[calm] Egy perc múlva kezdődik a küldetés.		
-ADMIN-0069	announcer_capture_controlpoints.mp3	Foglalják el az összes ellenőrzőpontot!	[satisfied][shouting]	3.169	13	4.10	LOW	[satisfied][shouting] Foglalják el az összes ellenőrzőpontot!		
-ADMIN-0070	announcer_capture_intel.mp3	Lopják el az aktatáskát!	[satisfied][shouting]	2.803	8	2.85	LOW	[satisfied][shouting] Lopják el az aktatáskát!		
+ADMIN-0069	announcer_capture_controlpoints.mp3	Foglalják el az összes ellenőrzőpontot!	[satisfied][shouting]	3.169	13	4.10	LOW	[satisfied] Foglalják el az összes ellenőrzőpontot!		
+ADMIN-0070	announcer_capture_intel.mp3	Lopják el az aktatáskát!	[satisfied][shouting]	2.803	8	2.85	LOW	[satisfied] Lopják el az aktatáskát!		
 ADMIN-0071	announcer_captureflag_enemycaptured_01.mp3	Az ellenség megszerezte a reaktormagunkat!	[satisfied]	3.822	15	3.92	LOW	[worried][emphasis] Az ellenség megszerezte a reaktormagunkat!		
 ADMIN-0072	announcer_captureflag_enemydropped_01.mp3	Elejtették a reaktormagunkat!	[satisfied]	3.117	11	3.53	LOW	[satisfied][emphasis] Elejtették a reaktormagunkat!		
 ADMIN-0073	announcer_captureflag_enemydropped_02.mp3	Az ellenség elejtette a magot!	[satisfied]	2.829	11	3.89	LOW	[satisfied][emphasis] Az ellenség elejtette a magot!		
 ADMIN-0074	announcer_captureflag_enemyreturned_01.mp3	A reaktormagunk visszakerült a páncélterembe!	[satisfied]	4.057	16	3.94	LOW	[satisfied][emphasis] A reaktormagunk visszakerült a páncélterembe!		
-ADMIN-0075	announcer_captureflag_enemyreturned_02.mp3	A mag visszakerült a páncélterembe!	[satisfied]	3.273	12	3.67	LOW	[satisfied][shouting] A mag visszakerült a páncélterembe!		
+ADMIN-0075	announcer_captureflag_enemyreturned_02.mp3	A mag visszakerült a páncélterembe!	[satisfied]	3.273	12	3.67	LOW	[satisfied] A mag visszakerült a páncélterembe!		
 ADMIN-0076	announcer_captureflag_enemyreturned_03.mp3	A reaktormag újra a páncélteremben van!	[satisfied]	3.299	14	4.24	LOW	[satisfied][emphasis] A reaktormag újra a páncélteremben van!		
 ADMIN-0077	announcer_captureflag_enemyreturned_04.mp3	A reaktormag ismét a páncélteremben van!	[satisfied]	3.404	14	4.11	LOW	[satisfied][emphasis] A reaktormag ismét a páncélteremben van!		
-ADMIN-0078	announcer_captureflag_enemystolen_01.mp3	Riadó! Az ellenség ellopta a magot!	[worried][shouting]	4.161	13	3.12	LOW	[anxious][shouting] Riadó! [angry][shouting] Az ellenség ellopta a magot!		
-ADMIN-0079	announcer_captureflag_enemystolen_02.mp3	Riadó! A magot elvitték!	[worried][shouting]	3.247	9	2.77	LOW	[anxious][shouting] Riadó! [angry][shouting] A magot elvitték!		
+ADMIN-0078	announcer_captureflag_enemystolen_01.mp3	Riadó! Az ellenség ellopta a magot!	[worried][shouting]	4.161	13	3.12	LOW	[anxious][emphasis] Riadó! [angry][emphasis] Az ellenség ellopta a magot!		
+ADMIN-0079	announcer_captureflag_enemystolen_02.mp3	Riadó! A magot elvitték!	[worried][shouting]	3.247	9	2.77	LOW	[anxious][emphasis] Riadó! [angry][emphasis] A magot elvitték!		
 ADMIN-0080	announcer_captureflag_miscspace_01.mp3	Védjék a robotjaikat!	[satisfied]	2.124	8	3.77	LOW	[determined][emphasis] Védjék a robotjaikat!		
 ADMIN-0081	announcer_captureflag_miscspace_02.mp3	Védjék a reaktorukat!	[satisfied]	2.307	8	3.47	LOW	[satisfied] Védjék a reaktorukat!		
-ADMIN-0082	announcer_captureflag_miscspace_03.mp3	Pusztítsák el a robotjaikat!	[satisfied][shouting]	2.333	10	4.29	LOW	[determined][shouting] Pusztítsák el a robotjaikat!		
-ADMIN-0083	announcer_captureflag_miscspace_04.mp3	Pusztítsák el az ellenség robotjait!	[satisfied][shouting]	3.012	12	3.98	LOW	[determined][shouting] Pusztítsák el az ellenség robotjait!		
-ADMIN-0084	announcer_captureflag_miscspace_05.mp3	Gyorsan! Lopják el a reaktorukat!	[satisfied][shouting]	3.117	13	4.17	LOW	[anxious][shouting] Gyorsan! [determined][shouting] Lopják el a reaktorukat!		
-ADMIN-0085	announcer_captureflag_miscspace_06.mp3	Gyorsan! Szerezzék meg a reaktorukat!	[satisfied][shouting]	3.456	14	4.05	LOW	[anxious][shouting] Gyorsan! [determined][shouting] Szerezzék meg a reaktorukat!		
-ADMIN-0086	announcer_captureflag_miscspace_07.mp3	Most! Lopják el a magot!	[satisfied][shouting]	3.613	11	3.04	LOW	[determined][shouting] Most! [determined][shouting] Lopják el a magot!		
-ADMIN-0087	announcer_captureflag_miscspace_08.mp3	Az indítás küszöbön áll!	[satisfied][shouting]	2.150	8	3.72	LOW	[anxious][shouting] Az indítás küszöbön áll!		
+ADMIN-0082	announcer_captureflag_miscspace_03.mp3	Pusztítsák el a robotjaikat!	[satisfied][shouting]	2.333	10	4.29	LOW	[determined][emphasis] Pusztítsák el a robotjaikat!		
+ADMIN-0083	announcer_captureflag_miscspace_04.mp3	Pusztítsák el az ellenség robotjait!	[satisfied][shouting]	3.012	12	3.98	LOW	[determined] Pusztítsák el az ellenség robotjait!		
+ADMIN-0084	announcer_captureflag_miscspace_05.mp3	Gyorsan! Lopják el a reaktorukat!	[satisfied][shouting]	3.117	13	4.17	LOW	[anxious] Gyorsan! [determined] Lopják el a reaktorukat!		
+ADMIN-0085	announcer_captureflag_miscspace_06.mp3	Gyorsan! Szerezzék meg a reaktorukat!	[satisfied][shouting]	3.456	14	4.05	LOW	[anxious] Gyorsan! [determined] Szerezzék meg a reaktorukat!		
+ADMIN-0086	announcer_captureflag_miscspace_07.mp3	Most! Lopják el a magot!	[satisfied][shouting]	3.613	11	3.04	LOW	[determined][emphasis] Most! [determined][emphasis] Lopják el a magot!		
+ADMIN-0087	announcer_captureflag_miscspace_08.mp3	Az indítás küszöbön áll!	[satisfied][shouting]	2.150	8	3.72	LOW	[anxious] Az indítás küszöbön áll!		
 ADMIN-0088	announcer_captureflag_miscspace_09.mp3	Lőjük fel a siklót!	[satisfied][shouting]	2.516	7	2.78	LOW	[determined][emphasis] Lőjük fel a siklót!		
-ADMIN-0089	announcer_captureflag_miscspace_10.mp3	Fel kell lőnünk azt a rakétát!	[satisfied][shouting]	2.881	9	3.12	LOW	[satisfied][shouting] Fel kell lőnünk azt a rakétát!		
-ADMIN-0090	announcer_captureflag_miscspace_11.mp3	Indítsuk el a szállítóhajót!	[satisfied][shouting]	3.325	13	3.91	LOW	[determined][shouting] Indítsuk el a szállítóhajót!		
-ADMIN-0091	announcer_captureflag_miscspace_12.mp3	Állítsák le a kilövést!	[satisfied][shouting]	2.411	8	3.32	LOW	[anxious][shouting] Állítsák le a kilövést!		
-ADMIN-0092	announcer_captureflag_miscspace_13.mp3	Ne hagyják felszállni a hajójukat!	[satisfied][shouting]	3.848	11	2.86	LOW	[satisfied][shouting] Ne hagyják felszállni a hajójukat!		
-ADMIN-0093	announcer_captureflag_miscspace_14.mp3	Akadályozzák meg a rakétájuk indítását!	[satisfied][shouting]	3.691	15	4.06	LOW	[satisfied][shouting] Akadályozzák meg a rakétájuk indítását!		
+ADMIN-0089	announcer_captureflag_miscspace_10.mp3	Fel kell lőnünk azt a rakétát!	[satisfied][shouting]	2.881	9	3.12	LOW	[satisfied][emphasis] Fel kell lőnünk azt a rakétát!		
+ADMIN-0090	announcer_captureflag_miscspace_11.mp3	Indítsuk el a szállítóhajót!	[satisfied][shouting]	3.325	13	3.91	LOW	[determined] Indítsuk el a szállítóhajót!		
+ADMIN-0091	announcer_captureflag_miscspace_12.mp3	Állítsák le a kilövést!	[satisfied][shouting]	2.411	8	3.32	LOW	[anxious][emphasis] Állítsák le a kilövést!		
+ADMIN-0092	announcer_captureflag_miscspace_13.mp3	Ne hagyják felszállni a hajójukat!	[satisfied][shouting]	3.848	11	2.86	LOW	[satisfied] Ne hagyják felszállni a hajójukat!		
+ADMIN-0093	announcer_captureflag_miscspace_14.mp3	Akadályozzák meg a rakétájuk indítását!	[satisfied][shouting]	3.691	15	4.06	LOW	[satisfied][emphasis] Akadályozzák meg a rakétájuk indítását!		
 ADMIN-0094	announcer_captureflag_miscspace_15.mp3	A győzelemhez védjék meg a reaktort!	[satisfied]	3.352	12	3.58	LOW	[satisfied] A győzelemhez védjék meg a reaktort!		
 ADMIN-0095	announcer_captureflag_miscspace_16.mp3	A reaktorunk töltődik! Védjék meg!	[satisfied]	2.725	11	4.04	LOW	[satisfied][emphasis] A reaktorunk töltődik! [satisfied][emphasis] Védjék meg!		
-ADMIN-0096	announcer_captureflag_miscspace_17.mp3	Az ellenség reaktora töltődik! Lopják el a magját!	[satisfied]	4.449	17	3.82	LOW	[satisfied][shouting] Az ellenség reaktora töltődik! [satisfied][shouting] Lopják el a magját!		
-ADMIN-0097	announcer_captureflag_miscspace_18.mp3	Az ellenség reaktora töltődik! Szerezzék meg a magot, most!	[satisfied]	4.971	19	3.82	LOW	[anxious][emphasis] Az ellenség reaktora töltődik! [determined][shouting] Szerezzék meg a magot, most!		
-ADMIN-0098	announcer_captureflag_miscspace_19.mp3	Fogy az időnk!	[satisfied][shouting]	2.725	7	2.57	LOW	[anxious][shouting] Fogy az időnk!		
+ADMIN-0096	announcer_captureflag_miscspace_17.mp3	Az ellenség reaktora töltődik! Lopják el a magját!	[satisfied]	4.449	17	3.82	LOW	[satisfied] Az ellenség reaktora töltődik! [satisfied] Lopják el a magját!		
+ADMIN-0097	announcer_captureflag_miscspace_18.mp3	Az ellenség reaktora töltődik! Szerezzék meg a magot, most!	[satisfied]	4.971	19	3.82	LOW	[anxious][emphasis] Az ellenség reaktora töltődik! [determined] Szerezzék meg a magot, most!		
+ADMIN-0098	announcer_captureflag_miscspace_19.mp3	Fogy az időnk!	[satisfied][shouting]	2.725	7	2.57	LOW	[anxious][emphasis] Fogy az időnk!		
 ADMIN-0099	announcer_captureflag_teamcaptured_01.mp3	Kiváló! Megszereztük az ellenség reaktormagját!	[excited]	4.397	16	3.64	LOW	[delighted][emphasis] Kiváló! [satisfied][emphasis] Megszereztük az ellenség reaktormagját!		
 ADMIN-0100	announcer_captureflag_teamcaptured_02.mp3	Jó. Nálunk van a mag.	[satisfied]	2.934	6	2.04	LOW	[satisfied][emphasis] Jó. [satisfied] Nálunk van a mag.		
-ADMIN-0101	announcer_captureflag_teamdropped_01.mp3	Nem! Elvesztettük a reaktormagot!	[angry][shouting]	4.109	11	2.68	LOW	[angry][shouting] Nem! [anxious][shouting] Elvesztettük a reaktormagot!		
-ADMIN-0102	announcer_captureflag_teamdropped_04.mp3	Idióták! Elejtették az ellenség reaktormagját!	[angry][shouting]	5.154	17	3.30	LOW	[angry][screaming] Idióták! [angry][shouting] Elejtették az ellenség reaktormagját!		
-ADMIN-0103	announcer_captureflag_teamdropped_07.mp3	Riadó! Elvesztettük a magot!	[worried][shouting]	3.587	10	2.79	LOW	[anxious][shouting] Riadó! [angry][shouting] Elvesztettük a magot!		
-ADMIN-0104	announcer_captureflag_teamdropped_08.mp3	Riadó! Elejtettük az ellenség magját!	[worried][shouting]	3.770	13	3.45	LOW	[anxious][shouting] Riadó! [angry][shouting] Elejtettük az ellenség magját!		
+ADMIN-0101	announcer_captureflag_teamdropped_01.mp3	Nem! Elvesztettük a reaktormagot!	[angry][shouting]	4.109	11	2.68	LOW	[angry][emphasis] Nem! [anxious][emphasis] Elvesztettük a reaktormagot!		
+ADMIN-0102	announcer_captureflag_teamdropped_04.mp3	Idióták! Elejtették az ellenség reaktormagját!	[angry][shouting]	5.154	17	3.30	LOW	[angry][shouting] Idióták! [angry][shouting] Elejtették az ellenség reaktormagját!		
+ADMIN-0103	announcer_captureflag_teamdropped_07.mp3	Riadó! Elvesztettük a magot!	[worried][shouting]	3.587	10	2.79	LOW	[anxious] Riadó! [angry] Elvesztettük a magot!		
+ADMIN-0104	announcer_captureflag_teamdropped_08.mp3	Riadó! Elejtettük az ellenség magját!	[worried][shouting]	3.770	13	3.45	LOW	[anxious] Riadó! [angry] Elejtettük az ellenség magját!		
 ADMIN-0105	announcer_captureflag_teamreturned_01.mp3	Visszakerült a reaktormagjuk a páncélterembe!	[satisfied]	3.952	16	4.05	LOW	[disappointed][emphasis] Visszakerült a reaktormagjuk a páncélterembe!		
 ADMIN-0106	announcer_captureflag_teamreturned_02.mp3	Az ellenség magja újra a páncélteremben van!	[satisfied]	3.900	15	3.85	LOW	[disappointed][emphasis] Az ellenség magja újra a páncélteremben van!		
 ADMIN-0107	announcer_captureflag_teamstolen_01.mp3	Megszereztük az ellenséges reaktormagot!	[satisfied]	3.378	14	4.14	LOW	[satisfied][emphasis] Megszereztük az ellenséges reaktormagot!		
-ADMIN-0108	announcer_captureflag_teamstolen_02.mp3	Nálunk van az ellenség magja!	[satisfied]	2.908	9	3.09	LOW	[satisfied][shouting] Nálunk van az ellenség magja!		
-ADMIN-0109	announcer_captureflag_teamstolen_03.mp3	Igen! Nálunk a reaktormag!	[excited]	4.240	9	2.12	LOW	[excited][shouting] Igen! [excited][shouting] Nálunk a reaktormag!		
-ADMIN-0110	announcer_cart_attacker_finalwarning1.mp3	A bomba mindjárt célba ér!	[worried][shouting]	3.979	8	2.01	LOW	[worried][shouting] A bomba mindjárt célba ér!		
-ADMIN-0111	announcer_cart_attacker_finalwarning2.mp3	A bomba a célhoz közelít!	[worried][shouting]	4.292	9	2.10	LOW	[worried][shouting] A bomba a célhoz közelít!		
-ADMIN-0112	announcer_cart_attacker_finalwarning3.mp3	Már csak egy hajszál a cél!	[worried][shouting]	3.952	7	1.77	LOW	[worried][shouting] Már csak egy hajszál a cél!		
-ADMIN-0113	announcer_cart_attacker_finalwarning4.mp3	A bomba majdnem a végállomáson van!	[worried][shouting]	3.874	12	3.10	LOW	[worried][shouting] A bomba majdnem a végállomáson van!		
-ADMIN-0114	announcer_cart_attacker_finalwarning5.mp3	Mindjárt célba ér a bomba!	[worried][shouting][chuckling]	6.460	8	1.24	LOW	[anxious][shouting] Mindjárt célba ér a bomba!		
+ADMIN-0108	announcer_captureflag_teamstolen_02.mp3	Nálunk van az ellenség magja!	[satisfied]	2.908	9	3.09	LOW	[satisfied] Nálunk van az ellenség magja!		
+ADMIN-0109	announcer_captureflag_teamstolen_03.mp3	Igen! Nálunk a reaktormag!	[excited]	4.240	9	2.12	LOW	[excited] Igen! [excited] Nálunk a reaktormag!		
+ADMIN-0110	announcer_cart_attacker_finalwarning1.mp3	A bomba mindjárt célba ér!	[worried][shouting]	3.979	8	2.01	LOW	[worried][emphasis] A bomba mindjárt célba ér!		
+ADMIN-0111	announcer_cart_attacker_finalwarning2.mp3	A bomba a célhoz közelít!	[worried][shouting]	4.292	9	2.10	LOW	[worried][emphasis] A bomba a célhoz közelít!		
+ADMIN-0112	announcer_cart_attacker_finalwarning3.mp3	Már csak egy hajszál a cél!	[worried][shouting]	3.952	7	1.77	LOW	[worried][emphasis] Már csak egy hajszál a cél!		
+ADMIN-0113	announcer_cart_attacker_finalwarning4.mp3	A bomba majdnem a végállomáson van!	[worried][shouting]	3.874	12	3.10	LOW	[worried][emphasis] A bomba majdnem a végállomáson van!		
+ADMIN-0114	announcer_cart_attacker_finalwarning5.mp3	Mindjárt célba ér a bomba!	[worried][shouting][chuckling]	6.460	8	1.24	LOW	[anxious][emphasis] Mindjárt célba ér a bomba!		
 ADMIN-0115	announcer_cart_attacker_warning1.mp3	A bomba ellenőrzőponthoz közeledik.	[worried]	3.508	13	3.71	LOW	[worried] A bomba ellenőrzőponthoz közeledik.		
-ADMIN-0116	announcer_cart_attacker_warning2.mp3	A bomba közelít egy ellenőrzőponthoz!	[worried][shouting]	3.534	13	3.68	LOW	[worried][shouting] A bomba közelít egy ellenőrzőponthoz!		
+ADMIN-0116	announcer_cart_attacker_warning2.mp3	A bomba közelít egy ellenőrzőponthoz!	[worried][shouting]	3.534	13	3.68	LOW	[worried] A bomba közelít egy ellenőrzőponthoz!		
 ADMIN-0117	announcer_cart_attacker_warning3.mp3	A bomba közeledik az ellenőrzőponthoz.	[worried]	3.770	14	3.71	LOW	[worried] A bomba közeledik az ellenőrzőponthoz.		
-ADMIN-0118	announcer_cart_attacker_warning4.mp3	Mindjárt eléri a bomba az ellenőrzőpontot!	[worried][shouting]	3.508	15	4.28	LOW	[worried][shouting] Mindjárt eléri a bomba az ellenőrzőpontot!		
-ADMIN-0119	announcer_cart_defender_finalwarning1.mp3	A bomba mindjárt célba ér! Állítsák meg!	[worried][shouting]	3.874	12	3.10	LOW	[anxious][shouting] A bomba mindjárt célba ér! [angry][shouting] Állítsák meg!		
-ADMIN-0120	announcer_cart_defender_finalwarning2.mp3	A kocsi már a végállomáshoz közelít!	[worried][shouting]	4.214	13	3.08	LOW	[worried][shouting] A kocsi már a végállomáshoz közelít!		
-ADMIN-0121	announcer_cart_defender_finalwarning3.mp3	Mindjárt beér a kocsi!	[worried][shouting]	3.195	7	2.19	LOW	[worried][shouting] Mindjárt beér a kocsi!		
-ADMIN-0122	announcer_cart_defender_finalwarning4.mp3	A bomba a célhoz közelít! Állítsák meg!	[worried][shouting]	4.005	13	3.25	LOW	[anxious][shouting] A bomba a célhoz közelít! [angry][shouting] Állítsák meg!		
-ADMIN-0123	announcer_cart_defender_finalwarning5.mp3	Már majdnem célba ért a kocsi!	[worried][shouting]	3.717	9	2.42	LOW	[worried][shouting] Már majdnem célba ért a kocsi!		
+ADMIN-0118	announcer_cart_attacker_warning4.mp3	Mindjárt eléri a bomba az ellenőrzőpontot!	[worried][shouting]	3.508	15	4.28	LOW	[worried] Mindjárt eléri a bomba az ellenőrzőpontot!		
+ADMIN-0119	announcer_cart_defender_finalwarning1.mp3	A bomba mindjárt célba ér! Állítsák meg!	[worried][shouting]	3.874	12	3.10	LOW	[anxious][emphasis] A bomba mindjárt célba ér! [angry][emphasis] Állítsák meg!		
+ADMIN-0120	announcer_cart_defender_finalwarning2.mp3	A kocsi már a végállomáshoz közelít!	[worried][shouting]	4.214	13	3.08	LOW	[worried] A kocsi már a végállomáshoz közelít!		
+ADMIN-0121	announcer_cart_defender_finalwarning3.mp3	Mindjárt beér a kocsi!	[worried][shouting]	3.195	7	2.19	LOW	[worried] Mindjárt beér a kocsi!		
+ADMIN-0122	announcer_cart_defender_finalwarning4.mp3	A bomba a célhoz közelít! Állítsák meg!	[worried][shouting]	4.005	13	3.25	LOW	[anxious][emphasis] A bomba a célhoz közelít! [angry][emphasis] Állítsák meg!		
+ADMIN-0123	announcer_cart_defender_finalwarning5.mp3	Már majdnem célba ért a kocsi!	[worried][shouting]	3.717	9	2.42	LOW	[worried] Már majdnem célba ért a kocsi!		
 ADMIN-0124	announcer_cart_defender_warning1.mp3	A bomba egy ellenőrzőponthoz közelít.	[worried]	3.169	13	4.10	LOW	[worried] A bomba egy ellenőrzőponthoz közelít.		
-ADMIN-0125	announcer_cart_defender_warning2.mp3	A bomba mindjárt eléri az ellenőrzőpontot!	[worried][shouting]	3.508	15	4.28	LOW	[worried][shouting] A bomba mindjárt eléri az ellenőrzőpontot!		
+ADMIN-0125	announcer_cart_defender_warning2.mp3	A bomba mindjárt eléri az ellenőrzőpontot!	[worried][shouting]	3.508	15	4.28	LOW	[worried] A bomba mindjárt eléri az ellenőrzőpontot!		
 ADMIN-0126	announcer_cart_defender_warning3.mp3	A kocsi egy ellenőrzőponthoz közeledik.	[worried]	3.508	14	3.99	LOW	[worried] A kocsi egy ellenőrzőponthoz közeledik.		
-ADMIN-0127	announcer_cart_defender_warning4.mp3	A kocsi az ellenőrzőponthoz közelít!	[worried][shouting]	2.934	13	4.43	LOW	[worried][shouting] A kocsi az ellenőrzőponthoz közelít!		
+ADMIN-0127	announcer_cart_defender_warning4.mp3	A kocsi az ellenőrzőponthoz közelít!	[worried][shouting]	2.934	13	4.43	LOW	[worried][emphasis] A kocsi az ellenőrzőponthoz közelít!		
 ADMIN-0128	announcer_cart_defender_warning5.mp3	A bomba az ellenőrzőponthoz közelít.	[worried]	3.691	13	3.52	LOW	[worried] A bomba az ellenőrzőponthoz közelít.		
-ADMIN-0129	announcer_cart_defender_warning6.mp3	A bomba az ellenőrzőponthoz közelít!	[worried][shouting]	2.908	13	4.47	LOW	[worried][shouting] A bomba az ellenőrzőponthoz közelít!		
-ADMIN-0130	announcer_control_point_warning.mp3	Riadó! Az ellenőrzőpontunkat elfoglalják.	[worried][shouting]	3.979	15	3.77	LOW	[anxious][shouting] Riadó! [worried][emphasis] Az ellenőrzőpontunkat elfoglalják.		
-ADMIN-0131	announcer_control_point_warning2.mp3	Riadó! Az ellenőrzőpontért harc folyik.	[worried][shouting]	3.900	13	3.33	LOW	[anxious][shouting] Riadó! [worried][emphasis] Az ellenőrzőpontért harc folyik.		
-ADMIN-0132	announcer_control_point_warning3.mp3	Riadó! Az ellenőrzőpontot elfoglalják.	[worried][shouting]	3.691	14	3.79	LOW	[anxious][shouting] Riadó! [worried][emphasis] Az ellenőrzőpontot elfoglalják.		
-ADMIN-0133	announcer_dec_failure01.mp3	A barátkozásukkal elárultak engem.	[angry]	3.587	13	3.62	LOW	[angry][shouting] A barátkozásukkal elárultak engem.		
-ADMIN-0134	announcer_dec_failure02.mp3	Elárulták a bizalmamat! Mindnyájan!	[angry][shouting]	4.788	12	2.51	LOW	[angry][shouting] Elárulták a bizalmamat! [disappointed][shouting] Mindnyájan!		
+ADMIN-0129	announcer_cart_defender_warning6.mp3	A bomba az ellenőrzőponthoz közelít!	[worried][shouting]	2.908	13	4.47	LOW	[worried][emphasis] A bomba az ellenőrzőponthoz közelít!		
+ADMIN-0130	announcer_control_point_warning.mp3	Riadó! Az ellenőrzőpontunkat elfoglalják.	[worried][shouting]	3.979	15	3.77	LOW	[anxious] Riadó! [worried][emphasis] Az ellenőrzőpontunkat elfoglalják.		
+ADMIN-0131	announcer_control_point_warning2.mp3	Riadó! Az ellenőrzőpontért harc folyik.	[worried][shouting]	3.900	13	3.33	LOW	[anxious] Riadó! [worried][emphasis] Az ellenőrzőpontért harc folyik.		
+ADMIN-0132	announcer_control_point_warning3.mp3	Riadó! Az ellenőrzőpontot elfoglalják.	[worried][shouting]	3.691	14	3.79	LOW	[anxious] Riadó! [worried][emphasis] Az ellenőrzőpontot elfoglalják.		
+ADMIN-0133	announcer_dec_failure01.mp3	A barátkozásukkal elárultak engem.	[angry]	3.587	13	3.62	LOW	[angry][emphasis] A barátkozásukkal elárultak engem.		
+ADMIN-0134	announcer_dec_failure02.mp3	Elárulták a bizalmamat! Mindnyájan!	[angry][shouting]	4.788	12	2.51	LOW	[angry][emphasis] Elárulták a bizalmamat! [disappointed][emphasis] Mindnyájan!		
 ADMIN-0135	announcer_dec_kill01.mp3	Igen, jó.	[excited]	2.646	3	1.13	LOW	[excited] Igen, jó.		
-ADMIN-0136	announcer_dec_kill02.mp3	Igen, jó!	[excited][shouting]	2.176	3	1.38	LOW	[excited][shouting] Igen, jó!		
-ADMIN-0137	announcer_dec_kill03.mp3	Igen, igen! Még!	[excited][shouting]	3.508	5	1.43	LOW	[excited][shouting] Igen, igen! [excited][shouting] Még!		
-ADMIN-0138	announcer_dec_kill04.mp3	Igen, igen! Ez az!	[excited][shouting]	2.777	6	2.16	LOW	[excited][shouting] Igen, igen! [excited][shouting] Ez az!		
-ADMIN-0139	announcer_dec_kill05.mp3	Igen! Csak így!	[excited][shouting]	3.247	5	1.54	LOW	[excited][shouting] Igen! [excited][shouting] Csak így!		
-ADMIN-0140	announcer_dec_kill06.mp3	Igen, pontosan!	[excited][shouting]	2.307	5	2.17	LOW	[excited][shouting] Igen, pontosan!		
-ADMIN-0141	announcer_dec_kill07.mp3	Ölje meg! Vágja le, mint egy kutyát!	[excited][shouting]	4.135	10	2.42	LOW	[excited][shouting] Ölje meg! [angry][screaming] Vágja le, mint egy kutyát!		
-ADMIN-0142	announcer_dec_kill08.mp3	Alázza meg! Törje szét a csontjait!	[excited][shouting]	4.971	11	2.21	LOW	[excited][shouting] Alázza meg! [angry][shouting] Törje szét a csontjait!		
-ADMIN-0143	announcer_dec_kill09.mp3	Ölje meg! Újra! És újra!	[excited][shouting]	4.762	8	1.68	LOW	[excited][shouting] Ölje meg! [excited][shouting] Újra! [excited][screaming] És újra!		
+ADMIN-0136	announcer_dec_kill02.mp3	Igen, jó!	[excited][shouting]	2.176	3	1.38	LOW	[excited] Igen, jó!		
+ADMIN-0137	announcer_dec_kill03.mp3	Igen, igen! Még!	[excited][shouting]	3.508	5	1.43	LOW	[excited][emphasis] Igen, igen! [excited][emphasis] Még!		
+ADMIN-0138	announcer_dec_kill04.mp3	Igen, igen! Ez az!	[excited][shouting]	2.777	6	2.16	LOW	[excited][emphasis] Igen, igen! [excited][emphasis] Ez az!		
+ADMIN-0139	announcer_dec_kill05.mp3	Igen! Csak így!	[excited][shouting]	3.247	5	1.54	LOW	[excited] Igen! [excited] Csak így!		
+ADMIN-0140	announcer_dec_kill06.mp3	Igen, pontosan!	[excited][shouting]	2.307	5	2.17	LOW	[excited][emphasis] Igen, pontosan!		
+ADMIN-0141	announcer_dec_kill07.mp3	Ölje meg! Vágja le, mint egy kutyát!	[excited][shouting]	4.135	10	2.42	LOW	[excited][shouting] Ölje meg! [angry][shouting] Vágja le, mint egy kutyát!		
+ADMIN-0142	announcer_dec_kill08.mp3	Alázza meg! Törje szét a csontjait!	[excited][shouting]	4.971	11	2.21	LOW	[excited][emphasis] Alázza meg! [angry][emphasis] Törje szét a csontjait!		
+ADMIN-0143	announcer_dec_kill09.mp3	Ölje meg! Újra! És újra!	[excited][shouting]	4.762	8	1.68	LOW	[excited][shouting] Ölje meg! [excited][shouting] Újra! [excited][shouting] És újra!		
 ADMIN-0144	announcer_dec_kill10.mp3	Jó, nagyon jó. De ne feledje: nekem dolgozik.	[excited]	6.147	14	2.28	LOW	[satisfied][excited] Jó, nagyon jó. [determined][emphasis] De ne feledje: nekem dolgozik.		
 ADMIN-0145	announcer_dec_kill11.mp3	Ő az ellenség. Ezt jegyezze meg!	[excited][shouting]	4.841	13	2.69	LOW	[angry][shouting] Ő az ellenség. [determined][shouting] Ezt jegyezze meg!		
-ADMIN-0146	announcer_dec_kill12.mp3	Maga nem a barátja. Maga gyilkos!	[excited][shouting]	4.240	11	2.59	LOW	[angry][shouting] Maga nem a barátja. [angry][screaming] Maga gyilkos!		
-ADMIN-0147	announcer_dec_kill13.mp3	Igen! Jó!	[excited][shouting]	2.568	3	1.17	LOW	[excited][shouting] Igen! [excited][shouting] Jó!		
-ADMIN-0148	announcer_dec_kill14.mp3	Igen, még!	[excited][shouting]	1.967	3	1.53	LOW	[excited][shouting] Igen, még!		
-ADMIN-0149	announcer_dec_kill15.mp3	Igen! Jó!	[excited][shouting]	2.777	3	1.08	LOW	[excited][shouting] Igen! [excited][shouting] Jó!		
+ADMIN-0146	announcer_dec_kill12.mp3	Maga nem a barátja. Maga gyilkos!	[excited][shouting]	4.240	11	2.59	LOW	[angry][emphasis] Maga nem a barátja. [angry][emphasis] Maga gyilkos!		
+ADMIN-0147	announcer_dec_kill13.mp3	Igen! Jó!	[excited][shouting]	2.568	3	1.17	LOW	[excited] Igen! [excited] Jó!		
+ADMIN-0148	announcer_dec_kill14.mp3	Igen, még!	[excited][shouting]	1.967	3	1.53	LOW	[excited][emphasis] Igen, még!		
+ADMIN-0149	announcer_dec_kill15.mp3	Igen! Jó!	[excited][shouting]	2.777	3	1.08	LOW	[excited][emphasis] Igen! [excited][emphasis] Jó!		
 ADMIN-0150	announcer_dec_missionbegins10s01.mp3	Tíz másodperc, és véget ér a barátkozás.	[determined]	3.744	13	3.47	LOW	[determined][emphasis] Tíz másodperc, és véget ér a barátkozás.		
 ADMIN-0151	announcer_dec_missionbegins30s01.mp3	Fél perc múlva vége a barátkozásnak.	[determined]	3.404	15	4.41	LOW	[determined][emphasis] Fél perc múlva vége a barátkozásnak.		
 ADMIN-0152	announcer_dec_missionbegins30s02.mp3	Az árulást nem tűröm.	[determined]	3.508	7	2.00	LOW	[angry][determined] Az árulást nem tűröm.		
 ADMIN-0153	announcer_dec_missionbegins30s03.mp3	Előlem nem bújhatnak el, zsoldosok. Megfizetnek érte.	[disdainful]	5.415	17	3.14	LOW	[disdainful][emphasis] Előlem nem bújhatnak el, zsoldosok. [angry][emphasis] Megfizetnek érte.		
-ADMIN-0154	announcer_dec_missionbegins30s04.mp3	Mindig csak csalódást okoznak! Csalás! Lopás! Barátkozás!	[disdainful][shouting]	7.322	17	2.32	LOW	[disappointed][shouting] Mindig csak csalódást okoznak! [disdainful][shouting] Csalás! [disdainful][shouting] Lopás! [disgusted][shouting] Barátkozás!		
+ADMIN-0154	announcer_dec_missionbegins30s04.mp3	Mindig csak csalódást okoznak! Csalás! Lopás! Barátkozás!	[disdainful][shouting]	7.322	17	2.32	LOW	[disappointed] Mindig csak csalódást okoznak! [disdainful] Csalás! [disdainful] Lopás! [disgusted] Barátkozás!		
 ADMIN-0155	announcer_dec_missionbegins30s05.mp3	Még van idő. Öljék meg a barátjukat. Hallgassanak a lelkiismeretükre!	[disdainful][shouting]	7.505	24	3.20	LOW	[calm][emphasis] Még van idő. [determined] Öljék meg a barátjukat. [mocking][emphasis] Hallgassanak a lelkiismeretükre!		
-ADMIN-0156	announcer_dec_missionbegins30s06.mp3	Én vagy ő. A fizetésüket tőlem kapják. Válasszanak!	[disdainful][shouting]	5.494	17	3.09	LOW	[determined][shouting] Én vagy ő. [disdainful] A fizetésüket tőlem kapják. [angry][shouting] Válasszanak!		
-ADMIN-0157	announcer_dec_missionbegins60s01.mp3	Riadó! Barátkozást észleltünk. Megszüntetjük.	[disdainful][shouting]	6.539	14	2.14	LOW	[anxious][shouting] Riadó! [disdainful][shouting] Barátkozást észleltünk. [angry][shouting] Megszüntetjük.		
+ADMIN-0156	announcer_dec_missionbegins30s06.mp3	Én vagy ő. A fizetésüket tőlem kapják. Válasszanak!	[disdainful][shouting]	5.494	17	3.09	LOW	[determined] Én vagy ő. [disdainful] A fizetésüket tőlem kapják. [angry] Válasszanak!		
+ADMIN-0157	announcer_dec_missionbegins60s01.mp3	Riadó! Barátkozást észleltünk. Megszüntetjük.	[disdainful][shouting]	6.539	14	2.14	LOW	[anxious] Riadó! [disdainful] Barátkozást észleltünk. [angry] Megszüntetjük.		
 ADMIN-0158	announcer_dec_missionbegins60s02.mp3	Előlem nem bújhatnak el, zsoldosok. Megfizetnek érte.	[disdainful]	7.505	17	2.27	LOW	[disdainful][emphasis] Előlem nem bújhatnak el, zsoldosok. [angry][emphasis] Megfizetnek érte.		
-ADMIN-0159	announcer_dec_missionbegins60s03.mp3	Figyelem! Barátkozást észleltünk!	[disdainful][shouting]	3.822	10	2.62	LOW	[disdainful][shouting] Figyelem! [disgusted][shouting] Barátkozást észleltünk!		
-ADMIN-0160	announcer_dec_missionbegins60s04.mp3	Hogy merték elárulni engem?!	[disdainful][shouting][doubtful]	3.143	9	2.86	LOW	[angry][screaming] Hogy merték elárulni engem?!		
+ADMIN-0159	announcer_dec_missionbegins60s03.mp3	Figyelem! Barátkozást észleltünk!	[disdainful][shouting]	3.822	10	2.62	LOW	[disdainful] Figyelem! [disgusted] Barátkozást észleltünk!		
+ADMIN-0160	announcer_dec_missionbegins60s04.mp3	Hogy merték elárulni engem?!	[disdainful][shouting][doubtful]	3.143	9	2.86	LOW	[angry][emphasis] Hogy merték elárulni engem?!		
 ADMIN-0161	announcer_dec_missionbegins60s05.mp3	A barátkozás szerződésszegés! Személy szerint nagyon, nagyon csalódtam magukban.	[disdainful]	13.644	30	2.20	LOW	[disdainful][emphasis] A barátkozás szerződésszegés! [disappointed][emphasis] Személy szerint nagyon, nagyon csalódtam magukban.		
-ADMIN-0162	announcer_dec_missionbegins60s06.mp3	Nem nevezek meg senkit. Egyesek elárultak, ezért meg kell halniuk. Mindenki más megfelelően teljesített.	[disdainful]	15.316	35	2.29	LOW	[disdainful][shouting] Nem nevezek meg senkit. [angry][shouting] Egyesek elárultak, ezért meg kell halniuk. [indifferent] Mindenki más megfelelően teljesített.		
+ADMIN-0162	announcer_dec_missionbegins60s06.mp3	Nem nevezek meg senkit. Egyesek elárultak, ezért meg kell halniuk. Mindenki más megfelelően teljesített.	[disdainful]	15.316	35	2.29	LOW	[disdainful] Nem nevezek meg senkit. [angry] Egyesek elárultak, ezért meg kell halniuk. [indifferent] Mindenki más megfelelően teljesített.		
 ADMIN-0163	announcer_dec_success01.mp3	Sikeres! A barátkozásuk ellenére.	[disdainful]	4.057	12	2.96	LOW	[satisfied][emphasis] Sikeres! [disdainful] A barátkozásuk ellenére.		
 ADMIN-0164	announcer_dec_success02.mp3	Sikeres! Nem a nagy barátság érdeme.	[disdainful]	5.781	17	2.94	LOW	[satisfied][emphasis] Sikeres! [sarcastic] Nem a nagy barátság érdeme.		
 ADMIN-0165	announcer_defend_controlpoints.mp3	Védjék az ellenőrzőpontjainkat.	[confident]	2.725	11	4.04	LOW	[determined][emphasis] Védjék az ellenőrzőpontjainkat.		
@@ -186,25 +186,25 @@ ADMIN-0184	announcer_failed_prepare_sudden_death.mp3	Elbuktak. Hirtelen halál k
 ADMIN-0185	announcer_failed_stalemate.mp3	Elbuktak. Döntetlen.	[confident]	2.333	4	1.71	LOW	[disappointed] Elbuktak. [disdainful] Döntetlen.		
 ADMIN-0186	announcer_failure.mp3	Kudarc.	[angry]	1.941	2	1.03	LOW	[disappointed][disdainful] Kudarc.		
 ADMIN-0187	announcer_last_flag.mp3	Az utolsó pontunkat foglalják!	[confident][shouting]	2.699	10	3.71	LOW	[anxious][emphasis] Az utolsó pontunkat foglalják!		
-ADMIN-0188	announcer_last_flag2.mp3	Harc folyik az utolsó pontunkért!	[confident][shouting]	2.908	10	3.44	LOW	[confident][shouting] Harc folyik az utolsó pontunkért!		
+ADMIN-0188	announcer_last_flag2.mp3	Harc folyik az utolsó pontunkért!	[confident][shouting]	2.908	10	3.44	LOW	[confident] Harc folyik az utolsó pontunkért!		
 ADMIN-0189	announcer_map.enemyclosetowinning_01.mp3	Az ellenség reaktora hamarosan üzemel!	[angry][shouting]	3.979	15	3.77	LOW	[angry][shouting] Az ellenség reaktora hamarosan üzemel!		
 ADMIN-0190	announcer_map.enemyclosetowinning_02.mp3	Nem! Az ellenség reaktora mindjárt üzemel!	[angry][shouting]	3.744	14	3.74	LOW	[angry][shouting] Nem! [angry][shouting] Az ellenség reaktora mindjárt üzemel!		
-ADMIN-0191	announcer_map.enemyclosetowinning_03.mp3	Az ellenség reaktora majdnem kész!	[angry][shouting]	3.195	13	4.07	LOW	[anxious][shouting] Az ellenség reaktora majdnem kész!		
-ADMIN-0192	announcer_map.enemyclosetowinning_05.mp3	Gyorsan! Az ellenség reaktora mindjárt elindul!	[angry][shouting]	4.083	17	4.16	LOW	[anxious][shouting] Gyorsan! [angry][shouting] Az ellenség reaktora mindjárt elindul!		
+ADMIN-0191	announcer_map.enemyclosetowinning_03.mp3	Az ellenség reaktora majdnem kész!	[angry][shouting]	3.195	13	4.07	LOW	[anxious][emphasis] Az ellenség reaktora majdnem kész!		
+ADMIN-0192	announcer_map.enemyclosetowinning_05.mp3	Gyorsan! Az ellenség reaktora mindjárt elindul!	[angry][shouting]	4.083	17	4.16	LOW	[anxious][emphasis] Gyorsan! [angry][emphasis] Az ellenség reaktora mindjárt elindul!		
 ADMIN-0193	announcer_map.teamclosetowinning_01.mp3	A reaktorunk hamarosan üzemel!	[angry][shouting]	4.449	12	2.70	LOW	[excited][shouting] A reaktorunk hamarosan üzemel!		
-ADMIN-0194	announcer_map.teamclosetowinning_02.mp3	Igen! A reaktorunk majdnem üzemel!	[excited][shouting]	4.214	12	2.85	LOW	[excited][shouting] Igen! [excited][shouting] A reaktorunk majdnem üzemel!		
-ADMIN-0195	announcer_map.teamclosetowinning_03.mp3	A reaktorunk majdnem üzemel!	[angry][shouting]	3.352	10	2.98	LOW	[excited][shouting] A reaktorunk majdnem üzemel!		
+ADMIN-0194	announcer_map.teamclosetowinning_02.mp3	Igen! A reaktorunk majdnem üzemel!	[excited][shouting]	4.214	12	2.85	LOW	[excited] Igen! [excited] A reaktorunk majdnem üzemel!		
+ADMIN-0195	announcer_map.teamclosetowinning_03.mp3	A reaktorunk majdnem üzemel!	[angry][shouting]	3.352	10	2.98	LOW	[excited] A reaktorunk majdnem üzemel!		
 ADMIN-0196	announcer_map_intro_02.mp3	Pusztítsák el a robotokat, gyűjtsék be a magokat, és hozzák vissza az elveszetteket!	[confident]	9.517	37	3.89	LOW	[confident][emphasis] Pusztítsák el a robotokat, gyűjtsék be a magokat, [determined][emphasis] és hozzák vissza az elveszetteket!		
 ADMIN-0197	announcer_mvm_eng_tele_activated01.mp3	Robotteleport aktiválva!	[worried][shouting]	3.221	9	2.79	LOW	[anxious][emphasis] Robotteleport aktiválva!		
 ADMIN-0198	announcer_mvm_eng_tele_activated02.mp3	Teleporter épült a robotoknál!	[worried]	3.796	12	3.16	LOW	[anxious][emphasis] Teleporter épült a robotoknál!		
 ADMIN-0199	announcer_mvm_eng_tele_activated03.mp3	Ellenséges teleporter aktiválva! Pusztítsák el!	[worried][shouting]	3.691	16	4.33	LOW	[anxious][shouting] Ellenséges teleporter aktiválva! [angry][shouting] Pusztítsák el!		
 ADMIN-0200	announcer_mvm_eng_tele_activated04.mp3	Robotteleporter működik! Semmisítsék meg!	[worried][shouting]	3.822	14	3.66	LOW	[anxious][shouting] Robotteleporter működik! [angry][shouting] Semmisítsék meg!		
-ADMIN-0201	announcer_mvm_eng_tele_activated05.mp3	Robotteleporter aktiválva!	[worried][shouting]	2.751	10	3.64	LOW	[worried][shouting] Robotteleporter aktiválva!		
+ADMIN-0201	announcer_mvm_eng_tele_activated05.mp3	Robotteleporter aktiválva!	[worried][shouting]	2.751	10	3.64	LOW	[worried][emphasis] Robotteleporter aktiválva!		
 ADMIN-0202	announcer_mvm_engbot_another01.mp3	Újabb Mérnök-bot érkezett!	[worried]	3.195	8	2.50	LOW	[worried][emphasis] Újabb Mérnök-bot érkezett!		
 ADMIN-0203	announcer_mvm_engbot_another02.mp3	Újabb Mérnök-bot teleportált be!	[worried]	3.744	10	2.67	LOW	[worried][emphasis] Újabb Mérnök-bot teleportált be!		
 ADMIN-0204	announcer_mvm_engbot_arrive01.mp3	Mérnök-bot érkezett!	[worried]	3.508	6	1.71	LOW	[worried] Mérnök-bot érkezett!		
 ADMIN-0205	announcer_mvm_engbot_arrive02.mp3	Mérnök-bot teleportált be!	[worried]	3.404	8	2.35	LOW	[worried][emphasis] Mérnök-bot teleportált be!		
-ADMIN-0206	announcer_mvm_engbot_arrive03.mp3	Mérnök-bot! Öljék meg, mielőtt kész a teleporter!	[worried][shouting]	6.512	15	2.30	LOW	[anxious][shouting] Mérnök-bot! [determined][shouting] Öljék meg, mielőtt kész a teleporter!		
+ADMIN-0206	announcer_mvm_engbot_arrive03.mp3	Mérnök-bot! Öljék meg, mielőtt kész a teleporter!	[worried][shouting]	6.512	15	2.30	LOW	[anxious][emphasis] Mérnök-bot! [determined][emphasis] Öljék meg, mielőtt kész a teleporter!		
 ADMIN-0207	announcer_mvm_engbot_dead_notele01.mp3	A Mérnök-bot halott. Kitűnő.	[satisfied]	4.135	9	2.18	LOW	[satisfied] A Mérnök-bot halott. [satisfied] Kitűnő.		
 ADMIN-0208	announcer_mvm_engbot_dead_notele02.mp3	Mérnök-bot kiiktatva.	[satisfied]	3.090	7	2.27	LOW	[satisfied] Mérnök-bot kiiktatva.		
 ADMIN-0209	announcer_mvm_engbot_dead_notele03.mp3	Mérnök-bot kiiktatva. Szép munka.	[satisfied]	4.423	10	2.26	LOW	[satisfied] Mérnök-bot kiiktatva. [satisfied] Szép munka.		
@@ -219,12 +219,12 @@ ADMIN-0217	announcer_mvm_engbots_dead_tele02.mp3	Mérnök-botok kiiktatva! Most 
 ADMIN-0218	announcer_overtime.mp3	Hosszabbítás.	[confident]	1.810	4	2.21	LOW	[confident][emphasis] Hosszabbítás.		
 ADMIN-0219	announcer_overtime2.mp3	Hosszabbítás!	[confident]	2.098	4	1.91	LOW	[confident][emphasis] Hosszabbítás!		
 ADMIN-0220	announcer_overtime3.mp3	Hosszabbítás.	[confident]	2.359	4	1.70	LOW	[determined][emphasis] Hosszabbítás.		
-ADMIN-0221	announcer_overtime4.mp3	Hosszabbítás.	[confident]	2.699	4	1.48	LOW	[confident][shouting] Hosszabbítás.		
-ADMIN-0222	announcer_plr_finalstageoutcome01.mp3	Győztünk!	[excited]	3.456	2	0.58	LOW	[delighted][shouting] Győztünk!		
+ADMIN-0221	announcer_overtime4.mp3	Hosszabbítás.	[confident]	2.699	4	1.48	LOW	[confident] Hosszabbítás.		
+ADMIN-0222	announcer_plr_finalstageoutcome01.mp3	Győztünk!	[excited]	3.456	2	0.58	LOW	[delighted][emphasis] Győztünk!		
 ADMIN-0223	announcer_plr_finalstageoutcome02.mp3	Maguk vesztettek!	[confident]	4.266	5	1.17	LOW	[disdainful][emphasis] Maguk vesztettek!		
-ADMIN-0224	announcer_plr_finalstagestart01.mp3	A döntő futam elkezdődött! Két perc előnyünk van!	[confident]	5.624	15	2.67	LOW	[excited][shouting] A döntő futam elkezdődött! [confident][shouting] Két perc előnyünk van!		
+ADMIN-0224	announcer_plr_finalstagestart01.mp3	A döntő futam elkezdődött! Két perc előnyünk van!	[confident]	5.624	15	2.67	LOW	[excited][emphasis] A döntő futam elkezdődött! [confident][emphasis] Két perc előnyünk van!		
 ADMIN-0225	announcer_plr_finalstagestart02.mp3	Elkezdődött a döntő futam! Fél perc előnyünk van!	[confident]	5.415	18	3.32	LOW	[confident][emphasis] Elkezdődött a döntő futam! [confident][emphasis] Fél perc előnyünk van!		
-ADMIN-0226	announcer_plr_finalstagestart03.mp3	Elkezdődött a döntő futam! Hatvan másodperc előnyünk van!	[confident]	5.729	18	3.14	LOW	[excited][shouting] Elkezdődött a döntő futam! [confident][shouting] Hatvan másodperc előnyünk van!		
+ADMIN-0226	announcer_plr_finalstagestart03.mp3	Elkezdődött a döntő futam! Hatvan másodperc előnyünk van!	[confident]	5.729	18	3.14	LOW	[excited][emphasis] Elkezdődött a döntő futam! [confident][emphasis] Hatvan másodperc előnyünk van!		
 ADMIN-0227	announcer_plr_finalstagestart04.mp3	Kezdődik a döntő futam, de a kocsink két percig még áll!	[confident]	6.225	17	2.73	LOW	[confident] Kezdődik a döntő futam, de a kocsink két percig még áll!		
 ADMIN-0228	announcer_plr_finalstagestart05.mp3	A döntő futam indul, de a kocsink fél percig áll!	[confident]	6.721	20	2.98	LOW	[confident][emphasis] A döntő futam indul, de a kocsink fél percig áll!		
 ADMIN-0229	announcer_plr_finalstagestart06.mp3	Kezdődik a döntő futam, de a kocsink egy percig még áll!	[confident]	7.061	17	2.41	LOW	[confident] Kezdődik a döntő futam, de a kocsink egy percig még áll!		
@@ -237,11 +237,11 @@ ADMIN-0235	announcer_plr_racegeneral01.mp3	Már zárkóznak fel!	[confident]	3.2
 ADMIN-0236	announcer_plr_racegeneral02.mp3	Lemaradtak!	[confident]	3.796	4	1.05	LOW	[worried][emphasis] Lemaradtak!		
 ADMIN-0237	announcer_plr_racegeneral03.mp3	Mindjárt utolérik őket!	[confident]	3.430	8	2.33	LOW	[excited][emphasis] Mindjárt utolérik őket!		
 ADMIN-0238	announcer_plr_racegeneral04.mp3	Felzárkóznak!	[confident]	3.117	4	1.28	LOW	[anxious][emphasis] Felzárkóznak!		
-ADMIN-0239	announcer_plr_racegeneral05.mp3	Fej fej mellett!	[confident]	3.717	4	1.08	LOW	[excited][shouting] Fej fej mellett!		
+ADMIN-0239	announcer_plr_racegeneral05.mp3	Fej fej mellett!	[confident]	3.717	4	1.08	LOW	[excited][emphasis] Fej fej mellett!		
 ADMIN-0240	announcer_plr_racegeneral06.mp3	Szoros verseny lesz!	[confident]	3.665	5	1.36	LOW	[confident] Szoros verseny lesz!		
-ADMIN-0241	announcer_plr_racegeneral07.mp3	Nyomás. Nyomás!	[confident][shouting]	3.952	4	1.01	LOW	[confident][shouting] Nyomás. [confident][shouting] Nyomás!		
+ADMIN-0241	announcer_plr_racegeneral07.mp3	Nyomás. Nyomás!	[confident][shouting]	3.952	4	1.01	LOW	[confident] Nyomás. [confident] Nyomás!		
 ADMIN-0242	announcer_plr_racegeneral08.mp3	Ez nem verseny. Ez háború!	[confident]	3.952	8	2.02	LOW	[determined] Ez nem verseny. [angry][shouting] Ez háború!		
-ADMIN-0243	announcer_plr_racegeneral09.mp3	Még erősebben tolják!	[confident]	3.325	7	2.11	LOW	[determined][shouting] Még erősebben tolják!		
+ADMIN-0243	announcer_plr_racegeneral09.mp3	Még erősebben tolják!	[confident]	3.325	7	2.11	LOW	[determined][emphasis] Még erősebben tolják!		
 ADMIN-0244	announcer_plr_racegeneral10.mp3	Nyomás! Minden erejükkel!	[confident]	4.814	8	1.66	LOW	[confident][shouting] Nyomás! [confident][shouting] Minden erejükkel!		
 ADMIN-0245	announcer_plr_racegeneral11.mp3	Mindjárt az utolsó szakaszon vannak!	[confident]	3.952	11	2.78	LOW	[confident] Mindjárt az utolsó szakaszon vannak!		
 ADMIN-0246	announcer_plr_racegeneral12.mp3	Az utolsó szakaszhoz értek!	[confident]	3.613	9	2.49	LOW	[confident] Az utolsó szakaszhoz értek!		
@@ -249,7 +249,7 @@ ADMIN-0247	announcer_plr_racegeneral13.mp3	Ezzel a tempóval sosem érik utol ő
 ADMIN-0248	announcer_plr_racegeneral14.mp3	Hatalmas az előnyük!	[confident]	3.952	10	2.53	LOW	[satisfied][emphasis] Hatalmas az előnyük!		
 ADMIN-0249	announcer_plr_racegeneral15.mp3	Olvad az előnyük!	[confident]	4.031	6	1.49	LOW	[confident][emphasis] Olvad az előnyük!		
 ADMIN-0250	announcer_plr_secondstageoutcome01.mp3	Siker! Előnyünk lesz a döntő futamban!	[confident]	6.356	12	1.89	LOW	[confident][emphasis] Siker! [confident][emphasis] Előnyünk lesz a döntő futamban!		
-ADMIN-0251	announcer_plr_secondstageoutcome02.mp3	Sikeres! Most döntetlen az állás!	[confident]	4.919	9	1.83	LOW	[satisfied] Sikeres! [confident][emphasis] Most döntetlen az állás!		
+ADMIN-0251	announcer_plr_secondstageoutcome02.mp3	Sikeres! Most döntetlen az állás!	[confident]	4.919	9	1.83	LOW	[satisfied][shouting] Sikeres! [confident][emphasis][shouting] Most döntetlen az állás!		
 ADMIN-0252	announcer_plr_secondstageoutcome03.mp3	Kudarc! Most döntetlen az állás!	[confident]	4.161	9	2.16	LOW	[disappointed] Kudarc! [calm][emphasis] Most döntetlen az állás!		
 ADMIN-0253	announcer_plr_secondstageoutcome04.mp3	Elbuktak! Az ellenségnek lesz előnye a döntő futamban!	[confident]	7.218	18	2.49	LOW	[disappointed][emphasis] Elbuktak! [worried][emphasis] Az ellenségnek lesz előnye a döntő futamban!		
 ADMIN-0254	announcer_sd_drop_site01.mp3	Az Australium visszakerült a lerakóhelyre.	[confident]	4.031	16	3.97	LOW	[confident] Az Australium visszakerült a lerakóhelyre.		
@@ -261,39 +261,39 @@ ADMIN-0259	announcer_sd_drop_site06.mp3	A szerkezet felvehető. Indulás!	[confi
 ADMIN-0260	announcer_sd_generic_success_fail01.mp3	Sikeres. Leszállítottuk az Australiumot.	[satisfied]	4.318	14	3.24	LOW	[satisfied] Sikeres. [proud][emphasis] Leszállítottuk az Australiumot.		
 ADMIN-0261	announcer_sd_generic_success_fail02.mp3	Sikeres. Leszállítottuk a szerkezetet.	[satisfied]	3.534	12	3.40	LOW	[satisfied] Sikeres. [proud][emphasis] Leszállítottuk a szerkezetet.		
 ADMIN-0262	announcer_sd_generic_success_fail03.mp3	Sikeres. Leszállítottuk a szerkezetet.	[satisfied]	4.397	12	2.73	LOW	[satisfied] Sikeres. [proud][emphasis] Leszállítottuk a szerkezetet.		
-ADMIN-0263	announcer_sd_generic_success_fail04.mp3	Nem! Az ellenség leszállította az Australiumot!	[satisfied]	4.553	17	3.73	LOW	[angry][shouting] Nem! [anxious][emphasis] Az ellenség leszállította az Australiumot!		
-ADMIN-0264	announcer_sd_generic_success_fail05.mp3	Nem! Az ellenség leszállította a szerkezetet!	[satisfied]	4.135	15	3.63	LOW	[angry][shouting] Nem! [anxious][emphasis] Az ellenség leszállította a szerkezetet!		
+ADMIN-0263	announcer_sd_generic_success_fail04.mp3	Nem! Az ellenség leszállította az Australiumot!	[satisfied]	4.553	17	3.73	LOW	[angry][emphasis] Nem! [anxious][emphasis] Az ellenség leszállította az Australiumot!		
+ADMIN-0264	announcer_sd_generic_success_fail05.mp3	Nem! Az ellenség leszállította a szerkezetet!	[satisfied]	4.135	15	3.63	LOW	[angry][emphasis] Nem! [anxious][emphasis] Az ellenség leszállította a szerkezetet!		
 ADMIN-0265	announcer_sd_misc_nags01.mp3	Az Australiumot a rakétához!	[confident]	3.038	12	3.95	LOW	[determined][shouting] Az Australiumot a rakétához!		
-ADMIN-0266	announcer_sd_misc_nags02.mp3	Vigyék a bőröndöt a rakétához!	[confident]	3.378	11	3.26	LOW	[determined][shouting] Vigyék a bőröndöt a rakétához!		
+ADMIN-0266	announcer_sd_misc_nags02.mp3	Vigyék a bőröndöt a rakétához!	[confident]	3.378	11	3.26	LOW	[determined][emphasis] Vigyék a bőröndöt a rakétához!		
 ADMIN-0267	announcer_sd_misc_nags03.mp3	Vigyék a szerkezetet a rakétához!	[confident]	3.064	12	3.92	LOW	[determined][emphasis] Vigyék a szerkezetet a rakétához!		
-ADMIN-0268	announcer_sd_misc_nags04.mp3	Maguknál van az Australium! A rakétához!	[confident]	3.874	15	3.87	LOW	[excited][shouting] Maguknál van az Australium! [determined][shouting] A rakétához!		
-ADMIN-0269	announcer_sd_misc_nags05.mp3	Maguknál van az Australium! A lifthez!	[confident]	3.900	13	3.33	LOW	[excited][shouting] Maguknál van az Australium! [determined][shouting] A lifthez!		
+ADMIN-0268	announcer_sd_misc_nags04.mp3	Maguknál van az Australium! A rakétához!	[confident]	3.874	15	3.87	LOW	[excited][emphasis] Maguknál van az Australium! [determined][emphasis] A rakétához!		
+ADMIN-0269	announcer_sd_misc_nags05.mp3	Maguknál van az Australium! A lifthez!	[confident]	3.900	13	3.33	LOW	[excited][emphasis] Maguknál van az Australium! [determined][emphasis] A lifthez!		
 ADMIN-0270	announcer_sd_monkeynaut_end01.mp3	Kiváló! Fellőttük a rakétát! Megcsináltuk!	[excited]	5.677	14	2.47	LOW	[excited][emphasis] Kiváló! [excited][emphasis] Fellőttük a rakétát! [excited][emphasis] Megcsináltuk!		
 ADMIN-0271	announcer_sd_monkeynaut_end02.mp3	Hajrá, Poopy Joe! Irány a csillagok közé!	[excited]	5.964	14	2.35	LOW	[excited][emphasis] Hajrá, Poopy Joe! [excited][emphasis] Irány a csillagok közé!		
-ADMIN-0272	announcer_sd_monkeynaut_end03.mp3	Előre, Poopy Joe! Pusztítsa el Vladimir Bananast!	[excited]	6.147	16	2.60	LOW	[excited][shouting] Előre, Poopy Joe! [angry][shouting] Pusztítsa el Vladimir Bananast!		
-ADMIN-0273	announcer_sd_monkeynaut_end04.mp3	Igen, csak fújja azt a kis trombitát, Poopy Joe. Magáért!	[excited]	6.878	18	2.62	LOW	[delighted] Igen, csak fújja azt a kis trombitát, Poopy Joe. [happy][emphasis] Magáért!		
-ADMIN-0274	announcer_sd_monkeynaut_end05.mp3	A Majomnauta Egy felszáll! Megcsináltuk!	[excited]	5.938	13	2.19	LOW	[excited][shouting] A Majomnauta Egy felszáll! [delighted][screaming] Megcsináltuk!		
+ADMIN-0272	announcer_sd_monkeynaut_end03.mp3	Előre, Poopy Joe! Pusztítsa el Vladimir Bananast!	[excited]	6.147	16	2.60	LOW	[excited][emphasis] Előre, Poopy Joe! [angry][emphasis] Pusztítsa el Vladimir Bananast!		
+ADMIN-0273	announcer_sd_monkeynaut_end04.mp3	Igen, csak fújja azt a kis trombitát, Poopy Joe. Magáért!	[excited]	6.878	18	2.62	LOW	[delighted][shouting] Igen, csak fújja azt a kis trombitát, Poopy Joe. [happy][emphasis][shouting] Magáért!		
+ADMIN-0274	announcer_sd_monkeynaut_end05.mp3	A Majomnauta Egy felszáll! Megcsináltuk!	[excited]	5.938	13	2.19	LOW	[excited][shouting] A Majomnauta Egy felszáll! [delighted][shouting] Megcsináltuk!		
 ADMIN-0275	announcer_sd_monkeynaut_end06.mp3	Ó, az a szegény majom.	[disappointed]	3.404	7	2.06	LOW	[sighing][regretful] Ó, az a szegény majom.		
-ADMIN-0276	announcer_sd_monkeynaut_end07.mp3	Kis lépés egy kis majomnak. Óriási ugrás a majom—	[excited]	6.486	17	2.62	LOW	[excited][emphasis] Kis lépés egy kis majomnak. [excited][shouting] Óriási ugrás a majom—		
+ADMIN-0276	announcer_sd_monkeynaut_end07.mp3	Kis lépés egy kis majomnak. Óriási ugrás a majom—	[excited]	6.486	17	2.62	LOW	[excited][emphasis] Kis lépés egy kis majomnak. [excited][emphasis] Óriási ugrás a majom—		
 ADMIN-0277	announcer_sd_monkeynaut_end_crash01.mp3	Ó, ne.	[disappointed]	2.359	2	0.85	LOW	[disappointed][sighing] Ó, ne.		
 ADMIN-0278	announcer_sd_monkeynaut_end_crash02.mp3	Ó, ne. Uraim, erről egy szót sem.	[disappointed]	4.788	10	2.09	LOW	[embarrassed][gasping] Ó, ne. [nervous][whispering] Uraim, erről egy szót sem.		
 ADMIN-0279	announcer_sd_monkeynaut_end_crash03.mp3	Hoppá.	[disappointed]	2.176	2	0.92	LOW	[embarrassed][clear throat] Hoppá.		
 ADMIN-0280	announcer_sd_monkeynaut_end_crash04.mp3	Ó, ne! Poopy Joe. Túl korán ment el.	[disappointed]	6.408	11	1.72	LOW	[sad][gasping] Ó, ne! [sad][regretful] Poopy Joe. [sad][sighing] Túl korán ment el.		
-ADMIN-0281	announcer_sd_monkeynaut_start01.mp3	Uraim, ma kilövünk egy majmot az űrbe.	[proud]	5.102	13	2.55	LOW	[proud][shouting] Uraim, ma kilövünk egy majmot az űrbe.		
+ADMIN-0281	announcer_sd_monkeynaut_start01.mp3	Uraim, ma kilövünk egy majmot az űrbe.	[proud]	5.102	13	2.55	LOW	[proud][emphasis] Uraim, ma kilövünk egy majmot az űrbe.		
 ADMIN-0282	announcer_sd_monkeynaut_start02.mp3	Uraim, lőjük fel azt a majmot.	[proud]	4.188	10	2.39	LOW	[proud] Uraim, lőjük fel azt a majmot.		
-ADMIN-0283	announcer_sd_monkeynaut_start03.mp3	Indul a Majomnauta-hadművelet!	[proud]	4.005	12	3.00	LOW	[proud][shouting] Indul a Majomnauta-hadművelet!		
-ADMIN-0284	announcer_sd_monkeynaut_start04.mp3	Uraim, találják meg az Australiumot! Ma történelmet írunk!	[proud][shouting]	5.807	21	3.62	LOW	[proud][shouting] Uraim, találják meg az Australiumot! [excited][shouting] Ma történelmet írunk!		
+ADMIN-0283	announcer_sd_monkeynaut_start03.mp3	Indul a Majomnauta-hadművelet!	[proud]	4.005	12	3.00	LOW	[proud][emphasis] Indul a Majomnauta-hadművelet!		
+ADMIN-0284	announcer_sd_monkeynaut_start04.mp3	Uraim, találják meg az Australiumot! Ma történelmet írunk!	[proud][shouting]	5.807	21	3.62	LOW	[proud][emphasis] Uraim, találják meg az Australiumot! [excited][emphasis] Ma történelmet írunk!		
 ADMIN-0285	announcer_sd_monkeynaut_start05.mp3	Uraim! Poopy Joe rakétán száll a csillagokba!	[proud]	6.748	22	3.26	LOW	[proud][shouting] Uraim! [excited][shouting] Poopy Joe rakétán száll a csillagokba!		
-ADMIN-0286	announcer_sd_monkeynaut_start06.mp3	Amerika adta a majmot. A Mann cég az üzemanyagot. Írjunk történelmet!	[proud][shouting]	10.927	24	2.20	LOW	[proud][emphasis] Amerika adta a majmot. [proud][emphasis] A Mann cég az üzemanyagot. [excited][shouting] Írjunk történelmet!		
+ADMIN-0286	announcer_sd_monkeynaut_start06.mp3	Amerika adta a majmot. A Mann cég az üzemanyagot. Írjunk történelmet!	[proud][shouting]	10.927	24	2.20	LOW	[proud][emphasis] Amerika adta a majmot. [proud][emphasis] A Mann cég az üzemanyagot. [excited][emphasis] Írjunk történelmet!		
 ADMIN-0287	announcer_sd_possession01.mp3	Nálunk van az Australium.	[confident]	3.613	9	2.49	LOW	[satisfied][emphasis] Nálunk van az Australium.		
 ADMIN-0288	announcer_sd_possession02.mp3	Nálunk van a bőrönd.	[confident]	2.855	6	2.10	LOW	[satisfied][emphasis] Nálunk van a bőrönd.		
 ADMIN-0289	announcer_sd_possession03.mp3	Náluk van az Australium!	[confident]	3.090	9	2.91	LOW	[anxious][emphasis] Náluk van az Australium!		
 ADMIN-0290	announcer_sd_possession04.mp3	Náluk van a bőrönd!	[confident]	2.672	6	2.25	LOW	[anxious][emphasis] Náluk van a bőrönd!		
 ADMIN-0291	announcer_sd_possession05.mp3	Náluk van a szerkezet!	[confident]	2.255	7	3.10	LOW	[anxious][emphasis] Náluk van a szerkezet!		
-ADMIN-0292	announcer_sd_possession06.mp3	Gyorsan! A rakétához viszik az Australiumot!	[worried]	4.266	18	4.22	LOW	[anxious][shouting] Gyorsan! [anxious][emphasis] A rakétához viszik az Australiumot!		
-ADMIN-0293	announcer_sd_possession07.mp3	Riadó! Az ellenség felvette az Australiumot!	[worried]	5.389	17	3.15	LOW	[anxious][shouting] Riadó! [angry][emphasis] Az ellenség felvette az Australiumot!		
+ADMIN-0292	announcer_sd_possession06.mp3	Gyorsan! A rakétához viszik az Australiumot!	[worried]	4.266	18	4.22	LOW	[anxious][emphasis] Gyorsan! [anxious][emphasis] A rakétához viszik az Australiumot!		
+ADMIN-0293	announcer_sd_possession07.mp3	Riadó! Az ellenség felvette az Australiumot!	[worried]	5.389	17	3.15	LOW	[anxious][emphasis] Riadó! [angry][emphasis] Az ellenség felvette az Australiumot!		
 ADMIN-0294	announcer_sd_possession08.mp3	Riadó! Az ellenség felvette a bőröndöt.	[worried]	4.344	14	3.22	LOW	[worried][emphasis] Riadó! [worried][emphasis] Az ellenség felvette a bőröndöt.		
-ADMIN-0295	announcer_sd_possession09.mp3	Riadó! Az ellenség felvette a szerkezetet.	[worried]	3.952	15	3.80	LOW	[anxious][shouting] Riadó! [angry][emphasis] Az ellenség felvette a szerkezetet.		
+ADMIN-0295	announcer_sd_possession09.mp3	Riadó! Az ellenség felvette a szerkezetet.	[worried]	3.952	15	3.80	LOW	[anxious] Riadó! [angry][emphasis] Az ellenség felvette a szerkezetet.		
 ADMIN-0296	announcer_sd_possession10.mp3	Riadó! Az ellenség elejtette az Australiumot!	[worried]	4.762	18	3.78	LOW	[determined][emphasis] Riadó! [satisfied][emphasis] Az ellenség elejtette az Australiumot!		
 ADMIN-0297	announcer_sd_possession11.mp3	Riadó! Az ellenség elejtette a bőröndöt!	[worried]	3.639	15	4.12	LOW	[determined][emphasis] Riadó! [satisfied][emphasis] Az ellenség elejtette a bőröndöt!		
 ADMIN-0298	announcer_sd_possession12.mp3	Riadó! Elejtették a szerkezetet!	[worried]	3.482	12	3.45	LOW	[determined][emphasis] Riadó! [satisfied][emphasis] Elejtették a szerkezetet!		
@@ -318,19 +318,19 @@ ADMIN-0316	announcer_sd_rocket_launch02.mp3	Elbuktak! Az ellenség fellőtte a r
 ADMIN-0317	announcer_sd_rocket_launch03.mp3	Sikeres! Elpusztítottuk az ellenség bázisát!	[excited]	4.893	14	2.86	LOW	[satisfied][emphasis] Sikeres! [excited][shouting] Elpusztítottuk az ellenség bázisát!		
 ADMIN-0318	announcer_sd_rocket_launch04.mp3	Elbuktak! Az ellenség elpusztította a bázisunkat!	[excited]	5.494	17	3.09	LOW	[angry][shouting] Elbuktak! [disappointed][shouting] Az ellenség elpusztította a bázisunkat!		
 ADMIN-0319	announcer_sd_rocket_launch05.mp3	A rakéta indul: három, kettő, egy.	[excited]	5.494	11	2.00	LOW	[excited] A rakéta indul: [excited][emphasis] három, kettő, egy.		
-ADMIN-0320	announcer_sd_rocket_launch06.mp3	Igen! Igen! Fellőttük a rakétát!	[excited]	4.031	11	2.73	LOW	[excited][shouting] Igen! [excited][shouting] Igen! [delighted][screaming] Fellőttük a rakétát!		
+ADMIN-0320	announcer_sd_rocket_launch06.mp3	Igen! Igen! Fellőttük a rakétát!	[excited]	4.031	11	2.73	LOW	[excited][shouting] Igen! [excited][shouting] Igen! [delighted][shouting] Fellőttük a rakétát!		
 ADMIN-0321	announcer_sd_rocket_launch07.mp3	Ne! Fellőtték a rakétát!	[excited]	3.378	8	2.37	LOW	[angry][shouting] Ne! [anxious][shouting] Fellőtték a rakétát!		
-ADMIN-0322	announcer_sd_rocket_warnings01.mp3	Az ellenség mindjárt fellövi a rakétát!	[worried][shouting]	3.691	13	3.52	LOW	[worried][shouting] Az ellenség mindjárt fellövi a rakétát!		
+ADMIN-0322	announcer_sd_rocket_warnings01.mp3	Az ellenség mindjárt fellövi a rakétát!	[worried][shouting]	3.691	13	3.52	LOW	[worried][emphasis] Az ellenség mindjárt fellövi a rakétát!		
 ADMIN-0323	announcer_sd_rocket_warnings02.mp3	Mindjárt fellőjük a rakétát!	[worried][shouting]	3.404	9	2.64	LOW	[worried][shouting] Mindjárt fellőjük a rakétát!		
-ADMIN-0324	announcer_sd_rocket_warnings03.mp3	Gyorsan! Az ellenség a liften van!	[worried][shouting]	3.430	12	3.50	LOW	[anxious][shouting] Gyorsan! [anxious][shouting] Az ellenség a liften van!		
+ADMIN-0324	announcer_sd_rocket_warnings03.mp3	Gyorsan! Az ellenség a liften van!	[worried][shouting]	3.430	12	3.50	LOW	[anxious][emphasis] Gyorsan! [anxious][emphasis] Az ellenség a liften van!		
 ADMIN-0325	announcer_sd_rocket_warnings04.mp3	Gyorsan! Már nyitják a rakétát!	[worried][shouting]	3.508	11	3.14	LOW	[anxious][shouting] Gyorsan! [anxious][shouting] Már nyitják a rakétát!		
 ADMIN-0326	announcer_sd_rocket_warnings05.mp3	A liften vagyunk!	[worried][shouting]	2.934	5	1.70	LOW	[worried][shouting] A liften vagyunk!		
 ADMIN-0327	announcer_sd_rocket_warnings06.mp3	Nyitjuk a rakétát!	[worried][shouting]	3.143	6	1.91	LOW	[worried][shouting] Nyitjuk a rakétát!		
 ADMIN-0328	announcer_sd_rocket_warnings07.mp3	Mindjárt fellőjük a rakétát!	[worried][shouting]	3.587	9	2.51	LOW	[worried][shouting] Mindjárt fellőjük a rakétát!		
-ADMIN-0329	announcer_sd_rocket_warnings08.mp3	Gyorsan! Az ellenség mindjárt kilövi a rakétát!	[worried][shouting]	3.952	17	4.30	LOW	[anxious][shouting] Gyorsan! [anxious][shouting] Az ellenség mindjárt kilövi a rakétát!		
+ADMIN-0329	announcer_sd_rocket_warnings08.mp3	Gyorsan! Az ellenség mindjárt kilövi a rakétát!	[worried][shouting]	3.952	17	4.30	LOW	[anxious][emphasis] Gyorsan! [anxious][emphasis] Az ellenség mindjárt kilövi a rakétát!		
 ADMIN-0330	announcer_sd_rocket_warnings09.mp3	Mindjárt bevetik a szerkezetet!	[worried][shouting]	3.352	10	2.98	LOW	[worried][shouting] Mindjárt bevetik a szerkezetet!		
-ADMIN-0331	announcer_sd_rocket_warnings10.mp3	Az ellenség mindjárt fellövi a rakétát!	[worried][shouting]	3.352	13	3.88	LOW	[worried][shouting] Az ellenség mindjárt fellövi a rakétát!		
-ADMIN-0332	announcer_sd_rocket_warnings11.mp3	Mindjárt aktiváljuk a szerkezetet!	[worried][shouting]	3.456	11	3.18	LOW	[worried][shouting] Mindjárt aktiváljuk a szerkezetet!		
+ADMIN-0331	announcer_sd_rocket_warnings10.mp3	Az ellenség mindjárt fellövi a rakétát!	[worried][shouting]	3.352	13	3.88	LOW	[worried][emphasis] Az ellenség mindjárt fellövi a rakétát!		
+ADMIN-0332	announcer_sd_rocket_warnings11.mp3	Mindjárt aktiváljuk a szerkezetet!	[worried][shouting]	3.456	11	3.18	LOW	[worried][emphasis] Mindjárt aktiváljuk a szerkezetet!		
 ADMIN-0333	announcer_sd_round_start01.mp3	Készüljenek az Australium megszerzésére.	[calm]	3.926	15	3.82	LOW	[calm] Készüljenek az Australium megszerzésére.		
 ADMIN-0334	announcer_sd_round_start02.mp3	Készüljenek a bőrönd megszerzésére!	[calm]	3.352	12	3.58	LOW	[calm][emphasis] Készüljenek a bőrönd megszerzésére!		
 ADMIN-0335	announcer_sd_round_start03.mp3	Készüljenek a szerkezet megszerzésére.	[calm]	3.195	13	4.07	LOW	[calm] Készüljenek a szerkezet megszerzésére.		
@@ -340,8 +340,8 @@ ADMIN-0338	announcer_sd_self_destruct01.mp3	Az Australium mindjárt megsemmisül
 ADMIN-0339	announcer_sd_self_destruct02.mp3	A bőrönd rövidesen megsemmisül!	[confident]	3.247	11	3.39	LOW	[worried][emphasis] A bőrönd rövidesen megsemmisül!		
 ADMIN-0340	announcer_sd_self_destruct03.mp3	A szerkezet rövidesen megsemmisül.	[confident]	3.169	12	3.79	LOW	[worried][emphasis] A szerkezet rövidesen megsemmisül.		
 ADMIN-0341	announcer_secure.mp3	Biztosítva!	[confident]	1.471	4	2.72	LOW	[confident][emphasis] Biztosítva!		
-ADMIN-0342	announcer_security_alert.mp3	Biztonsági riadó!	[worried][shouting]	2.046	7	3.42	LOW	[worried][shouting] Biztonsági riadó!		
-ADMIN-0343	announcer_security_warning.mp3	Biztonsági figyelmeztetés!	[worried][shouting]	2.333	9	3.86	LOW	[worried][shouting] Biztonsági figyelmeztetés!		
+ADMIN-0342	announcer_security_alert.mp3	Biztonsági riadó!	[worried][shouting]	2.046	7	3.42	LOW	[worried] Biztonsági riadó!		
+ADMIN-0343	announcer_security_warning.mp3	Biztonsági figyelmeztetés!	[worried][shouting]	2.333	9	3.86	LOW	[worried] Biztonsági figyelmeztetés!		
 ADMIN-0344	announcer_stalemate.mp3	Döntetlen.	[confident]	1.993	3	1.51	LOW	[disappointed][emphasis] Döntetlen.		
 ADMIN-0345	announcer_stop_courier.mp3	Állítsák meg a futárt.	[confident]	1.889	7	3.71	LOW	[determined][emphasis] Állítsák meg a futárt.		
 ADMIN-0346	announcer_success.mp3	Sikeres!	[satisfied]	1.993	2	1.00	LOW	[satisfied][emphasis] Sikeres!		
@@ -359,14 +359,14 @@ ADMIN-0357	announcer_tournament_started2.mp3	A forduló elindult.	[confident]	1.
 ADMIN-0358	announcer_tournament_started3.mp3	A forduló megkezdődött.	[confident]	1.941	8	4.12	LOW	[confident] A forduló megkezdődött.		
 ADMIN-0359	announcer_tournament_started4.mp3	A küldetés elkezdődött.	[confident]	2.124	8	3.77	LOW	[confident] A küldetés elkezdődött.		
 ADMIN-0360	announcer_victory.mp3	Győzelem!	[satisfied]	2.176	3	1.38	LOW	[proud][emphasis] Győzelem!		
-ADMIN-0361	announcer_warning.mp3	Figyelmeztetés!	[worried][shouting]	1.758	5	2.84	LOW	[worried][shouting] Figyelmeztetés!		
+ADMIN-0361	announcer_warning.mp3	Figyelmeztetés!	[worried][shouting]	1.758	5	2.84	LOW	[worried] Figyelmeztetés!		
 ADMIN-0362	announcer_we_captured_center_control.mp3	Középső ellenőrzőpont a miénk!	[satisfied]	2.620	11	4.20	LOW	[satisfied][emphasis] Középső ellenőrzőpont a miénk!		
 ADMIN-0363	announcer_we_captured_control.mp3	Az ellenőrzőpont a miénk!	[satisfied]	2.072	9	4.34	LOW	[satisfied] Az ellenőrzőpont a miénk!		
 ADMIN-0364	announcer_we_lost_center_control.mp3	Elvesztettük a középső pontot!	[confident]	3.090	10	3.24	LOW	[disappointed][emphasis] Elvesztettük a középső pontot!		
 ADMIN-0365	announcer_we_lost_control.mp3	Az ellenőrzőpont elveszett!	[confident]	2.124	9	4.24	LOW	[disappointed][emphasis] Az ellenőrzőpont elveszett!		
 ADMIN-0366	announcer_we_secured_control.mp3	Megvan az ellenőrzőpont!	[confident]	2.411	8	3.32	LOW	[confident][emphasis] Megvan az ellenőrzőpont!		
 ADMIN-0367	announcer_we_succeeded.mp3	Sikerrel jártunk.	[confident]	2.359	5	2.12	LOW	[confident] Sikerrel jártunk.		
-ADMIN-0368	announcer_you_failed.mp3	Elbuktak.	[confident]	2.568	3	1.17	LOW	[disappointed][shouting] Elbuktak.		
+ADMIN-0368	announcer_you_failed.mp3	Elbuktak.	[confident]	2.568	3	1.17	LOW	[disappointed] Elbuktak.		
 ADMIN-0369	announcer_you_must_defend_intel.mp3	Védjék meg az információnkat!	[confident]	2.777	10	3.60	LOW	[confident][emphasis] Védjék meg az információnkat!		
 ADMIN-0370	announcer_you_must_not_fail_again.mp3	Többé ne hagyjanak cserben.	[confident]	3.404	8	2.35	LOW	[disdainful][determined] Többé ne hagyjanak cserben.		
 ADMIN-0371	announcer_you_must_not_fail_this_time.mp3	Ezúttal ne hagyjanak cserben.	[confident]	3.221	9	2.79	LOW	[disdainful][determined] Ezúttal ne hagyjanak cserben.		
@@ -395,7 +395,7 @@ ADMIN-0393	compmode/cm_admin_callout_no_rare_03.mp3	Lenyűgöző! Olyanok, mint 
 ADMIN-0394	compmode/cm_admin_callout_no_rare_04.mp3	Nyújtózzanak csak a fődíjért! Lejjebb viszem. Hoppá. Ennél lejjebb már nem megy.	[sarcastic]	13.383	23	1.72	LOW	[sarcastic][mocking] Nyújtózzanak csak a fődíjért! [sarcastic] Lejjebb viszem. [embarrassed] Hoppá. [mocking][emphasis] Ennél lejjebb már nem megy.		
 ADMIN-0395	compmode/cm_admin_callout_no_rare_05.mp3	Gratulálok! Csodálatos középszerűség. Elég a tapsból, Miss Pauling.	[sarcastic]	10.509	32	3.05	LOW	[sarcastic][emphasis] Gratulálok! [mocking] Csodálatos középszerűség. [indifferent] Elég a tapsból, Miss Pauling.		
 ADMIN-0396	compmode/cm_admin_callout_question_01.mp3	Ki emelkedett ki maguk közül?	[curious]	2.646	10	3.78	LOW	[curious] Ki emelkedett ki maguk közül?		
-ADMIN-0397	compmode/cm_admin_callout_question_02.mp3	Mind győztesek! Nézzük, ki az igazi.	[curious]	5.833	11	1.89	LOW	[confident][shouting] Mind győztesek! [sarcastic] Nézzük, ki az igazi.		
+ADMIN-0397	compmode/cm_admin_callout_question_02.mp3	Mind győztesek! Nézzük, ki az igazi.	[curious]	5.833	11	1.89	LOW	[confident] Mind győztesek! [sarcastic] Nézzük, ki az igazi.		
 ADMIN-0398	compmode/cm_admin_callout_question_03.mp3	Lássuk, ki okozott a legkisebb csalódást!	[curious]	4.135	13	3.14	LOW	[curious][emphasis] Lássuk, ki okozott a legkisebb csalódást!		
 ADMIN-0399	compmode/cm_admin_callout_question_04.mp3	Lássuk, ki a kivétel!	[curious]	1.993	7	3.51	LOW	[curious][emphasis] Lássuk, ki a kivétel!		
 ADMIN-0400	compmode/cm_admin_callout_question_05.mp3	Volt itt valaki különleges?	[curious]	2.672	9	3.37	LOW	[curious][doubtful] Volt itt valaki különleges?		
@@ -420,46 +420,46 @@ ADMIN-0418	compmode/cm_admin_callout_yes_12.mp3	Rossz színben tünteti fel a t�
 ADMIN-0419	compmode/cm_admin_callout_yes_13.mp3	Rossz színben tünteti fel a társait. Gyűlölni fogják. Ó, rágyújtanék!	[satisfied][chuckling]	8.837	21	2.38	LOW	[satisfied][chuckling] Rossz színben tünteti fel a társait. [mocking] Gyűlölni fogják. [sighing][tired] Ó, rágyújtanék!		
 ADMIN-0420	compmode/cm_admin_callout_yes_14.mp3	Hmm. Maga kivételes. Elnézem.	[satisfied]	4.632	9	1.94	LOW	[curious] Hmm. [satisfied] Maga kivételes. [indifferent] Elnézem.		
 ADMIN-0421	compmode/cm_admin_callout_yes_15.mp3	Maga a legjobb. Folytassa.	[satisfied]	2.150	8	3.72	LOW	[satisfied] Maga a legjobb. [satisfied] Folytassa.		
-ADMIN-0422	compmode/cm_admin_callout_yes_17.mp3	Cserbenhagy— ó, bocsánat. Megszokás. Egészen jól teljesített.	[satisfied]	5.494	18	3.28	LOW	[angry][shouting] Cserbenhagy— [embarrassed] ó, bocsánat. [embarrassed] Megszokás. [satisfied] Egészen jól teljesített.		
+ADMIN-0422	compmode/cm_admin_callout_yes_17.mp3	Cserbenhagy— ó, bocsánat. Megszokás. Egészen jól teljesített.	[satisfied]	5.494	18	3.28	LOW	[angry] Cserbenhagy— [embarrassed] ó, bocsánat. [embarrassed] Megszokás. [satisfied] Egészen jól teljesített.		
 ADMIN-0423	compmode/cm_admin_compbegins01.mp3	Egy.	[confident]	1.837	1	0.54	LOW	[confident] Egy.		
 ADMIN-0424	compmode/cm_admin_compbegins02.mp3	Kettő.	[confident]	1.758	2	1.14	LOW	[confident] Kettő.		
 ADMIN-0425	compmode/cm_admin_compbegins03.mp3	Három.	[confident]	1.680	2	1.19	LOW	[confident] Három.		
 ADMIN-0426	compmode/cm_admin_compbegins04.mp3	Négy.	[confident]	1.915	1	0.52	LOW	[confident] Négy.		
 ADMIN-0427	compmode/cm_admin_compbegins05.mp3	Öt.	[confident]	1.758	1	0.57	LOW	[confident] Öt.		
-ADMIN-0428	compmode/cm_admin_compbegins10_01.mp3	A verseny tíz másodperc múlva kezdődik.	[confident]	3.691	12	3.25	LOW	[confident][shouting] A verseny tíz másodperc múlva kezdődik.		
-ADMIN-0429	compmode/cm_admin_compbegins10_02.mp3	Tíz másodperc múlva versenyeznek, készüljenek.	[confident]	3.587	14	3.90	LOW	[confident][shouting] Tíz másodperc múlva versenyeznek, készüljenek.		
+ADMIN-0428	compmode/cm_admin_compbegins10_01.mp3	A verseny tíz másodperc múlva kezdődik.	[confident]	3.691	12	3.25	LOW	[confident] A verseny tíz másodperc múlva kezdődik.		
+ADMIN-0429	compmode/cm_admin_compbegins10_02.mp3	Tíz másodperc múlva versenyeznek, készüljenek.	[confident]	3.587	14	3.90	LOW	[confident] Tíz másodperc múlva versenyeznek, készüljenek.		
 ADMIN-0430	compmode/cm_admin_compbegins10_rare_01.mp3	Felkészülni.	[confident]	1.628	4	2.46	LOW	[confident] Felkészülni.		
 ADMIN-0431	compmode/cm_admin_compbegins10_rare_02.mp3	Felkészülni!	[confident]	1.810	4	2.21	LOW	[confident][emphasis] Felkészülni!		
 ADMIN-0432	compmode/cm_admin_compbegins10_rare_03.mp3	Készen állnak?	[confident][curious]	2.568	4	1.56	LOW	[confident][curious] Készen állnak?		
 ADMIN-0433	compmode/cm_admin_compbegins30_01.mp3	A verseny fél perc múlva kezdődik.	[confident]	3.508	13	3.71	LOW	[confident] A verseny fél perc múlva kezdődik.		
 ADMIN-0434	compmode/cm_admin_compbegins30_02.mp3	Fél perc, és kezdődik a verseny.	[confident]	3.325	12	3.61	LOW	[confident] Fél perc, és kezdődik a verseny.		
-ADMIN-0435	compmode/cm_admin_compbegins60_01.mp3	A verseny hatvan másodperc múlva kezdődik.	[confident]	3.534	13	3.68	LOW	[confident][shouting] A verseny hatvan másodperc múlva kezdődik.		
-ADMIN-0436	compmode/cm_admin_compbegins60_02.mp3	Egy perc múlva verseny. Készüljenek.	[confident]	3.378	10	2.96	LOW	[confident][shouting] Egy perc múlva verseny. [confident][shouting] Készüljenek.		
+ADMIN-0435	compmode/cm_admin_compbegins60_01.mp3	A verseny hatvan másodperc múlva kezdődik.	[confident]	3.534	13	3.68	LOW	[confident] A verseny hatvan másodperc múlva kezdődik.		
+ADMIN-0436	compmode/cm_admin_compbegins60_02.mp3	Egy perc múlva verseny. Készüljenek.	[confident]	3.378	10	2.96	LOW	[confident] Egy perc múlva verseny. [confident] Készüljenek.		
 ADMIN-0437	compmode/cm_admin_compbeginsstart_01.mp3	Indulás!	[confident]	1.732	1	0.58	LOW	[excited][shouting] Indulás!		
-ADMIN-0438	compmode/cm_admin_compbeginsstart_02.mp3	Harc!	[confident]	1.523	1	0.66	LOW	[determined][shouting] Harc!		
-ADMIN-0439	compmode/cm_admin_compbeginsstart_03.mp3	Harc!	[confident]	1.392	1	0.72	LOW	[determined][shouting] Harc!		
-ADMIN-0440	compmode/cm_admin_compbeginsstart_04.mp3	Harc!	[confident]	1.445	1	0.69	LOW	[determined][shouting] Harc!		
-ADMIN-0441	compmode/cm_admin_compbeginsstart_05.mp3	Harc!	[confident][shouting]	1.706	1	0.59	LOW	[angry][screaming] Harc!		
+ADMIN-0438	compmode/cm_admin_compbeginsstart_02.mp3	Harc!	[confident]	1.523	1	0.66	LOW	[determined] Harc!		
+ADMIN-0439	compmode/cm_admin_compbeginsstart_03.mp3	Harc!	[confident]	1.392	1	0.72	LOW	[determined][emphasis] Harc!		
+ADMIN-0440	compmode/cm_admin_compbeginsstart_04.mp3	Harc!	[confident]	1.445	1	0.69	LOW	[determined] Harc!		
+ADMIN-0441	compmode/cm_admin_compbeginsstart_05.mp3	Harc!	[confident][shouting]	1.706	1	0.59	LOW	[angry][emphasis] Harc!		
 ADMIN-0442	compmode/cm_admin_compbeginsstart_06.mp3	Küzdjenek!	[confident]	2.359	4	1.70	LOW	[angry][shouting] Küzdjenek!		
-ADMIN-0443	compmode/cm_admin_compbeginsstart_07.mp3	Küzdjenek már!	[confident]	2.568	5	1.95	LOW	[angry][shouting] Küzdjenek már!		
-ADMIN-0444	compmode/cm_admin_compfinalstart_01.mp3	Döntő játszma!	[confident]	2.072	4	1.93	LOW	[confident][shouting] Döntő játszma!		
+ADMIN-0443	compmode/cm_admin_compbeginsstart_07.mp3	Küzdjenek már!	[confident]	2.568	5	1.95	LOW	[angry] Küzdjenek már!		
+ADMIN-0444	compmode/cm_admin_compfinalstart_01.mp3	Döntő játszma!	[confident]	2.072	4	1.93	LOW	[confident] Döntő játszma!		
 ADMIN-0445	compmode/cm_admin_compfinalstart_02.mp3	Győzzön a jobbik csapat!	[confident]	2.463	7	2.84	LOW	[confident] Győzzön a jobbik csapat!		
-ADMIN-0446	compmode/cm_admin_compfinalstart_03.mp3	Utolsó forduló!	[confident]	2.725	6	2.20	LOW	[confident][shouting] Utolsó forduló!		
+ADMIN-0446	compmode/cm_admin_compfinalstart_03.mp3	Utolsó forduló!	[confident]	2.725	6	2.20	LOW	[confident] Utolsó forduló!		
 ADMIN-0447	compmode/cm_admin_compfinalstart_04.mp3	Utolsó forduló!	[confident]	2.516	6	2.38	LOW	[confident][emphasis] Utolsó forduló!		
 ADMIN-0448	compmode/cm_admin_compfinalstart_05.mp3	Ez a játszma mindent eldönt!	[confident]	2.908	8	2.75	LOW	[confident][emphasis] Ez a játszma mindent eldönt!		
 ADMIN-0449	compmode/cm_admin_compfinalstart_06.mp3	Az utolsó esély, hogy mindent megnyerjenek!	[confident]	3.534	13	3.68	LOW	[confident][emphasis] Az utolsó esély, hogy mindent megnyerjenek!		
 ADMIN-0450	compmode/cm_admin_killstreak_01.mp3	A RED gyilkosságsorozatban van!	[satisfied]	3.143	10	3.18	LOW	[excited][emphasis] A RED gyilkosságsorozatban van!		
-ADMIN-0451	compmode/cm_admin_killstreak_02.mp3	A RED vérfürdőt rendez!	[satisfied]	2.960	7	2.36	LOW	[excited][shouting] A RED vérfürdőt rendez!		
-ADMIN-0452	compmode/cm_admin_killstreak_03.mp3	A RED tombol!	[satisfied]	2.725	4	1.47	LOW	[excited][shouting] A RED tombol!		
-ADMIN-0453	compmode/cm_admin_killstreak_04.mp3	A RED megállíthatatlan!	[satisfied][shouting]	2.411	8	3.32	LOW	[satisfied][shouting] A RED megállíthatatlan!		
+ADMIN-0451	compmode/cm_admin_killstreak_02.mp3	A RED vérfürdőt rendez!	[satisfied]	2.960	7	2.36	LOW	[excited][emphasis] A RED vérfürdőt rendez!		
+ADMIN-0452	compmode/cm_admin_killstreak_03.mp3	A RED tombol!	[satisfied]	2.725	4	1.47	LOW	[excited][emphasis] A RED tombol!		
+ADMIN-0453	compmode/cm_admin_killstreak_04.mp3	A RED megállíthatatlan!	[satisfied][shouting]	2.411	8	3.32	LOW	[satisfied] A RED megállíthatatlan!		
 ADMIN-0454	compmode/cm_admin_killstreak_05.mp3	A RED feltartóztathatatlan!	[satisfied][shouting]	3.352	9	2.68	LOW	[satisfied][shouting] A RED feltartóztathatatlan!		
-ADMIN-0455	compmode/cm_admin_killstreak_06.mp3	A RED isteni erővel pusztít!	[satisfied][shouting]	2.594	10	3.86	LOW	[satisfied][shouting] A RED isteni erővel pusztít!		
+ADMIN-0455	compmode/cm_admin_killstreak_06.mp3	A RED isteni erővel pusztít!	[satisfied][shouting]	2.594	10	3.86	LOW	[satisfied] A RED isteni erővel pusztít!		
 ADMIN-0456	compmode/cm_admin_killstreak_07.mp3	A RED mészárol!	[satisfied]	2.516	10	3.97	LOW	[excited][emphasis] A RED mészárol!		
 ADMIN-0457	compmode/cm_admin_killstreak_08.mp3	A BLU gyilkosságsorozatban van!	[satisfied]	2.803	10	3.57	LOW	[excited][emphasis] A BLU gyilkosságsorozatban van!		
-ADMIN-0458	compmode/cm_admin_killstreak_09.mp3	BLU tombol!	[satisfied]	2.777	3	1.08	LOW	[excited][shouting] BLU tombol!		
-ADMIN-0459	compmode/cm_admin_killstreak_10.mp3	BLU megállíthatatlan!	[satisfied][shouting]	2.463	7	2.84	LOW	[satisfied][shouting] BLU megállíthatatlan!		
+ADMIN-0458	compmode/cm_admin_killstreak_09.mp3	BLU tombol!	[satisfied]	2.777	3	1.08	LOW	[excited] BLU tombol!		
+ADMIN-0459	compmode/cm_admin_killstreak_10.mp3	BLU megállíthatatlan!	[satisfied][shouting]	2.463	7	2.84	LOW	[satisfied][emphasis] BLU megállíthatatlan!		
 ADMIN-0460	compmode/cm_admin_killstreak_11.mp3	BLU feltartóztathatatlan!	[satisfied][shouting]	2.594	8	3.08	LOW	[satisfied][shouting] BLU feltartóztathatatlan!		
-ADMIN-0461	compmode/cm_admin_killstreak_12.mp3	A BLU istenien pusztít!	[satisfied][shouting]	2.672	10	3.74	LOW	[excited][shouting] A BLU istenien pusztít!		
+ADMIN-0461	compmode/cm_admin_killstreak_12.mp3	A BLU istenien pusztít!	[satisfied][shouting]	2.672	10	3.74	LOW	[excited] A BLU istenien pusztít!		
 ADMIN-0462	compmode/cm_admin_matchwin_blu_01.mp3	A BLU csapat győzött!	[satisfied]	2.960	6	2.03	LOW	[satisfied][emphasis] A BLU csapat győzött!		
 ADMIN-0463	compmode/cm_admin_matchwin_blu_02.mp3	A BLU csapat győzött!	[satisfied]	3.247	6	1.85	LOW	[proud][emphasis] A BLU csapat győzött!		
 ADMIN-0464	compmode/cm_admin_matchwin_blu_03.mp3	A BLU csapat győzött!	[satisfied]	2.646	6	2.27	LOW	[satisfied][emphasis] A BLU csapat győzött!		
@@ -469,18 +469,18 @@ ADMIN-0467	compmode/cm_admin_matchwin_blu_06.mp3	Győz a BLU csapat!	[satisfied]
 ADMIN-0468	compmode/cm_admin_matchwin_rare_01.mp3	Jó játék.	[satisfied]	1.915	3	1.57	LOW	[satisfied] Jó játék.		
 ADMIN-0469	compmode/cm_admin_matchwin_rare_02.mp3	Kiváló játék!	[satisfied]	2.333	5	2.14	LOW	[satisfied] Kiváló játék!		
 ADMIN-0470	compmode/cm_admin_matchwin_rare_03.mp3	Szépen játszottak!	[satisfied]	2.176	5	2.30	LOW	[satisfied][emphasis] Szépen játszottak!		
-ADMIN-0471	compmode/cm_admin_matchwin_rare_04.mp3	Ó, igen... izé, GG.	[satisfied]	2.725	5	1.83	LOW	[satisfied][shouting] Ó, igen... izé, GG.		
-ADMIN-0472	compmode/cm_admin_matchwin_red_01.mp3	A RED csapat győzött!	[satisfied]	2.646	6	2.27	LOW	[satisfied][shouting] A RED csapat győzött!		
-ADMIN-0473	compmode/cm_admin_matchwin_red_02.mp3	A RED csapat győzött!	[satisfied]	3.456	6	1.74	LOW	[satisfied][shouting] A RED csapat győzött!		
+ADMIN-0471	compmode/cm_admin_matchwin_rare_04.mp3	Ó, igen... izé, GG.	[satisfied]	2.725	5	1.83	LOW	[satisfied] Ó, igen... izé, GG.		
+ADMIN-0472	compmode/cm_admin_matchwin_red_01.mp3	A RED csapat győzött!	[satisfied]	2.646	6	2.27	LOW	[satisfied] A RED csapat győzött!		
+ADMIN-0473	compmode/cm_admin_matchwin_red_02.mp3	A RED csapat győzött!	[satisfied]	3.456	6	1.74	LOW	[satisfied][emphasis] A RED csapat győzött!		
 ADMIN-0474	compmode/cm_admin_matchwin_red_03.mp3	A RED csapat győzött!	[satisfied]	2.934	6	2.04	LOW	[proud] A RED csapat győzött!		
-ADMIN-0475	compmode/cm_admin_matchwin_red_04.mp3	Győzelem! A RED csapat nyert!	[satisfied]	4.527	8	1.77	LOW	[satisfied][shouting] Győzelem! [satisfied][shouting] A RED csapat nyert!		
+ADMIN-0475	compmode/cm_admin_matchwin_red_04.mp3	Győzelem! A RED csapat nyert!	[satisfied]	4.527	8	1.77	LOW	[satisfied][emphasis] Győzelem! [satisfied][emphasis] A RED csapat nyert!		
 ADMIN-0476	compmode/cm_admin_matchwin_red_05.mp3	A RED csapat győzelme!	[satisfied]	3.090	7	2.27	LOW	[satisfied] A RED csapat győzelme!		
 ADMIN-0477	compmode/cm_admin_matchwin_red_06.mp3	Győz a RED csapat!	[satisfied]	2.777	5	1.80	LOW	[satisfied][emphasis] Győz a RED csapat!		
 ADMIN-0478	compmode/cm_admin_misc_01.mp3	Ó, istenem.	[disdainful]	1.706	4	2.34	LOW	[disappointed][sighing] Ó, istenem.		
 ADMIN-0479	compmode/cm_admin_misc_02.mp3	Sajnálatos.	[disdainful]	1.967	4	2.03	LOW	[disappointed] Sajnálatos.		
 ADMIN-0480	compmode/cm_admin_misc_05.mp3	A győzelemre!	[disdainful]	2.542	5	1.97	LOW	[sarcastic][emphasis] A győzelemre!		
 ADMIN-0481	compmode/cm_admin_misc_06.mp3	Öljék meg őket végre!	[disdainful][shouting]	2.437	7	2.87	LOW	[angry][shouting] Öljék meg őket végre!		
-ADMIN-0482	compmode/cm_admin_misc_07.mp3	Mi az ördögöt művelnek?!	[disdainful][shouting][doubtful]	2.620	8	3.05	LOW	[angry][shouting] Mi az ördögöt művelnek?!		
+ADMIN-0482	compmode/cm_admin_misc_07.mp3	Mi az ördögöt művelnek?!	[disdainful][shouting][doubtful]	2.620	8	3.05	LOW	[angry][emphasis] Mi az ördögöt művelnek?!		
 ADMIN-0483	compmode/cm_admin_misc_08.mp3	Nem mondhatnám, hogy meglep.	[disdainful]	2.803	7	2.50	LOW	[disdainful][bored] Nem mondhatnám, hogy meglep.		
 ADMIN-0484	compmode/cm_admin_misc_09.mp3	Ó, istenem.	[disdainful]	2.098	4	1.91	LOW	[disappointed][sighing] Ó, istenem.		
 ADMIN-0485	compmode/cm_admin_outlier_no_01.mp3	Ha! Egyikük sem!	[disdainful]	1.471	5	3.40	LOW	[mocking][laughing] Ha! [disdainful] Egyikük sem!		
@@ -505,7 +505,7 @@ ADMIN-0503	compmode/cm_admin_outlier_yes_08.mp3	Á! Rendkívüli!	[satisfied]	2.
 ADMIN-0504	compmode/cm_admin_outlier_yes_09.mp3	Á! Túlteljesített!	[satisfied]	2.855	12	4.20	LOW	[delighted] Á! [satisfied][emphasis] Túlteljesített!		
 ADMIN-0505	compmode/cm_admin_outlier_yes_10.mp3	Maga a legeslegjobb!	[satisfied]	2.881	7	2.43	LOW	[satisfied][emphasis] Maga a legeslegjobb!		
 ADMIN-0506	compmode/cm_admin_outlier_yes_11.mp3	Á, kiváló!	[satisfied]	2.150	4	1.86	LOW	[satisfied][emphasis] Á, kiváló!		
-ADMIN-0507	compmode/cm_admin_outlier_yes_12.mp3	Szép munka. Statisztikailag fölényes.	[satisfied]	3.273	12	3.67	LOW	[satisfied][shouting] Szép munka. [satisfied][shouting] Statisztikailag fölényes.		
+ADMIN-0507	compmode/cm_admin_outlier_yes_12.mp3	Szép munka. Statisztikailag fölényes.	[satisfied]	3.273	12	3.67	LOW	[satisfied] Szép munka. [satisfied] Statisztikailag fölényes.		
 ADMIN-0508	compmode/cm_admin_outlier_yes_13.mp3	Szép munka.	[satisfied]	1.392	3	2.16	LOW	[satisfied] Szép munka.		
 ADMIN-0509	compmode/cm_admin_outlier_yes_14.mp3	Példás!	[satisfied]	1.262	2	1.58	LOW	[satisfied][emphasis] Példás!		
 ADMIN-0510	compmode/cm_admin_outlier_yes_rare_01.mp3	Nem vagyok büszke magára. De nem is szégyellem.	[sarcastic]	3.848	14	3.64	LOW	[disappointed][calm] Nem vagyok büszke magára. [indifferent][sarcastic] De nem is szégyellem.		
@@ -517,12 +517,12 @@ ADMIN-0515	compmode/cm_admin_round_start_01.mp3	Indulás!	[calm]	1.837	1	0.54	LO
 ADMIN-0516	compmode/cm_admin_round_start_02.mp3	Előre, előre, előre!	[calm][shouting]	2.124	6	2.82	LOW	[confident][shouting] Előre, előre, előre!		
 ADMIN-0517	compmode/cm_admin_round_start_03.mp3	Öljenek!	[calm][shouting]	1.471	3	2.04	LOW	[determined][shouting] Öljenek!		
 ADMIN-0518	compmode/cm_admin_round_start_04.mp3	Kezdjék!	[calm][shouting]	1.810	2	1.10	LOW	[calm][emphasis] Kezdjék!		
-ADMIN-0519	compmode/cm_admin_round_start_05.mp3	Mozgás!	[calm][shouting]	1.967	2	1.02	LOW	[determined][shouting] Mozgás!		
+ADMIN-0519	compmode/cm_admin_round_start_05.mp3	Mozgás!	[calm][shouting]	1.967	2	1.02	LOW	[determined][emphasis] Mozgás!		
 ADMIN-0520	compmode/cm_admin_round_start_06.mp3	Sok szerencsét!	[calm][shouting]	1.837	4	2.18	LOW	[calm][sarcastic] Sok szerencsét!		
 ADMIN-0521	compmode/cm_admin_round_start_07.mp3	Irány kifelé!	[calm]	2.019	5	2.48	LOW	[calm] Irány kifelé!		
-ADMIN-0522	compmode/cm_admin_round_start_08.mp3	Indulás!	[calm][shouting]	2.202	4	1.82	LOW	[determined][shouting] Indulás!		
-ADMIN-0523	compmode/cm_admin_round_start_09.mp3	Mozogjanak!	[calm][shouting]	2.385	4	1.68	LOW	[determined][shouting] Mozogjanak!		
-ADMIN-0524	compmode/cm_admin_round_start_10.mp3	Kezdjenek harcolni!	[calm][shouting]	2.516	6	2.38	LOW	[determined][shouting] Kezdjenek harcolni!		
+ADMIN-0522	compmode/cm_admin_round_start_08.mp3	Indulás!	[calm][shouting]	2.202	4	1.82	LOW	[determined][emphasis] Indulás!		
+ADMIN-0523	compmode/cm_admin_round_start_09.mp3	Mozogjanak!	[calm][shouting]	2.385	4	1.68	LOW	[determined][emphasis] Mozogjanak!		
+ADMIN-0524	compmode/cm_admin_round_start_10.mp3	Kezdjenek harcolni!	[calm][shouting]	2.516	6	2.38	LOW	[determined][emphasis] Kezdjenek harcolni!		
 ADMIN-0525	compmode/cm_admin_round_start_11.mp3	Mozogjanak!	[calm][shouting]	2.359	4	1.70	LOW	[determined][shouting] Mozogjanak!		
 ADMIN-0526	compmode/cm_admin_roundwin_blu_01.mp3	A BLU nyert!	[satisfied]	2.333	3	1.29	LOW	[satisfied] A BLU nyert!		
 ADMIN-0527	compmode/cm_admin_roundwin_blu_02.mp3	Győztes: a BLU csapat!	[satisfied]	2.829	6	2.12	LOW	[satisfied][emphasis] Győztes: a BLU csapat!		
@@ -531,11 +531,11 @@ ADMIN-0529	compmode/cm_admin_roundwin_blu_04.mp3	Győztes: BLU!	[satisfied]	2.54
 ADMIN-0530	compmode/cm_admin_roundwin_blu_06.mp3	BLU nyer!	[satisfied]	2.333	2	0.86	LOW	[satisfied] BLU nyer!		
 ADMIN-0531	compmode/cm_admin_roundwin_blu_07.mp3	A BLU nyerte a kört!	[satisfied]	2.411	6	2.49	LOW	[satisfied][emphasis] A BLU nyerte a kört!		
 ADMIN-0532	compmode/cm_admin_roundwin_blu_08.mp3	A BLU viszi a kört.	[satisfied]	2.046	6	2.93	LOW	[satisfied] A BLU viszi a kört.		
-ADMIN-0533	compmode/cm_admin_roundwin_blu_09.mp3	A kör a BLU csapaté!	[satisfied]	2.411	7	2.90	LOW	[satisfied][shouting] A kör a BLU csapaté!		
+ADMIN-0533	compmode/cm_admin_roundwin_blu_09.mp3	A kör a BLU csapaté!	[satisfied]	2.411	7	2.90	LOW	[satisfied] A kör a BLU csapaté!		
 ADMIN-0534	compmode/cm_admin_roundwin_red_01.mp3	RED nyer!	[satisfied]	2.228	2	0.90	LOW	[satisfied][emphasis] RED nyer!		
 ADMIN-0535	compmode/cm_admin_roundwin_red_02.mp3	Győztes: RED!	[satisfied]	2.463	3	1.22	LOW	[satisfied] Győztes: RED!		
 ADMIN-0536	compmode/cm_admin_roundwin_red_03.mp3	A RED nyert!	[satisfied]	1.941	3	1.55	LOW	[satisfied][emphasis] A RED nyert!		
-ADMIN-0537	compmode/cm_admin_roundwin_red_04.mp3	A RED győzött!	[satisfied]	2.202	4	1.82	LOW	[satisfied][shouting] A RED győzött!		
+ADMIN-0537	compmode/cm_admin_roundwin_red_04.mp3	A RED győzött!	[satisfied]	2.202	4	1.82	LOW	[satisfied][emphasis] A RED győzött!		
 ADMIN-0538	compmode/cm_admin_roundwin_red_06.mp3	Győztes a RED csapat!	[satisfied]	2.960	6	2.03	LOW	[satisfied][emphasis] Győztes a RED csapat!		
 ADMIN-0539	compmode/cm_admin_roundwin_red_07.mp3	A RED viszi a kört!	[satisfied]	2.960	6	2.03	LOW	[satisfied][emphasis] A RED viszi a kört!		
 ADMIN-0540	compmode/cm_admin_roundwin_red_08.mp3	A RED nyerte a kört!	[satisfied]	2.411	6	2.49	LOW	[satisfied][emphasis] A RED nyerte a kört!		
@@ -545,8 +545,8 @@ ADMIN-0543	compmode/cm_admin_summary_screen_cheers_01.mp3	A győztesek következ
 ADMIN-0544	compmode/cm_admin_summary_screen_cheers_02.mp3	Győztesek!	[confident]	1.784	6	3.36	LOW	[confident][emphasis] Győztesek!		
 ADMIN-0545	compmode/cm_admin_summary_screen_cheers_03.mp3	Nézzék a jobbakat!	[confident]	1.967	6	3.05	LOW	[confident][emphasis] Nézzék a jobbakat!		
 ADMIN-0546	compmode/cm_admin_summary_screen_cheers_04.mp3	Itt vannak a győztesek!	[confident]	2.333	7	3.00	LOW	[confident] Itt vannak a győztesek!		
-ADMIN-0547	compmode/cm_admin_summary_screen_cheers_05.mp3	A győztesek bemutatása!	[confident]	2.516	9	3.58	LOW	[confident][shouting] A győztesek bemutatása!		
-ADMIN-0548	compmode/cm_admin_summary_screen_cheers_06.mp3	Ismerjék meg a bajnokokat!	[confident]	2.124	9	4.24	LOW	[confident][shouting] Ismerjék meg a bajnokokat!		
+ADMIN-0547	compmode/cm_admin_summary_screen_cheers_05.mp3	A győztesek bemutatása!	[confident]	2.516	9	3.58	LOW	[confident] A győztesek bemutatása!		
+ADMIN-0548	compmode/cm_admin_summary_screen_cheers_06.mp3	Ismerjék meg a bajnokokat!	[confident]	2.124	9	4.24	LOW	[confident] Ismerjék meg a bajnokokat!		
 ADMIN-0549	compmode/cm_admin_summary_screen_cheers_07.mp3	Ismerjék meg a bajnokokat!	[confident]	2.385	9	3.77	LOW	[confident][emphasis] Ismerjék meg a bajnokokat!		
 ADMIN-0550	compmode/cm_admin_summary_screen_cheers_09.mp3	Nézzék csak! Mindegyik jobb maguknál.	[confident]	3.378	10	2.96	LOW	[confident][emphasis] Nézzék csak! [confident][emphasis] Mindegyik jobb maguknál.		
 ADMIN-0551	compmode/cm_admin_summary_screen_cheers_10.mp3	Jól jegyezzék meg ezt a fölényt!	[confident]	2.699	9	3.33	LOW	[confident][emphasis] Jól jegyezzék meg ezt a fölényt!		
@@ -560,16 +560,16 @@ ADMIN-0558	compmode/cm_admin_teamwipe_02.mp3	Totális megsemmisítés!	[confiden
 ADMIN-0559	compmode/cm_admin_teamwipe_03.mp3	Teljes kiirtás!	[confident]	1.889	5	2.65	LOW	[confident][emphasis] Teljes kiirtás!		
 ADMIN-0560	compmode/cm_admin_teamwipe_04.mp3	Kiirtották őket!	[confident]	2.150	9	4.19	LOW	[confident][emphasis] Kiirtották őket!		
 ADMIN-0561	compmode/cm_admin_teamwipe_05.mp3	Mindet megölték!	[confident]	2.908	5	1.72	LOW	[confident][emphasis] Mindet megölték!		
-ADMIN-0562	compmode/cm_admin_teamwipe_06.mp3	A RED csapatot kiirtották!	[confident]	3.117	9	2.89	LOW	[confident][shouting] A RED csapatot kiirtották!		
+ADMIN-0562	compmode/cm_admin_teamwipe_06.mp3	A RED csapatot kiirtották!	[confident]	3.117	9	2.89	LOW	[confident][emphasis] A RED csapatot kiirtották!		
 ADMIN-0563	compmode/cm_admin_teamwipe_07.mp3	A BLU csapatot kiirtották!	[confident]	2.908	9	3.09	LOW	[confident] A BLU csapatot kiirtották!		
-ADMIN-0564	compmode/cm_admin_teamwipe_08.mp3	A RED-nek vége!	[confident]	2.803	5	1.78	LOW	[confident][shouting] A RED-nek vége!		
+ADMIN-0564	compmode/cm_admin_teamwipe_08.mp3	A RED-nek vége!	[confident]	2.803	5	1.78	LOW	[confident] A RED-nek vége!		
 ADMIN-0565	compmode/cm_admin_teamwipe_10.mp3	A BLU-nak vége!	[confident]	3.090	5	1.62	LOW	[confident][emphasis] A BLU-nak vége!		
 ADMIN-0566	compmode/cm_admin_teamwipe_12.mp3	Igen! Mindet megölték!	[excited]	3.404	7	2.06	LOW	[excited] Igen! [excited][emphasis] Mindet megölték!		
 ADMIN-0567	compmode/cm_admin_teamwipe_13.mp3	Mindet megölték!	[confident]	2.672	5	1.87	LOW	[confident][emphasis] Mindet megölték!		
 ADMIN-0568	compmode/cm_admin_teamwipe_14.mp3	Mindenkit megöltek!	[confident]	3.221	9	2.79	LOW	[confident][emphasis] Mindenkit megöltek!		
-ADMIN-0569	compmode/cm_admin_tiegame_01.mp3	A játszma döntetlen!	[confident]	3.169	6	1.89	LOW	[confident][shouting] A játszma döntetlen!		
+ADMIN-0569	compmode/cm_admin_tiegame_01.mp3	A játszma döntetlen!	[confident]	3.169	6	1.89	LOW	[confident] A játszma döntetlen!		
 ADMIN-0570	compmode/cm_admin_tiegame_02.mp3	Döntetlen!	[confident]	1.967	3	1.53	LOW	[confident] Döntetlen!		
-ADMIN-0571	compmode/cm_admin_tiegame_03.mp3	A játszma döntetlen!	[confident]	2.542	6	2.36	LOW	[confident][shouting] A játszma döntetlen!		
+ADMIN-0571	compmode/cm_admin_tiegame_03.mp3	A játszma döntetlen!	[confident]	2.542	6	2.36	LOW	[confident] A játszma döntetlen!		
 ADMIN-0572	intel_enemycaptured.mp3	Elbuktak. Elvitték az információnkat.	[satisfied]	3.717	13	3.50	LOW	[disappointed] Elbuktak. [contemptuous] Elvitték az információnkat.		
 ADMIN-0573	intel_enemycaptured2.mp3	Elbuktak. Megszerezték az információnkat.	[satisfied]	4.057	14	3.45	LOW	[disappointed] Elbuktak. [contemptuous] Megszerezték az információnkat.		
 ADMIN-0574	intel_enemydropped.mp3	Eldobták az információnkat.	[confident]	2.725	10	3.67	LOW	[confident][emphasis] Eldobták az információnkat.		
@@ -597,153 +597,153 @@ ADMIN-0595	killstreak/announcer_ks_07.mp3	Maga egy hentes!	[excited]	2.228	5	2.2
 ADMIN-0596	killstreak/announcer_ks_08.mp3	Maga egy mészáros!	[excited][chuckling]	3.195	6	1.88	LOW	[excited][chuckling] Maga egy mészáros!		
 ADMIN-0597	killstreak/announcer_ks_09.mp3	Maga egy vérengző vadállat!	[excited][chuckling]	3.064	9	2.94	LOW	[excited][chuckling] Maga egy vérengző vadállat!		
 ADMIN-0598	killstreak/announcer_ks_11.mp3	Igen! Öljön meg mindet!	[excited][shouting]	3.012	7	2.32	LOW	[excited][shouting] Igen! [excited][shouting] Öljön meg mindet!		
-ADMIN-0599	killstreak/announcer_ks_12.mp3	Öljön meg mindet!	[excited][shouting][chuckling]	3.952	5	1.27	LOW	[excited][shouting][chuckling] Öljön meg mindet!		
-ADMIN-0600	killstreak/announcer_ks_13.mp3	Ölje meg mindet! Egy szálig!	[excited][shouting][chuckling]	3.639	8	2.20	LOW	[excited][shouting][chuckling] Ölje meg mindet! [excited][shouting] Egy szálig!		
+ADMIN-0599	killstreak/announcer_ks_12.mp3	Öljön meg mindet!	[excited][shouting][chuckling]	3.952	5	1.27	LOW	[excited][chuckling][emphasis] Öljön meg mindet!		
+ADMIN-0600	killstreak/announcer_ks_13.mp3	Ölje meg mindet! Egy szálig!	[excited][shouting][chuckling]	3.639	8	2.20	LOW	[excited][chuckling][emphasis] Ölje meg mindet! [excited][emphasis] Egy szálig!		
 ADMIN-0601	killstreak/announcer_ks_14.mp3	Igen! Ölje meg őket! Mindet!	[excited][shouting]	4.083	9	2.20	LOW	[excited][shouting] Igen! [excited][shouting] Ölje meg őket! [excited][shouting] Mindet!		
 ADMIN-0602	killstreak/announcer_ks_15.mp3	Ma maga egy isten!	[excited]	2.699	6	2.22	LOW	[excited][emphasis] Ma maga egy isten!		
 ADMIN-0603	killstreak/announcer_ks_16.mp3	Maga megállíthatatlan!	[excited]	3.064	8	2.61	LOW	[excited] Maga megállíthatatlan!		
 ADMIN-0604	killstreak/announcer_ks_17.mp3	Még! Még többet!	[excited][shouting]	2.437	4	1.64	LOW	[excited][shouting] Még! [excited][shouting] Még többet!		
-ADMIN-0605	killstreak/announcer_ks_18.mp3	Igen! Ez az!	[excited][shouting][chuckling]	3.221	4	1.24	LOW	[excited][shouting][chuckling] Igen! [excited][shouting] Ez az!		
-ADMIN-0606	killstreak/announcer_ks_19.mp3	Pusztítsa el őket! Mészárolja le mindet!	[excited][shouting]	4.188	12	2.87	LOW	[excited][shouting] Pusztítsa el őket! [excited][shouting] Mészárolja le mindet!		
-ADMIN-0607	killstreak/announcer_ks_21.mp3	Igen! Ez az!	[excited][shouting]	2.829	4	1.41	LOW	[excited][shouting] Igen! [excited][shouting] Ez az!		
+ADMIN-0605	killstreak/announcer_ks_18.mp3	Igen! Ez az!	[excited][shouting][chuckling]	3.221	4	1.24	LOW	[excited][chuckling][emphasis] Igen! [excited][emphasis] Ez az!		
+ADMIN-0606	killstreak/announcer_ks_19.mp3	Pusztítsa el őket! Mészárolja le mindet!	[excited][shouting]	4.188	12	2.87	LOW	[excited][emphasis] Pusztítsa el őket! [excited][emphasis] Mészárolja le mindet!		
+ADMIN-0607	killstreak/announcer_ks_21.mp3	Igen! Ez az!	[excited][shouting]	2.829	4	1.41	LOW	[excited] Igen! [excited] Ez az!		
 ADMIN-0608	killstreak/announcer_ks_22.mp3	Senkit se kíméljen!	[excited][shouting]	2.881	6	2.08	LOW	[contemptuous][emphasis] Senkit se kíméljen!		
-ADMIN-0609	killstreak/announcer_ks_23.mp3	Hasítsa fel őket, mint a hízott disznókat!	[excited][shouting]	3.404	13	3.82	LOW	[excited][shouting] Hasítsa fel őket, mint a hízott disznókat!		
-ADMIN-0610	killstreak/announcer_ks_24.mp3	Ne kímélje őket! Vágja fel őket, mint a disznókat!	[excited][shouting]	4.997	16	3.20	LOW	[excited][shouting] Ne kímélje őket! [excited][shouting] Vágja fel őket, mint a disznókat!		
-ADMIN-0611	killstreak/announcer_ks_25.mp3	Senkit se kíméljen! Darabolja fel őket!	[excited][shouting]	4.997	13	2.60	LOW	[excited][shouting] Senkit se kíméljen! [excited][shouting] Darabolja fel őket!		
+ADMIN-0609	killstreak/announcer_ks_23.mp3	Hasítsa fel őket, mint a hízott disznókat!	[excited][shouting]	3.404	13	3.82	LOW	[excited] Hasítsa fel őket, mint a hízott disznókat!		
+ADMIN-0610	killstreak/announcer_ks_24.mp3	Ne kímélje őket! Vágja fel őket, mint a disznókat!	[excited][shouting]	4.997	16	3.20	LOW	[excited] Ne kímélje őket! [excited] Vágja fel őket, mint a disznókat!		
+ADMIN-0611	killstreak/announcer_ks_25.mp3	Senkit se kíméljen! Darabolja fel őket!	[excited][shouting]	4.997	13	2.60	LOW	[excited][emphasis] Senkit se kíméljen! [excited][emphasis] Darabolja fel őket!		
 ADMIN-0612	killstreak/announcer_ks_26.mp3	Zúzza szét! Törje össze! Ölje meg mindet!	[excited][shouting]	5.363	13	2.42	LOW	[excited][shouting] Zúzza szét! [excited][shouting] Törje össze! [excited][shouting] Ölje meg mindet!		
 ADMIN-0613	mvm_all_dead01.mp3	Mind meghaltak, maguk barmok!	[disdainful][shouting]	2.542	8	3.15	LOW	[disdainful][shouting] Mind meghaltak, maguk barmok!		
-ADMIN-0614	mvm_all_dead02.mp3	Hogy sikerült egyszerre mind meghalniuk?!	[confident][shouting][curious]	3.195	12	3.76	LOW	[confident][shouting] [curious] Hogy sikerült egyszerre mind meghalniuk?!		
+ADMIN-0614	mvm_all_dead02.mp3	Hogy sikerült egyszerre mind meghalniuk?!	[confident][shouting][curious]	3.195	12	3.76	LOW	[confident][emphasis] [curious] Hogy sikerült egyszerre mind meghalniuk?!		
 ADMIN-0615	mvm_all_dead03.mp3	Ne merjenek mind egyszerre meghalni!	[confident][shouting]	3.796	11	2.90	LOW	[confident][shouting] Ne merjenek mind egyszerre meghalni!		
 ADMIN-0616	mvm_another_bomb01.mp3	A robotok felvették a bombát.	[confident]	3.430	10	2.92	LOW	[confident] A robotok felvették a bombát.		
-ADMIN-0617	mvm_another_bomb02.mp3	A robotok megint előreviszik a bombát!	[confident]	3.691	14	3.79	LOW	[confident] A robotok megint előreviszik a bombát!		
+ADMIN-0617	mvm_another_bomb02.mp3	A robotok megint előreviszik a bombát!	[confident]	3.691	14	3.79	LOW	[confident][shouting] A robotok megint előreviszik a bombát!		
 ADMIN-0618	mvm_another_bomb03.mp3	A robotok visszaszerezték a bombát.	[confident]	3.273	12	3.67	LOW	[confident] A robotok visszaszerezték a bombát.		
 ADMIN-0619	mvm_another_bomb04.mp3	A robotok újabb bombát hoznak!	[confident]	3.822	10	2.62	LOW	[confident][emphasis] A robotok újabb bombát hoznak!		
 ADMIN-0620	mvm_another_bomb05.mp3	Újabb bomba érkezik.	[confident]	3.012	7	2.32	LOW	[confident] Újabb bomba érkezik.		
 ADMIN-0621	mvm_another_bomb06.mp3	Vigyázzanak! Újabb bomba érkezett!	[worried]	3.979	11	2.76	LOW	[worried] Vigyázzanak! [worried][emphasis] Újabb bomba érkezett!		
 ADMIN-0622	mvm_another_bomb07.mp3	Újabb bombát hoznak!	[confident]	3.508	6	1.71	LOW	[confident] Újabb bombát hoznak!		
 ADMIN-0623	mvm_another_bomb08.mp3	Újabb bomba van a létesítményben.	[confident]	3.038	11	3.62	LOW	[confident] Újabb bomba van a létesítményben.		
-ADMIN-0624	mvm_bomb_alerts01.mp3	Riadó! Bomba a körzetben!	[worried][shouting]	3.900	9	2.31	LOW	[worried][shouting] Riadó! [worried][shouting] Bomba a körzetben!		
-ADMIN-0625	mvm_bomb_alerts02.mp3	Riadó! Bomba lépett a körzetbe!	[worried][shouting]	3.482	11	3.16	LOW	[worried][shouting] Riadó! [worried][shouting] Bomba lépett a körzetbe!		
-ADMIN-0626	mvm_bomb_alerts03.mp3	Riadó! A bomba mindjárt az aknánál!	[worried][shouting]	3.639	12	3.30	LOW	[worried][shouting] Riadó! [worried][shouting] A bomba mindjárt az aknánál!		
-ADMIN-0627	mvm_bomb_alerts04.mp3	Riadó! Ne engedjék a bombát az aknához!	[worried][shouting]	3.508	14	3.99	LOW	[worried][shouting] Riadó! [worried][shouting] Ne engedjék a bombát az aknához!		
-ADMIN-0628	mvm_bomb_alerts05.mp3	Riadó! Mindjárt lerakják a bombát!	[worried][shouting]	4.318	11	2.55	LOW	[worried][shouting] Riadó! [worried][shouting] Mindjárt lerakják a bombát!		
-ADMIN-0629	mvm_bomb_alerts06.mp3	Riadó! A tank telepíti a bombát!	[worried][shouting]	4.057	12	2.96	LOW	[worried][shouting] Riadó! [worried][shouting] A tank telepíti a bombát!		
-ADMIN-0630	mvm_bomb_alerts07.mp3	Riadó! A tank telepíti a bombát!	[worried][shouting]	3.979	12	3.02	LOW	[worried][shouting] Riadó! [worried][shouting] A tank telepíti a bombát!		
-ADMIN-0631	mvm_bomb_alerts08.mp3	Riadó! Lerakják a bombát!	[worried][shouting]	3.770	9	2.39	LOW	[worried][shouting] Riadó! [worried][shouting] Lerakják a bombát!		
-ADMIN-0632	mvm_bomb_alerts09.mp3	Riadó! Lerakják a bombát.	[worried][shouting]	3.456	9	2.60	LOW	[worried][shouting] Riadó! [worried][shouting] Lerakják a bombát.		
-ADMIN-0633	mvm_bomb_alerts10.mp3	Riadó! Lerakják a bombát! Állítsák meg!	[worried][shouting]	3.926	15	3.82	LOW	[worried][shouting] Riadó! [worried][shouting] Lerakják a bombát! [worried][shouting] Állítsák meg!		
-ADMIN-0634	mvm_bomb_alerts11.mp3	Ne engedjék, hogy lerakják a bombát. Állítsák meg őket!	[worried][shouting]	4.266	17	3.98	LOW	[worried][shouting] Ne engedjék, hogy lerakják a bombát. [worried][shouting] Állítsák meg őket!		
-ADMIN-0635	mvm_bomb_alerts12.mp3	Riadó! Ne engedjék, hogy lerakják a bombát!	[worried][shouting]	4.188	14	3.34	LOW	[worried][shouting] Riadó! [worried][shouting] Ne engedjék, hogy lerakják a bombát!		
+ADMIN-0624	mvm_bomb_alerts01.mp3	Riadó! Bomba a körzetben!	[worried][shouting]	3.900	9	2.31	LOW	[worried][emphasis] Riadó! [worried][emphasis] Bomba a körzetben!		
+ADMIN-0625	mvm_bomb_alerts02.mp3	Riadó! Bomba lépett a körzetbe!	[worried][shouting]	3.482	11	3.16	LOW	[worried][emphasis] Riadó! [worried][emphasis] Bomba lépett a körzetbe!		
+ADMIN-0626	mvm_bomb_alerts03.mp3	Riadó! A bomba mindjárt az aknánál!	[worried][shouting]	3.639	12	3.30	LOW	[worried][emphasis] Riadó! [worried][emphasis] A bomba mindjárt az aknánál!		
+ADMIN-0627	mvm_bomb_alerts04.mp3	Riadó! Ne engedjék a bombát az aknához!	[worried][shouting]	3.508	14	3.99	LOW	[worried][emphasis] Riadó! [worried][emphasis] Ne engedjék a bombát az aknához!		
+ADMIN-0628	mvm_bomb_alerts05.mp3	Riadó! Mindjárt lerakják a bombát!	[worried][shouting]	4.318	11	2.55	LOW	[worried] Riadó! [worried] Mindjárt lerakják a bombát!		
+ADMIN-0629	mvm_bomb_alerts06.mp3	Riadó! A tank telepíti a bombát!	[worried][shouting]	4.057	12	2.96	LOW	[worried][emphasis] Riadó! [worried][emphasis] A tank telepíti a bombát!		
+ADMIN-0630	mvm_bomb_alerts07.mp3	Riadó! A tank telepíti a bombát!	[worried][shouting]	3.979	12	3.02	LOW	[worried][emphasis] Riadó! [worried][emphasis] A tank telepíti a bombát!		
+ADMIN-0631	mvm_bomb_alerts08.mp3	Riadó! Lerakják a bombát!	[worried][shouting]	3.770	9	2.39	LOW	[worried][emphasis] Riadó! [worried][emphasis] Lerakják a bombát!		
+ADMIN-0632	mvm_bomb_alerts09.mp3	Riadó! Lerakják a bombát.	[worried][shouting]	3.456	9	2.60	LOW	[worried][emphasis] Riadó! [worried][emphasis] Lerakják a bombát.		
+ADMIN-0633	mvm_bomb_alerts10.mp3	Riadó! Lerakják a bombát! Állítsák meg!	[worried][shouting]	3.926	15	3.82	LOW	[worried][emphasis] Riadó! [worried][emphasis] Lerakják a bombát! [worried][emphasis] Állítsák meg!		
+ADMIN-0634	mvm_bomb_alerts11.mp3	Ne engedjék, hogy lerakják a bombát. Állítsák meg őket!	[worried][shouting]	4.266	17	3.98	LOW	[worried] Ne engedjék, hogy lerakják a bombát. [worried] Állítsák meg őket!		
+ADMIN-0635	mvm_bomb_alerts12.mp3	Riadó! Ne engedjék, hogy lerakják a bombát!	[worried][shouting]	4.188	14	3.34	LOW	[worried][emphasis] Riadó! [worried][emphasis] Ne engedjék, hogy lerakják a bombát!		
 ADMIN-0636	mvm_bomb_alerts13.mp3	Riadó! Ha lerakják a bombát, végünk!	[worried][shouting]	4.867	12	2.47	LOW	[worried][shouting] Riadó! [worried][shouting] Ha lerakják a bombát, végünk!		
-ADMIN-0637	mvm_bomb_alerts14.mp3	Riadó! Ha lerakják a bombát, végünk!	[worried][shouting]	4.370	12	2.75	LOW	[worried][shouting] Riadó! [worried][shouting] Ha lerakják a bombát, végünk!		
+ADMIN-0637	mvm_bomb_alerts14.mp3	Riadó! Ha lerakják a bombát, végünk!	[worried][shouting]	4.370	12	2.75	LOW	[worried][emphasis] Riadó! [worried][emphasis] Ha lerakják a bombát, végünk!		
 ADMIN-0638	mvm_bomb_back01.mp3	Igen! Visszaverték a bombavivőt!	[excited][shouting]	3.534	11	3.11	LOW	[excited][shouting] Igen! [excited][shouting] Visszaverték a bombavivőt!		
-ADMIN-0639	mvm_bomb_back02.mp3	Igen! A bomba visszakerült a kiindulóhelyre!	[excited]	4.109	16	3.89	LOW	[excited][shouting] Igen! [excited][shouting] A bomba visszakerült a kiindulóhelyre!		
+ADMIN-0639	mvm_bomb_back02.mp3	Igen! A bomba visszakerült a kiindulóhelyre!	[excited]	4.109	16	3.89	LOW	[excited][emphasis] Igen! [excited][emphasis] A bomba visszakerült a kiindulóhelyre!		
 ADMIN-0640	mvm_bomb_reset01.mp3	Visszaszorították a bombavivőt!	[worried]	3.038	11	3.62	LOW	[satisfied] Visszaszorították a bombavivőt!		
 ADMIN-0641	mvm_bomb_reset02.mp3	Visszaverték a bombát!	[worried]	3.221	7	2.17	LOW	[satisfied][emphasis] Visszaverték a bombát!		
 ADMIN-0642	mvm_bomb_reset03.mp3	Visszaszorították a bombavivőt.	[worried]	3.613	11	3.04	LOW	[satisfied] Visszaszorították a bombavivőt.		
 ADMIN-0643	mvm_bonus01.mp3	Jutalmat kapnak.	[confident]	2.725	5	1.83	LOW	[confident] Jutalmat kapnak.		
 ADMIN-0644	mvm_bonus02.mp3	Jó. Jutalmat adok maguknak.	[confident]	3.848	9	2.34	LOW	[confident] Jó. [confident] Jutalmat adok maguknak.		
 ADMIN-0645	mvm_bonus03.mp3	A mohóság erény. Itt a jutalmuk.	[satisfied]	3.744	11	2.94	LOW	[satisfied][sarcastic] A mohóság erény. [satisfied] Itt a jutalmuk.		
-ADMIN-0646	mvm_final_wave_end01.mp3	Ennyi volt! Az utolsó! Megcsinálták, uraim!	[confident][shouting]	4.632	14	3.02	LOW	[confident][shouting] Ennyi volt! [confident][shouting] Az utolsó! [confident][shouting] Megcsinálták, uraim!		
-ADMIN-0647	mvm_final_wave_end02.mp3	Ennyi! Győztünk! Megcsinálták, uraim.	[confident][shouting]	4.449	11	2.47	LOW	[confident][shouting] Ennyi! [confident][shouting] Győztünk! [confident][shouting] Megcsinálták, uraim.		
-ADMIN-0648	mvm_final_wave_end03.mp3	Győztünk! Mindent megnyertünk!	[excited][shouting]	4.788	7	1.46	LOW	[excited][shouting] Győztünk! [excited][shouting] Mindent megnyertünk!		
-ADMIN-0649	mvm_final_wave_end04.mp3	Hibátlan győzelem, uraim!	[confident][shouting]	3.717	9	2.42	LOW	[confident][shouting] Hibátlan győzelem, uraim!		
+ADMIN-0646	mvm_final_wave_end01.mp3	Ennyi volt! Az utolsó! Megcsinálták, uraim!	[confident][shouting]	4.632	14	3.02	LOW	[confident] Ennyi volt! [confident] Az utolsó! [confident] Megcsinálták, uraim!		
+ADMIN-0647	mvm_final_wave_end02.mp3	Ennyi! Győztünk! Megcsinálták, uraim.	[confident][shouting]	4.449	11	2.47	LOW	[confident][emphasis] Ennyi! [confident][emphasis] Győztünk! [confident][emphasis] Megcsinálták, uraim.		
+ADMIN-0648	mvm_final_wave_end03.mp3	Győztünk! Mindent megnyertünk!	[excited][shouting]	4.788	7	1.46	LOW	[excited][emphasis] Győztünk! [excited][emphasis] Mindent megnyertünk!		
+ADMIN-0649	mvm_final_wave_end04.mp3	Hibátlan győzelem, uraim!	[confident][shouting]	3.717	9	2.42	LOW	[confident][emphasis] Hibátlan győzelem, uraim!		
 ADMIN-0650	mvm_final_wave_end05.mp3	Megcsinálták! Legyőzték őket!	[excited][shouting]	3.848	9	2.34	LOW	[excited][shouting] Megcsinálták! [excited][shouting] Legyőzték őket!		
 ADMIN-0651	mvm_final_wave_end06.mp3	Győztek! Hihetetlen, hogy valóban sikerült.	[satisfied]	4.397	13	2.96	LOW	[satisfied][emphasis] Győztek! [satisfied][emphasis] Hihetetlen, hogy valóban sikerült.		
-ADMIN-0652	mvm_final_wave_start01.mp3	Itt az utolsó robotsereg! Harcra!	[worried][shouting]	4.135	12	2.90	LOW	[worried][shouting] Itt az utolsó robotsereg! [worried][shouting] Harcra!		
-ADMIN-0653	mvm_final_wave_start02.mp3	Készüljenek! Itt vannak az utolsó robotok.	[worried][shouting]	4.292	14	3.26	LOW	[worried][shouting] Készüljenek! [worried][shouting] Itt vannak az utolsó robotok.		
+ADMIN-0652	mvm_final_wave_start01.mp3	Itt az utolsó robotsereg! Harcra!	[worried][shouting]	4.135	12	2.90	LOW	[worried] Itt az utolsó robotsereg! [worried] Harcra!		
+ADMIN-0653	mvm_final_wave_start02.mp3	Készüljenek! Itt vannak az utolsó robotok.	[worried][shouting]	4.292	14	3.26	LOW	[worried] Készüljenek! [worried] Itt vannak az utolsó robotok.		
 ADMIN-0654	mvm_final_wave_start03.mp3	Utolsó hullám! Bármi áron védjék a létesítményt!	[worried][shouting]	5.938	16	2.69	LOW	[worried][shouting] Utolsó hullám! [worried][shouting] Bármi áron védjék a létesítményt!		
-ADMIN-0655	mvm_final_wave_start04.mp3	Itt az utolsó hullám!	[worried][shouting]	2.881	7	2.43	LOW	[worried][shouting] Itt az utolsó hullám!		
-ADMIN-0656	mvm_final_wave_start05.mp3	Ez az! Az utolsó hullám!	[worried][shouting]	3.247	8	2.46	LOW	[worried][shouting] Ez az! [worried][shouting] Az utolsó hullám!		
-ADMIN-0657	mvm_final_wave_start06.mp3	Ez az utolsó hullám! Harcra!	[worried][shouting]	3.352	9	2.68	LOW	[worried][shouting] Ez az utolsó hullám! [worried][shouting] Harcra!		
-ADMIN-0658	mvm_final_wave_start07.mp3	Ez az utolsó hullám!	[worried][shouting]	2.960	7	2.36	LOW	[worried][shouting] Ez az utolsó hullám!		
+ADMIN-0655	mvm_final_wave_start04.mp3	Itt az utolsó hullám!	[worried][shouting]	2.881	7	2.43	LOW	[worried][emphasis] Itt az utolsó hullám!		
+ADMIN-0656	mvm_final_wave_start05.mp3	Ez az! Az utolsó hullám!	[worried][shouting]	3.247	8	2.46	LOW	[worried][emphasis] Ez az! [worried][emphasis] Az utolsó hullám!		
+ADMIN-0657	mvm_final_wave_start06.mp3	Ez az utolsó hullám! Harcra!	[worried][shouting]	3.352	9	2.68	LOW	[worried][emphasis] Ez az utolsó hullám! [worried][emphasis] Harcra!		
+ADMIN-0658	mvm_final_wave_start07.mp3	Ez az utolsó hullám!	[worried][shouting]	2.960	7	2.36	LOW	[worried][emphasis] Ez az utolsó hullám!		
 ADMIN-0659	mvm_final_wave_start08.mp3	Az utolsó hullám! Most ne merjenek elbukni!	[worried][shouting]	4.997	14	2.80	LOW	[worried][shouting] Az utolsó hullám! [worried][shouting] Most ne merjenek elbukni!		
 ADMIN-0660	mvm_final_wave_start09.mp3	Utolsó hullám! Védjék a Mann Co.-t!	[worried][shouting]	5.180	10	1.93	LOW	[worried][shouting] Utolsó hullám! [worried][shouting] Védjék a Mann Co.-t!		
 ADMIN-0661	mvm_final_wave_start10.mp3	Az utolsó hullám! Ne merjenek cserbenhagyni!	[worried][shouting]	4.318	14	3.24	LOW	[worried][shouting] Az utolsó hullám! [worried][shouting] Ne merjenek cserbenhagyni!		
-ADMIN-0662	mvm_final_wave_start11.mp3	Még egy hullám, és győzünk!	[worried][shouting]	3.169	7	2.21	LOW	[worried][shouting] Még egy hullám, és győzünk!		
-ADMIN-0663	mvm_final_wave_start12.mp3	Ez az utolsó hullám! Harcra!	[worried][shouting]	3.848	9	2.34	LOW	[worried][shouting] Ez az utolsó hullám! [worried][shouting] Harcra!		
+ADMIN-0662	mvm_final_wave_start11.mp3	Még egy hullám, és győzünk!	[worried][shouting]	3.169	7	2.21	LOW	[worried][emphasis] Még egy hullám, és győzünk!		
+ADMIN-0663	mvm_final_wave_start12.mp3	Ez az utolsó hullám! Harcra!	[worried][shouting]	3.848	9	2.34	LOW	[worried] Ez az utolsó hullám! [worried] Harcra!		
 ADMIN-0664	mvm_firstwave_start01.mp3	Itt az első robothullám.	[determined]	3.508	8	2.28	LOW	[determined] Itt az első robothullám.		
 ADMIN-0665	mvm_firstwave_start02.mp3	Itt az első robotsereg.	[determined]	3.456	9	2.60	LOW	[determined][emphasis] Itt az első robotsereg.		
 ADMIN-0666	mvm_firstwave_start03.mp3	Itt vannak! Ha elérik az aknát a bombával, végünk!	[determined][shouting]	5.546	16	2.88	LOW	[determined][shouting] Itt vannak! [determined][shouting] Ha elérik az aknát a bombával, végünk!		
-ADMIN-0667	mvm_firstwave_start04.mp3	Ez az. Ne hagyjanak cserben!	[determined]	4.135	8	1.93	LOW	[determined][emphasis] Ez az. [determined][emphasis] Ne hagyjanak cserben!		
+ADMIN-0667	mvm_firstwave_start04.mp3	Ez az. Ne hagyjanak cserben!	[determined]	4.135	8	1.93	LOW	[determined][emphasis][shouting] Ez az. [determined][emphasis][shouting] Ne hagyjanak cserben!		
 ADMIN-0668	mvm_firstwave_start05.mp3	Itt az első robothullám.	[determined]	3.430	8	2.33	LOW	[determined] Itt az első robothullám.		
 ADMIN-0669	mvm_firstwave_start06.mp3	Itt az első robothullám.	[determined]	3.247	8	2.46	LOW	[determined] Itt az első robothullám.		
 ADMIN-0670	mvm_game_over_loss01.mp3	Vesztettek! Mindent elvesztettek! Mind meghalunk!	[angry][shouting]	7.139	13	1.82	LOW	[angry][shouting] Vesztettek! [angry][shouting] Mindent elvesztettek! [angry][shouting] Mind meghalunk!		
 ADMIN-0671	mvm_game_over_loss02.mp3	Vesztettek!	[angry][shouting]	2.307	3	1.30	LOW	[angry][shouting] Vesztettek!		
 ADMIN-0672	mvm_game_over_loss03.mp3	Mindannyiunk vesztét okozták!	[angry][shouting]	3.273	9	2.75	LOW	[angry][shouting] Mindannyiunk vesztét okozták!		
-ADMIN-0673	mvm_game_over_loss04.mp3	Hogy tehették ezt?! HOGY?!	[angry][shouting]	4.266	6	1.41	LOW	[angry][shouting] [doubtful] Hogy tehették ezt?! [doubtful] HOGY?!		
-ADMIN-0674	mvm_game_over_loss05.mp3	Vesztettek. Miért bíztam magukban?	[angry]	3.744	10	2.67	LOW	[angry][shouting] Vesztettek. [doubtful] Miért bíztam magukban?		
-ADMIN-0675	mvm_game_over_loss06.mp3	Vesztettek. Mindent elvesztettek!	[angry][shouting]	3.822	9	2.35	LOW	[angry][shouting] Vesztettek. [angry][shouting] Mindent elvesztettek!		
+ADMIN-0673	mvm_game_over_loss04.mp3	Hogy tehették ezt?! HOGY?!	[angry][shouting]	4.266	6	1.41	LOW	[angry][emphasis] [doubtful] Hogy tehették ezt?! [doubtful] HOGY?!		
+ADMIN-0674	mvm_game_over_loss05.mp3	Vesztettek. Miért bíztam magukban?	[angry]	3.744	10	2.67	LOW	[angry] Vesztettek. [doubtful] Miért bíztam magukban?		
+ADMIN-0675	mvm_game_over_loss06.mp3	Vesztettek. Mindent elvesztettek!	[angry][shouting]	3.822	9	2.35	LOW	[angry][emphasis] Vesztettek. [angry][emphasis] Mindent elvesztettek!		
 ADMIN-0676	mvm_game_over_loss07.mp3	Hagyták, hogy legyőzzenek minket!	[angry][shouting]	3.717	9	2.42	LOW	[angry][shouting] Hagyták, hogy legyőzzenek minket!		
-ADMIN-0677	mvm_game_over_loss08.mp3	Engem is cserbenhagytak. Saxton Hale-t is! Mindnyájunkat!	[angry][shouting]	6.591	16	2.43	LOW	[angry][shouting] Engem is cserbenhagytak. [angry][shouting] Saxton Hale-t is! [angry][shouting] Mindnyájunkat!		
-ADMIN-0678	mvm_game_over_loss09.mp3	Vége a játéknak!	[angry][shouting]	2.725	6	2.20	LOW	[angry][shouting] Vége a játéknak!		
+ADMIN-0677	mvm_game_over_loss08.mp3	Engem is cserbenhagytak. Saxton Hale-t is! Mindnyájunkat!	[angry][shouting]	6.591	16	2.43	LOW	[angry][emphasis] Engem is cserbenhagytak. [angry][emphasis] Saxton Hale-t is! [angry][emphasis] Mindnyájunkat!		
+ADMIN-0678	mvm_game_over_loss09.mp3	Vége a játéknak!	[angry][shouting]	2.725	6	2.20	LOW	[angry][emphasis] Vége a játéknak!		
 ADMIN-0679	mvm_game_over_loss10.mp3	Vége a játéknak. Maguk gyengék!	[angry][shouting]	4.005	10	2.50	LOW	[angry][shouting] Vége a játéknak. [angry][shouting] Maguk gyengék!		
-ADMIN-0680	mvm_game_over_loss11.mp3	Vége a játéknak! Maguk idióták!	[angry][shouting]	3.587	12	3.35	LOW	[angry][shouting] Vége a játéknak! [angry][shouting] Maguk idióták!		
-ADMIN-0681	mvm_general_destruction01.mp3	Igen!	[excited][shouting]	1.915	2	1.04	LOW	[excited][shouting] Igen!		
-ADMIN-0682	mvm_general_destruction02.mp3	Kiváló!	[excited][shouting]	2.228	3	1.35	LOW	[excited][shouting] Kiváló!		
-ADMIN-0683	mvm_general_destruction03.mp3	Megcsinálták! Tényleg megcsinálták!	[excited][shouting][chuckling]	5.520	10	1.81	LOW	[excited][shouting][chuckling] Megcsinálták! [excited][shouting] Tényleg megcsinálták!		
+ADMIN-0680	mvm_game_over_loss11.mp3	Vége a játéknak! Maguk idióták!	[angry][shouting]	3.587	12	3.35	LOW	[angry][emphasis] Vége a játéknak! [angry][emphasis] Maguk idióták!		
+ADMIN-0681	mvm_general_destruction01.mp3	Igen!	[excited][shouting]	1.915	2	1.04	LOW	[excited] Igen!		
+ADMIN-0682	mvm_general_destruction02.mp3	Kiváló!	[excited][shouting]	2.228	3	1.35	LOW	[excited] Kiváló!		
+ADMIN-0683	mvm_general_destruction03.mp3	Megcsinálták! Tényleg megcsinálták!	[excited][shouting][chuckling]	5.520	10	1.81	LOW	[excited][chuckling][shouting] Megcsinálták! [excited][shouting] Tényleg megcsinálták!		
 ADMIN-0684	mvm_general_destruction05.mp3	Pusztítsák el őket!	[excited][shouting]	2.725	6	2.20	LOW	[excited][shouting] Pusztítsák el őket!		
-ADMIN-0685	mvm_general_destruction06.mp3	Zúzzák őket ócskavassá!	[excited][shouting]	2.307	8	3.47	LOW	[excited][shouting] Zúzzák őket ócskavassá!		
+ADMIN-0685	mvm_general_destruction06.mp3	Zúzzák őket ócskavassá!	[excited][shouting]	2.307	8	3.47	LOW	[excited][emphasis] Zúzzák őket ócskavassá!		
 ADMIN-0686	mvm_general_destruction07.mp3	Igen! Semmisítsék meg őket! Mindet!	[excited][shouting]	4.658	11	2.36	LOW	[excited][shouting] Igen! [excited][shouting] Semmisítsék meg őket! [excited][shouting] Mindet!		
 ADMIN-0687	mvm_general_destruction08.mp3	Igen! Öljék mindet!	[excited][shouting]	3.195	7	2.19	LOW	[excited][shouting] Igen! [excited][shouting] Öljék mindet!		
 ADMIN-0688	mvm_general_destruction09.mp3	Pusztítsák el őket!	[excited][shouting]	2.646	6	2.27	LOW	[excited][shouting] Pusztítsák el őket!		
 ADMIN-0689	mvm_general_destruction10.mp3	Pusztítsák el őket!	[excited][shouting]	2.646	6	2.27	LOW	[excited][shouting] Pusztítsák el őket!		
 ADMIN-0690	mvm_general_destruction11.mp3	Zúzzák őket ócskavassá! Mindet!	[excited][shouting]	4.318	10	2.32	LOW	[excited][shouting] Zúzzák őket ócskavassá! [excited][shouting] Mindet!		
 ADMIN-0691	mvm_general_destruction12.mp3	Igen, igen, öljék meg mindet!	[excited][shouting]	3.665	9	2.46	LOW	[excited][shouting] Igen, igen, öljék meg mindet!		
-ADMIN-0692	mvm_general_destruction13.mp3	Igen! Törjék szét a fémcsontjaikat!	[excited][shouting]	4.997	11	2.20	LOW	[excited][shouting] Igen! [excited][shouting] Törjék szét a fémcsontjaikat!		
+ADMIN-0692	mvm_general_destruction13.mp3	Igen! Törjék szét a fémcsontjaikat!	[excited][shouting]	4.997	11	2.20	LOW	[excited][emphasis] Igen! [excited][emphasis] Törjék szét a fémcsontjaikat!		
 ADMIN-0693	mvm_general_wav_start01.mp3	Újabb robothullám támad: három, kettő, egy.	[determined]	6.095	13	2.13	LOW	[determined][shouting] Újabb robothullám támad: három, kettő, egy.		
 ADMIN-0694	mvm_general_wav_start02.mp3	Robotsereg érkezik: három, kettő, egy.	[determined]	5.102	13	2.55	LOW	[determined][emphasis] Robotsereg érkezik: három, kettő, egy.		
-ADMIN-0695	mvm_general_wav_start03.mp3	Robottámadás küszöbön. Készüljenek a harcra: három, kettő, egy.	[determined]	6.643	20	3.01	LOW	[determined][shouting] Robottámadás küszöbön. [determined][shouting] Készüljenek a harcra: három, kettő, egy.		
+ADMIN-0695	mvm_general_wav_start03.mp3	Robottámadás küszöbön. Készüljenek a harcra: három, kettő, egy.	[determined]	6.643	20	3.01	LOW	[determined] Robottámadás küszöbön. [determined] Készüljenek a harcra: három, kettő, egy.		
 ADMIN-0696	mvm_general_wav_start04.mp3	A robotok megérkeznek: három, kettő, egy.	[determined]	4.867	13	2.67	LOW	[determined] A robotok megérkeznek: három, kettő, egy.		
 ADMIN-0697	mvm_general_wav_start05.mp3	Mindjárt itt lesznek: három, kettő, egy.	[determined]	4.919	10	2.03	LOW	[determined] Mindjárt itt lesznek: három, kettő, egy.		
-ADMIN-0698	mvm_general_wav_start06.mp3	A hullám kezdődik: három, kettő, egy.	[determined]	4.736	11	2.32	LOW	[determined][shouting] A hullám kezdődik: három, kettő, egy.		
-ADMIN-0699	mvm_general_wav_start07.mp3	Kezdjék a védekezést: három, kettő, egy.	[determined]	6.199	12	1.94	LOW	[determined][shouting] Kezdjék a védekezést: három, kettő, egy.		
-ADMIN-0700	mvm_general_wav_start08.mp3	A robotok megérkeznek: három, kettő, egy.	[determined]	5.180	13	2.51	LOW	[determined][shouting] A robotok megérkeznek: három, kettő, egy.		
+ADMIN-0698	mvm_general_wav_start06.mp3	A hullám kezdődik: három, kettő, egy.	[determined]	4.736	11	2.32	LOW	[determined][emphasis] A hullám kezdődik: három, kettő, egy.		
+ADMIN-0699	mvm_general_wav_start07.mp3	Kezdjék a védekezést: három, kettő, egy.	[determined]	6.199	12	1.94	LOW	[determined][emphasis] Kezdjék a védekezést: három, kettő, egy.		
+ADMIN-0700	mvm_general_wav_start08.mp3	A robotok megérkeznek: három, kettő, egy.	[determined]	5.180	13	2.51	LOW	[determined] A robotok megérkeznek: három, kettő, egy.		
 ADMIN-0701	mvm_get_to_upgrade01.mp3	A fejlesztőállomásra! Mielőtt megérkeznek!	[determined]	3.744	15	4.01	LOW	[determined] A fejlesztőállomásra! [determined][emphasis] Mielőtt megérkeznek!		
 ADMIN-0702	mvm_get_to_upgrade02.mp3	Menjenek fejleszteni!	[determined]	3.117	7	2.25	LOW	[determined][emphasis] Menjenek fejleszteni!		
-ADMIN-0703	mvm_get_to_upgrade03.mp3	Fejlesztőállomásra! Jön a hullám!	[determined][shouting]	3.926	15	3.82	LOW	[determined][shouting] Fejlesztőállomásra! [determined][shouting] Jön a hullám!		
+ADMIN-0703	mvm_get_to_upgrade03.mp3	Fejlesztőállomásra! Jön a hullám!	[determined][shouting]	3.926	15	3.82	LOW	[determined] Fejlesztőállomásra! [determined] Jön a hullám!		
 ADMIN-0704	mvm_get_to_upgrade04.mp3	Irány a fejlesztőállomás!	[determined]	2.542	9	3.54	LOW	[determined] Irány a fejlesztőállomás!		
-ADMIN-0705	mvm_get_to_upgrade05.mp3	Fejlesztőállomásra! Most!	[determined][shouting]	2.255	8	3.55	LOW	[determined][shouting] Fejlesztőállomásra! [determined][shouting] Most!		
+ADMIN-0705	mvm_get_to_upgrade05.mp3	Fejlesztőállomásra! Most!	[determined][shouting]	2.255	8	3.55	LOW	[determined] Fejlesztőállomásra! [determined] Most!		
 ADMIN-0706	mvm_get_to_upgrade06.mp3	Most a fejlesztőállomásra!	[determined]	2.908	12	4.13	LOW	[determined][emphasis] Most a fejlesztőállomásra!		
 ADMIN-0707	mvm_get_to_upgrade07.mp3	Irány fejleszteni. Azonnal!	[determined]	2.751	9	3.27	LOW	[determined][emphasis] Irány fejleszteni. [determined][emphasis] Azonnal!		
-ADMIN-0708	mvm_get_to_upgrade08.mp3	Gyorsan! A fejlesztőállomásra!	[determined][shouting]	2.725	10	3.67	LOW	[determined][shouting] Gyorsan! [determined][shouting] A fejlesztőállomásra!		
+ADMIN-0708	mvm_get_to_upgrade08.mp3	Gyorsan! A fejlesztőállomásra!	[determined][shouting]	2.725	10	3.67	LOW	[determined] Gyorsan! [determined] A fejlesztőállomásra!		
 ADMIN-0709	mvm_get_to_upgrade09.mp3	Gyorsan a fejlesztőállomásra!	[determined]	3.038	12	3.95	LOW	[determined][emphasis] Gyorsan a fejlesztőállomásra!		
-ADMIN-0710	mvm_get_to_upgrade10.mp3	Fejlesztőállomásra! Mozgás!	[determined][shouting]	3.534	9	2.55	LOW	[determined][shouting] Fejlesztőállomásra! [determined][shouting] Mozgás!		
-ADMIN-0711	mvm_get_to_upgrade11.mp3	Gyorsan! Fejleszteni!	[determined][shouting]	3.038	8	2.63	LOW	[determined][shouting] Gyorsan! [determined][shouting] Fejleszteni!		
+ADMIN-0710	mvm_get_to_upgrade10.mp3	Fejlesztőállomásra! Mozgás!	[determined][shouting]	3.534	9	2.55	LOW	[determined][emphasis] Fejlesztőállomásra! [determined][emphasis] Mozgás!		
+ADMIN-0711	mvm_get_to_upgrade11.mp3	Gyorsan! Fejleszteni!	[determined][shouting]	3.038	8	2.63	LOW	[determined][emphasis] Gyorsan! [determined][emphasis] Fejleszteni!		
 ADMIN-0712	mvm_mann_up_mode01.mp3	Üdvözlöm magukat a vágóhídon, báránykáim!	[sarcastic]	4.370	15	3.43	LOW	[sarcastic][emphasis] Üdvözlöm magukat a vágóhídon, báránykáim!		
-ADMIN-0713	mvm_mann_up_mode02.mp3	Mann Up mód! Nem szépítem: meg fognak halni!	[sarcastic]	10.065	12	1.19	LOW	[sarcastic][shouting] Mann Up mód! [contemptuous] Nem szépítem: meg fognak halni!		
+ADMIN-0713	mvm_mann_up_mode02.mp3	Mann Up mód! Nem szépítem: meg fognak halni!	[sarcastic]	10.065	12	1.19	LOW	[sarcastic][emphasis] Mann Up mód! [contemptuous] Nem szépítem: meg fognak halni!		
 ADMIN-0714	mvm_mann_up_mode03.mp3	Mann Up mód. Mire számítottak?!	[sarcastic]	6.277	9	1.43	LOW	[sarcastic][emphasis] Mann Up mód. [doubtful] Mire számítottak?!		
-ADMIN-0715	mvm_mann_up_mode04.mp3	Búcsúzzanak el a szeretteiktől. Most.	[sarcastic]	5.128	12	2.34	LOW	[sarcastic][shouting] Búcsúzzanak el a szeretteiktől. [contemptuous] Most.		
+ADMIN-0715	mvm_mann_up_mode04.mp3	Búcsúzzanak el a szeretteiktől. Most.	[sarcastic]	5.128	12	2.34	LOW	[sarcastic] Búcsúzzanak el a szeretteiktől. [contemptuous] Most.		
 ADMIN-0716	mvm_mann_up_mode05.mp3	Remélem, minden ügyüket elrendezték.	[sarcastic]	3.952	12	3.04	LOW	[sarcastic] Remélem, minden ügyüket elrendezték.		
-ADMIN-0717	mvm_mann_up_mode06.mp3	Készüljenek! Mann Up mód!	[sarcastic][shouting]	3.352	7	2.09	LOW	[sarcastic][shouting] Készüljenek! [sarcastic][shouting] Mann Up mód!		
-ADMIN-0718	mvm_mann_up_mode07.mp3	Gratulálok, Mann Up módba léptek. Készüljenek a halálra!	[sarcastic]	5.833	18	3.09	LOW	[sarcastic][shouting] Gratulálok, Mann Up módba léptek. [sarcastic][shouting] Készüljenek a halálra!		
-ADMIN-0719	mvm_mann_up_mode08.mp3	Mann Up mód aktiválva!	[sarcastic][shouting]	3.717	7	1.88	LOW	[sarcastic][shouting] Mann Up mód aktiválva!		
+ADMIN-0717	mvm_mann_up_mode06.mp3	Készüljenek! Mann Up mód!	[sarcastic][shouting]	3.352	7	2.09	LOW	[sarcastic] Készüljenek! [sarcastic] Mann Up mód!		
+ADMIN-0718	mvm_mann_up_mode07.mp3	Gratulálok, Mann Up módba léptek. Készüljenek a halálra!	[sarcastic]	5.833	18	3.09	LOW	[sarcastic] Gratulálok, Mann Up módba léptek. [sarcastic] Készüljenek a halálra!		
+ADMIN-0719	mvm_mann_up_mode08.mp3	Mann Up mód aktiválva!	[sarcastic][shouting]	3.717	7	1.88	LOW	[sarcastic][emphasis] Mann Up mód aktiválva!		
 ADMIN-0720	mvm_mann_up_mode09.mp3	Mann Up mód. Maguk szegény bolondok!	[sarcastic]	7.113	10	1.41	LOW	[sarcastic][emphasis] Mann Up mód. [disdainful] Maguk szegény bolondok!		
-ADMIN-0721	mvm_mann_up_mode10.mp3	A Mann Up mód aktiválva!	[sarcastic][shouting]	4.005	8	2.00	LOW	[sarcastic][shouting] A Mann Up mód aktiválva!		
-ADMIN-0722	mvm_mann_up_mode11.mp3	Isten hozta magukat Mann Up módban.	[sarcastic]	3.979	11	2.76	LOW	[sarcastic][shouting] Isten hozta magukat Mann Up módban.		
-ADMIN-0723	mvm_mann_up_mode12.mp3	Éppen most léptek Mann Up módba.	[sarcastic]	3.378	9	2.66	LOW	[sarcastic][shouting] Éppen most léptek Mann Up módba.		
+ADMIN-0721	mvm_mann_up_mode10.mp3	A Mann Up mód aktiválva!	[sarcastic][shouting]	4.005	8	2.00	LOW	[sarcastic] A Mann Up mód aktiválva!		
+ADMIN-0722	mvm_mann_up_mode11.mp3	Isten hozta magukat Mann Up módban.	[sarcastic]	3.979	11	2.76	LOW	[sarcastic] Isten hozta magukat Mann Up módban.		
+ADMIN-0723	mvm_mann_up_mode12.mp3	Éppen most léptek Mann Up módba.	[sarcastic]	3.378	9	2.66	LOW	[sarcastic] Éppen most léptek Mann Up módba.		
 ADMIN-0724	mvm_mann_up_mode13.mp3	Készüljenek fel a Mann Up módra.	[sarcastic]	3.874	10	2.58	LOW	[sarcastic] Készüljenek fel a Mann Up módra.		
 ADMIN-0725	mvm_mann_up_mode14.mp3	Mann Up mód aktiválva.	[sarcastic]	4.161	7	1.68	LOW	[sarcastic] Mann Up mód aktiválva.		
-ADMIN-0726	mvm_mann_up_mode15.mp3	Mann Up mód aktiválva!	[sarcastic][shouting][chuckling]	6.617	7	1.06	LOW	[sarcastic][shouting][chuckling] Mann Up mód aktiválva!		
+ADMIN-0726	mvm_mann_up_mode15.mp3	Mann Up mód aktiválva!	[sarcastic][shouting][chuckling]	6.617	7	1.06	LOW	[sarcastic][chuckling][emphasis] Mann Up mód aktiválva!		
 ADMIN-0727	mvm_manned_up01.mp3	Gratulálok! Ebben a körben végre összeszedték magukat.	[satisfied]	6.878	18	2.62	LOW	[satisfied][emphasis] Gratulálok! [satisfied][emphasis] Ebben a körben végre összeszedték magukat.		
 ADMIN-0728	mvm_manned_up02.mp3	Szép munka. Saxton Hale büszke lesz.	[sarcastic]	5.259	12	2.28	LOW	[sarcastic] Szép munka. [proud][sarcastic] Saxton Hale büszke lesz.		
-ADMIN-0729	mvm_manned_up03.mp3	Szép munka. Mindannyian helytálltak.	[satisfied]	4.057	10	2.46	LOW	[satisfied][shouting] Szép munka. [satisfied][shouting] Mindannyian helytálltak.		
+ADMIN-0729	mvm_manned_up03.mp3	Szép munka. Mindannyian helytálltak.	[satisfied]	4.057	10	2.46	LOW	[satisfied] Szép munka. [satisfied] Mindannyian helytálltak.		
 ADMIN-0730	mvm_mannup_wave_end01.mp3	Ez rendkívüli győzelem volt!	[sarcastic]	3.822	9	2.35	LOW	[satisfied][emphasis] Ez rendkívüli győzelem volt!		
-ADMIN-0731	mvm_mannup_wave_end02.mp3	Győztek! Ez jóval több volt a kötelességüknél!	[sarcastic]	5.807	14	2.41	LOW	[satisfied][shouting] Győztek! [proud][emphasis] Ez jóval több volt a kötelességüknél!		
+ADMIN-0731	mvm_mannup_wave_end02.mp3	Győztek! Ez jóval több volt a kötelességüknél!	[sarcastic]	5.807	14	2.41	LOW	[satisfied][shouting] Győztek! [proud][emphasis][shouting] Ez jóval több volt a kötelességüknél!		
 ADMIN-0732	mvm_robots_planted01.mp3	A robotok lerakták a bombájukat!	[worried][shouting]	4.031	12	2.98	LOW	[worried][shouting] A robotok lerakták a bombájukat!		
-ADMIN-0733	mvm_sentry_buster_alerts01.mp3	Riadó! Ágyúrobbantó érkezett!	[worried][shouting]	4.658	12	2.58	LOW	[worried][shouting] Riadó! [worried][shouting] Ágyúrobbantó érkezett!		
-ADMIN-0734	mvm_sentry_buster_alerts02.mp3	Riadó! Újabb Ágyúrobbantó!	[worried][shouting]	4.632	11	2.37	LOW	[worried][shouting] Riadó! [worried][shouting] Újabb Ágyúrobbantó!		
-ADMIN-0735	mvm_sentry_buster_alerts03.mp3	Riadó! Újabb Ágyúrobbantó érkezett!	[worried][shouting]	4.684	14	2.99	LOW	[worried][shouting] Riadó! [worried][shouting] Újabb Ágyúrobbantó érkezett!		
-ADMIN-0736	mvm_sentry_buster_alerts04.mp3	Vigyázat, Mérnökök! Ágyúrobbantó!	[worried][shouting]	5.128	12	2.34	LOW	[worried][shouting] Vigyázat, Mérnökök! [worried][shouting] Ágyúrobbantó!		
-ADMIN-0737	mvm_sentry_buster_alerts05.mp3	Mérnökök! Ágyúrobbantó a körzetben!	[worried][shouting]	4.266	13	3.05	LOW	[worried][shouting] Mérnökök! [worried][shouting] Ágyúrobbantó a körzetben!		
-ADMIN-0738	mvm_sentry_buster_alerts06.mp3	Mérnökök, vigyázzanak az Ágyúrobbantóval!	[worried][shouting]	4.031	15	3.72	LOW	[worried][shouting] Mérnökök, vigyázzanak az Ágyúrobbantóval!		
+ADMIN-0733	mvm_sentry_buster_alerts01.mp3	Riadó! Ágyúrobbantó érkezett!	[worried][shouting]	4.658	12	2.58	LOW	[worried][emphasis] Riadó! [worried][emphasis] Ágyúrobbantó érkezett!		
+ADMIN-0734	mvm_sentry_buster_alerts02.mp3	Riadó! Újabb Ágyúrobbantó!	[worried][shouting]	4.632	11	2.37	LOW	[worried][emphasis] Riadó! [worried][emphasis] Újabb Ágyúrobbantó!		
+ADMIN-0735	mvm_sentry_buster_alerts03.mp3	Riadó! Újabb Ágyúrobbantó érkezett!	[worried][shouting]	4.684	14	2.99	LOW	[worried] Riadó! [worried] Újabb Ágyúrobbantó érkezett!		
+ADMIN-0736	mvm_sentry_buster_alerts04.mp3	Vigyázat, Mérnökök! Ágyúrobbantó!	[worried][shouting]	5.128	12	2.34	LOW	[worried][emphasis] Vigyázat, Mérnökök! [worried][emphasis] Ágyúrobbantó!		
+ADMIN-0737	mvm_sentry_buster_alerts05.mp3	Mérnökök! Ágyúrobbantó a körzetben!	[worried][shouting]	4.266	13	3.05	LOW	[worried][emphasis] Mérnökök! [worried][emphasis] Ágyúrobbantó a körzetben!		
+ADMIN-0738	mvm_sentry_buster_alerts06.mp3	Mérnökök, vigyázzanak az Ágyúrobbantóval!	[worried][shouting]	4.031	15	3.72	LOW	[worried][emphasis] Mérnökök, vigyázzanak az Ágyúrobbantóval!		
 ADMIN-0739	mvm_sentry_buster_alerts07.mp3	Mérnökök! Vigyázzanak, Ágyúrobbantó!	[worried][shouting]	4.318	13	3.01	LOW	[worried][shouting] Mérnökök! [worried][shouting] Vigyázzanak, Ágyúrobbantó!		
-ADMIN-0740	mvm_spy_spawn01.mp3	Kémek jönnek!	[worried][shouting]	2.855	4	1.40	LOW	[worried][shouting] Kémek jönnek!		
-ADMIN-0741	mvm_spy_spawn02.mp3	Kémek közelednek!	[worried][shouting]	2.072	6	2.90	LOW	[worried][shouting] Kémek közelednek!		
-ADMIN-0742	mvm_spy_spawn03.mp3	Riadó! Kémek érkeznek!	[worried][shouting]	3.090	8	2.59	LOW	[worried][shouting] Riadó! [worried][shouting] Kémek érkeznek!		
-ADMIN-0743	mvm_spy_spawn04.mp3	A Kémek itt vannak!	[worried][shouting]	2.542	6	2.36	LOW	[worried][shouting] A Kémek itt vannak!		
+ADMIN-0740	mvm_spy_spawn01.mp3	Kémek jönnek!	[worried][shouting]	2.855	4	1.40	LOW	[worried][emphasis] Kémek jönnek!		
+ADMIN-0741	mvm_spy_spawn02.mp3	Kémek közelednek!	[worried][shouting]	2.072	6	2.90	LOW	[worried] Kémek közelednek!		
+ADMIN-0742	mvm_spy_spawn03.mp3	Riadó! Kémek érkeznek!	[worried][shouting]	3.090	8	2.59	LOW	[worried] Riadó! [worried] Kémek érkeznek!		
+ADMIN-0743	mvm_spy_spawn04.mp3	A Kémek itt vannak!	[worried][shouting]	2.542	6	2.36	LOW	[worried][emphasis] A Kémek itt vannak!		
 ADMIN-0744	mvm_spybot_death01.mp3	Megölt egy Kémet!	[confident]	2.881	5	1.74	LOW	[confident][emphasis] Megölt egy Kémet!		
-ADMIN-0745	mvm_spybot_death02.mp3	Egy Kém-robotot kiiktatott!	[confident]	3.299	9	2.73	LOW	[confident] Egy Kém-robotot kiiktatott!		
+ADMIN-0745	mvm_spybot_death02.mp3	Egy Kém-robotot kiiktatott!	[confident]	3.299	9	2.73	LOW	[confident][shouting] Egy Kém-robotot kiiktatott!		
 ADMIN-0746	mvm_spybot_death03.mp3	Kém-robot megsemmisítve!	[confident]	3.404	8	2.35	LOW	[confident] Kém-robot megsemmisítve!		
 ADMIN-0747	mvm_spybot_death04.mp3	Az összes Kém-robot megsemmisítve!	[confident]	3.874	11	2.84	LOW	[confident][shouting] Az összes Kém-robot megsemmisítve!		
 ADMIN-0748	mvm_spybot_death05.mp3	Minden Kémet megölt.	[confident]	2.829	6	2.12	LOW	[confident] Minden Kémet megölt.		
@@ -754,50 +754,50 @@ ADMIN-0752	mvm_spybot_death09.mp3	Öt Kém-robot maradt.	[confident]	3.012	6	1.9
 ADMIN-0753	mvm_spybot_death10.mp3	Négy Kém-robot maradt.	[confident]	3.247	6	1.85	LOW	[confident] Négy Kém-robot maradt.		
 ADMIN-0754	mvm_spybot_death11.mp3	Három Kém-robot maradt.	[confident]	2.803	7	2.50	LOW	[confident] Három Kém-robot maradt.		
 ADMIN-0755	mvm_spybot_death12.mp3	Két Kém-robot maradt.	[confident]	3.325	6	1.80	LOW	[confident] Két Kém-robot maradt.		
-ADMIN-0756	mvm_spybot_death13.mp3	Már csak egy Kém-robot maradt!	[confident]	3.717	8	2.15	LOW	[confident][shouting] Már csak egy Kém-robot maradt!		
-ADMIN-0757	mvm_tank_alerts01.mp3	Tank! Pusztítsák!	[worried][shouting]	2.725	5	1.83	LOW	[worried][shouting] Tank! [angry][shouting] Pusztítsák!		
-ADMIN-0758	mvm_tank_alerts02.mp3	Riadó! Tank érkezett!	[worried][shouting]	3.926	7	1.78	LOW	[worried][shouting] Riadó! [worried][shouting] Tank érkezett!		
-ADMIN-0759	mvm_tank_alerts03.mp3	Riadó! Újabb tank érkezett!	[worried][shouting]	4.423	9	2.03	LOW	[worried][shouting] Riadó! [worried][shouting] Újabb tank érkezett!		
-ADMIN-0760	mvm_tank_alerts04.mp3	Riadó! Megint tank érkezett!	[worried][shouting]	4.188	9	2.15	LOW	[worried][shouting] Riadó! [worried][shouting] Megint tank érkezett!		
-ADMIN-0761	mvm_tank_alerts05.mp3	Riadó! A tank félúton jár!	[worried][shouting]	4.083	9	2.20	LOW	[worried][shouting] Riadó! [worried][shouting] A tank félúton jár!		
-ADMIN-0762	mvm_tank_alerts06.mp3	Riadó! A tank mindjárt az aknánál!	[worried][shouting]	3.796	11	2.90	LOW	[worried][shouting] Riadó! [worried][shouting] A tank mindjárt az aknánál!		
-ADMIN-0763	mvm_tank_alerts07.mp3	Mindjárt az aknánál a tank! Állítsák meg!	[worried][shouting]	4.632	12	2.59	LOW	[worried][shouting] Mindjárt az aknánál a tank! [worried][shouting] Állítsák meg!		
-ADMIN-0764	mvm_tank_alerts08.mp3	Állítsák meg azt a tankot!	[worried][shouting]	2.411	8	3.32	LOW	[determined][shouting] Állítsák meg azt a tankot!		
-ADMIN-0765	mvm_tank_alerts09.mp3	Több tank érkezett! Állítsák meg őket!	[worried][shouting]	3.613	11	3.04	LOW	[worried][shouting] Több tank érkezett! [worried][shouting] Állítsák meg őket!		
-ADMIN-0766	mvm_tank_alerts10.mp3	Riadó! Több tank!	[worried][shouting]	3.404	5	1.47	LOW	[worried][shouting] Riadó! [worried][shouting] Több tank!		
-ADMIN-0767	mvm_tank_alerts11.mp3	Riadó! Több tank a körzetben!	[worried][shouting]	3.430	9	2.62	LOW	[worried][shouting] Riadó! [worried][shouting] Több tank a körzetben!		
-ADMIN-0768	mvm_tank_alerts12.mp3	Állítsák meg a tankokat!	[worried][shouting]	2.281	8	3.51	LOW	[determined][shouting] Állítsák meg a tankokat!		
-ADMIN-0769	mvm_tank_planted01.mp3	A tank telepítette a bombát!	[worried][shouting]	3.012	10	3.32	LOW	[worried][shouting] A tank telepítette a bombát!		
-ADMIN-0770	mvm_tank_planted02.mp3	A tank telepítette a bombát!	[worried][shouting]	3.273	10	3.06	LOW	[worried][shouting] A tank telepítette a bombát!		
+ADMIN-0756	mvm_spybot_death13.mp3	Már csak egy Kém-robot maradt!	[confident]	3.717	8	2.15	LOW	[confident][emphasis] Már csak egy Kém-robot maradt!		
+ADMIN-0757	mvm_tank_alerts01.mp3	Tank! Pusztítsák!	[worried][shouting]	2.725	5	1.83	LOW	[worried][emphasis] Tank! [angry][emphasis] Pusztítsák!		
+ADMIN-0758	mvm_tank_alerts02.mp3	Riadó! Tank érkezett!	[worried][shouting]	3.926	7	1.78	LOW	[worried] Riadó! [worried] Tank érkezett!		
+ADMIN-0759	mvm_tank_alerts03.mp3	Riadó! Újabb tank érkezett!	[worried][shouting]	4.423	9	2.03	LOW	[worried][emphasis] Riadó! [worried][emphasis] Újabb tank érkezett!		
+ADMIN-0760	mvm_tank_alerts04.mp3	Riadó! Megint tank érkezett!	[worried][shouting]	4.188	9	2.15	LOW	[worried] Riadó! [worried] Megint tank érkezett!		
+ADMIN-0761	mvm_tank_alerts05.mp3	Riadó! A tank félúton jár!	[worried][shouting]	4.083	9	2.20	LOW	[worried][emphasis] Riadó! [worried][emphasis] A tank félúton jár!		
+ADMIN-0762	mvm_tank_alerts06.mp3	Riadó! A tank mindjárt az aknánál!	[worried][shouting]	3.796	11	2.90	LOW	[worried][emphasis] Riadó! [worried][emphasis] A tank mindjárt az aknánál!		
+ADMIN-0763	mvm_tank_alerts07.mp3	Mindjárt az aknánál a tank! Állítsák meg!	[worried][shouting]	4.632	12	2.59	LOW	[worried][emphasis] Mindjárt az aknánál a tank! [worried][emphasis] Állítsák meg!		
+ADMIN-0764	mvm_tank_alerts08.mp3	Állítsák meg azt a tankot!	[worried][shouting]	2.411	8	3.32	LOW	[determined][emphasis] Állítsák meg azt a tankot!		
+ADMIN-0765	mvm_tank_alerts09.mp3	Több tank érkezett! Állítsák meg őket!	[worried][shouting]	3.613	11	3.04	LOW	[worried][emphasis] Több tank érkezett! [worried][emphasis] Állítsák meg őket!		
+ADMIN-0766	mvm_tank_alerts10.mp3	Riadó! Több tank!	[worried][shouting]	3.404	5	1.47	LOW	[worried][emphasis] Riadó! [worried][emphasis] Több tank!		
+ADMIN-0767	mvm_tank_alerts11.mp3	Riadó! Több tank a körzetben!	[worried][shouting]	3.430	9	2.62	LOW	[worried] Riadó! [worried] Több tank a körzetben!		
+ADMIN-0768	mvm_tank_alerts12.mp3	Állítsák meg a tankokat!	[worried][shouting]	2.281	8	3.51	LOW	[determined] Állítsák meg a tankokat!		
+ADMIN-0769	mvm_tank_planted01.mp3	A tank telepítette a bombát!	[worried][shouting]	3.012	10	3.32	LOW	[worried] A tank telepítette a bombát!		
+ADMIN-0770	mvm_tank_planted02.mp3	A tank telepítette a bombát!	[worried][shouting]	3.273	10	3.06	LOW	[worried][emphasis] A tank telepítette a bombát!		
 ADMIN-0771	mvm_wave_end01.mp3	Vége egy újabb hullámnak. De jön a következő.	[satisfied]	5.102	15	2.94	LOW	[calm] Vége egy újabb hullámnak. [contemptuous] De jön a következő.		
 ADMIN-0772	mvm_wave_end02.mp3	Visszavertünk egy hullámot. Lesz még több.	[satisfied]	3.587	11	3.07	LOW	[satisfied][shouting] Visszavertünk egy hullámot. [contemptuous] Lesz még több.		
 ADMIN-0773	mvm_wave_end03.mp3	Hullám teljesítve.	[satisfied]	3.325	6	1.80	LOW	[satisfied] Hullám teljesítve.		
 ADMIN-0774	mvm_wave_end04.mp3	Hullám legyőzve. Szép munka.	[satisfied]	4.005	8	2.00	LOW	[satisfied] Hullám legyőzve. [satisfied] Szép munka.		
-ADMIN-0775	mvm_wave_end05.mp3	Hullám teljesítve. Szép munka.	[satisfied]	4.109	9	2.19	LOW	[satisfied][shouting] Hullám teljesítve. [satisfied][shouting] Szép munka.		
+ADMIN-0775	mvm_wave_end05.mp3	Hullám teljesítve. Szép munka.	[satisfied]	4.109	9	2.19	LOW	[satisfied] Hullám teljesítve. [satisfied] Szép munka.		
 ADMIN-0776	mvm_wave_end06.mp3	Legyőzték a hullámot. Jó.	[satisfied]	4.423	8	1.81	LOW	[calm] Legyőzték a hullámot. [satisfied] Jó.		
 ADMIN-0777	mvm_wave_end07.mp3	Hullám teljesítve. De még nincs vége.	[satisfied]	4.344	11	2.53	LOW	[calm][doubtful] Hullám teljesítve. [determined] De még nincs vége.		
 ADMIN-0778	mvm_wave_end08.mp3	Visszaverték őket. Egyelőre.	[satisfied]	4.135	10	2.42	LOW	[satisfied] Visszaverték őket. [satisfied] Egyelőre.		
-ADMIN-0779	mvm_wave_lose01.mp3	Elbukták a hullámot!	[angry][shouting]	2.542	7	2.75	LOW	[angry][shouting] Elbukták a hullámot!		
-ADMIN-0780	mvm_wave_lose02.mp3	Hogy hagyhatták, hogy legyőzzenek?!	[angry][shouting][doubtful]	3.038	9	2.96	LOW	[angry][shouting] [doubtful] Hogy hagyhatták, hogy legyőzzenek?!		
+ADMIN-0779	mvm_wave_lose01.mp3	Elbukták a hullámot!	[angry][shouting]	2.542	7	2.75	LOW	[angry][emphasis] Elbukták a hullámot!		
+ADMIN-0780	mvm_wave_lose02.mp3	Hogy hagyhatták, hogy legyőzzenek?!	[angry][shouting][doubtful]	3.038	9	2.96	LOW	[angry][emphasis] [doubtful] Hogy hagyhatták, hogy legyőzzenek?!		
 ADMIN-0781	mvm_wave_lose03.mp3	Elbukták a hullámot! Hogy tehették?!	[angry][shouting]	3.587	11	3.07	LOW	[angry][shouting] Elbukták a hullámot! [doubtful] Hogy tehették?!		
-ADMIN-0782	mvm_wave_lose04.mp3	Vernek minket! Küzdjenek keményebben!	[angry][shouting]	3.665	12	3.27	LOW	[angry][shouting] Vernek minket! [angry][shouting] Küzdjenek keményebben!		
+ADMIN-0782	mvm_wave_lose04.mp3	Vernek minket! Küzdjenek keményebben!	[angry][shouting]	3.665	12	3.27	LOW	[angry][emphasis] Vernek minket! [angry][emphasis] Küzdjenek keményebben!		
 ADMIN-0783	mvm_wave_lose05.mp3	Vesztettek! Vissza, és ezúttal győzzenek!	[angry][shouting]	5.102	12	2.35	LOW	[angry][shouting] Vesztettek! [angry][shouting] Vissza, és ezúttal győzzenek!		
 ADMIN-0784	mvm_wave_lose06.mp3	Vissza a harcba! Most jobban!	[angry][shouting]	3.195	8	2.50	LOW	[angry][shouting] Vissza a harcba! [angry][shouting] Most jobban!		
 ADMIN-0785	mvm_wave_lose07.mp3	Hullám elveszett. Fogy a türelmem!	[angry][shouting]	4.292	10	2.33	LOW	[angry][shouting] Hullám elveszett. [angry][shouting] Fogy a türelmem!		
-ADMIN-0786	mvm_wave_lose08.mp3	Vesztettek. Talán inkább őket kellene felbérelnem!	[angry][shouting]	4.344	16	3.68	LOW	[angry][shouting] Vesztettek. [sarcastic] Talán inkább őket kellene felbérelnem!		
+ADMIN-0786	mvm_wave_lose08.mp3	Vesztettek. Talán inkább őket kellene felbérelnem!	[angry][shouting]	4.344	16	3.68	LOW	[angry] Vesztettek. [sarcastic] Talán inkább őket kellene felbérelnem!		
 ADMIN-0787	mvm_wave_lose09.mp3	Elvesztették a hullámot!	[angry][shouting]	2.620	8	3.05	LOW	[angry][shouting] Elvesztették a hullámot!		
-ADMIN-0788	mvm_wave_lose10.mp3	Megint elvesztették a hullámot!	[angry][shouting]	2.777	10	3.60	LOW	[angry][shouting] Megint elvesztették a hullámot!		
-ADMIN-0789	mvm_wave_lose11.mp3	Legyőznek minket!	[angry][shouting]	2.490	5	2.01	LOW	[angry][shouting] Legyőznek minket!		
-ADMIN-0790	mvm_wave_lose12.mp3	Hullám elveszett! Maguk idióták!	[angry][shouting]	4.423	11	2.49	LOW	[angry][shouting] Hullám elveszett! [angry][shouting] Maguk idióták!		
-ADMIN-0791	mvm_wave_start01.mp3	Megtámadtak minket!	[worried][shouting]	2.463	6	2.44	LOW	[worried][shouting] Megtámadtak minket!		
-ADMIN-0792	mvm_wave_start02.mp3	Támadás alatt állunk. Védjék a létesítményt!	[worried][shouting]	4.423	14	3.17	LOW	[worried][shouting] Támadás alatt állunk. [worried][shouting] Védjék a létesítményt!		
-ADMIN-0793	mvm_wave_start03.mp3	Támadás alatt állunk. Védjék meg a létesítményt!	[worried][shouting]	4.579	15	3.28	LOW	[worried][shouting] Támadás alatt állunk. [worried][shouting] Védjék meg a létesítményt!		
-ADMIN-0794	mvm_wave_start04.mp3	Támadás alatt áll a Mann Co.!	[worried][shouting]	2.516	9	3.58	LOW	[worried][shouting] Támadás alatt áll a Mann Co.!		
-ADMIN-0795	mvm_wave_start05.mp3	Támadás alatt áll a Mann Co.!	[worried][shouting]	2.672	9	3.37	LOW	[worried][shouting] Támadás alatt áll a Mann Co.!		
-ADMIN-0796	mvm_wave_start06.mp3	Mann Co. támadás alatt! Védjék meg!	[worried][shouting]	4.005	10	2.50	LOW	[worried][shouting] Mann Co. támadás alatt! [worried][shouting] Védjék meg!		
+ADMIN-0788	mvm_wave_lose10.mp3	Megint elvesztették a hullámot!	[angry][shouting]	2.777	10	3.60	LOW	[angry][emphasis] Megint elvesztették a hullámot!		
+ADMIN-0789	mvm_wave_lose11.mp3	Legyőznek minket!	[angry][shouting]	2.490	5	2.01	LOW	[angry][emphasis] Legyőznek minket!		
+ADMIN-0790	mvm_wave_lose12.mp3	Hullám elveszett! Maguk idióták!	[angry][shouting]	4.423	11	2.49	LOW	[angry][emphasis] Hullám elveszett! [angry][emphasis] Maguk idióták!		
+ADMIN-0791	mvm_wave_start01.mp3	Megtámadtak minket!	[worried][shouting]	2.463	6	2.44	LOW	[worried][emphasis] Megtámadtak minket!		
+ADMIN-0792	mvm_wave_start02.mp3	Támadás alatt állunk. Védjék a létesítményt!	[worried][shouting]	4.423	14	3.17	LOW	[worried][emphasis] Támadás alatt állunk. [worried][emphasis] Védjék a létesítményt!		
+ADMIN-0793	mvm_wave_start03.mp3	Támadás alatt állunk. Védjék meg a létesítményt!	[worried][shouting]	4.579	15	3.28	LOW	[worried][emphasis] Támadás alatt állunk. [worried][emphasis] Védjék meg a létesítményt!		
+ADMIN-0794	mvm_wave_start04.mp3	Támadás alatt áll a Mann Co.!	[worried][shouting]	2.516	9	3.58	LOW	[worried] Támadás alatt áll a Mann Co.!		
+ADMIN-0795	mvm_wave_start05.mp3	Támadás alatt áll a Mann Co.!	[worried][shouting]	2.672	9	3.37	LOW	[worried][emphasis] Támadás alatt áll a Mann Co.!		
+ADMIN-0796	mvm_wave_start06.mp3	Mann Co. támadás alatt! Védjék meg!	[worried][shouting]	4.005	10	2.50	LOW	[worried] Mann Co. támadás alatt! [worried] Védjék meg!		
 ADMIN-0797	mvm_wave_start07.mp3	A becsületünket védjék! Öljék meg a robotokat!	[worried][shouting]	4.005	16	4.00	LOW	[determined][shouting] A becsületünket védjék! [angry][shouting] Öljék meg a robotokat!		
-ADMIN-0798	mvm_wave_start08.mp3	Itt a robotok! Védjék a Mann Co.-t!	[worried][shouting]	4.031	10	2.48	LOW	[worried][shouting] Itt a robotok! [worried][shouting] Védjék a Mann Co.-t!		
-ADMIN-0799	mvm_wave_start09.mp3	A támadás megkezdődött!	[worried][shouting]	2.620	8	3.05	LOW	[worried][shouting] A támadás megkezdődött!		
-ADMIN-0800	mvm_wave_start10.mp3	Jönnek!	[worried][shouting]	2.699	2	0.74	LOW	[worried][shouting] Jönnek!		
-ADMIN-0801	mvm_wave_start11.mp3	Jönnek!	[worried][shouting]	3.169	2	0.63	LOW	[worried][shouting] Jönnek!		
-ADMIN-0802	mvm_wave_start12.mp3	A robotok itt vannak! Védjék a Mann Co.-t! Tartozik nekem, Hale.	[disdainful]	5.990	19	3.17	LOW	[disdainful][shouting] A robotok itt vannak! [disdainful][shouting] Védjék a Mann Co.-t! [disdainful] Tartozik nekem, Hale.		
+ADMIN-0798	mvm_wave_start08.mp3	Itt a robotok! Védjék a Mann Co.-t!	[worried][shouting]	4.031	10	2.48	LOW	[worried] Itt a robotok! [worried] Védjék a Mann Co.-t!		
+ADMIN-0799	mvm_wave_start09.mp3	A támadás megkezdődött!	[worried][shouting]	2.620	8	3.05	LOW	[worried] A támadás megkezdődött!		
+ADMIN-0800	mvm_wave_start10.mp3	Jönnek!	[worried][shouting]	2.699	2	0.74	LOW	[worried][emphasis] Jönnek!		
+ADMIN-0801	mvm_wave_start11.mp3	Jönnek!	[worried][shouting]	3.169	2	0.63	LOW	[worried] Jönnek!		
+ADMIN-0802	mvm_wave_start12.mp3	A robotok itt vannak! Védjék a Mann Co.-t! Tartozik nekem, Hale.	[disdainful]	5.990	19	3.17	LOW	[disdainful][emphasis] A robotok itt vannak! [disdainful][emphasis] Védjék a Mann Co.-t! [disdainful] Tartozik nekem, Hale.		

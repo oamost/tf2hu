@@ -39,7 +39,7 @@ from pipeline.mastering import (LIMITER_LIMIT, SAMPLE_RATE, TRUE_PEAK_CEILING_DB
 from run.tts_batch import read_rows, relative_clip, row_key
 
 TARGET_LUFS = -9.0        # v4-v6 fixed target; still used by run.review_en
-BOOST_DB = 3.0            # v7+: target = the clip's English original LUFS + this (cuts through explosions)
+BOOST_DB = 0.0            # target = the clip's English original LUFS + this. Was +3.0 (v7+, "cuts through explosions"); the owner set 0 on 2026-12-08: with the shouting tags it sounded almost like screaming next to the original
 MAX_TARGET_LUFS = -6.0    # never push a clip above this (limiter artefacts)
 LOUD_TOLERANCE = 0.3      # accepted deviation, dB
 PRE_LUFS = -18.0          # every clip is normalised here first, so the compressor treats all clips alike
