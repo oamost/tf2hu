@@ -48,7 +48,7 @@ def test_ready_batch_is_skipped(tmp_path):
 def test_failing_batch_is_quarantined_and_queue_goes_on(tmp_path):
     log = []
     bs = _batches(3)
-    summary = v3_chain.run_all(bs, tmp_path, _steps(log, fail=(bs[1].id, "gate")), max_retries=1)
+    summary = v3_chain.run_all(bs, tmp_path, _steps(log, fail=(bs[1].id, "gate")), max_retries=1, min_free_gib=0)
     assert summary["ready"] == [bs[0].id, bs[2].id]
     assert summary["failed"] == [bs[1].id]
     assert (tmp_path / "batches" / bs[1].id / "gate.failed").is_file()
@@ -70,5 +70,5 @@ def test_stop_request_is_honoured_between_batches(tmp_path):
     def stop():
         calls["n"] += 1
         return calls["n"] > 1
-    summary = v3_chain.run_all(bs, tmp_path, _steps([]), stop=stop)
+    summary = v3_chain.run_all(bs, tmp_path, _steps([]), stop=stop, min_free_gib=0)
     assert summary["stopped"] == "stop" and summary["ready"] == [bs[0].id]
