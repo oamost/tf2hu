@@ -1,0 +1,39 @@
+"""Pipeline v3 clean-slate reset: deletes only the listed old generated audio/state, keeps models, inputs and the dataset."""
+from run import v3_actions
+
+
+def _tree(tmp_path):
+    data, state = tmp_path / "data", tmp_path / "data" / "state"
+    for d in ("tts/heavy", "converted/heavy", "final/heavy", "mastered/heavy", "out/preview/src_v8/heavy", "review_candidates/0",
+              "fix_work", "rvc/models", "rvc/dataset/heavy", "input/sound", "state/tts_verify", "state/review"):
+        (data / d).mkdir(parents=True, exist_ok=True)
+        (data / d / "f.bin").write_bytes(b"x")
+    (state / "review" / "review.db").write_bytes(b"db")
+    (state / "review" / "candidates.json").write_text("{}")
+    (state / "lines.tsv").write_text("x")
+    return data, state
+
+
+def test_reset_removes_old_audio_and_keeps_models_inputs_and_tables(tmp_path):
+    data, state = _tree(tmp_path)
+    info = v3_actions.reset_old_audio(data, state, tmp_path / "backup")
+    for gone in ("tts", "converted", "final", "mastered", "out/preview", "review_candidates", "fix_work", "state/tts_verify"):
+        assert not (data / gone).exists() or not any((data / gone).iterdir()), gone
+    for kept in ("rvc/models/f.bin", "rvc/dataset/heavy/f.bin", "input/sound/f.bin"):
+        assert (data / kept).is_file(), kept
+    assert (state / "lines.tsv").is_file()
+    assert (tmp_path / "backup" / "review.db").read_bytes() == b"db" and not (state / "review" / "review.db").exists()
+    assert not (state / "review" / "candidates.json").exists() and info["removed_files"] >= 8
+
+
+def test_dry_run_changes_nothing(tmp_path):
+    data, state = _tree(tmp_path)
+    info = v3_actions.reset_old_audio(data, state, tmp_path / "backup", dry_run=True)
+    assert (data / "tts" / "heavy" / "f.bin").is_file() and (state / "review" / "review.db").is_file() and info["removed_files"] >= 8
+
+
+def test_refuses_a_target_outside_the_data_root(tmp_path):
+    data, state = _tree(tmp_path)
+    import pytest
+    with pytest.raises(ValueError):
+        v3_actions.reset_old_audio(data, tmp_path / "elsewhere", tmp_path / "backup")
