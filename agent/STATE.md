@@ -14,7 +14,7 @@ skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja 
 - Drama 3 GGUF **V2** (`drama3-gguf/`, sha 415e20ee…, a V1 törölve), audio.cpp **v0.9.7** (`b913f2e`, éles könyvtárban, pinek frissítve), RVC `81eed5e` = origin/main (a 2.3.260718 címkénél újabb).
   Az `drama3_adapter` pinjét a V2 méretére/sha-jára állítottuk (a régi pin minden szintézist megbuktatott volna). **A V2 és a v0.9.7 még nem futott GPU-n**: a sor indulásakor derül ki.
 - Mérők: `run/asr_alt.py` (BuzzASR, 85 % ítélet-egyezés a Whisper-hu-val 40 klipen), `run/asr_canary.py` (Canary-1b-v2, `thirdparty/canary_env`, nem egyértelműen jobb; a 8 nem egyhangú klipet az owner füllel dönti el),
-  `pipeline/speaker_embed_redimnet.py` (ReDimNet2+, **kiértékelés nélkül**: a futás leállítva, a kód bent; az ECAPA marad a kapu). UTMOSv2 elvetve (EN 1,84 vs HU 2,31, r=0,25), törölve.
+  a ReDimNet2+ kiértékelés nélkül eltávolítva (az ECAPA marad a kapu). UTMOSv2 elvetve (EN 1,84 vs HU 2,31, r=0,25), törölve.
 - Hibatanulságok: `speaker_sim.embed(cache_dir=None)` az ECAPA-gyorsítótárra esik vissza (két modell azonos számokat adott); `nice VAR=x cmd` hibás, `nice -n 15 env VAR=x cmd` kell;
   DeepSeek ingyenes korlát több worker-t megállított: lépésenként commitolni.
 - Hivatalos angol szöveg: `run/tf2_phonemes.py` -> `state/tf2_phonemes_en.tsv` (a `english.tsv` Whisper-átirat, hibázik). Gépi ellenőrző: `run/tf2_line_audit.py` -> `state/review/line_audit.tsv` (438 jelölt).

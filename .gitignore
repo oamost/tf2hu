@@ -13,3 +13,7 @@ __pycache__/
 dashboard/bin/
 dashboard/obj/
 agent/notes/
+
+# thirdparty lives ONLY under /data/project/tf2hu (owner rule), never in the repo
+thirdparty/
+.pytest_cache/
