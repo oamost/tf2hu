@@ -72,3 +72,12 @@ def test_stop_request_is_honoured_between_batches(tmp_path):
         return calls["n"] > 1
     summary = v3_chain.run_all(bs, tmp_path, _steps([]), stop=stop, min_free_gib=0)
     assert summary["stopped"] == "stop" and summary["ready"] == [bs[0].id]
+
+
+def test_three_failed_batches_in_a_row_stop_the_run(tmp_path):
+    bs = _batches(6)
+    def step(batch, wd):
+        raise RuntimeError("engine broken")
+    steps = {name: step for name in v3_chain.STEPS}
+    summary = v3_chain.run_all(bs, tmp_path, steps, min_free_gib=0, max_retries=0)
+    assert summary["stopped"] == "failures" and summary["failed"] == [b.id for b in bs[:3]]

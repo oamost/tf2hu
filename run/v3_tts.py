@@ -61,6 +61,8 @@ def synthesize(plans: list[dict], *, runner=None, staging_dir,
     single failing take is recorded, never raised.
     """
     runner = runner or drama3_adapter.run_sequence
+    if cpu_expert_layers is None:                  # never pass None to the engine: 14 CPU expert layers fit the 24 GB card (tts_batch default)
+        cpu_expert_layers = drama3_adapter.CPU_EXPERT_LAYERS_BF16_24GB
     results: dict[str, dict] = {}
 
     def record(plan, exc):

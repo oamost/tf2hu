@@ -106,9 +106,19 @@ def _gate(ctx: Ctx, wd: Path, only: set[str] | None = None) -> None:
     _write(wd, "gate.json", scored)
 
 
+MIN_OK_SHARE = 0.5      # below this share of rendered takes a batch counts as failed (a broken engine must stop the run)
+
+
+def _require(share: float, what: str) -> None:
+    if share < MIN_OK_SHARE:
+        raise RuntimeError(f"only {share:.0%} of the takes have {what}: systematic fault, batch failed")
+
+
 def step_tts(ctx: Ctx):
     def run(batch: Batch, wd: Path) -> None:
         _synthesize(ctx, batch, wd, TAKES, list(batch.ids))
+        done = _wd_json(wd, "tts.json")
+        _require(sum(1 for v in done.values() if v.get("ok")) / max(1, len(done)), "audio from Drama 3")
     return run
 
 
@@ -195,6 +205,9 @@ def step_measure(ctx: Ctx):
             wavs = {lab: str(ctx.dir("mastered", lab) / batch.speaker / _rel(ctx, i)) for lab in labels}
             entries[i] = v3_rank.candidate_entry(i, batch.speaker, mine, original, wavs, {lab: texts.get(f"{i}~{lab}", "") for lab in labels})
         _write(wd, "entries.json", entries)
+        if ctx.check_files:
+            takes = [t for e in entries.values() for t in e["takes"]]
+            _require(sum(1 for t in takes if Path(t["wav"]).is_file()) / max(1, len(takes)), "a mastered file")
     return run
 
 

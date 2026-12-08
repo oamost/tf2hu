@@ -93,9 +93,12 @@ def test_take_whose_mastered_file_is_missing_is_shown_as_failed(tmp_path):
     ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
     ctx.check_files = True                                                  # the fake subprocesses never write the mastered wavs
     batch = Batch("heavy-000", "heavy", ("H-1",))
-    v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
-    entry = json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))["H-1"]
+    import pytest
+    with pytest.raises(RuntimeError):                                       # no mastered file at all: systematic fault, batch fails
+        v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
+    entry = json.loads((tmp_path / "v3" / "batches" / "heavy-000" / "entries.json").read_text(encoding="utf-8"))["H-1"]
     assert entry["unsolved"] is True and not any(t["passes"] for t in entry["takes"])
+    assert not (tmp_path / "candidates.json").exists()                     # nothing reached the dashboard
 
 
 def test_live_swap_table_recomputes_text_b_and_learns_from_the_batch(tmp_path):
@@ -142,3 +145,10 @@ def test_tts_is_chunked_and_resumes_without_rendering_finished_takes(tmp_path):
     assert len(tts.calls) == 2                                           # 60 takes -> chunks of 48 + 12
     v3_steps._synthesize(ctx, batch, wd, v3_steps.TAKES, list(batch.ids))
     assert len(tts.calls) == 2                                           # nothing left to render
+
+
+def test_a_batch_where_the_engine_renders_nothing_fails(tmp_path):
+    import pytest
+    ctx, _ = _ctx(tmp_path, works=set())
+    with pytest.raises(RuntimeError):
+        v3_chain.run_batch(Batch("heavy-000", "heavy", ("H-1", "H-2")), tmp_path / "v3", v3_steps.make_steps(ctx))

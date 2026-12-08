@@ -1,8 +1,9 @@
-"""Pipeline v3 autopilot core: waits for the text phase, frees the GPU, resets the old audio, runs the chain.
+"""Pipeline v3 autopilot core: an explicitly started stage machine that never waits and never starts by itself.
 
-Stage machine with a persisted state file; every external effect is an injected action (tests run without GPU).
-Stages: wait_text -> stop_qwen -> preflight -> reset -> run -> verify -> done (no pilot: the production run itself is the test,
-the word swaps are learned live, see run.v3_swaps).  A failed preflight HALTS (state["halted"] = reason, nothing is deleted); three consecutive errors in a stage halt too.
+Stages: check_text -> check_gpu -> preflight -> reset -> run -> verify -> done.  The loop (run.v3_main ``run``) only works while the
+owner's start is in force (``armed``); a pause, a missing precondition or an error ends the loop instead of waiting, so nothing
+happens until the owner (through the agent) runs ``./v3.sh start`` again.  A failed check HALTS (state["halted"] = reason, nothing
+deleted); three consecutive errors in a stage halt too.  Every external effect is an injected action (tests run without GPU).
 """
 from __future__ import annotations
 
@@ -12,16 +13,16 @@ import time
 from pathlib import Path
 from typing import Callable
 
-STAGES = ("wait_text", "stop_qwen", "preflight", "reset", "run", "verify", "done")
-VRAM_FREE_MIB = 2000
+STAGES = ("check_text", "check_gpu", "preflight", "reset", "run", "verify", "done")
 MAX_ERRORS = 3
-MAX_STOP_ATTEMPTS = 10      # llm-control stop calls before an unfreed GPU halts the autopilot
 
 
 class Autopilot:
     def __init__(self, state_path: Path, actions: dict[str, Callable], now: Callable[[], float] = time.time):
         self.path, self.act, self.now = Path(state_path), actions, now
-        self.state: dict = json.loads(self.path.read_text(encoding="utf-8")) if self.path.is_file() else {"stage": "wait_text", "errors": 0}
+        self.state: dict = json.loads(self.path.read_text(encoding="utf-8")) if self.path.is_file() else {"stage": STAGES[0], "errors": 0}
+        if self.state.get("stage") not in STAGES:          # a state file from the earlier (auto-waiting) design restarts the checks
+            self.state["stage"] = STAGES[0]
 
     def save(self) -> None:
         self.state["updated"] = self.now()
@@ -32,7 +33,6 @@ class Autopilot:
 
     def _go(self, stage: str) -> str:
         self.state["stage"], self.state["errors"] = stage, 0
-        self.state.pop("stop_attempts", None)
         self.save()
         return "done" if stage == "done" else "advanced"
 
@@ -42,9 +42,10 @@ class Autopilot:
         return "halted"
 
     def step(self) -> str:
+        """One stage step: advanced | done | halted | paused | error."""
         if self.state.get("halted"):
             return "halted"
-        if self.act["paused"]():
+        if not self.act["armed"]():
             return "paused"
         stage = self.state["stage"]
         if stage == "done":
@@ -58,26 +59,12 @@ class Autopilot:
             return self._halt(f"{stage}: {exc!r}") if self.state["errors"] >= MAX_ERRORS else "error"
 
     # ---- stages
-    def _wait_text(self) -> str:
-        return self._go("stop_qwen") if self.act["text_ready"]() else "waiting"
+    def _check_text(self) -> str:
+        return self._go("check_gpu") if self.act["text_ready"]() else self._halt("check_text: the text phase is not complete")
 
-    def _stop_qwen(self) -> str:
-        if self.act["qwen_busy"]():
-            return "waiting"                                         # never kill a running Qwen subagent
-        if self.act["vram_used_mib"]() > VRAM_FREE_MIB:
-            if not self.act.get("qwen_running", lambda: True)():
-                if self.state.get("waiting_for") is None:
-                    self.state["waiting_for"] = "GPU is used by another program (game?), not by Qwen"
-                    self.save()
-                return "waiting"                                     # the owner plays: never halt, never touch the GPU
-            self.state["stop_attempts"] = self.state.get("stop_attempts", 0) + 1
-            if self.state["stop_attempts"] > MAX_STOP_ATTEMPTS:
-                return self._halt(f"stop_qwen: GPU memory still used after {MAX_STOP_ATTEMPTS} stop attempts")
-            self.save()
-            self.act["stop_qwen"]()
-            return "waiting"                                         # re-checked on the next step
-        self.state.pop("waiting_for", None)
-        return self._go("preflight")
+    def _check_gpu(self) -> str:
+        busy = self.act["gpu_busy"]()
+        return self._halt(f"check_gpu: {busy}") if busy else self._go("preflight")
 
     def _preflight(self) -> str:
         problems = self.act["preflight"]()
@@ -88,14 +75,19 @@ class Autopilot:
         return self._go("run")
 
     def _run(self) -> str:
+        busy = self.act["gpu_busy"]()                             # also checked on every continue: a game must never share the GPU
+        if busy:
+            return self._halt(f"run: {busy}")
         summary = self.act["run_chain"]()
         self.state["run"] = summary
         if summary.get("stopped") == "disk":
             return self._halt("run: disk low")
-        if summary.get("stopped") != "stop" and summary.get("failed"):
-            return self._halt(f"run: {len(summary['failed'])} batches failed (see state/v3/batches/*/*.failed)")
+        if summary.get("stopped") == "failures":
+            return self._halt(f"run: 3 batches failed in a row ({', '.join(summary['failed'][-3:])}): systematic fault")
         if summary.get("stopped") == "stop":
             return "paused"
+        if summary.get("failed"):
+            return self._halt(f"run: {len(summary['failed'])} batches failed (see state/v3/batches/*/*.failed)")
         return self._go("verify")
 
     def _verify(self) -> str:

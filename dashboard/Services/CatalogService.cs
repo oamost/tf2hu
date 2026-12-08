@@ -86,9 +86,9 @@ public class CatalogService
                 Add("hu", Path.Combine(preview, "src_current", speaker, rel + ".wav"));   // the newest mastered take (no game pack is built any more)
                 if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
                 var id = RowKey(row.GetValueOrDefault("id", ""), path);
-                var unsolvedEntry = cands.TryGetValue(id, out var ue) && ue.TryGetProperty("unsolved", out var uf) && uf.ValueKind == System.Text.Json.JsonValueKind.True;   // pipeline v3: no take passed, still reviewable
+                var hasCandidates = cands.ContainsKey(id);   // pipeline v3: the takes live in candidates.json (old roots are empty after the reset)
                 if (keepOriginal) { }
-                else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack") && !unsolvedEntry) continue;
+                else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack") && !hasCandidates) continue;
                 List<string>? takes = null; string installed = "", takeInfo = "";
                 if (!keepOriginal && cands.TryGetValue(id, out var ce) && ce.TryGetProperty("takes", out var tk))
                 {

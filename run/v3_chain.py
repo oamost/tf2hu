@@ -63,6 +63,7 @@ def run_all(
     min_free_gib: float = 40.0,
     free_gib: Callable[[], float] | None = None,
     stop: Callable[[], bool] = lambda: False,
+    max_consecutive_failures: int = 3,
 ) -> dict:
     """Run all batches in order, quarantining failures; returns ready/failed ids and the stop reason."""
     free = free_gib if free_gib is not None else (lambda: shutil.disk_usage(root).free / 2**30)
@@ -82,6 +83,7 @@ def run_all(
             return False
         return True
 
+    streak = 0
     for batch in batches:
         if stopped is not None:
             break
@@ -93,8 +95,13 @@ def run_all(
         try:
             run_batch(batch, root, steps)
             ready_ids.add(batch.id)
+            streak = 0
         except Exception:
             failed.append(batch)
+            streak += 1
+            if streak >= max_consecutive_failures:      # a systematic fault (engine, model, disk): stop instead of burning days
+                stopped = "failures"
+                break
 
     attempt = 0
     retrying = failed

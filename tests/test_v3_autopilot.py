@@ -1,4 +1,4 @@
-"""Pipeline v3 autopilot core: stage machine, safe Qwen stop, persistence. No GPU, all actions injected."""
+"""Pipeline v3 autopilot core: explicit start only, never waits, halts on every unmet precondition. No GPU, actions injected."""
 import json
 
 from run import v3_autopilot as A
@@ -6,54 +6,55 @@ from run import v3_autopilot as A
 
 def _actions(log, **over):
     base = {
-        "paused": lambda: False,
+        "armed": lambda: True,
         "text_ready": lambda: True,
-        "qwen_busy": lambda: False,
-        "stop_qwen": lambda: log.append("stop_qwen"),
-        "vram_used_mib": lambda: 500,
+        "gpu_busy": lambda: "",
         "preflight": lambda: [],
         "reset": lambda: log.append("reset") or {"deleted": 10},
-        "run_chain": lambda: {"ready": ["a"], "failed": [], "stopped": None},
-        "verify": lambda: {"ready_batches": 1},
+        "run_chain": lambda: log.append("run") or {"ready": ["a"], "failed": [], "stopped": None},
+        "verify": lambda: {"lines": 1},
     }
     base.update(over)
     return base
 
 
 def _drive(ap, n=30):
+    out = []
     for _ in range(n):
-        if ap.step() in ("done", "halted"):
+        out.append(ap.step())
+        if out[-1] in ("done", "halted", "paused"):
             break
+    return out
 
 
 def test_full_run_in_order(tmp_path):
     log = []
-    vram = {"mib": 23000}
-    acts = _actions(log, vram_used_mib=lambda: vram["mib"],
-                    stop_qwen=lambda: (log.append("stop_qwen"), vram.update(mib=300)))
-    ap = A.Autopilot(tmp_path / "ap.json", acts)
-    _drive(ap)
-    assert ap.state["stage"] == "done" and log == ["stop_qwen", "reset"]
+    ap = A.Autopilot(tmp_path / "ap.json", _actions(log))
+    assert _drive(ap)[-1] == "done" and log == ["reset", "run"] and "pilot" not in A.STAGES
 
 
-def test_waits_for_text_and_does_not_touch_qwen(tmp_path):
+def test_nothing_happens_without_the_explicit_start(tmp_path):
     log = []
-    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, text_ready=lambda: False))
-    assert [ap.step() for _ in range(3)] == ["waiting"] * 3 and log == [] and ap.state["stage"] == "wait_text"
+    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, armed=lambda: False))
+    assert ap.step() == "paused" and log == [] and ap.state["stage"] == "check_text"
 
 
-def test_qwen_is_stopped_only_when_no_subagent_runs(tmp_path):
+def test_unready_text_halts_instead_of_waiting(tmp_path):
+    ap = A.Autopilot(tmp_path / "ap.json", _actions([], text_ready=lambda: False))
+    assert _drive(ap)[-1] == "halted" and "text" in ap.state["halted"]
+
+
+def test_busy_gpu_halts_before_anything_is_deleted(tmp_path):
     log = []
-    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, qwen_busy=lambda: True))
-    ap.state["stage"] = "stop_qwen"
-    assert ap.step() == "waiting" and log == []
+    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, gpu_busy=lambda: "GPU in use: tf_linux64 3991 MiB"))
+    assert _drive(ap)[-1] == "halted" and "tf_linux64" in ap.state["halted"] and log == []
 
 
-def test_vram_must_be_free_before_preflight(tmp_path):
+def test_busy_gpu_on_continue_halts_the_run_stage(tmp_path):
     log = []
-    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, vram_used_mib=lambda: 23000))
-    ap.state["stage"] = "stop_qwen"
-    assert ap.step() == "waiting" and ap.state["stage"] == "stop_qwen"
+    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, gpu_busy=lambda: "GPU in use: game"))
+    ap.state["stage"] = "run"
+    assert ap.step() == "halted" and log == []
 
 
 def test_preflight_problem_halts(tmp_path):
@@ -62,18 +63,30 @@ def test_preflight_problem_halts(tmp_path):
     assert "disk" in ap.state["halted"]
 
 
-def test_pause_flag_keeps_the_stage(tmp_path):
-    ap = A.Autopilot(tmp_path / "ap.json", _actions([], paused=lambda: True))
-    assert ap.step() == "paused" and ap.state["stage"] == "wait_text"
+def test_stop_request_during_the_run_pauses(tmp_path):
+    ap = A.Autopilot(tmp_path / "ap.json", _actions([], run_chain=lambda: {"ready": [], "failed": [], "stopped": "stop"}))
+    ap.state["stage"] = "run"
+    assert ap.step() == "paused" and ap.state["stage"] == "run"
 
 
-def test_state_survives_restart(tmp_path):
+def test_systematic_failures_and_failed_batches_halt(tmp_path):
+    ap = A.Autopilot(tmp_path / "ap.json", _actions([], run_chain=lambda: {"ready": [], "failed": ["a", "b", "c"], "stopped": "failures"}))
+    ap.state["stage"] = "run"
+    ap.step()
+    assert "systematic" in ap.state["halted"]
+    ap = A.Autopilot(tmp_path / "ap2.json", _actions([], run_chain=lambda: {"ready": ["a"], "failed": ["b"], "stopped": None}))
+    ap.state["stage"] = "run"
+    ap.step()
+    assert "batches failed" in ap.state["halted"] and ap.state["stage"] == "run"
+
+
+def test_state_survives_restart_and_an_old_stage_name_restarts_the_checks(tmp_path):
     p = tmp_path / "ap.json"
-    log = []
-    ap = A.Autopilot(p, _actions(log))
+    ap = A.Autopilot(p, _actions([]))
     ap.step(); ap.step()
-    again = A.Autopilot(p, _actions(log))
-    assert again.state["stage"] == ap.state["stage"] and json.loads(p.read_text())["stage"] == ap.state["stage"]
+    assert A.Autopilot(p, _actions([])).state["stage"] == json.loads(p.read_text())["stage"] == "preflight"
+    p.write_text(json.dumps({"stage": "stop_qwen", "errors": 0}))
+    assert A.Autopilot(p, _actions([])).state["stage"] == "check_text"
 
 
 def test_three_consecutive_errors_halt(tmp_path):
@@ -82,33 +95,3 @@ def test_three_consecutive_errors_halt(tmp_path):
     ap = A.Autopilot(tmp_path / "ap.json", _actions([], text_ready=boom))
     _drive(ap, 10)
     assert ap.state.get("halted") and "x" in ap.state["halted"]
-
-
-def test_unfreed_gpu_halts_after_ten_stop_attempts(tmp_path):
-    log = []
-    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, vram_used_mib=lambda: 23000, stop_qwen=lambda: log.append("stop")))
-    ap.state["stage"] = "stop_qwen"
-    _drive(ap, 20)
-    assert ap.state.get("halted") and "stop attempts" in ap.state["halted"] and log.count("stop") == A.MAX_STOP_ATTEMPTS
-
-
-def test_failed_batches_halt_instead_of_finishing(tmp_path):
-    ap = A.Autopilot(tmp_path / "ap.json", _actions([], run_chain=lambda: {"ready": ["a"], "failed": ["b"], "stopped": None}))
-    ap.state["stage"] = "run"
-    ap.step()
-    assert "batches failed" in ap.state["halted"] and ap.state["stage"] == "run"
-
-
-def test_gpu_used_by_a_game_waits_forever_without_halting(tmp_path):
-    log = []
-    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, vram_used_mib=lambda: 5200, qwen_running=lambda: False, stop_qwen=lambda: log.append("stop")))
-    ap.state["stage"] = "stop_qwen"
-    results = [ap.step() for _ in range(30)]
-    assert set(results) == {"waiting"} and not ap.state.get("halted") and log == [] and "game" in ap.state["waiting_for"]
-
-
-def test_reset_runs_only_after_preflight_and_there_is_no_pilot_stage(tmp_path):
-    order = []
-    ap = A.Autopilot(tmp_path / "ap.json", _actions(order, preflight=lambda: order.append("preflight") or [], reset=lambda: order.append("reset") or {}))
-    _drive(ap)
-    assert order == ["preflight", "reset"] and "pilot" not in A.STAGES and "clinic" not in A.STAGES and ap.state["stage"] == "done"

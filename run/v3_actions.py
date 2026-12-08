@@ -11,9 +11,9 @@ import subprocess
 from pathlib import Path
 
 # old generated audio/state that the clean slate removes (relative to DATA); models, rvc/dataset and input are NEVER touched
-OLD_DIRS = ("tts", "converted", "final", "mastered", "pack", "out/preview", "review_candidates", "fix_work", "state/tts_verify")
-OLD_STATE_FILES = ("review/candidates.json",)
-BACKUP_FILES = ("review/review.db",)          # moved to the backup folder (verdicts about the old audio)
+OLD_DIRS = ("tts", "converted", "final", "mastered", "pack", "out/preview", "review_candidates", "fix_work")
+OLD_STATE_FILES = ()
+BACKUP_FILES = ("review/review.db", "review/candidates.json", "tts_verify")   # moved to the backup folder (verdicts and measurements of the old audio)
 
 
 def _count(path: Path) -> int:
@@ -43,10 +43,12 @@ def reset_old_audio(data: Path, state: Path, backup: Path, dry_run: bool = False
     saved = []
     for rel in BACKUP_FILES:
         f = state / rel
-        if f.is_file():
+        if f.exists():
             saved.append(f.name)
             if not dry_run:
                 backup.mkdir(parents=True, exist_ok=True)
+                if (backup / f.name).exists():
+                    (backup / f.name).rename(backup / f"{f.name}.{int(__import__('time').time())}")
                 shutil.move(str(f), str(backup / f.name))
     return {"removed_files": removed, "backed_up": saved, "dry_run": dry_run}
 
@@ -95,3 +97,19 @@ def text_ready(markers: Path, progress, merge) -> bool:
 def qwen_running() -> bool:
     """True while the llama-server systemd unit is active (the Qwen server holds the GPU)."""
     return subprocess.run(["systemctl", "--user", "is-active", "--quiet", "llama-server.service"], check=False).returncode == 0
+
+
+IGNORED_GPU_PROCESSES = ("labwc", "gamescope", "steamwebhelper", "Xwayland", "kwin", "plasmashell")
+
+
+def gpu_busy(limit_mib: int = 1500) -> str:
+    """'' when the GPU is free for the pipeline, else who holds it (the desktop compositor does not count)."""
+    out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory,name", "--format=csv,noheader,nounits"],
+                         capture_output=True, text=True, check=False).stdout
+    users = []
+    for ln in out.splitlines():
+        parts = [p.strip() for p in ln.split(",", 2)]
+        if len(parts) == 3 and parts[1].isdigit() and not any(x in parts[2] for x in IGNORED_GPU_PROCESSES) and int(parts[1]) > 200:
+            users.append((int(parts[1]), parts[2].rsplit("/", 1)[-1]))
+    used = sum(u for u, _ in users)
+    return f"GPU in use: {', '.join(f'{n} {u} MiB' for u, n in users)}" if used > limit_mib else ""

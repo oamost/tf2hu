@@ -60,13 +60,15 @@ def build_actions() -> dict:
     from common import paths
     from run import pron_v3_words, v3_actions, v3_chain, v3_plan, v3_steps, v3_swaps
     mk = paths.STATE / "v3"
-    flag = mk / "PAUSE"
+
+    def armed() -> bool:
+        return (mk / "ARMED").is_file()
 
     def run_chain() -> dict:
         ctx, rows = _ctx(paths.DATA / "v3", paths.STATE / "review" / "candidates.json")
         ctx.swaps = v3_swaps.SwapState(v3_plan.load_swap_candidates(paths.ROOT / "mapping" / "pron_swaps.tsv"), mk / "swap_stats.json")
         batches = v3_plan.batches(list(rows.values()))
-        return v3_chain.run_all(batches, ctx.root, v3_steps.make_steps(ctx), stop=lambda: flag.exists())
+        return v3_chain.run_all(batches, ctx.root, v3_steps.make_steps(ctx), stop=lambda: not armed())
 
     def preflight() -> list[str]:
         problems = []
@@ -90,6 +92,8 @@ def build_actions() -> dict:
         return problems
 
     def reset() -> dict:
+        if any((paths.DATA / "v3" / "batches").glob("*/ready.done")):     # failsafe: never reset once v3 audio exists
+            raise RuntimeError("reset refused: v3 batches are already finished")
         subprocess.run(["git", "tag", "-f", "pre-v3-reset-" + time.strftime("%Y%m%d")], cwd=str(paths.ROOT), check=False)
         info = v3_actions.reset_old_audio(paths.DATA, paths.STATE, mk / "backup")
         return info
@@ -105,18 +109,11 @@ def build_actions() -> dict:
         return {"lines": report["lines"], "unsolved": len(report["unsolved"])}
 
     return {
-        "paused": lambda: flag.exists(),
+        "armed": armed,
         "text_ready": lambda: v3_actions.text_ready(mk, pron_v3_words.progress, pron_v3_words.merge),
-        "qwen_busy": lambda: not v3_actions.qwen_lease_free() or subprocess.run(["pgrep", "-f", "[r]un.pron_v3_(qwen|lines)"], capture_output=True).returncode == 0,
-        "stop_qwen": v3_actions.stop_qwen, "qwen_running": v3_actions.qwen_running, "vram_used_mib": v3_actions.vram_used_mib, "preflight": preflight,
+        "gpu_busy": v3_actions.gpu_busy, "preflight": preflight,
         "reset": reset, "run_chain": run_chain, "verify": verify,
     }
-
-
-def _status() -> str:
-    from common import paths
-    st = paths.STATE / "v3" / "autopilot.json"
-    return st.read_text(encoding="utf-8") if st.is_file() else '{"stage": "not started"}'
 
 
 def _lock(mk: Path):
@@ -131,30 +128,48 @@ def _lock(mk: Path):
         return None
 
 
-def _spawn_loop(mk: Path) -> str:
-    probe = _lock(mk)
-    if probe is None:
-        return "already running"
-    probe.close()                                           # free again: the detached loop takes it
+def _loop_pid(mk: Path) -> int:
+    """The pid of the running loop, 0 when none runs."""
+    pidf = mk / "loop.pid"
+    try:
+        pid = int(pidf.read_text().strip())
+        os.kill(pid, 0)
+        return pid if "run.v3_main" in Path(f"/proc/{pid}/cmdline").read_text(errors="ignore") else 0
+    except (OSError, ValueError):
+        return 0
+
+
+def _status(mk: Path) -> str:
     from common import paths
-    log = open("/tmp/v3_autopilot.log", "a")
-    subprocess.Popen(["setsid", "nohup", sys.executable, "-m", "run.v3_main", "run"], stdout=log, stderr=log, stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
-    return "started (log /tmp/v3_autopilot.log)"
+    st = json.loads((mk / "autopilot.json").read_text(encoding="utf-8")) if (mk / "autopilot.json").is_file() else {"stage": "not started"}
+    batches = paths.DATA / "v3" / "batches"
+    ready = len(list(batches.glob("*/ready.done"))) if batches.is_dir() else 0
+    failed = sorted({p.parent.name for p in batches.glob("*/*.failed")}) if batches.is_dir() else []
+    pid = _loop_pid(mk)
+    lines = [f"running:  {'YES (pid ' + str(pid) + ')' if pid else 'no'}",
+             f"armed:    {'yes' if (mk / 'ARMED').is_file() else 'no (nothing can run until ./v3.sh start)'}",
+             f"stage:    {st.get('stage')}",
+             f"batches:  {ready} / 357 ready" + (f", {len(failed)} with a failed step: {', '.join(failed[:6])}" if failed else "")]
+    if st.get("halted"):
+        lines.append(f"HALTED:   {st['halted']}")
+    if st.get("last_error"):
+        lines.append(f"last err: {st['last_error'][:200]}")
+    return "\n".join(lines)
 
 
 def _stop_loop(mk: Path) -> str:
-    """Stop the detached loop and every GPU job it started (its own process group: started with setsid)."""
+    """Stop the loop and every GPU job it started (its own process group: started with setsid)."""
     import signal
-    pidf = mk / "loop.pid"
-    if not pidf.is_file():
-        return "no loop pid"
-    pid = int(pidf.read_text().strip() or 0)
+    pid = _loop_pid(mk)
+    if not pid:
+        return "no loop was running"
     try:
-        if pid <= 1 or os.getpgid(pid) != pid:              # only a setsid-started loop leads its own group
-            return f"loop {pid} is not a group leader: not stopped"
+        if os.getpgid(pid) != pid:                          # only a setsid-started loop leads its own group
+            os.kill(pid, signal.SIGTERM)
+            return f"stopped loop {pid} (not a group leader: its children were not signalled)"
         os.killpg(pid, signal.SIGTERM)
     except ProcessLookupError:
-        return "loop not running"
+        return "loop already gone"
     for _ in range(30):
         try:
             os.killpg(pid, 0)
@@ -162,7 +177,40 @@ def _stop_loop(mk: Path) -> str:
         except ProcessLookupError:
             return f"stopped loop {pid} and its GPU jobs"
     os.killpg(pid, signal.SIGKILL)
-    return f"killed loop {pid}"
+    return f"killed loop {pid} and its GPU jobs"
+
+
+def _start(mk: Path, stop_qwen: bool) -> int:
+    """The ONLY way the pipeline runs: an explicit start (owner's order through the agent).  Refuses instead of waiting."""
+    from common import paths
+    from run import v3_actions
+    if _loop_pid(mk):
+        print("already running"); return 0
+    if v3_actions.qwen_running():
+        if not stop_qwen:
+            print("REFUSED: the local Qwen server holds the GPU; start with --stop-qwen if the owner allows stopping it"); return 2
+        v3_actions.stop_qwen()
+        for _ in range(60):
+            if not v3_actions.gpu_busy():
+                break
+            time.sleep(2)
+    busy = v3_actions.gpu_busy()
+    if busy:
+        print(f"REFUSED: {busy} (close it first)"); return 2
+    state = mk / "autopilot.json"
+    if state.is_file():                                     # a halted run continues after the cause was fixed
+        d = json.loads(state.read_text(encoding="utf-8"))
+        d.pop("halted", None)
+        d["errors"] = 0
+        state.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    (mk / "ALERT").unlink(missing_ok=True)
+    (mk / "PAUSE").unlink(missing_ok=True)
+    (mk / "ARMED").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " started by ./v3.sh start\n")
+    log = open("/tmp/v3_autopilot.log", "a")
+    subprocess.Popen(["setsid", sys.executable, "-m", "run.v3_main", "run"], stdout=log, stderr=log,
+                     stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
+    print("started (log /tmp/v3_autopilot.log)")
+    return 0
 
 
 def main(argv=None) -> int:
@@ -170,13 +218,14 @@ def main(argv=None) -> int:
     from common import paths
     from run.v3_autopilot import Autopilot
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("cmd", choices=("start", "run", "status", "pause", "resume", "variants"))
-    cmd = ap.parse_args(argv).cmd
+    ap.add_argument("cmd", choices=("start", "resume", "pause", "status", "variants", "run"))
+    ap.add_argument("--stop-qwen", action="store_true", help="start: stop the local Qwen server first (owner's permission)")
+    args = ap.parse_args(argv)
     mk = paths.STATE / "v3"
     mk.mkdir(parents=True, exist_ok=True)
-    if cmd == "status":
-        print(_status())
-    elif cmd == "variants":                                   # the swapped lines, for the human/LLM vetting before text_variants.done
+    if args.cmd == "status":
+        print(_status(mk))
+    elif args.cmd == "variants":                             # the swapped lines, for vetting
         rows = [r for r in _load_rows().values() if r["swapped"]]
         out = mk / "swapped_lines.tsv"
         with out.open("w", encoding="utf-8", newline="") as fh:
@@ -184,36 +233,33 @@ def main(argv=None) -> int:
             w.writerow(["id", "speaker", "text_a", "text_b", "swapped"])
             w.writerows([[r["id"], r["speaker"], r["text_a"], r["text_b"], r["swapped"]] for r in rows])
         print(f"{len(rows)} lines with swapped words -> {out}")
-    elif cmd == "pause":                                      # immediate: the running batch is stopped, it resumes where it was
-        (mk / "PAUSE").write_text("paused\n")
-        print("v3 autopilot paused;", _stop_loop(mk))
-    elif cmd == "resume":
-        (mk / "PAUSE").unlink(missing_ok=True)
-        (mk / "ALERT").unlink(missing_ok=True)
-        state = mk / "autopilot.json"
-        if state.is_file():                                  # a halted autopilot continues after the owner/LLM fixed the cause
-            d = json.loads(state.read_text(encoding="utf-8"))
-            d.pop("halted", None)
-            d["errors"] = 0
-            state.write_text(json.dumps(d, indent=1), encoding="utf-8")
-        print("v3 autopilot", _spawn_loop(mk))                # a halted loop has exited: bring it back
-    elif cmd == "start":
-        print("v3 autopilot", _spawn_loop(mk))
-    else:                                                    # run: the loop (detached by `start`)
+    elif args.cmd == "pause":                                # failsafe: disarm first, then stop everything now
+        (mk / "ARMED").unlink(missing_ok=True)
+        (mk / "PAUSE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " paused\n")
+        print("paused;", _stop_loop(mk))
+        if _loop_pid(mk):
+            print("WARNING: the loop is still alive"); return 1
+    elif args.cmd in ("start", "resume"):
+        return _start(mk, args.stop_qwen)
+    else:                                                    # run: the loop itself (spawned by start only)
+        if not (mk / "ARMED").is_file():
+            print("not armed: run ./v3.sh start (owner's order)"); return 0
         held = _lock(mk)
         if held is None:
-            print("another v3 autopilot loop is already running")
-            return 0
+            print("another v3 loop is already running"); return 0
         (mk / "loop.pid").write_text(str(os.getpid()))
         pilot = Autopilot(mk / "autopilot.json", build_actions())
         while True:
             st = pilot.step()
             if st == "halted":
+                (mk / "ARMED").unlink(missing_ok=True)       # a halt needs a new explicit start
                 (mk / "ALERT").write_text(str(pilot.state.get("halted")) + "\n")
                 return 1
-            if st == "done":
+            if st in ("done", "paused"):
+                if st == "done":
+                    (mk / "ARMED").unlink(missing_ok=True)
                 return 0
-            time.sleep(1 if st == "advanced" else 30)
+            time.sleep(1 if st == "advanced" else 10)
     return 0
 
 

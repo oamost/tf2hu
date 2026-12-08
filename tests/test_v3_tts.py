@@ -153,3 +153,14 @@ def test_engine_missing_item_is_recorded_not_raised(tmp_path):
 def test_empty_plan_list_does_not_recurse(tmp_path):
     from run import v3_tts
     assert v3_tts.synthesize([], runner=lambda reqs, **kw: (_ for _ in ()).throw(RuntimeError("empty")), staging_dir=tmp_path) == {}
+
+
+def test_engine_gets_the_24gb_expert_layer_setting_by_default(tmp_path):
+    from pipeline import drama3_adapter
+    from run import v3_tts
+    seen = {}
+    def runner(reqs, **kw):
+        seen.update(kw)
+        return {"items": []}
+    v3_tts.synthesize([{"line_id": "L", "label": "A", "request": object(), "row": {"id": "L~A"}, "target": "/x.wav"}], runner=runner, staging_dir=tmp_path)
+    assert seen["cpu_expert_layers"] == drama3_adapter.CPU_EXPERT_LAYERS_BF16_24GB
