@@ -36,3 +36,9 @@ def test_evaluate_uses_the_tolerant_rule_only_for_short_lines():
     assert tv.evaluate("most doki", "tök más")["verdict"] == "bad"
     longer = tv.evaluate("ez egy négy szavas sor itt", "ez egy négy szavas sar itt")
     assert longer["metric"] != "tolerant"
+
+
+def test_same_sound_different_spelling_is_ok_for_any_length():
+    res = tv.evaluate("Toljad, toljad a kocsit!", "tojjad tojjad a kocsit")
+    assert res["verdict"] == "ok" and res["metric"] == "phonetic"
+    assert tv.evaluate("hol a kém", "hol a kem")["verdict"] == "ok"       # 3 words: strict WER limit 0.34 still lets one word slip

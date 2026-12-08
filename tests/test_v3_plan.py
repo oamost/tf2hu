@@ -50,3 +50,10 @@ def test_merge_texts_builds_text_a_and_swapped_text_b(tmp_path):
     assert out[0]["text_a"] == "[a] Hol a szanitéc?" and out[0]["text_b"] == "[a] Hol a doki?" and out[0]["swapped"] == "szanitéc>doki"
     assert out[1]["text_b"] == out[1]["text_a"] == "[b] Hello" and out[1]["swapped"] == ""        # no swap: text_b equals text_a, still ten takes
     assert rows[0]["tts_text"] == "[a] Hol a szanitéc?"                                          # inputs are not mutated
+
+
+def test_apply_swaps_unless_and_all_caps():
+    swaps = {"micsoda": ("milyen", r"micsoda\s*[?!.,…]|micsoda$"), "nyertem": ("győztem", "")}
+    assert v3_plan.apply_swaps("[a] Micsoda lövés!", swaps)[0] == "[a] Milyen lövés!"
+    assert v3_plan.apply_swaps("[a] Micsoda?!", swaps) == ("[a] Micsoda?!", [])                 # standalone "What?!" is kept
+    assert v3_plan.apply_swaps("[angry] ÉN NYERTEM!", swaps)[0] == "[angry] ÉN GYŐZTEM!"

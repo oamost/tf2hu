@@ -1,4 +1,5 @@
 """Pipeline v3 steps wired into the chain with a fake engine and fake subprocesses (no GPU)."""
+from pathlib import Path
 import json
 
 from run import v3_chain, v3_steps
@@ -110,3 +111,34 @@ def test_live_swap_table_recomputes_text_b_and_learns_from_the_batch(tmp_path):
     assert any("--literal" in c for c in cmds if "run.v3_gate" in c)                          # the literal listener runs in the production gate
     v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))                      # a ready batch is not counted twice
     assert ctx.swaps.stats["doki|doktor"]["on"] == 5
+
+
+def test_master_is_restricted_to_the_batch_and_uses_the_eq_cache(tmp_path):
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    batch = Batch("heavy-000", "heavy", ("H-1", "H-2"))
+    v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
+    m = [c for c in cmds if "run.preview_master" in c][0]
+    ids = m[m.index("--ids") + 1]
+    assert open(ids, encoding="utf-8").read().split() == ["H-1", "H-2"] and m[m.index("--eq-dir") + 1].endswith("/v3/eq")
+
+
+def test_tts_is_chunked_and_resumes_without_rendering_finished_takes(tmp_path):
+    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx.rows = {f"H-{i}": {**_rows()["H-1"], "id": f"H-{i}", "path": f"sound/vo/heavy/{i}.mp3"} for i in range(6)}   # 60 takes
+    for p in ("raw",):
+        pass
+    tts = ctx.tts_mod
+    real = tts.synthesize
+    def synth(plans, **kw):
+        out = real(plans, **kw)
+        for v in out.values():                         # the fake engine "writes" the wav
+            Path(v["path"]).parent.mkdir(parents=True, exist_ok=True); Path(v["path"]).write_bytes(b"x")
+        return out
+    tts.synthesize = synth
+    batch = Batch("heavy-000", "heavy", tuple(ctx.rows))
+    wd = tmp_path / "v3" / "batches" / batch.id
+    wd.mkdir(parents=True)
+    v3_steps._synthesize(ctx, batch, wd, v3_steps.TAKES, list(batch.ids))
+    assert len(tts.calls) == 2                                           # 60 takes -> chunks of 48 + 12
+    v3_steps._synthesize(ctx, batch, wd, v3_steps.TAKES, list(batch.ids))
+    assert len(tts.calls) == 2                                           # nothing left to render

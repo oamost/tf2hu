@@ -34,10 +34,10 @@ def _scored(line, o_hits, s_hits):
 
 def test_learning_drops_a_useless_swap_and_falls_back_to_the_next_candidate(tmp_path):
     st = S.SwapState({"doki": ["doktor", "orvos"]}, tmp_path / "stats.json")
-    assert st.current() == {"doki": "doktor"}                                           # no evidence yet: the default candidate is used
+    assert st.current() == {"doki": ("doktor", "")}                                     # no evidence yet: the default candidate is used
     for n in range(3):                                                                  # 3 lines x 5 takes per side = 15 >= MIN_TAKES
         st.record({f"L{n}": [("doki", "doktor")]}, _scored(f"L{n}", o_hits=2, s_hits=2))   # swap not better than the original
-    assert st.verdict("doki", "doktor") == "drop_no_gain" and st.current() == {"doki": "orvos"}
+    assert st.verdict("doki", "doktor") == "drop_no_gain" and st.current() == {"doki": ("orvos", "")}
 
 
 def test_learning_keeps_a_proven_swap_and_persists(tmp_path):
@@ -47,7 +47,7 @@ def test_learning_keeps_a_proven_swap_and_persists(tmp_path):
         st.record({f"L{n}": [("doki", "doktor")]}, _scored(f"L{n}", o_hits=0, s_hits=5))
     assert st.verdict("doki", "doktor") == "keep"
     again = S.SwapState({"doki": ["doktor"]}, p)
-    assert again.current() == {"doki": "doktor"} and again.report()[0]["p_swap"] == 1.0 and again.report()[0]["p_orig"] == 0.0
+    assert again.current() == {"doki": ("doktor", "")} and again.report()[0]["p_swap"] == 1.0 and again.report()[0]["p_orig"] == 0.0
 
 
 def test_when_every_candidate_is_dropped_the_word_stays_original(tmp_path):
@@ -62,3 +62,8 @@ def test_a_batch_is_counted_once(tmp_path):
     for _ in range(3):
         st.record({"L0": [("doki", "doktor")]}, _scored("L0", 2, 2), batch_id="heavy-000")
     assert st.stats["doki|doktor"]["on"] == 5 and st.stats["doki|doktor"]["sn"] == 5
+
+
+def test_sound_level_matching_accepts_assimilation_and_rejects_drama_errors():
+    assert S.word_hit("ne tojjad", "toljad") and S.word_hit("VÉGYÉTEK EZT", "védjétek")     # spelling != sound, both right
+    assert not S.word_hit("hol a kem", "kém") and not S.word_hit("ferrek", "férgek")          # vowel errors count

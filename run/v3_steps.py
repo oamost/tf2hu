@@ -30,6 +30,7 @@ class Ctx:
     tts_mod: object = None                       # run.v3_tts (injected in tests)
     run_cmd: Callable[[list[str]], int] = staticmethod(lambda cmd: subprocess.run(cmd, check=False).returncode)
     candidates_json: Path | None = None          # state/review/candidates.json
+    table: list = field(default_factory=list)    # the full lines table (two-voice rows need it for their second reference)
     swaps: object = None                         # run.v3_swaps.SwapState: the live swap table (text_b is recomputed per batch)
     check_files: bool = True                     # tests with fake subprocesses switch the mastered-file check off
 
@@ -63,23 +64,29 @@ def _batch_rows(ctx: Ctx, wd: Path, ids: list[str]) -> list[dict]:
     return rows
 
 
+TTS_CHUNK = 48      # requests per Drama 3 engine call (the proven review-v2 size: one crashing request costs at most 2 x 48 takes)
+
+
 def _synthesize(ctx: Ctx, batch: Batch, wd: Path, takes: list[tuple[str, str]], lines: list[str]) -> None:
+    """Render every take; resumable: a take already rendered (tts.json ok + file present) is not rendered again, and tts.json
+    is written after every engine call, so a pause or crash loses at most one chunk."""
     rows = _batch_rows(ctx, wd, lines)
     rowmap = {r["id"]: r for r in rows}
     plans = []
     for label, field_name in takes:
         sel = [r for r in rows if (r.get(field_name) or "").strip()]
-        plans += ctx.tts_mod.plan_takes(sel, batch.speaker, [(label, field_name)], ctx.root / "raw", ctx.english)
-    res = ctx.tts_mod.synthesize(plans, staging_dir=ctx.root / "staging" / batch.id)
+        plans += ctx.tts_mod.plan_takes(sel, batch.speaker, [(label, field_name)], ctx.root / "raw", ctx.english, table=ctx.table)
     done = _wd_json(wd, "tts.json")
     texts = _wd_json(wd, "texts.json")
-    for take_id, info in res.items():
-        done[take_id] = info
-        lid, label = take_id.split("~", 1)
-        field_name = dict(takes)[label]
-        texts[take_id] = rowmap[lid][field_name]
-    _write(wd, "tts.json", done)
+    for p in plans:                                   # the reference text of every planned take (also for the ones already done)
+        texts[f"{p['line_id']}~{p['label']}"] = rowmap[p["line_id"]][dict(takes)[p["label"]]]
     _write(wd, "texts.json", texts)
+    todo = [p for p in plans if not (done.get(f"{p['line_id']}~{p['label']}", {}).get("ok")
+                                     and Path(done[f"{p['line_id']}~{p['label']}"]["path"]).is_file())]
+    for i in range(0, len(todo), TTS_CHUNK):
+        res = ctx.tts_mod.synthesize(todo[i:i + TTS_CHUNK], staging_dir=ctx.root / "staging" / batch.id)
+        done.update(res)
+        _write(wd, "tts.json", done)
 
 
 def _gate(ctx: Ctx, wd: Path, only: set[str] | None = None) -> None:
@@ -153,9 +160,11 @@ def step_iso(ctx: Ctx):
 
 def step_master(ctx: Ctx):
     def run(batch: Batch, wd: Path) -> None:
+        ids = wd / "ids.txt"
+        ids.write_text("\n".join(batch.ids) + "\n", encoding="utf-8")
         for label in sorted(_labels(wd)):
             cmd = [str(ctx.py["main"]), "-m", "run.preview_master", "--speaker", batch.speaker, "--src", str(ctx.dir("final", label)),
-                   "--out", str(ctx.dir("mastered", label)), "--no-copy"]
+                   "--out", str(ctx.dir("mastered", label)), "--no-copy", "--ids", str(ids), "--eq-dir", str(ctx.root / "eq")]
             if ctx.run_cmd(cmd) != 0:
                 raise RuntimeError(f"preview_master failed for label {label}")
     return run

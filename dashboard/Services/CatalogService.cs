@@ -94,12 +94,17 @@ public class CatalogService
                 {
                     takes = new();
                     var info = new List<string>();
+                    string? firstText = null;
                     foreach (var t in tk.EnumerateArray())
                     {
                         var label = t.GetProperty("label").GetString() ?? "";
                         var wav = t.GetProperty("wav").GetString() ?? "";
                         if (label.Length == 1 && File.Exists(wav)) { found[label] = wav; takes.Add(label); }
-                        info.Add($"{label}: {(t.TryGetProperty("hyp", out var h) ? h.GetString() : "")}");
+                        var txt = t.TryGetProperty("text", out var tx) ? tx.GetString() ?? "" : "";
+                        var swapped = txt.Length > 0 && firstText is not null && txt != firstText;   // pipeline v3: F-J carry the word-swapped text
+                        firstText ??= txt;
+                        var pass = t.TryGetProperty("passes", out var ps) && ps.ValueKind == System.Text.Json.JsonValueKind.True ? " ✓" : "";
+                        info.Add($"{label}{pass}{(swapped ? $" «{txt}»" : "")}: {(t.TryGetProperty("hyp", out var h) ? h.GetString() : "")}");
                     }
                     installed = ce.TryGetProperty("installed", out var ins) ? ins.GetString() ?? "" : "";
                     takeInfo = string.Join(" · ", info);

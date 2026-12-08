@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +36,7 @@ import numpy as np
 from common import paths
 from pipeline.mastering import (LIMITER_LIMIT, SAMPLE_RATE, TRUE_PEAK_CEILING_DBTP, _limit, _run,
                                 _write_pcm16_atomic, decode, edges, fit_length, measure, stretch_audio)
-from run.tts_batch import read_rows, relative_clip
+from run.tts_batch import read_rows, relative_clip, row_key
 
 TARGET_LUFS = -9.0        # v4-v6 fixed target; still used by run.review_en
 BOOST_DB = 3.0            # v7+: target = the clip's English original LUFS + this (cuts through explosions)
@@ -220,12 +221,19 @@ def main(argv=None) -> int:
     parser.add_argument("--jobs", type=int, default=10)
     parser.add_argument("--no-eq", action="store_true")
     parser.add_argument("--no-copy", action="store_true", help="skip the kept-English rows (review candidates)")
+    parser.add_argument("--ids", type=Path, default=None, help="master only these line ids (one per line; pipeline v3 batches)")
+    parser.add_argument("--eq-dir", type=Path, default=None,
+                        help="per-speaker EQ curve cache: the first run of a speaker stores its curve, later runs reuse it, "
+                             "so every batch of a speaker gets the same tone match")
     args = parser.parse_args(argv)
+    wanted = None
+    if args.ids is not None:
+        wanted = {ln.strip() for ln in args.ids.read_text(encoding="utf-8").splitlines() if ln.strip()}
     src, out_root = Path(args.src), Path(args.out)
     jobs, per_speaker = [], {}
     for r in read_rows(paths.STATE / "lines.tsv"):
         if r["rule"] not in ("tts", "rvc_only", "copy") or (args.speaker and r["speaker"] != args.speaker) \
-                or (args.no_copy and r["rule"] == "copy"):
+                or (args.no_copy and r["rule"] == "copy") or (wanted is not None and row_key(r) not in wanted):
             continue
         en = paths.INPUT / r["path"]
         hu = en if r["rule"] == "copy" else src / r["speaker"] / (relative_clip(r["path"]) + ".wav")
@@ -242,8 +250,19 @@ def main(argv=None) -> int:
     curves = {}
     for speaker, pairs in sorted(per_speaker.items()):
         if args.speaker is None or speaker == args.speaker:
-            step = max(1, len(pairs) // EQ_SAMPLE)
-            curve, used = (np.zeros(len(BANDS)), 0) if args.no_eq else speaker_curve(pairs[::step][:EQ_SAMPLE])
+            cache = args.eq_dir / f"{speaker}.npy" if args.eq_dir is not None else None
+            if args.no_eq:
+                curve, used = np.zeros(len(BANDS)), 0
+            elif cache is not None and cache.is_file():
+                curve, used = np.load(cache), -1
+            else:
+                step = max(1, len(pairs) // EQ_SAMPLE)
+                curve, used = speaker_curve(pairs[::step][:EQ_SAMPLE])
+                if cache is not None and used:
+                    cache.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = cache.with_name(cache.stem + ".tmp.npy")
+                    np.save(tmp, curve)
+                    os.replace(tmp, cache)
             curves[speaker] = curve
             print(f"eq {speaker:14s} n={used:3d} " + " ".join(f"{v:+.0f}" for v in curve[::2]), flush=True)
 

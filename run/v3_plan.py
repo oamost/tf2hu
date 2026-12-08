@@ -50,33 +50,43 @@ def seed(line_id: str, k: int, alt: bool = False) -> int:
 TAG_OR_WORD = re.compile(r"(\[[^\]]*\]|</?[a-z_]+>|[A-Za-záéíóöőúüűÁÉÍÓÖŐÚÜŰ]+)")
 
 
-def load_swaps(path: Path) -> dict[str, str]:
-    """mapping/pron_swaps.tsv -> {word (lowercase): replacement}; only hand-approved swaps live there."""
-    out: dict[str, str] = {}
+def load_swap_candidates(path: Path) -> dict[str, list[tuple[str, str]]]:
+    """mapping/pron_swaps.tsv -> {word: [(swap, unless), ...]} in file order (several rows per word = fallback candidates).
+    ``unless`` is a regex: when it matches the line (lowercase, tags removed) the swap is NOT applied there (grammar / meaning)."""
+    out: dict[str, list[tuple[str, str]]] = {}
     for r in csv.DictReader(Path(path).open(encoding="utf-8"), delimiter="\t"):
-        if r["word"].strip() and r["swap"].strip():
-            out.setdefault(r["word"].strip().lower(), r["swap"].strip())     # the first row of a word is the default candidate
+        word, swap = (r.get("word") or "").strip().lower(), (r.get("swap") or "").strip()
+        if word and swap and swap not in [s for s, _ in out.get(word, [])]:
+            out.setdefault(word, []).append((swap, (r.get("unless") or "").strip()))
     return out
 
 
-def load_swap_candidates(path: Path) -> dict[str, list[str]]:
-    """Like load_swaps but keeps every candidate of a word (several rows per word are allowed); the clinic picks the best."""
-    out: dict[str, list[str]] = {}
-    for r in csv.DictReader(Path(path).open(encoding="utf-8"), delimiter="\t"):
-        if r["word"].strip() and r["swap"].strip() and r["swap"].strip() not in out.setdefault(r["word"].strip().lower(), []):
-            out[r["word"].strip().lower()].append(r["swap"].strip())
-    return out
+def load_swaps(path: Path) -> dict[str, tuple[str, str]]:
+    """The default (first) candidate of every word."""
+    return {w: c[0] for w, c in load_swap_candidates(path).items()}
 
 
-def apply_swaps(text: str, swaps: dict[str, str]) -> tuple[str, list[tuple[str, str]]]:
-    """Replace whole words by their approved swap (first-letter case kept, tags untouched); returns (new text, [(old, new)])."""
+def _plain(text: str) -> str:
+    return " ".join(re.sub(r"\[[^\]]*\]|</?[a-z_]+>", " ", text).lower().split())
+
+
+def apply_swaps(text: str, swaps: dict) -> tuple[str, list[tuple[str, str]]]:
+    """Replace whole words by their swap (tags untouched; ALL-CAPS and first-letter case kept); a swap whose ``unless`` regex
+    matches the line is skipped.  ``swaps`` values: a string or (swap, unless).  Returns (new text, [(old, new)])."""
     changed = []
     parts = []
+    plain = _plain(text)
     for tok in TAG_OR_WORD.split(text):
         low = tok.lower()
         if tok and not tok.startswith(("[", "<")) and low in swaps:
-            new = swaps[low]
-            if tok[0].isupper():
+            val = swaps[low]
+            new, unless = (val, "") if isinstance(val, str) else val
+            if unless and re.search(unless, plain):
+                parts.append(tok)
+                continue
+            if len(tok) > 1 and tok.isupper():
+                new = new.upper()
+            elif tok[0].isupper():
                 new = new[0].upper() + new[1:]
             changed.append((tok, new))
             parts.append(new)

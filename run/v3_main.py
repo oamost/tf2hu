@@ -29,13 +29,31 @@ def _load_rows() -> dict[str, dict]:
     return {row_key(r): {**r, "id": row_key(r)} for r in merged}
 
 
+def reference_english(whisper: dict[str, str], official_tsv: Path) -> dict[str, str]:
+    """The English transcript of every clone reference clip: the official game text (state/tf2_phonemes_en.tsv, read from the
+    clip itself) wherever it exists, the Whisper transcript otherwise.  A wrong reference transcript misleads the voice clone."""
+    from collections import Counter
+    from run.tts_batch import LOOP_SHARE, MIN_ENGLISH_CHARS
+    out = dict(whisper)
+    if Path(official_tsv).is_file():
+        for r in csv.DictReader(Path(official_tsv).open(encoding="utf-8"), delimiter="\t"):
+            text = " ".join((r.get("english") or "").split())
+            compact = "".join(text.lower().split())
+            # a text the reference guard would reject (too short, one long scream) keeps the earlier behaviour
+            if (r.get("path") and text and not text.startswith("[") and len(text) >= MIN_ENGLISH_CHARS
+                    and max(Counter(compact).values()) / len(compact) <= LOOP_SHARE):
+                out[r["path"]] = text
+    return out
+
+
 def _ctx(root: Path, candidates: Path):
     from run import v3_steps, v3_tts
     rows = _load_rows()
     from common import paths
-    from run.tts_batch import load_english
-    return v3_steps.Ctx(root=root, rows=rows, py=v3_steps.default_python(), english=load_english(paths.STATE / "english.tsv"),
-                        tts_mod=v3_tts, candidates_json=candidates), rows
+    from run.tts_batch import load_english, read_rows
+    english = reference_english(load_english(paths.STATE / "english.tsv"), paths.STATE / "tf2_phonemes_en.tsv")
+    return v3_steps.Ctx(root=root, rows=rows, py=v3_steps.default_python(), english=english, tts_mod=v3_tts,
+                        candidates_json=candidates, table=read_rows(paths.STATE / "lines.tsv")), rows
 
 
 def build_actions() -> dict:
@@ -58,6 +76,14 @@ def build_actions() -> dict:
             problems.append("fewer than 26 RVC models")
         if not (paths.THIRDPARTY / "drama3-gguf").is_dir():
             problems.append("drama3-gguf missing")
+        for need in ("wav2vec2-hu-ctc/pytorch_model.bin", "whisper-large-v3/config.json"):
+            if not (paths.THIRDPARTY / need).is_file():
+                problems.append(f"listener model missing: {need}")
+        try:
+            if len(v3_plan.load_swap_candidates(paths.ROOT / "mapping" / "pron_swaps.tsv")) < 10:
+                problems.append("mapping/pron_swaps.tsv has fewer than 10 words")
+        except Exception as exc:                            # noqa: BLE001 - a broken table must stop the run before the reset
+            problems.append(f"mapping/pron_swaps.tsv unreadable: {exc}")
         n_lines = sum(1 for _ in open(paths.STATE / "lines.tsv", encoding="utf-8")) if (paths.STATE / "lines.tsv").is_file() else 0
         if n_lines < 12000:
             problems.append(f"state/lines.tsv has {n_lines} lines (expected 12729): rebuild with python -m mapping.lines")
@@ -116,6 +142,29 @@ def _spawn_loop(mk: Path) -> str:
     return "started (log /tmp/v3_autopilot.log)"
 
 
+def _stop_loop(mk: Path) -> str:
+    """Stop the detached loop and every GPU job it started (its own process group: started with setsid)."""
+    import signal
+    pidf = mk / "loop.pid"
+    if not pidf.is_file():
+        return "no loop pid"
+    pid = int(pidf.read_text().strip() or 0)
+    try:
+        if pid <= 1 or os.getpgid(pid) != pid:              # only a setsid-started loop leads its own group
+            return f"loop {pid} is not a group leader: not stopped"
+        os.killpg(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return "loop not running"
+    for _ in range(30):
+        try:
+            os.killpg(pid, 0)
+            time.sleep(1)
+        except ProcessLookupError:
+            return f"stopped loop {pid} and its GPU jobs"
+    os.killpg(pid, signal.SIGKILL)
+    return f"killed loop {pid}"
+
+
 def main(argv=None) -> int:
     import argparse
     from common import paths
@@ -135,8 +184,9 @@ def main(argv=None) -> int:
             w.writerow(["id", "speaker", "text_a", "text_b", "swapped"])
             w.writerows([[r["id"], r["speaker"], r["text_a"], r["text_b"], r["swapped"]] for r in rows])
         print(f"{len(rows)} lines with swapped words -> {out}")
-    elif cmd == "pause":
+    elif cmd == "pause":                                      # immediate: the running batch is stopped, it resumes where it was
         (mk / "PAUSE").write_text("paused\n")
+        print("v3 autopilot paused;", _stop_loop(mk))
     elif cmd == "resume":
         (mk / "PAUSE").unlink(missing_ok=True)
         (mk / "ALERT").unlink(missing_ok=True)
@@ -154,6 +204,7 @@ def main(argv=None) -> int:
         if held is None:
             print("another v3 autopilot loop is already running")
             return 0
+        (mk / "loop.pid").write_text(str(os.getpid()))
         pilot = Autopilot(mk / "autopilot.json", build_actions())
         while True:
             st = pilot.step()

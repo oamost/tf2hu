@@ -55,6 +55,8 @@ import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
+from common.hu_phon import phon_text
+
 from common import paths
 from run import tts_batch as batch
 
@@ -230,6 +232,9 @@ def evaluate(reference_text, hypothesis_text, threshold: float | None = None) ->
         # Same letters, only the word boundaries differ ("ellenorzopont" / "ellenorzo pont"): the ASR's
         # spelling of a compound word, not a pronunciation error.
         metric, value, ok = "nospace", 0.0, True
+    if not ok and phon_text(reference) == phon_text(hypothesis) and phon_text(reference):
+        # Same sounds, different spelling ("toljátok" heard and written as "tojjátok"): not a pronunciation error.
+        metric, value, ok = "phonetic", 0.0, True
     if not ok and threshold is None and tolerant_ok(reference_text, hypothesis_text):
         metric, ok = "tolerant", True                 # pipeline v3: a 1-3 word line that is only a small ASR slip
     return {"ref_text": reference, "hyp_text": hypothesis, "wer": value,

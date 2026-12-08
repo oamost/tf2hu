@@ -10,16 +10,13 @@ from __future__ import annotations
 
 import json
 import os
-import unicodedata
 from pathlib import Path
+
+from common.hu_phon import phon_words
 
 MIN_TAKES = 12          # takes per side before a swap may be dropped
 GAIN = 0.15             # a swap must beat the original by this much to be proven better (only "worse / no gain" are dropped)
 ORIG_OK = 0.85          # the original word is already said right: swapping is pointless
-
-
-def _fold(text: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
 
 def _slip(n: int) -> int:
@@ -38,8 +35,9 @@ def _edit(a: str, b: str) -> int:
 
 
 def word_hit(hyp: str, target: str) -> bool:
-    """The target word (or phrase) is in the transcript: accents folded, letter slips only for long words."""
-    h, t = _fold(hyp).split(), _fold(target).split()
+    """The target word (or phrase) is in the transcript, compared by SOUND (common.hu_phon: tolja = tojja, but kém != kem),
+    letter slips allowed only for long words."""
+    h, t = phon_words(hyp), phon_words(target)
     if not t:
         return False
     return any(all(_edit(a, b) <= _slip(len(b)) for a, b in zip(h[i:i + len(t)], t)) for i in range(len(h) - len(t) + 1))
@@ -62,7 +60,7 @@ def decide(p_orig: float, p_swap: float, n_orig: int, n_swap: int) -> str:
 class SwapState:
     """Base candidates (word -> [swap, ...], first = default) plus the live statistics in ``stats_path``."""
 
-    def __init__(self, candidates: dict[str, list[str]], stats_path: Path):
+    def __init__(self, candidates: dict[str, list], stats_path: Path):
         self.candidates, self.path = candidates, Path(stats_path)
         self.stats: dict[str, dict] = json.loads(self.path.read_text(encoding="utf-8")) if self.path.is_file() else {}
 
@@ -76,13 +74,14 @@ class SwapState:
             return "undecided"
         return decide(s["o"] / s["on"] if s["on"] else 0.0, s["s"] / s["sn"] if s["sn"] else 0.0, s["on"], s["sn"])
 
-    def current(self) -> dict[str, str]:
-        """word -> the first candidate that has not been dropped."""
+    def current(self) -> dict[str, tuple[str, str]]:
+        """word -> (swap, unless) of the first candidate that has not been dropped (candidates may be plain strings)."""
         out = {}
         for word, cands in self.candidates.items():
-            for swap in cands:
+            for cand in cands:
+                swap, unless = (cand, "") if isinstance(cand, str) else cand
                 if not self.verdict(word, swap).startswith("drop"):
-                    out[word] = swap
+                    out[word] = (swap, unless)
                     break
         return out
 
