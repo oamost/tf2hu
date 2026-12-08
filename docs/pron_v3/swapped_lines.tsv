@@ -118,17 +118,17 @@ ENGIN-0632	engineer	[determined][shouting] Jobbra!	[determined][shouting] Jobb f
 ENGIN-0633	engineer	[determined][shouting] Jobbra!	[determined][shouting] Jobb felé!	Jobbra>Jobb felé
 ENGIN-0706	engineer	[satisfied][emphasis] Húha, ezt nézd csak!	[satisfied][emphasis] Ejha, ezt nézd csak!	Húha>Ejha
 HEAVY-0004	heavy	[proud][emphasis] Ó, Gépágyús még csak most lendült bele!	[proud][emphasis] Ó, Nehézfiú még csak most lendült bele!	Gépágyús>Nehézfiú
-HEAVY-0007	heavy	[proud][shouting] Gépágyús a hatos ékköve!	[proud][shouting] Nehézfiú a hatos ékköve!	Gépágyús>Nehézfiú
-HEAVY-0011	heavy	[proud][shouting] Ma mindegyik bébit elvertük! [disappointed] Már nem maradt bébi!	[proud][shouting] Ma mindegyik bébit elvertük! [disappointed] Már nem maradt baba!	bébi>baba
+HEAVY-0007	heavy	[proud] Gépágyús a hatos ékköve!	[proud] Nehézfiú a hatos ékköve!	Gépágyús>Nehézfiú
+HEAVY-0011	heavy	[proud] Ma mindegyik bébit elvertük! [disappointed] Már nem maradt bébi!	[proud] Ma mindegyik bébit elvertük! [disappointed] Már nem maradt baba!	bébi>baba
 HEAVY-0023	heavy	[confident] Jön Gépágyús, bébik!	[confident] Jön Nehézfiú, babák!	Gépágyús>Nehézfiú;bébik>babák
 HEAVY-0024	heavy	[determined][shouting] Fussatok! [determined][shouting] Bújjatok, bébik!	[determined][shouting] Rohanjatok! [determined][shouting] Bújjatok, babák!	Fussatok>Rohanjatok;bébik>babák
 HEAVY-0025	heavy	[determined][shouting] Gépágyús készen áll! [laughing] Ha ha!	[determined][shouting] Nehézfiú készen áll! [laughing] Ha ha!	Gépágyús>Nehézfiú
 HEAVY-0030	heavy	[determined][shouting] Csapat! [determined][shouting] Gépágyús hisz bennetek!	[determined][shouting] Csapat! [determined][shouting] Nehézfiú hisz bennetek!	Gépágyús>Nehézfiú
-HEAVY-0032	heavy	[determined][shouting] Hat férfi sem elég Gépágyús ellen!	[determined][shouting] Hat férfi sem elég Nehézfiú ellen!	Gépágyús>Nehézfiú
-HEAVY-0033	heavy	[determined][shouting] Hat ember sem veri meg Gépágyúst!	[determined][shouting] Hat ember sem veri meg Nehézfiút!	Gépágyúst>Nehézfiút
-HEAVY-0034	heavy	[determined][shouting] Gépágyús a hatos titkos fegyvere!	[determined][shouting] Nehézfiú a hatos titkos fegyvere!	Gépágyús>Nehézfiú
-HEAVY-0043	heavy	[calm] Nem szokványos munka Gépágyúsnak. [determined][shouting] De megoldja!	[calm] Nem szokványos munka Nehézfiúnak. [determined][shouting] De megoldja!	Gépágyúsnak>Nehézfiúnak
-HEAVY-0051	heavy	[proud][shouting] Gépágyús megtöri a döntetlent. [mocking] És mindent mást is!	[proud][shouting] Nehézfiú megtöri a döntetlent. [mocking] És mindent mást is!	Gépágyús>Nehézfiú
+HEAVY-0032	heavy	[determined] Hat férfi sem elég Gépágyús ellen!	[determined] Hat férfi sem elég Nehézfiú ellen!	Gépágyús>Nehézfiú
+HEAVY-0033	heavy	[determined] Hat ember sem veri meg Gépágyúst!	[determined] Hat ember sem veri meg Nehézfiút!	Gépágyúst>Nehézfiút
+HEAVY-0034	heavy	[determined] Gépágyús a hatos titkos fegyvere!	[determined] Nehézfiú a hatos titkos fegyvere!	Gépágyús>Nehézfiú
+HEAVY-0043	heavy	[calm] Nem szokványos munka Gépágyúsnak. [determined] De megoldja!	[calm] Nem szokványos munka Nehézfiúnak. [determined] De megoldja!	Gépágyúsnak>Nehézfiúnak
+HEAVY-0051	heavy	[proud] Gépágyús megtöri a döntetlent. [mocking] És mindent mást is!	[proud] Nehézfiú megtöri a döntetlent. [mocking] És mindent mást is!	Gépágyús>Nehézfiú
 HEAVY-0058	heavy	[proud] Gépágyús rang nélkül is csapat ékköve!	[proud] Nehézfiú rang nélkül is csapat ékköve!	Gépágyús>Nehézfiú
 HEAVY-0060	heavy	[proud][emphasis] Ez már jobb rang! [laughing] Ha! [proud] Gépágyús szereti!	[proud][emphasis] Ez már jobb rang! [laughing] Ha! [proud] Nehézfiú szereti!	Gépágyús>Nehézfiú
 HEAVY-0063	heavy	[delighted][shouting] Nagyszerű!	[delighted][shouting] Remek!	Nagyszerű>Remek
@@ -219,7 +219,7 @@ HEAVY-0393	heavy	[confused][shouting] Gépágyús meghalt?!	[confused][shouting]
 HEAVY-0411	heavy	[excited][shouting] Gépágyús a fémemberek végzete!	[excited][shouting] Nehézfiú a fémemberek végzete!	Gépágyús>Nehézfiú
 HEAVY-0412	heavy	[excited][shouting] Fémgyávák! [excited][shouting] Fussatok Gépágyús elől!	[excited][shouting] Fémgyávák! [excited][shouting] Rohanjatok Nehézfiú elől!	Fussatok>Rohanjatok;Gépágyús>Nehézfiú
 HEAVY-0414	heavy	[mocking][shouting] Fussatok, robotok! [mocking][shouting] Vissza a pici fém-bölcsődébe!	[mocking][shouting] Rohanjatok, robotok! [mocking][shouting] Vissza a pici fém-bölcsődébe!	Fussatok>Rohanjatok
-HEAVY-0433	heavy	[happy] Gépágyús boldog!	[happy] Nehézfiú boldog!	Gépágyús>Nehézfiú
+HEAVY-0433	heavy	[happy][shouting] Gépágyús boldog!	[happy][shouting] Nehézfiú boldog!	Gépágyús>Nehézfiú
 HEAVY-0434	heavy	[delighted][emphasis] Micsoda szép idők!	[delighted][emphasis] Milyen szép idők!	Micsoda>Milyen
 HEAVY-0436	heavy	[delighted][shouting] Nagyszerű!	[delighted][shouting] Remek!	Nagyszerű>Remek
 HEAVY-0441	heavy	[angry][shouting] SOHA ne dühítsd fel Gépágyúst!	[angry][shouting] SOHA ne dühítsd fel Nehézfiút!	Gépágyúst>Nehézfiút
@@ -414,8 +414,8 @@ HEAVY-1355	heavy	[excited][shouting] Gyere ide, bébi!	[excited][shouting] Gyere
 HEAVY-1356	heavy	[mocking] Gyere, bébi.	[mocking] Gyere, baba.	bébi>baba
 HEAVY-1368	heavy	[delighted][shouting] Nagyszerű!	[delighted][shouting] Remek!	Nagyszerű>Remek
 HEAVY-1385	heavy	[excited][shouting] Dobok, bébi!	[excited][shouting] Dobok, baba!	bébi>baba
-HEAVY-1391	heavy	[disdainful][emphasis] Sírj csak tovább, bébi!	[disdainful][emphasis] Bőgj csak tovább, baba!	Sírj>Bőgj;bébi>baba
-HEAVY-1397	heavy	[mocking] Mindannyian bébik vagytok!	[mocking] Mindannyian babák vagytok!	bébik>babák
+HEAVY-1391	heavy	[disdainful][emphasis][shouting] Sírj csak tovább, bébi!	[disdainful][emphasis][shouting] Bőgj csak tovább, baba!	Sírj>Bőgj;bébi>baba
+HEAVY-1397	heavy	[mocking][shouting] Mindannyian bébik vagytok!	[mocking][shouting] Mindannyian babák vagytok!	bébik>babák
 HEAVY-1400	heavy	[mocking][shouting] Az egész csapat egy rakás bébi!	[mocking][shouting] Az egész csapat egy rakás baba!	bébi>baba
 HEAVY-1404	heavy	[mocking] Gépágyús szerint több ember kell neked!	[mocking] Nehézfiú szerint több ember kell neked!	Gépágyús>Nehézfiú
 HEAVY-1405	heavy	[disgusted][shouting] Miféle beteg állat küld bébiket Gépágyús ellen?!	[disgusted][shouting] Milyen beteg állat küld bébiket Nehézfiú ellen?!	Miféle>Milyen;Gépágyús>Nehézfiú
@@ -522,7 +522,7 @@ MERAS-0627	merasmus	[excited] PIROS győzelem! [excited][emphasis] Több kacsát
 MERAS-0634	merasmus	[excited][emphasis] Üdv a Zsákmánygalériában! [excited][emphasis] A legtöbb díjat gyűjtő csapat nyer! [excited][emphasis] Aki pedig lelöki az ellenfelet a szakadékba, még gyorsabban nyer!	[excited][emphasis] Üdv a Zsákmánygalériában! [excited][emphasis] A legtöbb díjat gyűjtő csapat győz! [excited][emphasis] Aki pedig lelöki az ellenfelet a szakadékba, még gyorsabban győz!	nyer>győz;nyer>győz
 MERAS-0635	merasmus	[excited][shouting] Mindnyájan nyertek! [excited][shouting] A VESZTÉSBEN! [excited][shouting] Most meghalnak!	[excited][shouting] Mindnyájan győztek! [excited][shouting] A VESZTÉSBEN! [excited][shouting] Most meghalnak!	nyertek>győztek
 MERAS-0642	merasmus	[excited] Ott! [excited][emphasis] Azt! [excited][emphasis] Nyomás, gyerünk!	[excited] Ott! [excited][emphasis] Azt! [excited][emphasis] Nyomás, mozgás!	gyerünk>mozgás
-MERAS-0646	merasmus	[groaning] ÁH! [excited] AZT! [excited][emphasis] Nyomás, gyerünk!	[groaning] ÁH! [excited] AZT! [excited][emphasis] Nyomás, mozgás!	gyerünk>mozgás
+MERAS-0646	merasmus	[groaning][shouting] ÁH! [excited][shouting] AZT! [excited][emphasis][shouting] Nyomás, gyerünk!	[groaning][shouting] ÁH! [excited][shouting] AZT! [excited][emphasis][shouting] Nyomás, mozgás!	gyerünk>mozgás
 MERAS-0657	merasmus	[confident][emphasis] Üdv az Omladozó platformok játékában! [curious] Hogy miért ez a neve? [curious][emphasis] Rögtön nyilvánvaló lesz!	[confident][emphasis] Üdv az Omladozó platformok játékában! [curious] Hogy miért ez a neve? [curious][emphasis] Azonnal nyilvánvaló lesz!	Rögtön>Azonnal
 MERAS-0665	merasmus	[excited][shouting] A kristálygömböm szerint sosem fognak nyerni!	[excited][shouting] A kristálygömböm szerint sosem fognak győzni!	nyerni>győzni
 MERAS-0668	merasmus	[determined][shouting] PIROS gólt szerez!	[determined][shouting] VÖRÖS gólt szerez!	PIROS>VÖRÖS
@@ -732,7 +732,7 @@ SCOUT-1592	scout	[excited] Bumm! [excited][emphasis] ÍGY kell táncolni!	[excit
 SCOUT-1593	scout	[excited] Bumm! [excited][emphasis] Táncgép vagyok!	[excited] Durr! [excited][emphasis] Táncgép vagyok!	Bumm>Durr
 SCOUT-1651	scout	[excited][shouting] Bumm! [delighted][emphasis] Ez koponyatörés!	[excited][shouting] Durr! [delighted][emphasis] Ez koponyatörés!	Bumm>Durr
 SNIPE-0007	sniper	[proud][confident] Így kell nyerni!	[proud][confident] Így kell győzni!	nyerni>győzni
-SNIPE-0013	sniper	[confident][curious] Van lövészed? [proud][shouting] Persze, hogy nyersz!	[confident][curious] Van lövészed? [proud][shouting] Persze, hogy győzöl!	nyersz>győzöl
+SNIPE-0013	sniper	[confident][curious] Van lövészed? [proud] Persze, hogy nyersz!	[confident][curious] Van lövészed? [proud] Persze, hogy győzöl!	nyersz>győzöl
 SNIPE-0015	sniper	[satisfied][proud] Így nyer a lövész.	[satisfied][proud] Így győz a lövész.	nyer>győz
 SNIPE-0016	sniper	[proud][emphasis] Persze hogy nyertünk! [proud][mocking] Van lövészünk!	[proud][emphasis] Persze hogy győztünk! [proud][mocking] Van lövészünk!	nyertünk>győztünk
 SNIPE-0028	sniper	[satisfied][laughing] Ha ha! [satisfied] Tudtam, hogy nyerünk!	[satisfied][laughing] Ha ha! [satisfied] Tudtam, hogy győzünk!	nyerünk>győzünk
@@ -743,13 +743,13 @@ SNIPE-0045	sniper	[determined] [curious] Ki akar átkozottul nyerni?	[determined
 SNIPE-0050	sniper	[curious][mocking] Lövész a hatosban? [calm][mocking] Nyerni akartok, mi?	[curious][mocking] Lövész a hatosban? [calm][mocking] Győzni akartok, mi?	Nyerni>Győzni
 SNIPE-0063	sniper	[determined][emphasis] Még nem nyertek!	[determined][emphasis] Még nem győztek!	nyertek>győztek
 SNIPE-0064	sniper	[determined][emphasis] Nyomás! [determined][emphasis] Még nem nyertek!	[determined][emphasis] Nyomás! [determined][emphasis] Még nem győztek!	nyertek>győztek
-SNIPE-0070	sniper	[confident] Szedjétek össze magatokat! [determined] Nyerni kell!	[confident] Szedjétek össze magatokat! [determined] Győzni kell!	Nyerni>Győzni
+SNIPE-0070	sniper	[confident][shouting] Szedjétek össze magatokat! [determined][shouting] Nyerni kell!	[confident][shouting] Szedjétek össze magatokat! [determined][shouting] Győzni kell!	Nyerni>Győzni
 SNIPE-0075	sniper	[calm][disdainful] Nem szeretem a döntetlent. [determined][curious] Nyerjünk, jó?	[calm][disdainful] Nem szeretem a döntetlent. [determined][curious] Győzzünk, jó?	Nyerjünk>Győzzünk
 SNIPE-0078	sniper	[proud][emphasis] Még nem nyertünk!	[proud][emphasis] Még nem győztünk!	nyertünk>győztünk
 SNIPE-0264	sniper	[worried][shouting] Gépágyús Kém!	[worried][shouting] Nehézfiú Kém!	Gépágyús>Nehézfiú
 SNIPE-0276	sniper	[disdainful][sarcastic] A harc nem a te műfajod, fiú.	[disdainful][sarcastic] A csata nem a te műfajod, fiú.	harc>csata
 SNIPE-0345	sniper	[confident][sarcastic][shouting] Én nyertem, te aljas hátbaszúró!	[confident][sarcastic][shouting] Én győztem, te aljas hátbaszúró!	nyertem>győztem
-SNIPE-0441	sniper	[satisfied][emphasis] Az istenit!!	[satisfied][emphasis] A mindenit!!	istenit>mindenit
+SNIPE-0441	sniper	[satisfied][emphasis][shouting] Az istenit!!	[satisfied][emphasis][shouting] A mindenit!!	istenit>mindenit
 SNIPE-0446	sniper	[satisfied] Az istenit.	[satisfied] A mindenit.	istenit>mindenit
 SNIPE-0735	sniper	[worried][shouting] A Gépágyús egy Kém!	[worried][shouting] A Nehézfiú egy Kém!	Gépágyús>Nehézfiú
 SNIPE-0747	sniper	[disdainful][sarcastic] A harc nem a te műfajod, fiú.	[disdainful][sarcastic] A csata nem a te műfajod, fiú.	harc>csata
@@ -765,11 +765,11 @@ SNIPE-0901	sniper	[confident] Nyomás, te mulya!	[confident] Nyomás, te buta!	m
 SNIPE-0938	sniper	[frustrated] Fene!	[frustrated] Franc!	Fene>Franc
 SNIPE-0939	sniper	[frustrated][emphasis] A fene!	[frustrated][emphasis] A franc!	fene>franc
 SNIPE-0942	sniper	[frustrated] A fene.	[frustrated] A franc.	fene>franc
-SNIPE-0943	sniper	[frustrated][shouting] A fene.	[frustrated][shouting] A franc.	fene>franc
+SNIPE-0943	sniper	[frustrated][calm] A fene.	[frustrated][calm] A franc.	fene>franc
 SNIPE-0944	sniper	[frustrated] Fene.	[frustrated] Franc.	Fene>Franc
 SNIPE-0962	sniper	[satisfied] Az istenit!!	[satisfied] A mindenit!!	istenit>mindenit
 SNIPE-1009	sniper	[worried][shouting] Boszorkányóra!	[worried][shouting] Boszorkány óra!	Boszorkányóra>Boszorkány óra
-SNIPE-1047	sniper	[confident][sarcastic][emphasis] Ezt kémleld, te puccos puhány!	[confident][sarcastic][emphasis] Ezt nézd, te puccos puhány!	kémleld>nézd
+SNIPE-1047	sniper	[confident][sarcastic][shouting] Ezt kémleld, te puccos puhány!	[confident][sarcastic][shouting] Ezt nézd, te puccos puhány!	kémleld>nézd
 SNIPE-1061	sniper	[confident][sarcastic] Pszt.	[confident][sarcastic] Csitt.	Pszt>Csitt
 SNIPE-1127	sniper	[happy] Gyertek, ti mulyák!	[happy] Gyertek, ti buták!	mulyák>buták
 SNIPE-1129	sniper	[happy][emphasis] Rendben, ti mulyák!	[happy][emphasis] Rendben, ti buták!	mulyák>buták
@@ -865,7 +865,7 @@ WHEAT-0031	wheatley	[surprised][curious][emphasis] Á, jelszó!	[surprised][curi
 WHEAT-0032	wheatley	[surprised] Ó, jelszó!	[surprised] Ó, kódszó!	jelszó>kódszó
 WHEAT-0034	wheatley	[surprised] Ó! [excited][emphasis] Egy jelszó!	[surprised] Ó! [excited][emphasis] Egy kódszó!	jelszó>kódszó
 WHEAT-0053	wheatley	[delighted][shouting] Nagyszerű!	[delighted][shouting] Remek!	Nagyszerű>Remek
-WHEAT-0081	wheatley	[delighted][laughing] Húha! [laughing] Ha-ha! [delighted] Igen, igen!	[delighted][laughing] Ejha! [laughing] Ha-ha! [delighted] Igen, igen!	Húha>Ejha
+WHEAT-0081	wheatley	[delighted][laughing][shouting] Húha! [laughing][shouting] Ha-ha! [delighted][shouting] Igen, igen!	[delighted][laughing][shouting] Ejha! [laughing][shouting] Ha-ha! [delighted][shouting] Igen, igen!	Húha>Ejha
 WHEAT-0093	wheatley	[determined][uncertain][shouting] Más szavak kellenek. [determined][uncertain][shouting] Gondolj új szavakra! [determined][uncertain][shouting] Olyasmire, ami jelszó lehet.	[determined][uncertain][shouting] Más szavak kellenek. [determined][uncertain][shouting] Gondolj új szavakra! [determined][uncertain][shouting] Olyasmire, ami kódszó lehet.	jelszó>kódszó
 WHEAT-0109	wheatley	[confident][curious] Ha én választanék jelszót, az Zebra lenne! [confident][shouting] Zé, e, bé, er, a! [surprised] ...Nem zebra?! [surprised][confused][emphasis] Pedig erre fogadtam volna! [proud] A zebra remek jelszó!	[confident][curious] Ha én választanék jelszót, az Zebra lenne! [confident][shouting] Zé, e, bé, er, a! [surprised] ...Nem zebra?! [surprised][confused][emphasis] Pedig erre fogadtam volna! [proud] A zebra remek kódszó!	jelszó>kódszó
 WHEAT-0119	wheatley	[confident][happy][emphasis] Kapcsolódás az ágyú vezérléséhez... [confident][happy][emphasis] Szevasz, pajtás! [curious] Hogy vagy? [curious] Jól? [curious] Remek. [curious] Aha.	[confident][happy][emphasis] Kapcsolódás az ágyú vezérléséhez... [confident][happy][emphasis] Szia, pajtás! [curious] Hogy vagy? [curious] Jól? [curious] Remek. [curious] Aha.	Szevasz>Szia

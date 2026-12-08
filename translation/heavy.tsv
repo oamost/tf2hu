@@ -5,11 +5,11 @@ HEAVY-0003	compmode/cm_heavy_gamewon_03.mp3	Ez bizony jó!	[proud]	1.149	4	3.48	
 HEAVY-0004	compmode/cm_heavy_gamewon_04.mp3	Ó, Gépágyús még csak most lendült bele!	[proud]	2.926	11	3.76	LOW	[proud][emphasis] Ó, Gépágyús még csak most lendült bele!		
 HEAVY-0005	compmode/cm_heavy_gamewon_05.mp3	Erősek vagyunk! Győztünk! Ennyi!	[proud]	3.866	9	2.33	LOW	[proud][shouting] Erősek vagyunk! [proud][shouting] Győztünk! [proud][shouting] Ennyi!		
 HEAVY-0006	compmode/cm_heavy_gamewon_06.mp3	Ha ha ha! Mi erősek! Ti picik! Ezért győzünk!	[proud][chuckling]	5.616	14	2.49	LOW	[proud][chuckling] Ha ha ha! [proud][emphasis] Mi erősek! [disdainful] Ti picik! [disdainful][emphasis] Ezért győzünk!		
-HEAVY-0007	compmode/cm_heavy_gamewon_6s_01.mp3	Gépágyús a hatos ékköve!	[proud]	2.299	9	3.91	LOW	[proud][shouting] Gépágyús a hatos ékköve!		
+HEAVY-0007	compmode/cm_heavy_gamewon_6s_01.mp3	Gépágyús a hatos ékköve!	[proud]	2.299	9	3.91	LOW	[proud] Gépágyús a hatos ékköve!		
 HEAVY-0008	compmode/cm_heavy_gamewon_comp_01.mp3	Szép nap ez a halálra! Mármint nekik!	[proud]	4.180	11	2.63	LOW	[proud][emphasis] Szép nap ez a halálra! [sarcastic] Mármint nekik!		
 HEAVY-0009	compmode/cm_heavy_gamewon_comp_02.mp3	Megnyertük! Ha ha ha!	[proud][chuckling]	4.389	6	1.37	LOW	[proud][chuckling] Megnyertük! [laughing] Ha ha ha!		
-HEAVY-0010	compmode/cm_heavy_gamewon_comp_03.mp3	Verseny? Ez nem volt verseny.	[proud]	4.154	7	1.69	LOW	[mocking] Verseny? [proud][shouting] Ez nem volt verseny.		
-HEAVY-0011	compmode/cm_heavy_gamewon_rare_01.mp3	Ma mindegyik bébit elvertük! Már nem maradt bébi!	[proud]	7.654	15	1.96	LOW	[proud][shouting] Ma mindegyik bébit elvertük! [disappointed] Már nem maradt bébi!		
+HEAVY-0010	compmode/cm_heavy_gamewon_comp_03.mp3	Verseny? Ez nem volt verseny.	[proud]	4.154	7	1.69	LOW	[mocking] Verseny? [proud] Ez nem volt verseny.		
+HEAVY-0011	compmode/cm_heavy_gamewon_rare_01.mp3	Ma mindegyik bébit elvertük! Már nem maradt bébi!	[proud]	7.654	15	1.96	LOW	[proud] Ma mindegyik bébit elvertük! [disappointed] Már nem maradt bébi!		
 HEAVY-0012	compmode/cm_heavy_gamewon_rare_02.mp3	Szendvicset mindenkinek! Megérdemlitek!	[proud]	3.553	12	3.38	LOW	[proud][shouting] Szendvicset mindenkinek! [proud][shouting] Megérdemlitek!		
 HEAVY-0013	compmode/cm_heavy_matchwon_01.mp3	Hmm.	[curious]	0.470	0	0.00	UNMEASURABLE	[curious] Hmm.		
 HEAVY-0014	compmode/cm_heavy_matchwon_02.mp3	He he he!	[laughing]	1.097	3	2.73	UNMEASURABLE	[laughing] He he he!		
@@ -24,33 +24,33 @@ HEAVY-0022	compmode/cm_heavy_matchwon_10.mp3	Da, ez az!	[proud]	1.019	3	2.94	LOW
 HEAVY-0023	compmode/cm_heavy_pregamefirst_01.mp3	Jön Gépágyús, bébik!	[confident]	2.273	6	2.64	LOW	[confident] Jön Gépágyús, bébik!		
 HEAVY-0024	compmode/cm_heavy_pregamefirst_02.mp3	Fussatok! Bújjatok, bébik!	[determined][shouting]	2.220	8	3.60	LOW	[determined][shouting] Fussatok! [determined][shouting] Bújjatok, bébik!		
 HEAVY-0025	compmode/cm_heavy_pregamefirst_03.mp3	Gépágyús készen áll! Ha ha!	[determined][shouting]	2.116	8	3.78	LOW	[determined][shouting] Gépágyús készen áll! [laughing] Ha ha!		
-HEAVY-0026	compmode/cm_heavy_pregamefirst_04.mp3	Izgalmas, da?	[confident][curious]	1.385	4	2.89	LOW	[excited][curious][shouting] Izgalmas, da?		
+HEAVY-0026	compmode/cm_heavy_pregamefirst_04.mp3	Izgalmas, da?	[confident][curious]	1.385	4	2.89	LOW	[excited][curious] Izgalmas, da?		
 HEAVY-0027	compmode/cm_heavy_pregamefirst_05.mp3	Da! Ez gyerekjáték lesz!	[determined][shouting]	2.011	7	3.48	LOW	[determined][shouting] Da! [determined][shouting] Ez gyerekjáték lesz!		
 HEAVY-0028	compmode/cm_heavy_pregamefirst_06.mp3	Szétzúzzuk őket!	[confident]	1.646	5	3.04	LOW	[confident][emphasis] Szétzúzzuk őket!		
 HEAVY-0029	compmode/cm_heavy_pregamefirst_07.mp3	Szétzúzzuk őket!	[confident]	1.646	5	3.04	LOW	[confident][emphasis] Szétzúzzuk őket!		
 HEAVY-0030	compmode/cm_heavy_pregamefirst_08.mp3	Csapat! Gépágyús hisz bennetek!	[determined][shouting]	3.474	9	2.59	LOW	[determined][shouting] Csapat! [determined][shouting] Gépágyús hisz bennetek!		
 HEAVY-0031	compmode/cm_heavy_pregamefirst_09.mp3	Da-di-da-da! Ez csapatunk harci dala!	[determined][shouting]	5.799	12	2.07	LOW	[determined][shouting] Da-di-da-da! [determined][shouting] Ez csapatunk harci dala!		
-HEAVY-0032	compmode/cm_heavy_pregamefirst_6s_01.mp3	Hat férfi sem elég Gépágyús ellen!	[determined][shouting]	3.161	11	3.48	LOW	[determined][shouting] Hat férfi sem elég Gépágyús ellen!		
-HEAVY-0033	compmode/cm_heavy_pregamefirst_6s_02.mp3	Hat ember sem veri meg Gépágyúst!	[determined][shouting]	2.847	10	3.51	LOW	[determined][shouting] Hat ember sem veri meg Gépágyúst!		
-HEAVY-0034	compmode/cm_heavy_pregamefirst_6s_03.mp3	Gépágyús a hatos titkos fegyvere!	[determined][shouting]	3.135	11	3.51	LOW	[determined][shouting] Gépágyús a hatos titkos fegyvere!		
+HEAVY-0032	compmode/cm_heavy_pregamefirst_6s_01.mp3	Hat férfi sem elég Gépágyús ellen!	[determined][shouting]	3.161	11	3.48	LOW	[determined] Hat férfi sem elég Gépágyús ellen!		
+HEAVY-0033	compmode/cm_heavy_pregamefirst_6s_02.mp3	Hat ember sem veri meg Gépágyúst!	[determined][shouting]	2.847	10	3.51	LOW	[determined] Hat ember sem veri meg Gépágyúst!		
+HEAVY-0034	compmode/cm_heavy_pregamefirst_6s_03.mp3	Gépágyús a hatos titkos fegyvere!	[determined][shouting]	3.135	11	3.51	LOW	[determined] Gépágyús a hatos titkos fegyvere!		
 HEAVY-0035	compmode/cm_heavy_pregamefirst_comp_01.mp3	Szép nap ez a halálra! Mármint nekik!	[determined][shouting]	4.180	11	2.63	LOW	[determined][shouting] Szép nap ez a halálra! [sarcastic] Mármint nekik!		
 HEAVY-0036	compmode/cm_heavy_pregamefirst_comp_02.mp3	Láttam ellenséget! Pont olyanok, mint mi... csak picik!	[determined][shouting]	5.799	15	2.59	LOW	[determined][shouting] Láttam ellenséget! [determined][shouting] Pont olyanok, mint mi... [disdainful] csak picik!		
 HEAVY-0037	compmode/cm_heavy_pregamefirst_rare_01.mp3	Szétzúzzuk őket! Felderítő majd feltakarít.	[determined][shouting]	4.545	14	3.08	LOW	[determined][shouting] Szétzúzzuk őket! [determined][shouting] Felderítő majd feltakarít.		
-HEAVY-0038	compmode/cm_heavy_pregamelostlast_01.mp3	Most kezdődik a győzelem!	[frustrated][shouting]	2.273	8	3.52	LOW	[determined][shouting] Most kezdődik a győzelem!		
+HEAVY-0038	compmode/cm_heavy_pregamelostlast_01.mp3	Most kezdődik a győzelem!	[frustrated][shouting]	2.273	8	3.52	LOW	[determined][calm] Most kezdődik a győzelem!		
 HEAVY-0039	compmode/cm_heavy_pregamelostlast_02.mp3	Nyugi, kis bajtársak! Most mi győzünk!	[frustrated][shouting]	4.859	10	2.06	LOW	[confident][shouting] Nyugi, kis bajtársak! [confident][shouting] Most mi győzünk!		
 HEAVY-0040	compmode/cm_heavy_pregamelostlast_03.mp3	Új terv: többé nem veszítünk!	[frustrated][shouting]	2.795	8	2.86	LOW	[determined][shouting] Új terv: többé nem veszítünk!		
-HEAVY-0041	compmode/cm_heavy_pregamelostlast_04.mp3	Aggódnék... ha nem lennék óriás!	[frustrated][shouting]	3.213	10	3.11	LOW	[confident] Aggódnék... [proud][shouting] ha nem lennék óriás!		
-HEAVY-0042	compmode/cm_heavy_pregamelostlast_05.mp3	Szép nap a hatosnak!	[frustrated][shouting]	1.750	6	3.43	LOW	[confident][shouting] Szép nap a hatosnak!		
-HEAVY-0043	compmode/cm_heavy_pregamelostlast_06.mp3	Nem szokványos munka Gépágyúsnak. De megoldja!	[frustrated][shouting]	4.389	14	3.19	LOW	[calm] Nem szokványos munka Gépágyúsnak. [determined][shouting] De megoldja!		
+HEAVY-0041	compmode/cm_heavy_pregamelostlast_04.mp3	Aggódnék... ha nem lennék óriás!	[frustrated][shouting]	3.213	10	3.11	LOW	[confident] Aggódnék... [proud] ha nem lennék óriás!		
+HEAVY-0042	compmode/cm_heavy_pregamelostlast_05.mp3	Szép nap a hatosnak!	[frustrated][shouting]	1.750	6	3.43	LOW	[confident] Szép nap a hatosnak!		
+HEAVY-0043	compmode/cm_heavy_pregamelostlast_06.mp3	Nem szokványos munka Gépágyúsnak. De megoldja!	[frustrated][shouting]	4.389	14	3.19	LOW	[calm] Nem szokványos munka Gépágyúsnak. [determined] De megoldja!		
 HEAVY-0044	compmode/cm_heavy_pregamelostlast_07.mp3	Nem veszítünk újra!	[frustrated][shouting]	2.534	6	2.37	LOW	[determined][shouting] Nem veszítünk újra!		
 HEAVY-0045	compmode/cm_heavy_pregamelostlast_08.mp3	Feladni? Soha!	[frustrated]	1.698	5	2.94	LOW	[curious] Feladni? [determined][shouting] Soha!		
 HEAVY-0046	compmode/cm_heavy_pregamelostlast_09.mp3	A nagy visszavágás MOST kezdődik!	[frustrated][shouting]	3.762	10	2.66	LOW	[excited][shouting] A nagy visszavágás MOST kezdődik!		
 HEAVY-0047	compmode/cm_heavy_pregamelostlast_10.mp3	Ezúttal elpusztítjuk őket!	[frustrated][shouting]	2.873	9	3.13	LOW	[determined][shouting] Ezúttal elpusztítjuk őket!		
-HEAVY-0048	compmode/cm_heavy_pregametie_01.mp3	Döntetlen? Senki sem örül neki!	[frustrated]	2.952	10	3.39	LOW	[frustrated][doubtful][shouting] Döntetlen? [frustrated][doubtful][shouting] Senki sem örül neki!		
+HEAVY-0048	compmode/cm_heavy_pregametie_01.mp3	Döntetlen? Senki sem örül neki!	[frustrated]	2.952	10	3.39	LOW	[frustrated][doubtful] Döntetlen? [frustrated][doubtful] Senki sem örül neki!		
 HEAVY-0049	compmode/cm_heavy_pregametie_02.mp3	Döntetlenért megfizetnek!	[disappointed]	2.220	8	3.60	LOW	[angry][shouting] Döntetlenért megfizetnek!		
 HEAVY-0050	compmode/cm_heavy_pregametie_03.mp3	Döntetlen?! Ki tehet erről?! Hogy történt ez?!	[frustrated]	4.336	12	2.77	LOW	[frustrated][doubtful][shouting] Döntetlen?! [doubtful] Ki tehet erről?! [confused] Hogy történt ez?!		
-HEAVY-0051	compmode/cm_heavy_pregametie_04.mp3	Gépágyús megtöri a döntetlent. És mindent mást is!	[disappointed]	5.512	15	2.72	LOW	[proud][shouting] Gépágyús megtöri a döntetlent. [mocking] És mindent mást is!		
-HEAVY-0052	compmode/cm_heavy_pregamewonlast_01.mp3	Megtörtük őket. Most végzünk velük!	[proud]	3.396	10	2.94	LOW	[proud][shouting] Megtörtük őket. [proud][shouting] Most végzünk velük!		
+HEAVY-0051	compmode/cm_heavy_pregametie_04.mp3	Gépágyús megtöri a döntetlent. És mindent mást is!	[disappointed]	5.512	15	2.72	LOW	[proud] Gépágyús megtöri a döntetlent. [mocking] És mindent mást is!		
+HEAVY-0052	compmode/cm_heavy_pregamewonlast_01.mp3	Megtörtük őket. Most végzünk velük!	[proud]	3.396	10	2.94	LOW	[proud] Megtörtük őket. [proud] Most végzünk velük!		
 HEAVY-0053	compmode/cm_heavy_pregamewonlast_02.mp3	Nyugalom! Még nincs vége!	[proud]	2.743	7	2.55	LOW	[proud][emphasis] Nyugalom! [proud][emphasis] Még nincs vége!		
 HEAVY-0054	compmode/cm_heavy_pregamewonlast_03.mp3	Jól haladunk, da!	[proud]	1.306	5	3.83	LOW	[satisfied] Jól haladunk, da!		
 HEAVY-0055	compmode/cm_heavy_pregamewonlast_04.mp3	Kegyelem? Arra most nincs idő!	[proud]	2.560	9	3.52	LOW	[mocking] Kegyelem? [angry][shouting] Arra most nincs idő!		
@@ -431,7 +431,7 @@ HEAVY-0429	heavy_niceshot03.mp3	Szép lövés!	[delighted]	1.262	3	2.38	LOW	[del
 HEAVY-0430	heavy_no01.mp3	Nyet!	[frustrated]	0.635	1	1.57	LOW	[upset][shouting] Nyet!		
 HEAVY-0431	heavy_no02.mp3	Nem!	[frustrated]	0.635	1	1.57	LOW	[upset][shouting] Nem!		
 HEAVY-0432	heavy_no03.mp3	Lehetetlen!	[frustrated]	1.549	4	2.58	LOW	[upset][shouting] Lehetetlen!		
-HEAVY-0433	heavy_positivevocalization01.mp3	Gépágyús boldog!	[delighted]	2.150	5	2.33	LOW	[happy] Gépágyús boldog!		
+HEAVY-0433	heavy_positivevocalization01.mp3	Gépágyús boldog!	[delighted]	2.150	5	2.33	LOW	[happy][shouting] Gépágyús boldog!		
 HEAVY-0434	heavy_positivevocalization02.mp3	Micsoda szép idők!	[delighted]	1.837	6	3.27	LOW	[delighted][emphasis] Micsoda szép idők!		
 HEAVY-0435	heavy_positivevocalization03.mp3	Élek! Érzem, ÉLEK!	[delighted]	2.908	7	2.41	LOW	[excited][shouting] Élek! [excited][shouting] Érzem, ÉLEK!		
 HEAVY-0436	heavy_positivevocalization04.mp3	Nagyszerű!	[delighted]	2.098	3	1.43	LOW	[delighted][shouting] Nagyszerű!		
@@ -561,9 +561,9 @@ HEAVY-0559	heavy_thanks02.mp3	Nagyon köszönöm, bajtárs!	[grateful]	1.706	7	4
 HEAVY-0560	heavy_thanks03.mp3	Köszönöm!	[grateful]	1.053	3	2.85	LOW	[grateful] Köszönöm!		
 HEAVY-0561	heavy_thanksfortheheal01.mp3	Köszönöm, Doktor!	[grateful]	1.366	5	3.66	LOW	[grateful] Köszönöm, Doktor!		
 HEAVY-0562	heavy_thanksfortheheal02.mp3	Jó Doktor vagy!	[grateful]	1.549	4	2.58	LOW	[grateful] Jó Doktor vagy!		
-HEAVY-0563	heavy_thanksfortheheal03.mp3	Jó Doktor ez!	[grateful]	1.993	4	2.01	LOW	[grateful] Jó Doktor ez!		
+HEAVY-0563	heavy_thanksfortheheal03.mp3	Jó Doktor ez!	[grateful]	1.993	4	2.01	LOW	[grateful][shouting] Jó Doktor ez!		
 HEAVY-0564	heavy_thanksfortheteleporter01.mp3	Kösz az utat!	[grateful]	1.706	4	2.34	LOW	[grateful] Kösz az utat!		
-HEAVY-0565	heavy_thanksfortheteleporter02.mp3	Kellemes fuvar volt!	[grateful]	1.445	6	4.15	LOW	[grateful] Kellemes fuvar volt!		
+HEAVY-0565	heavy_thanksfortheteleporter02.mp3	Kellemes fuvar volt!	[grateful]	1.445	6	4.15	LOW	[grateful][shouting] Kellemes fuvar volt!		
 HEAVY-0566	heavy_thanksfortheteleporter03.mp3	Mérnök a csapat büszkesége!	[grateful]	2.568	9	3.50	LOW	[grateful] Mérnök a csapat büszkesége!		
 HEAVY-0567	heavy_yell1.mp3	Uweeehhhhh!	[screaming]	1.706	4	2.34	UNMEASURABLE	[screaming] Úúúh!		
 HEAVY-0568	heavy_yell10.mp3	Ki hozta ide a bébiket?!	[angry][shouting][doubtful]	2.542	9	3.54	LOW	[angry][shouting] [doubtful] Ki hozta ide a bébiket?!		
@@ -632,7 +632,7 @@ HEAVY-0630	mvm/mght/heavy_mvm_m_cartgoingbackdefense06.mp3	Da! Visszatoljuk!	[wo
 HEAVY-0631	mvm/mght/heavy_mvm_m_cartgoingbackdefense07.mp3	Vissza a kocsival!	[worried][shouting]	2.078	6	2.89	LOW	[determined][shouting] Vissza a kocsival!		
 HEAVY-0632	mvm/mght/heavy_mvm_m_cartgoingbackdefense08.mp3	Szép munka, bajtársak!	[worried][shouting]	2.625	6	2.29	LOW	[happy][shouting] Szép munka, bajtársak!		
 HEAVY-0633	mvm/mght/heavy_mvm_m_cartgoingbackoffense01.mp3	Rossz irányba a kocsi!	[worried][shouting]	1.979	8	4.04	LOW	[upset][shouting] Rossz irányba a kocsi!		
-HEAVY-0634	mvm/mght/heavy_mvm_m_cartgoingbackoffense02.mp3	Neeeem!	[worried][shouting]	1.434	4	2.79	LOW	[upset][screaming] Neeeem!		
+HEAVY-0634	mvm/mght/heavy_mvm_m_cartgoingbackoffense02.mp3	Neeeem!	[worried][shouting]	1.434	4	2.79	LOW	[upset] Neeeem!		
 HEAVY-0635	mvm/mght/heavy_mvm_m_cartgoingbackoffense03.mp3	Pici emberek ellopták kocsinkat!	[worried][shouting]	2.848	11	3.86	LOW	[angry][shouting] Pici emberek ellopták kocsinkat!		
 HEAVY-0636	mvm/mght/heavy_mvm_m_cartgoingbackoffense04.mp3	Elvitték a kocsit!	[worried][shouting]	1.559	6	3.85	LOW	[upset][shouting] Elvitték a kocsit!		
 HEAVY-0637	mvm/mght/heavy_mvm_m_cartgoingbackoffense05.mp3	Bébik tolják a kocsit!	[worried][shouting]	2.043	7	3.43	LOW	[angry][shouting] Bébik tolják a kocsit!		
@@ -1046,7 +1046,7 @@ HEAVY-1044	mvm/norm/heavy_mvm_domination07.mp3	Szétlapítlak, mint bogarat!	[di
 HEAVY-1045	mvm/norm/heavy_mvm_domination08.mp3	Van új tervem: több fájdalom!	[disdainful]	4.100	8	1.95	LOW	[disdainful][emphasis] Van új tervem: több fájdalom!		
 HEAVY-1046	mvm/norm/heavy_mvm_domination10.mp3	Bébi pelenkaszagát érzem!	[disdainful]	2.984	9	3.02	LOW	[mocking] Bébi pelenkaszagát érzem!		
 HEAVY-1047	mvm/norm/heavy_mvm_domination11.mp3	Hoppá! Valaki bepisilt!	[disdainful]	4.011	8	1.99	LOW	[mocking][chuckling] Hoppá! [mocking][emphasis] Valaki bepisilt!		
-HEAVY-1048	mvm/norm/heavy_mvm_domination12.mp3	Újra eljövök érted!	[disdainful]	2.169	7	3.23	LOW	[angry] Újra eljövök érted!		
+HEAVY-1048	mvm/norm/heavy_mvm_domination12.mp3	Újra eljövök érted!	[disdainful]	2.169	7	3.23	LOW	[angry][shouting] Újra eljövök érted!		
 HEAVY-1049	mvm/norm/heavy_mvm_domination13.mp3	Végtelen fájdalom vár rád!	[disdainful]	3.997	8	2.00	LOW	[disdainful][emphasis] Végtelen fájdalom vár rád!		
 HEAVY-1050	mvm/norm/heavy_mvm_domination14.mp3	Nem győzhetsz le!	[disdainful]	1.582	6	3.79	LOW	[proud][shouting] Nem győzhetsz le!		
 HEAVY-1051	mvm/norm/heavy_mvm_domination15.mp3	Nem égés. Szégyen!	[disdainful]	3.442	11	3.20	LOW	[mocking] Nem égés. [disdainful][emphasis] Szégyen!		
@@ -1139,7 +1139,7 @@ HEAVY-1137	mvm/norm/heavy_mvm_negativevocalization02.mp3	Ó neeeem!	[frustrated]
 HEAVY-1138	mvm/norm/heavy_mvm_negativevocalization03.mp3	Ez nem jó!	[frustrated]	1.224	3	2.45	LOW	[upset][shouting] Ez nem jó!		
 HEAVY-1139	mvm/norm/heavy_mvm_negativevocalization04.mp3	Ez nagyon rossz!	[frustrated][shouting]	1.281	4	3.12	LOW	[upset][shouting] Ez nagyon rossz!		
 HEAVY-1140	mvm/norm/heavy_mvm_negativevocalization05.mp3	Rossz!	[frustrated]	0.950	1	1.05	LOW	[upset][shouting] Rossz!		
-HEAVY-1141	mvm/norm/heavy_mvm_negativevocalization06.mp3	Ó, ez rossz!	[frustrated][shouting]	1.795	5	2.79	LOW	[groaning] Ó, [frustrated] ez rossz!		
+HEAVY-1141	mvm/norm/heavy_mvm_negativevocalization06.mp3	Ó, ez rossz!	[frustrated][shouting]	1.795	5	2.79	LOW	[groaning][shouting] Ó, [frustrated][shouting] ez rossz!		
 HEAVY-1142	mvm/norm/heavy_mvm_niceshot01.mp3	Szép lövés!	[delighted]	0.925	3	3.24	LOW	[delighted][shouting] Szép lövés!		
 HEAVY-1143	mvm/norm/heavy_mvm_niceshot02.mp3	Puff! Ha ha!	[delighted]	1.397	4	2.86	LOW	[delighted][emphasis] Puff! [laughing] Ha ha!		
 HEAVY-1144	mvm/norm/heavy_mvm_niceshot03.mp3	Jó lövés!	[delighted]	1.210	3	2.48	LOW	[delighted][shouting] Jó lövés!		
@@ -1253,7 +1253,7 @@ HEAVY-1251	mvm/norm/taunts/heavy_mvm_taunts06.mp3	KI nyúlt Szásához?!	[disdai
 HEAVY-1252	mvm/norm/taunts/heavy_mvm_taunts07.mp3	Nézzétek pici bébipuskáitokat! Ha ha!	[disdainful]	4.945	14	2.83	LOW	[mocking] Nézzétek pici bébipuskáitokat! [laughing] Ha ha!		
 HEAVY-1253	mvm/norm/taunts/heavy_mvm_taunts08.mp3	Te! Igen, TE! Halott vagy!	[disdainful]	3.691	7	1.90	LOW	[mocking][shouting] Te! [mocking][shouting] Igen, TE! [mocking][shouting] Halott vagy!		
 HEAVY-1254	mvm/norm/taunts/heavy_mvm_taunts09.mp3	Azt mondták, FÉRFIAK ellen harcolunk!	[disdainful]	3.665	11	3.00	LOW	[disdainful][emphasis] Azt mondták, FÉRFIAK ellen harcolunk!		
-HEAVY-1255	mvm/norm/taunts/heavy_mvm_taunts10.mp3	Ki hozta ide a bébiket?!	[disdainful][doubtful]	2.463	9	3.65	LOW	[disdainful][doubtful][emphasis] Ki hozta ide a bébiket?!		
+HEAVY-1255	mvm/norm/taunts/heavy_mvm_taunts10.mp3	Ki hozta ide a bébiket?!	[disdainful][doubtful]	2.463	9	3.65	LOW	[disdainful][doubtful][shouting] Ki hozta ide a bébiket?!		
 HEAVY-1256	mvm/norm/taunts/heavy_mvm_taunts11.mp3	Mindannyian bébik vagytok!	[disdainful]	2.620	8	3.05	LOW	[mocking] Mindannyian bébik vagytok!		
 HEAVY-1257	mvm/norm/taunts/heavy_mvm_taunts12.mp3	Ez az aprócska csapat mulattat engem!	[disdainful]	5.076	12	2.36	LOW	[mocking][chuckling] Ez az aprócska csapat mulattat engem!		
 HEAVY-1258	mvm/norm/taunts/heavy_mvm_taunts13.mp3	Hallom, valaki pelenkázót épít!	[disdainful]	4.762	11	2.31	LOW	[mocking] Hallom, valaki pelenkázót épít!		
@@ -1272,7 +1272,7 @@ HEAVY-1270	taunts/heavy/heavy_aerobic_22.mp3	Ja ja ja ja! Da da da da!	[excited]
 HEAVY-1271	taunts/heavy/heavy_aerobic_37.mp3	Előbb ezt! Aztán ezt! Aztán... Gépágyús kész! Ha!	[excited]	6.800	13	1.91	LOW	[excited][shouting] Előbb ezt! [excited][shouting] Aztán ezt! [excited][shouting] Aztán... [satisfied] Gépágyús kész! [satisfied][emphasis] Ha!		
 HEAVY-1272	taunts/heavy/heavy_aerobic_40.mp3	Gépágyús így csinálja, aztán így... és kész!	[excited]	7.610	12	1.58	LOW	[excited][shouting] Gépágyús így csinálja, aztán így... és kész!		
 HEAVY-1273	taunts/heavy/heavy_taunt_chest_hit1.mp3	Egy!	[excited][shouting]	0.374	1	2.67	LOW	[excited][shouting] Egy!		
-HEAVY-1274	taunts/heavy/heavy_taunt_chest_hit2.mp3	Kettő!	[excited][shouting]	0.426	2	4.69	REVIEW	[excited][shouting] Kettő!		
+HEAVY-1274	taunts/heavy/heavy_taunt_chest_hit2.mp3	Kettő!	[excited][shouting]	0.426	2	4.69	REVIEW	[excited] Kettő!		
 HEAVY-1275	taunts/heavy/heavy_taunt_chest_hit3.mp3	Három!	[excited][shouting]	0.400	2	5.00	REVIEW	[excited][shouting] Három!		
 HEAVY-1276	taunts/heavy/heavy_taunt_chest_hit4.mp3	Négy!	[excited][shouting]	0.348	1	2.87	LOW	[excited][shouting] Négy!		
 HEAVY-1277	taunts/heavy/heavy_taunt_chest_hit5.mp3	Öt!	[excited][shouting]	0.374	1	2.67	LOW	[excited][shouting] Öt!		
@@ -1389,17 +1389,17 @@ HEAVY-1387	taunts/heavy_taunts01.mp3	MIND halottak vagytok!	[disdainful]	2.072	6
 HEAVY-1388	taunts/heavy_taunts02.mp3	Olyan pici vagy! Ha ha! Vicces!	[disdainful]	4.005	11	2.75	LOW	[disdainful] Olyan pici vagy! [laughing] Ha ha! [disdainful] Vicces!		
 HEAVY-1389	taunts/heavy_taunts03.mp3	Ideje elbújni, gyávák!	[disdainful]	2.437	8	3.28	LOW	[disdainful][emphasis] Ideje elbújni, gyávák!		
 HEAVY-1390	taunts/heavy_taunts04.mp3	Jövök érted!	[disdainful]	2.228	4	1.80	LOW	[mocking][shouting] Jövök érted!		
-HEAVY-1391	taunts/heavy_taunts05.mp3	Sírj csak tovább, bébi!	[disdainful]	2.281	6	2.63	LOW	[disdainful][emphasis] Sírj csak tovább, bébi!		
+HEAVY-1391	taunts/heavy_taunts05.mp3	Sírj csak tovább, bébi!	[disdainful]	2.281	6	2.63	LOW	[disdainful][emphasis][shouting] Sírj csak tovább, bébi!		
 HEAVY-1392	taunts/heavy_taunts06.mp3	KI nyúlt Szásához?!	[disdainful][doubtful]	2.620	5	1.91	LOW	[angry][shouting] KI nyúlt Szásához?!		
 HEAVY-1393	taunts/heavy_taunts07.mp3	Nézzétek pici bébipuskáitokat! Ha ha!	[disdainful]	4.945	14	2.83	LOW	[mocking] Nézzétek pici bébipuskáitokat! [laughing] Ha ha!		
 HEAVY-1394	taunts/heavy_taunts08.mp3	Te! Igen, TE! Halott vagy!	[disdainful]	3.717	7	1.88	LOW	[mocking][shouting] Te! [mocking][shouting] Igen, TE! [mocking][shouting] Halott vagy!		
 HEAVY-1395	taunts/heavy_taunts09.mp3	Azt mondták, FÉRFIAK ellen harcolunk!	[disdainful]	3.665	11	3.00	LOW	[disdainful][emphasis] Azt mondták, FÉRFIAK ellen harcolunk!		
 HEAVY-1396	taunts/heavy_taunts10.mp3	Ki hozta ide a bébiket?!	[disdainful][doubtful]	2.463	9	3.65	LOW	[disdainful][doubtful][emphasis] Ki hozta ide a bébiket?!		
-HEAVY-1397	taunts/heavy_taunts11.mp3	Mindannyian bébik vagytok!	[disdainful]	2.594	8	3.08	LOW	[mocking] Mindannyian bébik vagytok!		
-HEAVY-1398	taunts/heavy_taunts12.mp3	Ez az aprócska csapat mulattat engem!	[disdainful]	5.076	12	2.36	LOW	[mocking][chuckling] Ez az aprócska csapat mulattat engem!		
+HEAVY-1397	taunts/heavy_taunts11.mp3	Mindannyian bébik vagytok!	[disdainful]	2.594	8	3.08	LOW	[mocking][shouting] Mindannyian bébik vagytok!		
+HEAVY-1398	taunts/heavy_taunts12.mp3	Ez az aprócska csapat mulattat engem!	[disdainful]	5.076	12	2.36	LOW	[mocking][chuckling][shouting] Ez az aprócska csapat mulattat engem!		
 HEAVY-1399	taunts/heavy_taunts13.mp3	Hallom, valaki pelenkázót épít!	[disdainful]	4.788	11	2.30	LOW	[mocking] Hallom, valaki pelenkázót épít!		
 HEAVY-1400	taunts/heavy_taunts14.mp3	Az egész csapat egy rakás bébi!	[disdainful]	2.228	10	4.49	LOW	[mocking][shouting] Az egész csapat egy rakás bébi!		
-HEAVY-1401	taunts/heavy_taunts15.mp3	Sokkal NAGYOBB fegyver kéne nektek!	[disdainful]	3.796	10	2.63	LOW	[mocking] Sokkal NAGYOBB fegyver kéne nektek!		
+HEAVY-1401	taunts/heavy_taunts15.mp3	Sokkal NAGYOBB fegyver kéne nektek!	[disdainful]	3.796	10	2.63	LOW	[mocking][shouting] Sokkal NAGYOBB fegyver kéne nektek!		
 HEAVY-1402	taunts/heavy_taunts16.mp3	Futás, gyávák! MOST!	[disdainful]	2.490	5	2.01	LOW	[disdainful][emphasis] Futás, gyávák! [disdainful][emphasis] MOST!		
 HEAVY-1403	taunts/heavy_taunts17.mp3	Építsd a pici puskád! Aztán fuss!	[disdainful]	4.318	12	2.78	LOW	[mocking][shouting] Építsd a pici puskád! [mocking][shouting] Aztán fuss!		
 HEAVY-1404	taunts/heavy_taunts18.mp3	Gépágyús szerint több ember kell neked!	[disdainful]	3.169	11	3.47	LOW	[mocking] Gépágyús szerint több ember kell neked!		

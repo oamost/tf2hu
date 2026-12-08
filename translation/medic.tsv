@@ -235,8 +235,8 @@ MEDIC-0233	medic_needdispenser01.mp3	Építs ide adagolót!	[excited]	1.810	8	4.
 MEDIC-0234	medic_needsentry01.mp3	Építs ide ágyút!	[excited]	1.967	7	3.56	LOW	[excited][emphasis] Építs ide ágyút!		
 MEDIC-0235	medic_needteleporter01.mp3	Ide teleportot kérek!	[excited]	2.176	8	3.68	LOW	[determined] Ide teleportot kérek!		
 MEDIC-0236	medic_negativevocalization01.mp3	Gah!	[frustrated][groaning]	0.870	1	1.15	UNMEASURABLE	[frustrated][groaning] Gah!		
-MEDIC-0237	medic_negativevocalization02.mp3	Disznók!	[frustrated]	1.941	4	2.06	LOW	[disgusted][shouting] Disznók!		
-MEDIC-0238	medic_negativevocalization03.mp3	Hülyék!	[frustrated]	1.183	2	1.69	UNMEASURABLE	[angry][shouting] Hülyék!		
+MEDIC-0237	medic_negativevocalization02.mp3	Disznók!	[frustrated]	1.941	4	2.06	LOW	[disgusted] Disznók!		
+MEDIC-0238	medic_negativevocalization03.mp3	Hülyék!	[frustrated]	1.183	2	1.69	UNMEASURABLE	[angry] Hülyék!		
 MEDIC-0239	medic_negativevocalization04.mp3	Rááá!	[frustrated][groaning]	1.027	3	2.92	UNMEASURABLE	[frustrated][groaning] Rááá!		
 MEDIC-0240	medic_negativevocalization05.mp3	Mnáá!	[frustrated][groaning]	0.844	2	2.37	UNMEASURABLE	[frustrated][groaning] Mnáá!		
 MEDIC-0241	medic_negativevocalization06.mp3	Disznók!	[frustrated]	1.157	4	3.46	LOW	[disgusted][shouting] Disznók!		
@@ -461,7 +461,7 @@ MEDIC-0459	mvm/norm/medic_mvm_negativevocalization05.mp3	Mnáá!	[frustrated][gr
 MEDIC-0460	mvm/norm/medic_mvm_negativevocalization06.mp3	Mocskos disznók!	[frustrated]	1.079	4	3.71	LOW	[disgusted][shouting] Mocskos disznók!		
 MEDIC-0461	mvm/norm/medic_mvm_negativevocalization07.mp3	Hülyék!	[frustrated]	1.097	2	1.82	UNMEASURABLE	[angry][shouting] Hülyék!		
 MEDIC-0462	mvm/norm/medic_mvm_niceshot01.mp3	Szép lövés, barátom!	[satisfied]	1.849	6	3.24	LOW	[delighted] Szép lövés, barátom!		
-MEDIC-0463	mvm/norm/medic_mvm_niceshot02.mp3	Szép lövés!	[satisfied]	1.110	3	2.70	LOW	[satisfied] Szép lövés!		
+MEDIC-0463	mvm/norm/medic_mvm_niceshot02.mp3	Szép lövés!	[satisfied]	1.110	3	2.70	LOW	[satisfied][shouting] Szép lövés!		
 MEDIC-0464	mvm/norm/medic_mvm_no01.mp3	Nein!	[excited]	0.565	2	3.54	LOW	[upset][shouting] Nájn!		
 MEDIC-0465	mvm/norm/medic_mvm_no02.mp3	Nem!	[excited]	0.450	1	2.22	LOW	[upset][shouting] Nem!		
 MEDIC-0466	mvm/norm/medic_mvm_no03.mp3	Nichts da!	[excited]	0.645	2	3.10	LOW	[angry] Nichts da!		

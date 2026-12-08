@@ -154,7 +154,7 @@ PYRO-0152	pyro_moveup01.mp3	Előre! Most!	[determined][shouting]	1.445	4	2.77	LO
 PYRO-0153	pyro_needdispenser01.mp3	Adagolót!	[worried][shouting]	1.288	4	3.11	LOW	[worried][shouting] Adagolót!		
 PYRO-0154	pyro_needsentry01.mp3	Ágyút ide!	[worried][shouting]	1.340	5	3.73	LOW	[worried][shouting] Ágyút ide!		
 PYRO-0155	pyro_needteleporter01.mp3	Teleportert!	[worried][shouting]	1.314	4	3.04	LOW	[worried][shouting] Teleportert!		
-PYRO-0156	pyro_negativevocalization01.mp3	Á, dehogy!	[disdainful]	1.941	3	1.55	LOW	[disdainful][shouting] Á, dehogy!		
+PYRO-0156	pyro_negativevocalization01.mp3	Á, dehogy!	[disdainful]	1.941	3	1.55	LOW	[disdainful][calm] Á, dehogy!		
 PYRO-0157	pyro_niceshot01.mp3	Szép lövés!	[proud]	0.844	3	3.55	LOW	[proud] Szép lövés!		
 PYRO-0158	pyro_no01.mp3	Nem!	[disdainful]	0.504	1	1.98	LOW	[disdainful] Nem!		
 PYRO-0159	pyro_painsevere01.mp3	Ááá!	[upset][groaning]	0.975	3	3.08	UNMEASURABLE	[upset][groaning] Ááá!		

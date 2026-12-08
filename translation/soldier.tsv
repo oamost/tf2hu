@@ -915,7 +915,7 @@ SOLDI-0913	soldier_jeers02.mp3	Mindannyian kudarcot vallottatok!	[angry][shoutin
 SOLDI-0914	soldier_jeers03.mp3	Csak játsszátok a hülyét?!	[angry][shouting][doubtful]	2.176	7	3.22	LOW	[angry][sarcastic] Csak játsszátok a hülyét?!		
 SOLDI-0915	soldier_jeers04.mp3	Melyik féreg hagyott minket cserben?!	[angry][shouting][doubtful]	2.333	10	4.29	LOW	[angry][shouting] [doubtful] Melyik féreg hagyott minket cserben?!		
 SOLDI-0916	soldier_jeers05.mp3	Az egységre szégyent hoztatok!	[angry][shouting]	2.150	9	4.19	LOW	[angry][shouting] Az egységre szégyent hoztatok!		
-SOLDI-0917	soldier_jeers06.mp3	Ti vagytok a leghitványabb katonák, akiket valaha láttam!	[angry][shouting]	3.952	19	4.81	REVIEW	[angry][shouting] Ti vagytok a leghitványabb katonák, akiket valaha láttam!		
+SOLDI-0917	soldier_jeers06.mp3	Ti vagytok a leghitványabb katonák, akiket valaha láttam!	[angry][shouting]	3.952	19	4.81	REVIEW	[angry] Ti vagytok a leghitványabb katonák, akiket valaha láttam!		
 SOLDI-0918	soldier_jeers07.mp3	A fájdalom: távozó gyengeség!	[angry][shouting]	2.333	10	4.29	LOW	[angry][shouting] A fájdalom: távozó gyengeség!		
 SOLDI-0919	soldier_jeers08.mp3	Hasra! Húsz fekvőtámasz!	[laughing]	1.732	7	4.04	LOW	[mocking][shouting] Hasra! [mocking][shouting] Húsz fekvőtámasz!		
 SOLDI-0920	soldier_jeers09.mp3	Ébresztő, fiúk!	[angry][shouting]	1.131	5	4.42	LOW	[angry][shouting] Ébresztő, fiúk!		
@@ -1017,7 +1017,7 @@ SOLDI-1015	soldier_mvm_wave_end10.mp3	Hát, ez gyorsan elszaródott!	[determined
 SOLDI-1016	soldier_needdispenser01.mp3	Adagoló kell ide!	[determined][shouting]	1.628	6	3.69	LOW	[confident][shouting] Adagoló kell ide!		
 SOLDI-1017	soldier_needsentry01.mp3	Ágyút ide!	[determined][shouting]	1.497	5	3.34	LOW	[determined][shouting] Ágyút ide!		
 SOLDI-1018	soldier_needteleporter01.mp3	Teleportot ide!	[determined][shouting]	1.758	6	3.41	LOW	[determined][shouting] Teleportot ide!		
-SOLDI-1019	soldier_negativevocalization01.mp3	A fenébe!	[frustrated][shouting]	1.027	4	3.89	LOW	[frustrated][shouting] A fenébe!		
+SOLDI-1019	soldier_negativevocalization01.mp3	A fenébe!	[frustrated][shouting]	1.027	4	3.89	LOW	[frustrated][calm] A fenébe!		
 SOLDI-1020	soldier_negativevocalization02.mp3	Nem!	[frustrated][shouting]	1.183	1	0.85	LOW	[frustrated][shouting] Nem!		
 SOLDI-1021	soldier_negativevocalization03.mp3	A fenébe!	[frustrated][shouting]	1.183	6	5.07	REVIEW	[frustrated][shouting] A fenébe!		
 SOLDI-1022	soldier_negativevocalization04.mp3	Ó, ne!	[frustrated][shouting]	1.419	5	3.52	LOW	[frustrated][shouting] Ó, ne!		
@@ -1049,7 +1049,7 @@ SOLDI-1047	soldier_positivevocalization01.mp3	Hú, há!	[shouting]	1.236	2	1.62	
 SOLDI-1048	soldier_positivevocalization02.mp3	Ó, igen!	[proud][shouting]	0.739	3	4.06	LOW	[proud][shouting] Ó, igen!		
 SOLDI-1049	soldier_positivevocalization03.mp3	Rendben!	[proud][shouting]	1.001	2	2.00	LOW	[proud][shouting] Rendben!		
 SOLDI-1050	soldier_positivevocalization04.mp3	Vettem!	[proud][shouting]	1.001	2	2.00	LOW	[proud][shouting] Vettem!		
-SOLDI-1051	soldier_positivevocalization05.mp3	Ja!	[shouting]	0.739	1	1.35	LOW	[shouting] Ja!		
+SOLDI-1051	soldier_positivevocalization05.mp3	Ja!	[shouting]	0.739	1	1.35	LOW	[satisfied] Ja!		
 SOLDI-1052	soldier_robot01.mp3	Bíp-bíp!	[confident][shouting]	1.027	2	1.95	LOW	[confident][shouting] Bíp-bíp!		
 SOLDI-1053	soldier_robot02.mp3	Bíp-búp!	[confident][shouting]	1.105	2	1.81	LOW	[confident][shouting] Bíp-búp!		
 SOLDI-1054	soldier_robot03.mp3	Blíp-blúp!	[confident][shouting]	1.262	2	1.58	LOW	[confident][shouting] Blíp-blúp!		

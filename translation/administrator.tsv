@@ -169,7 +169,7 @@ ADMIN-0167	announcer_do_not_fail_again.mp3	Ne hagyjanak cserben megint.	[confide
 ADMIN-0168	announcer_do_not_fail_this_time.mp3	Most ne hagyjanak cserben.	[confident]	3.639	7	1.92	LOW	[determined][emphasis] Most ne hagyjanak cserben.		
 ADMIN-0169	announcer_ends_10sec.mp3	Tíz másodperc múlva vége a küldetésnek.	[calm]	2.960	13	4.39	LOW	[calm] Tíz másodperc múlva vége a küldetésnek.		
 ADMIN-0170	announcer_ends_1sec.mp3	Egy!	[calm]	1.601	1	0.62	LOW	[calm][emphasis] Egy!		
-ADMIN-0171	announcer_ends_20sec.mp3	A küldetés húsz másodperc múlva véget ér!	[calm]	3.064	13	4.24	LOW	[worried][shouting] A küldetés húsz másodperc múlva véget ér!		
+ADMIN-0171	announcer_ends_20sec.mp3	A küldetés húsz másodperc múlva véget ér!	[calm]	3.064	13	4.24	LOW	[worried][calm] A küldetés húsz másodperc múlva véget ér!		
 ADMIN-0172	announcer_ends_2min.mp3	Figyelem! Két perc van hátra! Két perc!	[calm]	6.173	10	1.62	LOW	[determined][emphasis] Figyelem! [calm][emphasis] Két perc van hátra! [determined][emphasis] Két perc!		
 ADMIN-0173	announcer_ends_2sec.mp3	Kettő!	[calm]	1.105	2	1.81	LOW	[calm][emphasis] Kettő!		
 ADMIN-0174	announcer_ends_30sec.mp3	A küldetés fél perc múlva véget ér.	[calm]	3.325	14	4.21	LOW	[calm] A küldetés fél perc múlva véget ér.		
