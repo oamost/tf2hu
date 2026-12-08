@@ -1,7 +1,7 @@
 """Hash pins of the LOCALLY BUILT audio.cpp binaries and runtime libs (they have no download URL).
 
 ``run/bootstrap.py`` and ``pipeline/drama3_adapter.py`` carry the pins of the build the project was developed
-with (audio.cpp v0.9.6 @ 04a37f2, gcc 16.2.1, CUDA 13.5).  A build on another machine is not bit-identical, so
+with (audio.cpp v0.9.7 @ b913f2e, gcc 16.2.1, CUDA 13.5).  A build on another machine is not bit-identical, so
 ``run/build_audiocpp.sh`` calls ``python -m run.audiocpp_pins --write`` after the build: it records the new
 size/SHA-256 in ``thirdparty/audio.cpp-drama3/pins.json``, and both consumers prefer that file over the built-in
 constants.  Without the file nothing changes.

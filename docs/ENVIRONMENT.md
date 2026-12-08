@@ -24,7 +24,7 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA t
 | Mi | Honnan | Hová |
 |---|---|---|
 | Drama 3 GGUF **V2** (Q4_K_S, 25,6 GB; a fishaudio 2026-10-29-i checkpointja, `Jmica/Drama-3-GGUF` @060acc8, 2026-11-05; a korábbi V1 törölve 2026-12-08) | Hugging Face | `drama3-gguf/` |
-| audio.cpp v0.9.6 (04a37f2) | GitHub `0xShug0/audio.cpp`, **forrásból fordítva** (`run/build_audiocpp.sh`) | `audio.cpp-drama3/`, `audio.cpp-bin/runtime/` (CUDA libek), `pins.json` |
+| audio.cpp v0.9.7 (b913f2e) | GitHub `0xShug0/audio.cpp`, **forrásból fordítva** (`run/build_audiocpp.sh`) | `audio.cpp-drama3/`, `audio.cpp-bin/runtime/` (CUDA libek), `pins.json` |
 | RVC (Retrieval-based-Voice-Conversion-WebUI @ 81eed5e) + előtanított v2 48k G/D + rmvpe + hubert | GitHub + HF `lj1995/VoiceConversionWebUI` | `rvc/`, `rvc/assets/` |
 | Whisper large-v3 (generikus kapu, angol átirat) | HF `openai/whisper-large-v3` | `whisper-large-v3/` |
 | Whisper large-v3 magyar finomhangolás (kiejtés-besorolás) | HF `Trendency/whisper-large-v3-hu` (Apache-2.0) | `whisper-large-v3-hu/` |
@@ -36,7 +36,7 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA t
 Licenc: az F5-checkpoint és a Piper-hangok nem kereskedelmi licencűek: **személyes használat**, a modellek és a belőlük készült anyag terjesztése külön mérlegelendő.
 
 ## A `audio.cpp` build pontosan
-`git clone --depth 1 --branch v0.9.6` (commit `04a37f2e80ff2dbcdd84cc67848a970bd02a73e0`), `external/ggml` submodule; CMake: Ninja, Release, `AUDIOCPP_MODEL_SET=full`, `ENGINE_ENABLE_CUDA=ON`,
+`git clone --depth 1 --branch v0.9.7` (commit `b913f2e4cfc731eb97712af5545d80f3dbd68cad`), `external/ggml` submodule; CMake: Ninja, Release, `AUDIOCPP_MODEL_SET=full`, `ENGINE_ENABLE_CUDA=ON`,
 `ENGINE_ENABLE_CUDA_GRAPHS=ON`, `ENGINE_ENABLE_OPENMP=ON`, `ENGINE_ENABLE_VULKAN=OFF`, tesztek/példák OFF, `AUDIOCPP_BUILD_NATIVE_MODEL_MANAGER=OFF`, `CMAKE_CUDA_ARCHITECTURES=86` (a `CUDA_ARCH` felülírja).
 A kimenet: `build/bin/audiocpp_cli` és `audiocpp_server` -> `audio.cpp-drama3/app/`; a `model_specs/fish_drama3.json` **az `app/` mellett kell maradjon** (nincs beágyazva); a CUDA futásidejű libek
 (`libcudart.so.13`, `libcublas.so.13`, `libcublasLt.so.13`, `libcufft.so.12`) az `audio.cpp-bin/runtime/` alá másolva (a `libcuda.so.1` a driveré). Az NCCL hiánya csak figyelmeztetés.

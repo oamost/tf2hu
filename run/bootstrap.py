@@ -29,13 +29,13 @@ class DeclaredArtifact:
     url: str | None = None
 
 
-# audiocpp_* and the CUDA 13 runtime libs are built/copied locally (audio.cpp v0.9.6 @ 04a37f2, CUDA 13.5, gcc 16.2);
+# audiocpp_* and the CUDA 13 runtime libs are built/copied locally (audio.cpp v0.9.7 @ b913f2e, CUDA 13.5, gcc 16.2);
 # they have no download URL, so they are pinned by size + SHA-256 only.
 DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("drama3_gguf", "drama3-gguf/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf", 25_634_025_024, "415e20ee598f51409864517b8e8b5efd51e50c45583a37c8ffaa70952fa15bd5", "https://huggingface.co/Jmica/Drama-3-GGUF/resolve/060acc8e5d9e5d16baf647c775dfe1a1438f5f35/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf"),
-    DeclaredArtifact("audiocpp_cli", "audio.cpp-drama3/app/audiocpp_cli", 129_374_536, expected_sha256="9b6db466d6e40b71e4797295c729e314768649254ca5311baed29514a9f18569"),
-    DeclaredArtifact("audiocpp_server", "audio.cpp-drama3/app/audiocpp_server", 137_572_456, expected_sha256="2695ac84ecc6841980ff73f1c0fb3a256ced6112db52851bb9773ca361533c41"),
-    DeclaredArtifact("fish_drama3_spec", "audio.cpp-drama3/model_specs/fish_drama3.json", expected_sha256="308bdc1018db79db6d692822a660d4409ac288251a370f20894badebe47c6889"),
+    DeclaredArtifact("audiocpp_cli", "audio.cpp-drama3/app/audiocpp_cli", 132_128_080, expected_sha256="aaa6799acf2a0a6a5247d22aa57b6805c8a9bfedf2828c6ef352f3c732167c51"),
+    DeclaredArtifact("audiocpp_server", "audio.cpp-drama3/app/audiocpp_server", 140_444_664, expected_sha256="371aa956ada2069344dd355b12f7fd12a99c4761f45bfc247780cd516d812196"),
+    DeclaredArtifact("fish_drama3_spec", "audio.cpp-drama3/model_specs/fish_drama3.json", expected_sha256="9aff8eac2232a7c398ed89878617e8ade92a3ae0304c16a46ce0b280e48cac6d"),
     DeclaredArtifact("libcudart", "audio.cpp-bin/runtime/libcudart.so.13", 806_720, "be114eaabb3f3251cf30b6e334be5e8c3cf1b12c0a11c17295a810dd83cc141a"),
     DeclaredArtifact("libcublas", "audio.cpp-bin/runtime/libcublas.so.13", 57_282_152, "b43f57b2185afdc10537b8422177edc7c1436f98cced0d2dc216b5acf9eeb00c"),
     DeclaredArtifact("libcublasLt", "audio.cpp-bin/runtime/libcublasLt.so.13", 551_653_208, "34e7a85fe998f33cff4e66968eb32b86ae973e10a66fc62e9ddb58d37763a1ff"),

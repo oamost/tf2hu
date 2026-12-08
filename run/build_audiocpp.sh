@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.." || exit 1
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 DATA="${TF2HU_DATA:-/data/project/tf2hu}"; THIRD="$DATA/thirdparty"
-TAG=v0.9.6; COMMIT=04a37f2e80ff2dbcdd84cc67848a970bd02a73e0
+TAG=v0.9.7; COMMIT=b913f2e4cfc731eb97712af5545d80f3dbd68cad
 REPO_URL=https://github.com/0xShug0/audio.cpp.git
 CUDA_HOME="${CUDA_HOME:-/opt/cuda}"; CUDA_ARCH="${CUDA_ARCH:-86}"; JOBS="${JOBS:-8}"
 SRC="$THIRD/tmp/audiocpp-src"; BUILD="$THIRD/tmp/audiocpp-build"
