@@ -113,3 +113,11 @@ def test_failed_batches_halt_instead_of_finishing(tmp_path):
     ap.state["stage"] = "run"
     ap.step()
     assert "batches failed" in ap.state["halted"] and ap.state["stage"] == "run"
+
+
+def test_gpu_used_by_a_game_waits_forever_without_halting(tmp_path):
+    log = []
+    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, vram_used_mib=lambda: 5200, qwen_running=lambda: False, stop_qwen=lambda: log.append("stop")))
+    ap.state["stage"] = "stop_qwen"
+    results = [ap.step() for _ in range(30)]
+    assert set(results) == {"waiting"} and not ap.state.get("halted") and log == [] and "game" in ap.state["waiting_for"]

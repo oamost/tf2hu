@@ -110,8 +110,9 @@ def build_actions() -> dict:
             problems.append("fewer than 26 RVC models")
         if not (paths.THIRDPARTY / "drama3-gguf").is_dir():
             problems.append("drama3-gguf missing")
-        if v3_actions.vram_used_mib() > 2000:
-            problems.append("GPU memory is not free")
+        n_lines = sum(1 for _ in open(paths.STATE / "lines.tsv", encoding="utf-8")) if (paths.STATE / "lines.tsv").is_file() else 0
+        if n_lines < 12000:
+            problems.append(f"state/lines.tsv has {n_lines} lines (expected 12729): rebuild with python -m mapping.lines")
         return problems
 
     def reset() -> dict:
@@ -134,7 +135,7 @@ def build_actions() -> dict:
         "paused": lambda: flag.exists(),
         "text_ready": lambda: v3_actions.text_ready(mk, pron_v3_words.progress, pron_v3_words.merge),
         "qwen_busy": lambda: not v3_actions.qwen_lease_free() or subprocess.run(["pgrep", "-f", "[r]un.pron_v3_(qwen|lines)"], capture_output=True).returncode == 0,
-        "stop_qwen": v3_actions.stop_qwen, "vram_used_mib": v3_actions.vram_used_mib, "preflight": preflight,
+        "stop_qwen": v3_actions.stop_qwen, "qwen_running": v3_actions.qwen_running, "vram_used_mib": v3_actions.vram_used_mib, "preflight": preflight,
         "run_pilot": run_pilot, "reset": reset, "run_chain": run_chain, "verify": verify,
     }
 

@@ -90,3 +90,8 @@ def text_ready(markers: Path, progress, merge) -> bool:
             markers.mkdir(parents=True, exist_ok=True)
             words.write_text(f"{n} words\n", encoding="utf-8")
     return words.is_file() and (markers / "text_variants.done").is_file()
+
+
+def qwen_running() -> bool:
+    """True while the llama-server systemd unit is active (the Qwen server holds the GPU)."""
+    return subprocess.run(["systemctl", "--user", "is-active", "--quiet", "llama-server.service"], check=False).returncode == 0
