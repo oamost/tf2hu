@@ -51,3 +51,139 @@ def pilot_metrics(root: Path, batch_ids: list[str], elapsed_s: float) -> dict:
         solved += sum(per_line.values())
     return {"takes": takes, "take_s": round(elapsed_s / takes, 2) if takes else 999.0, "oom": oom,
             "silent_share": round(silent / takes, 4) if takes else 1.0, "lines_ok_share": round(solved / lines, 4) if lines else 0.0}
+
+
+# ---------------------------------------------------------------- real actions and CLI
+import csv      # noqa: E402
+import os       # noqa: E402
+import subprocess   # noqa: E402
+import sys      # noqa: E402
+
+
+def load_reviews(directory: Path) -> dict[str, dict]:
+    """state/review/pron_v3/lines/<speaker>.tsv -> {id: {text_a, alts, check}}."""
+    out: dict[str, dict] = {}
+    for f in sorted(Path(directory).glob("*.tsv")):
+        for r in csv.DictReader(f.open(encoding="utf-8"), delimiter="\t"):
+            out[r["id"]] = {"text_a": r["text_a"], "alts": [a for a in (r["alt1"], r["alt2"], r["alt3"]) if a], "check": r["check"]}
+    return out
+
+
+def _load_rows() -> dict[str, dict]:
+    from common import paths
+    from run.tts_batch import read_rows, row_key
+    from run.v3_plan import merge_texts
+    rows = select_rows(read_rows(paths.STATE / "lines.tsv"))
+    merged = merge_texts(rows, load_reviews(paths.STATE / "review" / "pron_v3" / "lines"))
+    return {row_key(r): {**r, "id": row_key(r)} for r in merged}
+
+
+def _ctx(root: Path, candidates: Path):
+    from run import v3_steps, v3_tts
+    rows = _load_rows()
+    from common import paths
+    from run.tts_batch import load_english
+    return v3_steps.Ctx(root=root, rows=rows, py=v3_steps.default_python(), english=load_english(paths.STATE / "english.tsv"),
+                        tts_mod=v3_tts, candidates_json=candidates), rows
+
+
+def build_actions() -> dict:
+    from common import paths
+    from run import pron_v3_words, v3_actions, v3_chain, v3_plan, v3_steps
+    mk = paths.STATE / "v3"
+    flag = mk / "PAUSE"
+
+    def run_pilot() -> dict:
+        ctx, rows = _ctx(paths.DATA / "v3_pilot", paths.DATA / "v3_pilot" / "candidates.json")
+        batches = pilot_batches(list(rows.values()))
+        t0 = time.time()
+        v3_chain.run_all(batches, ctx.root, v3_steps.make_steps(ctx), max_retries=1, stop=lambda: flag.exists())
+        return pilot_metrics(ctx.root, [b.id for b in batches], time.time() - t0)
+
+    def run_chain() -> dict:
+        ctx, rows = _ctx(paths.DATA / "v3", paths.STATE / "review" / "candidates.json")
+        batches = v3_plan.batches(list(rows.values()))
+        return v3_chain.run_all(batches, ctx.root, v3_steps.make_steps(ctx), stop=lambda: flag.exists())
+
+    def preflight() -> list[str]:
+        problems = []
+        if v3_actions.disk_free_gib(paths.DATA) < 60:
+            problems.append(f"disk {v3_actions.disk_free_gib(paths.DATA):.0f} GiB free < 60")
+        if len(list(paths.RVC_MODELS.iterdir())) < 26:
+            problems.append("fewer than 26 RVC models")
+        if not (paths.THIRDPARTY / "drama3-gguf").is_dir():
+            problems.append("drama3-gguf missing")
+        if v3_actions.vram_used_mib() > 2000:
+            problems.append("GPU memory is not free")
+        return problems
+
+    def reset() -> dict:
+        info = v3_actions.reset_old_audio(paths.DATA, paths.STATE, mk / "backup")
+        shutil_rm = paths.DATA / "v3_pilot"
+        if shutil_rm.exists():
+            import shutil
+            shutil.rmtree(shutil_rm)
+        return info
+
+    def verify() -> dict:
+        data = json.loads((paths.STATE / "review" / "candidates.json").read_text(encoding="utf-8")) if (paths.STATE / "review" / "candidates.json").is_file() else {}
+        report = {"lines": len(data), "unsolved": sorted(i for i, e in data.items() if e.get("unsolved"))}
+        v3_actions.write_json_atomic(mk / "report.json", report)
+        return {"lines": report["lines"], "unsolved": len(report["unsolved"])}
+
+    return {
+        "paused": lambda: flag.exists(),
+        "text_ready": lambda: v3_actions.text_ready(mk, pron_v3_words.progress, pron_v3_words.merge),
+        "qwen_busy": lambda: not v3_actions.qwen_lease_free() or subprocess.run(["pgrep", "-f", "[r]un.pron_v3_(qwen|lines)"], capture_output=True).returncode == 0,
+        "stop_qwen": v3_actions.stop_qwen, "vram_used_mib": v3_actions.vram_used_mib, "preflight": preflight,
+        "run_pilot": run_pilot, "reset": reset, "run_chain": run_chain, "verify": verify,
+    }
+
+
+def _status() -> str:
+    from common import paths
+    st = paths.STATE / "v3" / "autopilot.json"
+    return st.read_text(encoding="utf-8") if st.is_file() else '{"stage": "not started"}'
+
+
+def main(argv=None) -> int:
+    import argparse
+    from common import paths
+    from run.v3_autopilot import Autopilot
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("cmd", choices=("start", "run", "status", "pause", "resume"))
+    cmd = ap.parse_args(argv).cmd
+    mk = paths.STATE / "v3"
+    mk.mkdir(parents=True, exist_ok=True)
+    if cmd == "status":
+        print(_status())
+    elif cmd == "pause":
+        (mk / "PAUSE").write_text("paused\n")
+    elif cmd == "resume":
+        (mk / "PAUSE").unlink(missing_ok=True)
+        (mk / "ALERT").unlink(missing_ok=True)
+        state = mk / "autopilot.json"
+        if state.is_file():                                  # a halted autopilot continues after the owner/LLM fixed the cause
+            d = json.loads(state.read_text(encoding="utf-8"))
+            d.pop("halted", None)
+            d["errors"] = 0
+            state.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    elif cmd == "start":
+        log = open("/tmp/v3_autopilot.log", "a")
+        subprocess.Popen(["setsid", "nohup", sys.executable, "-m", "run.v3_main", "run"], stdout=log, stderr=log, stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
+        print("v3 autopilot started (log /tmp/v3_autopilot.log)")
+    else:                                                    # run: the loop (detached by `start`)
+        pilot = Autopilot(mk / "autopilot.json", build_actions())
+        while True:
+            st = pilot.step()
+            if st == "halted":
+                (mk / "ALERT").write_text(str(pilot.state.get("halted")) + "\n")
+                return 1
+            if st == "done":
+                return 0
+            time.sleep(1 if st == "advanced" else 30)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

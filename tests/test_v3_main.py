@@ -31,3 +31,9 @@ def test_pilot_metrics_from_batch_files(tmp_path):
     m = v3_main.pilot_metrics(tmp_path, ["pilot-heavy"], elapsed_s=50.0)
     assert m["takes"] == 5 and m["take_s"] == 10.0 and m["oom"] == 1
     assert m["silent_share"] == 0.2 and m["lines_ok_share"] == 0.5
+
+
+def test_load_reviews_reads_per_speaker_tables(tmp_path):
+    (tmp_path / "heavy.tsv").write_text("id\ttext_a\talt1\talt2\talt3\tcheck\nH-1\tA\tb\t\t\tOK\nH-2\tC\t\t\t\tCHECK\n", encoding="utf-8")
+    got = v3_main.load_reviews(tmp_path)
+    assert got["H-1"] == {"text_a": "A", "alts": ["b"], "check": "OK"} and got["H-2"]["alts"] == []
