@@ -7,7 +7,7 @@ namespace Tf2hu.Dashboard.Services;
 /// <summary>The reviewable clips (rule tts / rvc_only with at least one produced Hungarian variant), cached for 20 s.</summary>
 public class CatalogService
 {
-    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C" };   // review v2 plays en + hu
+    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H" };   // review v2 plays en + hu
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
     readonly MetricsService _m;
@@ -52,7 +52,7 @@ public class CatalogService
             static double? Num(string v) => double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
             var voice = Tsv.Read(Path.Combine(_p.ReviewDir, "voice_metrics.tsv"))   // run.voice_metrics: pitch + low-band vs the original
                 .GroupBy(r => r.GetValueOrDefault("id", "")).ToDictionary(g => g.Key, g => g.First());
-            // review v2: every candidate of a fix round (run.apply_review candidates) -> variants A/B/C
+            // review v2: every candidate of a fix round (run.apply_review candidates) -> variants A..H (pipeline v3: up to 8)
             var cands = new Dictionary<string, System.Text.Json.JsonElement>();
             var cpath = Path.Combine(_p.ReviewDir, "candidates.json");
             if (File.Exists(cpath))
