@@ -105,6 +105,9 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("buzzasr_hungarian_vocab_json", "buzzasr-hungarian/vocab.json", 835_528, "6788c80b082e9b0d1393147d3a3e62ba19285ac0c82ace8e5ef00f37ead58971", "https://huggingface.co/BuzzASR/hungarian/resolve/4c7e9c3aeb59fb7c55711d410ff118942e9d6d50/vocab.json"),
     # IV.3 speaker-similarity gate (run/gate_env.py, pinned HF revision 0f99f2d0).
     DeclaredArtifact("speaker_sim_ecapa", "speechbrain/spkrec-ecapa-voxceleb/embedding_model.ckpt", 83_316_686, "0575cb64845e6b9a10db9bcb74d5ac32b326b8dc90352671d345e2ee3d0126a2", "https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb/resolve/0f99f2d0ebe89ac095bcc5903c4dd8f72b367286/embedding_model.ckpt"),
+    # ReDimNet2+ comparison (pipeline/speaker_embed_redimnet.py; code vendored from
+    # lab260ru/redimnet2-plus @2a8d6dbd, MIT; weights Apache-2.0, pinned HF revision fd45d196).
+    DeclaredArtifact("speaker_sim_redimnet2", "redimnet2-plus/pytorch_model_fsdp.bin", 100_531_990, "57056ea3ff1afcf6d825f0f44abc0a4c68fcdd6738ec36e23017df060712f02b", "https://huggingface.co/lab260/redimnet2-plus/resolve/fd45d1968c0ea91b62ad0d2469eee4607756bb07/pytorch_model_fsdp.bin"),
 )
 
 

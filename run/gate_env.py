@@ -44,6 +44,16 @@ MODEL_FILES = ("config.json", "hyperparams.yaml", "embedding_model.ckpt",
 EMBEDDING_CKPT = "embedding_model.ckpt"
 EMBEDDING_CKPT_SHA256 = "0575cb64845e6b9a10db9bcb74d5ac32b326b8dc90352671d345e2ee3d0126a2"
 EMBEDDING_CKPT_BYTES = 83_316_686
+
+# ReDimNet2+ (pipeline/speaker_embed_redimnet.py): only the weights come from Hugging
+# Face (Apache-2.0); the pure-torch backbone is vendored under pipeline/redimnet2_vendor
+# (lab260ru/redimnet2-plus @2a8d6dbd, MIT).
+REDIMNET2_ID = "lab260/redimnet2-plus"
+REDIMNET2_REVISION = "fd45d1968c0ea91b62ad0d2469eee4607756bb07"
+REDIMNET2_DIR = THIRD / "redimnet2-plus"
+REDIMNET2_WEIGHTS = "pytorch_model_fsdp.bin"
+REDIMNET2_SHA256 = "57056ea3ff1afcf6d825f0f44abc0a4c68fcdd6738ec36e23017df060712f02b"
+REDIMNET2_BYTES = 100_531_990
 TORCH_INDEX = "https://download.pytorch.org/whl/cu128"
 
 
@@ -115,6 +125,28 @@ def model(env=None):
     if (MODEL_DIR / EMBEDDING_CKPT).stat().st_size != EMBEDDING_CKPT_BYTES:
         raise RuntimeError(f"unexpected size: {MODEL_DIR / EMBEDDING_CKPT}")
     return MODEL_DIR
+
+
+def redimnet2_model(env=None):
+    """Download (unless cached) and check the pinned ReDimNet2+ checkpoint.
+
+    The checkpoint is a plain FSDP ``state_dict`` (100_531_990 bytes) that
+    ``pipeline.speaker_embed_redimnet`` loads into the vendored ``ReDimNet2Wrap``
+    (``model_name="b6"``).  The download runs in the gate environment, like
+    :func:`model`.
+    """
+    weight = REDIMNET2_DIR / REDIMNET2_WEIGHTS
+    if not weight.is_file():
+        REDIMNET2_DIR.mkdir(parents=True, exist_ok=True)
+        code = DOWNLOAD.format(repo=REDIMNET2_ID, revision=REDIMNET2_REVISION,
+                               target=str(REDIMNET2_DIR), files=[REDIMNET2_WEIGHTS])
+        run(str(ENV / "bin" / "python"), "-c", code, env=env)
+    if not weight.is_file():
+        raise RuntimeError(f"missing model file: {weight}")
+    checked(weight, REDIMNET2_SHA256)
+    if weight.stat().st_size != REDIMNET2_BYTES:
+        raise RuntimeError(f"unexpected size: {weight}")
+    return weight
 
 
 def verify(env):
