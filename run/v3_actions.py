@@ -78,7 +78,7 @@ def write_json_atomic(path: Path, data: dict) -> None:
 
 
 def text_ready(markers: Path, progress, merge) -> bool:
-    """True when the word verdicts are merged (marker text_words.done) AND the line review is done (text_lines.done).
+    """True when the word verdicts are merged (marker text_words.done) AND the word-swap variants are approved (marker text_variants.done, written by the LLM after it vetted the swapped lines).
 
     ``progress() -> (done_chunks, total_chunks)``; ``merge()`` merges all chunk outputs and raises when incomplete."""
     markers = Path(markers)
@@ -89,4 +89,4 @@ def text_ready(markers: Path, progress, merge) -> bool:
             n = merge()
             markers.mkdir(parents=True, exist_ok=True)
             words.write_text(f"{n} words\n", encoding="utf-8")
-    return words.is_file() and (markers / "text_lines.done").is_file()
+    return words.is_file() and (markers / "text_variants.done").is_file()

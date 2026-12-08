@@ -17,7 +17,7 @@ from pathlib import Path
 
 from run.v3_plan import Batch
 
-STEPS = ("tts", "gate", "alt", "rvc", "iso", "master", "measure", "ready")
+STEPS = ("tts", "gate", "rvc", "iso", "master", "measure", "ready")
 
 StepFn = Callable[[Batch, Path], None]
 

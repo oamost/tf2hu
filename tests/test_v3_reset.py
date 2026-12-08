@@ -46,9 +46,9 @@ def test_text_ready_needs_both_markers_and_finishes_the_word_merge(tmp_path):
         return (3, 3)
     def merge():
         calls.append("merge"); return 10
-    assert not v3_actions.text_ready(mk, progress, merge)             # lines marker missing, words merged now
+    assert not v3_actions.text_ready(mk, progress, merge)             # variants marker missing, words merged now
     assert (mk / "text_words.done").is_file() and calls == ["merge"]
-    (mk / "text_lines.done").write_text("x")
+    (mk / "text_variants.done").write_text("x")
     assert v3_actions.text_ready(mk, progress, merge) and calls == ["merge"]   # words marker already there: no second merge
 
 

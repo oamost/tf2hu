@@ -6,12 +6,15 @@ ordered busiest first (then by name), lines inside a speaker by id, so a restart
 from __future__ import annotations
 
 import collections
+import csv
+import re
+from pathlib import Path
 from dataclasses import dataclass
 
 from run.tts_batch import is_speech_tts, row_key, seed_for
 
-PRIMARY_TAKES = 5          # seeds 200-204
-ALT_TAKES = 3              # seeds 210-212 (alternative texts, only when no primary take passes)
+PRIMARY_TAKES = 5          # takes A-E: the current text, seeds 200-204
+SWAPPED_TAKES = 5          # takes F-J: the same line with the approved word swaps, seeds 210-214 (mandatory for every line)
 BATCH_SIZE = 32
 
 
@@ -44,14 +47,41 @@ def seed(line_id: str, k: int, alt: bool = False) -> int:
     return seed_for(line_id, (210 if alt else 200) + k)
 
 
-def merge_texts(rows: list[dict], reviews: dict[str, dict]) -> list[dict]:
-    """The v3 line table: the reviewed primary text goes into ``tts_text`` (what Drama 3 receives), alternatives into alt1-alt3.
+TAG_OR_WORD = re.compile(r"(\[[^\]]*\]|</?[a-z_]+>|[A-Za-záéíóöőúüűÁÉÍÓÖŐÚÜŰ]+)")
 
-    ``reviews`` = {id: {"text_a", "alts", "check"}} from run.pron_v3_lines; a line without a review keeps its current text."""
+
+def load_swaps(path: Path) -> dict[str, str]:
+    """mapping/pron_swaps.tsv -> {word (lowercase): replacement}; only hand-approved swaps live there."""
+    out: dict[str, str] = {}
+    for r in csv.DictReader(Path(path).open(encoding="utf-8"), delimiter="\t"):
+        if r["word"].strip() and r["swap"].strip():
+            out[r["word"].strip().lower()] = r["swap"].strip()
+    return out
+
+
+def apply_swaps(text: str, swaps: dict[str, str]) -> tuple[str, list[tuple[str, str]]]:
+    """Replace whole words by their approved swap (first-letter case kept, tags untouched); returns (new text, [(old, new)])."""
+    changed = []
+    parts = []
+    for tok in TAG_OR_WORD.split(text):
+        low = tok.lower()
+        if tok and not tok.startswith(("[", "<")) and low in swaps:
+            new = swaps[low]
+            if tok[0].isupper():
+                new = new[0].upper() + new[1:]
+            changed.append((tok, new))
+            parts.append(new)
+        else:
+            parts.append(tok)
+    return "".join(parts), changed
+
+
+def merge_texts(rows: list[dict], swaps: dict[str, str]) -> list[dict]:
+    """The v3 line table: ``text_a`` = the current text (takes A-E), ``text_b`` = the same line with the approved word swaps
+    (takes F-J; equal to text_a when no word is swapped), ``swapped`` = "old>new;..." for the dashboard; ``tts_text`` stays text_a."""
     out = []
     for r in rows:
-        rv = reviews.get(row_key(r))
-        text = rv["text_a"] if rv else (r.get("tts_text") or r.get("hungarian") or "")
-        alts = (list(rv["alts"]) if rv else []) + ["", "", ""]
-        out.append({**r, "tts_text": text, "text_a": text, "alt1": alts[0], "alt2": alts[1], "alt3": alts[2], "check": rv["check"] if rv else ""})
+        text = r.get("tts_text") or r.get("hungarian") or ""
+        text_b, changed = apply_swaps(text, swaps)
+        out.append({**r, "tts_text": text, "text_a": text, "text_b": text_b, "swapped": ";".join(f"{a}>{b}" for a, b in changed)})
     return out

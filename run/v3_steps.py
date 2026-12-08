@@ -1,8 +1,8 @@
-"""Pipeline v3 batch steps: tts -> gate -> alt -> rvc -> iso -> master -> measure -> ready (wired into run.v3_chain).
+"""Pipeline v3 batch steps: tts -> gate -> rvc -> iso -> master -> measure -> ready (wired into run.v3_chain).
 
 Layout under ``root`` (= $DATA/v3): raw/<label>/<speaker>/<rel>.wav (Drama 3 takes), converted/<label>, final/<label>, mastered/<label>
 (RVC, isolator, mastering of every take), batches/<batch>/ (markers, tts.json, gate.json, entries.json).  Labels A-E are five takes of the
-primary text, F-H the alternative-text takes (only for lines whose five takes all fail the gate).
+current text, F-J five takes of the word-swapped text (mandatory for every line: ten takes per line).
 All external effects (engine, subprocesses) are injected so the wiring is testable without GPU.
 """
 from __future__ import annotations
@@ -18,8 +18,7 @@ from typing import Callable
 from run.v3_plan import Batch
 from run import v3_gate, v3_rank
 
-PRIMARY = [("A", "text_a"), ("B", "text_a"), ("C", "text_a"), ("D", "text_a"), ("E", "text_a")]
-ALTERNATIVE = [("F", "alt1"), ("G", "alt2"), ("H", "alt3")]
+TAKES = [(lab, "text_a") for lab in "ABCDE"] + [(lab, "text_b") for lab in "FGHIJ"]   # A-E current text, F-J word-swapped text
 
 
 @dataclass
@@ -85,24 +84,12 @@ def _gate(ctx: Ctx, wd: Path, only: set[str] | None = None) -> None:
 
 def step_tts(ctx: Ctx):
     def run(batch: Batch, wd: Path) -> None:
-        _synthesize(ctx, batch, wd, PRIMARY, list(batch.ids))
+        _synthesize(ctx, batch, wd, TAKES, list(batch.ids))
     return run
 
 
 def step_gate(ctx: Ctx):
     def run(batch: Batch, wd: Path) -> None:
-        _gate(ctx, wd)
-    return run
-
-
-def step_alt(ctx: Ctx):
-    """Alternative-text takes only for the lines where none of the primary takes passed the gate."""
-    def run(batch: Batch, wd: Path) -> None:
-        scored = _wd_json(wd, "gate.json")
-        unsolved = [i for i in batch.ids if not v3_gate.line_summary(i, scored)["solved"] and any((ctx.rows[i].get(f) or "").strip() for _, f in ALTERNATIVE)]
-        if not unsolved:
-            return
-        _synthesize(ctx, batch, wd, ALTERNATIVE, unsolved)
         _gate(ctx, wd)
     return run
 
@@ -200,7 +187,7 @@ def step_ready(ctx: Ctx):
 
 
 def make_steps(ctx: Ctx) -> dict[str, Callable[[Batch, Path], None]]:
-    return {"tts": step_tts(ctx), "gate": step_gate(ctx), "alt": step_alt(ctx), "rvc": step_rvc(ctx), "iso": step_iso(ctx),
+    return {"tts": step_tts(ctx), "gate": step_gate(ctx), "rvc": step_rvc(ctx), "iso": step_iso(ctx),
             "master": step_master(ctx), "measure": step_measure(ctx), "ready": step_ready(ctx)}
 
 

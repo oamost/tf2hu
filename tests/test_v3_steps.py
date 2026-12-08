@@ -21,8 +21,8 @@ class FakeTts:
 def _rows():
     base = {"speaker": "heavy", "original_duration_sec": "2.0", "category": "speech", "rule": "tts"}
     return {
-        "H-1": {**base, "id": "H-1", "path": "sound/vo/heavy/a.mp3", "text_a": "jó", "alt1": "x", "alt2": "", "alt3": ""},
-        "H-2": {**base, "id": "H-2", "path": "sound/vo/heavy/b.mp3", "text_a": "rossz", "alt1": "okés", "alt2": "", "alt3": ""},
+        "H-1": {**base, "id": "H-1", "path": "sound/vo/heavy/a.mp3", "text_a": "jó", "text_b": "jó"},
+        "H-2": {**base, "id": "H-2", "path": "sound/vo/heavy/b.mp3", "text_a": "rossz", "text_b": "okés"},
     }
 
 
@@ -42,35 +42,33 @@ def _ctx(tmp_path, works):
     return ctx, cmds
 
 
-def test_full_batch_writes_candidates_with_alternative_take_for_the_unsolved_line(tmp_path):
-    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGH"))
+def test_full_batch_makes_ten_takes_per_line_and_the_swapped_text_rescues_a_failing_line(tmp_path):
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
     batch = Batch("heavy-000", "heavy", ("H-1", "H-2"))
     v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
     assert v3_chain.is_ready(batch, tmp_path / "v3")
-    assert ctx.tts_mod.calls == [list("ABCDE"), list("F")]                  # alt takes only for the failing line, only the non-empty alt1
+    assert ctx.tts_mod.calls == [list("ABCDEFGHIJ")]                        # ONE engine call, ten labels
     data = json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))
-    h1 = {t["label"] for t in data["H-1"]["takes"]}
-    assert h1 == set("ABCDE") and not data["H-1"]["unsolved"]
-    h2 = data["H-2"]
-    assert h2["installed"] == "F" and not h2["unsolved"] and {t["label"] for t in h2["takes"]} == set("ABCDEF")
-    assert [t["text"] for t in h2["takes"] if t["label"] == "F"] == ["okés"]
-    # rvc, isolator and mastering ran once per label that has takes (A-F)
-    assert sum(1 for c in cmds if "pipeline.rvc_batch" in c) == 6 and sum(1 for c in cmds if "pipeline.voice_isolator" in c) == 6
-    assert sum(1 for c in cmds if "run.preview_master" in c) == 6
+    assert {t["label"] for t in data["H-1"]["takes"]} == set("ABCDEFGHIJ") and not data["H-1"]["unsolved"]
+    h2 = data["H-2"]                                                         # text_a "rossz" fails the fake gate, text_b "okés" passes
+    assert not h2["unsolved"] and h2["installed"] in "FGHIJ"
+    assert {t["text"] for t in h2["takes"] if t["label"] in "ABCDE"} == {"rossz"} and {t["text"] for t in h2["takes"] if t["label"] in "FGHIJ"} == {"okés"}
+    for tool in ("pipeline.rvc_batch", "pipeline.voice_isolator", "run.preview_master"):
+        assert sum(1 for c in cmds if tool in c) == 10                      # once per label
 
 
 def test_engine_failure_of_one_label_marks_those_takes_bad_not_the_batch(tmp_path):
-    ctx, cmds = _ctx(tmp_path, works=set("ABCD"))                               # label E never renders
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDFGHIJ"))                               # label E never renders
     batch = Batch("heavy-000", "heavy", ("H-1",))
     v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
     data = json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))
     e = [t for t in data["H-1"]["takes"] if t["label"] == "E"][0]
-    assert not e["passes"] and len(data["H-1"]["takes"]) == 5
-    assert sum(1 for c in cmds if "pipeline.rvc_batch" in c) == 4        # no RVC for the label that produced nothing
+    assert not e["passes"] and len(data["H-1"]["takes"]) == 10
+    assert sum(1 for c in cmds if "pipeline.rvc_batch" in c) == 9        # no RVC for the label that produced nothing
 
 
 def test_resume_after_gate_failure_does_not_rerun_the_engine(tmp_path):
-    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGH"))
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
     real = ctx.run_cmd
     boom = {"n": 0}
 
@@ -87,11 +85,11 @@ def test_resume_after_gate_failure_does_not_rerun_the_engine(tmp_path):
     except RuntimeError:
         pass
     v3_chain.run_batch(batch, tmp_path / "v3", steps)
-    assert v3_chain.is_ready(batch, tmp_path / "v3") and ctx.tts_mod.calls == [list("ABCDE")]
+    assert v3_chain.is_ready(batch, tmp_path / "v3") and ctx.tts_mod.calls == [list("ABCDEFGHIJ")]
 
 
 def test_take_whose_mastered_file_is_missing_is_shown_as_failed(tmp_path):
-    ctx, _ = _ctx(tmp_path, works=set("ABCDE"))
+    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
     ctx.check_files = True                                                  # the fake subprocesses never write the mastered wavs
     batch = Batch("heavy-000", "heavy", ("H-1",))
     v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))

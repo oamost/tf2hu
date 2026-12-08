@@ -60,21 +60,12 @@ import subprocess   # noqa: E402
 import sys      # noqa: E402
 
 
-def load_reviews(directory: Path) -> dict[str, dict]:
-    """state/review/pron_v3/lines/<speaker>.tsv -> {id: {text_a, alts, check}}."""
-    out: dict[str, dict] = {}
-    for f in sorted(Path(directory).glob("*.tsv")):
-        for r in csv.DictReader(f.open(encoding="utf-8"), delimiter="\t"):
-            out[r["id"]] = {"text_a": r["text_a"], "alts": [a for a in (r["alt1"], r["alt2"], r["alt3"]) if a], "check": r["check"]}
-    return out
-
-
 def _load_rows() -> dict[str, dict]:
     from common import paths
     from run.tts_batch import read_rows, row_key
-    from run.v3_plan import merge_texts
+    from run.v3_plan import load_swaps, merge_texts
     rows = select_rows(read_rows(paths.STATE / "lines.tsv"))
-    merged = merge_texts(rows, load_reviews(paths.STATE / "review" / "pron_v3" / "lines"))
+    merged = merge_texts(rows, load_swaps(paths.ROOT / "mapping" / "pron_swaps.tsv"))
     return {row_key(r): {**r, "id": row_key(r)} for r in merged}
 
 
@@ -182,12 +173,20 @@ def main(argv=None) -> int:
     from common import paths
     from run.v3_autopilot import Autopilot
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("cmd", choices=("start", "run", "status", "pause", "resume"))
+    ap.add_argument("cmd", choices=("start", "run", "status", "pause", "resume", "variants"))
     cmd = ap.parse_args(argv).cmd
     mk = paths.STATE / "v3"
     mk.mkdir(parents=True, exist_ok=True)
     if cmd == "status":
         print(_status())
+    elif cmd == "variants":                                   # the swapped lines, for the human/LLM vetting before text_variants.done
+        rows = [r for r in _load_rows().values() if r["swapped"]]
+        out = mk / "swapped_lines.tsv"
+        with out.open("w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+            w.writerow(["id", "speaker", "text_a", "text_b", "swapped"])
+            w.writerows([[r["id"], r["speaker"], r["text_a"], r["text_b"], r["swapped"]] for r in rows])
+        print(f"{len(rows)} lines with swapped words -> {out}")
     elif cmd == "pause":
         (mk / "PAUSE").write_text("paused\n")
     elif cmd == "resume":
