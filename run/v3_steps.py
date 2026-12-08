@@ -30,6 +30,7 @@ class Ctx:
     tts_mod: object = None                       # run.v3_tts (injected in tests)
     run_cmd: Callable[[list[str]], int] = staticmethod(lambda cmd: subprocess.run(cmd, check=False).returncode)
     candidates_json: Path | None = None          # state/review/candidates.json
+    swaps: object = None                         # run.v3_swaps.SwapState: the live swap table (text_b is recomputed per batch)
     check_files: bool = True                     # tests with fake subprocesses switch the mastered-file check off
 
     def dir(self, kind: str, label: str) -> Path:
@@ -47,8 +48,24 @@ def _write(wd: Path, name: str, data) -> None:
     os.replace(tmp, wd / name)
 
 
+def _batch_rows(ctx: Ctx, wd: Path, ids: list[str]) -> list[dict]:
+    """The rows of a batch; with a live swap table text_b is recomputed from text_a (dropped swaps leave the original word)."""
+    rows = [dict(ctx.rows[i]) for i in ids]
+    if ctx.swaps is not None:
+        from run.v3_plan import apply_swaps
+        cur, applied = ctx.swaps.current(), {}
+        for r in rows:
+            r["text_b"], changed = apply_swaps(r["text_a"], cur)
+            r["swapped"] = ";".join(f"{a}>{b}" for a, b in changed)
+            if changed:
+                applied[r["id"]] = changed
+        _write(wd, "swapped.json", applied)
+    return rows
+
+
 def _synthesize(ctx: Ctx, batch: Batch, wd: Path, takes: list[tuple[str, str]], lines: list[str]) -> None:
-    rows = [ctx.rows[i] for i in lines]
+    rows = _batch_rows(ctx, wd, lines)
+    rowmap = {r["id"]: r for r in rows}
     plans = []
     for label, field_name in takes:
         sel = [r for r in rows if (r.get(field_name) or "").strip()]
@@ -60,7 +77,7 @@ def _synthesize(ctx: Ctx, batch: Batch, wd: Path, takes: list[tuple[str, str]], 
         done[take_id] = info
         lid, label = take_id.split("~", 1)
         field_name = dict(takes)[label]
-        texts[take_id] = ctx.rows[lid][field_name]
+        texts[take_id] = rowmap[lid][field_name]
     _write(wd, "tts.json", done)
     _write(wd, "texts.json", texts)
 
@@ -75,7 +92,7 @@ def _gate(ctx: Ctx, wd: Path, only: set[str] | None = None) -> None:
     if takes:
         src, dst = wd / "takes.json", wd / "gate_new.json"
         _write(wd, "takes.json", takes)
-        rc = ctx.run_cmd([str(ctx.py["rvc"]), "-m", "run.v3_gate", "--takes", str(src), "--out", str(dst)])
+        rc = ctx.run_cmd([str(ctx.py["rvc"]), "-m", "run.v3_gate", "--takes", str(src), "--out", str(dst), "--literal"])
         if rc != 0:
             raise RuntimeError(f"v3_gate rc={rc}")
         scored.update(json.loads(dst.read_text(encoding="utf-8")))
@@ -178,6 +195,9 @@ def step_ready(ctx: Ctx):
         target = ctx.candidates_json
         data = json.loads(target.read_text(encoding="utf-8")) if target and target.is_file() else {}
         data.update(_wd_json(wd, "entries.json"))
+        if ctx.swaps is not None:                       # live learning: count how the swaps of this batch fared on Drama 3
+            applied = {k: [tuple(c) for c in v] for k, v in _wd_json(wd, "swapped.json").items()}
+            ctx.swaps.record(applied, _wd_json(wd, "gate.json"), batch.id)
         if target:
             target.parent.mkdir(parents=True, exist_ok=True)
             tmp = target.with_name(target.name + ".tmp")

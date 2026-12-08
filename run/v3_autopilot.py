@@ -1,8 +1,8 @@
-"""Pipeline v3 autopilot core: waits for the text phase, frees the GPU, runs the pilot, resets, runs the chain.
+"""Pipeline v3 autopilot core: waits for the text phase, frees the GPU, resets the old audio, runs the chain.
 
 Stage machine with a persisted state file; every external effect is an injected action (tests run without GPU).
-Stages: wait_text -> stop_qwen -> preflight -> clinic (measure every word swap on Drama 3) -> pilot -> gate_pilot -> reset -> run -> verify -> done.
-A failed gate or preflight HALTS (state["halted"] = reason, nothing is deleted); three consecutive errors in a stage halt too.
+Stages: wait_text -> stop_qwen -> preflight -> reset -> run -> verify -> done (no pilot: the production run itself is the test,
+the word swaps are learned live, see run.v3_swaps).  A failed preflight HALTS (state["halted"] = reason, nothing is deleted); three consecutive errors in a stage halt too.
 """
 from __future__ import annotations
 
@@ -12,25 +12,10 @@ import time
 from pathlib import Path
 from typing import Callable
 
-STAGES = ("wait_text", "stop_qwen", "preflight", "clinic", "pilot", "gate_pilot", "reset", "run", "verify", "done")
+STAGES = ("wait_text", "stop_qwen", "preflight", "reset", "run", "verify", "done")
 VRAM_FREE_MIB = 2000
 MAX_ERRORS = 3
 MAX_STOP_ATTEMPTS = 10      # llm-control stop calls before an unfreed GPU halts the autopilot
-# pilot gate (plan task 7): seconds per take (all-in), OOMs, silent takes, lines with at least one ok take
-PILOT_LIMITS = {"take_s": 12.0, "oom": 0, "silent_share": 0.08, "lines_ok_share": 0.85}
-
-
-def pilot_ok(m: dict) -> tuple[bool, list[str]]:
-    why = []
-    if m["take_s"] >= PILOT_LIMITS["take_s"]:
-        why.append(f"take_s {m['take_s']} >= {PILOT_LIMITS['take_s']}")
-    if m["oom"] > PILOT_LIMITS["oom"]:
-        why.append(f"oom {m['oom']}")
-    if m["silent_share"] >= PILOT_LIMITS["silent_share"]:
-        why.append(f"silent_share {m['silent_share']}")
-    if m["lines_ok_share"] < PILOT_LIMITS["lines_ok_share"]:
-        why.append(f"lines_ok_share {m['lines_ok_share']}")
-    return not why, why
 
 
 class Autopilot:
@@ -94,19 +79,7 @@ class Autopilot:
 
     def _preflight(self) -> str:
         problems = self.act["preflight"]()
-        return self._halt("preflight: " + "; ".join(problems)) if problems else self._go("clinic")
-
-    def _clinic(self) -> str:
-        self.state["clinic"] = self.act["run_clinic"]()
-        return self._go("pilot")
-
-    def _pilot(self) -> str:
-        self.state["pilot"] = self.act["run_pilot"]()
-        return self._go("gate_pilot")
-
-    def _gate_pilot(self) -> str:
-        ok, why = pilot_ok(self.state["pilot"])
-        return self._go("reset") if ok else self._halt("pilot gate: " + "; ".join(why))
+        return self._halt("preflight: " + "; ".join(problems)) if problems else self._go("reset")
 
     def _reset(self) -> str:
         self.state["reset"] = self.act["reset"]()

@@ -31,3 +31,8 @@ def test_line_summary_picks_passing_takes_in_error_order():
     s = v3_gate.line_summary("L-1", scored)
     assert s["passing"] == ["C", "B"] and s["solved"] and s["labels"] == ["A", "B", "C", "D"]
     assert not v3_gate.line_summary("L-2", {"L-2~A": {"verdict": "bad", "wer": 0.9}})["solved"]
+
+
+def test_literal_listener_transcript_is_stored_when_given():
+    got = v3_gate.score_takes([_take("A")], lambda ps: ["hol van a doki"], lambda p: (1.0, 0.05), literal=lambda ps: ["hol van a toki"])
+    assert got["L-1~A"]["lit"] == "hol van a toki" and got["L-1~A"]["verdict"] == "ok"

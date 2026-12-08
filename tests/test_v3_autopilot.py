@@ -1,4 +1,4 @@
-"""Pipeline v3 autopilot core: stage machine, pilot gate, safe Qwen stop, persistence. No GPU, all actions injected."""
+"""Pipeline v3 autopilot core: stage machine, safe Qwen stop, persistence. No GPU, all actions injected."""
 import json
 
 from run import v3_autopilot as A
@@ -12,8 +12,6 @@ def _actions(log, **over):
         "stop_qwen": lambda: log.append("stop_qwen"),
         "vram_used_mib": lambda: 500,
         "preflight": lambda: [],
-        "run_clinic": lambda: {"kept": 3},
-        "run_pilot": lambda: {"take_s": 6.0, "oom": 0, "silent_share": 0.02, "lines_ok_share": 0.93},
         "reset": lambda: log.append("reset") or {"deleted": 10},
         "run_chain": lambda: {"ready": ["a"], "failed": [], "stopped": None},
         "verify": lambda: {"ready_batches": 1},
@@ -58,14 +56,6 @@ def test_vram_must_be_free_before_preflight(tmp_path):
     assert ap.step() == "waiting" and ap.state["stage"] == "stop_qwen"
 
 
-def test_failed_pilot_gate_halts_before_the_reset(tmp_path):
-    log = []
-    bad = lambda: {"take_s": 30.0, "oom": 0, "silent_share": 0.02, "lines_ok_share": 0.93}   # noqa: E731
-    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, run_pilot=bad))
-    _drive(ap)
-    assert ap.state.get("halted") and "reset" not in log
-
-
 def test_preflight_problem_halts(tmp_path):
     ap = A.Autopilot(tmp_path / "ap.json", _actions([], preflight=lambda: ["disk 20 GiB < 60"]))
     _drive(ap)
@@ -94,13 +84,6 @@ def test_three_consecutive_errors_halt(tmp_path):
     assert ap.state.get("halted") and "x" in ap.state["halted"]
 
 
-def test_pilot_gate_thresholds():
-    ok = {"take_s": 6.0, "oom": 0, "silent_share": 0.02, "lines_ok_share": 0.93}
-    assert A.pilot_ok(ok)[0]
-    for key, bad in (("take_s", 12.5), ("oom", 1), ("silent_share", 0.09), ("lines_ok_share", 0.80)):
-        assert not A.pilot_ok({**ok, key: bad})[0]
-
-
 def test_unfreed_gpu_halts_after_ten_stop_attempts(tmp_path):
     log = []
     ap = A.Autopilot(tmp_path / "ap.json", _actions(log, vram_used_mib=lambda: 23000, stop_qwen=lambda: log.append("stop")))
@@ -122,3 +105,10 @@ def test_gpu_used_by_a_game_waits_forever_without_halting(tmp_path):
     ap.state["stage"] = "stop_qwen"
     results = [ap.step() for _ in range(30)]
     assert set(results) == {"waiting"} and not ap.state.get("halted") and log == [] and "game" in ap.state["waiting_for"]
+
+
+def test_reset_runs_only_after_preflight_and_there_is_no_pilot_stage(tmp_path):
+    order = []
+    ap = A.Autopilot(tmp_path / "ap.json", _actions(order, preflight=lambda: order.append("preflight") or [], reset=lambda: order.append("reset") or {}))
+    _drive(ap)
+    assert order == ["preflight", "reset"] and "pilot" not in A.STAGES and "clinic" not in A.STAGES and ap.state["stage"] == "done"

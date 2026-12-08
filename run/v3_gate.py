@@ -21,8 +21,9 @@ MIN_RMS = 1e-3
 
 
 def score_takes(takes: list[dict], transcribe: Callable[[list[str]], list[str]],
-                probe: Callable[[str], tuple[float, float]]) -> dict[str, dict]:
-    """take_id -> {verdict ok|bad|silent, hyp, wer, duration_s}.  ``probe(path) -> (duration_s, rms)``."""
+                probe: Callable[[str], tuple[float, float]], literal: Callable[[list[str]], list[str]] | None = None) -> dict[str, dict]:
+    """take_id -> {verdict ok|bad|silent, hyp, wer, duration_s[, lit]}.  ``probe(path) -> (duration_s, rms)``.
+    ``literal`` (optional) is a language-model-free listener (run.ctc_literal): its transcript is stored as ``lit``."""
     out: dict[str, dict] = {}
     audible = []
     for t in takes:
@@ -32,9 +33,12 @@ def score_takes(takes: list[dict], transcribe: Callable[[list[str]], list[str]],
         else:
             audible.append((t, duration))
     heard = transcribe([t["path"] for t, _ in audible]) if audible else []
-    for (t, duration), hyp in zip(audible, heard):
+    lits = literal([t["path"] for t, _ in audible]) if (audible and literal) else [None] * len(audible)
+    for (t, duration), hyp, lit in zip(audible, heard, lits):
         res = tts_verify.evaluate(t["text"], hyp)
         out[t["take_id"]] = {"verdict": res["verdict"], "hyp": res["hyp_text"], "wer": float(res["wer"]), "duration_s": duration}
+        if lit is not None:
+            out[t["take_id"]]["lit"] = lit
     return out
 
 
@@ -57,9 +61,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--takes", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--literal", action="store_true", help="also run the language-model-free CTC listener (stored as lit)")
     args = ap.parse_args(argv)
     takes = json.loads(args.takes.read_text(encoding="utf-8"))
-    scored = score_takes(takes, tts_verify.whisper_transcriber(), _probe)
+    literal = None
+    if args.literal:
+        from run import ctc_literal
+        literal = ctc_literal.ctc_transcriber()
+    scored = score_takes(takes, tts_verify.whisper_transcriber(), _probe, literal)
     tmp = args.out.with_name(args.out.name + ".tmp")
     tmp.write_text(json.dumps(scored, ensure_ascii=False, indent=1), encoding="utf-8")
     os.replace(tmp, args.out)

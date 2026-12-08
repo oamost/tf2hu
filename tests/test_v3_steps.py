@@ -95,3 +95,18 @@ def test_take_whose_mastered_file_is_missing_is_shown_as_failed(tmp_path):
     v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
     entry = json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))["H-1"]
     assert entry["unsolved"] is True and not any(t["passes"] for t in entry["takes"])
+
+
+def test_live_swap_table_recomputes_text_b_and_learns_from_the_batch(tmp_path):
+    from run import v3_swaps
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx.rows["H-1"] = {**ctx.rows["H-1"], "text_a": "Hol a doki?", "text_b": "Hol a doki?"}
+    ctx.swaps = v3_swaps.SwapState({"doki": ["doktor"]}, tmp_path / "stats.json")
+    batch = Batch("heavy-000", "heavy", ("H-1",))
+    v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
+    texts = json.loads((tmp_path / "v3" / "batches" / "heavy-000" / "texts.json").read_text(encoding="utf-8"))
+    assert texts["H-1~A"] == "Hol a doki?" and texts["H-1~F"] == "Hol a doktor?"            # F-J use the live swap, A-E the original
+    assert ctx.swaps.stats["doki|doktor"]["on"] == 5 and ctx.swaps.stats["doki|doktor"]["sn"] == 5
+    assert any("--literal" in c for c in cmds if "run.v3_gate" in c)                          # the literal listener runs in the production gate
+    v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))                      # a ready batch is not counted twice
+    assert ctx.swaps.stats["doki|doktor"]["on"] == 5
