@@ -64,7 +64,7 @@ SYSTEM = (
     "You review the Hungarian translation of Team Fortress 2 voice lines before text-to-speech (Fish Audio Drama 3, which mispronounces some Hungarian words). "
     "For every LINE you get the official English line (EN), the current Hungarian text with emotion tags (HU) and the risky words in it with safe replacement candidates (RISKY). "
     "Return the PRIMARY text: the HU text with every risky word replaced by the best candidate or a better synonym, adapted grammatically (suffixes, case) so the sentence is correct; "
-    "if there are no risky words keep HU unchanged. Then 3 ALTERNATIVE texts with different wording, the same meaning, humour and emotion, avoiding the risky words, about the same length. "
+    "the candidates come from a context-free tool: ignore one that is wrong in this sentence and use a better common Hungarian word; never change character names (Merasmus, Pauling, Redmond, Blutarch ...) and never use an English word as replacement; if there are no risky words keep HU unchanged. Then 3 ALTERNATIVE texts with different wording, the same meaning, humour and emotion, avoiding the risky words, about the same length. "
     "Keep EVERY tag ([emotion] and <speaker>) exactly as in HU and in the same order; never translate or drop tags. Keep the character's voice and jokes; numbers and names as in HU. "
     "Last field: OK if HU matches the meaning of EN, CHECK if the translation looks wrong (you still give your best texts). "
     "Answer ONLY one line per LINE: id|primary|alt1|alt2|alt3|OK or CHECK. No other text."

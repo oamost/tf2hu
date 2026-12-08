@@ -33,7 +33,9 @@ SYSTEM = (
     "About 1 word in 15 is really bad: plain short common words are LOW. HIGH only with measured evidence or a concrete mechanism. "
     "If the target has MEASURED P (shown as 'own P=') below 0.70, treat it as risky. "
     "For HIGH and MEDIUM give up to 3 replacements of the SAME word form (same case/suffix, same meaning): a synonym, an in-game nickname, or a respelling you are sure the TTS says right; "
-    "never replace official TF2 class/item names unless own P < 0.45. "
+    "never replace official TF2 class/item names unless own P < 0.45, and then only with an in-game Hungarian nickname (for example the Heavy is called nehézfiú), never an English word; "
+    "character and place names (Merasmus, Pauling, Redmond, Blutarch, Mann, Administrator ...) get NO replacement: leave the replacement field empty. "
+    "A replacement must be a real, common Hungarian word or phrase of the same part of speech that a native speaker would say in the same sentence; if you have no good one leave the field empty. "
     "Answer ONLY one line per target, in order: word|predicted_sound|HIGH or MEDIUM or LOW|CODE|replacement1||replacement2||replacement3 (replacements empty for LOW). No other text."
 )
 
