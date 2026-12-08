@@ -166,12 +166,21 @@ def _english(state: Path) -> dict[str, str]:
 def main(argv=None) -> int:
     import argparse
     import sys
+    import time
     from common import paths
     from run import pron_v3_words
     from run.tts_batch import is_speech_tts, read_rows
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--speaker", default=None, help="one speaker (default: all, busiest first)")
+    ap.add_argument("--wait-words", action="store_true", help="wait until every word chunk has an output, merge them, then start")
     args = ap.parse_args(argv)
+    if args.wait_words:
+        while True:
+            done, total = pron_v3_words.progress()
+            if total and done == total:
+                break
+            time.sleep(120)
+        pron_v3_words.merge()
     verdicts = pron_v3_words.verdicts()
     english = _english(paths.STATE)
     rows = [r for r in read_rows(paths.STATE / "lines.tsv") if is_speech_tts(r) and r.get("id")]
