@@ -140,3 +140,58 @@ def run_speaker(speaker: str, rows: list[dict], verdicts: dict, english: dict[st
                 w.writerow([rid, g["text_a"], *alts, g["check"]])
     os.replace(part, final)
     return final
+
+
+# ---------------------------------------------------------------- command line
+def _ask_qwen(prompt: str) -> str:
+    import json
+    import urllib.request
+    body = {"model": "qwen4-35b-a3b-q6kxl", "temperature": 0.3, "max_tokens": 8000, "reasoning_effort": "low",
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]}
+    req = urllib.request.Request("http://127.0.0.1:8080/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=3000))["choices"][0]["message"]["content"]
+
+
+def _english(state: Path) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for name in ("english.tsv", "tf2_phonemes_en.tsv"):          # the official text (second) overrides the Whisper transcript
+        f = state / name
+        if f.is_file():
+            for r in csv.DictReader(f.open(encoding="utf-8"), delimiter="\t"):
+                if r.get("path") and (r.get("english") or "").strip():
+                    out[r["path"]] = r["english"].strip()
+    return out
+
+
+def main(argv=None) -> int:
+    import argparse
+    import sys
+    from common import paths
+    from run import pron_v3_words
+    from run.tts_batch import is_speech_tts, read_rows
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--speaker", default=None, help="one speaker (default: all, busiest first)")
+    args = ap.parse_args(argv)
+    verdicts = pron_v3_words.verdicts()
+    english = _english(paths.STATE)
+    rows = [r for r in read_rows(paths.STATE / "lines.tsv") if is_speech_tts(r) and r.get("id")]
+    by: dict[str, list[dict]] = {}
+    for r in rows:
+        by.setdefault(r["speaker"], []).append(r)
+    out_dir = paths.STATE / "review" / "pron_v3" / "lines"
+    for sp in sorted(by, key=lambda s: (-len(by[s]), s)):
+        if args.speaker and sp != args.speaker:
+            continue
+        run_speaker(sp, sorted(by[sp], key=lambda r: r["id"]), verdicts, english, _ask_qwen, out_dir)
+        print(f"{sp}: {len(by[sp])} lines reviewed", flush=True)
+    done = all((out_dir / f"{sp}.tsv").is_file() for sp in by)
+    if done:
+        marker = paths.STATE / "v3" / "text_lines.done"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(f"{len(rows)} lines\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())
