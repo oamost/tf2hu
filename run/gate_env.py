@@ -95,6 +95,10 @@ def pinned_versions():
             continue
         name, _, version = line.partition("==")
         if not version:
+            if " @ " in line:
+                # Direct reference (e.g. a pinned git checkout); uv resolves it and
+                # the installed environment records the exact commit.
+                continue
             raise RuntimeError(f"unpinned requirement: {line}")
         versions[name] = version
     return versions
@@ -156,12 +160,13 @@ expected = EXPECTED_VERSIONS_PLACEHOLDER
 assert sys.version_info[:2] == (3, 12), sys.version
 for name, version in expected.items():
     assert m.version(name) == version, (name, m.version(name), version)
-import numpy, scipy, soundfile, speechbrain, torch, torchaudio
+import numpy, scipy, soundfile, speechbrain, torch, torchaudio, utmosv2
 from speechbrain.inference.classifiers import EncoderClassifier
 print('python=' + sys.version.split()[0], 'torch=' + torch.__version__,
       'torchaudio=' + torchaudio.__version__, 'numpy=' + numpy.__version__,
       'scipy=' + scipy.__version__, 'soundfile=' + soundfile.__version__,
-      'speechbrain=' + speechbrain.__version__, 'cuda_build=' + str(torch.version.cuda))
+      'speechbrain=' + speechbrain.__version__, 'utmosv2=' + utmosv2.__version__,
+      'cuda_build=' + str(torch.version.cuda))
 """
     probe = probe.replace("EXPECTED_VERSIONS_PLACEHOLDER", repr(expected))
     run(str(ENV / "bin" / "python"), "-c", probe, env=env)
