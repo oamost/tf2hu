@@ -86,3 +86,24 @@ Drama 3: Fish Audio kutatási/community licenc (nem kereskedelmi). F5 hu: CC-BY-
 
 ## 7. Korlátok
 Minden verzió/dátum az elsődleges oldalakról való, de **semmit nem futtattunk helyben**; a VRAM-számok (az enyéinken kívül) gyártói vagy közösségi állítások. A Drama 3 magyar minősége, az OmniVoice magyar prozódiája és tömörítési minősége, a Seed-VC kiabált beszéden mutatott viselkedése és a Fish S2 Pro magyar támogatása **nem ellenőrzött**. A Reddit-szálak felső kommentjei részben nem voltak olvashatók (átirányítás a feedre). A kutatást DeepSeek worker végezte, a kulcsállításokat (Drama 3 V2, audio.cpp v0.9.7) kézzel ellenőriztem.
+
+## Összevetés a profi AI-szinkron pipeline-okkal (2026-12-08)
+
+Források (olvasva): ElevenLabs „Introducing Dubbing v2" (2026-05-28, frissítve 2026-11-03, https://elevenlabs.io/blog/introducing-dubbing-v2);
+STEB benchmark (arXiv 2606.25529, 2026-06-24); Reddit (anekdotikus): r/AIToolBench „AI for dubbing a videogame" (2026-11-28, 12 pont, 10 komment),
+r/skyrimmods „How far are we from real-time AI voice dubbing…" (2026-10-15, 0 pont, 25 komment). Nem olvasva (403): AK Journals „A human-centered framework for multilingual AI dubbing" (2026-10-22).
+
+| # | Szempont | Profi gyakorlat (2026) | Nálunk |
+|---|---|---|---|
+| 1 | Forrásszöveg | ASR-átirat, emberi javítással | a játék hivatalos szövege (43 %), máshol Whisper; ez jobb az átiratnál |
+| 2 | Előadás átvitele | az élvonal (ElevenLabs Dubbing v2) közvetlenül az eredeti előadásra kondicionál (hanglejtés, tempó, hangsúly) | klónozás az eredeti angol klipből + az angol mért hangerejéhez/aktivációjához igazított tagek; részleges |
+| 3 | Időzítés | időzítés-tudatos fordítás (sync-aware), hossz-illesztés | korábbi hosszra illesztett fordítás + mastering-gyorsítás ≤ +20 %; a Drama 3 `[audio tokens: N]` hossz-tippjét nem használjuk |
+| 4 | Hang | hangklón | klón + karakterenként, a játék saját hangjain tanított RVC (ember/robot külön): a tipikusnál erősebb karakterhűség |
+| 5 | Kiejtés | lexikon / SSML / IPA a saját motorban | a Drama 3-nak nincs fonéma-bemenete: mért szótár + kézzel ellenőrzött szócserék + élő tanulás (kényszermegoldás, de mérésen alapul) |
+| 6 | Jelöltek és gépi QA | 1–néhány take, WER, hanghasonlóság, MOS-becslő | 10 take/sor, két hallgató (Whisper + nyelvi modell nélküli CTC), némaszűrő, rangsor; MOS-becslő nincs (az UTMOSv2 a saját klipjeinken elbukott), hanghasonlóság és érzelem-eltérés nincs a rangsorban |
+| 7 | Nem-verbális hangok | a STEB szerint a legjobb rendszereknek is gyenge (2,31/5) | a tiszta nem-beszéd angolul marad, a mormogás az eredetiből RVC-vel: helyes döntés |
+| 8 | Hangerő | broadcast-szabvány (EBU R128) | klipenként az angol eredeti LUFS-ához igazítva, −1 dBTP |
+| 9 | Emberi átnézés | mintavételes QA, nyelvi szakértők | minden sort ember választ ki: a tipikusnál alaposabb |
+
+Ami hiányzik (lehetséges következő lépések, egyik sem blokkolja az indulást): az érzelem-eltérés (EN↔HU aktiváció) és a hossz-egyezés beemelése a rangsorba (CPU, olcsó);
+hanghasonlóság (ECAPA) a rangsorban; hossz-tipp a Drama 3-nak a túl hosszú soroknál; közvetlen előadás-átvitel (hanglejtés-görbe) – ez kutatási szint.
