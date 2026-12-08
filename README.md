@@ -82,7 +82,7 @@ a lecserélt VO a hivatalos szervereken is működik (`tf/custom`), az RVC-kapu 
 ## Futtatási szabályok (kötelezőek minden GPU/CPU-s feladatra)
 
 1. **Egy GPU-s lépés egyszerre** (egy 24 GB-os kártya, ~23,5 GB használható): a helyi Qwen `llama-server` a kártyát ~24 GB-tal foglalja, ezért a GPU-sor csak akkor fut, ha a Qwen nem fut; a Qwent csak az owner indítja és állítja le.
-2. Mért VRAM-igények: Drama 3 `cpu_expert_layers=10` ~21 GB (**egyedül** fut), Whisper large-v3 ~5,6 GB batch 8 (3 shard), RVC-tanítás ~10–11 GB/folyamat (2 párhuzamos), RVC-konverzió ≤ ~11 GB,
+2. Mért VRAM-igények: Drama 3 `cpu_expert_layers=14` (a BF16 embed/fej profil alapértéke, `pipeline/drama3_adapter.py`), mért ~20,5–21 GB (**egyedül** fut), Whisper large-v3 ~5,6 GB batch 8 (3 shard), RVC-tanítás ~10–11 GB/folyamat (2 párhuzamos), RVC-konverzió ≤ ~11 GB,
    **RVC-sweep csúcs ~13 GB** → **két RVC-sáv nem fér el** (CUDA OOM, mérve 2026-11-27): `RVC_LANES=1`.
 3. CPU: 16 mag. A háttérfutások `nice -n 15`-tel indulnak, és a CPU-terhelés nem megy a magok száma fölé: **az asztal reagálóképessége számít**.
 4. Ugyanazt a beszélőt/klipet soha nem dolgozhatja két folyamat; a hosszú futásokat `setsid nohup`-pal indítjuk.

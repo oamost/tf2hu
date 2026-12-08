@@ -19,8 +19,9 @@ from pipeline.synthesis_request import Request
 
 THIRDPARTY = paths.THIRDPARTY
 DEFAULT_MODEL_PATH = THIRDPARTY / "drama3-gguf/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf"
-EXPECTED_MODEL_BYTES = 25_634_020_064
-EXPECTED_MODEL_SHA256 = "ea8b2e595026e6ec8570606d8633415ed3b016659f8415ba24de315e8ce60aeb"
+# Drama 3 GGUF V2 (Jmica/Drama-3-GGUF @060acc8, the fishaudio 2026-10-29 checkpoint); sha256 = the HF LFS oid.
+EXPECTED_MODEL_BYTES = 25_634_025_024
+EXPECTED_MODEL_SHA256 = "415e20ee598f51409864517b8e8b5efd51e50c45583a37c8ffaa70952fa15bd5"
 DEFAULT_CLI_PATH = THIRDPARTY / "audio.cpp-drama3/app/audiocpp_cli"
 # The development build's pins; a build on another machine writes thirdparty/audio.cpp-drama3/pins.json
 # (run/build_audiocpp.sh) and that file wins.
