@@ -90,13 +90,18 @@
       <option value="accepted">Rendben</option>
       <option value="suggested">Gépi javaslat: angol marad</option>
     </select>
+    <select id="fKind" title="Az MvM (Mann vs. Machine) hangok robot-hangok: az angol eredetijük is robot-szűrős">
+      <option value="all">Minden hang</option>
+      <option value="nomvm">Robot (MvM) hangok elrejtve</option>
+      <option value="mvm">Csak robot (MvM) hangok</option>
+    </select>
     <input type="text" id="fSearch" placeholder="Keresés (szöveg vagy azonosító)">
     <label class="mode" title="Csak nézelődés: semmi nem mentődik (nincs automatikus „rendben”, nincs lejátszás-számlálás, a gombok le vannak tiltva)">
       <input type="checkbox" id="fLive"> <span id="modeText"></span></label>
   </div>
   <div class="progress" id="progress"></div>
   <div id="list"></div>
-  <div class="keys">Kijelölés: angol → magyar szól · <b>Space</b>: következő · ↑/↓: lépés · végigszólt és nincs jelölve = rendben</div>
+  <div class="keys">Kijelölés: angol → magyar szól · <b>Space</b>: szünet / folytatás · ↑/↓: következő / előző · végigszólt és nincs jelölve = rendben</div>
 </aside>
 <div id="split" title="Húzd a lista szélességének állításához"></div>
 <main>
@@ -151,11 +156,12 @@ async function load(){
 
 function applyFilters(keepFirst){
   flushSave();
-  const f = {sp:$("fSpeaker").value, st:$("fStatus").value, q:$("fSearch").value.trim().toLowerCase()};
-  localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fStatus:f.st, fSearch:$("fSearch").value}));
+  const f = {sp:$("fSpeaker").value, st:$("fStatus").value, kd:$("fKind").value, q:$("fSearch").value.trim().toLowerCase()};
+  localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fStatus:f.st, fKind:f.kd, fSearch:$("fSearch").value}));
   const v = clips.filter(c => c.speaker === f.sp && c.engine !== "f5"
       && (f.st === "suggested" ? c.suggested : !c.suggested)
       && (f.st === "all" || f.st === "suggested" || statusOf(c) === f.st)
+      && (f.kd === "all" || (f.kd === "mvm") === !!c.mvm)
       && (!f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q)));
   const prevId = view[cur]?.id;
   view = v;
@@ -163,6 +169,10 @@ function applyFilters(keepFirst){
   renderList(); renderCard();
 }
 
+function mvmCount(){
+  const sp = $("fSpeaker").value, all = clips.filter(c => c.speaker === sp && c.engine !== "f5" && !c.suggested), m = all.filter(c => c.mvm).length;
+  return `${sp}: ${all.length} hang, ebből ${m} robot (MvM), ${all.length - m} normál`;
+}
 function progress(){
   const sp = $("fSpeaker").value;
   const pool = clips.filter(c => c.speaker === sp && !c.suggested && c.engine !== "f5");
@@ -174,7 +184,8 @@ function progress(){
   [["a", acc], ["r", n.rejected], ["f", n.relisten]].forEach(([k, x]) => { const i = el("i", k); i.style.width = pct(x) + "%"; bar.append(i); });
   const t = el("div"); t.append(el("b", null, `${Math.round(pct(acc + n.rejected + n.relisten))}% kész`),
     ` · ✓ ${Math.round(pct(acc))}% rendben (${acc}) · ✗ ${Math.round(pct(n.rejected))}% hibás (${n.rejected}) · ${n.open} hátra · ${pool.length} klip`);
-  box.append(bar, t);
+  const mv = el("div", "meta", "🤖 " + mvmCount());
+  box.append(bar, t, mv);
 }
 function renderList(){
   progress();
@@ -183,6 +194,7 @@ function renderList(){
     const d = el("div", "row" + (i === cur ? " cur" : "")); d.dataset.id = c.id;
     d.append(el("span", "dot " + statusOf(c)), el("span", "id", c.id), el("span", "hu", c.hu || c.path.split("/").pop()));
     if (c.takes && c.takes.length > 1) d.append(el("span", "badge v", c.takes.length + " változat"));
+    if (c.mvm) { const r = el("span", "badge w", "🤖 MvM"); r.title = "MvM robot-hang: az angol eredeti is robot-szűrős"; d.append(r); }
     if (c.thin) d.append(el("span", "badge w", "vékony?"));
     if (c.wflags) { const w = el("span", "badge w", "⚠ szó"); w.title = c.wflags; d.append(w); }
     d.onclick = () => select(i);
@@ -449,7 +461,7 @@ async function pollStatus(){
   } catch (e) { $("chip").textContent = "Az állapot nem elérhető: " + e.message; }
 }
 
-["fSpeaker", "fStatus"].forEach(id => $(id).onchange = () => applyFilters(true));
+["fSpeaker", "fStatus", "fKind"].forEach(id => $(id).onchange = () => applyFilters(true));
 function paintMode(){ const l = live(); const m = document.querySelector(".mode"); m.className = "mode " + (l ? "live" : "browse");
   $("modeText").textContent = l ? "Éles review – a döntések és a végighallgatás mentődnek" : "Csak nézelődés – semmi nem mentődik"; }
 $("fLive").checked = localStorage.getItem("tf2hu_live") === "1"; paintMode();
