@@ -67,6 +67,25 @@ def apply_fixes(rows: list[dict], fixes: dict[str, tuple[str, str | None]], mapp
     return changed, [k for k in fixes if k not in hit]
 
 
+def dictionary_report(fixes: dict[str, tuple[str, str | None]], dictionary: dict[str, dict] | None = None) -> dict[str, list[str]]:
+    """Words of the NEW texts that the pronunciation dictionary (mapping/pron_dictionary.tsv) does not know / marks RISK without a swap.
+
+    Drama 3 mispronounces some Hungarian words; the dictionary holds a measured verdict per word and the swap table gives F-J takes a
+    replacement.  A rewrite should stay inside known OK words: ``unknown`` words have never been measured, ``risk`` ones were mispronounced."""
+    if dictionary is None:
+        with (paths.ROOT / "mapping" / "pron_dictionary.tsv").open(encoding="utf-8") as fh:
+            dictionary = {r["word"]: r for r in csv.DictReader(fh, delimiter="\t")}
+    unknown, risk = set(), set()
+    for new_hu, _ in fixes.values():
+        for w in _WORD.findall(new_hu.lower()):
+            row = dictionary.get(w)
+            if row is None:
+                unknown.add(w)
+            elif row["verdict"] == "RISK":
+                risk.add(w)
+    return {"unknown": sorted(unknown), "risk": sorted(risk)}
+
+
 def load_fixes(path: Path) -> dict[str, tuple[str, str | None]]:
     out = {}
     for line in Path(path).read_text(encoding="utf-8").splitlines():
@@ -103,6 +122,8 @@ def main() -> None:
     print(f"{total} rows {'changed' if a.apply else 'would change'}; {len(missing)} old texts matched nothing")
     for m in sorted(missing):
         print("  no row:", m)
+    rep = dictionary_report(fixes)
+    print(f"dictionary: {len(rep['unknown'])} unmeasured new words {rep['unknown']}; RISK words reused {rep['risk']}")
 
 
 if __name__ == "__main__":

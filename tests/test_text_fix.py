@@ -40,3 +40,9 @@ def test_two_voice_rows_are_left_alone():
     rows = [{"id": "M-1", "hungarian": "Ne higgyenek neki!", "tts_text": "<blutarch> [angry] Ne higgyenek neki! <redmond> [angry] Ne!"}]
     changed, missing = X.apply_fixes(rows, {"Ne higgyenek neki!": ("Ne hallgassanak rá!", None)}, {})
     assert changed == [] and rows[0]["tts_text"].startswith("<blutarch>")
+
+
+def test_dictionary_report_flags_unmeasured_and_risky_words():
+    dic = {"az": {"verdict": "OK"}, "kém": {"verdict": "RISK"}}
+    rep = X.dictionary_report({"x": ("Az a kém csavargó!", None)}, dic)
+    assert rep == {"unknown": ["a", "csavargó"], "risk": ["kém"]}

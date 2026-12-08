@@ -448,14 +448,14 @@ ADMIN-0446	compmode/cm_admin_compfinalstart_03.mp3	Utolsó forduló!	[confident]
 ADMIN-0447	compmode/cm_admin_compfinalstart_04.mp3	Utolsó forduló!	[confident]	2.516	6	2.38	LOW	[confident][emphasis] Utolsó forduló!		
 ADMIN-0448	compmode/cm_admin_compfinalstart_05.mp3	Ez a játszma mindent eldönt!	[confident]	2.908	8	2.75	LOW	[confident][emphasis] Ez a játszma mindent eldönt.		
 ADMIN-0449	compmode/cm_admin_compfinalstart_06.mp3	Az utolsó esély, hogy mindent megnyerjenek!	[confident]	3.534	13	3.68	LOW	[confident][emphasis] Az utolsó esély, hogy mindent megnyerjenek!		
-ADMIN-0450	compmode/cm_admin_killstreak_01.mp3	A RED gyilkosságsorozatban van!	[satisfied]	3.143	10	3.18	LOW	[excited][emphasis] A RED gyilkosságsorozatban van!		
+ADMIN-0450	compmode/cm_admin_killstreak_01.mp3	A RED vérszemet kapott!	[satisfied]	3.143	10	3.18	LOW	[excited][emphasis] A RED vérszemet kapott!		
 ADMIN-0451	compmode/cm_admin_killstreak_02.mp3	A RED vérfürdőt rendez!	[satisfied]	2.960	7	2.36	LOW	[excited][emphasis] A RED vérfürdőt rendez!		
 ADMIN-0452	compmode/cm_admin_killstreak_03.mp3	A RED tombol!	[satisfied]	2.725	4	1.47	LOW	[excited][emphasis] A RED tombol!		
 ADMIN-0453	compmode/cm_admin_killstreak_04.mp3	A RED megállíthatatlan!	[satisfied][shouting]	2.411	8	3.32	LOW	[satisfied] A RED megállíthatatlan.		
 ADMIN-0454	compmode/cm_admin_killstreak_05.mp3	A RED feltartóztathatatlan!	[satisfied][shouting]	3.352	9	2.68	LOW	[satisfied][shouting] A RED feltartóztathatatlan!		
 ADMIN-0455	compmode/cm_admin_killstreak_06.mp3	A RED isteni erővel pusztít!	[satisfied][shouting]	2.594	10	3.86	LOW	[satisfied] A RED isteni erővel pusztít!		
 ADMIN-0456	compmode/cm_admin_killstreak_07.mp3	A RED mészárol!	[satisfied]	2.516	10	3.97	LOW	[excited][emphasis] A RED mészárol!		
-ADMIN-0457	compmode/cm_admin_killstreak_08.mp3	A BLU gyilkosságsorozatban van!	[satisfied]	2.803	10	3.57	LOW	[excited][emphasis] A BLU gyilkosságsorozatban van!		
+ADMIN-0457	compmode/cm_admin_killstreak_08.mp3	A BLU vérszemet kapott!	[satisfied]	2.803	10	3.57	LOW	[excited][emphasis] A BLU vérszemet kapott!		
 ADMIN-0458	compmode/cm_admin_killstreak_09.mp3	BLU tombol!	[satisfied]	2.777	3	1.08	LOW	[excited] BLU tombol!		
 ADMIN-0459	compmode/cm_admin_killstreak_10.mp3	BLU megállíthatatlan!	[satisfied][shouting]	2.463	7	2.84	LOW	[satisfied][emphasis] BLU megállíthatatlan!		
 ADMIN-0460	compmode/cm_admin_killstreak_11.mp3	BLU feltartóztathatatlan!	[satisfied][shouting]	2.594	8	3.08	LOW	[satisfied][shouting] BLU feltartóztathatatlan!		

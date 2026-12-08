@@ -85,6 +85,19 @@ def retag(text: str, s: float, loud_from: float = LOUD_FROM) -> str:
 
 
 
+def fix_groups(text: str) -> str:
+    """Deduplicate the tags of every group and keep at most MAX_GROUP_TAGS (emotions first, one delivery tag last)."""
+    def fix(m: re.Match) -> str:
+        tags = list(dict.fromkeys(TAG.findall(m.group(1))))
+        if len(tags) <= MAX_GROUP_TAGS and len(tags) == len(TAG.findall(m.group(1))):
+            return m.group(1)
+        delivery = [t for t in tags if t.lower() in LOUD_TAGS | {"emphasis"}]
+        emo = [t for t in tags if t not in delivery]
+        keep = emo[:MAX_GROUP_TAGS - min(1, len(delivery))] + delivery[:1]
+        return "".join(f"[{t}]" for t in keep)
+    return GROUP.sub(fix, text)
+
+
 def source_text(official: str, whisper: str) -> str:
     """The English text of a clip: the game's official line when there is one, else the Whisper transcript."""
     official = (official or "").strip()
@@ -151,7 +164,7 @@ def run(apply: bool = False) -> dict:
     thr = {sp: speaker_threshold(v) for sp, v in by_sp.items()}
     report, changed, before, after = [], 0, collections.Counter(), collections.Counter()
     for f, k, i, sp, old, s, ti in rows:
-        new = soften(retag(old, s, thr[sp]), delivery_class(s, thr[sp]), "!" in src.get(i, ""))
+        new = fix_groups(soften(retag(old, s, thr[sp]), delivery_class(s, thr[sp]), "!" in src.get(i, "")))
         before[sp] += "[shouting]" in old or "[screaming]" in old
         after[sp] += "[shouting]" in new or "[screaming]" in new
         if new != old:

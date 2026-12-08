@@ -270,10 +270,10 @@ SCOUT-0268	mvm/mght/scout_mvm_m_cloakedspy01.mp3	Ja, ott egy Kém!	[worried][sho
 SCOUT-0269	mvm/mght/scout_mvm_m_cloakedspy02.mp3	Kém!	[worried][shouting]	0.653	1	1.53	LOW	[worried][shouting] Kém!		
 SCOUT-0270	mvm/mght/scout_mvm_m_cloakedspy03.mp3	Itt egy Kém!	[worried][shouting]	1.186	3	2.53	LOW	[worried][shouting] Itt egy Kém!		
 SCOUT-0271	mvm/mght/scout_mvm_m_cloakedspy04.mp3	Kém van!	[worried][shouting]	0.947	2	2.11	LOW	[worried][shouting] Kém van!		
-SCOUT-0272	mvm/mght/scout_mvm_m_cloakedspyidentify01.mp3	Az a felderítő egy kém! Ott van!	[worried][shouting]	1.477	6	4.06	LOW	[worried][emphasis] Az a felderítő egy kém! [worried][emphasis] Ott van!		
-SCOUT-0273	mvm/mght/scout_mvm_m_cloakedspyidentify02.mp3	Az a katona egy kém!	[worried][shouting]	1.581	7	4.43	LOW	[worried] Az a katona egy kém!		
+SCOUT-0272	mvm/mght/scout_mvm_m_cloakedspyidentify01.mp3	Az a felderítő egy kém! Ott van!	[worried][shouting]	1.477	6	4.06	LOW	[worried][emphasis] Az a felderítő egy kém. [worried][emphasis] Ott van.		
+SCOUT-0273	mvm/mght/scout_mvm_m_cloakedspyidentify02.mp3	Az a katona egy kém!	[worried][shouting]	1.581	7	4.43	LOW	[worried] Az a katona egy kém.		
 SCOUT-0274	mvm/mght/scout_mvm_m_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[worried][shouting]	1.438	7	4.87	REVIEW	[worried][shouting] Az a gépágyús egy kém!		
-SCOUT-0275	mvm/mght/scout_mvm_m_cloakedspyidentify04.mp3	Az a piró egy kém!	[worried][shouting]	1.650	6	3.64	LOW	[worried][emphasis] Az a piró egy kém!		
+SCOUT-0275	mvm/mght/scout_mvm_m_cloakedspyidentify04.mp3	Az a piró egy kém!	[worried][shouting]	1.650	6	3.64	LOW	[worried][emphasis] Az a piró egy kém.		
 SCOUT-0276	mvm/mght/scout_mvm_m_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[worried][shouting]	1.471	7	4.76	REVIEW	[worried][emphasis] Az a robbantós egy kém!		
 SCOUT-0277	mvm/mght/scout_mvm_m_cloakedspyidentify06.mp3	Ellenséges Kém!	[worried][shouting]	1.424	5	3.51	LOW	[worried][shouting] Ellenséges Kém!		
 SCOUT-0278	mvm/mght/scout_mvm_m_cloakedspyidentify07.mp3	Az a doki egy kém!	[worried][shouting]	1.618	7	4.33	LOW	[worried][shouting] Az a doki egy kém!		
@@ -317,7 +317,7 @@ SCOUT-0315	mvm/mght/scout_mvm_m_dominationhvy05.mp3	Elviszem Sashát egy steakre
 SCOUT-0316	mvm/mght/scout_mvm_m_dominationhvy06.mp3	Most könnyebb, hájas?!	[disdainful][sarcastic][doubtful]	1.901	5	2.63	LOW	[disdainful][sarcastic][emphasis] Most könnyebb, hájas?		
 SCOUT-0317	mvm/mght/scout_mvm_m_dominationhvy07.mp3	Felzabálom a szendvicseidet! Az összeset!	[confident][sarcastic]	3.052	14	4.59	REVIEW	[confident][sarcastic][emphasis] Felzabálom a szendvicseidet! [confident][sarcastic][emphasis] Az összeset!		
 SCOUT-0318	mvm/mght/scout_mvm_m_dominationhvy08.mp3	Szép munka, dagi! Most már egyél salátát!	[confident][sarcastic]	2.589	12	4.63	REVIEW	[confident][sarcastic][emphasis] Szép munka, dagi! [confident][sarcastic][emphasis] Most már egyél salátát!		
-SCOUT-0319	mvm/mght/scout_mvm_m_dominationhvy09.mp3	Hájas! Az ereid se fognak meg egy golyót!	[disdainful][sarcastic]	2.994	13	4.34	LOW	[disdainful][sarcastic][emphasis] Hájas! [disdainful][sarcastic][emphasis] Az ereid se fognak meg egy golyót!		
+SCOUT-0319	mvm/mght/scout_mvm_m_dominationhvy09.mp3	Hájas! Az elmeszesedett ereid sem fogják fel a golyót, mi?	[disdainful][sarcastic]	2.994	13	4.34	LOW	[disdainful][sarcastic][emphasis] Hájas! [disdainful][sarcastic][emphasis] Az elmeszesedett ereid sem fogják fel a golyót, mi?		
 SCOUT-0320	mvm/mght/scout_mvm_m_dominationhvy10.mp3	Aláztalak, kopasz! Te kövér, hájas... HÁJAS!	[disdainful][sarcastic]	3.525	13	3.69	LOW	[disdainful][sarcastic][emphasis] Aláztalak, kopasz! [disdainful][sarcastic][emphasis] Te kövér, hájas... [disdainful][sarcastic][emphasis] HÁJAS!		
 SCOUT-0321	mvm/mght/scout_mvm_m_dominationmed01.mp3	Diagnózis: SZAR VAGY!	[disdainful][sarcastic]	1.755	6	3.42	LOW	[disdainful][sarcastic][emphasis] Diagnózis: SZAR VAGY.		
 SCOUT-0322	mvm/mght/scout_mvm_m_dominationmed02.mp3	Húha! A fegyvered gyógyít! Rettegek!	[confident][sarcastic]	3.437	11	3.20	LOW	[confident][sarcastic] Húha. [confident][sarcastic][emphasis] A fegyvered gyógyít. [confident][sarcastic][emphasis] Rettegek.		
@@ -400,7 +400,7 @@ SCOUT-0398	mvm/mght/scout_mvm_m_jeers04.mp3	Ez átkozott hihetetlen!	[disdainful
 SCOUT-0399	mvm/mght/scout_mvm_m_jeers05.mp3	Ez nem történt meg!	[disdainful][sarcastic]	1.214	5	4.12	LOW	[disdainful][sarcastic] Ez nem történt meg.		
 SCOUT-0400	mvm/mght/scout_mvm_m_jeers06.mp3	Fagyasztva is szar!	[angry][shouting]	1.294	5	3.86	LOW	[angry][shouting] Fagyasztva is szar!		
 SCOUT-0401	mvm/mght/scout_mvm_m_jeers07.mp3	Mind szarok vagytok!	[angry][shouting]	1.656	5	3.02	LOW	[angry][shouting] Mind szarok vagytok!		
-SCOUT-0402	mvm/mght/scout_mvm_m_jeers08.mp3	Mi a franc bajotok van?	[angry][shouting][doubtful]	1.657	7	4.22	LOW	[angry][shouting][doubtful] Mi a franc bajotok van?		
+SCOUT-0402	mvm/mght/scout_mvm_m_jeers08.mp3	Mi a franc bajotok van?	[angry][shouting][doubtful]	1.657	7	4.22	LOW	[angry][doubtful][shouting] Mi a franc bajotok van?		
 SCOUT-0403	mvm/mght/scout_mvm_m_jeers09.mp3	Ó, jézus!	[disdainful][sarcastic]	1.436	3	2.09	LOW	[disdainful][sarcastic][emphasis] Ó, jézus!		
 SCOUT-0404	mvm/mght/scout_mvm_m_jeers10.mp3	Ez szar!	[angry][shouting]	1.019	2	1.96	LOW	[angry][emphasis] Ez szar.		
 SCOUT-0405	mvm/mght/scout_mvm_m_jeers11.mp3	Mi a szent szar ez?!	[angry][shouting][doubtful]	1.211	5	4.13	LOW	[confused][angry][shouting] Mi a szent szar ez?!		
@@ -545,7 +545,7 @@ SCOUT-0543	mvm/mght/taunts/scout_mvm_m_taunts05.mp3	LeFEJELLEK! Megint! És MEGI
 SCOUT-0544	mvm/mght/taunts/scout_mvm_m_taunts06.mp3	Gyere csak, te átkozott nyápic! Kapjál!	[disdainful][sarcastic]	2.098	10	4.77	REVIEW	[disdainful][sarcastic][emphasis] Gyere csak, te átkozott nyápic. [disdainful][sarcastic][emphasis] Kapjál.		
 SCOUT-0545	mvm/mght/taunts/scout_mvm_m_taunts07.mp3	Ki kér ebből?	[disdainful][sarcastic][doubtful]	1.131	4	3.54	LOW	[disdainful][sarcastic][doubtful] Ki kér ebből?		
 SCOUT-0546	mvm/mght/taunts/scout_mvm_m_taunts08.mp3	Viszlát, térdkalács!	[disdainful][sarcastic]	1.915	5	2.61	LOW	[disdainful][sarcastic] Viszlát, térdkalács.		
-SCOUT-0547	mvm/mght/taunts/scout_mvm_m_taunts09.mp3	Na, sokat ért a fegyvered, mi?!	[disdainful][sarcastic][doubtful]	2.046	9	4.40	LOW	[disdainful][sarcastic][shouting][doubtful][shouting] Na, sokat ért a fegyvered, mi?!		
+SCOUT-0547	mvm/mght/taunts/scout_mvm_m_taunts09.mp3	Na, sokat ért a fegyvered, mi?!	[disdainful][sarcastic][doubtful]	2.046	9	4.40	LOW	[disdainful][sarcastic][shouting] Na, sokat ért a fegyvered, mi?!		
 SCOUT-0548	mvm/mght/taunts/scout_mvm_m_taunts10.mp3	Mit bámulsz?!	[disdainful][sarcastic][doubtful]	0.975	3	3.08	LOW	[disdainful][sarcastic][doubtful] Mit bámulsz?!		
 SCOUT-0549	mvm/mght/taunts/scout_mvm_m_taunts11.mp3	Ütőmágnes a fejed!	[disdainful][sarcastic]	1.654	7	4.23	LOW	[disdainful][sarcastic][emphasis] Ütőmágnes a fejed.		
 SCOUT-0550	mvm/mght/taunts/scout_mvm_m_taunts12.mp3	Hé, tökfej, hozzád beszélek!	[angry][shouting]	2.098	8	3.81	LOW	[angry][shouting] Hé, tökfej, hozzád beszélek!		
@@ -657,7 +657,7 @@ SCOUT-0655	mvm/norm/scout_mvm_cartstaycloseoffense01.mp3	Maradjatok a kocsinál!
 SCOUT-0656	mvm/norm/scout_mvm_cartstaycloseoffense02.mp3	Gyertek ide!	[determined][shouting]	0.866	4	4.62	REVIEW	[determined][shouting] Gyertek ide!		
 SCOUT-0657	mvm/norm/scout_mvm_cartstaycloseoffense03.mp3	Maradjatok közel!	[determined][shouting]	1.175	6	5.11	REVIEW	[determined][emphasis] Maradjatok közel.		
 SCOUT-0658	mvm/norm/scout_mvm_cartstaycloseoffense04.mp3	Mindenki tolja!	[determined][shouting]	1.170	5	4.27	LOW	[determined][shouting] Mindenki tolja!		
-SCOUT-0659	mvm/norm/scout_mvm_cartstaycloseoffense05.mp3	Toljuk már, vagy mi van?!	[determined][shouting][doubtful]	1.131	6	5.31	REVIEW	[determined][shouting][doubtful] Toljuk már, vagy mi van?!		
+SCOUT-0659	mvm/norm/scout_mvm_cartstaycloseoffense05.mp3	Toljuk már, vagy mi van?!	[determined][shouting][doubtful]	1.131	6	5.31	REVIEW	[determined][doubtful][shouting] Toljuk már, vagy mi van?!		
 SCOUT-0660	mvm/norm/scout_mvm_cartstaycloseoffense06.mp3	Segítesz tolni?	[determined][curious]	1.189	5	4.21	LOW	[determined][curious] Segítesz tolni?		
 SCOUT-0661	mvm/norm/scout_mvm_cartstopitdefense01.mp3	Meg kell állítanunk!	[worried][shouting]	1.091	6	5.50	REVIEW	[worried][shouting] Meg kell állítanunk!		
 SCOUT-0662	mvm/norm/scout_mvm_cartstopitdefense02.mp3	Meg kell állítani!	[worried][shouting]	1.107	6	5.42	REVIEW	[worried][shouting] Meg kell állítani!		
@@ -676,13 +676,13 @@ SCOUT-0674	mvm/norm/scout_mvm_cloakedspy02.mp3	Kém!	[worried][shouting]	0.628	1
 SCOUT-0675	mvm/norm/scout_mvm_cloakedspy03.mp3	Itt egy Kém!	[worried][shouting]	1.180	3	2.54	LOW	[worried][emphasis] Itt egy Kém!		
 SCOUT-0676	mvm/norm/scout_mvm_cloakedspy04.mp3	Kém van!	[worried][shouting]	0.939	2	2.13	LOW	[worried][emphasis] Kém van!		
 SCOUT-0677	mvm/norm/scout_mvm_cloakedspyidentify01.mp3	Az a felderítő egy kém! Ott van!	[worried][shouting]	1.447	6	4.15	LOW	[worried] Az a felderítő egy kém! [worried][emphasis] Ott van!		
-SCOUT-0678	mvm/norm/scout_mvm_cloakedspyidentify02.mp3	Az a katona egy kém!	[worried][shouting]	1.569	7	4.46	LOW	[worried] Az a katona egy kém!		
-SCOUT-0679	mvm/norm/scout_mvm_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[worried][shouting]	1.429	7	4.90	REVIEW	[worried][emphasis] Az a gépágyús egy kém!		
+SCOUT-0678	mvm/norm/scout_mvm_cloakedspyidentify02.mp3	Az a katona egy kém!	[worried][shouting]	1.569	7	4.46	LOW	[worried] Az a katona egy kém.		
+SCOUT-0679	mvm/norm/scout_mvm_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[worried][shouting]	1.429	7	4.90	REVIEW	[worried][emphasis] Az a gépágyús egy kém.		
 SCOUT-0680	mvm/norm/scout_mvm_cloakedspyidentify04.mp3	Az a piró egy kém!	[worried][shouting]	1.647	6	3.64	LOW	[worried][emphasis] Az a piró egy kém!		
-SCOUT-0681	mvm/norm/scout_mvm_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[worried][shouting]	1.449	7	4.83	REVIEW	[worried][emphasis] Az a robbantós egy kém!		
+SCOUT-0681	mvm/norm/scout_mvm_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[worried][shouting]	1.449	7	4.83	REVIEW	[worried][emphasis] Az a robbantós egy kém.		
 SCOUT-0682	mvm/norm/scout_mvm_cloakedspyidentify06.mp3	Ellenséges Kém!	[worried][shouting]	1.418	5	3.53	LOW	[worried][emphasis] Ellenséges Kém.		
-SCOUT-0683	mvm/norm/scout_mvm_cloakedspyidentify07.mp3	Az a doki egy kém!	[worried][shouting]	1.593	7	4.39	LOW	[worried][emphasis] Az a doki egy kém!		
-SCOUT-0684	mvm/norm/scout_mvm_cloakedspyidentify08.mp3	Az a mérnök egy kém!	[worried][shouting]	1.649	6	3.64	LOW	[worried][emphasis] Az a mérnök egy kém!		
+SCOUT-0683	mvm/norm/scout_mvm_cloakedspyidentify07.mp3	Az a doki egy kém!	[worried][shouting]	1.593	7	4.39	LOW	[worried][emphasis] Az a doki egy kém.		
+SCOUT-0684	mvm/norm/scout_mvm_cloakedspyidentify08.mp3	Az a mérnök egy kém!	[worried][shouting]	1.649	6	3.64	LOW	[worried][emphasis] Az a mérnök egy kém.		
 SCOUT-0685	mvm/norm/scout_mvm_cloakedspyidentify09.mp3	Az a mesterlövész egy kém!	[worried][shouting]	1.693	8	4.73	REVIEW	[worried][emphasis] Az a mesterlövész egy kém!		
 SCOUT-0686	mvm/norm/scout_mvm_domination01.mp3	Na, elvertelek, tökfej! Ez az!	[confident][sarcastic]	2.750	10	3.64	LOW	[confident][sarcastic][emphasis] Na, elvertelek, tökfej. [confident][sarcastic][emphasis] Ez az.		
 SCOUT-0687	mvm/norm/scout_mvm_domination02.mp3	Na, ez az!	[confident][sarcastic]	0.753	3	3.98	LOW	[confident][sarcastic] Na, ez az.		
@@ -716,7 +716,7 @@ SCOUT-0714	mvm/norm/scout_mvm_dominationeng05.mp3	Hé, melós! Szar vagy!	[disda
 SCOUT-0715	mvm/norm/scout_mvm_dominationeng06.mp3	Sokra mentél a sisakkal, mi?!	[confident][sarcastic][doubtful]	1.490	7	4.70	REVIEW	[mocking][sarcastic] Sokra mentél a sisakkal, [doubtful][emphasis] mi?		
 SCOUT-0716	mvm/norm/scout_mvm_dominationhvy01.mp3	Elpáholtalak, te kopasz hájgép!	[confident][sarcastic]	2.934	10	3.41	LOW	[angry][shouting] Elpáholtalak, [contemptuous][emphasis] te kopasz hájgép!		
 SCOUT-0717	mvm/norm/scout_mvm_dominationhvy02.mp3	Rossz napod van, palacsinta!	[confident][sarcastic]	1.665	8	4.80	REVIEW	[mocking][sarcastic] Rossz napod van, [contemptuous][emphasis] palacsinta!		
-SCOUT-0718	mvm/norm/scout_mvm_dominationhvy03.mp3	Négyszázezer lövésre? Szép üzlet!	[confident][sarcastic]	3.757	10	2.66	LOW	[confident][sarcastic][emphasis] Négyszázezer lövésre? [confident][sarcastic][emphasis] Szép üzlet.		
+SCOUT-0718	mvm/norm/scout_mvm_dominationhvy03.mp3	Négyszázezer dollár egyetlen lövésért? Jól elköltött pénz!	[confident][sarcastic]	3.757	10	2.66	LOW	[confident][sarcastic][emphasis] Négyszázezer dollár egyetlen lövésért? [confident][sarcastic][emphasis] Jól elköltött pénz.		
 SCOUT-0719	mvm/norm/scout_mvm_dominationhvy04.mp3	Kétszáz dolláros golyók, és mégis mellélősz! Ha-ha-ha!	[sarcastic][chuckling]	3.012	16	5.31	REVIEW	[mocking][sarcastic][shouting] Kétszáz dolláros golyók, és mégis mellélősz! [laughing][shouting] Ha-ha-ha!		
 SCOUT-0720	mvm/norm/scout_mvm_dominationhvy05.mp3	Sashát steakre viszem. Te meg itthon maradsz!	[confident][sarcastic]	3.037	15	4.94	REVIEW	[confident][sarcastic] Sashát steakre viszem. [mocking][emphasis] Te meg itthon maradsz!		
 SCOUT-0721	mvm/norm/scout_mvm_dominationhvy06.mp3	Most könnyebb, hájas?!	[disdainful][sarcastic][doubtful]	1.883	5	2.66	LOW	[mocking][sarcastic] Most könnyebb, [contemptuous][emphasis] hájas?		
@@ -805,10 +805,10 @@ SCOUT-0803	mvm/norm/scout_mvm_jeers04.mp3	Ez átkozott hihetetlen!	[disdainful][
 SCOUT-0804	mvm/norm/scout_mvm_jeers05.mp3	Ez nem történt meg!	[disdainful][sarcastic]	1.194	5	4.19	LOW	[disdainful][sarcastic][emphasis] Ez nem történt meg.		
 SCOUT-0805	mvm/norm/scout_mvm_jeers06.mp3	Fagyasztva is szar!	[angry][shouting]	1.290	5	3.88	LOW	[angry][emphasis] Fagyasztva is szar.		
 SCOUT-0806	mvm/norm/scout_mvm_jeers07.mp3	Mind szarok vagytok!	[angry][shouting]	1.633	5	3.06	LOW	[angry][emphasis] Mind szarok vagytok.		
-SCOUT-0807	mvm/norm/scout_mvm_jeers08.mp3	Mi a franc bajotok van?	[angry][shouting][doubtful]	1.642	7	4.26	LOW	[angry][shouting][doubtful] Mi a franc bajotok van?		
+SCOUT-0807	mvm/norm/scout_mvm_jeers08.mp3	Mi a franc bajotok van?	[angry][shouting][doubtful]	1.642	7	4.26	LOW	[angry][doubtful][shouting] Mi a franc bajotok van?		
 SCOUT-0808	mvm/norm/scout_mvm_jeers09.mp3	Ó, jézus!	[disdainful][sarcastic]	1.424	3	2.11	LOW	[disdainful][sarcastic][emphasis] Ó, jézus!		
 SCOUT-0809	mvm/norm/scout_mvm_jeers10.mp3	Ez szar!	[angry][shouting]	1.013	2	1.97	LOW	[angry][emphasis] Ez szar.		
-SCOUT-0810	mvm/norm/scout_mvm_jeers11.mp3	Mi a szent szar ez?!	[angry][shouting][doubtful]	1.188	5	4.21	LOW	[angry][shouting][doubtful] Mi a szent szar ez?!		
+SCOUT-0810	mvm/norm/scout_mvm_jeers11.mp3	Mi a szent szar ez?!	[angry][shouting][doubtful]	1.188	5	4.21	LOW	[angry][doubtful][shouting] Mi a szent szar ez?!		
 SCOUT-0811	mvm/norm/scout_mvm_jeers12.mp3	Ez egy átkozott szégyen!	[disdainful][sarcastic]	1.511	6	3.97	LOW	[disdainful][sarcastic] Ez egy átkozott szégyen.		
 SCOUT-0812	mvm/norm/scout_mvm_laughevil01.mp3	Hahaha	[laughing]	1.068	3	2.81	UNMEASURABLE	[laughing] Hahaha		
 SCOUT-0813	mvm/norm/scout_mvm_laughevil03.mp3	Hahaha	[laughing]	1.233	3	2.43	UNMEASURABLE	[laughing] Hahaha		
@@ -901,7 +901,7 @@ SCOUT-0899	mvm/norm/scout_mvm_standonthepoint01.mp3	Állj az átkozott pontra, i
 SCOUT-0900	mvm/norm/scout_mvm_standonthepoint02.mp3	Mi a franc bajod? Állj az átkozott pontra!	[determined][shouting]	2.197	11	5.01	REVIEW	[determined][emphasis][confused] Mi a franc bajod? [determined][confused][emphasis] Állj az átkozott pontra.		
 SCOUT-0901	mvm/norm/scout_mvm_standonthepoint03.mp3	Menj az átkozott pontra, barom!	[determined][shouting]	2.116	8	3.78	LOW	[determined][shouting] Menj az átkozott pontra, barom!		
 SCOUT-0902	mvm/norm/scout_mvm_standonthepoint04.mp3	Légy szíves, tedd a seggedet az átkozott pontra!	[determined][shouting]	2.424	13	5.36	REVIEW	[determined][emphasis] Légy szíves, tedd a seggedet az átkozott pontra.		
-SCOUT-0903	mvm/norm/scout_mvm_standonthepoint05.mp3	Nyaralni jöttél, barom?! Irány az átkozott pont!	[determined][shouting]	2.606	13	4.99	REVIEW	[determined][shouting][curious] Nyaralni jöttél, barom?! [determined][curious][shouting] Irány az átkozott pont!		
+SCOUT-0903	mvm/norm/scout_mvm_standonthepoint05.mp3	Nyaralni jöttél, barom?! Irány az átkozott pont!	[determined][shouting]	2.606	13	4.99	REVIEW	[determined][curious][shouting] Nyaralni jöttél, barom?! [determined][curious][shouting] Irány az átkozott pont!		
 SCOUT-0904	mvm/norm/scout_mvm_stunballhit01.mp3	Nem akartalak eltalálni. De igen.	[relaxed]	2.305	12	5.21	REVIEW	[relaxed] Nem akartalak eltalálni. [relaxed] De igen.		
 SCOUT-0905	mvm/norm/scout_mvm_stunballhit02.mp3	Ez fájt, mi?!	[confident][curious]	1.775	3	1.69	LOW	[confident][curious][emphasis] Ez fájt, mi?		
 SCOUT-0906	mvm/norm/scout_mvm_stunballhit03.mp3	Na, ezt telibe kaptad!	[confident]	1.419	7	4.93	REVIEW	[confident] Na, ezt telibe kaptad!		
@@ -1080,15 +1080,15 @@ SCOUT-1078	scout_cloakedspy01.mp3	Ja, ott egy Kém!	[worried][shouting]	1.445	4	
 SCOUT-1079	scout_cloakedspy02.mp3	Kém!	[worried][shouting]	0.661	1	1.51	LOW	[worried][shouting] Kém!		
 SCOUT-1080	scout_cloakedspy03.mp3	Itt egy Kém!	[worried][shouting]	1.210	3	2.48	LOW	[worried][shouting] Itt egy Kém!		
 SCOUT-1081	scout_cloakedspy04.mp3	Kém van!	[worried][shouting]	0.975	2	2.05	LOW	[worried][emphasis] Kém van.		
-SCOUT-1082	scout_cloakedspyidentify01.mp3	Az a felderítő egy kém! Ott van!	[worried][shouting]	1.497	6	4.01	LOW	[scared] Az a felderítő egy kém! [scared][emphasis] Ott van!		
-SCOUT-1083	scout_cloakedspyidentify02.mp3	Az a katona egy kém!	[worried][shouting]	1.628	7	4.30	LOW	[worried] Az a katona egy kém!		
-SCOUT-1084	scout_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[worried][shouting]	1.471	7	4.76	REVIEW	[scared][emphasis] Az a gépágyús egy kém!		
-SCOUT-1085	scout_cloakedspyidentify04.mp3	Az a piró egy kém!	[worried][shouting]	1.680	6	3.57	LOW	[scared] Az a piró egy kém!		
-SCOUT-1086	scout_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[worried][shouting]	1.523	7	4.60	REVIEW	[worried][emphasis] Az a robbantós egy kém!		
+SCOUT-1082	scout_cloakedspyidentify01.mp3	Az a felderítő egy kém! Ott van!	[worried][shouting]	1.497	6	4.01	LOW	[scared] Az a felderítő egy kém. [scared][emphasis] Ott van.		
+SCOUT-1083	scout_cloakedspyidentify02.mp3	Az a katona egy kém!	[worried][shouting]	1.628	7	4.30	LOW	[worried] Az a katona egy kém.		
+SCOUT-1084	scout_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[worried][shouting]	1.471	7	4.76	REVIEW	[scared][emphasis] Az a gépágyús egy kém.		
+SCOUT-1085	scout_cloakedspyidentify04.mp3	Az a piró egy kém!	[worried][shouting]	1.680	6	3.57	LOW	[scared] Az a piró egy kém.		
+SCOUT-1086	scout_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[worried][shouting]	1.523	7	4.60	REVIEW	[worried][emphasis] Az a robbantós egy kém.		
 SCOUT-1087	scout_cloakedspyidentify06.mp3	Ellenséges Kém!	[worried][shouting]	1.471	5	3.40	LOW	[worried][emphasis] Ellenséges Kém.		
-SCOUT-1088	scout_cloakedspyidentify07.mp3	Az a doki egy kém!	[worried][shouting]	1.654	7	4.23	LOW	[worried] Az a doki egy kém!		
+SCOUT-1088	scout_cloakedspyidentify07.mp3	Az a doki egy kém!	[worried][shouting]	1.654	7	4.23	LOW	[worried] Az a doki egy kém.		
 SCOUT-1089	scout_cloakedspyidentify08.mp3	Az a mérnök egy kém!	[worried][shouting]	1.706	6	3.52	LOW	[worried][shouting] Az a mérnök egy kém!		
-SCOUT-1090	scout_cloakedspyidentify09.mp3	Az a mesterlövész egy kém!	[worried][shouting]	1.758	8	4.55	REVIEW	[scared] Az a mesterlövész egy kém!		
+SCOUT-1090	scout_cloakedspyidentify09.mp3	Az a mesterlövész egy kém!	[worried][shouting]	1.758	8	4.55	REVIEW	[scared] Az a mesterlövész egy kém.		
 SCOUT-1091	scout_domination01.mp3	Na, elvertelek, tökfej! Ez az!	[confident][sarcastic]	2.829	10	3.53	LOW	[mocking][confident] Na, elvertelek, tökfej! [mocking][excited] Ez az!		
 SCOUT-1092	scout_domination02.mp3	Ez az!	[confident][sarcastic]	0.818	3	3.67	LOW	[mocking][confident] Ez az!		
 SCOUT-1093	scout_domination03.mp3	Próbálkozol?	[confident][sarcastic][doubtful]	0.948	4	4.22	LOW	[confident][sarcastic][doubtful] Próbálkozol?		
@@ -1127,7 +1127,7 @@ SCOUT-1125	scout_dominationhvy05.mp3	Sashát elviszem steakre. Te kimaradsz!	[co
 SCOUT-1126	scout_dominationhvy06.mp3	Most könnyebb, hájas?!	[disdainful][sarcastic][doubtful]	1.967	5	2.54	LOW	[disdainful][sarcastic][doubtful] Most könnyebb, hájas?		
 SCOUT-1127	scout_dominationhvy07.mp3	Felzabálom a szendvicseidet! Az összeset!	[confident][sarcastic]	3.090	14	4.53	REVIEW	[confident][sarcastic][shouting] Felzabálom a szendvicseidet! [confident][sarcastic][shouting] Az összeset!		
 SCOUT-1128	scout_dominationhvy08.mp3	Szép munka, dagi! Legközelebb salátát!	[confident][sarcastic]	2.620	12	4.58	REVIEW	[confident][sarcastic] Szép munka, dagi. [confident][sarcastic][emphasis] Legközelebb salátát.		
-SCOUT-1129	scout_dominationhvy09.mp3	Hájas! Az ereid se fognak meg egy golyót!	[disdainful][sarcastic]	3.012	13	4.32	LOW	[disdainful][sarcastic][shouting] Hájas! [disdainful][sarcastic][shouting] Az ereid se fognak meg egy golyót!		
+SCOUT-1129	scout_dominationhvy09.mp3	Hájas! Az elmeszesedett ereid sem fogják fel a golyót, mi?	[disdainful][sarcastic]	3.012	13	4.32	LOW	[disdainful][sarcastic][shouting] Hájas! [disdainful][sarcastic][shouting] Az elmeszesedett ereid sem fogják fel a golyót, mi?		
 SCOUT-1130	scout_dominationhvy10.mp3	Kopasz, kövér, hájas! Elvertelek!	[disdainful][sarcastic]	3.587	13	3.62	LOW	[disdainful][mocking] Kopasz, kövér, hájas. [laughing][mocking] Elvertelek.		
 SCOUT-1131	scout_dominationmed01.mp3	Diagnózis: SZAR VAGY!	[disdainful][sarcastic]	1.810	6	3.31	LOW	[disdainful][sarcastic] Diagnózis: SZAR VAGY.		
 SCOUT-1132	scout_dominationmed02.mp3	Húha! A fegyvered gyógyít! Rettegek!	[confident][sarcastic]	3.482	11	3.16	LOW	[confident][sarcastic][emphasis] Húha. [confident][sarcastic][emphasis] A fegyvered gyógyít. [confident][sarcastic][emphasis] Rettegek.		
@@ -1264,10 +1264,10 @@ SCOUT-1262	scout_jeers04.mp3	Ez átkozott hihetetlen!	[disdainful][sarcastic]	1.
 SCOUT-1263	scout_jeers05.mp3	Ez nem történt meg!	[disdainful][sarcastic]	1.236	5	4.05	LOW	[frustrated] Ez nem történt meg.		
 SCOUT-1264	scout_jeers06.mp3	Jégen is szar!	[angry][shouting]	1.340	4	2.99	LOW	[angry][shouting] Jégen is szar!		
 SCOUT-1265	scout_jeers07.mp3	Mind szarok vagytok!	[angry][shouting]	1.680	5	2.98	LOW	[angry][emphasis] Mind szarok vagytok.		
-SCOUT-1266	scout_jeers08.mp3	Mi a franc bajotok van?	[angry][shouting][doubtful]	1.654	7	4.23	LOW	[angry][shouting][doubtful] Mi a franc bajotok van?		
+SCOUT-1266	scout_jeers08.mp3	Mi a franc bajotok van?	[angry][shouting][doubtful]	1.654	7	4.23	LOW	[angry][doubtful][shouting] Mi a franc bajotok van?		
 SCOUT-1267	scout_jeers09.mp3	Jézus!	[disdainful][sarcastic]	1.497	3	2.00	LOW	[frustrated][shouting] Jézus!		
 SCOUT-1268	scout_jeers10.mp3	Ez szar!	[angry][shouting]	1.053	2	1.90	LOW	[angry][shouting] Ez szar!		
-SCOUT-1269	scout_jeers11.mp3	Mi a szent szar ez?!	[angry][shouting][doubtful]	1.236	5	4.05	LOW	[angry][shouting][doubtful] Mi a szent szar ez?!		
+SCOUT-1269	scout_jeers11.mp3	Mi a szent szar ez?!	[angry][shouting][doubtful]	1.236	5	4.05	LOW	[angry][doubtful][shouting] Mi a szent szar ez?!		
 SCOUT-1270	scout_jeers12.mp3	Ez egy átkozott szégyen!	[disdainful][sarcastic]	1.549	6	3.87	LOW	[disdainful][sarcastic] Ez egy átkozott szégyen.		
 SCOUT-1271	scout_laughevil01.mp3	Hahaha	[laughing]	1.105	3	2.71	UNMEASURABLE	[laughing] Hahaha		
 SCOUT-1272	scout_laughevil03.mp3	Hahaha	[laughing]	1.288	3	2.33	UNMEASURABLE	[laughing] Hahaha		
@@ -1293,7 +1293,7 @@ SCOUT-1291	scout_misc03.mp3	Kilapítom a manduládat!	[confident]	2.124	9	4.24	L
 SCOUT-1292	scout_misc04.mp3	Ember, olyan puha a koponyád, hogy ez könnyű!	[confident][shouting]	2.620	14	5.34	REVIEW	[confident][emphasis] Ember, olyan puha a koponyád, hogy ez könnyű!		
 SCOUT-1293	scout_misc05.mp3	Villámkvíz: mennyi idő kinyírni egy hülyét? Bocs, lejárt! Meghaltál!	[confident][shouting]	4.423	19	4.30	LOW	[confident][emphasis][curious] Villámkvíz: mennyi idő kinyírni egy hülyét? [confident][curious][emphasis] Bocs, lejárt! [confident][curious][emphasis] Meghaltál!		
 SCOUT-1294	scout_misc07.mp3	Lassított autóbaleset! Nézem, ahogy kirepülsz a szélvédőn!	[confident][shouting]	4.344	20	4.60	REVIEW	[confident][emphasis] Lassított autóbaleset. [confident][emphasis] Nézem, ahogy kirepülsz a szélvédőn.		
-SCOUT-1295	scout_misc08.mp3	Zárt koporsó, csúfság!	[confident]	2.594	6	2.31	LOW	[confident] Zárt koporsó, csúfság.		
+SCOUT-1295	scout_misc08.mp3	Haver, a csúnyák temetőjében is zárt koporsót kapnál!	[confident]	2.594	6	2.31	LOW	[confident] Haver, a csúnyák temetőjében is zárt koporsót kapnál.		
 SCOUT-1296	scout_misc09.mp3	Mi van, hülye vagy?!	[confident]	1.497	8	5.34	REVIEW	[mocking][doubtful] Mi van, hülye vagy?		
 SCOUT-1297	scout_moveup01.mp3	Feljebb, feljebb!	[determined][shouting]	1.053	4	3.80	LOW	[determined][emphasis] Feljebb, feljebb.		
 SCOUT-1298	scout_moveup02.mp3	Feljebb!	[determined][shouting]	0.922	4	4.34	LOW	[determined][emphasis] Feljebb.		
@@ -1324,7 +1324,7 @@ SCOUT-1322	scout_mvm_resurrect02.mp3	Bamm, visszajöttem!	[satisfied][excited]	1
 SCOUT-1323	scout_mvm_resurrect03.mp3	Visszajöttem, tesó!	[satisfied][excited]	1.445	6	4.15	LOW	[satisfied][excited] Visszajöttem, tesó!		
 SCOUT-1324	scout_mvm_resurrect04.mp3	A halál semmi!	[satisfied][excited]	1.236	6	4.85	REVIEW	[satisfied][excited][emphasis] A halál semmi!		
 SCOUT-1325	scout_mvm_resurrect05.mp3	Kapjál ebből, Halál!	[satisfied][excited]	1.183	4	3.38	LOW	[satisfied][mocking] Kapjál ebből, Halál!		
-SCOUT-1326	scout_mvm_resurrect06.mp3	Túl szép vagyok meghalni!	[satisfied][excited]	1.340	7	5.22	REVIEW	[satisfied][excited] Túl szép vagyok meghalni!		
+SCOUT-1326	scout_mvm_resurrect06.mp3	Túl helyes vagyok ahhoz, hogy meghaljak!	[satisfied][excited]	1.340	7	5.22	REVIEW	[satisfied][excited] Túl helyes vagyok ahhoz, hogy meghaljak!		
 SCOUT-1327	scout_mvm_resurrect07.mp3	Visszajöttem!	[satisfied][excited]	1.157	4	3.46	LOW	[satisfied][excited] Visszajöttem!		
 SCOUT-1328	scout_mvm_resurrect08.mp3	A halálhírem átkozott nagy kamu volt!	[satisfied][excited]	2.019	11	5.45	REVIEW	[satisfied][excited] A halálhírem átkozott nagy kamu volt!		
 SCOUT-1329	scout_needdispenser01.mp3	Adagoló kell ide!	[confident]	1.262	6	4.75	REVIEW	[confident][emphasis] Adagoló kell ide.		
@@ -1536,7 +1536,7 @@ SCOUT-1534	taunts/scout/scout_aerobic_pos_45.mp3	Nyírjuk a kalóriát!	[proud]	
 SCOUT-1535	taunts/scout/scout_aerobic_pos_52.mp3	A fű nő, a madár repül, és tesó, a Felderítő gyúr!	[proud]	4.162	17	4.08	LOW	[proud][emphasis] A fű nő, a madár repül, és tesó, a Felderítő gyúr!		
 SCOUT-1536	taunts/scout/scout_aerobic_pos_53.mp3	Csorog a víz! Érzem az égést!	[determined][shouting]	2.202	8	3.63	LOW	[determined][emphasis] Csorog a víz. [determined][emphasis] Érzem az égést.		
 SCOUT-1537	taunts/scout/scout_aerobic_pos_54.mp3	Csorog a víz! Átkozottul ég!	[determined][shouting]	2.202	7	3.18	LOW	[determined] Csorog a víz. [determined] Átkozottul ég.		
-SCOUT-1538	taunts/scout/scout_aerobic_pos_55.mp3	Érzed az égést? Én igen! Nyomd tovább! Ó, ég! ÉG!	[determined][shouting]	5.102	16	3.14	LOW	[determined][shouting][curious] Érzed az égést? [determined][curious][shouting] Én igen! [determined][curious][shouting] Nyomd tovább! [excited][shouting] Ó, ég! [excited][shouting] ÉG!		
+SCOUT-1538	taunts/scout/scout_aerobic_pos_55.mp3	Érzed az égést? Én igen! Nyomd tovább! Ó, ég! ÉG!	[determined][shouting]	5.102	16	3.14	LOW	[determined][curious][shouting] Érzed az égést? [determined][curious][shouting] Én igen! [determined][curious][shouting] Nyomd tovább! [excited][shouting] Ó, ég! [excited][shouting] ÉG!		
 SCOUT-1539	taunts/scout/scout_aerobic_pos_62.mp3	Feljegyzés: te vagy az edzőterem királya!	[proud]	4.919	13	2.64	LOW	[proud][emphasis] Feljegyzés: te vagy az edzőterem királya!		
 SCOUT-1540	taunts/scout/scout_aerobic_pos_65.mp3	Higgy magadban! És az álmaidban! Álmodj magadról!	[proud]	4.658	15	3.22	LOW	[proud] Higgy magadban. [proud] És az álmaidban. [proud] Álmodj magadról.		
 SCOUT-1541	taunts/scout/scout_aerobic_pos_67.mp3	Soha ne állj meg! Higgy az álmaidban!	[proud]	2.672	10	3.74	LOW	[proud] Soha ne állj meg! [proud][emphasis] Higgy az álmaidban!		

@@ -73,3 +73,9 @@ def test_source_text_prefers_the_official_english_over_the_whisper_transcript():
     assert T.source_text("official line!", "whisper line") == "official line!"
     assert T.source_text("[Textless]", "whisper line!") == "whisper line!"
     assert T.source_text("", "") == ""
+
+
+def test_merged_group_is_deduplicated_and_capped_at_three_tags():
+    assert T.fix_groups("[angry][shouting][doubtful][shouting] Hé!") == "[angry][doubtful][shouting] Hé!"
+    assert T.fix_groups("[disdainful][sarcastic][shouting][doubtful][shouting] Hé!") == "[disdainful][sarcastic][shouting] Hé!"
+    assert T.fix_groups("[calm][curious] Hé! [angry][emphasis] Na!") == "[calm][curious] Hé! [angry][emphasis] Na!"     # fine groups stay
