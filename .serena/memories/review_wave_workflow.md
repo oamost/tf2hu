@@ -1,4 +1,4 @@
-# Review wave workflow (2026-11-27) - see agent/HANDOFF.md for the full version
+# Review wave workflow (2026-11-27) - full version: `git log -p agent/HANDOFF.md` (file removed 2026-12-08)
 
 - Owner reviews speaker by speaker in the dashboard (autosave, finals locked). On his report: `run.apply_review finalize --speaker X` (LLM-only), then handle rejects with
   `bash run/apply_review.sh X <round>` (plan/retext/keep/F5/Drama3 candidates/select/rvc/record); text-changing comments need `fix_work/X.r<N>.text_overrides.tsv` (+ also_f5.txt).

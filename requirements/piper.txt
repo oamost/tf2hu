@@ -1,9 +1,0 @@
-# Pinned requirements for thirdparty/piper_env (Piper Hungarian voices -> native reference clips for F5, README III.9).
-# Rebuild: python -m run.piper_env   (uv venv, Python 3.12, CPU only)
-flatbuffers==25.12.19
-numpy==2.5.5
-onnxruntime==1.32.0
-packaging==26.4
-pathvalidate==3.3.1
-piper-tts==1.8.0
-protobuf==7.36.2

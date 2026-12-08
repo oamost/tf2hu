@@ -68,16 +68,12 @@ A `rebuild.sh` a review v2 előtti láncot írja le (egy modell/beszélő, nincs
 ## Pipeline
 
 ```
-I. extrakció → II. RVC-tanítás (26 modell: ember + robot) → III. Drama 3 TTS + Whisper-kapu → javítás
+I. extrakció → II. RVC-tanítás (26 modell: ember + robot) → III. Drama 3 TTS + Whisper-kapu
    → [review v2: sor-átnézés → 3 Drama 3 változat/klip (bulk1, round2, extra)] → IV. RVC-konverzió → V. isolator → VI. mastering → (kódolás → telepítés, owner)
-                                                         │
-          javítás: csendvágás → két-ASR besorolás ┬─ kiejtési hiba (egy magyar szó angolos közelítéssel) ─→ F5-TTS (anyanyelvi referencia, több seed)
-                                                  ├─ csendvágott klip ─→ SOHA nem F5, csak vágás
-                                                  └─ minden más hiba (hallucináció, hurok, lenyelt/extra szó, ASR-eltérés) ─→ Drama 3 újrapróba (≤ 5 kör)
-                                                 klipenként mindig a Whisper szerint jobb take marad (a régi a `_takes/`-ben)
+          kapu: Whisper-hu (+ BuzzASR, Canary mint 2. és 3. vélemény), vékonyság, érzelem-delta; klipenként a jobb take marad (a régi a `_takes/`-ben)
 ```
 
-A review v2-ben **az F5 megszűnt**: a javító körök 3 Drama 3 jelöltet (3 seed) készítenek; a másodszor is elutasított klipnél az LLM szószintű átfogalmazást ír (`reword`), és az „érzelemszegény” klipekhez 3 tagvariációt.
+A javítás a review v2-ben **egyetlen úton megy, az F5 megszűnt** (kódja és környezete törölve 2026-12-08): a javító körök 3 Drama 3 jelöltet (3 seed) készítenek; a másodszor is elutasított klipnél az LLM szószintű átfogalmazást ír (`reword`), és az „érzelemszegény” klipekhez 3 tagvariációt.
 A stratégia és az owner döntések indoklása: [docs/DECISIONS.md](docs/DECISIONS.md). Röviden: a Horseman, Monoculus, robotok és sfx klipjei változatlanul települnek, a hosszabb klipek ≤ +20 %-kal gyorsulnak az eredeti hosszra,
 a lecserélt VO a hivatalos szervereken is működik (`tf/custom`), az RVC-kapu ki van kapcsolva, a végső minőségellenőrzés **emberi**, a dashboardon.
 
@@ -94,7 +90,7 @@ a lecserélt VO a hivatalos szervereken is működik (`tf/custom`), az RVC-kapu 
 
 | Könyvtár | Tartalom |
 |---|---|
-| `thirdparty/` | környezetek (`venv`, `rvc_env`, `alt_tts_env`, `gate_env`, `isolator_env`, `piper_env`; opcionálisan `pw_env` + `pw_browsers`), modellek (`audeering-emotion/`, `drama3-gguf/`, `voice-isolator/` …), az audio.cpp build, cache-ek, `tmp/` |
+| `thirdparty/` | környezetek (`venv`, `rvc_env`, `gate_env`, `isolator_env`, `canary_env`; opcionálisan `pw_env` + `pw_browsers`), modellek (`audeering-emotion/`, `drama3-gguf/`, `voice-isolator/` …), az audio.cpp build, cache-ek, `tmp/` |
 | `input/` | az eredeti angol VO, bájtra azonos a VPK-val (12 728 fájl) |
 | `rvc/dataset/`, `rvc/models/` | beszélőnkénti tanítóadat (a 9 zsoldosnál `<név>_human` / `<név>_robot` szétválasztva); a kész modellek (`model.pth`, `index.faiss`, `provenance.txt`) |
 | `tts/<beszélő>/` | a magyar klipek (az érvényes take); a régebbi take-ek: `_takes/<klip>.attempt<N>.wav` |
@@ -111,18 +107,17 @@ A TF2 helyét a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game
 
 | Terület | Modulok |
 |---|---|
-| Alap | `common/paths.py` (minden útvonal), `common/tts_lexicon.py`, `run/bootstrap.py` (hash-pinelt letöltések), `run/audiocpp_pins.py`, `run/{rvc,alt_tts,gate,isolator,piper}_env.py`, `run/build_audiocpp.sh`, `rebuild.sh`, `requirements/*.txt` |
+| Alap | `common/paths.py` (minden útvonal), `common/tts_lexicon.py`, `run/bootstrap.py` (hash-pinelt letöltések), `run/audiocpp_pins.py`, `run/{rvc,gate,isolator}_env.py` (a `canary_env` kézzel épül: `requirements/canary.txt`), `run/build_audiocpp.sh`, `rebuild.sh`, `requirements/*.txt` |
 | I. extrakció, adat | `mapping/{extract_audio,roster,lines,asr_english,rvc_dataset}.py`, `mapping/{nonspeech_rules,tts_lexicon,speech_overrides,keep_original,tf2_glossary_hu}.tsv`, `translation/*.tsv` |
 | II. RVC-tanítás | `run/{rvc_step,rvc_train,rvc_split_datasets,robot_params,pitch_plan,pitch_tune}.py`, `run/rvc_all.sh`, `run/rvc_status.py` |
 | III. TTS | `pipeline/{drama3_adapter,drama3_binding,drama3_tags,sentence_tags,synthesis_request,take_lineage,two_voice}.py`, `run/{tts_batch,tts_verify,tts_missing,tts_inputs}.py`, `run/tts_all.sh` |
-| Javítás | `pipeline/{gap_compact,pron_class,fallback_tts}.py`, `run/{pron_check,fallback_run,make_native_refs,reeval_verify,restore_missing}.py`, `run/{repair_all,fix_loop,native_f5,finish_repairs,resume_repairs}.sh` (a F5-javító lánc a review v2 előtti) |
-| Review v2: sor-átnézés, ellenőrzők | `run/emotion_tags.py` (chunkok `tempo` oszloppal, `prep`/`apply`), `run/line_rules.py`, `run/tf2_glossary.py`, `run/tf2_phonemes.py`, `run/tf2_line_audit.py`, `run/d3_lexicon.py`, `run/emotion_meter.py` (CPU, EN↔HU különbség), `run/emotion_cues.py`, `run/word_flags.py`, `run/voice_metrics.py` |
-| Mérők (2026-12 bővítés) | `run/asr_alt.py` (második magyar ASR: `BuzzASR/hungarian`, ugyanaz a felület, mint `tts_verify.whisper_transcriber`), `run/asr_canary.py` (harmadik: `nvidia/canary-1b-v2`, külön `thirdparty/canary_env` NeMo-környezet; a sima Whisper-nél nem egyértelműen jobb, harmadik véleménynek), `pipeline/speaker_embed_redimnet.py` + `pipeline/redimnet2_vendor/` (ReDimNet2+ beszélő-hasonlítás az ECAPA mellé, összehasonlító CLI a saját adatainkon); a döntési szabály: új mérő csak akkor kerül a kapuba, ha a saját klipjeinken mérve egyértelműen jobb (az UTMOSv2 ezen elbukott és törölve, a ReDimNet2+ kiértékelés nélkül eltávolítva) |
+| Javítás | `pipeline/{gap_compact,pron_class}.py`, `run/{pron_check,reeval_verify,restore_missing}.py` (az F5-javító lánc törölve) |
+| Review v2: sor-átnézés, ellenőrzők | `run/emotion_tags.py` (chunkok `tempo` oszloppal, `prep`/`apply`), `run/tf2_glossary.py`, `run/tf2_phonemes.py`, `run/tf2_line_audit.py`, `run/d3_lexicon.py`, `run/emotion_meter.py` (CPU, EN↔HU különbség), `run/emotion_cues.py`, `run/word_flags.py`, `run/voice_metrics.py` |
+| Mérők (2026-12 bővítés) | `run/asr_alt.py` (második magyar ASR: `BuzzASR/hungarian`, ugyanaz a felület, mint `tts_verify.whisper_transcriber`), `run/asr_canary.py` (harmadik: `nvidia/canary-1b-v2`, külön `thirdparty/canary_env` NeMo-környezet; a sima Whisper-nél nem egyértelműen jobb, harmadik véleménynek); a döntési szabály: új mérő csak akkor kerül a kapuba, ha a saját klipjeinken mérve egyértelműen jobb (az UTMOSv2 ezen elbukott és törölve, a ReDimNet2+ kiértékelés nélkül eltávolítva) |
 | Meghallgatás | `run/round2_listen.py` (beszélőnként N véletlen klip: eredeti angol, majd A/B/C) |
 | Review v2: a GPU-sor | `run/gpu_queue.{py,sh}` (`./gpu.sh`), `run/apply_review.{py,sh}` (javítókör: Drama 3 jelöltek → RVC → izolátor → mastering), `run/reconvert_candidates.py`, `run/review_ready.py`, `run/review_en.py`, `run/preview_master.py` |
 | IV–VI | `pipeline/{rvc_convert,rvc_batch,rvc_sweep,rvc_seed,rvc_gate,speaker_sim,voice_isolator,mastering,master_gate,encode_final}.py`, `run/install_dub.py` |
 | Értékelő dashboard | `dashboard/` (ASP.NET Core MVC + SQLite), `review.html`, `review.sh` |
-| Elavult (a `gpu_queue` leváltotta, törlés nem történt) | `run/to_rvc{,_supervisor}.sh`, `run/to_rvc_status.py`, `run/{after_bulk,after_bulk2,after_chain,bulk_regen,bulk_regen2,extra_variants,finish_all,gpu_chain}.sh`, `run/scan_f5.sh` |
 
 ## Parancsok
 
@@ -160,7 +155,7 @@ A megjegyzések osztályai (`run/apply_review.py`): „maradjon az (eredeti) ang
 (klipenként 3, 3 seeddel; a másodszori elutasításnál `reword`: az LLM szószintű átfogalmazást ír a `fix_work/<sp>.r<N>.text_overrides.tsv`-be). A Whisper-ítélet, a hossz és a **vékonyság-mérték** (300 Hz alatti energiaarány) alapján a legjobb kerül be,
 a régi take a `_takes/review/` alá; az érintett klipek RVC-újrakonvertálása, a javítás a `fixes` táblába kerül (sárga jelzés). **Az elfogadott klipekhez a folyamat soha nem nyúl.**
 
-Python: a projekt-venv (`thirdparty/venv/bin/python`), a Whisper/RVC/torch-os lépések `thirdparty/rvc_env/bin/python`, az F5 `alt_tts_env`, a hasonlóság `gate_env`, az isolator `isolator_env`.
+Python: a projekt-venv (`thirdparty/venv/bin/python`), a Whisper/RVC/torch-os lépések `thirdparty/rvc_env/bin/python`, a hasonlóság `gate_env`, az isolator `isolator_env`, a Canary `canary_env`.
 Modulként, a repó gyökeréből futtatunk (`python -m run.x`); a közös útvonalmodul: `from common import paths`.
 
 ## Feladatok (nyitott munka)

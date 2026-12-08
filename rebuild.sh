@@ -3,9 +3,9 @@
 #
 #   ./rebuild.sh --list                 # the stages with rough durations
 #   ./rebuild.sh --dry-run              # print every command, run nothing (except the read-only prerequisite check)
-#   ./rebuild.sh                        # stages 0-8 (everything up to the repaired Hungarian TTS)
+#   ./rebuild.sh                        # stages 0-7 (everything up to the Hungarian TTS; the review-v2 phase is `./gpu.sh resume`, run/gpu_queue.sh)
 #   ./rebuild.sh --through package      # ... up to and including a stage
-#   ./rebuild.sh --only repair          # one stage;  --from STAGE  starts there
+#   ./rebuild.sh --only tts             # one stage;  --from STAGE  starts there
 #   ./rebuild.sh --install --yes        # also write the overlay into the game (stage "install" only runs with --install)
 #
 # Every stage is resumable/idempotent: finished work is skipped, so an interrupted run is simply started again.
@@ -22,17 +22,16 @@ ISO_PY="$THIRD/isolator_env/bin/python"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 SPEAKERS="${SPEAKERS:-heavy scout soldier merasmus administrator demoman sniper spy engineer medic pauling wheatley blutarch redmond bombinomicon pyro mann_brothers}"
 
-STAGES=(check init envs audiocpp download data rvc tts repair convert isolate master package install)
+STAGES=(check init envs audiocpp download data rvc tts convert isolate master package install)
 declare -A DESC=(
   [check]="read-only prerequisite check (tools, GPU, TF2 installation)                      ~1 min"
   [init]="data directories, TF2 discovery, project venv                                     ~2 min"
-  [envs]="rvc_env (+RVC checkout), gate_env (ECAPA), isolator_env, piper_env                 ~10 min, ~10 GB download"
+  [envs]="rvc_env (+RVC checkout), gate_env (ECAPA), isolator_env                           ~10 min, ~10 GB download"
   [audiocpp]="build audio.cpp (Drama 3 engine) from source + pins.json  (UNTESTED on a new box) ~30 min"
-  [download]="hash-pinned model downloads (Drama 3 GGUF 25.6 GB, Whisper x2, F5, RVC, ...) + F5 env ~1-3 h, ~45 GB"
+  [download]="hash-pinned model downloads (Drama 3 GGUF 25.6 GB, Whisper x2, RVC, ...)                ~1-3 h, ~45 GB"
   [data]="extract the VO from the game, per-line table, English Whisper transcripts, RVC data ~1 h"
   [rvc]="train one RVC model per speaker, 17 speakers (batch 10, ~15000 steps each)          ~25-30 h GPU"
   [tts]="Drama 3 synthesis of all ~11.7k Hungarian lines + Whisper gate                       ~12 h GPU"
-  [repair]="gap cutting, two-ASR classification, F5 (native reference), Drama 3 retakes        ~10-15 h GPU"
   [convert]="RVC parameter sweep + conversion + gate  (code ready, never run on real data)    ~3-4 h GPU"
   [isolate]="voice isolator (optional: ISOLATE=1; only if it measurably helps)                ~1 h"
   [master]="loudness + speed-up (<= +20 %) to the original length + Whisper check            ~1 h CPU"
@@ -40,7 +39,7 @@ declare -A DESC=(
   [install]="copy the pack into <game>/tf/custom/tf2hu_hungarian_vo (needs --install)         ~5 min"
 )
 
-DRY=0; FROM=""; THROUGH="repair"; ONLY=""; YES=0; INSTALL=0; LIST=0
+DRY=0; FROM=""; THROUGH="tts"; ONLY=""; YES=0; INSTALL=0; LIST=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1 ;; --list) LIST=1 ;; --yes) YES=1 ;; --install) INSTALL=1; THROUGH="install" ;;
@@ -86,21 +85,19 @@ stage_init() {
   run uv pip install --python "$PY" -r requirements/base.txt
 }
 
-# Order matters: the RVC checkout must exist before the RVC weights are downloaded INTO it, the F5 env builder
-# hashes the F5 weights (so they must be downloaded first), and audio.cpp must be built before the final check.
+# Order matters: the RVC checkout must exist before the RVC weights are downloaded INTO it
+# and audio.cpp must be built before the final check.
 stage_envs() {
   run "$PY" -m run.rvc_env
   run "$PY" -m run.gate_env
   run "$PY" -m run.isolator_env
-  run "$PY" -m run.piper_env
 }
 
 stage_audiocpp() { run bash run/build_audiocpp.sh $([ "$DRY" = 1 ] && echo --dry-run); }
 
 stage_download() {
-  # first pass is tolerant: artifacts that are created by a builder (F5 env) are still missing here
+  # first pass is tolerant: artifacts that are created by a builder are still missing here
   if [ "$DRY" = 1 ]; then echo "+ $PY -m run.bootstrap --download   (tolerant first pass)"; else "$PY" -m run.bootstrap --download || true; fi
-  run "$PY" -m run.alt_tts_env
   run "$PY" -m run.bootstrap --check
 }
 
@@ -116,10 +113,8 @@ stage_data() {
 stage_rvc() { run sh run/rvc_all.sh; }   # RESUME=1 continues an interrupted run
 
 stage_tts() {
-  run bash run/tts_all.sh   # synthesis, missing-line fill (new seeds), Whisper gate; retakes are done in the repair stage
+  run bash run/tts_all.sh   # synthesis, missing-line fill (new seeds), Whisper gate
 }
-
-stage_repair() { run bash run/repair_all.sh; }
 
 stage_convert() {
   run "$GATE_PY" -m pipeline.speaker_sim calibrate

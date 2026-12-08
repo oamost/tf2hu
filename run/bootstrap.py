@@ -49,17 +49,8 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("rvc_pretrained_d48k", "rvc/assets/pretrained_v2/f0D48k.pth", 142_875_703, "2269b73c7a4cf34da09aea99274dabf99b2ddb8a42cbfb065fb3c0aa9a2fc748", "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/pretrained_v2/f0D48k.pth"),
     DeclaredArtifact("rvc_rmvpe", "rvc/assets/rmvpe/rmvpe.pt", 181_184_272, "6d62215f4306e3ca278246188607209f09af3dc77ed4232efdd069798c4ec193", "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt"),
     DeclaredArtifact("whisper_large_v3", "whisper-large-v3/model.safetensors", 3_087_130_976, "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95", "https://huggingface.co/openai/whisper-large-v3/resolve/main/model.safetensors"),
-    # III.9 Hungarian fallback TTS (run/alt_tts_env.py): F5-TTS Hungarian fine-tune
-    # (Maxdorger29/f5-tts-hungarian, CC-BY-NC-4.0, F5-TTS v1 Base) + its vocos vocoder
-    # (charactr/vocos-mel-24khz). Pinned by SHA-256, not by HF revision.
-    DeclaredArtifact("f5_tts_hungarian_checkpoint", "f5-tts-hungarian/model_last_final.safetensors", 671_699_880, "e0faed30c66650c5b321d6dccdbd0b53e672ba65cf16afa681e66dda95b22b1c", "https://huggingface.co/Maxdorger29/f5-tts-hungarian/resolve/main/model_last_final.safetensors"),
-    DeclaredArtifact("f5_tts_hungarian_vocab", "f5-tts-hungarian/vocab.txt", 228, "6d234b4abf247e977fb98521052fcb569a065447aa0ec312d6642878b8d316ac", "https://huggingface.co/Maxdorger29/f5-tts-hungarian/resolve/main/vocab.txt"),
-    DeclaredArtifact("f5_tts_hungarian_config", "f5-tts-hungarian/config.json", 1_374, "13cb7afbff3890b48e48d17dcd6afa68301937daf367c5eb4b053f2b29e85c69", "https://huggingface.co/Maxdorger29/f5-tts-hungarian/resolve/main/config.json"),
-    DeclaredArtifact("f5_vocos_config", "vocos-mel-24khz/config.yaml", 461, "da9033922f969a47f0c160010226919e59f27761fd5066f3828d46de6650b0fc", "https://huggingface.co/charactr/vocos-mel-24khz/resolve/main/config.yaml"),
-    DeclaredArtifact("f5_vocos_weights", "vocos-mel-24khz/pytorch_model.bin", 54_365_991, "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a", "https://huggingface.co/charactr/vocos-mel-24khz/resolve/main/pytorch_model.bin"),
-    DeclaredArtifact("alt_tts_venv_python", "alt_tts_env/bin/python"),
-    # Whisper large-v3 (generic gate), its Hungarian fine-tune (pron_check second ASR) and the Piper Hungarian voices
-    # (native reference clips for F5); hash-pinned, `python -m run.bootstrap --download` fetches whatever is missing.
+    # Whisper large-v3 (generic gate), its Hungarian fine-tune (pron_check second ASR); hash-pinned,
+    # `python -m run.bootstrap --download` fetches whatever is missing.
     DeclaredArtifact("wlv3_added_tokens_json", "whisper-large-v3/added_tokens.json", 34_648, "3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0", "https://huggingface.co/openai/whisper-large-v3/resolve/main/added_tokens.json"),
     DeclaredArtifact("wlv3_config_json", "whisper-large-v3/config.json", 1_272, "ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b", "https://huggingface.co/openai/whisper-large-v3/resolve/main/config.json"),
     DeclaredArtifact("wlv3_generation_config_json", "whisper-large-v3/generation_config.json", 3_903, "fbdfa70135de9b1d31553393f14e80aaeb1936ea36576b2ba864055943c09d23", "https://huggingface.co/openai/whisper-large-v3/resolve/main/generation_config.json"),
@@ -86,10 +77,6 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     DeclaredArtifact("wlv3hu_tokenizer_json", "whisper-large-v3-hu/tokenizer.json", 2_480_617, "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/tokenizer.json"),
     DeclaredArtifact("wlv3hu_tokenizer_config_json", "whisper-large-v3-hu/tokenizer_config.json", 282_843, "844b642c73a91359722f47b35705f7174686df33d252695d8572cf9ac03a6389", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/tokenizer_config.json"),
     DeclaredArtifact("wlv3hu_vocab_json", "whisper-large-v3-hu/vocab.json", 1_036_558, "e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387", "https://huggingface.co/Trendency/whisper-large-v3-hu/resolve/main/vocab.json"),
-    DeclaredArtifact("piper_hu_hu_imre_medium_onnx", "piper-voices/hu_HU-imre-medium.onnx", 63_221_984, "bcec8e6e5404baca0fcaf2895da4d02d414d3340b9f80bd94a2112b5c67061ae", "https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx"),
-    DeclaredArtifact("piper_hu_hu_imre_medium_onnx_json", "piper-voices/hu_HU-imre-medium.onnx.json", 6_106, "76255f7f3e37ef4f8c10a3685ba1b6727647a002e902fcafa2a0e2ee233a05f1", "https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx.json"),
-    DeclaredArtifact("piper_hu_hu_berta_medium_onnx", "piper-voices/hu_HU-berta-medium.onnx", 63_221_984, "dfab34c778ca19b3c8aa9a87dc1f542def96810419920f51330567093068478b", "https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx"),
-    DeclaredArtifact("piper_hu_hu_berta_medium_onnx_json", "piper-voices/hu_HU-berta-medium.onnx.json", 6_109, "82683edde9a71a9779660bfa5b06e277236d8c196dc75141d363a00c8aac8efa", "https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx.json"),
     # Second Hungarian ASR opinion next to the Whisper gate (run/asr_alt.py): BuzzASR/hungarian, a
     # Whisper-large-v3 fine-tune (MIT). Pinned to the HF repo revision 4c7e9c3 (2026-09-22).
     DeclaredArtifact("buzzasr_hungarian_model", "buzzasr-hungarian/model.safetensors", 3_087_130_976, "ceb63df7a78f6c4ef0596db282d966d9ae5bdee285843f8dd1493b5c3926db03", "https://huggingface.co/BuzzASR/hungarian/resolve/4c7e9c3aeb59fb7c55711d410ff118942e9d6d50/model.safetensors"),

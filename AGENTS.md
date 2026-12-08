@@ -1,6 +1,6 @@
 # tf2hu agent notes
 
-Hungarian dub of Team Fortress 2 (Drama 3 TTS + F5 fallback + per-speaker RVC). Read `README.md` (state, task table, data layout, commands)
+Hungarian dub of Team Fortress 2 (Drama 3 TTS + per-speaker RVC). Read `README.md` (state, task table, data layout, commands)
 and then `agent/STATE.md` (running jobs, next steps) at the start of every session. "Continue the work" means: resume from `agent/STATE.md`,
 do not restart finished tasks.
 
@@ -13,18 +13,18 @@ do not restart finished tasks.
 
 ## Running things
 - Python: always `/data/project/tf2hu/thirdparty/venv/bin/python` (`python3` has no numpy/pytest). Run tools as `-m` modules from the repo root.
-  Whisper/RVC use `thirdparty/rvc_env/bin/python`, F5 `alt_tts_env`, similarity `gate_env`, isolator `isolator_env` (separate torch versions: never mix).
+  Whisper/RVC use `thirdparty/rvc_env/bin/python`, similarity `gate_env`, isolator `isolator_env`, Canary `canary_env` (separate torch versions: never mix). The F5/Piper environments were removed (F5 is abolished).
 - Tests: `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` (509 pass). Tests must be hermetic: never read the real `state/` (a test that did broke once the sweep wrote `state/rvc_params/heavy.json`).
 - `pgrep`/`pkill -f` patterns match your own shell command line too: use the `[p]attern` form in a separate call, or kill by PID. Never put `pkill -f` and the script path in one command.
 
 ## The GPU (one 24 GB card, ~23.5 GB usable, shared)
 - One GPU pipeline step at a time. The local Qwen server holds the GPU when it runs (~24 GB): Drama 3 / Whisper / RVC jobs start only after the owner stops it (`./gpu.sh status` shows the queue; never share the GPU without the owner's approval).
-- Measured VRAM: Drama 3 ~21 GB (alone), Whisper 5.6 GB at batch 8 (3 shards), F5 1.4 GB (8 processes), RVC training 10-11 GB, RVC conversion up to ~11 GB,
+- Measured VRAM: Drama 3 ~21 GB (alone), Whisper 5.6 GB at batch 8 (3 shards), RVC training 10-11 GB, RVC conversion up to ~11 GB,
   **RVC sweep up to ~13 GB** (Whisper + RVC call). **Two RVC lanes hit CUDA OOM** (2026-11-27): keep `RVC_LANES=1`; measure before ever raising it.
-- Background jobs run `nice -n 15`; the desktop must stay responsive (F5 <= 8 processes, Whisper 3 shards).
+- Background jobs run `nice -n 15`; the desktop must stay responsive (Whisper 3 shards).
 
 ## Current pipeline state (2026-12-08)
-- The F5 repair chain and the old RVC chain (`run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`, `state/to_rvc/`) are finished and superseded by the review-v2 GPU queue below; their scripts stay only as history.
+- The F5 repair chain (code and environments removed 2026-12-08) and the old RVC chain (`run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`, `state/to_rvc/`) are finished and superseded by the review-v2 GPU queue below; their scripts were deleted (git history has them, tag `pre-cleanup-20261208`).
 - Models: Drama 3 GGUF **V2** (the V1 file is deleted), audio.cpp **v0.9.7**, RVC `81eed5e` (origin/main tip). Both Drama 3 pieces run on the GPU for the first time when the queue resumes; if it stops with a pin or OOM error, say so, do not work around it.
 - **Never use the GPU on your own** (not for tests, A/Bs or builds): the owner pauses and resumes the queue with `./gpu.sh pause|resume`; do it only on his word. The dashboard server starts only on his request (`./review.sh start`).
 - What a newer model/version replaces is deleted, not archived (owner, 2026-12-08). Disk: check `df -h /data` before downloads; `/project` has ~335 GB free.

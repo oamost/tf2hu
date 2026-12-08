@@ -7,9 +7,9 @@ futást egyszerűen újraindítunk.
 git clone <remote> /project/tf2hu && cd /project/tf2hu
 ./rebuild.sh --list                  # a lépések és a becsült idők
 ./rebuild.sh --dry-run               # kiírja az összes parancsot, nem futtat semmit (az előfeltétel-ellenőrzés kivételével, ami csak olvas)
-./rebuild.sh                         # 0-8. lépés: a javított magyar TTS-ig
+./rebuild.sh                         # 0-7. lépés: a magyar TTS-ig (a review v2 fázis: `./gpu.sh resume`)
 ./rebuild.sh --through package       # ... a csomagolásig (az RVC-konverzióval, mastering-gel)
-./rebuild.sh --only repair           # egy lépés;  --from STAGE  onnan indul
+./rebuild.sh --only tts              # egy lépés;  --from STAGE  onnan indul
 ./rebuild.sh --install --yes         # a játékmappába is telepít (az `install` lépés csak ezzel fut)
 ```
 
@@ -36,26 +36,25 @@ Arch: `pacman -S uv git curl ffmpeg rubberband cmake ninja gcc cuda` (a CUDA 13.
 |---|---|---|---|
 | 0 | `check` | csak olvas: eszközök, GPU, TF2 megtalálása, lemez | 1 perc |
 | 1 | `init` | adatkönyvtárak, TF2-felfedezés, projekt-venv (Python 3.13, `requirements/base.txt`) | 2 perc |
-| 2 | `envs` | `rvc_env` (+RVC-checkout), `gate_env` (ECAPA), `isolator_env`, `piper_env` | ~10 perc |
+| 2 | `envs` | `rvc_env` (+RVC-checkout), `gate_env` (ECAPA), `isolator_env` | ~10 perc |
 | 3 | `audiocpp` | `run/build_audiocpp.sh`: audio.cpp v0.9.7 (b913f2e) fordítása CUDA-val, kitelepítés, **`pins.json`** | ~30 perc |
-| 4 | `download` | `run.bootstrap --download`: hash-pinelt modellek (Drama 3 GGUF 25,6 GB, Whisper large-v3 és -hu, F5 magyar, RVC előtanított, voice-isolator, ECAPA, Piper hangok), majd az F5-env | 1–3 óra |
+| 4 | `download` | `run.bootstrap --download`: hash-pinelt modellek (Drama 3 GGUF 25,6 GB, Whisper large-v3 és -hu, RVC előtanított, voice-isolator, ECAPA, BuzzASR, Canary) | 1–3 óra |
 | 5 | `data` | a VO kinyerése bájtra azonosan, per-sor tábla, angol Whisper-átirat, RVC-tanítóadat | ~1 óra |
 | 6 | `rvc` | 17 RVC-modell betanítása (`run/rvc_all.sh`) | 25–30 óra GPU |
 | 7 | `tts` | Drama 3 szintézis + Whisper-kapu (`run/tts_all.sh`) | ~12 óra GPU |
-| 8 | `repair` | csendvágás, kétféle ASR besorolás, F5 anyanyelvi referenciával, Drama 3 újrapróba (`run/repair_all.sh`) | 10–15 óra GPU |
-| 9 | `convert` | RVC paraméter-sweep + konverzió (a kapu a 2026-11-27-i owner döntés óta kikapcsolva; `RVC_GATE=1` visszakapcsolja). A hibatűrő futtatás: `run/to_rvc_supervisor.sh` (jelzőfájlok, újrapróbák); a `rebuild.sh --only convert` az egyszerű, soros változat | 3–4 óra GPU |
-| 10 | `isolate` | voice isolator (opcionális, `ISOLATE=1`) | ~1 óra |
-| 11 | `master` | hangerő + gyorsítás (≤ +20 %) az eredeti hosszra + Whisper-ellenőrzés | ~1 óra CPU |
-| 12 | `package` | kódolás az eredeti formátumra és útvonalra (`pack/`) | ~30 perc |
-| 13 | `install` | a csomag másolása a `tf/custom/tf2hu_hungarian_vo` alá (csak `--install`) | ~5 perc |
+| 8 | `convert` | RVC paraméter-sweep + konverzió (a kapu a 2026-11-27-i owner döntés óta kikapcsolva; `RVC_GATE=1` visszakapcsolja). A `rebuild.sh --only convert` az egyszerű, soros változat | 3–4 óra GPU |
+| 9 | `isolate` | voice isolator (opcionális, `ISOLATE=1`) | ~1 óra |
+| 10 | `master` | hangerő + gyorsítás (≤ +20 %) az eredeti hosszra + Whisper-ellenőrzés | ~1 óra CPU |
+| 11 | `package` | kódolás az eredeti formátumra és útvonalra (`pack/`) | ~30 perc |
+| 12 | `install` | a csomag másolása a `tf/custom/tf2hu_hungarian_vo` alá (csak `--install`) | ~5 perc |
 
-Az alapértelmezett futás a 8. lépésig tart (`--through repair`); a 9–13. lépés külön kérésre fut.
+Az alapértelmezett futás a 7. lépésig tart (`--through tts`); a 8–12. lépés külön kérésre fut. **A review v2 fázis** (a sor-átnézés után a 3 változatos újragenerálás, az új RVC-modellek, a mastering) nem része ennek a szkriptnek: azt a `run/gpu_queue.sh` végzi (`./gpu.sh status|pause|resume`). A régi F5-javító lánc és a `to_rvc` lánc törölve (2026-12-08).
 
 ## Ami NEM garantált (őszinte korlátok)
 
 * **Nincs végigfuttatva nulláról.** A lépések a fejlesztés közben a mostani gépen futottak le, a `rebuild.sh` ezek rögzítése. A `check`, a `--list` és a `--dry-run` tesztelt; maga a teljes újraépítés még soha nem futott végig.
 * **Az `audio.cpp` fordítása új gépen tesztelés nélküli** (a fejlesztési build kézzel készült pontosan ezekkel a kapcsolókkal). A bináris hash-e gépenként más, ezért a `build_audiocpp.sh` a `thirdparty/audio.cpp-drama3/pins.json`-ba rögzíti az új build hash-eit, és a `bootstrap` meg a Drama 3-adapter ezt részesíti előnyben.
-* **Nem bitre azonos eredmény.** Az RVC-tanítás, a Drama 3-/F5-szintézis és a Whisper GPU-s, nem determinisztikus számítások, a seedek ellenére is. Ugyanazt a *folyamatot* és *szabályokat* kapjuk, de a konkrét klipek és a minőségi számok (pl. a kapun átmenő klipek aránya) kicsit eltérnek.
+* **Nem bitre azonos eredmény.** Az RVC-tanítás, a Drama 3-szintézis és a Whisper GPU-s, nem determinisztikus számítások, a seedek ellenére is. Ugyanazt a *folyamatot* és *szabályokat* kapjuk, de a konkrét klipek és a minőségi számok (pl. a kapun átmenő klipek aránya) kicsit eltérnek.
 * **A 9–13. lépés (RVC-konverzió, kapu, mastering, kódolás, telepítés) kódja kész és egységtesztelt, de valódi adaton még nem futott.**
 * A telepítés előtt mindig emberi jóváhagyás kell (`--install`, megerősítés), és a végső szúrópróbát (kb. 20 klip) ember hallgatja meg.
 
@@ -63,5 +62,5 @@ Az alapértelmezett futás a 8. lépésig tart (`--through repair`); a 9–13. l
 
 * **OOM a Drama 3-nál:** a `LAYERS` (CPU-ra kiszervezett szakértő réteg) alapértéke 10 (~21 GB); 8 réteg az OOM határán van, 14 réteg lassabb de kisebb. Egy folyamat fut egyszerre.
 * **Elakadt/leállított futás:** a futtatók folytathatók; a félbehagyott retake után `python -m run.restore_missing --all`.
-* **Monitor:** `watch -n 15 .../venv/bin/python -m run.tts_status` (lánc, minőség, F5/Drama 3 arány, javítási halmazok); RVC-tanításnál `python -m run.rvc_status`.
+* **Monitor:** `watch -n 15 .../venv/bin/python -m run.tts_status` (lánc, minőség, javítási halmazok); RVC-tanításnál `python -m run.rvc_status`.
 * **`bootstrap --check` hash-eltérés az audiocpp-nél:** futtasd a `python -m run.audiocpp_pins --write` parancsot a build után (a `build_audiocpp.sh` ezt maga is megteszi).

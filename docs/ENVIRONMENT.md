@@ -8,10 +8,9 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA t
 |---|---|---|---|---|
 | `venv` | 3.13 | projekt-eszközök, tesztek (srctools, numpy, pytest) | `rebuild.sh init` | `requirements/base.txt` |
 | `rvc_env` | 3.12, torch 2.7.1+cu118 | RVC tanítás/inferencia, Whisper large-v3 (transformers) | `python -m run.rvc_env` | sha256-lock a modulban |
-| `alt_tts_env` | 3.12, torch 2.9.1+cu128 | F5-TTS (magyar fallback) | `python -m run.alt_tts_env` | `requirements/alt-tts.txt` |
 | `gate_env` | 3.12, torch 2.9.1+cu128 | ECAPA-TDNN beszélő-hasonlóság (CPU) | `python -m run.gate_env` | `requirements/gate.txt` |
 | `isolator_env` | 3.12, torch cu128 | `inworld-voice-isolation` | `python -m run.isolator_env` | `requirements/isolator.txt` |
-| `piper_env` | 3.12 | Piper, csak az anyanyelvi referencia legyártásához | `python -m run.piper_env` | `requirements/piper.txt` |
+| `canary_env` | 3.12, torch 2.9.1+cu128, NeMo 3.0 | Canary-1b-v2 harmadik magyar ASR-vélemény (`run/asr_canary.py`) | kézzel (`uv pip install`, ld. a fájl fejléce) | `requirements/canary.txt` |
 
 ## Dashboard (nem Python)
 | Mi | Verzió | Megjegyzés |
@@ -28,12 +27,12 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA t
 | RVC (Retrieval-based-Voice-Conversion-WebUI @ 81eed5e) + előtanított v2 48k G/D + rmvpe + hubert | GitHub + HF `lj1995/VoiceConversionWebUI` | `rvc/`, `rvc/assets/` |
 | Whisper large-v3 (generikus kapu, angol átirat) | HF `openai/whisper-large-v3` | `whisper-large-v3/` |
 | Whisper large-v3 magyar finomhangolás (kiejtés-besorolás) | HF `Trendency/whisper-large-v3-hu` (Apache-2.0) | `whisper-large-v3-hu/` |
-| F5-TTS magyar checkpoint + vocab + Vocos | HF/GitHub `Maxdorger/f5-tts-hungarian` (CC-BY-NC-4.0) | `f5-tts-hungarian/`, `vocos-mel-24khz/` |
+| BuzzASR/hungarian (második magyar ASR, Whisper-large-v3 finomhangolás, MIT) | HF `BuzzASR/hungarian` @4c7e9c3 | `buzzasr-hungarian/` |
+| Canary-1b-v2 (harmadik magyar ASR, CC-BY-4.0, FLEURS hu WER 12,90) | HF `nvidia/canary-1b-v2` @d455706 | `canary-1b-v2/` |
 | ECAPA-TDNN | HF `speechbrain/spkrec-ecapa-voxceleb` @ 0f99f2d | `speechbrain/` |
 | voice-isolator | HF `inworld/voice-isolator` @ 9b0285b (Apache-2.0) | `voice-isolator/` |
-| Piper magyar hangok `imre`, `berta` | HF `rhasspy/piper-voices` | `piper-voices/` |
 
-Licenc: az F5-checkpoint és a Piper-hangok nem kereskedelmi licencűek: **személyes használat**, a modellek és a belőlük készült anyag terjesztése külön mérlegelendő.
+Licenc: a Drama 3 (Fish Audio kutatási/community licenc) és az audeering érzelemmodell (CC-BY-NC-SA) nem kereskedelmi: **személyes használat**, a modellek és a belőlük készült anyag terjesztése külön mérlegelendő.
 
 ## A `audio.cpp` build pontosan
 `git clone --depth 1 --branch v0.9.7` (commit `b913f2e4cfc731eb97712af5545d80f3dbd68cad`), `external/ggml` submodule; CMake: Ninja, Release, `AUDIOCPP_MODEL_SET=full`, `ENGINE_ENABLE_CUDA=ON`,
@@ -46,7 +45,7 @@ A kimenet: `build/bin/audiocpp_cli` és `audiocpp_server` -> `audio.cpp-drama3/a
 |---|---|
 | `thirdparty/` | környezetek, modellek, cache-ek, `tmp/` (TMPDIR) |
 | `input/` | az eredeti angol VO, bájtra azonos a VPK-val (12 728 fájl) |
-| `rvc/dataset/`, `rvc/models/` | beszélőnkénti tanítóadat; a 17 kész modell (`model.pth`, `index.faiss`, `provenance.txt`) |
+| `rvc/dataset/`, `rvc/models/` | beszélőnkénti tanítóadat; a 26 aktív modell (`model.pth`, `index.faiss`, `provenance.txt`) |
 | `tts/<beszélő>/` | a magyar klipek; a régebbi take-ek a `_takes/` mappában (név: `<klip>.attempt<N>.wav`) |
 | `converted/`, `final/`, `mastered/`, `pack/` | RVC-kimenet; isolator-kimenet; masterelt klipek; az eredeti formátumú telepíthető csomag |
 | `state/` | gépi állapot: `lines.tsv`, `english.tsv`, `tts_verify/`, `gap_compact/`, `pron_check/`, `fallback_run/`, `fallback_ref/`, `lineage/`, `mastering/`, `master_gate/`, `rvc_*`, `log.txt` |

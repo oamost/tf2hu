@@ -1,7 +1,7 @@
 # STATE (2026-12-08 ~06:30 CET)
 
 Review v2: az owner csak a legvégén jön (17 beszélő "kész" + végső telepítés). A harness-szabályok (worker-használat, Qwen/DeepSeek,
-skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja felül. Régebbi bejegyzések: `git log -p agent/STATE.md`.
+skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja felül. Régebbi bejegyzések: `git log -p agent/STATE.md` (és a törölt `agent/HANDOFF.md`).
 
 ## Hol tartunk
 - GPU-sor (`run/gpu_queue.sh`, `./gpu.sh status|pause|resume`): **szünetel** a `round2_merasmus` lépésnél (48 félbemaradt klip visszaállítva). Kész: bulk1 17/17,

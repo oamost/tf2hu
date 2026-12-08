@@ -2,7 +2,7 @@
 
     python -m run.apply_review plan     --speaker heavy      # classify the rejected clips by their comments -> fixes (planned)
     python -m run.apply_review keep     --speaker heavy      # "maradjon az angol": rule=copy (mapping/keep_original.tsv + state/lines.tsv)
-    python -m run.apply_review f5       --speaker heavy      # F5 candidates (alt_tts_env python)
+    python -m run.apply_review f5       --speaker heavy      # abolished (owner 2026-11-30): a no-op
     python -m run.apply_review drama3   --speaker heavy      # Drama 3 candidates with fresh seeds / varied tags (venv python)
     python -m run.apply_review select   --speaker heavy      # Whisper + low-band scoring, install the best candidate (rvc_env python)
     python -m run.apply_review rvc      --speaker heavy      # RVC re-conversion of the replaced clips (venv python)

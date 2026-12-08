@@ -1,6 +1,6 @@
 # Kész elemek (DONE)
 
-A README feladattáblájából kikerült, `kész` státuszú sorok. Az aktuális állapot és a nyitott munka: `../README.md` és `../agent/STATE.md`.
+A README feladattáblájából kikerült, `kész` státuszú sorok. **Történeti lista:** az itt említett F5-lánc (`fallback_tts`, `fallback_run`, `repair_all`, `fix_loop` stb.) és a `to_rvc` lánc a 2026-12-08-i takarításban törölve (git előzmények, tag: `pre-cleanup-20261208`). Az aktuális állapot és a nyitott munka: `../README.md` és `../agent/STATE.md`.
 
 
 ### 0. Alap és függőségek
