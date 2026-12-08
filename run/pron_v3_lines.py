@@ -57,3 +57,86 @@ def parse_answer(text: str, ids: set[str]) -> dict[str, list[str]]:
         if len(p) == 5 and p[0] in ids and all(p[1:]):
             got[p[0]] = p[1:]
     return got
+
+
+# ---------------------------------------------------------------- Qwen driver
+SYSTEM = (
+    "You review the Hungarian translation of Team Fortress 2 voice lines before text-to-speech (Fish Audio Drama 3, which mispronounces some Hungarian words). "
+    "For every LINE you get the official English line (EN), the current Hungarian text with emotion tags (HU) and the risky words in it with safe replacement candidates (RISKY). "
+    "Return the PRIMARY text: the HU text with every risky word replaced by the best candidate or a better synonym, adapted grammatically (suffixes, case) so the sentence is correct; "
+    "if there are no risky words keep HU unchanged. Then 3 ALTERNATIVE texts with different wording, the same meaning, humour and emotion, avoiding the risky words, about the same length. "
+    "Keep EVERY tag ([emotion] and <speaker>) exactly as in HU and in the same order; never translate or drop tags. Keep the character's voice and jokes; numbers and names as in HU. "
+    "Last field: OK if HU matches the meaning of EN, CHECK if the translation looks wrong (you still give your best texts). "
+    "Answer ONLY one line per LINE: id|primary|alt1|alt2|alt3|OK or CHECK. No other text."
+)
+
+
+def build_prompt(rows: list[dict], verdicts: dict, english: dict[str, str]) -> str:
+    out = []
+    for r in rows:
+        text = r.get("tts_text") or r.get("hungarian") or ""
+        risky = risky_in(text, verdicts)
+        rk = "; ".join(f"{w} -> " + " || ".join(s) if s else f"{w} -> (no candidate: find one)" for w, s in risky.items()) or "none"
+        out.append(f"LINE {r['id']}\nEN: {english.get(r.get('path', ''), '') or '(unknown)'}\nHU: {text}\nRISKY: {rk}")
+    return "\n".join(out) + "\nAnswer with exactly one line per LINE, in order."
+
+
+def review_rows(rows: list[dict], verdicts: dict, english: dict[str, str], ask) -> dict[str, dict]:
+    """id -> {text_a, alts (valid, distinct, <= 3), check}.  An unanswered line keeps its text and is flagged NOANSWER."""
+    texts = {r["id"]: (r.get("tts_text") or r.get("hungarian") or "") for r in rows}
+    got = parse_answer_checked(ask(build_prompt(rows, verdicts, english)), set(texts))
+    result = {}
+    for i, text in texts.items():
+        g = got.get(i)
+        if g is None:
+            result[i] = {"text_a": text, "alts": [], "check": "NOANSWER"}
+            continue
+        primary = g[0] if valid_variant(text, g[0])[0] else text
+        alts: list[str] = []
+        for a in g[1:4]:
+            if valid_variant(text, a, require_different=True)[0] and a not in alts and a != primary:
+                alts.append(a)
+        result[i] = {"text_a": primary, "alts": alts, "check": g[4].upper() if g[4].upper() in ("OK", "CHECK") else "CHECK"}
+    return result
+
+
+def parse_answer_checked(text: str, ids: set[str]) -> dict[str, list[str]]:
+    """Lines ``id|primary|alt1|alt2|alt3|OK/CHECK`` -> {id: [primary, alt1, alt2, alt3, check]}."""
+    got = {}
+    for ln in text.splitlines():
+        p = [x.strip() for x in ln.split("|")]
+        if len(p) == 6 and p[0] in ids and all(p[1:]):
+            got[p[0]] = p[1:]
+    return got
+
+
+# ---------------------------------------------------------------- per-speaker run (resumable)
+import csv      # noqa: E402
+import os       # noqa: E402
+from pathlib import Path   # noqa: E402
+
+HEADER = ["id", "text_a", "alt1", "alt2", "alt3", "check"]
+
+
+def run_speaker(speaker: str, rows: list[dict], verdicts: dict, english: dict[str, str], ask, out_dir: Path, batch: int = 8) -> Path:
+    """Review all rows of one speaker: ``out_dir/<speaker>.part`` grows batch by batch, ``<speaker>.tsv`` appears when complete."""
+    final = Path(out_dir) / f"{speaker}.tsv"
+    if final.is_file():
+        return final
+    part = final.with_suffix(".part")
+    final.parent.mkdir(parents=True, exist_ok=True)
+    done = set()
+    if part.is_file():
+        done = {ln.split("\t", 1)[0] for ln in part.read_text(encoding="utf-8").splitlines()[1:] if ln}
+    else:
+        part.write_text("\t".join(HEADER) + "\n", encoding="utf-8")
+    todo = [r for r in rows if r["id"] not in done]
+    for i in range(0, len(todo), batch):
+        got = review_rows(todo[i:i + batch], verdicts, english, ask)
+        with part.open("a", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+            for rid, g in got.items():
+                alts = (g["alts"] + ["", "", ""])[:3]
+                w.writerow([rid, g["text_a"], *alts, g["check"]])
+    os.replace(part, final)
+    return final
