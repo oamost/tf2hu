@@ -37,3 +37,22 @@ def test_refuses_a_target_outside_the_data_root(tmp_path):
     import pytest
     with pytest.raises(ValueError):
         v3_actions.reset_old_audio(data, tmp_path / "elsewhere", tmp_path / "backup")
+
+
+def test_text_ready_needs_both_markers_and_finishes_the_word_merge(tmp_path):
+    mk = tmp_path / "v3"
+    calls = []
+    def progress():
+        return (3, 3)
+    def merge():
+        calls.append("merge"); return 10
+    assert not v3_actions.text_ready(mk, progress, merge)             # lines marker missing, words merged now
+    assert (mk / "text_words.done").is_file() and calls == ["merge"]
+    (mk / "text_lines.done").write_text("x")
+    assert v3_actions.text_ready(mk, progress, merge) and calls == ["merge"]   # words marker already there: no second merge
+
+
+def test_text_ready_does_not_merge_while_chunks_are_missing(tmp_path):
+    mk = tmp_path / "v3"
+    assert not v3_actions.text_ready(mk, lambda: (2, 81), lambda: 1 / 0)
+    assert not (mk / "text_words.done").exists()
