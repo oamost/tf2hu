@@ -70,3 +70,13 @@ def test_run_clinic_is_resumable_per_speaker(tmp_path):
     assert tts.calls == 2                                           # finished speakers are not rendered again
     res = C.summarize(tests, scored)
     assert res[0]["p_orig"] == 0.0 and res[0]["p_swap"] == 1.0
+
+
+def test_several_candidates_per_word_are_tested_and_the_best_kept(tmp_path):
+    rows = [_row("H-1", "heavy", "Hol a szanitéc?")]
+    tests = C.pick_lines(rows, {"szanitéc": ["doki", "doktor"]})
+    assert [t["swap"] for t in tests] == ["doki", "doktor"]
+    out = tmp_path / "f.tsv"
+    n = C.write_final_swaps([{"word": "szanitéc", "swap": "doki", "decision": "keep", "p_orig": 0.0, "p_swap": 0.6, "n": 12},
+                             {"word": "szanitéc", "swap": "doktor", "decision": "keep", "p_orig": 0.0, "p_swap": 0.9, "n": 12}], out)
+    assert n == 1 and "szanitéc\tdoktor\t" in out.read_text(encoding="utf-8")

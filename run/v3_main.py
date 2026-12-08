@@ -101,13 +101,13 @@ def build_actions() -> dict:
     def run_clinic() -> dict:
         from run import v3_clinic
         ctx, rows = _ctx(paths.DATA / "v3", paths.DATA / "v3" / "clinic_candidates.json")
-        swaps = v3_plan.load_swaps(paths.ROOT / "mapping" / "pron_swaps.tsv")
+        swaps = v3_plan.load_swap_candidates(paths.ROOT / "mapping" / "pron_swaps.tsv")
         tests = v3_clinic.pick_lines(list(rows.values()), swaps)
         scored = v3_clinic.run_clinic(ctx, tests, mk / "clinic")
         results = v3_clinic.summarize(tests, scored)
         v3_clinic.write_report(results, mk / "clinic.tsv")
         kept = v3_clinic.write_final_swaps(results, mk / "swaps_final.tsv")
-        return {"swaps": len(swaps), "tested": len(results), "kept": kept}
+        return {"words": len(swaps), "candidates": len(results), "kept_words": kept}
 
     def run_chain() -> dict:
         ctx, rows = _ctx(paths.DATA / "v3", paths.STATE / "review" / "candidates.json")

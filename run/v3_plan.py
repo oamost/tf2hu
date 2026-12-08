@@ -55,7 +55,16 @@ def load_swaps(path: Path) -> dict[str, str]:
     out: dict[str, str] = {}
     for r in csv.DictReader(Path(path).open(encoding="utf-8"), delimiter="\t"):
         if r["word"].strip() and r["swap"].strip():
-            out[r["word"].strip().lower()] = r["swap"].strip()
+            out.setdefault(r["word"].strip().lower(), r["swap"].strip())     # the first row of a word is the default candidate
+    return out
+
+
+def load_swap_candidates(path: Path) -> dict[str, list[str]]:
+    """Like load_swaps but keeps every candidate of a word (several rows per word are allowed); the clinic picks the best."""
+    out: dict[str, list[str]] = {}
+    for r in csv.DictReader(Path(path).open(encoding="utf-8"), delimiter="\t"):
+        if r["word"].strip() and r["swap"].strip() and r["swap"].strip() not in out.setdefault(r["word"].strip().lower(), []):
+            out[r["word"].strip().lower()].append(r["swap"].strip())
     return out
 
 

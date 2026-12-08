@@ -156,3 +156,18 @@ arrébb	odébb	curated 2026-12-08: same word form, meaning kept
 anyáddal	anyukáddal	curated 2026-12-08: same word form, meaning kept
 akármelyik	bármelyik	curated 2026-12-08: same word form, meaning kept
 férgek	kukacok	curated: férgek P=0.41 (long é shortened), kukacok P=0.62; same insult tone
+szanitéc	doktor	measured P(doktor)=0.82 vs doki 0.54
+szanitécet	doktort	suffix form
+szanitéchez	doktorhoz	suffix form
+szanitéctól	doktortól	suffix form
+doki	doktor	doki P=0.54 (toki), doktor 0.82
+micsoda	milyen	P=0.54 -> 0.93
+győz	nyer	P=0.53 -> 0.95
+nevetséges	vicces	P=0.17 -> 0.86, tone slightly lighter
+rohanjon	fusson	P=0.20 -> 0.88
+hasra	földre	P=0.34 -> 0.84
+mégsem	mégse	P=0.25 -> 0.91
+toljuk	nyomjuk	P=0.44 -> 0.83
+toljad	nyomjad	P=0.49 -> 0.91
+tolja	nyomja	candidate
+tolj	nyomj	candidate

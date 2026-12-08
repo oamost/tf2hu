@@ -27,10 +27,11 @@ def _fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
 
-def pick_lines(rows: list[dict], swaps: dict[str, str], per_swap: int = PER_SWAP) -> list[dict]:
-    """One test per (swap, line): shortest lines first, at most one line per speaker, ``per_swap`` lines per swap."""
+def pick_lines(rows: list[dict], swaps: dict[str, str | list[str]], per_swap: int = PER_SWAP) -> list[dict]:
+    """One test per (word, candidate, line): shortest lines first, at most one line per speaker, ``per_swap`` lines per candidate."""
     out = []
-    for word, swap in sorted(swaps.items()):
+    pairs = [(w, s) for w, v in sorted(swaps.items()) for s in ([v] if isinstance(v, str) else v)]
+    for word, swap in pairs:
         cands = []
         for r in rows:
             text = r.get("tts_text") or ""
@@ -107,7 +108,11 @@ def summarize(tests: list[dict], scored: dict[str, dict], seeds: int = SEEDS) ->
 
 
 def write_final_swaps(results: list[dict], dest: Path) -> int:
-    kept = [r for r in results if r["decision"] == "keep"]
+    best: dict[str, dict] = {}
+    for r in results:                                  # per word the kept candidate with the highest measured p_swap
+        if r["decision"] == "keep" and (r["word"] not in best or r["p_swap"] > best[r["word"]]["p_swap"]):
+            best[r["word"]] = r
+    kept = sorted(best.values(), key=lambda r: r["word"])
     tmp = Path(dest).with_name(Path(dest).name + ".tmp")
     Path(dest).parent.mkdir(parents=True, exist_ok=True)
     tmp.write_text("word\tswap\tnote\n" + "".join(f"{r['word']}\t{r['swap']}\tclinic: {r['p_orig']:.2f} -> {r['p_swap']:.2f} (n={r['n']})\n" for r in kept), encoding="utf-8")
