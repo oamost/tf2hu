@@ -12,10 +12,43 @@ happens here: the runner is injected (default ``pipeline.drama3_adapter.run_sequ
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 
 from pipeline import drama3_adapter
 from run.tts_batch import _plan_rows
+
+
+# Sampling ladder (owner 2026-12-08: the five base takes barely differed; only the seed varied, on top of temperature 1.0 / top_p 0.9 /
+# top_k 30 and the same English reference clip, which pins the prosody).  Position 0 is the old baseline; later takes sample wider, and
+# the last two run WITHOUT the English reference (prosody from text and tags only).  F-J mirror A-E so that the swap statistics
+# (run.v3_swaps compares A-E with F-J) compare like with like.  Not measured on the GPU (no pilot by owner decision): tune here.
+TAKE_PROFILES = {
+    0: dict(temperature=1.00, top_p=0.90, top_k=30, reference=True),     # A / F: the old baseline
+    1: dict(temperature=1.15, top_p=0.95, top_k=50, reference=True),     # B / G
+    2: dict(temperature=1.30, top_p=0.97, top_k=80, reference=True),     # C / H
+    3: dict(temperature=1.15, top_p=0.95, top_k=50, reference=False),    # D / I
+    4: dict(temperature=1.40, top_p=1.00, top_k=100, reference=False),   # E / J
+}
+
+
+def profile_for(label: str) -> dict:
+    """The sampling profile of a take label (A-E and F-J share the ladder; an unknown label gets the baseline)."""
+    for group in ("ABCDE", "FGHIJ"):
+        if label in group:
+            return TAKE_PROFILES[group.index(label)]
+    return TAKE_PROFILES[0]
+
+
+def _apply_profile(plan: dict, label: str) -> None:
+    prof = profile_for(label)
+    request = plan["request"]
+    sampling = dataclasses.replace(request.sampling, temperature=prof["temperature"], top_p=prof["top_p"], top_k=prof["top_k"])
+    request = dataclasses.replace(request, sampling=sampling)
+    if not prof["reference"] and plan.get("reason") != "two_voice":      # two-voice rows always keep their references
+        request = dataclasses.replace(request, references=())
+        plan["used"], plan["reason"] = False, "profile_no_reference"
+    plan["request"] = request
 
 
 def plan_takes(batch_rows: list[dict], speaker: str, takes: list[tuple[str, str]],
@@ -37,6 +70,7 @@ def plan_takes(batch_rows: list[dict], speaker: str, takes: list[tuple[str, str]
                                    Path(raw_root) / label, input_root, english, table):
                 plan["line_id"] = row["id"]
                 plan["label"] = label
+                _apply_profile(plan, label)
                 plans.append(plan)
     return plans
 
