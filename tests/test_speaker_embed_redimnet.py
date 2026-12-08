@@ -77,6 +77,19 @@ def test_cache_dir_belongs_to_the_redimnet_cache():
     assert rd.CACHE_DIR != paths.STATE / "sim_cache"   # ECAPA cache stays untouched
 
 
+def test_default_cache_dirs_are_separate_and_never_shared(tmp_path):
+    # Regression: redimnet_cache_dir=None used to fall through to speaker_sim.embed(cache_dir=None),
+    # i.e. the ECAPA cache, so both models silently produced identical numbers.
+    ecapa, redimnet = rd._resolve_cache_dirs(None, None)
+    assert ecapa == paths.STATE / "sim_cache"
+    assert redimnet == rd.CACHE_DIR
+    assert ecapa != redimnet
+    given = rd._resolve_cache_dirs(tmp_path / "a", tmp_path / "b")
+    assert given == (tmp_path / "a", tmp_path / "b")
+    with pytest.raises(ValueError):
+        rd._resolve_cache_dirs(tmp_path / "same", tmp_path / "same")
+
+
 def test_b6_preset_matches_the_released_checkpoint_shape():
     preset = rd.B6_PRESET
     assert preset["C"] == 64

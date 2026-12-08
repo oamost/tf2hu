@@ -267,20 +267,34 @@ def shouting_paths(rows, *, input_root=None) -> frozenset:
                      if SHOUT_TAG in (row.get("tts_text") or ""))
 
 
+def _resolve_cache_dirs(cache_dir, redimnet_cache_dir):
+    """``(ecapa_cache, redimnet_cache)`` with explicit defaults, never the same directory.
+
+    ``speaker_sim.embed(cache_dir=None)`` falls back to the ECAPA cache, so passing ``None`` through
+    for ReDimNet2 would silently read ECAPA vectors for both models.
+    """
+    ecapa = Path(cache_dir) if cache_dir is not None else paths.STATE / "sim_cache"
+    redimnet = Path(redimnet_cache_dir) if redimnet_cache_dir is not None else CACHE_DIR
+    if ecapa == redimnet:
+        raise ValueError(f"both models would share one embedding cache: {ecapa}")
+    return ecapa, redimnet
+
+
 def compare(*, table=None, models_root=None, input_root=None, cache_dir=None,
             redimnet_cache_dir=None, seed: int = sim.SEED, limit: int = sim.PAIR_LIMIT,
             threads: int = 6, duration=None, out=None, today=None) -> dict:
     """Embed every reference clip with both models and write the comparison JSON."""
+    ecapa_cache, redimnet_cache = _resolve_cache_dirs(cache_dir, redimnet_cache_dir)
     speakers = sim.speaker_models(models_root)
     references = sim.reference_clips(sim.read_rows(table), speakers, input_root=input_root)
     flat = [path for speaker in sorted(references) for path, _ in references[speaker]]
 
-    kept_ecapa, matrix_ecapa = sim.embed(flat, duration=duration, cache_dir=cache_dir)
+    kept_ecapa, matrix_ecapa = sim.embed(flat, duration=duration, cache_dir=ecapa_cache)
     # The lambda defers building the ReDimNet2 model until a cache miss really
     # needs it, so a fully cached re-run stays fast (and torch-free imports).
     kept_redimnet, matrix_redimnet = sim.embed(
         flat, embedder=lambda paths: redimnet_embedder(threads=threads)(paths),
-        duration=duration, cache_dir=redimnet_cache_dir)
+        duration=duration, cache_dir=redimnet_cache)
 
     shared = set(kept_ecapa) & set(kept_redimnet)
     kept_references = {speaker: [clip for clip in clips if clip[0] in shared]
@@ -300,8 +314,8 @@ def compare(*, table=None, models_root=None, input_root=None, cache_dir=None,
         "seed": seed,
         "pair_limit": limit,
         "short_seconds": SHORT_SECONDS,
-        "ecapa_cache": str(cache_dir if cache_dir is not None else paths.STATE / "sim_cache"),
-        "redimnet_cache": str(redimnet_cache_dir if redimnet_cache_dir is not None else CACHE_DIR),
+        "ecapa_cache": str(ecapa_cache),
+        "redimnet_cache": str(redimnet_cache),
         "redimnet_model": {
             "id": gate_env.REDIMNET2_ID,
             "revision": gate_env.REDIMNET2_REVISION,
