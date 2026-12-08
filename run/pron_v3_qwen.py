@@ -82,8 +82,13 @@ def run_chunk(path) -> None:
     out = OUT / path.name
     rows = list(csv.DictReader(path.open(encoding="utf-8"), delimiter="\t"))
     result = []
-    for i in range(0, len(rows), 10):
-        batch = rows[i:i + 10]
+    measured_ok = {r["id"] for r in rows if r["p_measured"] not in ("", "-") and float(r["p_measured"]) >= 0.70}
+    for r in rows:                                   # reliably measured and said right: the measurement is the verdict, no model call
+        if r["id"] in measured_ok:
+            result.append([r["id"], r["word"], "", "OK", "MEASURED", "", ""])
+    todo = [r for r in rows if r["id"] not in measured_ok]
+    for i in range(0, len(todo), 10):
+        batch = todo[i:i + 10]
         got = answer_rows(batch)
         for r in batch:
             g = got.get(r["word"])
@@ -95,6 +100,7 @@ def run_chunk(path) -> None:
             swaps = g[4] if len(g) > 4 and v != "OK" else ""
             reason = "MEASURED" if r["p_measured"] not in ("", "-") else g[3]
             result.append([r["id"], r["word"], g[1], v, reason, swaps, ""])
+    result.sort(key=lambda row: row[0])
     tmp = out.with_name(out.name + ".tmp")
     with tmp.open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
