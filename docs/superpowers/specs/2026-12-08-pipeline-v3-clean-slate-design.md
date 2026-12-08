@@ -57,6 +57,15 @@ Köteg = ugyanazon beszélő ≤32 sora × 5 seed = ≤160 take (egy Drama 3 mod
 
 A dashboard **legfeljebb 8 jelöltet** mutat sorban (5 elsődleges + 3 alternatív szövegű, az alternatíváknál a szöveg látszik), a rangsor az automatikus javaslat; az owner választ. Ez a mostani A/B/C (`LABELS="ABC"`) általánosítását és a `CatalogService`/`review.html` bővítését jelenti.
 
+### 5b. Kódfelmérés: mi általánosítható az 5+3 jelöltre (2026-12-08)
+| # | Lelet | Következmény |
+|---|---|---|
+| 1 | A dashboard front end (`review.html`, `sides`, „N változat" jelvény) már a `takes` tömbön iterál, nem az A/B/C-n. | A front end gyakorlatilag kész a 8 jelöltre; csak az alternatív szöveg megjelenítése és a rangsor-jelvény kell. |
+| 2 | A backend (`CatalogService.cs`) a változatokat fix listából engedi (`Variants`: …, `A`, `B`, `C`), a címke 1 betű, a jelölt-fájl a `candidates.json` (20 mp-es gyorsítótár). | A listát D–H-val bővíteni kell (A–H = 8 jelölt); külön mező kell az alternatív szövegnek (`text`) és a pontszámnak. |
+| 3 | `run/apply_review.py`: `LABELS = "ABC"`, `run_candidate_pipeline` jelöltenként egy RVC → izolátor → mastering menet (3 külön alfolyamat-indítás jelöltenként). | 8 jelöltnél 8× modellbetöltés kötegenként. Új láncban egy gyökérben, jelölt-alkönyvtárakkal kell egy RVC/izolátor/mastering meghívás kötegenként. |
+| 4 | Az owner választása a `változat:X` címke (`chosen_label`), a telepítés a `choose` lépés. | Megmarad; csak a `LABELS` bővül. |
+| 5 | A `candidates.json` írása atomikus (tmp + átnevezés), a dashboard hibatűrően olvassa. | Ez a kötegzáró alapja: köteg végén egyetlen atomikus írás. |
+
 ## 6. Failsafe elvek
 | # | Elv |
 |---|---|
