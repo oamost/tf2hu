@@ -66,6 +66,7 @@ def run_all(
     max_consecutive_failures: int = 3,
 ) -> dict:
     """Run all batches in order, quarantining failures; returns ready/failed ids and the stop reason."""
+    Path(root).mkdir(parents=True, exist_ok=True)       # the first run starts with no v3 root yet (disk_usage needs it)
     free = free_gib if free_gib is not None else (lambda: shutil.disk_usage(root).free / 2**30)
     order = {b.id: i for i, b in enumerate(batches)}
     ready_ids: set[str] = set()

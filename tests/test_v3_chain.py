@@ -81,3 +81,9 @@ def test_three_failed_batches_in_a_row_stop_the_run(tmp_path):
     steps = {name: step for name in v3_chain.STEPS}
     summary = v3_chain.run_all(bs, tmp_path, steps, min_free_gib=0, max_retries=0)
     assert summary["stopped"] == "failures" and summary["failed"] == [b.id for b in bs[:3]]
+
+
+def test_run_all_creates_a_missing_root(tmp_path):
+    root = tmp_path / "not" / "yet"
+    summary = v3_chain.run_all(_batches(1), root, _steps([]), min_free_gib=0)
+    assert summary["ready"] == ["heavy-000"] and root.is_dir()
