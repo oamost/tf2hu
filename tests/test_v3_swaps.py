@@ -67,3 +67,23 @@ def test_a_batch_is_counted_once(tmp_path):
 def test_sound_level_matching_accepts_assimilation_and_rejects_drama_errors():
     assert S.word_hit("ne tojjad", "toljad") and S.word_hit("VÉGYÉTEK EZT", "védjétek")     # spelling != sound, both right
     assert not S.word_hit("hol a kem", "kém") and not S.word_hit("ferrek", "férgek")          # vowel errors count
+
+
+def test_a_compound_written_as_two_words_is_a_hit():
+    assert S.word_hit("az a nehéz fiú egy kém", "nehézfiú") and S.word_hit("a nehézfiú", "nehézfiú")
+    assert not S.word_hit("az a képágyús egy kém", "gépágyús") and not S.word_hit("nehéz nap", "nehézfiú")
+
+
+def test_rebuild_recounts_finished_batches_only(tmp_path):
+    import json
+    for name, ready in (("b1", True), ("b2", False)):
+        wd = tmp_path / "batches" / name
+        wd.mkdir(parents=True)
+        (wd / "swapped.json").write_text(json.dumps({"L": [["gépágyús", "nehézfiú"]]}))
+        g = {f"L~{lab}": {"verdict": "ok", "hyp": "a képágyús", "lit": "a képágyús"} for lab in "ABCDE"}
+        g.update({f"L~{lab}": {"verdict": "ok", "hyp": "a nehéz fiú", "lit": "a nehéz fiú"} for lab in "FGHIJ"})
+        (wd / "gate.json").write_text(json.dumps(g))
+        if ready:
+            (wd / "ready.done").write_text("x")
+    st = S.rebuild(tmp_path / "stats.json", tmp_path / "batches")
+    assert st.stats["gépágyús|nehézfiú"] == {"o": 0, "on": 5, "s": 5, "sn": 5} and "_batches" in st.stats and st.stats["_batches"] == ["b1"]

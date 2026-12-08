@@ -24,7 +24,9 @@ public class MetricsService
     {
         lock (_lock)
         {
-            if ((DateTime.UtcNow - _at).TotalSeconds < 20 && _verify.Count > 0) return;
+            // "loaded" is decided by the timestamp, NOT by _verify being non-empty: with no Whisper-gate tables (the clean slate moved
+            // state/tts_verify away) the old test never held, so every Summary() call of every clip re-read all metric files (60-120 s per list)
+            if (_at != DateTime.MinValue && (DateTime.UtcNow - _at).TotalSeconds < 20) return;
             var verify = new Dictionary<string, List<Dictionary<string, string>>>();
             var f5 = new Dictionary<string, List<Dictionary<string, string>>>();
             Dictionary<string, Dictionary<string, string>> Last(string dir)

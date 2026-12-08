@@ -34,13 +34,26 @@ def _edit(a: str, b: str) -> int:
     return prev[-1]
 
 
+def _close(heard: str, target: str) -> bool:
+    """Same word: the first sound must match (Drama 3's typical slip: gép -> kép, nyer -> nier), long words may differ elsewhere."""
+    return bool(heard) and heard[0] == target[0] and _edit(heard, target) <= _slip(len(target))
+
+
 def word_hit(hyp: str, target: str) -> bool:
     """The target word (or phrase) is in the transcript, compared by SOUND (common.hu_phon: tolja = tojja, but kém != kem),
     letter slips allowed only for long words."""
     h, t = phon_words(hyp), phon_words(target)
     if not t:
         return False
-    return any(all(_edit(a, b) <= _slip(len(b)) for a, b in zip(h[i:i + len(t)], t)) for i in range(len(h) - len(t) + 1))
+    if any(all(_close(a, b) for a, b in zip(h[i:i + len(t)], t)) for i in range(len(h) - len(t) + 1)):
+        return True
+    # word boundaries are the listener's choice: "nehéz fiú" is the compound "nehézfiú" said right
+    whole = "".join(t)
+    for i in range(len(h)):
+        for j in range(i + 1, min(len(h), i + len(t) + 2) + 1):
+            if _close("".join(h[i:j]), whole):
+                return True
+    return False
 
 
 def take_hit(v: dict, target: str) -> bool:
@@ -123,3 +136,26 @@ class SwapState:
             out.append({"word": w, "swap": sw, "p_orig": round(s["o"] / s["on"], 3) if s["on"] else None,
                         "p_swap": round(s["s"] / s["sn"], 3) if s["sn"] else None, "n": [s["on"], s["sn"]], "verdict": self.verdict(w, sw)})
         return out
+
+
+def rebuild(stats_path: Path, batches_root: Path) -> SwapState:
+    """Recount the statistics from every finished batch (after a change of the matching rule)."""
+    st = SwapState({}, stats_path)
+    st.stats = {}
+    for ready in sorted(Path(batches_root).glob("*/ready.done")):
+        wd = ready.parent
+        sw, gate = wd / "swapped.json", wd / "gate.json"
+        if sw.is_file() and gate.is_file():
+            applied = {k: [tuple(c) for c in v] for k, v in json.loads(sw.read_text(encoding="utf-8")).items()}
+            st.record(applied, json.loads(gate.read_text(encoding="utf-8")), wd.name)
+    st.save()
+    return st
+
+
+if __name__ == "__main__":
+    import sys
+    from common import paths
+    if sys.argv[1:] == ["rebuild"]:
+        s = rebuild(paths.STATE / "v3" / "swap_stats.json", paths.DATA / "v3" / "batches")
+        for r in s.report():
+            print(r)

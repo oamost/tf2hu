@@ -26,7 +26,7 @@ do_start() {
     do_build || return 1    # never start a stale binary after a failed build
     [ -f "$dll" ] || { echo "build failed (see above)"; return 1; }
   fi
-  nice -n 10 setsid nohup dotnet "$dll" > "$LOG" 2>&1 &
+  setsid nohup dotnet "$dll" > "$LOG" 2>&1 &
   echo $! > "$PIDFILE"
   for _ in $(seq 1 40); do
     curl -fs "$URL/health" >/dev/null 2>&1 && { echo "started (pid $(cat "$PIDFILE")): $URL"; return 0; }
