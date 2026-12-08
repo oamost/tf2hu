@@ -64,6 +64,7 @@
   .chip.c1 { color:#ff8a7a; border-color:#e5604d; } .chip.c1.on { background:#e5604d; color:#fff; }
   .chip.c2 { color:#7fb6ff; border-color:#5b9cf0; } .chip.c2.on { background:#5b9cf0; color:#fff; }
   .chip.c3 { color:#ffc56b; border-color:#e0a83c; } .chip.c3.on { background:#e0a83c; color:#111; }
+  .chip.c4 { color:#c9a0ff; border-color:#9b6bdf; } .chip.c4.on { background:#9b6bdf; color:#fff; }
   .chip.ok { color:#5fd39a; border-color:#2fa86d; } .chip.ok.on { background:#2fa86d; color:#fff; }
   .savestate { font-size:13px; color:var(--dim); margin-top:6px; } .savestate.ok { color:var(--ok); } .savestate.dirty { color:var(--warn); } .savestate.err { color:var(--bad); }
   h3 { margin:18px 0 6px; font-size:13px; color:var(--dim); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
@@ -117,7 +118,7 @@
 <script>
 "use strict";
 // Három gyakori hiba, jól megkülönböztethető színnel; minden mást a szövegmezőbe.
-const CHIPS = [["újra kell generálni", "c1", "Újragenerálás"], ["kiejtés / rossz szó", "c2", "Kiejtés"], ["érzelemszegény", "c3", "Érzelemszegény"]];
+const CHIPS = [["újra kell generálni", "c1", "Újragenerálás"], ["kiejtés / rossz szó", "c2", "Kiejtés"], ["érzelemszegény", "c3", "Érzelemszegény"], ["angol maradjon", "c4", "Maradjon az angol"]];
 const isPick = t => typeof t === "string" && t.startsWith("változat:");
 let clips = [], verdicts = {}, fixes = {}, finals = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
 const live = () => $("fLive").checked;   // "Éles review": only then are decisions and listening saved
