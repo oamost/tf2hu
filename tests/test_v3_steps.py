@@ -152,3 +152,21 @@ def test_a_batch_where_the_engine_renders_nothing_fails(tmp_path):
     ctx, _ = _ctx(tmp_path, works=set())
     with pytest.raises(RuntimeError):
         v3_chain.run_batch(Batch("heavy-000", "heavy", ("H-1", "H-2")), tmp_path / "v3", v3_steps.make_steps(ctx))
+
+
+def test_every_take_gets_its_own_swap_variant_and_the_choice_is_sticky_for_the_batch(tmp_path):
+    from run import v3_swaps
+    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx.rows["H-1"] = {**ctx.rows["H-1"], "text_a": "Hol a doki és a kém?", "text_b": "Hol a doktor és a kém?"}
+    ctx.swaps = v3_swaps.SwapState({"doki": ["doktor", "orvos"], "kém": ["ügynök"]}, tmp_path / "stats.json")
+    batch = Batch("heavy-000", "heavy", ("H-1",))
+    wd = tmp_path / "v3" / "batches" / batch.id
+    wd.mkdir(parents=True)
+    v3_steps._synthesize(ctx, batch, wd, v3_steps.TAKES, ["H-1"])
+    texts = json.loads((wd / "texts.json").read_text(encoding="utf-8"))
+    assert texts["H-1~A"] == "Hol a doki és a kém?" and len({texts[f"H-1~{lab}"] for lab in "ABCDEFGHIJ"}) == 6     # (1+2) x (1+1) variants
+    info = json.loads((wd / "variants.json").read_text(encoding="utf-8"))["H-1"]
+    assert info["words"] == {"doki": ["doktor", "orvos"], "kém": ["ügynök"]} and info["takes"]["A"] == []
+    ctx.swaps.stats["doki|doktor"] = {"o": 20, "on": 20, "s": 0, "sn": 20}                                          # the table changes mid-batch ...
+    v3_steps._synthesize(ctx, batch, wd, v3_steps.TAKES, ["H-1"])
+    assert json.loads((wd / "texts.json").read_text(encoding="utf-8")) == texts                                      # ... the batch keeps its variants

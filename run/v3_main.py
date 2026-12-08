@@ -236,14 +236,18 @@ def main(argv=None) -> int:
     mk.mkdir(parents=True, exist_ok=True)
     if args.cmd == "status":
         print(_status(mk))
-    elif args.cmd == "variants":                             # the swapped lines, for vetting
-        rows = [r for r in _load_rows().values() if r["swapped"]]
+    elif args.cmd == "variants":                             # the swap variants of every line, for vetting
+        from run.v3_plan import load_swap_candidates, take_variants
+        opts = load_swap_candidates(paths.ROOT / "mapping" / "pron_swaps.tsv")
+        rows = [(r, take_variants(r["text_a"], opts)) for r in _load_rows().values()]
+        rows = [(r, vs) for r, vs in rows if len({t for t, _ in vs}) > 1]
         out = mk / "swapped_lines.tsv"
         with out.open("w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-            w.writerow(["id", "speaker", "text_a", "text_b", "swapped"])
-            w.writerows([[r["id"], r["speaker"], r["text_a"], r["text_b"], r["swapped"]] for r in rows])
-        print(f"{len(rows)} lines with swapped words -> {out}")
+            w.writerow(["id", "speaker", "variants", "texts (one per distinct variant, original first)"])
+            for r, vs in rows:
+                w.writerow([r["id"], r["speaker"], len({t for t, _ in vs}), " || ".join(dict.fromkeys(t for t, _ in vs))])
+        print(f"{len(rows)} lines with swap variants -> {out}")
     elif args.cmd == "pause":                                # failsafe: disarm first, then stop everything now
         (mk / "ARMED").unlink(missing_ok=True)
         (mk / "PAUSE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " paused\n")

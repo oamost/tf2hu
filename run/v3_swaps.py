@@ -1,6 +1,6 @@
 """Pipeline v3 live swap learning: the production run measures whether each word swap really helps on Drama 3.
 
-Takes A-E carry the original word, takes F-J its swap.  After every finished batch, for every swapped word the hit rate of the original
+Every take carries its own variant of the line (original word or one of its swap candidates; run.v3_plan.take_variants).  After every finished batch, for every swapped word the hit rate of the original
 word (A-E) and of the swap (F-J) is counted, where a take is "right" only when EVERY listener hears the word (Whisper ``hyp`` and the
 language-model-free CTC listener ``lit``; Whisper repairs a mispronounced word from context, e.g. nier -> nyer, the CTC one does not).
 A swap that is proven not better (or an original that is already fine) is dropped for the following batches; the next candidate of the
@@ -98,27 +98,63 @@ class SwapState:
                     break
         return out
 
-    def record(self, applied: dict[str, list[tuple[str, str]]], scored: dict[str, dict], batch_id: str | None = None) -> None:
-        """``applied`` = {line_id: [(old, new), ...]} the swaps used in the F-J text of the batch; ``scored`` = the gate results.
-        A batch is counted once (a re-run after a crash must not double the numbers)."""
+    def options(self) -> dict[str, list[tuple[str, str]]]:
+        """word -> [(swap, unless), ...]: every candidate that has not been dropped (ten takes spread over them)."""
+        out = {}
+        for word, cands in self.candidates.items():
+            keep = []
+            for cand in cands:
+                swap, unless = (cand, "") if isinstance(cand, str) else cand
+                if not self.verdict(word, swap).startswith("drop"):
+                    keep.append((swap, unless))
+            if keep:
+                out[word] = keep
+        return out
+
+    @staticmethod
+    def _normalise(applied: dict) -> dict[str, dict]:
+        """The batch record per line: {"words": {old: [candidates]}, "takes": {label: [[old, new], ...]}}.  The legacy form
+        {line: [(old, new), ...]} means A-E original, F-J swapped."""
+        out = {}
+        for lid, info in applied.items():
+            if isinstance(info, dict):
+                out[lid] = info
+                continue
+            words: dict[str, list] = {}
+            for old, new in info:
+                words.setdefault(old.lower(), [])
+                if new not in words[old.lower()]:
+                    words[old.lower()].append(new)
+            out[lid] = {"words": words, "takes": {**{lab: [] for lab in "ABCDE"}, **{lab: [list(c) for c in info] for lab in "FGHIJ"}}}
+        return out
+
+    def record(self, applied: dict, scored: dict[str, dict], batch_id: str | None = None) -> None:
+        """``applied`` = {line_id: {"words": {old: [candidates]}, "takes": {label: [[old, new], ...]}}} (legacy: {line_id: [(old, new)]});
+        ``scored`` = the gate results.  For every candidate of every swappable word the takes that kept the original word are the
+        original side and the takes that used that candidate the swap side.  A batch is counted once (a re-run after a crash must
+        not double the numbers)."""
         done = self.stats.setdefault("_batches", [])
         if batch_id is not None:
             if batch_id in done:
                 return
             done.append(batch_id)
-        for lid, changes in applied.items():
-            for old, new in changes:
-                s = self.stats.setdefault(self.key(old, new), {"o": 0, "on": 0, "s": 0, "sn": 0})
-                for lab in "ABCDE":
-                    v = scored.get(f"{lid}~{lab}")
-                    if v and v.get("verdict") in ("ok", "bad"):
-                        s["on"] += 1
-                        s["o"] += int(take_hit(v, old))
-                for lab in "FGHIJ":
-                    v = scored.get(f"{lid}~{lab}")
-                    if v and v.get("verdict") in ("ok", "bad"):
-                        s["sn"] += 1
-                        s["s"] += int(take_hit(v, new))
+        for lid, info in self._normalise(applied).items():
+            takes = info["takes"]
+            for old, cands in info["words"].items():
+                original = [lab for lab, ch in takes.items() if not any(o.lower() == old.lower() for o, _ in ch)]
+                for new in cands:
+                    s = self.stats.setdefault(self.key(old, new), {"o": 0, "on": 0, "s": 0, "sn": 0})
+                    for lab in original:
+                        v = scored.get(f"{lid}~{lab}")
+                        if v and v.get("verdict") in ("ok", "bad"):
+                            s["on"] += 1
+                            s["o"] += int(take_hit(v, old))
+                    for lab, ch in takes.items():
+                        if any(o.lower() == old.lower() and n.lower() == new.lower() for o, n in ch):
+                            v = scored.get(f"{lid}~{lab}")
+                            if v and v.get("verdict") in ("ok", "bad"):
+                                s["sn"] += 1
+                                s["s"] += int(take_hit(v, new))
         self.save()
 
     def save(self) -> None:
@@ -144,9 +180,11 @@ def rebuild(stats_path: Path, batches_root: Path) -> SwapState:
     st.stats = {}
     for ready in sorted(Path(batches_root).glob("*/ready.done")):
         wd = ready.parent
-        sw, gate = wd / "swapped.json", wd / "gate.json"
+        sw, gate = wd / "variants.json", wd / "gate.json"
+        if not sw.is_file():
+            sw = wd / "swapped.json"                                    # legacy batches: F-J swapped only
         if sw.is_file() and gate.is_file():
-            applied = {k: [tuple(c) for c in v] for k, v in json.loads(sw.read_text(encoding="utf-8")).items()}
+            applied = json.loads(sw.read_text(encoding="utf-8"))
             st.record(applied, json.loads(gate.read_text(encoding="utf-8")), wd.name)
     st.save()
     return st

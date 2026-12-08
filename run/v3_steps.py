@@ -1,8 +1,8 @@
 """Pipeline v3 batch steps: tts -> gate -> rvc -> iso -> master -> measure -> ready (wired into run.v3_chain).
 
 Layout under ``root`` (= $DATA/v3): raw/<label>/<speaker>/<rel>.wav (Drama 3 takes), converted/<label>, final/<label>, mastered/<label>
-(RVC, isolator, mastering of every take), batches/<batch>/ (markers, tts.json, gate.json, entries.json).  Labels A-E are five takes of the
-current text, F-J five takes of the word-swapped text (mandatory for every line: ten takes per line).
+(RVC, isolator, mastering of every take), batches/<batch>/ (markers, tts.json, gate.json, entries.json).  Ten takes per line (labels A-J),
+each with its own seed and its own word-swap variant of the line.
 All external effects (engine, subprocesses) are injected so the wiring is testable without GPU.
 """
 from __future__ import annotations
@@ -18,7 +18,8 @@ from typing import Callable
 from run.v3_plan import Batch
 from run import v3_gate, v3_rank
 
-TAKES = [(lab, "text_a") for lab in "ABCDE"] + [(lab, "text_b") for lab in "FGHIJ"]   # A-E current text, F-J word-swapped text
+LABELS = "ABCDEFGHIJ"
+TAKES = [(lab, f"text_{lab}") for lab in LABELS]       # every take has its own text variant (original / swap candidates), see run.v3_plan.take_variants
 
 
 @dataclass
@@ -50,17 +51,33 @@ def _write(wd: Path, name: str, data) -> None:
 
 
 def _batch_rows(ctx: Ctx, wd: Path, ids: list[str]) -> list[dict]:
-    """The rows of a batch; with a live swap table text_b is recomputed from text_a (dropped swaps leave the original word)."""
+    """The rows of a batch with one text per take (``text_A`` .. ``text_J``).  With a live swap table every take gets its own
+    variant of the line (the original, each candidate of each swappable word, their combinations; ten takes spread over them);
+    the choice is written to variants.json on first use and then kept, so a resume after a pause renders the same texts even when
+    the table has learned in between.  Without a swap table A-E carry text_a and F-J text_b."""
     rows = [dict(ctx.rows[i]) for i in ids]
-    if ctx.swaps is not None:
-        from run.v3_plan import apply_swaps
-        cur, applied = ctx.swaps.current(), {}
+    if ctx.swaps is None:
         for r in rows:
-            r["text_b"], changed = apply_swaps(r["text_a"], cur)
-            r["swapped"] = ";".join(f"{a}>{b}" for a, b in changed)
-            if changed:
-                applied[r["id"]] = changed
-        _write(wd, "swapped.json", applied)
+            for k, lab in enumerate(LABELS):
+                r.setdefault(f"text_{lab}", r.get("text_a") if k < 5 else r.get("text_b", r.get("text_a")))
+        return rows
+    from run.v3_plan import swap_pool, take_variants
+    saved, options, info = _wd_json(wd, "variants.json"), ctx.swaps.options(), {}
+    for r in rows:
+        prev = saved.get(r["id"])
+        if prev:
+            texts, takes, words = prev["texts"], prev["takes"], prev["words"]
+        else:
+            vs = take_variants(r["text_a"], options, len(LABELS))
+            texts = {lab: t for lab, (t, _) in zip(LABELS, vs)}
+            takes = {lab: [list(c) for c in ch] for lab, (_, ch) in zip(LABELS, vs)}
+            words = swap_pool(r["text_a"], options)
+        for lab in LABELS:
+            r[f"text_{lab}"] = texts[lab]
+        r["text_b"] = texts["F"]
+        r["swapped"] = ";".join(f"{a}>{b}" for a, b in takes["F"])
+        info[r["id"]] = {"words": words, "takes": takes, "texts": texts}
+    _write(wd, "variants.json", info)
     return rows
 
 
@@ -218,8 +235,7 @@ def step_ready(ctx: Ctx):
         data = json.loads(target.read_text(encoding="utf-8")) if target and target.is_file() else {}
         data.update(_wd_json(wd, "entries.json"))
         if ctx.swaps is not None:                       # live learning: count how the swaps of this batch fared on Drama 3
-            applied = {k: [tuple(c) for c in v] for k, v in _wd_json(wd, "swapped.json").items()}
-            ctx.swaps.record(applied, _wd_json(wd, "gate.json"), batch.id)
+            ctx.swaps.record(_wd_json(wd, "variants.json"), _wd_json(wd, "gate.json"), batch.id)
         if target:
             target.parent.mkdir(parents=True, exist_ok=True)
             tmp = target.with_name(target.name + ".tmp")

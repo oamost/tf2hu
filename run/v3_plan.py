@@ -15,6 +15,7 @@ from run.tts_batch import is_speech_tts, row_key, seed_for
 
 PRIMARY_TAKES = 5          # takes A-E: the current text, seeds 200-204
 SWAPPED_TAKES = 5          # takes F-J: the same line with the approved word swaps, seeds 210-214 (mandatory for every line)
+TAKES = PRIMARY_TAKES + SWAPPED_TAKES      # ten takes per line, each with its own seed and its own swap variant
 BATCH_SIZE = 32
 
 
@@ -112,6 +113,72 @@ def _fix_article(parts: list[str], new: str) -> None:
     elif art[0].isupper():
         want = want.capitalize()
     parts[-2] = want
+
+
+def _swap_case(tok: str, new: str) -> str:
+    if len(tok) > 1 and tok.isupper():
+        return new.upper()
+    return new[0].upper() + new[1:] if tok[0].isupper() else new
+
+
+def _slots(text: str, options: dict) -> tuple[list[str], list[tuple[int, str, list[str]]]]:
+    """The tokens of ``text`` and its swap slots: (token index, lowercase word, [usable candidates]) - a candidate whose ``unless``
+    regex matches the line is not usable there."""
+    toks, plain, slots = TAG_OR_WORD.split(text), _plain(text), []
+    for i, tok in enumerate(toks):
+        low = tok.lower()
+        if tok and not tok.startswith(("[", "<")) and low in options:
+            cands = []
+            for c in options[low]:
+                new, unless = (c, "") if isinstance(c, str) else c
+                if not (unless and re.search(unless, plain)):
+                    cands.append(new)
+            if cands:
+                slots.append((i, low, cands))
+    return toks, slots
+
+
+def swap_pool(text: str, options: dict) -> dict[str, list[str]]:
+    """{word: [usable candidates]} of the swappable words of a line."""
+    _, slots = _slots(text, options)
+    pool: dict[str, list[str]] = {}
+    for _, word, cands in slots:
+        pool.setdefault(word, cands)
+    return pool
+
+
+def variant_texts(text: str, options: dict, n: int = TAKES) -> list[tuple[str, list[tuple[str, str]]]]:
+    """Up to ``n`` distinct renderings of a line: the original first, then single swaps, then combinations (fewest swaps first).
+    Each is (text, [(old, new), ...])."""
+    import itertools
+    toks, slots = _slots(text, options)
+    sizes = [len(c) + 1 for _, _, c in slots]
+    combos = sorted(itertools.islice(itertools.product(*[range(k) for k in sizes]), 20000), key=lambda c: (sum(1 for x in c if x), c))
+    out, seen = [], set()
+    for combo in combos:
+        parts, changed = list(toks), []
+        for (idx, _, cands), pick in zip(slots, combo):
+            if pick:
+                new = _swap_case(toks[idx], cands[pick - 1])
+                changed.append((toks[idx], new))
+                head = parts[:idx]
+                _fix_article(head, new)                         # "a"/"az" before the swapped word agrees with it
+                parts[:idx] = head
+                parts[idx] = new
+        text_v = "".join(parts)
+        if text_v not in seen:
+            seen.add(text_v)
+            out.append((text_v, changed))
+        if len(out) >= n:
+            break
+    return out
+
+
+def take_variants(text: str, options: dict, n: int = TAKES) -> list[tuple[str, list[tuple[str, str]]]]:
+    """One variant per take (``n`` takes): the distinct variants are spread over the takes in order, so two variants split 5/5
+    (A-E original, F-J swapped, as before), three 4/3/3, and with ten or more every take has its own."""
+    vs = variant_texts(text, options, n)
+    return [vs[(i * len(vs)) // n] for i in range(n)]
 
 
 def merge_texts(rows: list[dict], swaps: dict[str, str]) -> list[dict]:

@@ -6,13 +6,13 @@ Nincs automatikus indulás. A pipeline csak akkor fut, ha az owner utasításár
 2. **Szétválogatás:** 11 181 beszédsor magyar lesz; 1481 sor (nem-beszéd, sfx, és amit az owner angolul hagyott) változatlanul angol marad; 66 hangsor (pl. Pyro mormogás) az eredeti hangból, magyar hangszínnel készül.
 3. **Szöveg előkészítése (kész):** minden sor magyar szövege érzelem-tagekkel (`[angry][shouting]` stb.), a tagek az angol eredeti hangerejéhez és hangulatához igazítva.
 4. **Kiejtési szótár (kész):** mind a 8375 szóra verdikt, hogy a Drama 3 jól mondja-e (`mapping/pron_dictionary.tsv`), és kézzel ellenőrzött, természetes cserék a mérten rossz szavakra (`mapping/pron_swaps.tsv`, pl. nyer → győz, gyerünk → mozgás).
-5. **Két szövegváltozat soronként:** „A" = az eredeti szöveg; „B" = ugyanaz a cserékkel (889 sorban más; a többinél azonos).
+5. **Szövegváltozatok soronként (2026-12-09):** mind a 10 take saját változatot kap: az eredeti szöveg, a szócsere-jelöltek egyenként és kombinációik (legkevesebb cserével kezdve), amennyit a tábla ad. Két változat 5/5-re, három 4/3/3-ra oszlik, tíz vagy több esetén minden take más. Ahol a sorban nincs cserélhető szó (a sorok ~92 %-a), a 10 take szövege azonos, a seed és a mintavétel különbözik.
 6. **Indítás (owner utasítására):** ellenőrzés: kész-e a szöveg, szabad-e a GPU (fut-e játék vagy a Qwen), van-e elég lemez, megvannak-e a modellek. Bármi hiányzik: nem indul, kiírja az okát.
 7. **Tiszta lap (egyszer, az első indításkor):** a régi generált hang törlése; a régi review-adatbázis és mérések mentésbe kerülnek; git-címke.
 8. **Kötegek:** a 11 181 sor 357 kötegben (≤32 sor, egy beszélő) megy, a legtöbb sorral bíró beszélő elöl.
-9. **Hangkészítés (Drama 3 V2):** soronként 10 take: A–E az eredeti szöveggel, F–J a cserés szöveggel, mind külön seeddel, az angol eredeti hangját klónozva (a hivatalos angol szöveggel).
+9. **Hangkészítés (Drama 3 V2):** soronként 10 take, mind külön seeddel, külön mintavételi profillal és a saját szövegváltozatával (a változat a köteg első használatakor rögzül a `variants.json`-ban, szünet után ugyanaz marad), az angol eredeti hangját klónozva (a hivatalos angol szöveggel).
 10. **Gépi meghallgatás:** minden take-et két „fül" hallgat meg: a Whisper (jó, de javítgat) és egy szó szerinti magyar hallgató. Néma takek kiszűrve; a rövid soroknál a hangtanilag azonos eltérés nem hiba.
-11. **Csere-tanulás:** ha egy szócsere az A–E és F–J takek alapján nem jobb az eredetinél, a következő kötegektől nem használjuk.
+11. **Csere-tanulás:** minden jelöltre külön számolja, hogyan járt az az eredeti szóval szemben (az eredeti-oldal azok a take-ek, amelyek az adott szót nem cserélték). Ha egy jelölt nem jobb az eredetinél, a következő kötegektől kiesik.
 12. **Hangszín (RVC):** mind a 10 take a beszélő saját hangmodelljén megy át (MvM-ben a robot-modellen).
 13. **Tisztítás:** hangtisztító (izolátor) mind a 10 take-re.
 14. **Mastering:** hangerő és hangszín az angol eredetihez igazítva, beszélőnként azonos beállítással.
