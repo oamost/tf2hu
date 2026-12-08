@@ -57,3 +57,11 @@ def test_apply_swaps_unless_and_all_caps():
     assert v3_plan.apply_swaps("[a] Micsoda lövés!", swaps)[0] == "[a] Milyen lövés!"
     assert v3_plan.apply_swaps("[a] Micsoda?!", swaps) == ("[a] Micsoda?!", [])                 # standalone "What?!" is kept
     assert v3_plan.apply_swaps("[angry] ÉN NYERTEM!", swaps)[0] == "[angry] ÉN GYŐZTEM!"
+
+
+def test_swaps_fix_the_definite_article():
+    swaps = {"mesterlövész": "orvlövész", "doktorod": "orvosod", "unikornis": "egyszarvú", "egyik": "másik"}
+    assert v3_plan.apply_swaps("Itt a Mesterlövész.", swaps)[0] == "Itt az Orvlövész."
+    assert v3_plan.apply_swaps("[sad] A doktorod halott!", swaps)[0] == "[sad] Az orvosod halott!"
+    assert v3_plan.apply_swaps("Az unikornis!", swaps)[0] == "Az egyszarvú!"
+    assert v3_plan.apply_swaps("A MESTERLÖVÉSZ!", swaps)[0] == "AZ ORVLÖVÉSZ!"

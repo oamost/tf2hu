@@ -89,10 +89,29 @@ def apply_swaps(text: str, swaps: dict) -> tuple[str, list[tuple[str, str]]]:
             elif tok[0].isupper():
                 new = new[0].upper() + new[1:]
             changed.append((tok, new))
+            _fix_article(parts, new)
             parts.append(new)
         else:
             parts.append(tok)
     return "".join(parts), changed
+
+
+_VOWELS = set("aáeéiíoóöőuúüűAÁEÉIÍOÓÖŐUÚÜŰ")
+
+
+def _fix_article(parts: list[str], new: str) -> None:
+    """The definite article agrees with the swapped word: "a" before a consonant, "az" before a vowel (case kept)."""
+    if len(parts) < 2 or parts[-1].strip() or not parts[-1]:
+        return                                          # the previous part must be plain whitespace before the article
+    art = parts[-2]
+    if art.lower() not in ("a", "az"):
+        return
+    want = "az" if new[:1] in _VOWELS else "a"
+    if art.isupper() and len(art) > 1 or (art == "A" and new.isupper() and len(new) > 1):
+        want = want.upper()
+    elif art[0].isupper():
+        want = want.capitalize()
+    parts[-2] = want
 
 
 def merge_texts(rows: list[dict], swaps: dict[str, str]) -> list[dict]:

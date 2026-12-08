@@ -1,18 +1,12 @@
 word	swap	unless	note
-kém	spion		Spy; V1 P 0.66/1224, long é shortened (kem)
 gépágyús	nehézfiú		owner example (dzsepágyus); P 0.36/830
 gépágyúst	nehézfiút		P 0.50/68
 gépágyúsnak	nehézfiúnak		P 0.44/82
 gépágyúsok	nehézfiúk		suffix form
 bébi	baba		read as English baby; P 0.20/274
 bébik	babák		P 0.64/65
-mesterlövész	orvlövész		P 0.39/259 (heard mester); orvlövész = sniper
-mesterlövészhez	orvlövészhez		suffix form
-piró	tűzbolond		Pyro read as English; P 0.43/203
-jobbra	a jobb oldalra		P 0.41/307 (jabra)
-jobbra	jobb felé		fallback candidate
-balra	a bal oldalra		P 0.36/304
-balra	bal felé		fallback candidate
+jobbra	jobb felé		P 0.41/307 (jabra); natural callout form
+balra	bal felé		P 0.36/304; natural callout form
 nyerünk	győzünk		owner: nyer is said nier; P 0.63/96 (nyírünk) vs győzünk 0.91
 nyertünk	győztünk	meccset	P 0.71/72 (nértünk) vs 0.89; transitive use keeps nyer
 nyertem	győztem		P 0.76/74 (értem) vs 0.93
@@ -71,7 +65,6 @@ szevasz	szia		P 0.20/62 (szevas)
 kémleld	nézd		P 0.15/28 (kémled)
 unikornis	egyszarvú		read as English: P 0.42/22
 férgek	kukacok		long é shortened: P 0.41/293 (ferrek) vs 0.62
-doki	doktor		P 0.54/212 (toki) vs 0.82/574
 micsoda	milyen	micsoda\s*[?!.,…]|micsoda$	P 0.54/253 (mikszóda); standalone "Micsoda?!" (= what?) is kept
 rohanjon	fusson		P 0.20/36 vs 0.88
 hasra	földre		P 0.34/49 (hazra)

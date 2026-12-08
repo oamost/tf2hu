@@ -8,7 +8,7 @@ meg	408	OK	MEASURED	0.98	1507	mag
 van	331	OK	MEASURED	0.93	1268	a		
 szép	314	OK	MEASURED	0.74	841	sép		
 te	312	OK	MEASURED	0.94	1303	de		
-kém	307	RISK	MEASURED	0.66	1224	kim	spion	
+kém	307	RISK	MEASURED	0.66	1224	kim		
 most	303	OK	MEASURED	0.92	1094	amos		
 vagyok	269	OK	MEASURED	0.97	1059	könyvlapok		
 ha	260	OK	MEASURED	0.85	854	a		
@@ -68,7 +68,7 @@ hát	76	OK	MEASURED	0.91	239	most
 mind	76	OK	MEASURED	0.75	269	amint		
 kész	74	OK	MEASURED	0.85	191	namaste		
 ott	73	OK	MEASURED	0.87	256	te		
-doki	72	RISK	MEASURED	0.54	212	toki	doktor	
+doki	72	RISK	MEASURED	0.54	212	toki		
 katona	72	OK	MEASURED	0.81	328	kitana		
 vissza	72	OK	MEASURED	0.93	180	viszó		
 sem	71	OK	MEASURED	0.86	223	ezen		
@@ -128,7 +128,7 @@ minden	46	OK	MEASURED	0.97	195	mindjárt
 be	45	OK	MEASURED	0.70	287	te		
 hülye	45	OK	MEASURED	0.82	120	ugye		
 megint	45	OK	MEASURED	0.96	140	meg		
-mesterlövész	45	SWAP	MEASURED	0.39	259	mester	orvlövész	
+mesterlövész	45	SWAP	MEASURED	0.39	259	mester		
 rendben	45	RISK	MEASURED	0.67	115	brandben		
 vagytok	45	OK	MEASURED	0.91	207	vagyok		
 gyáva	44	RISK	MEASURED	0.59	167	jáva		
@@ -144,10 +144,10 @@ pontot	41	OK	MEASURED	0.94	122	pandat
 újra	41	OK	MEASURED	0.90	113	amerikai		
 csináljuk	40	OK	MEASURED	0.79	83	kínáljuk		
 fiú	40	OK	MEASURED	0.93	112	munkafió		
-jobbra	40	SWAP	MEASURED	0.41	307	jabra	a jobb oldalra || jobb felé	
-piró	40	SWAP	MEASURED	0.43	203	pyro	tűzbolond	
+jobbra	40	SWAP	MEASURED	0.41	307	jabra	jobb felé	
+piró	40	SWAP	MEASURED	0.43	203	pyro		
 se	40	OK	MEASURED	0.86	172	jegyet		
-balra	39	SWAP	MEASURED	0.36	304	namaste	a bal oldalra || bal felé	
+balra	39	SWAP	MEASURED	0.36	304	namaste	bal felé	
 felé	39	OK	NEIGHBOURS	0.81	13	őszintén		
 micsoda	39	RISK	MEASURED	0.54	253	mikszóda	milyen (not when: micsoda\s*[?!.,…]|micsoda$)	
 rá	39	OK	MEASURED	0.83	174	aér		
@@ -6121,7 +6121,7 @@ merték	1	RISK	MODEL
 mester	1	OK	MODEL	0.83	2			mester
 mesterlövésszel	1	RISK	NEIGHBOURS	0.45	9	szellem		
 mesterlövészet	1	SWAP	MODEL	0.77	1			mesterlövészet
-mesterlövészhez	1	SWAP	MODEL	0.77	1		orvlövészhez	mesterlövészhez
+mesterlövészhez	1	SWAP	MODEL	0.77	1			mesterlövészhez
 mesterével	1	OK	MODEL	0.81	1			mesterével
 mesélni	1	OK	MODEL	0.87	3			mesélni
 mesét	1	OK	NEIGHBOURS	0.92	8			
