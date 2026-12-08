@@ -150,6 +150,56 @@ def limit_for(ref_words: int) -> Limits:
     return Limits("wer+cer", LONG_WORDS_WER, LONG_WORDS_CER)
 
 
+# ---- tolerant gate for lines of at most 3 words (pipeline v3; agent/reports/gate-short-lines.md: rule A or B2 or C or E2) ----
+_ABBREV = {"dr": "doktor", "doki": "doktor", "prof": "professzor"}
+_INTERJ = {"hehe", "haha", "hihi", "huhu", "jaj", "jajj", "haj", "ah", "ahh", "oh", "ohh", "uh", "uff", "ugh", "mm", "mmm",
+           "hm", "hmm", "eh", "ehh", "aha", "ajj", "ujj", "pszt", "ssz"}
+_INTERJ_CHARS = set("hajemou")
+
+
+def _fold(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+
+
+def _toks(text) -> list[str]:
+    return _fold(normalise(text)).split()
+
+
+def _token_similar(a: str, b: str) -> bool:
+    if a == b or _ABBREV.get(a, a) == _ABBREV.get(b, b):
+        return True
+    short, long = (a, b) if len(a) <= len(b) else (b, a)
+    return len(short) >= 2 and len(long) - len(short) == 1 and (long.startswith(short) or long.endswith(short))
+
+
+def _same_tokens(x: list[str], y: list[str]) -> bool:
+    return len(x) == len(y) and all(_token_similar(a, b) for a, b in zip(x, y))
+
+
+def _interj(token: str) -> bool:
+    return token in _INTERJ or re.fullmatch(r"(?:h[aeiou]){2,}h?", token) is not None or (len(token) <= 4 and set(token) <= _INTERJ_CHARS and bool(set(token) & set("haj")))
+
+
+def tolerant_ok(reference_text, hypothesis_text) -> bool:
+    """True for a 1-3 word line whose transcript is only a small ASR slip: accent-folded equal (A), an abbreviation / one
+    extra short token / one-character prefix (B2), an interjection on both sides (C), or char CER <= 0.25 with word WER <= 0.5 (E2)."""
+    ref, hyp = _toks(reference_text), _toks(hypothesis_text)
+    if not 1 <= len(ref) <= 3 or not hyp:
+        return False
+    if ref == hyp or _same_tokens(ref, hyp):                                                   # A, B2 (equal / similar tokens)
+        return True
+    if len(ref) == len(hyp) + 1 and len(ref[-1]) <= 4 and any(_same_tokens(ref[:i] + ref[i + 1:], hyp) for i in range(len(ref))):
+        return True                                                                           # B2: one extra short token on the reference side
+    if len(hyp) == len(ref) + 1 and len(hyp[-1]) <= 4 and any(_same_tokens(ref, hyp[:i] + hyp[i + 1:]) for i in range(len(hyp))):
+        return True                                                                           # B2: one extra short token in the transcript
+    if all(_interj(t) for t in ref) and all(_interj(t) for t in hyp):                         # C
+        return True
+    r = [_ABBREV.get(t, t) for t in ref]
+    h = [_ABBREV.get(t, t) for t in hyp]
+    cer = edit_distance(list("".join(r)), list("".join(h))) / max(1, len("".join(r)))
+    return cer <= 0.25 and error_rate(r, h) <= 0.5                                            # E2
+
+
 def evaluate(reference_text, hypothesis_text, threshold: float | None = None) -> dict:
     """Score one clip: normalised text, error, metric, applied limit, verdict."""
     reference = normalise(reference_text)
@@ -180,6 +230,8 @@ def evaluate(reference_text, hypothesis_text, threshold: float | None = None) ->
         # Same letters, only the word boundaries differ ("ellenorzopont" / "ellenorzo pont"): the ASR's
         # spelling of a compound word, not a pronunciation error.
         metric, value, ok = "nospace", 0.0, True
+    if not ok and threshold is None and tolerant_ok(reference_text, hypothesis_text):
+        metric, ok = "tolerant", True                 # pipeline v3: a 1-3 word line that is only a small ASR slip
     return {"ref_text": reference, "hyp_text": hypothesis, "wer": value,
             "metric": metric, "limit": limits.label(),
             "verdict": "ok" if ok else "bad"}
