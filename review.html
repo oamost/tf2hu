@@ -284,7 +284,7 @@ function renderCard(){
     const [l1, l2] = sideLabel(c, name);
     const lab = el("div"); lab.append(l1, el("small", null, l2));
     const a = el("audio"); a.controls = true; a.preload = "auto"; a.src = audioUrl(c, name); a.dataset.v = name;
-    a.addEventListener("play", () => document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); }));
+    a.addEventListener("play", () => { lastAudio = a; document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); }); });
     a.addEventListener("pause", () => logListen(c, name, a));
     a.addEventListener("ended", () => onEnded(c, name));
     r.append(lab, a);
@@ -394,12 +394,29 @@ function playNext(){
   if (!a) return playNext();
   a.currentTime = 0; a.play().catch(() => {});
 }
+// Space = pause / resume (owner 2026-12-08: it must NOT jump to the next clip, there is no time to rate it); the arrows still move, by hand only.
+// "pause": something plays; "resume": a take was paused in the middle; "start": nothing was started or the sequence is over -> play all takes of this clip.
+function spaceAction(auds, last){
+  if (auds.some(a => !a.paused && !a.ended)) return "pause";
+  if (last && auds.includes(last) && !last.ended && last.currentTime > 0) return "resume";
+  return "start";
+}
+let lastAudio = null;
 document.addEventListener("keydown", e => {
   if (e.target.closest("input, textarea, select")) return;
-  if (e.code === "Space") { e.preventDefault(); select(cur + 1); }
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (e.target.blur && e.target !== document.body) e.target.blur();    // a focused button/player must not also react to the space
+    const auds = [...document.querySelectorAll("#main audio")], act = spaceAction(auds, lastAudio);
+    if (act === "pause") auds.forEach(a => a.pause());
+    else if (act === "resume") lastAudio.play().catch(() => {});
+    else playAll();
+  }
   else if (e.code === "ArrowDown") { e.preventDefault(); select(cur + 1); }
   else if (e.code === "ArrowUp") { e.preventDefault(); select(cur - 1); }
 });
+document.addEventListener("keyup", e => { if (e.code === "Space" && !e.target.closest("input, textarea, select")) e.preventDefault(); });
 addEventListener("pagehide", () => { if (pending && draft) { pending = false; navigator.sendBeacon("/api/verdict", new Blob([JSON.stringify(bodyOf(draft))], {type:"application/json"})); } });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
 
