@@ -60,6 +60,7 @@ The same gate asks for 3 LLM tag variants for every "érzelemszegény" clip (sam
 the emotion changes - inline tags are supported everywhere: Drama 3, tts_lexicon, tts_verify, run.emotion_tags).
 
 ## Conventions
+- **Status reports to the owner (2026-12-08):** ONE-column numbered markdown table (`#` | `Tétel`), each row one self-contained sentence that says the stage, the count and the state (done / running / paused / waiting / failed), in plain Hungarian. No three-column monospace table (SZAKASZ / KLIP / ALLAPOT), no code-block tables. Put the unambiguous bottom line (where we stand, what runs, what blocks) in the first rows.
 - Code, comments, commit messages in English; README and talking to the user in Hungarian. Small commits, push finished work (see the global rules).
 - Keep `agent/STATE.md` (<= 80 lines) current after every step; mark README rows `kész` only after re-running the acceptance command yourself.
 - Home Assistant, GitHub, Serena, Context7: use the MCP/tools described in the global rules; durable findings go to ONE concise Serena memory.
