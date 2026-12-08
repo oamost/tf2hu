@@ -15,6 +15,7 @@ from typing import Callable
 STAGES = ("wait_text", "stop_qwen", "preflight", "pilot", "gate_pilot", "reset", "run", "verify", "done")
 VRAM_FREE_MIB = 2000
 MAX_ERRORS = 3
+MAX_STOP_ATTEMPTS = 10      # llm-control stop calls before an unfreed GPU halts the autopilot
 # pilot gate (plan task 7): seconds per take (all-in), OOMs, silent takes, lines with at least one ok take
 PILOT_LIMITS = {"take_s": 12.0, "oom": 0, "silent_share": 0.08, "lines_ok_share": 0.85}
 
@@ -46,6 +47,7 @@ class Autopilot:
 
     def _go(self, stage: str) -> str:
         self.state["stage"], self.state["errors"] = stage, 0
+        self.state.pop("stop_attempts", None)
         self.save()
         return "done" if stage == "done" else "advanced"
 
@@ -78,6 +80,10 @@ class Autopilot:
         if self.act["qwen_busy"]():
             return "waiting"                                         # never kill a running Qwen subagent
         if self.act["vram_used_mib"]() > VRAM_FREE_MIB:
+            self.state["stop_attempts"] = self.state.get("stop_attempts", 0) + 1
+            if self.state["stop_attempts"] > MAX_STOP_ATTEMPTS:
+                return self._halt(f"stop_qwen: GPU memory still used after {MAX_STOP_ATTEMPTS} stop attempts")
+            self.save()
             self.act["stop_qwen"]()
             return "waiting"                                         # re-checked on the next step
         return self._go("preflight")
@@ -103,6 +109,8 @@ class Autopilot:
         self.state["run"] = summary
         if summary.get("stopped") == "disk":
             return self._halt("run: disk low")
+        if summary.get("stopped") != "stop" and summary.get("failed"):
+            return self._halt(f"run: {len(summary['failed'])} batches failed (see state/v3/batches/*/*.failed)")
         if summary.get("stopped") == "stop":
             return "paused"
         return self._go("verify")

@@ -98,3 +98,18 @@ def test_pilot_gate_thresholds():
     assert A.pilot_ok(ok)[0]
     for key, bad in (("take_s", 12.5), ("oom", 1), ("silent_share", 0.09), ("lines_ok_share", 0.80)):
         assert not A.pilot_ok({**ok, key: bad})[0]
+
+
+def test_unfreed_gpu_halts_after_ten_stop_attempts(tmp_path):
+    log = []
+    ap = A.Autopilot(tmp_path / "ap.json", _actions(log, vram_used_mib=lambda: 23000, stop_qwen=lambda: log.append("stop")))
+    ap.state["stage"] = "stop_qwen"
+    _drive(ap, 20)
+    assert ap.state.get("halted") and "stop attempts" in ap.state["halted"] and log.count("stop") == A.MAX_STOP_ATTEMPTS
+
+
+def test_failed_batches_halt_instead_of_finishing(tmp_path):
+    ap = A.Autopilot(tmp_path / "ap.json", _actions([], run_chain=lambda: {"ready": ["a"], "failed": ["b"], "stopped": None}))
+    ap.state["stage"] = "run"
+    ap.step()
+    assert "batches failed" in ap.state["halted"] and ap.state["stage"] == "run"

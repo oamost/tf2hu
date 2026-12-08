@@ -31,6 +31,7 @@ class Ctx:
     tts_mod: object = None                       # run.v3_tts (injected in tests)
     run_cmd: Callable[[list[str]], int] = staticmethod(lambda cmd: subprocess.run(cmd, check=False).returncode)
     candidates_json: Path | None = None          # state/review/candidates.json
+    check_files: bool = True                     # tests with fake subprocesses switch the mastered-file check off
 
     def dir(self, kind: str, label: str) -> Path:
         return self.root / kind / label
@@ -170,6 +171,9 @@ def step_measure(ctx: Ctx):
             mine = {k: v for k, v in scored.items() if k.split("~", 1)[0] == i}
             if not mine:
                 continue
+            for k, v in list(mine.items()):          # a take whose mastered file never appeared (mastering error) is shown as failed
+                if v.get("verdict") in ("ok", "bad") and not (ctx.dir("mastered", k.split("~", 1)[1]) / batch.speaker / _rel(ctx, i)).is_file() and ctx.check_files:
+                    mine[k] = {**v, "verdict": "missing"}
             try:
                 original = float(ctx.rows[i].get("original_duration_sec") or 0.0)
             except ValueError:

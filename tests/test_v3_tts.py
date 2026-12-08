@@ -149,3 +149,7 @@ def test_engine_missing_item_is_recorded_not_raised(tmp_path):
     results = v3tts.synthesize(plans, runner=empty_runner,
                                staging_dir=str(tmp_path / "staging"))
     assert results["X~A"]["ok"] is False
+
+def test_empty_plan_list_does_not_recurse(tmp_path):
+    from run import v3_tts
+    assert v3_tts.synthesize([], runner=lambda reqs, **kw: (_ for _ in ()).throw(RuntimeError("empty")), staging_dir=tmp_path) == {}

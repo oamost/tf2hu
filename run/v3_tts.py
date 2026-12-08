@@ -68,6 +68,8 @@ def synthesize(plans: list[dict], *, runner=None, staging_dir,
                                     "error": _error_text(exc)}
 
     def run_chunk(chunk):
+        if not chunk:
+            return
         try:
             result = runner([plan["request"] for plan in chunk],
                             staging_dir=str(staging_dir),

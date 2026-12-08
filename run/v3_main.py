@@ -96,8 +96,14 @@ def build_actions() -> dict:
     def run_pilot() -> dict:
         ctx, rows = _ctx(paths.DATA / "v3_pilot", paths.DATA / "v3_pilot" / "candidates.json")
         batches = pilot_batches(list(rows.values()))
-        t0 = time.time()
-        v3_chain.run_all(batches, ctx.root, v3_steps.make_steps(ctx), max_retries=1, stop=lambda: flag.exists())
+        started = mk / "pilot_started"                         # the clock survives a restart, so take_s is never too low
+        if not started.is_file():
+            started.parent.mkdir(parents=True, exist_ok=True)
+            started.write_text(str(time.time()))
+        t0 = float(started.read_text())
+        res = v3_chain.run_all(batches, ctx.root, v3_steps.make_steps(ctx), max_retries=1, stop=lambda: flag.exists())
+        if res["stopped"] or res["failed"]:                    # a partial pilot must never pass the gate
+            raise RuntimeError(f"pilot incomplete: {res}")
         return pilot_metrics(ctx.root, [b.id for b in batches], time.time() - t0)
 
     def run_chain() -> dict:
@@ -118,6 +124,8 @@ def build_actions() -> dict:
         return problems
 
     def reset() -> dict:
+        subprocess.run(["git", "tag", "-f", "pre-v3-reset-" + time.strftime("%Y%m%d")], cwd=str(paths.ROOT), check=False)
+        (mk / "pilot_started").unlink(missing_ok=True)
         info = v3_actions.reset_old_audio(paths.DATA, paths.STATE, mk / "backup")
         shutil_rm = paths.DATA / "v3_pilot"
         if shutil_rm.exists():
@@ -146,6 +154,29 @@ def _status() -> str:
     return st.read_text(encoding="utf-8") if st.is_file() else '{"stage": "not started"}'
 
 
+def _lock(mk: Path):
+    """Non-blocking exclusive lock on state/v3/autopilot.lock: the file object while held, None when another loop owns it."""
+    import fcntl
+    fh = open(mk / "autopilot.lock", "a")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return fh
+    except OSError:
+        fh.close()
+        return None
+
+
+def _spawn_loop(mk: Path) -> str:
+    probe = _lock(mk)
+    if probe is None:
+        return "already running"
+    probe.close()                                           # free again: the detached loop takes it
+    from common import paths
+    log = open("/tmp/v3_autopilot.log", "a")
+    subprocess.Popen(["setsid", "nohup", sys.executable, "-m", "run.v3_main", "run"], stdout=log, stderr=log, stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
+    return "started (log /tmp/v3_autopilot.log)"
+
+
 def main(argv=None) -> int:
     import argparse
     from common import paths
@@ -168,11 +199,14 @@ def main(argv=None) -> int:
             d.pop("halted", None)
             d["errors"] = 0
             state.write_text(json.dumps(d, indent=1), encoding="utf-8")
+        print("v3 autopilot", _spawn_loop(mk))                # a halted loop has exited: bring it back
     elif cmd == "start":
-        log = open("/tmp/v3_autopilot.log", "a")
-        subprocess.Popen(["setsid", "nohup", sys.executable, "-m", "run.v3_main", "run"], stdout=log, stderr=log, stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
-        print("v3 autopilot started (log /tmp/v3_autopilot.log)")
+        print("v3 autopilot", _spawn_loop(mk))
     else:                                                    # run: the loop (detached by `start`)
+        held = _lock(mk)
+        if held is None:
+            print("another v3 autopilot loop is already running")
+            return 0
         pilot = Autopilot(mk / "autopilot.json", build_actions())
         while True:
             st = pilot.step()

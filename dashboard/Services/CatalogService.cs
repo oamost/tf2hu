@@ -85,8 +85,10 @@ public class CatalogService
                 Add("hu", Path.Combine(preview, "tf2hu_hungarian_vo", path));            // the newest preview pack = what the game plays
                 Add("hu", Path.Combine(preview, "src_current", speaker, rel + ".wav"));   // the newest mastered take (no game pack is built any more)
                 if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
-                else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack")) continue;
                 var id = RowKey(row.GetValueOrDefault("id", ""), path);
+                var unsolvedEntry = cands.TryGetValue(id, out var ue) && ue.TryGetProperty("unsolved", out var uf) && uf.ValueKind == System.Text.Json.JsonValueKind.True;   // pipeline v3: no take passed, still reviewable
+                if (keepOriginal) { }
+                else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack") && !unsolvedEntry) continue;
                 List<string>? takes = null; string installed = "", takeInfo = "";
                 if (!keepOriginal && cands.TryGetValue(id, out var ce) && ce.TryGetProperty("takes", out var tk))
                 {

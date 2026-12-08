@@ -38,7 +38,7 @@ def _ctx(tmp_path, works):
         return 0
 
     ctx = v3_steps.Ctx(root=tmp_path / "v3", rows=_rows(), py={"rvc": "rvc", "iso": "iso", "main": "py"}, tts_mod=FakeTts(works),
-                       run_cmd=run_cmd, candidates_json=tmp_path / "candidates.json")
+                       run_cmd=run_cmd, candidates_json=tmp_path / "candidates.json", check_files=False)
     return ctx, cmds
 
 
@@ -88,3 +88,12 @@ def test_resume_after_gate_failure_does_not_rerun_the_engine(tmp_path):
         pass
     v3_chain.run_batch(batch, tmp_path / "v3", steps)
     assert v3_chain.is_ready(batch, tmp_path / "v3") and ctx.tts_mod.calls == [list("ABCDE")]
+
+
+def test_take_whose_mastered_file_is_missing_is_shown_as_failed(tmp_path):
+    ctx, _ = _ctx(tmp_path, works=set("ABCDE"))
+    ctx.check_files = True                                                  # the fake subprocesses never write the mastered wavs
+    batch = Batch("heavy-000", "heavy", ("H-1",))
+    v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
+    entry = json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))["H-1"]
+    assert entry["unsolved"] is True and not any(t["passes"] for t in entry["takes"])
