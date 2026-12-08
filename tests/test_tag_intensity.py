@@ -58,3 +58,18 @@ def test_a_group_never_ends_up_without_a_tag_and_never_has_more_than_three():
     assert T.retag("[angry][mocking][emphasis][shouting] Hé!", 0.6) == "[angry][mocking][shouting] Hé!"   # 4th tag: emphasis makes way for the shout
     assert T.retag("[angry][mocking][shouting] Hé!", 0.1) == "[angry][mocking][emphasis] Hé!"
     assert T.retag("[angry][mocking][sarcastic] Hé!", 0.6) == "[angry][mocking][sarcastic] Hé!"          # nothing to add (no shout there, loud but 3 tags already)
+
+
+def test_soften_replaces_exclamation_only_when_the_original_is_not_loud_and_has_none():
+    assert T.soften("[proud] Szép munka, pajtás!", "soft", False) == "[proud] Szép munka, pajtás."
+    assert T.soften("[proud] Szép munka! [proud] Haver!", "mid", False) == "[proud] Szép munka. [proud] Haver."
+    assert T.soften("[angry] Mi van?!", "soft", False) == "[angry] Mi van?"
+    assert T.soften("[proud] Szép munka!", "soft", True) == "[proud] Szép munka!"      # the English text itself exclaims
+    assert T.soften("[proud] Szép munka!", "loud", False) == "[proud] Szép munka!"      # a loud original keeps its "!"
+    assert T.soften("[excited] Ha-ha-ha!", "soft", False) == "[excited] Ha-ha-ha."
+
+
+def test_source_text_prefers_the_official_english_over_the_whisper_transcript():
+    assert T.source_text("official line!", "whisper line") == "official line!"
+    assert T.source_text("[Textless]", "whisper line!") == "whisper line!"
+    assert T.source_text("", "") == ""

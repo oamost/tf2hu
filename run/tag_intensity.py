@@ -84,6 +84,22 @@ def retag(text: str, s: float, loud_from: float = LOUD_FROM) -> str:
     return GROUP.sub(fix, text)
 
 
+
+def source_text(official: str, whisper: str) -> str:
+    """The English text of a clip: the game's official line when there is one, else the Whisper transcript."""
+    official = (official or "").strip()
+    return official if official and not official.startswith("[") else (whisper or "").strip()
+
+
+def soften(text: str, cls: str, source_exclaims: bool) -> str:
+    """Drop the terminal "!" of a Hungarian line whose English original is not loud and carries no "!" itself.
+
+    Measured 2026-12-08 on the official English texts: 76-94 % of the Hungarian sentences ended in "!" against 30-74 % of the
+    English ones, and the TTS reads every "!" as extra volume on top of the tags.  A loud original keeps its "!"."""
+    if cls == "loud" or source_exclaims:
+        return text
+    return re.sub(r"\?!|!\?", "?", text).replace("!", ".")
+
 # ---------------------------------------------------------------- corpus run
 def _num(x):
     try:
@@ -104,8 +120,17 @@ def load_features() -> dict[str, dict]:
     return out
 
 
+def load_sources() -> dict[str, str]:
+    """id -> English text (official line, else Whisper transcript)."""
+    rd = lambda p: list(csv.DictReader(p.open(encoding="utf-8"), delimiter="\t"))
+    off = {r["path"]: r["english"] for r in rd(paths.STATE / "tf2_phonemes_en.tsv")}
+    wh = {r["path"]: r["english"] for r in rd(paths.STATE / "english.tsv")}
+    return {r["id"]: source_text(off.get(r["path"], ""), wh.get(r["path"], "")) for r in rd(paths.STATE / "lines.tsv") if r.get("id")}
+
+
 def run(apply: bool = False) -> dict:
     feats = load_features()
+    src = load_sources()
     stats = {k: (statistics.mean(f[k] for f in feats.values()), statistics.pstdev([f[k] for f in feats.values()])) for k in WEIGHTS}
     files = sorted(Path(paths.ROOT / "translation").glob("*.tsv"))
     rows = []                                   # (file, line index, id, speaker, old, S)
@@ -126,7 +151,7 @@ def run(apply: bool = False) -> dict:
     thr = {sp: speaker_threshold(v) for sp, v in by_sp.items()}
     report, changed, before, after = [], 0, collections.Counter(), collections.Counter()
     for f, k, i, sp, old, s, ti in rows:
-        new = retag(old, s, thr[sp])
+        new = soften(retag(old, s, thr[sp]), delivery_class(s, thr[sp]), "!" in src.get(i, ""))
         before[sp] += "[shouting]" in old or "[screaming]" in old
         after[sp] += "[shouting]" in new or "[screaming]" in new
         if new != old:
