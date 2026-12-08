@@ -3,11 +3,14 @@
 Review v2: az owner csak a legvégén jön (17 beszélő "kész" + végső telepítés). A harness-szabályok (worker-használat, Qwen/DeepSeek,
 skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja felül. Régebbi bejegyzések: `git log -p agent/STATE.md` (és a törölt `agent/HANDOFF.md`).
 
-## Hol tartunk
-- GPU-sor (`run/gpu_queue.sh`, `./gpu.sh status|pause|resume`): **szünetel** a `round2_merasmus` lépésnél (48 félbemaradt klip visszaállítva). Kész: bulk1 17/17,
-  RVC-tanítás 26 modell + pitch-hangolás, `round2` 8/17 beszélő (administrator, blutarch, bombinomicon, demoman, engineer, heavy, mann_brothers, medic: 2626/5497 klip).
-  Hátra: `round2` a többi 9 beszélőre, `extra` (3679 klip), RVC + izolátor mind a 17-re, `candidates`, `master` (src_v11, csomag nélkül), `measure`, `verify`. ~35-40 óra.
-- **Szünet/folytatás CSAK az owner szavára** (`./gpu.sh pause|resume`); GPU-t magam nem használok (teszt, A/B, build sem). Dashboard-szerver csak az owner kérésére (`./review.sh start`).
+## Hol tartunk (2026-12-08 ~06:40): PIPELINE V3 (tiszta lap), az owner teljes felhatalmazásával
+- Owner (12-08): folyamatos munka; a Qwen addig dolgozik, amíg a pipeline el nem indulhat; **a pipeline magától indul** (autopilot: Qwen leállítása -> pilot 100 sor x 5 take -> régi hang törlése -> teljes generálás). Terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`, feladatok: `docs/superpowers/plans/2026-12-08-pipeline-v3.md`.
+- Szöveg-fázis 1 (minden egyedi szó verdiktje): `run/pron_v3_chunks.py` -> `state/review/pron_v3/in/chunk_NNN.tsv` (81 db); Qwen-vezérlő `run/pron_v3_qwen.py` (előlről, `reasoning_effort: low`, ~10x gyorsabb), DeepSeek a hátsó darabokat (`agent/tasks/pron-v3-words.md`); összefésülés `run/pron_v3_words.py`. Kalibráció (238 mért szó, vak): HIGH 90 % pontos, MEDIUM+HIGH recall 78 % (puszta megérzés: 54 %).
+- Szöveg-fázis 2 (soronként átnézett szöveg + 3 tartalék): `run/pron_v3_lines.py` (segédek kész, Qwen-vezérlő hátra).
+- Kész kód (tesztelt): `run/v3_plan.py`, `run/v3_autopilot.py` (állapotgép, pilot-kapu), `run/pron_v3_words.py`; dashboard + `LABELS` A-H. Kiadva: `run/v3_chain.py` (Qwen worker), spec kész: `agent/tasks/v3-gate-tolerant.md`, `agent/tasks/v3-tts-step.md` (DeepSeek, ha szabad).
+- Hátra: `v3_tts`, `v3_gate` (Whisper+tolerans), `v3_steps` (rvc/iso/master/measure bekötés), `v3.sh` + éles autopilot-akciók, text_ready jelzők, pilot-metrika.
+- A régi GPU-sor (`run/gpu_queue.sh`) szünetel a `round2_merasmus` lépésnél; a v3 reset törli a régi hangot (RVC modellek, `rvc/dataset`, `input` marad).
+- GPU: a v3 autopilot használhatja (owner engedélye 12-08); egyébként csak az owner szavára. Dashboard-szerver csak kérésre (`./review.sh start`).
 - Watchdog (`aut_24721ea3d001MB3bNnz9vgfA7B`, 30 perc): `./gpu.sh status`-ból olvas, csak a `/tmp/gpu_watchdog_alert.log`-ba ír.
 
 ## 2026-12-08: frissítések (a legfrissebbre állítva, a régiek törölve)
