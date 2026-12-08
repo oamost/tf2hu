@@ -32,7 +32,7 @@ class DeclaredArtifact:
 # audiocpp_* and the CUDA 13 runtime libs are built/copied locally (audio.cpp v0.9.6 @ 04a37f2, CUDA 13.5, gcc 16.2);
 # they have no download URL, so they are pinned by size + SHA-256 only.
 DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
-    DeclaredArtifact("drama3_gguf", "drama3-gguf/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf", 25_634_020_064, "ea8b2e595026e6ec8570606d8633415ed3b016659f8415ba24de315e8ce60aeb", "https://huggingface.co/Jmica/Drama-3-GGUF/resolve/17a5b40c5dc2c2be986f5371a7e650108b828e29/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf"),
+    DeclaredArtifact("drama3_gguf", "drama3-gguf/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf", 25_634_025_024, "415e20ee598f51409864517b8e8b5efd51e50c45583a37c8ffaa70952fa15bd5", "https://huggingface.co/Jmica/Drama-3-GGUF/resolve/060acc8e5d9e5d16baf647c775dfe1a1438f5f35/drama-3-backbone-8bit-F32-routers-BF16-embed-head-experts-Q4_K_S.gguf"),
     DeclaredArtifact("audiocpp_cli", "audio.cpp-drama3/app/audiocpp_cli", 129_374_536, expected_sha256="9b6db466d6e40b71e4797295c729e314768649254ca5311baed29514a9f18569"),
     DeclaredArtifact("audiocpp_server", "audio.cpp-drama3/app/audiocpp_server", 137_572_456, expected_sha256="2695ac84ecc6841980ff73f1c0fb3a256ced6112db52851bb9773ca361533c41"),
     DeclaredArtifact("fish_drama3_spec", "audio.cpp-drama3/model_specs/fish_drama3.json", expected_sha256="308bdc1018db79db6d692822a660d4409ac288251a370f20894badebe47c6889"),
@@ -108,6 +108,8 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     # ReDimNet2+ comparison (pipeline/speaker_embed_redimnet.py; code vendored from
     # lab260ru/redimnet2-plus @2a8d6dbd, MIT; weights Apache-2.0, pinned HF revision fd45d196).
     DeclaredArtifact("speaker_sim_redimnet2", "redimnet2-plus/pytorch_model_fsdp.bin", 100_531_990, "57056ea3ff1afcf6d825f0f44abc0a4c68fcdd6738ec36e23017df060712f02b", "https://huggingface.co/lab260/redimnet2-plus/resolve/fd45d1968c0ea91b62ad0d2469eee4607756bb07/pytorch_model_fsdp.bin"),
+    # UTMOSv2 MOS predictor (run/mos_utmos.py), MIT; fold 0 weights pinned by HF revision + LFS sha256.
+    DeclaredArtifact("mos_utmosv2_fold0", "utmosv2/fold0_s42_best_model.pth", 818_531_314, "c8149d988e4bbf3f347e6966b5d769de347a5f8c59ffca1dc4bd4bf5b8585e57", "https://huggingface.co/sarulab-speech/UTMOSv2/resolve/506474f2b33dc77c234d668cc419be1861899cad/fold0_s42_best_model.pth"),
 )
 
 

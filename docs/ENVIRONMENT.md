@@ -23,7 +23,7 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA t
 ## Modellek és külső kód (mind a `run/bootstrap.py` `DECLARED_ARTIFACTS`-ban hash-pinelve, kivéve a forrásból épülőket)
 | Mi | Honnan | Hová |
 |---|---|---|
-| Drama 3 GGUF (Q4_K_S, 25,6 GB) | Hugging Face | `drama3-gguf/` |
+| Drama 3 GGUF **V2** (Q4_K_S, 25,6 GB; a fishaudio 2026-10-29-i checkpointja, `Jmica/Drama-3-GGUF` @060acc8, 2026-11-05; a korábbi V1 törölve 2026-12-08) | Hugging Face | `drama3-gguf/` |
 | audio.cpp v0.9.6 (04a37f2) | GitHub `0xShug0/audio.cpp`, **forrásból fordítva** (`run/build_audiocpp.sh`) | `audio.cpp-drama3/`, `audio.cpp-bin/runtime/` (CUDA libek), `pins.json` |
 | RVC (Retrieval-based-Voice-Conversion-WebUI @ 81eed5e) + előtanított v2 48k G/D + rmvpe + hubert | GitHub + HF `lj1995/VoiceConversionWebUI` | `rvc/`, `rvc/assets/` |
 | Whisper large-v3 (generikus kapu, angol átirat) | HF `openai/whisper-large-v3` | `whisper-large-v3/` |
