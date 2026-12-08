@@ -66,7 +66,9 @@ class Autopilot:
             return "waiting"                                         # never kill a running Qwen subagent
         if self.act["vram_used_mib"]() > VRAM_FREE_MIB:
             if not self.act.get("qwen_running", lambda: True)():
-                self.state["waiting_for"] = "GPU is used by another program (game?), not by Qwen"
+                if self.state.get("waiting_for") is None:
+                    self.state["waiting_for"] = "GPU is used by another program (game?), not by Qwen"
+                    self.save()
                 return "waiting"                                     # the owner plays: never halt, never touch the GPU
             self.state["stop_attempts"] = self.state.get("stop_attempts", 0) + 1
             if self.state["stop_attempts"] > MAX_STOP_ATTEMPTS:
