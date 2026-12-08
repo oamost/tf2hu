@@ -108,8 +108,6 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     # ReDimNet2+ comparison (pipeline/speaker_embed_redimnet.py; code vendored from
     # lab260ru/redimnet2-plus @2a8d6dbd, MIT; weights Apache-2.0, pinned HF revision fd45d196).
     DeclaredArtifact("speaker_sim_redimnet2", "redimnet2-plus/pytorch_model_fsdp.bin", 100_531_990, "57056ea3ff1afcf6d825f0f44abc0a4c68fcdd6738ec36e23017df060712f02b", "https://huggingface.co/lab260/redimnet2-plus/resolve/fd45d1968c0ea91b62ad0d2469eee4607756bb07/pytorch_model_fsdp.bin"),
-    # UTMOSv2 MOS predictor (run/mos_utmos.py), MIT; fold 0 weights pinned by HF revision + LFS sha256.
-    DeclaredArtifact("mos_utmosv2_fold0", "utmosv2/fold0_s42_best_model.pth", 818_531_314, "c8149d988e4bbf3f347e6966b5d769de347a5f8c59ffca1dc4bd4bf5b8585e57", "https://huggingface.co/sarulab-speech/UTMOSv2/resolve/506474f2b33dc77c234d668cc419be1861899cad/fold0_s42_best_model.pth"),
 )
 
 
