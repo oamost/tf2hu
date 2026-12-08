@@ -85,16 +85,16 @@ ENGIN-0083	compmode/cm_engie_pregamewonlast_comp_03.mp3	A múltkori meccs nem vo
 ENGIN-0084	compmode/cm_engie_pregamewonlast_comp_04.mp3	Feltaláltam a golyómágnest. Csak nem ellopták a terveimet?	[sarcastic]	5.590	19	3.40	LOW	[sarcastic] Feltaláltam a golyómágnest. [doubtful] Csak nem ellopták a terveimet?		
 ENGIN-0085	compmode/cm_engie_pregamewonlast_rare_01.mp3	Ezek áram nélkül maradnak, ha nem fejtenek ki ellenállást! Ez mérnökvicc.	[proud]	9.117	24	2.63	LOW	[proud][chuckling][shouting] Ezek áram nélkül maradnak, ha nem fejtenek ki ellenállást! [chuckling][shouting] Ez mérnökvicc.		
 ENGIN-0086	compmode/cm_engie_rankup_01.mp3	Szintlépés!	[proud]	0.862	3	3.48	LOW	[excited][proud] Szintlépés!		
-ENGIN-0087	compmode/cm_engie_rankup_02.mp3	Szintet léptünk!	[proud]	1.254	4	3.19	LOW	[proud] Szintet léptünk!		
+ENGIN-0087	compmode/cm_engie_rankup_02.mp3	Előléptünk!	[proud]	1.254	4	3.19	LOW	[proud] Előléptünk!		
 ENGIN-0088	compmode/cm_engie_rankup_03.mp3	Van jobb az előléptetésnél? Nincs!	[proud]	2.377	10	4.21	LOW	[proud][curious] Van jobb az előléptetésnél? [proud][curious][emphasis] Nincs.		
-ENGIN-0089	compmode/cm_engie_rankup_04.mp3	Imádok szintet lépni!	[proud]	2.011	7	3.48	LOW	[proud][shouting] Imádok szintet lépni!		
+ENGIN-0089	compmode/cm_engie_rankup_04.mp3	Imádok előlépni!	[proud]	2.011	7	3.48	LOW	[proud][shouting] Imádok előlépni!		
 ENGIN-0090	compmode/cm_engie_rankup_05.mp3	Sör, sült hús, előléptetés! Imádom!	[proud]	3.762	13	3.46	LOW	[proud][excited] Sör, sült hús, előléptetés. [proud][emphasis] Imádom.		
-ENGIN-0091	compmode/cm_engie_rankup_06.mp3	Szintet lépünk!	[proud]	1.698	4	2.36	LOW	[proud] Szintet lépünk.		
+ENGIN-0091	compmode/cm_engie_rankup_06.mp3	Előléptetnek minket!	[proud]	1.698	4	2.36	LOW	[proud] Előléptetnek minket.		
 ENGIN-0092	compmode/cm_engie_rankup_07.mp3	Szép munka!	[proud]	1.045	3	2.87	LOW	[proud] Szép munka.		
 ENGIN-0093	compmode/cm_engie_rankup_08.mp3	Szintlépés.	[satisfied]	0.679	3	4.42	LOW	[satisfied] Szintlépés.		
 ENGIN-0094	compmode/cm_engie_rankup_09.mp3	Előléptettek!	[proud]	1.907	5	2.62	LOW	[proud] Előléptettek.		
 ENGIN-0095	compmode/cm_engie_rankup_10.mp3	Előléptetést kaptunk!	[proud]	2.351	7	2.98	LOW	[proud] Előléptetést kaptunk.		
-ENGIN-0096	compmode/cm_engie_rankup_11.mp3	Szintet léptünk!	[proud]	1.385	4	2.89	LOW	[proud] Szintet léptünk.		
+ENGIN-0096	compmode/cm_engie_rankup_11.mp3	Előléptünk!	[proud]	1.385	4	2.89	LOW	[proud] Előléptünk.		
 ENGIN-0097	compmode/cm_engie_rankup_12.mp3	Csak fölfelé, fiúk!	[proud]	1.567	6	3.83	LOW	[proud] Csak fölfelé, fiúk.		
 ENGIN-0098	compmode/cm_engie_rankup_13.mp3	Ezt megdolgoztuk!	[proud]	1.332	5	3.75	LOW	[proud] Ezt megdolgoztuk.		
 ENGIN-0099	compmode/cm_engie_rankup_14.mp3	Kifizetődik a munkánk!	[proud]	2.429	8	3.29	LOW	[proud] Kifizetődik a munkánk.		
@@ -131,9 +131,9 @@ ENGIN-0129	engineer_autocappedintelligence03.mp3	Ez semmi!	[satisfied]	1.210	5	4
 ENGIN-0130	engineer_autodejectedtie01.mp3	Ez nem lehet igaz!	[frustrated]	1.392	6	4.31	LOW	[frustrated][emphasis] Ez nem lehet igaz!		
 ENGIN-0131	engineer_autodejectedtie02.mp3	Mindent láttam!	[frustrated]	1.706	5	2.93	LOW	[disappointed][sighing] Mindent láttam.		
 ENGIN-0132	engineer_autodejectedtie03.mp3	Neee!	[frustrated]	0.765	3	3.92	LOW	[frustrated] Neee!		
-ENGIN-0133	engineer_autodestroyeddispenser01.mp3	Adagoló lent!	[upset][shouting]	1.314	5	3.81	LOW	[upset][emphasis] Adagoló lent!		
-ENGIN-0134	engineer_autodestroyedsentry01.mp3	Ágyú lent!	[upset][shouting]	1.027	4	3.89	LOW	[upset][shouting] Ágyú lent!		
-ENGIN-0135	engineer_autodestroyedteleporter01.mp3	Teleport lent!	[upset][shouting]	1.392	4	2.87	LOW	[upset][shouting] Teleport lent!		
+ENGIN-0133	engineer_autodestroyeddispenser01.mp3	Adagoló kilőve!	[upset][shouting]	1.314	5	3.81	LOW	[upset][emphasis] Adagoló kilőve!		
+ENGIN-0134	engineer_autodestroyedsentry01.mp3	Ágyú kilőve!	[upset][shouting]	1.027	4	3.89	LOW	[upset][shouting] Ágyú kilőve!		
+ENGIN-0135	engineer_autodestroyedteleporter01.mp3	Teleport kilőve!	[upset][shouting]	1.392	4	2.87	LOW	[upset][shouting] Teleport kilőve!		
 ENGIN-0136	engineer_autoonfire01.mp3	Tűz! Tűz! Ég a gatyám!	[scared][screaming]	2.620	7	2.67	LOW	[scared][shouting] Tűz! [scared][shouting] Tűz! [scared][groaning][shouting] Ég a gatyám!		
 ENGIN-0137	engineer_autoonfire02.mp3	Tűz!	[scared][screaming]	0.609	1	1.64	LOW	[scared][emphasis] Tűz!		
 ENGIN-0138	engineer_autoonfire03.mp3	Lángolok!	[scared][screaming]	0.870	2	2.30	LOW	[scared] Lángolok!		
@@ -319,19 +319,19 @@ ENGIN-0317	engineer_meleedare03.mp3	Te meg én, haver.	[confident]	1.706	5	2.93	
 ENGIN-0318	engineer_moveup01.mp3	Indulás, fiúk!	[determined]	1.288	5	3.88	LOW	[determined][shouting] Indulás, fiúk!		
 ENGIN-0319	engineer_mvm_ask_ready01.mp3	Mindenki kész?	[curious]	1.419	4	2.82	LOW	[curious] Mindenki kész?		
 ENGIN-0320	engineer_mvm_ask_ready02.mp3	Kész vagytok?	[curious]	1.053	4	3.80	LOW	[curious] Kész vagytok?		
-ENGIN-0321	engineer_mvm_bomb_destroyed01.mp3	Bombás robot lent!	[satisfied][shouting]	1.366	5	3.66	LOW	[satisfied][emphasis] Bombás robot lent!		
-ENGIN-0322	engineer_mvm_bomb_destroyed02.mp3	Bomba le!	[satisfied][shouting]	1.262	3	2.38	LOW	[satisfied][emphasis] Bomba le!		
+ENGIN-0321	engineer_mvm_bomb_destroyed01.mp3	Bombás robot kilőve!	[satisfied][shouting]	1.366	5	3.66	LOW	[satisfied][emphasis] Bombás robot kilőve!		
+ENGIN-0322	engineer_mvm_bomb_destroyed02.mp3	Bomba hatástalanítva!	[satisfied][shouting]	1.262	3	2.38	LOW	[satisfied][emphasis] Bomba hatástalanítva!		
 ENGIN-0323	engineer_mvm_bomb_see01.mp3	Bomba!	[worried][shouting]	0.948	2	2.11	LOW	[worried][emphasis] Bomba!		
 ENGIN-0324	engineer_mvm_bomb_see02.mp3	Bombájuk van!	[worried][shouting]	1.288	4	3.11	LOW	[worried][emphasis] Bombájuk van!		
 ENGIN-0325	engineer_mvm_bomb_see03.mp3	Megint egy bomba!	[worried][shouting]	1.497	5	3.34	LOW	[worried][shouting] Megint egy bomba!		
 ENGIN-0326	engineer_mvm_bomb_upgrade01.mp3	Erősödik a bombás robot!	[worried][shouting]	2.176	9	4.14	LOW	[worried][shouting] Erősödik a bombás robot!		
 ENGIN-0327	engineer_mvm_bomb_upgrade02.mp3	Erősödik a bombás robot, fiúk!	[worried][shouting]	2.463	11	4.47	LOW	[worried][shouting] Erősödik a bombás robot, fiúk!		
-ENGIN-0328	engineer_mvm_class_is_dead01.mp3	Felderítő le!	[worried][shouting]	1.340	5	3.73	LOW	[worried][emphasis] Felderítő le!		
+ENGIN-0328	engineer_mvm_class_is_dead01.mp3	Felderítő elesett!	[worried][shouting]	1.340	5	3.73	LOW	[worried][emphasis] Felderítő elesett!		
 ENGIN-0329	engineer_mvm_class_is_dead02.mp3	A Kémnek vége.	[worried][shouting]	1.601	5	3.12	LOW	[worried][emphasis] A Kémnek vége.		
-ENGIN-0330	engineer_mvm_class_is_dead03.mp3	Gépágyús le!	[worried][shouting]	1.340	4	2.99	LOW	[worried][shouting] Gépágyús le!		
-ENGIN-0331	engineer_mvm_class_is_dead04.mp3	Katona lent!	[worried][shouting]	1.366	4	2.93	LOW	[worried][emphasis] Katona lent!		
-ENGIN-0332	engineer_mvm_class_is_dead05.mp3	Doki lent!	[worried][shouting]	1.210	4	3.31	LOW	[worried][emphasis] Doki lent!		
-ENGIN-0333	engineer_mvm_class_is_dead06.mp3	Robbantós le!	[worried][shouting]	1.288	4	3.11	LOW	[worried][shouting] Robbantós le!		
+ENGIN-0330	engineer_mvm_class_is_dead03.mp3	Gépágyús elesett!	[worried][shouting]	1.340	4	2.99	LOW	[worried][shouting] Gépágyús elesett!		
+ENGIN-0331	engineer_mvm_class_is_dead04.mp3	Katona elesett!	[worried][shouting]	1.366	4	2.93	LOW	[worried][emphasis] Katona elesett!		
+ENGIN-0332	engineer_mvm_class_is_dead05.mp3	Doki elesett!	[worried][shouting]	1.210	4	3.31	LOW	[worried][emphasis] Doki elesett!		
+ENGIN-0333	engineer_mvm_class_is_dead06.mp3	Robbantós elesett!	[worried][shouting]	1.288	4	3.11	LOW	[worried][shouting] Robbantós elesett!		
 ENGIN-0334	engineer_mvm_class_is_dead07.mp3	Pirónak vége.	[worried][shouting]	1.366	5	3.66	LOW	[worried][emphasis] Pirónak vége.		
 ENGIN-0335	engineer_mvm_class_is_dead08.mp3	Mesterlövésznek vége!	[worried][shouting]	1.575	5	3.17	LOW	[worried][shouting] Mesterlövésznek vége!		
 ENGIN-0336	engineer_mvm_class_is_dead09.mp3	A Mérnöknek vége!	[worried][shouting]	1.601	6	3.75	LOW	[worried][shouting] A Mérnöknek vége!		
@@ -361,12 +361,12 @@ ENGIN-0359	engineer_mvm_mannhattan_gate_take01.mp3	A fenébe! Övék a kapu!	[wo
 ENGIN-0360	engineer_mvm_resurrect01.mp3	Köszönöm, Doktor!	[surprised]	1.549	5	3.23	LOW	[surprised][emphasis] Köszönöm, Doktor!		
 ENGIN-0361	engineer_mvm_resurrect02.mp3	Nincs időm meghalni!	[determined]	2.150	6	2.79	LOW	[angry][determined] Nincs időm meghalni!		
 ENGIN-0362	engineer_mvm_resurrect03.mp3	A halál csak feldühített!	[determined]	2.594	8	3.08	LOW	[angry][determined] A halál csak feldühített.		
-ENGIN-0363	engineer_mvm_robot_sapped01.mp3	Robot leállítva!	[satisfied][shouting]	1.419	6	4.23	LOW	[satisfied][emphasis] Robot leállítva!		
-ENGIN-0364	engineer_mvm_robot_sapped02.mp3	Mentesítő a roboton!	[satisfied][shouting]	2.176	6	2.76	LOW	[satisfied][shouting] Mentesítő a roboton!		
+ENGIN-0363	engineer_mvm_robot_sapped01.mp3	Robotot szabotálok!	[satisfied][shouting]	1.419	6	4.23	LOW	[satisfied][emphasis] Robotot szabotálok!		
+ENGIN-0364	engineer_mvm_robot_sapped02.mp3	Ez a robot le van szabotálva!	[satisfied][shouting]	2.176	6	2.76	LOW	[satisfied][shouting] Ez a robot le van szabotálva!		
 ENGIN-0365	engineer_mvm_say_ready01.mp3	Kész vagyok.	[confident]	1.131	3	2.65	LOW	[confident][determined] Kész vagyok.		
 ENGIN-0366	engineer_mvm_say_ready02.mp3	Készüljetek, fiúk!	[confident]	1.497	6	4.01	LOW	[confident] Készüljetek, fiúk!		
 ENGIN-0367	engineer_mvm_sentry_buster01.mp3	Ágyúrobbantó!	[worried][shouting]	1.732	6	3.46	LOW	[worried][shouting] Ágyúrobbantó!		
-ENGIN-0368	engineer_mvm_sentry_buster02.mp3	Robbantó lent!	[worried][shouting]	1.706	4	2.34	LOW	[worried][emphasis] Robbantó lent!		
+ENGIN-0368	engineer_mvm_sentry_buster02.mp3	Robbantó kilőve!	[worried][shouting]	1.706	4	2.34	LOW	[worried][emphasis] Robbantó kilőve!		
 ENGIN-0369	engineer_mvm_sniper01.mp3	Mesterlövész!	[worried][shouting]	1.053	4	3.80	LOW	[worried][emphasis] Mesterlövész!		
 ENGIN-0370	engineer_mvm_stand_alone01.mp3	Most rajtam a sor.	[determined]	1.732	7	4.04	LOW	[resigned][determined] Most rajtam a sor.		
 ENGIN-0371	engineer_mvm_tank_alert01.mp3	Taaank!	[worried][shouting]	1.027	3	2.92	LOW	[worried][shouting] Taaank!		
@@ -424,24 +424,24 @@ ENGIN-0422	engineer_sf13_cart_forward04.mp3	Toljátok csak azt a hullát!	[deter
 ENGIN-0423	engineer_sf13_influx_big01.mp3	Na most én vagyok az isten!	[determined][shouting]	2.176	8	3.68	LOW	[proud][excited] Na most én vagyok az isten!		
 ENGIN-0424	engineer_sf13_magic_reac01.mp3	Nyomás, nyomás, nyomás!	[determined][shouting]	1.680	6	3.57	LOW	[determined][shouting] Nyomás, nyomás, nyomás!		
 ENGIN-0425	engineer_sf13_magic_reac02.mp3	Melyik marha varázsolt ide?	[determined][shouting][curious]	2.672	9	3.37	LOW	[angry][shouting] Melyik marha varázsolt ide?		
-ENGIN-0426	engineer_sf13_midnight01.mp3	Leszakadt a híd! Fuss, amíg lehet!	[scared][shouting]	3.090	10	3.24	LOW	[scared][shouting] Leszakadt a híd! [scared][shouting] Fuss, amíg lehet!		
+ENGIN-0426	engineer_sf13_midnight01.mp3	Lent a híd! Fuss, amíg lehet!	[scared][shouting]	3.090	10	3.24	LOW	[scared][shouting] Lent a híd! [scared][shouting] Fuss, amíg lehet!		
 ENGIN-0427	engineer_sf13_midnight02.mp3	Boszorkányidő van!	[scared][shouting]	1.993	6	3.01	LOW	[scared][shouting] Boszorkányidő van!		
-ENGIN-0428	engineer_sf13_midnight03.mp3	Leszakadt a híd! Nyomás!	[scared][shouting]	2.594	7	2.70	LOW	[scared][shouting] Leszakadt a híd! [scared][shouting] Nyomás!		
+ENGIN-0428	engineer_sf13_midnight03.mp3	Lent a híd! Nyomás!	[scared][shouting]	2.594	7	2.70	LOW	[scared][shouting] Lent a híd! [scared][shouting] Nyomás!		
 ENGIN-0429	engineer_sf13_round_start01.mp3	Mozgassuk meg a hullát!	[determined][shouting]	2.072	7	3.38	LOW	[determined][shouting] Mozgassuk meg a hullát!		
 ENGIN-0430	engineer_sf13_round_start02.mp3	A csalit a gödörbe, fiúk!	[determined][shouting]	2.568	9	3.50	LOW	[determined][shouting] A csalit a gödörbe, fiúk!		
 ENGIN-0431	engineer_sf13_round_start03.mp3	Toljátok az öreget a pokolba!	[determined][shouting]	2.620	11	4.20	LOW	[determined][shouting] Toljátok az öreget a pokolba!		
 ENGIN-0432	engineer_sf13_round_start04.mp3	A pokolba az öreggel!	[determined][shouting]	1.993	8	4.01	LOW	[determined][emphasis] A pokolba az öreggel!		
-ENGIN-0433	engineer_sf13_spell_bombhead01.mp3	Caputus crepitus!	[determined][shouting]	2.281	6	2.63	LOW	[determined][shouting] Caputus crepitus!		
-ENGIN-0434	engineer_sf13_spell_devil_bargain01.mp3	Pactum diabolus!	[determined][shouting]	1.915	6	3.13	LOW	[determined][shouting] Pactum diabolus!		
-ENGIN-0435	engineer_sf13_spell_earthquake01.mp3	Seismela tremoro!	[determined][shouting]	2.019	7	3.47	LOW	[determined][shouting] Seismela tremoro!		
+ENGIN-0433	engineer_sf13_spell_bombhead01.mp3	Kaputusz krepitusz!	[determined][shouting]	2.281	6	2.63	LOW	[determined][shouting] Kaputusz krepitusz!		
+ENGIN-0434	engineer_sf13_spell_devil_bargain01.mp3	Paktum diabolusz!	[determined][shouting]	1.915	6	3.13	LOW	[determined][shouting] Paktum diabolusz!		
+ENGIN-0435	engineer_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[determined][shouting]	2.019	7	3.47	LOW	[determined][shouting] Szeizmela tremoró!		
 ENGIN-0436	engineer_sf13_spell_generic04.mp3	Barpo kabalto!	[determined][shouting]	1.680	5	2.98	LOW	[determined][shouting] Barpo kabalto!		
 ENGIN-0437	engineer_sf13_spell_invisibility01.mp3	Barpo invizium!	[determined][shouting]	1.967	6	3.05	LOW	[determined][shouting] Barpo invizium!		
-ENGIN-0438	engineer_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	[determined][shouting]	2.437	6	2.46	LOW	[determined][shouting] Imputum fulmenus!		
+ENGIN-0438	engineer_sf13_spell_lightning_bolt01.mp3	Imputum fulmenusz!	[determined][shouting]	2.437	6	2.46	LOW	[determined][shouting] Imputum fulmenusz!		
 ENGIN-0439	engineer_sf13_spell_summon_monoculous01.mp3	Invokum Monokulusz!	[determined][shouting]	2.359	7	2.97	LOW	[determined][shouting] Invokum Monokulusz!		
-ENGIN-0440	engineer_sf13_spell_super_jump01.mp3	Amplus tripudio!	[determined][shouting]	2.046	6	2.93	LOW	[determined][shouting] Amplus tripudio!		
-ENGIN-0441	engineer_sf13_spell_super_speed01.mp3	Paidum celeris!	[determined][shouting]	1.680	6	3.57	LOW	[determined][shouting] Paidum celeris!		
-ENGIN-0442	engineer_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	[determined][shouting]	2.098	7	3.34	LOW	[determined][shouting] Ipsum instantarium!		
-ENGIN-0443	engineer_sf13_spell_uber01.mp3	Deus invictus!	[determined][shouting]	1.784	5	2.80	LOW	[determined][shouting] Deus invictus!		
+ENGIN-0440	engineer_sf13_spell_super_jump01.mp3	Amplusz tripúdió!	[determined][shouting]	2.046	6	2.93	LOW	[determined][shouting] Amplusz tripúdió!		
+ENGIN-0441	engineer_sf13_spell_super_speed01.mp3	Pajdum kelerisz!	[determined][shouting]	1.680	6	3.57	LOW	[determined][shouting] Pajdum kelerisz!		
+ENGIN-0442	engineer_sf13_spell_teleport_self01.mp3	Ipszum inszantárium!	[determined][shouting]	2.098	7	3.34	LOW	[determined][shouting] Ipszum inszantárium!		
+ENGIN-0443	engineer_sf13_spell_uber01.mp3	Deusz inviktusz!	[determined][shouting]	1.784	5	2.80	LOW	[determined][shouting] Deusz inviktusz!		
 ENGIN-0444	engineer_sf13_spell_zombie_horde01.mp3	Mortisz animatarisz!	[determined][shouting]	1.863	7	3.76	LOW	[determined][shouting] Mortisz animatarisz!		
 ENGIN-0445	engineer_specialcompleted-assistedkill01.mp3	Szép munka, pajtás!	[grateful]	1.236	5	4.05	LOW	[grateful][satisfied] Szép munka, pajtás.		
 ENGIN-0446	engineer_specialcompleted-assistedkill02.mp3	Kösz, pajtás!	[grateful]	0.948	3	3.16	LOW	[grateful] Kösz, pajtás.		
@@ -491,9 +491,9 @@ ENGIN-0489	mvm/norm/engineer_mvm_autocappedintelligence03.mp3	Ez semmi!	[satisfi
 ENGIN-0490	mvm/norm/engineer_mvm_autodejectedtie01.mp3	Ez nem lehet igaz!	[frustrated]	1.337	6	4.49	LOW	[frustrated][doubtful] Ez nem lehet igaz.		
 ENGIN-0491	mvm/norm/engineer_mvm_autodejectedtie02.mp3	Már mindent láttam!	[frustrated]	1.636	5	3.06	LOW	[disappointed][sighing] Már mindent láttam.		
 ENGIN-0492	mvm/norm/engineer_mvm_autodejectedtie03.mp3	Neee!	[frustrated]	0.724	3	4.14	LOW	[disappointed][groaning] Neee.		
-ENGIN-0493	mvm/norm/engineer_mvm_autodestroyeddispenser01.mp3	Adagoló le!	[upset][shouting]	1.242	5	4.03	LOW	[upset][emphasis] Adagoló le.		
-ENGIN-0494	mvm/norm/engineer_mvm_autodestroyedsentry01.mp3	Ágyú le!	[upset][shouting]	0.991	4	4.04	LOW	[upset][emphasis] Ágyú le!		
-ENGIN-0495	mvm/norm/engineer_mvm_autodestroyedteleporter01.mp3	Teleport le!	[upset][shouting]	1.356	4	2.95	LOW	[upset][emphasis] Teleport le!		
+ENGIN-0493	mvm/norm/engineer_mvm_autodestroyeddispenser01.mp3	Adagoló kilőve!	[upset][shouting]	1.242	5	4.03	LOW	[upset][emphasis] Adagoló kilőve.		
+ENGIN-0494	mvm/norm/engineer_mvm_autodestroyedsentry01.mp3	Ágyú kilőve!	[upset][shouting]	0.991	4	4.04	LOW	[upset][emphasis] Ágyú kilőve!		
+ENGIN-0495	mvm/norm/engineer_mvm_autodestroyedteleporter01.mp3	Teleport kilőve!	[upset][shouting]	1.356	4	2.95	LOW	[upset][emphasis] Teleport kilőve!		
 ENGIN-0496	mvm/norm/engineer_mvm_autoonfire01.mp3	Tűz! Tűz! Ég a gatyám!	[scared][screaming]	2.563	7	2.73	LOW	[scared][shouting] Tűz! [scared][shouting] Tűz! [scared][groaning] Ég a gatyám!		
 ENGIN-0497	mvm/norm/engineer_mvm_autoonfire02.mp3	Tűz!	[scared][screaming]	0.557	1	1.80	LOW	[scared] Tűz!		
 ENGIN-0498	mvm/norm/engineer_mvm_autoonfire03.mp3	Lángolok!	[scared][screaming]	0.810	2	2.47	LOW	[scared] Lángolok.		

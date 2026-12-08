@@ -145,7 +145,7 @@ DEMOM-0143	demoman_dominationmedic04.mp3	Dominálva, te kuruzsló!	[disdainful]	
 DEMOM-0144	demoman_dominationpyro01.mp3	Szégyent hozol a fajtádra, te motyogó rémség!	[angry][shouting]	3.979	14	3.52	LOW	[angry][emphasis] Szégyent hozol a fajtádra, te motyogó rémség.		
 DEMOM-0145	demoman_dominationpyro02.mp3	Húzz haza, kislány! Itt a nagyfiúk harcolnak!	[disdainful]	3.822	13	3.40	LOW	[disdainful][shouting] Húzz haza, kislány! [disdainful][shouting] Itt a nagyfiúk harcolnak!		
 DEMOM-0146	demoman_dominationpyro03.mp3	Pokolba veled! Üzenem az ördögnek: ő következik!	[angry][shouting]	4.188	16	3.82	LOW	[angry][shouting] Pokolba veled! [contemptuous][shouting] Üzenem az ördögnek: ő következik!		
-DEMOM-0147	demoman_dominationpyro04.mp3	A pokolban a helyed!	[disdainful]	2.072	6	2.90	LOW	[contemptuous][emphasis] A pokolban a helyed!		
+DEMOM-0147	demoman_dominationpyro04.mp3	Égj a pokolban!	[disdainful]	2.072	6	2.90	LOW	[contemptuous][emphasis] Égj a pokolban!		
 DEMOM-0148	demoman_dominationscout01.mp3	Dominálva, te lapátlábú!	[disdainful]	2.359	9	3.82	LOW	[mocking][laughing] Dominálva, te lapátlábú!		
 DEMOM-0149	demoman_dominationscout02.mp3	Dominálva, te kis pofagép!	[disdainful]	4.083	13	3.18	LOW	[disdainful][shouting] Dominálva, te kis pofagép!		
 DEMOM-0150	demoman_dominationscout03.mp3	Dominálva, törpe!	[disdainful]	2.516	8	3.18	LOW	[disdainful][shouting] Dominálva, törpe!		
@@ -339,19 +339,19 @@ DEMOM-0337	demoman_sf13_midnight05.mp3	Ütött a boszorkányok órája!	[excited
 DEMOM-0338	demoman_sf13_midnight06.mp3	Éjfél van, fiúk!	[excited][shouting]	1.810	5	2.76	LOW	[excited][emphasis] Éjfél van, fiúk!		
 DEMOM-0339	demoman_sf13_round_start01.mp3	Szabadság! Tologassuk a vénembert a pokolba!	[excited][shouting]	5.024	15	2.99	LOW	[excited][shouting] Szabadság! [excited][shouting] Tologassuk a vénembert a pokolba!		
 DEMOM-0340	demoman_sf13_round_start02.mp3	Küldjük a vén rohadékot a pokolba!	[excited][shouting]	3.717	12	3.23	LOW	[excited][shouting] Küldjük a vén rohadékot a pokolba!		
-DEMOM-0341	demoman_sf13_spell_bombhead01.mp3	Caputus crepitus!	[determined][shouting]	2.281	6	2.63	LOW	[determined][shouting] Caputus crepitus!		
-DEMOM-0342	demoman_sf13_spell_devil_bargain01.mp3	Pactum diabolus!	[determined][shouting]	2.176	6	2.76	LOW	[determined][shouting] Pactum diabolus!		
-DEMOM-0343	demoman_sf13_spell_earthquake01.mp3	Seismela tremoro!	[determined][shouting]	2.542	7	2.75	LOW	[determined][shouting] Seismela tremoro!		
+DEMOM-0341	demoman_sf13_spell_bombhead01.mp3	Kaputusz krepitusz!	[determined][shouting]	2.281	6	2.63	LOW	[determined][shouting] Kaputusz krepitusz!		
+DEMOM-0342	demoman_sf13_spell_devil_bargain01.mp3	Paktum diabolusz!	[determined][shouting]	2.176	6	2.76	LOW	[determined][shouting] Paktum diabolusz!		
+DEMOM-0343	demoman_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[determined][shouting]	2.542	7	2.75	LOW	[determined][shouting] Szeizmela tremoró!		
 DEMOM-0344	demoman_sf13_spell_generic04.mp3	Barpo cabalto!	[determined][shouting]	1.758	5	2.84	LOW	[determined][shouting] Barpo cabalto!		
-DEMOM-0345	demoman_sf13_spell_invisibility01.mp3	Barpo invisium!	[determined][shouting]	2.255	6	2.66	LOW	[determined][shouting] Barpo invisium!		
-DEMOM-0346	demoman_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	[determined][shouting]	2.281	6	2.63	LOW	[determined][shouting] Imputum fulmenus!		
+DEMOM-0345	demoman_sf13_spell_invisibility01.mp3	Barpo invizium!	[determined][shouting]	2.255	6	2.66	LOW	[determined][shouting] Barpo invizium!		
+DEMOM-0346	demoman_sf13_spell_lightning_bolt01.mp3	Imputum fulmenusz!	[determined][shouting]	2.281	6	2.63	LOW	[determined][shouting] Imputum fulmenusz!		
 DEMOM-0347	demoman_sf13_spell_summon_monoculous01.mp3	Invokum Monokulusz!	[determined][shouting]	2.359	7	2.97	LOW	[determined][shouting] Invokum Monokulusz!		
 DEMOM-0348	demoman_sf13_spell_summon_monoculous02.mp3	Invokum Monokulusz! Á, a szemem!	[determined][shouting]	3.691	11	2.98	LOW	[determined][shouting] Invokum Monokulusz! [scared] Á, a szemem!		
-DEMOM-0349	demoman_sf13_spell_super_jump01.mp3	Amplus tripudio!	[determined][shouting]	2.333	6	2.57	LOW	[determined][shouting] Amplus tripudio!		
-DEMOM-0350	demoman_sf13_spell_super_speed01.mp3	Paidum celeris!	[determined][shouting]	1.915	6	3.13	LOW	[determined][shouting] Paidum celeris!		
-DEMOM-0351	demoman_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	[determined][shouting]	2.281	7	3.07	LOW	[determined][shouting] Ipsum instantarium!		
-DEMOM-0352	demoman_sf13_spell_uber01.mp3	Deus invictus!	[determined][shouting]	2.176	5	2.30	LOW	[determined][shouting] Deus invictus!		
-DEMOM-0353	demoman_sf13_spell_zombie_horde01.mp3	Mortis animataris!	[determined][shouting]	2.202	7	3.18	LOW	[determined][shouting] Mortis animataris!		
+DEMOM-0349	demoman_sf13_spell_super_jump01.mp3	Amplusz tripúdió!	[determined][shouting]	2.333	6	2.57	LOW	[determined][shouting] Amplusz tripúdió!		
+DEMOM-0350	demoman_sf13_spell_super_speed01.mp3	Pajdum kelerisz!	[determined][shouting]	1.915	6	3.13	LOW	[determined][shouting] Pajdum kelerisz!		
+DEMOM-0351	demoman_sf13_spell_teleport_self01.mp3	Ipszum inszantárium!	[determined][shouting]	2.281	7	3.07	LOW	[determined][shouting] Ipszum inszantárium!		
+DEMOM-0352	demoman_sf13_spell_uber01.mp3	Deusz inviktusz!	[determined][shouting]	2.176	5	2.30	LOW	[determined][shouting] Deusz inviktusz!		
+DEMOM-0353	demoman_sf13_spell_zombie_horde01.mp3	Mortisz animatarisz!	[determined][shouting]	2.202	7	3.18	LOW	[determined][shouting] Mortisz animatarisz!		
 DEMOM-0354	demoman_specialcompleted-assistedkill01.mp3	Megcsináltuk, pajtás!	[satisfied]	1.419	6	4.23	LOW	[satisfied][emphasis] Megcsináltuk, pajtás!		
 DEMOM-0355	demoman_specialcompleted-assistedkill02.mp3	Nem is kellett segítened!	[satisfied]	1.941	8	4.12	LOW	[satisfied] Nem is kellett segítened!		
 DEMOM-0356	demoman_specialcompleted01.mp3	Ezt kapod, ha hozzám nyúlsz!	[satisfied]	3.117	7	2.25	LOW	[satisfied] Ezt kapod, ha hozzám nyúlsz!		
@@ -443,7 +443,7 @@ DEMOM-0441	mvm/mght/demoman_mvm_m_dominationmedic04.mp3	Dominálva, kuruzsló!	[
 DEMOM-0442	mvm/mght/demoman_mvm_m_dominationpyro01.mp3	Szégyent hozol a fajtádra, te motyogó rémség!	[angry][shouting]	3.855	14	3.63	LOW	[angry][shouting] Szégyent hozol a fajtádra, te motyogó rémség!		
 DEMOM-0443	mvm/mght/demoman_mvm_m_dominationpyro02.mp3	Húzz haza, kislány! Itt a nagyfiúk harcolnak!	[disdainful]	3.175	13	4.09	LOW	[disdainful][emphasis] Húzz haza, kislány! [disdainful][emphasis] Itt a nagyfiúk harcolnak!		
 DEMOM-0444	mvm/mght/demoman_mvm_m_dominationpyro03.mp3	Pokolba veled! Üzenem az ördögnek: ő következik!	[angry][shouting]	4.022	16	3.98	LOW	[angry][shouting] Pokolba veled! [contemptuous][shouting] Üzenem az ördögnek: ő következik!		
-DEMOM-0445	mvm/mght/demoman_mvm_m_dominationpyro04.mp3	A pokolban a helyed!	[disdainful]	1.834	6	3.27	LOW	[contemptuous][shouting] A pokolban a helyed!		
+DEMOM-0445	mvm/mght/demoman_mvm_m_dominationpyro04.mp3	Égj a pokolban!	[disdainful]	1.834	6	3.27	LOW	[contemptuous][shouting] Égj a pokolban!		
 DEMOM-0446	mvm/mght/demoman_mvm_m_dominationscout01.mp3	Dominálva, lapátlábú!	[disdainful]	2.177	9	4.13	LOW	[mocking][laughing] Dominálva, lapátlábú!		
 DEMOM-0447	mvm/mght/demoman_mvm_m_dominationscout02.mp3	Dominálva, te kis pofagép!	[disdainful]	4.016	13	3.24	LOW	[disdainful][shouting] Dominálva, te kis pofagép!		
 DEMOM-0448	mvm/mght/demoman_mvm_m_dominationscout03.mp3	Dominálva, te kis törpe!	[disdainful]	2.412	8	3.32	LOW	[disdainful] Dominálva, te kis törpe!		

@@ -211,7 +211,7 @@ MEDIC-0209	medic_mvm_resurrect01.mp3	Élek! Élek!	[surprised]	2.463	4	1.62	LOW	
 MEDIC-0210	medic_mvm_resurrect02.mp3	Feltámadtam!	[excited]	1.680	4	2.38	LOW	[excited][emphasis] Feltámadtam!		
 MEDIC-0211	medic_mvm_resurrect03.mp3	Visszatértem!	[proud]	1.758	4	2.28	LOW	[proud] Visszatértem!		
 MEDIC-0212	medic_mvm_robot_sapped01.mp3	Robot lebénítva!	[worried]	1.445	6	4.15	LOW	[satisfied][emphasis] Robot lebénítva!		
-MEDIC-0213	medic_mvm_robot_sapped02.mp3	A robot már nem bénult!	[satisfied]	1.601	7	4.37	LOW	[satisfied][emphasis] A robot már nem bénult!		
+MEDIC-0213	medic_mvm_robot_sapped02.mp3	A robot le van bénítva!	[satisfied]	1.601	7	4.37	LOW	[satisfied][emphasis] A robot le van bénítva!		
 MEDIC-0214	medic_mvm_say_ready01.mp3	Kész vagyok.	[confident]	0.922	3	3.25	LOW	[determined] Kész vagyok.		
 MEDIC-0215	medic_mvm_say_ready02.mp3	Alig várom, hah!	[confident]	1.837	5	2.72	LOW	[excited][emphasis] Alig várom, hah!		
 MEDIC-0216	medic_mvm_sentry_buster01.mp3	Ágyúrobbantó!	[excited][shouting]	1.654	6	3.63	LOW	[excited] Ágyúrobbantó!		
@@ -305,23 +305,23 @@ MEDIC-0303	medic_sf13_magic_reac04.mp3	Ááá! Őrület!	[hysterical][shouting]	
 MEDIC-0304	medic_sf13_magic_reac05.mp3	Állítsa le valaki ezt a varázslatot!	[anxious]	2.986	13	4.35	LOW	[scared][shouting] Állítsa le valaki ezt a varázslatot!		
 MEDIC-0305	medic_sf13_magic_reac06.mp3	Túl sok ez a mágia!	[scared]	2.646	7	2.65	LOW	[scared][emphasis] Túl sok ez a mágia!		
 MEDIC-0306	medic_sf13_magic_reac07.mp3	Nem bírom tovább!	[upset]	2.855	5	1.75	LOW	[hysterical][emphasis] Nem bírom tovább!		
-MEDIC-0307	medic_sf13_midnight01.mp3	Leomlott a híd!	[surprised]	1.445	5	3.46	LOW	[surprised][emphasis] Leomlott a híd!		
+MEDIC-0307	medic_sf13_midnight01.mp3	Lent a híd!	[surprised]	1.445	5	3.46	LOW	[surprised][emphasis] Lent a híd!		
 MEDIC-0308	medic_sf13_midnight02.mp3	Mindenki a hídhoz!	[determined]	1.784	6	3.36	LOW	[determined][emphasis] Mindenki a hídhoz!		
 MEDIC-0309	medic_sf13_midnight03.mp3	A híd!	[surprised]	0.896	2	2.23	LOW	[surprised][emphasis] A híd!		
 MEDIC-0310	medic_sf13_midnight06.mp3	Éjfélt ütött! Schnell!	[anxious]	2.411	5	2.07	LOW	[in a hurry tone] Éjfélt ütött! [in a hurry tone] Snel!		
 MEDIC-0311	medic_sf13_midnight07.mp3	Éjfél van!	[surprised]	1.863	3	1.61	LOW	[surprised] Éjfél van!		
-MEDIC-0312	medic_sf13_spell_bombhead01.mp3	Caputus crepitus!	[excited]	2.463	6	2.44	LOW	[excited] Caputus crepitus!		
-MEDIC-0313	medic_sf13_spell_devil_bargain01.mp3	Pactum diabolus!	[excited]	2.568	6	2.34	LOW	[excited] Pactum diabolus!		
-MEDIC-0314	medic_sf13_spell_earthquake01.mp3	Seismela tremoro!	[excited]	1.810	7	3.87	LOW	[excited] Seismela tremoro!		
+MEDIC-0312	medic_sf13_spell_bombhead01.mp3	Kaputusz krepitusz!	[excited]	2.463	6	2.44	LOW	[excited] Kaputusz krepitusz!		
+MEDIC-0313	medic_sf13_spell_devil_bargain01.mp3	Paktum diabolusz!	[excited]	2.568	6	2.34	LOW	[excited] Paktum diabolusz!		
+MEDIC-0314	medic_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[excited]	1.810	7	3.87	LOW	[excited] Szeizmela tremoró!		
 MEDIC-0315	medic_sf13_spell_generic04.mp3	Barpo kabalto!	[excited]	1.863	5	2.68	LOW	[excited] Barpo kabalto!		
-MEDIC-0316	medic_sf13_spell_invisibility01.mp3	Barpo invisium!	[excited]	2.202	6	2.72	LOW	[excited] Barpo invisium!		
-MEDIC-0317	medic_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	[excited]	2.307	6	2.60	LOW	[excited] Imputum fulmenus!		
+MEDIC-0316	medic_sf13_spell_invisibility01.mp3	Barpo invizium!	[excited]	2.202	6	2.72	LOW	[excited] Barpo invizium!		
+MEDIC-0317	medic_sf13_spell_lightning_bolt01.mp3	Imputum fulmenusz!	[excited]	2.307	6	2.60	LOW	[excited] Imputum fulmenusz!		
 MEDIC-0318	medic_sf13_spell_summon_monoculous01.mp3	Invokum MONOCULUS!	[excited]	2.019	7	3.47	LOW	[excited] Invokum MONOCULUS!		
-MEDIC-0319	medic_sf13_spell_super_jump01.mp3	Amplus tripudio!	[excited]	2.385	6	2.52	LOW	[excited] Amplus tripudio!		
-MEDIC-0320	medic_sf13_spell_super_speed01.mp3	Paidum celeris!	[excited]	1.419	6	4.23	LOW	[excited] Paidum celeris!		
-MEDIC-0321	medic_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	[excited]	2.411	7	2.90	LOW	[excited] Ipsum instantarium!		
-MEDIC-0322	medic_sf13_spell_uber01.mp3	Deus invictus!	[excited]	1.810	5	2.76	LOW	[excited] Deus invictus!		
-MEDIC-0323	medic_sf13_spell_zombie_horde01.mp3	Mortis animataris!	[excited]	2.542	7	2.75	LOW	[excited] Mortis animataris!		
+MEDIC-0319	medic_sf13_spell_super_jump01.mp3	Amplusz tripúdió!	[excited]	2.385	6	2.52	LOW	[excited] Amplusz tripúdió!		
+MEDIC-0320	medic_sf13_spell_super_speed01.mp3	Pajdum kelerisz!	[excited]	1.419	6	4.23	LOW	[excited] Pajdum kelerisz!		
+MEDIC-0321	medic_sf13_spell_teleport_self01.mp3	Ipszum inszantárium!	[excited]	2.411	7	2.90	LOW	[excited] Ipszum inszantárium!		
+MEDIC-0322	medic_sf13_spell_uber01.mp3	Deusz inviktusz!	[excited]	1.810	5	2.76	LOW	[excited] Deusz inviktusz!		
+MEDIC-0323	medic_sf13_spell_zombie_horde01.mp3	Mortisz animatarisz!	[excited]	2.542	7	2.75	LOW	[excited] Mortisz animatarisz!		
 MEDIC-0324	medic_specialcompleted-assistedkill01.mp3	Danke, barátom!	[grateful]	1.601	5	3.12	LOW	[grateful] Danke, barátom!		
 MEDIC-0325	medic_specialcompleted-assistedkill02.mp3	Megcsináltuk, barátom!	[proud]	1.680	7	4.17	LOW	[proud][emphasis] Megcsináltuk, barátom!		
 MEDIC-0326	medic_specialcompleted01.mp3	Fájt? Ó, bocsánat!	[sarcastic]	3.117	5	1.60	LOW	[mocking] Fájt? [sarcastic] Ó, bocsánat.		
@@ -401,7 +401,7 @@ MEDIC-0399	mvm/norm/medic_mvm_cloakedspyidentify02.mp3	Az a Katona kém!	[worrie
 MEDIC-0400	mvm/norm/medic_mvm_cloakedspyidentify03.mp3	Az a Gépágyús kém!	[worried][shouting]	1.483	6	4.05	LOW	[angry][emphasis] Az a Gépágyús kém!		
 MEDIC-0401	mvm/norm/medic_mvm_cloakedspyidentify04.mp3	Az a Piró kém!	[worried][shouting]	1.915	5	2.61	LOW	[angry][emphasis] Az a Piró kém!		
 MEDIC-0402	mvm/norm/medic_mvm_cloakedspyidentify05.mp3	A robbantós egy kém!	[worried][shouting]	1.834	6	3.27	LOW	[angry][emphasis] A robbantós egy kém.		
-MEDIC-0403	mvm/norm/medic_mvm_cloakedspyidentify06.mp3	Kém... kém!	[worried][shouting]	1.982	4	2.02	LOW	[angry] Kém... kém!		
+MEDIC-0403	mvm/norm/medic_mvm_cloakedspyidentify06.mp3	A kém kettős ügynök!	[worried][shouting]	1.982	4	2.02	LOW	[angry] A kém kettős ügynök!		
 MEDIC-0404	mvm/norm/medic_mvm_cloakedspyidentify07.mp3	Az a Doki kém!	[worried][shouting]	1.543	6	3.89	LOW	[angry] Az a Doki kém!		
 MEDIC-0405	mvm/norm/medic_mvm_cloakedspyidentify08.mp3	Az a Mérnök kém!	[worried][shouting]	1.706	5	2.93	LOW	[angry] Az a Mérnök kém!		
 MEDIC-0406	mvm/norm/medic_mvm_cloakedspyidentify09.mp3	Az a Mesterlövész kém!	[worried][shouting]	1.850	7	3.78	LOW	[angry][emphasis] Az a Mesterlövész kém.		

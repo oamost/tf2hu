@@ -25,7 +25,7 @@ SPY-0023	compmode/cm_spy_pregamefirst_03.mp3	Készen áll?	[confident][curious]	
 SPY-0024	compmode/cm_spy_pregamefirst_04.mp3	Nos, ideje győzni.	[satisfied]	2.247	6	2.67	LOW	[satisfied][confident] Nos, ideje győzni.		
 SPY-0025	compmode/cm_spy_pregamefirst_05.mp3	Készen állok. Ön?	[satisfied]	1.515	6	3.96	LOW	[confident][satisfied] Készen állok. [curious] Ön?		
 SPY-0026	compmode/cm_spy_pregamefirst_06.mp3	Kezdhetjük, ha készek.	[confident]	1.698	6	3.53	LOW	[confident] Kezdhetjük, ha készek.		
-SPY-0027	compmode/cm_spy_pregamefirst_07.mp3	Hátba velük!	[confident]	1.332	4	3.00	LOW	[confident] Hátba velük!		
+SPY-0027	compmode/cm_spy_pregamefirst_07.mp3	Szorítsuk vissza őket!	[confident]	1.332	4	3.00	LOW	[confident] Szorítsuk vissza őket!		
 SPY-0028	compmode/cm_spy_pregamefirst_08.mp3	Észre sem vesznek minket!	[confident]	1.829	7	3.83	LOW	[confident][emphasis] Észre sem vesznek minket.		
 SPY-0029	compmode/cm_spy_pregamefirst_09.mp3	Nos, ki akar még győzni?	[confident][curious]	1.907	7	3.67	LOW	[confident][curious] Nos, ki akar még győzni?		
 SPY-0030	compmode/cm_spy_pregamefirst_10.mp3	Győzni van kedvem. Ki tart velem?	[confident]	2.717	9	3.31	LOW	[confident] Győzni van kedvem. [curious] Ki tart velem?		
@@ -148,7 +148,7 @@ SPY-0146	mvm/norm/spy_mvm_dominationdemoman04.mp3	Ne szomorkodjon! Olyan ügyese
 SPY-0147	mvm/norm/spy_mvm_dominationdemoman05.mp3	A fekete skót küklopsz immár kihalt!	[disdainful][sarcastic]	4.290	11	2.56	LOW	[disdainful][sarcastic][emphasis] A fekete skót küklopsz immár kihalt.		
 SPY-0148	mvm/norm/spy_mvm_dominationdemoman06.mp3	Én csak befejeztem, amit a mája elkezdett!	[disdainful][sarcastic]	3.208	14	4.36	LOW	[disdainful][sarcastic][emphasis] Én csak befejeztem, amit a mája elkezdett!		
 SPY-0149	mvm/norm/spy_mvm_dominationdemoman07.mp3	Tudja, mim van nekem, ami önnek nincs? Májam, térlátásom és pulzusom!	[disdainful][sarcastic]	6.115	21	3.43	LOW	[disdainful][sarcastic][emphasis] Tudja, mim van nekem, ami önnek nincs? [disdainful][sarcastic][emphasis] Májam, térlátásom és pulzusom!		
-SPY-0150	mvm/norm/spy_mvm_dominationengineer01.mp3	Hurrá! Megdöglött, maga tudatlan paraszt!	[contemptuous][sarcastic]	4.131	16	3.87	LOW	[excited][mocking][shouting] Hurrá! [contemptuous][shouting] Megdöglött, maga tudatlan paraszt!		
+SPY-0150	mvm/norm/spy_mvm_dominationengineer01.mp3	Jippijájé, halott, írástudatlan barátom!	[contemptuous][sarcastic]	4.131	16	3.87	LOW	[excited][mocking][shouting] Jippijájé, halott, írástudatlan barátom!		
 SPY-0151	mvm/norm/spy_mvm_dominationengineer02.mp3	Hogy van, pajtás?	[indifferent][sarcastic][doubtful]	1.880	4	2.13	LOW	[indifferent][sarcastic] Hogy van, pajtás?		
 SPY-0152	mvm/norm/spy_mvm_dominationengineer03.mp3	Jó utat, melós!	[indifferent][sarcastic]	2.892	5	1.73	LOW	[indifferent][sarcastic][emphasis] Jó utat, melós!		
 SPY-0153	mvm/norm/spy_mvm_dominationengineer04.mp3	Csavarkulcsot dobtam a terveibe? Kínos!	[sarcastic][chuckling]	4.071	15	3.68	LOW	[sarcastic][chuckling][shouting] Csavarkulcsot dobtam a terveibe? [sarcastic][shouting] Kínos!		
@@ -225,7 +225,7 @@ SPY-0223	mvm/norm/spy_mvm_incoming03.mp3	Közelednek!	[worried][shouting]	1.404	
 SPY-0224	mvm/norm/spy_mvm_jaratehit01.mp3	Ez meg mi? Mon Dieu!	[disgusted]	3.548	7	1.97	LOW	[disgusted][curious][emphasis] Ez meg mi? [disgusted][curious][emphasis] Mon Dieu!		
 SPY-0225	mvm/norm/spy_mvm_jaratehit02.mp3	Húgy?! Neeeem!	[disgusted][shouting]	3.753	5	1.33	LOW	[disgusted][shouting] Húgy?! [screaming] Neeeem!		
 SPY-0226	mvm/norm/spy_mvm_jaratehit03.mp3	Gyűlölöm magát!	[angry][disgusted]	2.932	5	1.71	LOW	[angry][disgusted][emphasis] Gyűlölöm magát!		
-SPY-0227	mvm/norm/spy_mvm_jaratehit04.mp3	Ezt még keservesen megbánja!	[angry][shouting]	3.941	9	2.28	LOW	[angry][shouting] Ezt még keservesen megbánja!		
+SPY-0227	mvm/norm/spy_mvm_jaratehit04.mp3	Nos, megmutatták, ki itt a főnök!	[angry][shouting]	3.941	9	2.28	LOW	[angry][shouting] Nos, megmutatták, ki itt a főnök!		
 SPY-0228	mvm/norm/spy_mvm_jaratehit05.mp3	Húgy?!	[surprised][disgusted][confused]	2.897	1	0.35	LOW	[surprised][disgusted][confused] Húgy?!		
 SPY-0229	mvm/norm/spy_mvm_jaratehit06.mp3	Undorító!	[disgusted][shouting]	2.220	5	2.25	LOW	[disgusted][shouting] Undorító!		
 SPY-0230	mvm/norm/spy_mvm_jeers01.mp3	Pfff!	[disappointed][sighing]	1.815	0	0.00	UNMEASURABLE	[disappointed][sighing] Pfff.		
@@ -249,7 +249,7 @@ SPY-0247	mvm/norm/spy_mvm_meleedare02.mp3	Úri ökölharc?	[curious][sarcastic]	
 SPY-0248	mvm/norm/spy_mvm_moveup01.mp3	Előre, uraim!	[determined][shouting]	1.716	6	3.50	LOW	[determined][shouting] Előre, uraim!		
 SPY-0249	mvm/norm/spy_mvm_moveup02.mp3	Előre a csapattal!	[determined][shouting]	1.996	7	3.51	LOW	[determined][shouting] Előre a csapattal!		
 SPY-0250	mvm/norm/spy_mvm_needdispenser01.mp3	Adagolót ide!	[determined][shouting]	1.949	6	3.08	LOW	[determined][shouting] Adagolót ide!		
-SPY-0251	mvm/norm/spy_mvm_needsentry01.mp3	Őrgépágyút ide!	[determined][shouting]	1.754	6	3.42	LOW	[determined][emphasis] Őrgépágyút ide.		
+SPY-0251	mvm/norm/spy_mvm_needsentry01.mp3	Ágyút ide!	[determined][shouting]	1.754	6	3.42	LOW	[determined][emphasis] Ágyút ide.		
 SPY-0252	mvm/norm/spy_mvm_needteleporter01.mp3	Teleportot ide!	[determined][shouting]	2.040	6	2.94	LOW	[determined][shouting] Teleportot ide!		
 SPY-0253	mvm/norm/spy_mvm_negativevocalization01.mp3	Ugyan már!	[disappointed]	1.932	3	1.55	LOW	[disappointed][emphasis][shouting] Ugyan már!		
 SPY-0254	mvm/norm/spy_mvm_negativevocalization02.mp3	Á, kérem!	[disappointed]	1.419	3	2.11	LOW	[disappointed][emphasis][shouting] Á, kérem!		
@@ -381,7 +381,7 @@ SPY-0379	spy_cartstaycloseoffense02.mp3	A kocsihoz!	[confident]	1.288	4	3.11	LOW
 SPY-0380	spy_cartstaycloseoffense03.mp3	Maradjon a kocsinál!	[confident]	1.680	7	4.17	LOW	[determined][emphasis] Maradjon a kocsinál!		
 SPY-0381	spy_cartstaycloseoffense04.mp3	Ne hagyják ott a kocsit!	[confident]	2.019	7	3.47	LOW	[determined][emphasis] Ne hagyják ott a kocsit!		
 SPY-0382	spy_cartstopitdefense01.mp3	Meg kell állítanunk a bombát!	[confident]	2.176	9	4.14	LOW	[determined][emphasis][shouting] Meg kell állítanunk a bombát!		
-SPY-0383	spy_cartstopitdefense02.mp3	A bomba útját állják el!	[confident]	1.863	8	4.29	LOW	[determined][emphasis] A bomba útját állják el!		
+SPY-0383	spy_cartstopitdefense02.mp3	Álljanak a bomba mellé!	[confident]	1.863	8	4.29	LOW	[determined][emphasis] Álljanak a bomba mellé!		
 SPY-0384	spy_cartstopitdefense03.mp3	Állítsuk meg a bombát!	[confident]	1.941	7	3.61	LOW	[determined][emphasis][shouting] Állítsuk meg a bombát!		
 SPY-0385	spy_cartstopitdefense04.mp3	A bombás kocsihoz!	[confident]	1.680	6	3.57	LOW	[determined][emphasis] A bombás kocsihoz!		
 SPY-0386	spy_cartstoppedoffense01.mp3	Megállt a kocsi, uraim!	[confident]	2.516	8	3.18	LOW	[frustrated][emphasis] Megállt a kocsi, uraim.		
@@ -551,7 +551,7 @@ SPY-0549	spy_mvm_resurrect07.mp3	Még a koporsó sem tart vissza!	[satisfied]	2.
 SPY-0550	spy_mvm_resurrect08.mp3	Mi történt?	[confused]	1.183	3	2.54	LOW	[curious] Mi történt?		
 SPY-0551	spy_mvm_resurrect09.mp3	Hehehe.	[delighted][chuckling]	1.001	3	3.00	LOW	[delighted][chuckling] Hehehe.		
 SPY-0552	spy_needdispenser01.mp3	Adagoló kell ide!	[satisfied]	1.340	6	4.48	LOW	[confident][emphasis] Adagoló kell ide!		
-SPY-0553	spy_needsentry01.mp3	Őrgépágyút ide!	[determined][shouting]	1.131	6	5.31	REVIEW	[determined] Őrgépágyút ide.		
+SPY-0553	spy_needsentry01.mp3	Ágyút ide!	[determined][shouting]	1.131	6	5.31	REVIEW	[determined] Ágyút ide.		
 SPY-0554	spy_needteleporter01.mp3	Teleportot ide!	[determined][shouting]	1.445	6	4.15	LOW	[determined][emphasis] Teleportot ide.		
 SPY-0555	spy_negativevocalization01.mp3	Ugyan már!	[disappointed]	1.314	3	2.28	LOW	[disappointed][emphasis] Ugyan már.		
 SPY-0556	spy_negativevocalization02.mp3	Á!	[disappointed]	0.818	3	3.67	LOW	[frustrated][disappointed] Á.		
@@ -636,7 +636,7 @@ SPY-0634	spy_sf13_magic_reac02.mp3	Ó, a fenébe!	[frustrated]	2.072	4	1.93	LOW	
 SPY-0635	spy_sf13_magic_reac03.mp3	Mi a pokol ez?!	[confused][scared]	2.019	5	2.48	LOW	[confused][scared] Mi a pokol ez?		
 SPY-0636	spy_sf13_magic_reac04.mp3	Mit csinált maga?!	[angry][shouting][doubtful]	1.523	5	3.28	LOW	[angry][shouting] Mit csinált maga?!		
 SPY-0637	spy_sf13_magic_reac05.mp3	Isten óvjon!	[surprised]	1.497	4	2.67	LOW	[scared][shouting] Isten óvjon!		
-SPY-0638	spy_sf13_magic_reac06.mp3	Maga hülye! Mind végünk van!	[scared][angry]	3.744	8	2.14	LOW	[scared][angry][shouting] Maga hülye! [scared][angry][emphasis] Mind végünk van!		
+SPY-0638	spy_sf13_magic_reac06.mp3	Maga hülye! Mindannyiunknak vége!	[scared][angry]	3.744	8	2.14	LOW	[scared][angry][shouting] Maga hülye! [scared][angry][shouting] Mindannyiunknak vége!		
 SPY-0639	spy_sf13_midnight01.mp3	A híd leereszkedett!	[excited]	1.654	7	4.23	LOW	[excited] A híd leereszkedett!		
 SPY-0640	spy_sf13_midnight02.mp3	Lent a híd!	[excited]	1.497	3	2.00	LOW	[excited][emphasis][shouting] Lent a híd!		
 SPY-0641	spy_sf13_midnight03.mp3	Leereszkedett a híd!	[excited]	1.993	7	3.51	LOW	[excited] Leereszkedett a híd!		
@@ -650,18 +650,18 @@ SPY-0648	spy_sf13_round_start03.mp3	Miért mindig ilyen megbízás jut nekünk?	
 SPY-0649	spy_sf13_round_start04.mp3	Uraim, vigyük a hullát a pokolba!	[disdainful][sarcastic]	3.404	12	3.53	LOW	[disdainful][sarcastic][emphasis] Uraim, vigyük a hullát a pokolba!		
 SPY-0650	spy_sf13_round_start05.mp3	Ennek a hullának a pokolban a helye. Vigyük haza!	[disdainful][sarcastic]	4.475	17	3.80	LOW	[disdainful][sarcastic][emphasis] Ennek a hullának a pokolban a helye. [disdainful][sarcastic][emphasis] Vigyük haza!		
 SPY-0651	spy_sf13_round_start06.mp3	Adjuk meg ennek a nyomorultnak, ami jár!	[determined][disdainful]	3.561	13	3.65	LOW	[determined][disdainful][emphasis] Adjuk meg ennek a nyomorultnak, ami jár!		
-SPY-0652	spy_sf13_spell_bombhead01.mp3	Caputus crepitus!	[confident][shouting]	2.385	6	2.52	LOW	[confident][shouting] Caputus crepitus!		
-SPY-0653	spy_sf13_spell_devil_bargain01.mp3	Pactum diabolus!	[confident][shouting]	2.046	6	2.93	LOW	[confident][shouting] Pactum diabolus!		
-SPY-0654	spy_sf13_spell_earthquake01.mp3	Seismela tremoro!	[confident][shouting]	2.359	7	2.97	LOW	[confident][shouting] Seismela tremoro!		
+SPY-0652	spy_sf13_spell_bombhead01.mp3	Kaputusz krepitusz!	[confident][shouting]	2.385	6	2.52	LOW	[confident][shouting] Kaputusz krepitusz!		
+SPY-0653	spy_sf13_spell_devil_bargain01.mp3	Paktum diabolusz!	[confident][shouting]	2.046	6	2.93	LOW	[confident][shouting] Paktum diabolusz!		
+SPY-0654	spy_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[confident][shouting]	2.359	7	2.97	LOW	[confident][shouting] Szeizmela tremoró!		
 SPY-0655	spy_sf13_spell_generic04.mp3	Barpo kabalto!	[confident][shouting]	1.758	5	2.84	LOW	[confident][shouting] Barpo kabalto!		
-SPY-0656	spy_sf13_spell_invisibility01.mp3	Barpo invisium!	[confident][shouting]	2.072	6	2.90	LOW	[confident][shouting] Barpo invisium!		
-SPY-0657	spy_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	[confident][shouting]	2.777	6	2.16	LOW	[confident][shouting] Imputum fulmenus!		
+SPY-0656	spy_sf13_spell_invisibility01.mp3	Barpo invizium!	[confident][shouting]	2.072	6	2.90	LOW	[confident][shouting] Barpo invizium!		
+SPY-0657	spy_sf13_spell_lightning_bolt01.mp3	Imputum fulmenusz!	[confident][shouting]	2.777	6	2.16	LOW	[confident][shouting] Imputum fulmenusz!		
 SPY-0658	spy_sf13_spell_summon_monoculous01.mp3	Invokum Monoculus!	[confident][shouting]	2.333	7	3.00	LOW	[confident][shouting] Invokum Monoculus!		
-SPY-0659	spy_sf13_spell_super_jump01.mp3	Amplus tripudio!	[confident][shouting]	2.046	6	2.93	LOW	[confident][shouting] Amplus tripudio!		
-SPY-0660	spy_sf13_spell_super_speed01.mp3	Paidum celeris!	[confident][shouting]	1.863	6	3.22	LOW	[confident][shouting] Paidum celeris!		
-SPY-0661	spy_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	[confident][shouting]	2.359	7	2.97	LOW	[confident][shouting] Ipsum instantarium!		
-SPY-0662	spy_sf13_spell_uber01.mp3	Deus invictus!	[confident][shouting]	2.124	5	2.35	LOW	[confident][shouting] Deus invictus!		
-SPY-0663	spy_sf13_spell_zombie_horde01.mp3	Mortis animataris!	[confident][shouting]	2.516	7	2.78	LOW	[confident][shouting] Mortis animataris!		
+SPY-0659	spy_sf13_spell_super_jump01.mp3	Amplusz tripúdió!	[confident][shouting]	2.046	6	2.93	LOW	[confident][shouting] Amplusz tripúdió!		
+SPY-0660	spy_sf13_spell_super_speed01.mp3	Pajdum kelerisz!	[confident][shouting]	1.863	6	3.22	LOW	[confident][shouting] Pajdum kelerisz!		
+SPY-0661	spy_sf13_spell_teleport_self01.mp3	Ipszum inszantárium!	[confident][shouting]	2.359	7	2.97	LOW	[confident][shouting] Ipszum inszantárium!		
+SPY-0662	spy_sf13_spell_uber01.mp3	Deusz inviktusz!	[confident][shouting]	2.124	5	2.35	LOW	[confident][shouting] Deusz inviktusz!		
+SPY-0663	spy_sf13_spell_zombie_horde01.mp3	Mortisz animatarisz!	[confident][shouting]	2.516	7	2.78	LOW	[confident][shouting] Mortisz animatarisz!		
 SPY-0664	spy_specialcompleted-assistedkill01.mp3	Hálás vagyok.	[grateful][sarcastic]	1.471	4	2.72	LOW	[grateful][sarcastic] Hálás vagyok.		
 SPY-0665	spy_specialcompleted-assistedkill02.mp3	Köszönöm, barátom.	[grateful][sarcastic]	1.680	6	3.57	LOW	[grateful][sarcastic] Köszönöm, barátom.		
 SPY-0666	spy_specialcompleted01.mp3	Elnézést.	[sarcastic][indifferent]	1.105	3	2.71	LOW	[sarcastic][indifferent] Elnézést.		
@@ -680,7 +680,7 @@ SPY-0678	spy_stabtaunt01.mp3	Jöjjön a kegyelemdöfés!	[confident]	2.255	8	3.5
 SPY-0679	spy_stabtaunt02.mp3	Tegyük csinosabbá azt az ocsmány pofáját!	[contemptuous][confident]	3.090	13	4.21	LOW	[contemptuous][confident][emphasis] Tegyük csinosabbá azt az ocsmány pofáját.		
 SPY-0680	spy_stabtaunt03.mp3	Döfések! A kedvenceim!	[delighted][excited]	3.979	8	2.01	LOW	[delighted][excited] Döfések. [delighted][excited][emphasis] A kedvenceim.		
 SPY-0681	spy_stabtaunt04.mp3	Ájulás, vérveszteség, fertőzés! Ó, imádok szurkálni!	[delighted][sarcastic]	5.598	15	2.68	LOW	[delighted][sarcastic] Ájulás, vérveszteség, fertőzés. [delighted][sarcastic][emphasis] Ó, imádok szurkálni.		
-SPY-0682	spy_stabtaunt05.mp3	Van, aki nagynak születik. Másba a mellkasán át döfik a nagyságot!	[confident]	4.945	21	4.25	LOW	[confident] Van, aki nagynak születik. [confident][emphasis] Másba a mellkasán át döfik a nagyságot.		
+SPY-0682	spy_stabtaunt05.mp3	Van, aki nagynak születik. Másokba a nagyságot beledöfik!	[confident]	4.945	21	4.25	LOW	[confident] Van, aki nagynak születik. [confident][emphasis] Másokba a nagyságot beledöfik.		
 SPY-0683	spy_stabtaunt06.mp3	Rögtön a lényegre!	[confident]	2.255	8	3.55	LOW	[confident] Rögtön a lényegre.		
 SPY-0684	spy_stabtaunt07.mp3	Nem szúrom le! Nem szúrom le! Ha-ha! Mégis leszúrtam!	[sarcastic][delighted]	4.997	14	2.80	LOW	[mocking][calm] Nem szúrom le! [mocking][sarcastic] Nem szúrom le! [laughing] Ha-ha! [delighted][mocking][emphasis] Mégis leszúrtam!		
 SPY-0685	spy_stabtaunt08.mp3	Úgy kifilézem, mint a lazacot!	[confident]	2.829	10	3.53	LOW	[confident] Úgy kifilézem, mint a lazacot.		

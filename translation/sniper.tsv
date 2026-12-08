@@ -1006,24 +1006,24 @@ SNIPE-1004	sniper_sf13_magic_reac04.mp3	Ez már túl sok!	[surprised]	2.307	4	1.
 SNIPE-1005	sniper_sf13_magic_reac05.mp3	Tele a fejem mágiával!	[surprised]	2.255	9	3.99	LOW	[surprised][emphasis] Tele a fejem mágiával!		
 SNIPE-1006	sniper_sf13_magic_reac06.mp3	Ez mágia. Csakis mágia!	[surprised]	2.333	9	3.86	LOW	[surprised][emphasis] Ez mágia. [surprised][emphasis] Csakis mágia.		
 SNIPE-1007	sniper_sf13_magic_reac07.mp3	Mindenütt mágia van körülöttem!	[surprised]	3.273	11	3.36	LOW	[surprised][emphasis][shouting] Mindenütt mágia van körülöttem!		
-SNIPE-1008	sniper_sf13_midnight01.mp3	Leszakadt a híd!	[worried][shouting]	1.288	5	3.88	LOW	[worried][emphasis] Leszakadt a híd!		
+SNIPE-1008	sniper_sf13_midnight01.mp3	Lent a híd!	[worried][shouting]	1.288	5	3.88	LOW	[worried][emphasis] Lent a híd!		
 SNIPE-1009	sniper_sf13_midnight02.mp3	Boszorkányóra!	[worried][shouting]	1.601	5	3.12	LOW	[worried][shouting] Boszorkányóra!		
-SNIPE-1010	sniper_sf13_midnight03.mp3	Leszakadt a híd!	[worried][shouting]	1.628	5	3.07	LOW	[worried][emphasis] Leszakadt a híd!		
+SNIPE-1010	sniper_sf13_midnight03.mp3	Lent a híd!	[worried][shouting]	1.628	5	3.07	LOW	[worried][emphasis] Lent a híd!		
 SNIPE-1011	sniper_sf13_midnight05.mp3	A szigetre! Nyomás!	[worried][shouting]	1.863	6	3.22	LOW	[worried][shouting] A szigetre! [worried][shouting] Nyomás!		
 SNIPE-1012	sniper_sf13_round_start01.mp3	Zúzzuk a csontokat!	[determined]	2.176	6	2.76	LOW	[determined][emphasis] Zúzzuk a csontokat!		
 SNIPE-1013	sniper_sf13_round_start02.mp3	Csináljunk egy kis mágiát!	[determined]	1.993	8	4.01	LOW	[determined][emphasis] Csináljunk egy kis mágiát!		
-SNIPE-1014	sniper_sf13_spell_bombhead01.mp3	Caputus crepitus!	[determined][shouting]	2.019	6	2.97	LOW	[determined][emphasis] Caputus crepitus.		
-SNIPE-1015	sniper_sf13_spell_devil_bargain01.mp3	Pactum diabolus!	[determined][shouting]	2.072	6	2.90	LOW	[determined][emphasis] Pactum diabolus.		
-SNIPE-1016	sniper_sf13_spell_earthquake01.mp3	Seismela tremoro!	[determined][shouting]	2.124	7	3.30	LOW	[determined][shouting] Seismela tremoro!		
+SNIPE-1014	sniper_sf13_spell_bombhead01.mp3	Kaputusz krepitusz!	[determined][shouting]	2.019	6	2.97	LOW	[determined][emphasis] Kaputusz krepitusz.		
+SNIPE-1015	sniper_sf13_spell_devil_bargain01.mp3	Paktum diabolusz!	[determined][shouting]	2.072	6	2.90	LOW	[determined][emphasis] Paktum diabolusz.		
+SNIPE-1016	sniper_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[determined][shouting]	2.124	7	3.30	LOW	[determined][shouting] Szeizmela tremoró!		
 SNIPE-1017	sniper_sf13_spell_generic04.mp3	Barpo kabalto!	[determined][shouting]	1.680	5	2.98	LOW	[determined][shouting] Barpo kabalto!		
-SNIPE-1018	sniper_sf13_spell_invisibility01.mp3	Barpo invisium!	[determined][shouting]	1.941	6	3.09	LOW	[determined][emphasis] Barpo invisium.		
-SNIPE-1019	sniper_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	[determined][shouting]	2.646	6	2.27	LOW	[determined][shouting] Imputum fulmenus!		
+SNIPE-1018	sniper_sf13_spell_invisibility01.mp3	Barpo invizium!	[determined][shouting]	1.941	6	3.09	LOW	[determined][emphasis] Barpo invizium.		
+SNIPE-1019	sniper_sf13_spell_lightning_bolt01.mp3	Imputum fulmenusz!	[determined][shouting]	2.646	6	2.27	LOW	[determined][shouting] Imputum fulmenusz!		
 SNIPE-1020	sniper_sf13_spell_summon_monoculous01.mp3	Invokum Monokulusz!	[determined][shouting]	2.463	7	2.84	LOW	[determined][emphasis] Invokum Monokulusz.		
-SNIPE-1021	sniper_sf13_spell_super_jump01.mp3	Amplus tripudio!	[determined][shouting]	2.228	6	2.69	LOW	[determined][shouting] Amplus tripudio!		
-SNIPE-1022	sniper_sf13_spell_super_speed01.mp3	Paidum celeris!	[determined][shouting]	1.758	6	3.41	LOW	[determined][emphasis] Paidum celeris.		
-SNIPE-1023	sniper_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	[determined][shouting]	2.255	7	3.10	LOW	[determined][emphasis] Ipsum instantarium.		
-SNIPE-1024	sniper_sf13_spell_uber01.mp3	Deus invictus!	[determined][shouting]	2.150	5	2.33	LOW	[determined][emphasis] Deus invictus.		
-SNIPE-1025	sniper_sf13_spell_zombie_horde01.mp3	Mortis animataris!	[determined][shouting]	2.333	7	3.00	LOW	[determined][emphasis] Mortis animataris.		
+SNIPE-1021	sniper_sf13_spell_super_jump01.mp3	Amplusz tripúdió!	[determined][shouting]	2.228	6	2.69	LOW	[determined][shouting] Amplusz tripúdió!		
+SNIPE-1022	sniper_sf13_spell_super_speed01.mp3	Pajdum kelerisz!	[determined][shouting]	1.758	6	3.41	LOW	[determined][emphasis] Pajdum kelerisz.		
+SNIPE-1023	sniper_sf13_spell_teleport_self01.mp3	Ipszum inszantárium!	[determined][shouting]	2.255	7	3.10	LOW	[determined][emphasis] Ipszum inszantárium.		
+SNIPE-1024	sniper_sf13_spell_uber01.mp3	Deusz inviktusz!	[determined][shouting]	2.150	5	2.33	LOW	[determined][emphasis] Deusz inviktusz.		
+SNIPE-1025	sniper_sf13_spell_zombie_horde01.mp3	Mortisz animatarisz!	[determined][shouting]	2.333	7	3.00	LOW	[determined][emphasis] Mortisz animatarisz.		
 SNIPE-1026	sniper_specialcompleted-assistedkill01.mp3	Kösz!	[satisfied][sarcastic]	0.609	1	1.64	LOW	[satisfied][sarcastic] Kösz.		
 SNIPE-1027	sniper_specialcompleted-assistedkill02.mp3	Értékelem!	[confident][sarcastic]	1.131	4	3.54	LOW	[confident][sarcastic][emphasis] Értékelem.		
 SNIPE-1028	sniper_specialcompleted01.mp3	Zárt koporsó lesz, haver!	[confident][sarcastic]	2.385	7	2.94	LOW	[confident][sarcastic][emphasis] Zárt koporsó lesz, haver.		

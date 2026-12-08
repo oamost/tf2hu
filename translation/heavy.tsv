@@ -511,19 +511,19 @@ HEAVY-0509	heavy_sf13_magic_reac01.mp3	Gépágyús nem hisz a szemének!	[excite
 HEAVY-0510	heavy_sf13_magic_reac02.mp3	Szörnyű mágia!	[excited]	3.744	5	1.34	LOW	[scared][shouting] Szörnyű mágia!		
 HEAVY-0511	heavy_sf13_magic_reac03.mp3	Minden megőrült!	[excited]	4.579	5	1.09	LOW	[excited][shouting] Minden megőrült!		
 HEAVY-0512	heavy_sf13_midnight02.mp3	Híd! HÍD!	[excited]	1.837	5	2.72	LOW	[determined][shouting] Híd! [determined][shouting] HÍD!		
-HEAVY-0513	heavy_sf13_midnight04.mp3	Leszakadt a híd!	[excited]	1.445	5	3.46	LOW	[worried][shouting] Leszakadt a híd!		
-HEAVY-0514	heavy_sf13_spell_bombhead01.mp3	Caputus crepitus!	[determined][shouting]	2.019	6	2.97	LOW	[determined][shouting] Caputus crepitus!		
-HEAVY-0515	heavy_sf13_spell_devil_bargain01.mp3	Pactum diabolus!	[determined][shouting]	2.019	6	2.97	LOW	[determined][shouting] Pactum diabolus!		
-HEAVY-0516	heavy_sf13_spell_earthquake01.mp3	Seismela tremoro!	[determined][shouting]	2.255	7	3.10	LOW	[determined][shouting] Seismela tremoro!		
+HEAVY-0513	heavy_sf13_midnight04.mp3	Lent a híd!	[excited]	1.445	5	3.46	LOW	[worried][shouting] Lent a híd!		
+HEAVY-0514	heavy_sf13_spell_bombhead01.mp3	Kaputusz krepitusz!	[determined][shouting]	2.019	6	2.97	LOW	[determined][shouting] Kaputusz krepitusz!		
+HEAVY-0515	heavy_sf13_spell_devil_bargain01.mp3	Paktum diabolusz!	[determined][shouting]	2.019	6	2.97	LOW	[determined][shouting] Paktum diabolusz!		
+HEAVY-0516	heavy_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[determined][shouting]	2.255	7	3.10	LOW	[determined][shouting] Szeizmela tremoró!		
 HEAVY-0517	heavy_sf13_spell_generic04.mp3	Barpo kabalto!	[determined][shouting]	2.098	5	2.38	LOW	[determined][shouting] Barpo kabalto!		
-HEAVY-0518	heavy_sf13_spell_invisibility01.mp3	Barpo invisium!	[determined][shouting]	2.046	6	2.93	LOW	[determined][shouting] Barpo invisium!		
-HEAVY-0519	heavy_sf13_spell_lightning_bolt01.mp3	Imputum fulmenus!	[determined][shouting]	2.098	6	2.86	LOW	[determined][shouting] Imputum fulmenus!		
+HEAVY-0518	heavy_sf13_spell_invisibility01.mp3	Barpo invizium!	[determined][shouting]	2.046	6	2.93	LOW	[determined][shouting] Barpo invizium!		
+HEAVY-0519	heavy_sf13_spell_lightning_bolt01.mp3	Imputum fulmenusz!	[determined][shouting]	2.098	6	2.86	LOW	[determined][shouting] Imputum fulmenusz!		
 HEAVY-0520	heavy_sf13_spell_summon_monoculous01.mp3	Invokum MONOCULUS!	[determined][shouting]	2.725	7	2.57	LOW	[determined][shouting] Invokum Monokulusz!		
-HEAVY-0521	heavy_sf13_spell_super_jump01.mp3	Amplus tripudio!	[determined][shouting]	3.117	6	1.92	LOW	[determined][shouting] Amplus tripudio!		
-HEAVY-0522	heavy_sf13_spell_super_speed01.mp3	Paidum celeris!	[determined][shouting]	1.732	6	3.46	LOW	[determined][shouting] Paidum celeris!		
-HEAVY-0523	heavy_sf13_spell_teleport_self01.mp3	Ipsum instantarium!	[determined][shouting]	2.255	7	3.10	LOW	[determined][shouting] Ipsum instantarium!		
-HEAVY-0524	heavy_sf13_spell_uber01.mp3	Deus invictus!	[determined][shouting]	2.255	5	2.22	LOW	[determined][shouting] Deus invictus!		
-HEAVY-0525	heavy_sf13_spell_zombie_horde01.mp3	Mortis animataris!	[determined][shouting]	2.699	7	2.59	LOW	[determined][shouting] Mortis animataris!		
+HEAVY-0521	heavy_sf13_spell_super_jump01.mp3	Amplusz tripúdió!	[determined][shouting]	3.117	6	1.92	LOW	[determined][shouting] Amplusz tripúdió!		
+HEAVY-0522	heavy_sf13_spell_super_speed01.mp3	Pajdum kelerisz!	[determined][shouting]	1.732	6	3.46	LOW	[determined][shouting] Pajdum kelerisz!		
+HEAVY-0523	heavy_sf13_spell_teleport_self01.mp3	Ipszum inszantárium!	[determined][shouting]	2.255	7	3.10	LOW	[determined][shouting] Ipszum inszantárium!		
+HEAVY-0524	heavy_sf13_spell_uber01.mp3	Deusz inviktusz!	[determined][shouting]	2.255	5	2.22	LOW	[determined][shouting] Deusz inviktusz!		
+HEAVY-0525	heavy_sf13_spell_zombie_horde01.mp3	Mortisz animatarisz!	[determined][shouting]	2.699	7	2.59	LOW	[determined][shouting] Mortisz animatarisz!		
 HEAVY-0526	heavy_singing03.mp3	Daváj! Daváj! Daváj!	[happy]	3.299	6	1.82	LOW	[excited][emphasis] Daváj! [excited][emphasis] Daváj! [excited][emphasis] Daváj!		
 HEAVY-0527	heavy_singing04.mp3	Toljad! Toljad! Toljad!	[happy]	3.926	6	1.53	LOW	[excited][emphasis] Toljad! [excited][emphasis] Toljad! [excited][emphasis] Toljad!		
 HEAVY-0528	heavy_singing05.mp3	Mi bajod?! Mi a bajod veled?!	[happy]	4.632	9	1.94	LOW	[angry][shouting] Mi bajod?! [angry][shouting] Mi a bajod veled?!		

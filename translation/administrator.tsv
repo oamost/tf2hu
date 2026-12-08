@@ -456,9 +456,9 @@ ADMIN-0454	compmode/cm_admin_killstreak_05.mp3	A RED feltartóztathatatlan!	[sat
 ADMIN-0455	compmode/cm_admin_killstreak_06.mp3	A RED isteni erővel pusztít!	[satisfied][shouting]	2.594	10	3.86	LOW	[satisfied] A RED isteni erővel pusztít!		
 ADMIN-0456	compmode/cm_admin_killstreak_07.mp3	A RED mészárol!	[satisfied]	2.516	10	3.97	LOW	[excited][emphasis] A RED mészárol!		
 ADMIN-0457	compmode/cm_admin_killstreak_08.mp3	A BLU vérszemet kapott!	[satisfied]	2.803	10	3.57	LOW	[excited][emphasis] A BLU vérszemet kapott!		
-ADMIN-0458	compmode/cm_admin_killstreak_09.mp3	BLU tombol!	[satisfied]	2.777	3	1.08	LOW	[excited] BLU tombol!		
-ADMIN-0459	compmode/cm_admin_killstreak_10.mp3	BLU megállíthatatlan!	[satisfied][shouting]	2.463	7	2.84	LOW	[satisfied][emphasis] BLU megállíthatatlan!		
-ADMIN-0460	compmode/cm_admin_killstreak_11.mp3	BLU feltartóztathatatlan!	[satisfied][shouting]	2.594	8	3.08	LOW	[satisfied][shouting] BLU feltartóztathatatlan!		
+ADMIN-0458	compmode/cm_admin_killstreak_09.mp3	A BLU tombol!	[satisfied]	2.777	3	1.08	LOW	[excited] A BLU tombol!		
+ADMIN-0459	compmode/cm_admin_killstreak_10.mp3	A BLU megállíthatatlan!	[satisfied][shouting]	2.463	7	2.84	LOW	[satisfied][emphasis] A BLU megállíthatatlan!		
+ADMIN-0460	compmode/cm_admin_killstreak_11.mp3	A BLU feltartóztathatatlan!	[satisfied][shouting]	2.594	8	3.08	LOW	[satisfied][shouting] A BLU feltartóztathatatlan!		
 ADMIN-0461	compmode/cm_admin_killstreak_12.mp3	A BLU istenien pusztít!	[satisfied][shouting]	2.672	10	3.74	LOW	[excited] A BLU istenien pusztít.		
 ADMIN-0462	compmode/cm_admin_matchwin_blu_01.mp3	A BLU csapat győzött!	[satisfied]	2.960	6	2.03	LOW	[satisfied][emphasis] A BLU csapat győzött!		
 ADMIN-0463	compmode/cm_admin_matchwin_blu_02.mp3	A BLU csapat győzött!	[satisfied]	3.247	6	1.85	LOW	[proud][emphasis] A BLU csapat győzött!		
@@ -777,9 +777,9 @@ ADMIN-0775	mvm_wave_end05.mp3	Hullám teljesítve. Szép munka.	[satisfied]	4.10
 ADMIN-0776	mvm_wave_end06.mp3	Legyőzték a hullámot. Jó.	[satisfied]	4.423	8	1.81	LOW	[calm] Legyőzték a hullámot. [satisfied] Jó.		
 ADMIN-0777	mvm_wave_end07.mp3	Hullám teljesítve. De még nincs vége.	[satisfied]	4.344	11	2.53	LOW	[calm][doubtful] Hullám teljesítve. [determined] De még nincs vége.		
 ADMIN-0778	mvm_wave_end08.mp3	Visszaverték őket. Egyelőre.	[satisfied]	4.135	10	2.42	LOW	[satisfied] Visszaverték őket. [satisfied] Egyelőre.		
-ADMIN-0779	mvm_wave_lose01.mp3	Elbukták a hullámot!	[angry][shouting]	2.542	7	2.75	LOW	[angry][emphasis] Elbukták a hullámot!		
+ADMIN-0779	mvm_wave_lose01.mp3	Elvesztették a hullámot!	[angry][shouting]	2.542	7	2.75	LOW	[angry][emphasis] Elvesztették a hullámot!		
 ADMIN-0780	mvm_wave_lose02.mp3	Hogy hagyhatták, hogy legyőzzenek?!	[angry][shouting][doubtful]	3.038	9	2.96	LOW	[angry][emphasis][doubtful] Hogy hagyhatták, hogy legyőzzenek?		
-ADMIN-0781	mvm_wave_lose03.mp3	Elbukták a hullámot! Hogy tehették?!	[angry][shouting]	3.587	11	3.07	LOW	[angry][shouting] Elbukták a hullámot! [doubtful] Hogy tehették?!		
+ADMIN-0781	mvm_wave_lose03.mp3	Elvesztették a hullámot! Hogy tehették?!	[angry][shouting]	3.587	11	3.07	LOW	[angry][shouting] Elvesztették a hullámot! [angry][shouting] Hogy tehették?!		
 ADMIN-0782	mvm_wave_lose04.mp3	Vernek minket! Küzdjenek keményebben!	[angry][shouting]	3.665	12	3.27	LOW	[angry][emphasis] Vernek minket! [angry][emphasis] Küzdjenek keményebben!		
 ADMIN-0783	mvm_wave_lose05.mp3	Vesztettek! Vissza, és ezúttal győzzenek!	[angry][shouting]	5.102	12	2.35	LOW	[angry][shouting] Vesztettek! [angry][shouting] Vissza, és ezúttal győzzenek!		
 ADMIN-0784	mvm_wave_lose06.mp3	Vissza a harcba! Most jobban!	[angry][shouting]	3.195	8	2.50	LOW	[angry][shouting] Vissza a harcba! [angry][shouting] Most jobban!		

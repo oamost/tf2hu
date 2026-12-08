@@ -583,7 +583,7 @@ MERAS-0581	halloween_merasmus/sf14_merasmus_minigame_all_bluwin_04.mp3	KÉK győ
 MERAS-0582	halloween_merasmus/sf14_merasmus_minigame_all_lose_01.mp3	Ön veszít!	[sarcastic]	1.784	3	1.68	LOW	[sarcastic][emphasis][shouting] Ön veszít!		
 MERAS-0583	halloween_merasmus/sf14_merasmus_minigame_all_lose_02.mp3	Ön veszít!	[delighted][shouting]	1.680	3	1.79	LOW	[delighted][shouting] Ön veszít!		
 MERAS-0584	halloween_merasmus/sf14_merasmus_minigame_all_lose_03.mp3	Ön veszít!	[sarcastic][shouting]	1.628	3	1.84	LOW	[sarcastic][emphasis] Ön veszít!		
-MERAS-0585	halloween_merasmus/sf14_merasmus_minigame_all_lose_04.mp3	Ön, veszít!	[delighted]	4.814	3	0.62	LOW	[delighted][emphasis][shouting] Ön, veszít!		
+MERAS-0585	halloween_merasmus/sf14_merasmus_minigame_all_lose_04.mp3	Ön veszít! Hahaha!	[delighted]	4.814	3	0.62	LOW	[delighted][emphasis][shouting] Ön veszít! [delighted][emphasis][shouting] Hahaha!		
 MERAS-0586	halloween_merasmus/sf14_merasmus_minigame_all_lose_05.mp3	Ön veszít!	[sarcastic][shouting]	1.706	3	1.76	LOW	[sarcastic][emphasis] Ön veszít!		
 MERAS-0587	halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_01.mp3	Ön győz! Mindenki más halott!	[delighted][shouting]	3.691	8	2.17	LOW	[delighted][shouting] Ön győz! [delighted][shouting] Mindenki más halott!		
 MERAS-0588	halloween_merasmus/sf14_merasmus_minigame_all_otherteamdead_03.mp3	Megölték az egész másik csapatot! Remek, uraim! Merasmus mindjárt elsírja magát!	[sarcastic]	8.289	26	3.14	LOW	[sarcastic][emphasis][shouting] Megölték az egész másik csapatot! [sarcastic][emphasis][shouting] Remek, uraim! [sarcastic][emphasis][shouting] Merasmus mindjárt elsírja magát!		
@@ -623,7 +623,7 @@ MERAS-0621	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_04.mp3	A 
 MERAS-0622	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_05.mp3	Most a kacsák itt vannak!	[excited][shouting]	2.150	7	3.26	LOW	[excited][shouting] Most a kacsák itt vannak!		
 MERAS-0623	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_06.mp3	A kacsák elmozdultak!	[excited][shouting]	2.411	7	2.90	LOW	[excited][shouting] A kacsák elmozdultak!		
 MERAS-0624	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_07.mp3	A kacsák máshová kerültek!	[determined]	2.463	9	3.65	LOW	[determined][emphasis][shouting] A kacsák máshová kerültek!		
-MERAS-0625	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_08.mp3	Most a kacsák, ott vannak!	[excited][shouting]	2.855	7	2.45	LOW	[excited][shouting] Most a kacsák, ott vannak!		
+MERAS-0625	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_08.mp3	Most a kacsák ott vannak!	[excited][shouting]	2.855	7	2.45	LOW	[excited][shouting] Most a kacsák ott vannak!		
 MERAS-0626	halloween_merasmus/sf14_merasmus_minigame_duckhunt_duckmove_09.mp3	Most a kacsák ott vannak!	[excited][shouting]	2.098	7	3.34	LOW	[excited][shouting] Most a kacsák ott vannak!		
 MERAS-0627	halloween_merasmus/sf14_merasmus_minigame_duckhunt_redwin_01.mp3	PIROS győzelem! Több kacsát gyűjtöttek!	[excited]	3.926	11	2.80	LOW	[excited][shouting] PIROS győzelem! [excited][emphasis][shouting] Több kacsát gyűjtöttek!		
 MERAS-0628	halloween_merasmus/sf14_merasmus_minigame_duckhunt_redwin_02.mp3	PIROSAK! Maguk gyűjtötték a legtöbb kacsát! Győztek!	[determined][shouting]	3.848	15	3.90	LOW	[determined][shouting] PIROSAK! [determined][shouting] Maguk gyűjtötték a legtöbb kacsát! [determined][shouting] Győztek!		
@@ -668,12 +668,12 @@ MERAS-0666	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_01.mp3	KÉK gó
 MERAS-0667	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_02.mp3	KÉK gólt szerez!	[excited][shouting]	2.150	4	1.86	LOW	[excited][shouting] KÉK gólt szerez!		
 MERAS-0668	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_03.mp3	PIROS gólt szerez!	[determined][shouting]	2.385	5	2.10	LOW	[determined][shouting] PIROS gólt szerez!		
 MERAS-0669	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_04.mp3	PIROS gólt szerez!	[excited]	1.863	5	2.68	LOW	[excited][shouting] PIROS gólt szerez!		
-MERAS-0670	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_05.mp3	Gól a PIROS-nek!	[excited][shouting]	1.810	5	2.76	LOW	[excited][shouting] Gól a PIROS-nek!		
-MERAS-0671	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_06.mp3	Gól a PIROS-nek!	[excited][shouting]	2.098	5	2.38	LOW	[excited][shouting] Gól a PIROS-nek!		
-MERAS-0672	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_07.mp3	Gól a KÉK-nak!	[determined][shouting]	2.228	4	1.80	LOW	[determined][shouting] Gól a KÉK-nak!		
-MERAS-0673	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_08.mp3	Haha! Gól a PIROS-nek!	[excited][shouting]	3.169	8	2.52	LOW	[excited][laughing][shouting] Haha! [excited][shouting] Gól a PIROS-nek!		
-MERAS-0674	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_09.mp3	Hahaha ha! Gól a KÉK-nak!	[excited][shouting]	3.926	8	2.04	LOW	[excited][laughing][shouting] Hahaha ha! [excited][shouting] Gól a KÉK-nak!		
-MERAS-0675	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_10.mp3	Na ha ha! Gól a KÉK-nak!	[excited][laughing]	3.169	7	2.21	LOW	[excited][laughing][shouting] Na ha ha! [excited][emphasis][shouting] Gól a KÉK-nak!		
+MERAS-0670	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_05.mp3	Gól a pirosnak!	[excited][shouting]	1.810	5	2.76	LOW	[excited][shouting] Gól a pirosnak!		
+MERAS-0671	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_06.mp3	Gól a pirosnak!	[excited][shouting]	2.098	5	2.38	LOW	[excited][shouting] Gól a pirosnak!		
+MERAS-0672	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_07.mp3	Gól a kéknek!	[determined][shouting]	2.228	4	1.80	LOW	[determined][shouting] Gól a kéknek!		
+MERAS-0673	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_08.mp3	Haha! Gól a pirosnak!	[excited][shouting]	3.169	8	2.52	LOW	[excited][laughing][shouting] Haha! [excited][shouting] Gól a pirosnak!		
+MERAS-0674	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_09.mp3	Hahaha ha! Gól a kéknek!	[excited][shouting]	3.926	8	2.04	LOW	[excited][laughing][shouting] Hahaha ha! [excited][shouting] Gól a kéknek!		
+MERAS-0675	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_10.mp3	Na ha ha! Gól a kéknek!	[excited][laughing]	3.169	7	2.21	LOW	[excited][laughing][shouting] Na ha ha! [excited][shouting] Gól a kéknek!		
 MERAS-0676	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_throwup_01.mp3	Gól a PIROS csapatnak! Undorító gól!	[determined][shouting]	4.867	12	2.47	LOW	[determined][shouting] Gól a PIROS csapatnak! [determined][shouting] Undorító gól!		
 MERAS-0677	halloween_merasmus/sf14_merasmus_minigame_soccer_goal_throwup_02.mp3	Gól a KÉK csapatnak! Undorító gól!	[excited][shouting]	4.083	11	2.69	LOW	[excited][shouting] Gól a KÉK csapatnak! [excited][shouting] Undorító gól!		
 MERAS-0678	halloween_merasmus/sf14_merasmus_minigame_soccer_hhh_01.mp3	Ölj meg mindenkit, Lovas!	[excited][laughing]	4.893	7	1.43	LOW	[excited][laughing][shouting] Ölj meg mindenkit, Lovas!		
