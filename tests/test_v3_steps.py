@@ -170,3 +170,32 @@ def test_every_take_gets_its_own_swap_variant_and_the_choice_is_sticky_for_the_b
     ctx.swaps.stats["doki|doktor"] = {"o": 20, "on": 20, "s": 0, "sn": 20}                                          # the table changes mid-batch ...
     v3_steps._synthesize(ctx, batch, wd, v3_steps.TAKES, ["H-1"])
     assert json.loads((wd / "texts.json").read_text(encoding="utf-8")) == texts                                      # ... the batch keeps its variants
+
+
+def _two_speaker_ctx(tmp_path, works):
+    ctx, cmds = _ctx(tmp_path, works)
+    base = {"original_duration_sec": "2.0", "category": "speech", "rule": "tts", "text_a": "jó", "text_b": "jó"}
+    ctx.rows = {"H-1": {**base, "id": "H-1", "speaker": "heavy", "path": "sound/vo/heavy/a.mp3"},
+                "S-1": {**base, "id": "S-1", "speaker": "scout", "path": "sound/vo/scout/a.mp3"}}
+    ctx.ready_json = tmp_path / "ready.json"
+    return ctx, cmds
+
+
+def test_ready_json_lists_every_speaker_with_batches_done_out_of_total(tmp_path):
+    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJ"))
+    v3_steps.write_ready(ctx)
+    data = json.loads(ctx.ready_json.read_text(encoding="utf-8"))
+    assert data == {"heavy": {"ready": False, "reason": "0 / 1 köteg kész"}, "scout": {"ready": False, "reason": "0 / 1 köteg kész"}}
+
+
+def test_ready_json_counts_the_batch_that_just_finished(tmp_path):
+    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJ"))
+    v3_chain.run_batch(Batch("heavy-000", "heavy", ("H-1",)), tmp_path / "v3", v3_steps.make_steps(ctx))
+    data = json.loads(ctx.ready_json.read_text(encoding="utf-8"))
+    assert data["heavy"] == {"ready": True, "reason": "1 / 1 köteg kész"} and data["scout"]["reason"] == "0 / 1 köteg kész"
+
+
+def test_ready_json_is_optional(tmp_path):
+    ctx, _ = _ctx(tmp_path, set("ABCDEFGHIJ"))
+    v3_steps.write_ready(ctx)
+    assert ctx.ready_json is None and not (tmp_path / "ready.json").exists()

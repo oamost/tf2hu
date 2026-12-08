@@ -147,7 +147,7 @@ function sideLabel(c, v){
 
 async function load(){
   [clips, verdicts, fixes, finals, listens, ready] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"), api("/api/listens"), api("/api/ready")]);
-  const speakers = [...new Set(clips.map(c => c.speaker))].sort();
+  const speakers = [...new Set([...clips.map(c => c.speaker), ...Object.keys(ready)])].sort();      // every speaker of the pipeline, also those without audio yet
   const sel = $("fSpeaker"); sel.replaceChildren(...speakers.map(s => { const o = el("option", null, s + (ready[s] ? (ready[s].ready ? "  ✔" : "  …") : "")); o.value = s; return o; }));
   const saved = JSON.parse(localStorage.getItem("tf2hu_review_v2") || "{}");
   for (const [k, v] of Object.entries(saved)) { const e = $(k); if (e) e.value = v; }
@@ -235,7 +235,7 @@ function renderCard(){
   if (v?.verdict === "accept" && !fresh) played.add(c.id);
   const root = el("div");
   const rd = ready[c.speaker];
-  if (rd && !rd.ready) root.append(el("div", "ready no", `${c.speaker} még készül, ne review-zd: ${rd.reason}`));
+  if (rd && !rd.ready && rd.reason) root.append(el("div", "ready no", `${c.speaker}: ${rd.reason}`));
   const head = el("div", "head");
   head.append(el("b", null, c.id), `${cur + 1} / ${view.length}`, `eredeti hossz ${c.dur || "–"} s`, `magyar ${c.huDur ?? "–"} s`, `🎧 ${listens[c.id] || 0}×`);
   root.append(head);

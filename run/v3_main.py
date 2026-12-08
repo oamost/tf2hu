@@ -52,8 +52,11 @@ def _ctx(root: Path, candidates: Path):
     from common import paths
     from run.tts_batch import load_english, read_rows
     english = reference_english(load_english(paths.STATE / "english.tsv"), paths.STATE / "tf2_phonemes_en.tsv")
-    return v3_steps.Ctx(root=root, rows=rows, py=v3_steps.default_python(), english=english, tts_mod=v3_tts,
-                        candidates_json=candidates, table=read_rows(paths.STATE / "lines.tsv")), rows
+    ctx = v3_steps.Ctx(root=root, rows=rows, py=v3_steps.default_python(), english=english, tts_mod=v3_tts,
+                       candidates_json=candidates, table=read_rows(paths.STATE / "lines.tsv"),
+                       ready_json=paths.STATE / "review" / "ready.json")
+    v3_steps.write_ready(ctx)                      # the dashboard lists every speaker ("0 / N köteg kész") before the first batch finishes
+    return ctx, rows
 
 
 def build_actions() -> dict:

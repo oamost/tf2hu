@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from run.v3_plan import Batch
-from run import v3_gate, v3_rank
+from run import v3_chain, v3_gate, v3_rank
 
 LABELS = "ABCDEFGHIJ"
 TAKES = [(lab, f"text_{lab}") for lab in LABELS]       # every take has its own text variant (original / swap candidates), see run.v3_plan.take_variants
@@ -33,6 +33,7 @@ class Ctx:
     candidates_json: Path | None = None          # state/review/candidates.json
     table: list = field(default_factory=list)    # the full lines table (two-voice rows need it for their second reference)
     swaps: object = None                         # run.v3_swaps.SwapState: the live swap table (text_b is recomputed per batch)
+    ready_json: Path | None = None               # state/review/ready.json: per speaker "k / N köteg kész" for the dashboard
     check_files: bool = True                     # tests with fake subprocesses switch the mastered-file check off
 
     def dir(self, kind: str, label: str) -> Path:
@@ -228,6 +229,25 @@ def step_measure(ctx: Ctx):
     return run
 
 
+def write_ready(ctx: Ctx, extra_done: set[str] = frozenset()) -> None:
+    """The dashboard's speaker list: {speaker: {ready, reason}} for EVERY speaker (batches done / total); ``extra_done`` = batch ids
+    that have just finished (the chain writes its marker only after the step returns)."""
+    if ctx.ready_json is None:
+        return
+    from run.v3_plan import batches
+    total, done = {}, {}
+    for b in batches(list(ctx.rows.values())):
+        total[b.speaker] = total.get(b.speaker, 0) + 1
+        done.setdefault(b.speaker, 0)
+        if b.id in extra_done or v3_chain.is_ready(b, ctx.root):
+            done[b.speaker] += 1
+    data = {sp: {"ready": done[sp] == n, "reason": f"{done[sp]} / {n} köteg kész"} for sp, n in sorted(total.items())}
+    ctx.ready_json.parent.mkdir(parents=True, exist_ok=True)
+    tmp = ctx.ready_json.with_name(ctx.ready_json.name + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, ctx.ready_json)
+
+
 def step_ready(ctx: Ctx):
     """Merge the batch entries into candidates.json atomically: the dashboard shows the batch from now on."""
     def run(batch: Batch, wd: Path) -> None:
@@ -241,6 +261,7 @@ def step_ready(ctx: Ctx):
             tmp = target.with_name(target.name + ".tmp")
             tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
             os.replace(tmp, target)
+        write_ready(ctx, {batch.id})
     return run
 
 
