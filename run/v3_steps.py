@@ -1,0 +1,205 @@
+"""Pipeline v3 batch steps: tts -> gate -> alt -> rvc -> iso -> master -> measure -> ready (wired into run.v3_chain).
+
+Layout under ``root`` (= $DATA/v3): raw/<label>/<speaker>/<rel>.wav (Drama 3 takes), converted/<label>, final/<label>, mastered/<label>
+(RVC, isolator, mastering of every take), batches/<batch>/ (markers, tts.json, gate.json, entries.json).  Labels A-E are five takes of the
+primary text, F-H the alternative-text takes (only for lines whose five takes all fail the gate).
+All external effects (engine, subprocesses) are injected so the wiring is testable without GPU.
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+from run.v3_plan import Batch
+from run import v3_gate, v3_rank
+
+PRIMARY = [("A", "text_a"), ("B", "text_a"), ("C", "text_a"), ("D", "text_a"), ("E", "text_a")]
+ALTERNATIVE = [("F", "alt1"), ("G", "alt2"), ("H", "alt3")]
+
+
+@dataclass
+class Ctx:
+    root: Path                                   # $DATA/v3
+    rows: dict[str, dict]                        # id -> v3 line row (run.v3_plan.merge_texts)
+    py: dict[str, Path]                          # {"rvc": rvc_env python, "iso": isolator_env python, "main": venv python}
+    english: dict = field(default_factory=dict)
+    tts_mod: object = None                       # run.v3_tts (injected in tests)
+    run_cmd: Callable[[list[str]], int] = staticmethod(lambda cmd: subprocess.run(cmd, check=False).returncode)
+    candidates_json: Path | None = None          # state/review/candidates.json
+
+    def dir(self, kind: str, label: str) -> Path:
+        return self.root / kind / label
+
+
+def _wd_json(wd: Path, name: str) -> dict:
+    f = wd / name
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+
+
+def _write(wd: Path, name: str, data) -> None:
+    tmp = wd / f"{name}.tmp"
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, wd / name)
+
+
+def _synthesize(ctx: Ctx, batch: Batch, wd: Path, takes: list[tuple[str, str]], lines: list[str]) -> None:
+    rows = [ctx.rows[i] for i in lines]
+    plans = []
+    for label, field_name in takes:
+        sel = [r for r in rows if (r.get(field_name) or "").strip()]
+        plans += ctx.tts_mod.plan_takes(sel, batch.speaker, [(label, field_name)], ctx.root / "raw", ctx.english)
+    res = ctx.tts_mod.synthesize(plans, staging_dir=ctx.root / "staging" / batch.id)
+    done = _wd_json(wd, "tts.json")
+    texts = _wd_json(wd, "texts.json")
+    for take_id, info in res.items():
+        done[take_id] = info
+        lid, label = take_id.split("~", 1)
+        field_name = dict(takes)[label]
+        texts[take_id] = ctx.rows[lid][field_name]
+    _write(wd, "tts.json", done)
+    _write(wd, "texts.json", texts)
+
+
+def _gate(ctx: Ctx, wd: Path, only: set[str] | None = None) -> None:
+    done, texts, scored = _wd_json(wd, "tts.json"), _wd_json(wd, "texts.json"), _wd_json(wd, "gate.json")
+    takes = [{"take_id": k, "path": v["path"], "text": texts[k]} for k, v in done.items()
+             if v.get("ok") and k not in scored and (only is None or k in only)]
+    for k, v in done.items():
+        if not v.get("ok") and k not in scored:
+            scored[k] = {"verdict": "missing", "hyp": "", "wer": 1.0, "duration_s": 0.0}      # the engine gave no take: no RVC, shown as failed
+    if takes:
+        src, dst = wd / "takes.json", wd / "gate_new.json"
+        _write(wd, "takes.json", takes)
+        rc = ctx.run_cmd([str(ctx.py["rvc"]), "-m", "run.v3_gate", "--takes", str(src), "--out", str(dst)])
+        if rc != 0:
+            raise RuntimeError(f"v3_gate rc={rc}")
+        scored.update(json.loads(dst.read_text(encoding="utf-8")))
+    _write(wd, "gate.json", scored)
+
+
+def step_tts(ctx: Ctx):
+    def run(batch: Batch, wd: Path) -> None:
+        _synthesize(ctx, batch, wd, PRIMARY, list(batch.ids))
+    return run
+
+
+def step_gate(ctx: Ctx):
+    def run(batch: Batch, wd: Path) -> None:
+        _gate(ctx, wd)
+    return run
+
+
+def step_alt(ctx: Ctx):
+    """Alternative-text takes only for the lines where none of the primary takes passed the gate."""
+    def run(batch: Batch, wd: Path) -> None:
+        scored = _wd_json(wd, "gate.json")
+        unsolved = [i for i in batch.ids if not v3_gate.line_summary(i, scored)["solved"] and any((ctx.rows[i].get(f) or "").strip() for _, f in ALTERNATIVE)]
+        if not unsolved:
+            return
+        _synthesize(ctx, batch, wd, ALTERNATIVE, unsolved)
+        _gate(ctx, wd)
+    return run
+
+
+def _labels(wd: Path) -> dict[str, list[str]]:
+    """label -> line ids that have a usable (non-silent, engine ok) take with that label."""
+    scored, out = _wd_json(wd, "gate.json"), {}
+    for k, v in scored.items():
+        if v.get("verdict") in ("ok", "bad"):
+            lid, label = k.split("~", 1)
+            out.setdefault(label, []).append(lid)
+    return out
+
+
+def _table(ctx: Ctx, batch: Batch, ids: list[str], label: str, wd: Path) -> Path:
+    t = wd / f"lines_{label}.tsv"
+    rows = [ctx.rows[i] for i in ids]
+    head = list(rows[0].keys())
+    t.write_text("\t".join(head) + "\n" + "\n".join("\t".join(str(r.get(h, "")) for h in head) for r in rows) + "\n", encoding="utf-8")
+    return t
+
+
+def step_rvc(ctx: Ctx):
+    def run(batch: Batch, wd: Path) -> None:
+        for label, ids in sorted(_labels(wd).items()):
+            table = _table(ctx, batch, sorted(ids), label, wd)
+            cmd = [str(ctx.py["rvc"]), "-m", "pipeline.rvc_batch", "--speaker", batch.speaker, "--lines", str(table),
+                   "--tts-root", str(ctx.dir("raw", label)), "--out-root", str(ctx.dir("converted", label))]
+            if ctx.run_cmd(cmd) != 0 and ctx.run_cmd(cmd + ["--chunk-size", "2"]) != 0:
+                raise RuntimeError(f"rvc_batch failed for label {label}")
+    return run
+
+
+def step_iso(ctx: Ctx):
+    def run(batch: Batch, wd: Path) -> None:
+        for label in sorted(_labels(wd)):
+            cmd = [str(ctx.py["iso"]), "-m", "pipeline.voice_isolator", "--speaker", batch.speaker,
+                   "--src-root", str(ctx.dir("converted", label)), "--dst-root", str(ctx.dir("final", label)),
+                   "--state-root", str(ctx.root / "state" / label)]
+            if ctx.run_cmd(cmd) != 0:
+                raise RuntimeError(f"voice_isolator failed for label {label}")
+    return run
+
+
+def step_master(ctx: Ctx):
+    def run(batch: Batch, wd: Path) -> None:
+        for label in sorted(_labels(wd)):
+            cmd = [str(ctx.py["main"]), "-m", "run.preview_master", "--speaker", batch.speaker, "--src", str(ctx.dir("final", label)),
+                   "--out", str(ctx.dir("mastered", label)), "--no-copy"]
+            if ctx.run_cmd(cmd) != 0:
+                raise RuntimeError(f"preview_master failed for label {label}")
+    return run
+
+
+def _rel(ctx: Ctx, line_id: str) -> str:
+    from run.tts_batch import relative_clip
+    return relative_clip(ctx.rows[line_id]["path"]) + ".wav"
+
+
+def step_measure(ctx: Ctx):
+    """Rank every line's takes and write the dashboard entries of this batch (entries.json); CPU only."""
+    def run(batch: Batch, wd: Path) -> None:
+        scored, texts = _wd_json(wd, "gate.json"), _wd_json(wd, "texts.json")
+        entries = {}
+        for i in batch.ids:
+            mine = {k: v for k, v in scored.items() if k.split("~", 1)[0] == i}
+            if not mine:
+                continue
+            try:
+                original = float(ctx.rows[i].get("original_duration_sec") or 0.0)
+            except ValueError:
+                original = 0.0
+            labels = [k.split("~", 1)[1] for k in mine]
+            wavs = {lab: str(ctx.dir("mastered", lab) / batch.speaker / _rel(ctx, i)) for lab in labels}
+            entries[i] = v3_rank.candidate_entry(i, batch.speaker, mine, original, wavs, {lab: texts.get(f"{i}~{lab}", "") for lab in labels})
+        _write(wd, "entries.json", entries)
+    return run
+
+
+def step_ready(ctx: Ctx):
+    """Merge the batch entries into candidates.json atomically: the dashboard shows the batch from now on."""
+    def run(batch: Batch, wd: Path) -> None:
+        target = ctx.candidates_json
+        data = json.loads(target.read_text(encoding="utf-8")) if target and target.is_file() else {}
+        data.update(_wd_json(wd, "entries.json"))
+        if target:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp = target.with_name(target.name + ".tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            os.replace(tmp, target)
+    return run
+
+
+def make_steps(ctx: Ctx) -> dict[str, Callable[[Batch, Path], None]]:
+    return {"tts": step_tts(ctx), "gate": step_gate(ctx), "alt": step_alt(ctx), "rvc": step_rvc(ctx), "iso": step_iso(ctx),
+            "master": step_master(ctx), "measure": step_measure(ctx), "ready": step_ready(ctx)}
+
+
+def default_python() -> dict[str, Path]:
+    from common import paths
+    return {"rvc": paths.THIRDPARTY / "rvc_env" / "bin" / "python", "iso": paths.THIRDPARTY / "isolator_env" / "bin" / "python", "main": Path(sys.executable)}
