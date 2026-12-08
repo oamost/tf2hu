@@ -269,15 +269,18 @@ def shouting_paths(rows, *, input_root=None) -> frozenset:
 
 def compare(*, table=None, models_root=None, input_root=None, cache_dir=None,
             redimnet_cache_dir=None, seed: int = sim.SEED, limit: int = sim.PAIR_LIMIT,
-            threads: int = 6, out=None, today=None) -> dict:
+            threads: int = 6, duration=None, out=None, today=None) -> dict:
     """Embed every reference clip with both models and write the comparison JSON."""
     speakers = sim.speaker_models(models_root)
     references = sim.reference_clips(sim.read_rows(table), speakers, input_root=input_root)
     flat = [path for speaker in sorted(references) for path, _ in references[speaker]]
 
-    kept_ecapa, matrix_ecapa = sim.embed(flat, cache_dir=cache_dir)
+    kept_ecapa, matrix_ecapa = sim.embed(flat, duration=duration, cache_dir=cache_dir)
+    # The lambda defers building the ReDimNet2 model until a cache miss really
+    # needs it, so a fully cached re-run stays fast (and torch-free imports).
     kept_redimnet, matrix_redimnet = sim.embed(
-        flat, embedder=redimnet_embedder(threads=threads), cache_dir=redimnet_cache_dir)
+        flat, embedder=lambda paths: redimnet_embedder(threads=threads)(paths),
+        duration=duration, cache_dir=redimnet_cache_dir)
 
     shared = set(kept_ecapa) & set(kept_redimnet)
     kept_references = {speaker: [clip for clip in clips if clip[0] in shared]
