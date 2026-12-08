@@ -96,6 +96,8 @@ def build_actions() -> dict:
             raise RuntimeError("reset refused: v3 batches are already finished")
         subprocess.run(["git", "tag", "-f", "pre-v3-reset-" + time.strftime("%Y%m%d")], cwd=str(paths.ROOT), check=False)
         info = v3_actions.reset_old_audio(paths.DATA, paths.STATE, mk / "backup")
+        # the dashboard held the old review.db (now in the backup): restart it so new verdicts go to a fresh database
+        subprocess.run([str(paths.ROOT / "review.sh"), "restart"], cwd=str(paths.ROOT), check=False, capture_output=True, timeout=300)
         return info
 
     def verify() -> dict:
@@ -150,6 +152,8 @@ def _status(mk: Path) -> str:
              f"armed:    {'yes' if (mk / 'ARMED').is_file() else 'no (nothing can run until ./v3.sh start)'}",
              f"stage:    {st.get('stage')}",
              f"batches:  {ready} / 357 ready" + (f", {len(failed)} with a failed step: {', '.join(failed[:6])}" if failed else "")]
+    dash = subprocess.run(["curl", "-fs", "-m", "3", "http://127.0.0.1:8765/health"], capture_output=True).returncode == 0
+    lines.append(f"dashboard: {'running at http://127.0.0.1:8765/' if dash else 'not running (./review.sh start)'}")
     if st.get("halted"):
         lines.append(f"HALTED:   {st['halted']}")
     if st.get("last_error"):
@@ -210,6 +214,9 @@ def _start(mk: Path, stop_qwen: bool) -> int:
     subprocess.Popen(["setsid", sys.executable, "-m", "run.v3_main", "run"], stdout=log, stderr=log,
                      stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
     print("started (log /tmp/v3_autopilot.log)")
+    # owner (2026-12-08): while the pipeline runs the dashboard runs too, so the review can happen at any time
+    dash = subprocess.run([str(paths.ROOT / "review.sh"), "start"], cwd=str(paths.ROOT), capture_output=True, text=True, timeout=300)
+    print("dashboard:", (dash.stdout or dash.stderr).strip().splitlines()[-1:] or ["?"])
     return 0
 
 
