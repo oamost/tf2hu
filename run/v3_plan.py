@@ -42,3 +42,16 @@ def batches(rows: list[dict], size: int = BATCH_SIZE) -> list[Batch]:
 def seed(line_id: str, k: int, alt: bool = False) -> int:
     """Deterministic seed of take ``k`` (0-4 primary, 0-2 alternative-text); the documented ``seed_for`` with a namespace."""
     return seed_for(line_id, (210 if alt else 200) + k)
+
+
+def merge_texts(rows: list[dict], reviews: dict[str, dict]) -> list[dict]:
+    """The v3 line table: the reviewed primary text goes into ``tts_text`` (what Drama 3 receives), alternatives into alt1-alt3.
+
+    ``reviews`` = {id: {"text_a", "alts", "check"}} from run.pron_v3_lines; a line without a review keeps its current text."""
+    out = []
+    for r in rows:
+        rv = reviews.get(row_key(r))
+        text = rv["text_a"] if rv else (r.get("tts_text") or r.get("hungarian") or "")
+        alts = (list(rv["alts"]) if rv else []) + ["", "", ""]
+        out.append({**r, "tts_text": text, "text_a": text, "alt1": alts[0], "alt2": alts[1], "alt3": alts[2], "check": rv["check"] if rv else ""})
+    return out
