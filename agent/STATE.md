@@ -19,12 +19,12 @@ skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja 
   DeepSeek ingyenes korlát több worker-t megállított: lépésenként commitolni.
 - Hivatalos angol szöveg: `run/tf2_phonemes.py` -> `state/tf2_phonemes_en.tsv` (a `english.tsv` Whisper-átirat, hibázik). Gépi ellenőrző: `run/tf2_line_audit.py` -> `state/review/line_audit.tsv` (438 jelölt).
 - Eszközök: `run/round2_listen.py` (beszélőnként N klip: EN + A/B/C). Kutatási jelentés: `docs/RESEARCH-2026-12.md`.
-- Lemez: `/data` ~97 GB szabad (83 %), `/project` ~335 GB; a TensorBoard-logok (63,6 GB) és a 2026-12-02-i mentés törölve. A `/` fájlrendszer 94 %-on (6,3 GB szabad, a snapper-snapshotok): `sudo` és owner-jóváhagyás kell.
+- Lemez (nagy takarítás után): `/data` ~276 GB szabad (51 %), `/project` ~336 GB. Törölve (owner jóváhagyásával): RVC logok/checkpointok + köztes epoch-súlyok + régi közös zsoldosmodellek (~132 GB), régi `out/preview` verziók (~19 GB), `tts_staging` (pending), `fix_work/cands` (kész beszélők), `tts/*/_takes` (~18 GB), mind a merasmus kivételével. A `/` fájlrendszer 54 GB szabad (45 %): az előző 94 % lecsökkent (a snapper-snapshotok takarítása nem tőlem).
 
 ## Nyitott tételek
 - A sor végén: `verify` hiánylista (ENGIN-0483 és a kimondhatatlan sorok), SPY-0261 -> `rule=rvc_only`, a `line_audit.tsv` jelöltjeinek javítása (`--only-ids` + RVC), a 8 nem egyhangú ASR-klip meghallgatása.
 - Végén: owner-QA a dashboardon, véglegesítés (`run.apply_review finalize`), mastering a teljes anyagon, kódolás, telepítés (csak jóváhagyással).
-- Takarítás (owner döntés a sor után): régi közös zsoldosmodellek (logs 31 GB + modellek), RVC köztes epochok (`assets/weights` 30 GB) és optimalizáló-állapotok, régi `out/preview` verziók, `tts_staging` maradék, F5-környezet.
+- Megmaradt takarítási tétel: `converted_v1` (2,5 GB, hardlinkes pre-review-v2 mentés) és a `merasmus` munkafájljai (staging, cands, `_takes`) a sor lefutása után; a `out/preview/src_v8` a `src_v11` után.
 
 ## Szabályok (owner)
 - Egy klip véglegesítése csak az owner "<beszélő> kész" jelére; tesztek hermetikusak; kis commitok; STATE <= 80 sor.

@@ -99,7 +99,7 @@ a lecserélt VO a hivatalos szervereken is működik (`tf/custom`), az RVC-kapu 
 | `state/` | gépi állapot: `lines.tsv` (per-sor tábla), `english.tsv` (Whisper), `tf2_phonemes_en.tsv` (hivatalos angol), `gpu_queue/` (a sor jelzői, `status.json`), `bulk_regen*/`, `extra_variants/` (fagyott klipid-listák), `rvc_params/`, `review/` (SQLite, `emotion/`, `emotion_meter.tsv`, `line_audit.tsv`, `fix_work/`, `candidates.json`), `log.txt` |
 | `dotnet-artifacts/` | a dashboard build-kimenete (a repóba nem kerül) |
 
-Mentés nincs: a 2026-12-02-i másolatot (`/project/tf2hu-backup`) az owner kérésére töröltük (2026-12-08). Lemezhely (2026-12-08): a `/data` ~83 %-on áll (~97 GB szabad), a `/project` partíción ~335 GB szabad; a további takarítási lehetőségeket a sor és az ellenőrzések után lehet értékelni.
+Mentés nincs: a 2026-12-02-i másolatot (`/project/tf2hu-backup`) az owner kérésére töröltük (2026-12-08). Lemezhely (2026-12-08, a nagy takarítás után): a `/data` ~51 %-on áll (~276 GB szabad), a `/project` partíción ~336 GB szabad. **Törölve:** az RVC tanítási logok és köztes checkpointok (a tanítás nem folytatható, újratanításhoz az `rvc/dataset`-ből kell újraépíteni), a régi közös zsoldosmodellek, az RVC epoch-snapshotok, a régi `out/preview` verziók (a `src_v8` marad, amíg a `src_v11` el nem készül), a `tts_staging`, a `fix_work/cands` és a `tts/*/_takes` a kész és a még nem futó beszélőkre; a **merasmus** (folyamatban) munkafájljai megmaradtak, és a `converted_v1` is.
 
 A TF2 helyét a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game_root()`; `TF2HU_GAME`, `TF2HU_STEAM_VDF` felülírja). A játék fájljai csak olvashatók; kizárólag a végső `tf/custom/tf2hu_hungarian_vo` overlay telepíthető.
 
