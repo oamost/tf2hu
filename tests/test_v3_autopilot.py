@@ -12,6 +12,7 @@ def _actions(log, **over):
         "stop_qwen": lambda: log.append("stop_qwen"),
         "vram_used_mib": lambda: 500,
         "preflight": lambda: [],
+        "run_clinic": lambda: {"kept": 3},
         "run_pilot": lambda: {"take_s": 6.0, "oom": 0, "silent_share": 0.02, "lines_ok_share": 0.93},
         "reset": lambda: log.append("reset") or {"deleted": 10},
         "run_chain": lambda: {"ready": ["a"], "failed": [], "stopped": None},

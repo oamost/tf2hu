@@ -65,7 +65,8 @@ def _load_rows() -> dict[str, dict]:
     from run.tts_batch import read_rows, row_key
     from run.v3_plan import load_swaps, merge_texts
     rows = select_rows(read_rows(paths.STATE / "lines.tsv"))
-    merged = merge_texts(rows, load_swaps(paths.ROOT / "mapping" / "pron_swaps.tsv"))
+    final = paths.STATE / "v3" / "swaps_final.tsv"          # the swaps the clinic proved better on Drama 3; before the clinic: the approved table
+    merged = merge_texts(rows, load_swaps(final if final.is_file() else paths.ROOT / "mapping" / "pron_swaps.tsv"))
     return {row_key(r): {**r, "id": row_key(r)} for r in merged}
 
 
@@ -96,6 +97,17 @@ def build_actions() -> dict:
         if res["stopped"] or res["failed"]:                    # a partial pilot must never pass the gate
             raise RuntimeError(f"pilot incomplete: {res}")
         return pilot_metrics(ctx.root, [b.id for b in batches], time.time() - t0)
+
+    def run_clinic() -> dict:
+        from run import v3_clinic
+        ctx, rows = _ctx(paths.DATA / "v3", paths.DATA / "v3" / "clinic_candidates.json")
+        swaps = v3_plan.load_swaps(paths.ROOT / "mapping" / "pron_swaps.tsv")
+        tests = v3_clinic.pick_lines(list(rows.values()), swaps)
+        scored = v3_clinic.run_clinic(ctx, tests, mk / "clinic")
+        results = v3_clinic.summarize(tests, scored)
+        v3_clinic.write_report(results, mk / "clinic.tsv")
+        kept = v3_clinic.write_final_swaps(results, mk / "swaps_final.tsv")
+        return {"swaps": len(swaps), "tested": len(results), "kept": kept}
 
     def run_chain() -> dict:
         ctx, rows = _ctx(paths.DATA / "v3", paths.STATE / "review" / "candidates.json")
@@ -136,7 +148,7 @@ def build_actions() -> dict:
         "text_ready": lambda: v3_actions.text_ready(mk, pron_v3_words.progress, pron_v3_words.merge),
         "qwen_busy": lambda: not v3_actions.qwen_lease_free() or subprocess.run(["pgrep", "-f", "[r]un.pron_v3_(qwen|lines)"], capture_output=True).returncode == 0,
         "stop_qwen": v3_actions.stop_qwen, "qwen_running": v3_actions.qwen_running, "vram_used_mib": v3_actions.vram_used_mib, "preflight": preflight,
-        "run_pilot": run_pilot, "reset": reset, "run_chain": run_chain, "verify": verify,
+        "run_clinic": run_clinic, "run_pilot": run_pilot, "reset": reset, "run_chain": run_chain, "verify": verify,
     }
 
 

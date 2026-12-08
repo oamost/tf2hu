@@ -1,7 +1,7 @@
 """Pipeline v3 autopilot core: waits for the text phase, frees the GPU, runs the pilot, resets, runs the chain.
 
 Stage machine with a persisted state file; every external effect is an injected action (tests run without GPU).
-Stages: wait_text -> stop_qwen -> preflight -> pilot -> gate_pilot -> reset -> run -> verify -> done.
+Stages: wait_text -> stop_qwen -> preflight -> clinic (measure every word swap on Drama 3) -> pilot -> gate_pilot -> reset -> run -> verify -> done.
 A failed gate or preflight HALTS (state["halted"] = reason, nothing is deleted); three consecutive errors in a stage halt too.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-STAGES = ("wait_text", "stop_qwen", "preflight", "pilot", "gate_pilot", "reset", "run", "verify", "done")
+STAGES = ("wait_text", "stop_qwen", "preflight", "clinic", "pilot", "gate_pilot", "reset", "run", "verify", "done")
 VRAM_FREE_MIB = 2000
 MAX_ERRORS = 3
 MAX_STOP_ATTEMPTS = 10      # llm-control stop calls before an unfreed GPU halts the autopilot
@@ -94,7 +94,11 @@ class Autopilot:
 
     def _preflight(self) -> str:
         problems = self.act["preflight"]()
-        return self._halt("preflight: " + "; ".join(problems)) if problems else self._go("pilot")
+        return self._halt("preflight: " + "; ".join(problems)) if problems else self._go("clinic")
+
+    def _clinic(self) -> str:
+        self.state["clinic"] = self.act["run_clinic"]()
+        return self._go("pilot")
 
     def _pilot(self) -> str:
         self.state["pilot"] = self.act["run_pilot"]()
