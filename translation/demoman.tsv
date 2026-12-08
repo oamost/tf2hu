@@ -247,14 +247,14 @@ DEMOM-0245	demoman_mvm_loot_common03.mp3	Igen! Szép!	[satisfied]	1.601	3	1.87	L
 DEMOM-0246	demoman_mvm_loot_common04.mp3	Jó lesz!	[satisfied]	1.262	4	3.17	LOW	[satisfied][emphasis] Jó lesz.		
 DEMOM-0247	demoman_mvm_loot_godlike01.mp3	Hát ez átkozottul gyönyörű!	[delighted]	3.665	9	2.46	LOW	[delighted][laughing] Hát ez átkozottul gyönyörű!		
 DEMOM-0248	demoman_mvm_loot_rare01.mp3	Átkozott jó!	[delighted]	2.019	3	1.49	LOW	[delighted] Átkozott jó.		
-DEMOM-0249	demoman_mvm_loot_rare02.mp3	Hát te meg hogy hívnak, te szépség?	[delighted][curious]	3.273	9	2.75	LOW	[delighted] [curious] Hát te meg hogy hívnak, te szépség?		
+DEMOM-0249	demoman_mvm_loot_rare02.mp3	Hát te meg hogy hívnak, te szépség?	[delighted][curious]	3.273	9	2.75	LOW	[delighted][curious] Hát te meg hogy hívnak, te szépség?		
 DEMOM-0250	demoman_mvm_mannhattan_gate_atk01.mp3	Bádogok a kapunál!	[worried][shouting]	2.150	8	3.72	LOW	[worried][emphasis] Bádogok a kapunál!		
 DEMOM-0251	demoman_mvm_mannhattan_gate_atk02.mp3	Robotok a kapunál!	[worried][shouting]	2.072	7	3.38	LOW	[worried][shouting] Robotok a kapunál!		
 DEMOM-0252	demoman_mvm_mannhattan_gate_atk03.mp3	A bádogok elfoglalják a kaput!	[worried][shouting]	2.699	11	4.08	LOW	[worried][shouting] A bádogok elfoglalják a kaput!		
 DEMOM-0253	demoman_mvm_mannhattan_gate_take01.mp3	A robotok bevették a kaput!	[worried][shouting]	2.751	12	4.36	LOW	[worried][shouting] A robotok bevették a kaput!		
 DEMOM-0254	demoman_mvm_mannhattan_gate_take02.mp3	A bádogoké lett a kapu!	[worried][shouting]	2.542	9	3.54	LOW	[worried][emphasis] A bádogoké lett a kapu!		
 DEMOM-0255	demoman_mvm_resurrect01.mp3	Visszajöttem!	[satisfied]	1.445	4	2.77	LOW	[satisfied][emphasis] Visszajöttem!		
-DEMOM-0256	demoman_mvm_resurrect02.mp3	Mi történt?	[surprised][confused]	1.053	3	2.85	LOW	[surprised] [confused] Mi történt?		
+DEMOM-0256	demoman_mvm_resurrect02.mp3	Mi történt?	[surprised][confused]	1.053	3	2.85	LOW	[surprised][confused] Mi történt?		
 DEMOM-0257	demoman_mvm_resurrect03.mp3	Visszamásztam a sírból!	[satisfied]	2.594	7	2.70	LOW	[proud][laughing] Visszamásztam a sírból!		
 DEMOM-0258	demoman_mvm_resurrect04.mp3	Ügyes, doki!	[satisfied]	1.575	5	3.17	LOW	[satisfied][emphasis] Ügyes, doki!		
 DEMOM-0259	demoman_mvm_resurrect05.mp3	Majd a sírban pihenek!	[satisfied]	1.601	7	4.37	LOW	[confident][chuckling] Majd a sírban pihenek!		
@@ -437,7 +437,7 @@ DEMOM-0435	mvm/mght/demoman_mvm_m_dominationheavy03.mp3	Dominálva, te dagadt bo
 DEMOM-0436	mvm/mght/demoman_mvm_m_dominationheavy04.mp3	Új angyal a mennyben! Illetve a pokolban!	[disdainful]	4.153	16	3.85	LOW	[disdainful][emphasis] Új angyal a mennyben! [sarcastic] Illetve a pokolban!		
 DEMOM-0437	mvm/mght/demoman_mvm_m_dominationheavy05.mp3	Túl sok pitét zabáltál, mi, kövérkém?	[sarcastic][doubtful]	4.368	11	2.52	LOW	[mocking][laughing] Túl sok pitét zabáltál, mi, kövérkém?		
 DEMOM-0438	mvm/mght/demoman_mvm_m_dominationmedic01.mp3	Dominálva, te német vén dajka! Háhá!	[disdainful][chuckling]	5.483	12	2.19	LOW	[disdainful][chuckling] Dominálva, te német vén dajka! [laughing] Háhá!		
-DEMOM-0439	mvm/mght/demoman_mvm_m_dominationmedic02.mp3	Na, mi lett a „ne árts” esküddel, doktor?	[sarcastic][doubtful]	4.479	11	2.46	LOW	[sarcastic] [doubtful] Na, mi lett a „ne árts” esküddel, doktor?		
+DEMOM-0439	mvm/mght/demoman_mvm_m_dominationmedic02.mp3	Na, mi lett a „ne árts” esküddel, doktor?	[sarcastic][doubtful]	4.479	11	2.46	LOW	[sarcastic][doubtful] Na, mi lett a „ne árts” esküddel, doktor?		
 DEMOM-0440	mvm/mght/demoman_mvm_m_dominationmedic03.mp3	Dominálva! És a feleségeddel is lefeküdtem! Háhá!	[contemptuous][shouting]	3.868	17	4.40	LOW	[contemptuous][shouting] Dominálva! [contemptuous][shouting] És a feleségeddel is lefeküdtem! [laughing] Háhá!		
 DEMOM-0441	mvm/mght/demoman_mvm_m_dominationmedic04.mp3	Dominálva, kuruzsló!	[disdainful]	2.536	8	3.15	LOW	[disdainful][emphasis][shouting] Dominálva, kuruzsló!		
 DEMOM-0442	mvm/mght/demoman_mvm_m_dominationpyro01.mp3	Szégyent hozol a fajtádra, te motyogó rémség!	[angry][shouting]	3.855	14	3.63	LOW	[angry][shouting] Szégyent hozol a fajtádra, te motyogó rémség!		

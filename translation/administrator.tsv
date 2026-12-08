@@ -612,7 +612,7 @@ ADMIN-0610	killstreak/announcer_ks_24.mp3	Ne kímélje őket! Vágja fel őket, 
 ADMIN-0611	killstreak/announcer_ks_25.mp3	Senkit se kíméljen! Darabolja fel őket!	[excited][shouting]	4.997	13	2.60	LOW	[excited][emphasis] Senkit se kíméljen! [excited][emphasis] Darabolja fel őket!		
 ADMIN-0612	killstreak/announcer_ks_26.mp3	Zúzza szét! Törje össze! Ölje meg mindet!	[excited][shouting]	5.363	13	2.42	LOW	[excited][shouting] Zúzza szét! [excited][shouting] Törje össze! [excited][shouting] Ölje meg mindet!		
 ADMIN-0613	mvm_all_dead01.mp3	Mind meghaltak, maguk barmok!	[disdainful][shouting]	2.542	8	3.15	LOW	[disdainful][shouting] Mind meghaltak, maguk barmok!		
-ADMIN-0614	mvm_all_dead02.mp3	Hogy sikerült egyszerre mind meghalniuk?!	[confident][shouting][curious]	3.195	12	3.76	LOW	[confident][emphasis] [curious] Hogy sikerült egyszerre mind meghalniuk?		
+ADMIN-0614	mvm_all_dead02.mp3	Hogy sikerült egyszerre mind meghalniuk?!	[confident][shouting][curious]	3.195	12	3.76	LOW	[confident][emphasis][curious] Hogy sikerült egyszerre mind meghalniuk?		
 ADMIN-0615	mvm_all_dead03.mp3	Ne merjenek mind egyszerre meghalni!	[confident][shouting]	3.796	11	2.90	LOW	[confident][shouting] Ne merjenek mind egyszerre meghalni!		
 ADMIN-0616	mvm_another_bomb01.mp3	A robotok felvették a bombát.	[confident]	3.430	10	2.92	LOW	[confident] A robotok felvették a bombát.		
 ADMIN-0617	mvm_another_bomb02.mp3	A robotok megint előreviszik a bombát!	[confident]	3.691	14	3.79	LOW	[confident][shouting] A robotok megint előreviszik a bombát!		
@@ -671,7 +671,7 @@ ADMIN-0669	mvm_firstwave_start06.mp3	Itt az első robothullám.	[determined]	3.2
 ADMIN-0670	mvm_game_over_loss01.mp3	Vesztettek! Mindent elvesztettek! Mind meghalunk!	[angry][shouting]	7.139	13	1.82	LOW	[angry][shouting] Vesztettek! [angry][shouting] Mindent elvesztettek! [angry][shouting] Mind meghalunk!		
 ADMIN-0671	mvm_game_over_loss02.mp3	Vesztettek!	[angry][shouting]	2.307	3	1.30	LOW	[angry][shouting] Vesztettek!		
 ADMIN-0672	mvm_game_over_loss03.mp3	Mindannyiunk vesztét okozták!	[angry][shouting]	3.273	9	2.75	LOW	[angry][shouting] Mindannyiunk vesztét okozták!		
-ADMIN-0673	mvm_game_over_loss04.mp3	Hogy tehették ezt?! HOGY?!	[angry][shouting]	4.266	6	1.41	LOW	[angry][emphasis] [doubtful] Hogy tehették ezt? [doubtful] HOGY?		
+ADMIN-0673	mvm_game_over_loss04.mp3	Hogy tehették ezt?! HOGY?!	[angry][shouting]	4.266	6	1.41	LOW	[angry][emphasis][doubtful] Hogy tehették ezt? [doubtful] HOGY?		
 ADMIN-0674	mvm_game_over_loss05.mp3	Vesztettek. Miért bíztam magukban?	[angry]	3.744	10	2.67	LOW	[angry] Vesztettek. [doubtful] Miért bíztam magukban?		
 ADMIN-0675	mvm_game_over_loss06.mp3	Vesztettek. Mindent elvesztettek!	[angry][shouting]	3.822	9	2.35	LOW	[angry][emphasis] Vesztettek. [angry][emphasis] Mindent elvesztettek!		
 ADMIN-0676	mvm_game_over_loss07.mp3	Hagyták, hogy legyőzzenek minket!	[angry][shouting]	3.717	9	2.42	LOW	[angry][shouting] Hagyták, hogy legyőzzenek minket!		
@@ -778,7 +778,7 @@ ADMIN-0776	mvm_wave_end06.mp3	Legyőzték a hullámot. Jó.	[satisfied]	4.423	8	
 ADMIN-0777	mvm_wave_end07.mp3	Hullám teljesítve. De még nincs vége.	[satisfied]	4.344	11	2.53	LOW	[calm][doubtful] Hullám teljesítve. [determined] De még nincs vége.		
 ADMIN-0778	mvm_wave_end08.mp3	Visszaverték őket. Egyelőre.	[satisfied]	4.135	10	2.42	LOW	[satisfied] Visszaverték őket. [satisfied] Egyelőre.		
 ADMIN-0779	mvm_wave_lose01.mp3	Elbukták a hullámot!	[angry][shouting]	2.542	7	2.75	LOW	[angry][emphasis] Elbukták a hullámot!		
-ADMIN-0780	mvm_wave_lose02.mp3	Hogy hagyhatták, hogy legyőzzenek?!	[angry][shouting][doubtful]	3.038	9	2.96	LOW	[angry][emphasis] [doubtful] Hogy hagyhatták, hogy legyőzzenek?		
+ADMIN-0780	mvm_wave_lose02.mp3	Hogy hagyhatták, hogy legyőzzenek?!	[angry][shouting][doubtful]	3.038	9	2.96	LOW	[angry][emphasis][doubtful] Hogy hagyhatták, hogy legyőzzenek?		
 ADMIN-0781	mvm_wave_lose03.mp3	Elbukták a hullámot! Hogy tehették?!	[angry][shouting]	3.587	11	3.07	LOW	[angry][shouting] Elbukták a hullámot! [doubtful] Hogy tehették?!		
 ADMIN-0782	mvm_wave_lose04.mp3	Vernek minket! Küzdjenek keményebben!	[angry][shouting]	3.665	12	3.27	LOW	[angry][emphasis] Vernek minket! [angry][emphasis] Küzdjenek keményebben!		
 ADMIN-0783	mvm_wave_lose05.mp3	Vesztettek! Vissza, és ezúttal győzzenek!	[angry][shouting]	5.102	12	2.35	LOW	[angry][shouting] Vesztettek! [angry][shouting] Vissza, és ezúttal győzzenek!		

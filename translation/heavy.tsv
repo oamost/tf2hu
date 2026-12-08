@@ -566,7 +566,7 @@ HEAVY-0564	heavy_thanksfortheteleporter01.mp3	Kösz az utat!	[grateful]	1.706	4	
 HEAVY-0565	heavy_thanksfortheteleporter02.mp3	Kellemes fuvar volt!	[grateful]	1.445	6	4.15	LOW	[grateful][shouting] Kellemes fuvar volt!		
 HEAVY-0566	heavy_thanksfortheteleporter03.mp3	Mérnök a csapat büszkesége!	[grateful]	2.568	9	3.50	LOW	[grateful][shouting] Mérnök a csapat büszkesége!		
 HEAVY-0567	heavy_yell1.mp3	Uweeehhhhh!	[screaming]	1.706	4	2.34	UNMEASURABLE	[screaming] Úúúh!		
-HEAVY-0568	heavy_yell10.mp3	Ki hozta ide a bébiket?!	[angry][shouting][doubtful]	2.542	9	3.54	LOW	[angry][emphasis] [doubtful] Ki hozta ide a bébiket?		
+HEAVY-0568	heavy_yell10.mp3	Ki hozta ide a bébiket?!	[angry][shouting][doubtful]	2.542	9	3.54	LOW	[angry][emphasis][doubtful] Ki hozta ide a bébiket?		
 HEAVY-0569	heavy_yell11.mp3	Ti mind BÉBIK vagytok!	[angry][shouting]	2.228	6	2.69	LOW	[angry][emphasis] Ti mind BÉBIK vagytok!		
 HEAVY-0570	heavy_yell12.mp3	Futás, gyávák! MOST!	[angry][shouting]	2.672	5	1.87	LOW	[angry][emphasis] Futás, gyávák! [angry][emphasis] MOST!		
 HEAVY-0571	heavy_yell13.mp3	GOLYÓÁLLÓ vagyok!	[angry][shouting]	3.325	6	1.80	LOW	[proud][shouting] GOLYÓÁLLÓ vagyok!		
@@ -887,7 +887,7 @@ HEAVY-0885	mvm/mght/heavy_mvm_m_thanksfortheteleporter01.mp3	Kösz az utat!	[gra
 HEAVY-0886	mvm/mght/heavy_mvm_m_thanksfortheteleporter02.mp3	Kellemes fuvar volt!	[grateful]	1.390	6	4.32	LOW	[grateful][emphasis] Kellemes fuvar volt.		
 HEAVY-0887	mvm/mght/heavy_mvm_m_thanksfortheteleporter03.mp3	Mérnök a csapat büszkesége!	[grateful]	2.574	9	3.50	LOW	[grateful][emphasis] Mérnök a csapat büszkesége.		
 HEAVY-0888	mvm/mght/heavy_mvm_m_yell1.mp3	Uweeehhhhh!	[screaming]	1.681	4	2.38	UNMEASURABLE	[angry] Úúúh!		
-HEAVY-0889	mvm/mght/heavy_mvm_m_yell10.mp3	Ki hozta ide a bébiket?!	[angry][shouting][doubtful]	2.390	9	3.77	LOW	[angry] [doubtful] Ki hozta ide a bébiket?		
+HEAVY-0889	mvm/mght/heavy_mvm_m_yell10.mp3	Ki hozta ide a bébiket?!	[angry][shouting][doubtful]	2.390	9	3.77	LOW	[angry][doubtful] Ki hozta ide a bébiket?		
 HEAVY-0890	mvm/mght/heavy_mvm_m_yell11.mp3	Ti mind BÉBIK vagytok!	[angry][shouting]	2.232	6	2.69	LOW	[angry] Ti mind BÉBIK vagytok.		
 HEAVY-0891	mvm/mght/heavy_mvm_m_yell12.mp3	Futás, gyávák! MOST!	[angry][shouting]	2.533	5	1.97	LOW	[angry] Futás, gyávák. [angry] MOST.		
 HEAVY-0892	mvm/mght/heavy_mvm_m_yell13.mp3	GOLYÓÁLLÓ vagyok!	[angry][shouting]	3.143	6	1.91	LOW	[proud] GOLYÓÁLLÓ vagyok.		
@@ -913,7 +913,7 @@ HEAVY-0911	mvm/mght/taunts/heavy_mvm_m_taunts06.mp3	KI nyúlt Szásához?!	[disd
 HEAVY-0912	mvm/mght/taunts/heavy_mvm_m_taunts07.mp3	Nézzétek pici bébipuskáitokat! Ha ha!	[disdainful]	4.945	14	2.83	LOW	[mocking] Nézzétek pici bébipuskáitokat! [laughing] Ha ha!		
 HEAVY-0913	mvm/mght/taunts/heavy_mvm_m_taunts08.mp3	Te! Igen, TE! Halott vagy!	[disdainful]	3.691	7	1.90	LOW	[mocking] Te. [mocking] Igen, TE. [mocking] Halott vagy.		
 HEAVY-0914	mvm/mght/taunts/heavy_mvm_m_taunts09.mp3	Azt mondták, FÉRFIAK ellen harcolunk!	[disdainful]	3.665	11	3.00	LOW	[disdainful][emphasis] Azt mondták, FÉRFIAK ellen harcolunk.		
-HEAVY-0915	mvm/mght/taunts/heavy_mvm_m_taunts10.mp3	Ki hozta ide a bébiket?!	[disdainful][doubtful]	2.463	9	3.65	LOW	[disdainful] [doubtful] Ki hozta ide a bébiket?		
+HEAVY-0915	mvm/mght/taunts/heavy_mvm_m_taunts10.mp3	Ki hozta ide a bébiket?!	[disdainful][doubtful]	2.463	9	3.65	LOW	[disdainful][doubtful] Ki hozta ide a bébiket?		
 HEAVY-0916	mvm/mght/taunts/heavy_mvm_m_taunts11.mp3	Mindannyian bébik vagytok!	[disdainful]	2.620	8	3.05	LOW	[mocking] Mindannyian bébik vagytok.		
 HEAVY-0917	mvm/mght/taunts/heavy_mvm_m_taunts12.mp3	Ez az aprócska csapat mulattat engem!	[disdainful]	5.102	12	2.35	LOW	[mocking][chuckling] Ez az aprócska csapat mulattat engem.		
 HEAVY-0918	mvm/mght/taunts/heavy_mvm_m_taunts13.mp3	Hallom, valaki pelenkázót épít!	[disdainful]	4.788	11	2.30	LOW	[mocking] Hallom, valaki pelenkázót épít.		
@@ -1227,7 +1227,7 @@ HEAVY-1225	mvm/norm/heavy_mvm_thanksfortheteleporter01.mp3	Kösz az utat!	[grate
 HEAVY-1226	mvm/norm/heavy_mvm_thanksfortheteleporter02.mp3	Kellemes fuvar volt!	[grateful]	1.391	6	4.31	LOW	[grateful][emphasis] Kellemes fuvar volt.		
 HEAVY-1227	mvm/norm/heavy_mvm_thanksfortheteleporter03.mp3	Mérnök a csapat büszkesége!	[grateful]	2.529	9	3.56	LOW	[grateful][emphasis] Mérnök a csapat büszkesége!		
 HEAVY-1228	mvm/norm/heavy_mvm_yell1.mp3	Uweeehhhhh!	[screaming]	1.675	4	2.39	UNMEASURABLE	[angry][shouting] Úúúh!		
-HEAVY-1229	mvm/norm/heavy_mvm_yell10.mp3	Ki hozta ide a bébiket?!	[angry][shouting][doubtful]	2.393	9	3.76	LOW	[angry][emphasis] [doubtful] Ki hozta ide a bébiket?		
+HEAVY-1229	mvm/norm/heavy_mvm_yell10.mp3	Ki hozta ide a bébiket?!	[angry][shouting][doubtful]	2.393	9	3.76	LOW	[angry][emphasis][doubtful] Ki hozta ide a bébiket?		
 HEAVY-1230	mvm/norm/heavy_mvm_yell11.mp3	Ti mind BÉBIK vagytok!	[angry][shouting]	2.210	6	2.71	LOW	[angry][emphasis] Ti mind BÉBIK vagytok!		
 HEAVY-1231	mvm/norm/heavy_mvm_yell12.mp3	Futás, gyávák! MOST!	[angry][shouting]	2.542	5	1.97	LOW	[angry][emphasis] Futás, gyávák! [angry][emphasis] MOST!		
 HEAVY-1232	mvm/norm/heavy_mvm_yell13.mp3	GOLYÓÁLLÓ vagyok!	[angry][shouting]	3.206	6	1.87	LOW	[proud][emphasis] GOLYÓÁLLÓ vagyok!		

@@ -3,6 +3,11 @@
 Review v2: az owner csak a legvégén jön (17 beszélő "kész" + végső telepítés). A harness-szabályok (worker-használat, Qwen/DeepSeek,
 skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja felül. Régebbi bejegyzések: `git log -p agent/STATE.md` (és a törölt `agent/HANDOFF.md`).
 
+## 2026-12-08 késő: szöveg-audit az indítás előtt (docs/AUDIT-2026-12-08.md)
+- Az owner kérése: alapos audit, nincs pilot. Kész: hangerő-címkék az angol hang szerint (kiabálás 53 -> 23 %), "!" -> "." halk/közepes eredetinél (3765 sor), mastering 0 dB, 12 valódi félrefordítás javítva, címkepárok összevonva.
+- A pipeline NEM fut, a törlés megtörtént, indítás csak az owner szavára (`./v3.sh start --stop-qwen`; előtte a `check_text` újra lefut).
+- Nyitott: humor-audit füllel (DeepSeek nem volt elérhető), rövid felkiáltások (Ja!, Igen igen igen!) -> `keep_original` döntés az ownerrel.
+
 ## Hol tartunk (2026-12-08 ~06:40): PIPELINE V3 (tiszta lap), az owner teljes felhatalmazásával
 - Owner (12-08): folyamatos munka; a Qwen addig dolgozik, amíg a pipeline el nem indulhat; **a pipeline magától indul** (autopilot: Qwen leállítása -> pilot 100 sor x 5 take -> régi hang törlése -> teljes generálás). Terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`, feladatok: `docs/superpowers/plans/2026-12-08-pipeline-v3.md`.
 - Szöveg-fázis 1 (minden egyedi szó verdiktje): `run/pron_v3_chunks.py` -> `state/review/pron_v3/in/chunk_NNN.tsv` (81 db); Qwen-vezérlő `run/pron_v3_qwen.py` (előlről, `reasoning_effort: low`, ~10x gyorsabb), DeepSeek a hátsó darabokat (`agent/tasks/pron-v3-words.md`); összefésülés `run/pron_v3_words.py`. Kalibráció (238 mért szó, vak): HIGH 90 % pontos, MEDIUM+HIGH recall 78 % (puszta megérzés: 54 %).
