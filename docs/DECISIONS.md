@@ -45,7 +45,7 @@ A projekt stratégiája és az owner döntései egy helyen. A feladatlista és a
 
 ## Gyakori buktatók
 * `pgrep`/`pkill -f` mintája a saját shell parancssorát is eltalálja: `[r]vc_train` alakot használj, külön hívásban.
-* Egy leállított F5/retake menet után előbb a klipeket ellenőrizni kell (`run/native_f5.sh` 0. lépése), különben az új menet az archív név ütközése miatt kihagyja őket.
+* Egy leállított F5/retake menet után előbb a klipeket ellenőrizni kell (a törölt `run/native_f5.sh` 0. lépése), különben az új menet az archív név ütközése miatt kihagyja őket.
 * Az `rvc_env` torch 2.7.1+cu118, az F5/gate torch 2.9.1+cu128: külön környezetek, ne keverd.
 * Futó bash-scriptet nem szerkesztünk (a bash menet közben olvassa): előbb leállítjuk, javítjuk, újraindítjuk (a lánc jelzőfájlokkal folytatható).
 * A `tts_batch` a hibás sorokat a retake előtt félreteszi (`_takes/`): megszakítás után `python -m run.restore_missing --all`.

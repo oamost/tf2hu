@@ -60,7 +60,7 @@ Az alapértelmezett futás a 7. lépésig tart (`--through tts`); a 8–12. lép
 
 ## Hibaelhárítás
 
-* **OOM a Drama 3-nál:** a `LAYERS` (CPU-ra kiszervezett szakértő réteg) alapértéke 10 (~21 GB); 8 réteg az OOM határán van, 14 réteg lassabb de kisebb. Egy folyamat fut egyszerre.
+* **OOM a Drama 3-nál:** a `LAYERS` (CPU-ra kiszervezett szakértő réteg) alapértéke 14 (a BF16 embed/fej profil, mért ~20,5–21 GB); kevesebb réteg (8) az OOM határán van, több réteg lassabb de kisebb. Egy folyamat fut egyszerre.
 * **Elakadt/leállított futás:** a futtatók folytathatók; a félbehagyott retake után `python -m run.restore_missing --all`.
-* **Monitor:** `watch -n 15 .../venv/bin/python -m run.tts_status` (lánc, minőség, javítási halmazok); RVC-tanításnál `python -m run.rvc_status`.
+* **Monitor:** `watch -n 15 .../venv/bin/python -m run.tts_status` (lánc, minőség, javítási halmazok).
 * **`bootstrap --check` hash-eltérés az audiocpp-nél:** futtasd a `python -m run.audiocpp_pins --write` parancsot a build után (a `build_audiocpp.sh` ezt maga is megteszi).
