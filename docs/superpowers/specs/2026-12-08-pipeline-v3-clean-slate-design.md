@@ -81,7 +81,7 @@ A dashboard **legfeljebb 8 jelöltet** mutat sorban (5 elsődleges + 3 alternat�
 | # | Fázis | Ki / mi kell | Becsült idő |
 |---|---|---|---|
 | 0 | **Kalibráció (folyamatban):** vak „légy a Drama 3" jóslás 285 mért szón (Qwen) → pontosság | Qwen fut | órák |
-| 1 | Szó-szintű jóslás mind a 7773 szóra + szócsere-javaslatok | Qwen (szöveges) | ~0,5–1 nap |
+| 1 | **MINDEN egyedi szó (7773) kap verdiktet, mintavétel nélkül** (a 285 szó csak a módszer kalibrációja). Forrásonként: mért P (≥20 take: a mérés a verdikt, a Qwen csak csere-javaslatot ad a rosszakra), adatmodell + retrieval-alapú Qwen-jóslás a többire; minden szó végén `OK` / `KOCKÁZAT` / `CSERE` + indok kerül a `state/review/pron_v3/words.tsv`-be. Szó-szintű csere-javaslatok a kockázatosakra. | Qwen (szöveges, kötegelve) | ~1 nap (a Qwen gondolkodási idejétől függ) |
 | 2 | Teljes fordítás-átnézés + 3 alternatív szöveg soronként (11 181 sor) + minta-ellenőrzés beszélőnként | Qwen + DeepSeek (ha szabad) + én | ~2–3 nap |
 | 3 | A Qwen leállítása (owner), **GPU-s kalibráció:** `[language: hu]`, `top_k`, a szóklinika a V2-n (a javasolt cserékre és a legkockázatosabb szavakra), a 100 soros pilot | owner jelzése, GPU | ~0,5 nap |
 | 4 | **Reset („tiszta lap")** a pilot sikere után: régi hang, jelzők, jelölt-gyökerek törlése; a `review.db` szöveges mentése, új indul | owner jóváhagyás | percek |
