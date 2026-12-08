@@ -114,15 +114,15 @@ DEMOM-0112	demoman_cheers08.mp3	Szép munka, fiúk! Ha ha!	[delighted][chuckling
 DEMOM-0113	demoman_cloakedspy01.mp3	Átkozott Kém!	[worried][shouting]	1.575	3	1.90	LOW	[angry][shouting] Átkozott Kém!		
 DEMOM-0114	demoman_cloakedspy02.mp3	Kém van a közelben!	[worried][shouting]	1.471	6	4.08	LOW	[angry][shouting] Kém van a közelben!		
 DEMOM-0115	demoman_cloakedspy03.mp3	Kém!	[worried][shouting]	1.105	1	0.90	LOW	[scared][screaming] Kém!		
-DEMOM-0116	demoman_cloakedspyidentify01.mp3	Az a Felderítő átkozott Kém!	[worried][shouting]	2.437	9	3.69	LOW	[angry][shouting] Az a Felderítő átkozott Kém!		
-DEMOM-0117	demoman_cloakedspyidentify02.mp3	Az a Katona átkozott Kém!	[worried][shouting]	2.568	8	3.12	LOW	[angry][shouting] Az a Katona átkozott Kém!		
-DEMOM-0118	demoman_cloakedspyidentify03.mp3	Az a nagydarab átkozott Kém!	[worried][shouting]	2.411	8	3.32	LOW	[angry][shouting] Az a nagydarab átkozott Kém!		
-DEMOM-0119	demoman_cloakedspyidentify04.mp3	Az a Robbantós átkozott Kém!	[worried][shouting]	2.255	8	3.55	LOW	[angry][shouting] Az a Robbantós átkozott Kém!		
+DEMOM-0116	demoman_cloakedspyidentify01.mp3	Az a felderítő egy átkozott kém!	[worried][shouting]	2.437	9	3.69	LOW	[angry][shouting] Az a felderítő egy átkozott kém!		
+DEMOM-0117	demoman_cloakedspyidentify02.mp3	Az a katona egy átkozott kém!	[worried][shouting]	2.568	8	3.12	LOW	[angry][shouting] Az a katona egy átkozott kém!		
+DEMOM-0118	demoman_cloakedspyidentify03.mp3	Az a nagydarab egy átkozott kém!	[worried][shouting]	2.411	8	3.32	LOW	[angry][shouting] Az a nagydarab egy átkozott kém!		
+DEMOM-0119	demoman_cloakedspyidentify04.mp3	Az a robbantós egy átkozott kém!	[worried][shouting]	2.255	8	3.55	LOW	[angry][shouting] Az a robbantós egy átkozott kém!		
 DEMOM-0120	demoman_cloakedspyidentify05.mp3	Az a Kém egy átkozott áruló!	[worried][shouting]	2.646	9	3.40	LOW	[angry][shouting] Az a Kém egy átkozott áruló!		
-DEMOM-0121	demoman_cloakedspyidentify06.mp3	Az a Doki átkozott Kém!	[worried][shouting]	2.411	8	3.32	LOW	[angry][shouting] Az a Doki átkozott Kém!		
-DEMOM-0122	demoman_cloakedspyidentify07.mp3	A Mérnök egy átkozott Kém!	[worried][shouting]	3.064	7	2.28	LOW	[angry][shouting] A Mérnök egy átkozott Kém!		
-DEMOM-0123	demoman_cloakedspyidentify08.mp3	Az a lövész átkozott Kém!	[worried][shouting]	2.803	9	3.21	LOW	[angry][shouting] Az a lövész átkozott Kém!		
-DEMOM-0124	demoman_cloakedspyidentify09.mp3	Az a gyújtogató átkozott Kém!	[worried][shouting]	2.672	7	2.62	LOW	[angry][shouting] Az a gyújtogató átkozott Kém!		
+DEMOM-0121	demoman_cloakedspyidentify06.mp3	Az a doki egy átkozott kém!	[worried][shouting]	2.411	8	3.32	LOW	[angry][shouting] Az a doki egy átkozott kém!		
+DEMOM-0122	demoman_cloakedspyidentify07.mp3	A mérnök egy átkozott kém!	[worried][shouting]	3.064	7	2.28	LOW	[angry][shouting] A mérnök egy átkozott kém!		
+DEMOM-0123	demoman_cloakedspyidentify08.mp3	Az a lövész egy átkozott kém!	[worried][shouting]	2.803	9	3.21	LOW	[angry][shouting] Az a lövész egy átkozott kém!		
+DEMOM-0124	demoman_cloakedspyidentify09.mp3	Az a gyújtogató egy átkozott kém!	[worried][shouting]	2.672	7	2.62	LOW	[angry][shouting] Az a gyújtogató egy átkozott kém!		
 DEMOM-0125	demoman_dominationdemoman01.mp3	Most kezdődik az ezeréves véres uralmam!	[disdainful]	5.232	14	2.68	LOW	[proud][laughing] Most kezdődik az ezeréves véres uralmam!		
 DEMOM-0126	demoman_dominationdemoman02.mp3	Dominálva! Mindent érzek! Mindent tudok!	[disdainful]	6.774	12	1.77	LOW	[disdainful][shouting] Dominálva! [disdainful][emphasis][shouting] Mindent érzek! [disdainful][emphasis][shouting] Mindent tudok!		
 DEMOM-0127	demoman_dominationdemoman03.mp3	Ez bizony dominálás!	[disdainful]	2.960	7	2.36	LOW	[disdainful][emphasis] Ez bizony dominálás!		
@@ -412,15 +412,15 @@ DEMOM-0410	mvm/mght/demoman_mvm_m_cheers08.mp3	Szép munka, fiúk! Ha ha!	[delig
 DEMOM-0411	mvm/mght/demoman_mvm_m_cloakedspy01.mp3	Átkozott Kém!	[worried][shouting]	1.527	3	1.96	LOW	[angry][emphasis] Átkozott Kém!		
 DEMOM-0412	mvm/mght/demoman_mvm_m_cloakedspy02.mp3	Kém van a közelben!	[worried][shouting]	1.432	6	4.19	LOW	[angry][shouting] Kém van a közelben!		
 DEMOM-0413	mvm/mght/demoman_mvm_m_cloakedspy03.mp3	Kém!	[worried][shouting]	1.096	1	0.91	LOW	[scared][shouting] Kém!		
-DEMOM-0414	mvm/mght/demoman_mvm_m_cloakedspyidentify01.mp3	Az a Felderítő átkozott Kém!	[worried][shouting]	2.421	9	3.72	LOW	[angry][emphasis] Az a Felderítő átkozott Kém!		
-DEMOM-0415	mvm/mght/demoman_mvm_m_cloakedspyidentify02.mp3	Az a Katona átkozott Kém!	[worried][shouting]	2.541	8	3.15	LOW	[angry][shouting] Az a Katona átkozott Kém!		
-DEMOM-0416	mvm/mght/demoman_mvm_m_cloakedspyidentify03.mp3	Az a nagydarab átkozott Kém!	[worried][shouting]	2.363	8	3.39	LOW	[angry][shouting] Az a nagydarab átkozott Kém!		
-DEMOM-0417	mvm/mght/demoman_mvm_m_cloakedspyidentify04.mp3	Az a Robbantós átkozott Kém!	[worried][shouting]	2.255	8	3.55	LOW	[angry][shouting] Az a Robbantós átkozott Kém!		
+DEMOM-0414	mvm/mght/demoman_mvm_m_cloakedspyidentify01.mp3	Az a felderítő egy átkozott kém!	[worried][shouting]	2.421	9	3.72	LOW	[angry][emphasis] Az a felderítő egy átkozott kém!		
+DEMOM-0415	mvm/mght/demoman_mvm_m_cloakedspyidentify02.mp3	Az a katona egy átkozott kém!	[worried][shouting]	2.541	8	3.15	LOW	[angry][shouting] Az a katona egy átkozott kém!		
+DEMOM-0416	mvm/mght/demoman_mvm_m_cloakedspyidentify03.mp3	Az a nagydarab egy átkozott kém!	[worried][shouting]	2.363	8	3.39	LOW	[angry][shouting] Az a nagydarab egy átkozott kém!		
+DEMOM-0417	mvm/mght/demoman_mvm_m_cloakedspyidentify04.mp3	Az a robbantós egy átkozott kém!	[worried][shouting]	2.255	8	3.55	LOW	[angry][shouting] Az a robbantós egy átkozott kém!		
 DEMOM-0418	mvm/mght/demoman_mvm_m_cloakedspyidentify05.mp3	Átkozott áruló Kém!	[worried][shouting]	2.605	9	3.45	LOW	[angry][shouting] Átkozott áruló Kém!		
-DEMOM-0419	mvm/mght/demoman_mvm_m_cloakedspyidentify06.mp3	Az a Doki átkozott Kém!	[worried][shouting]	2.402	8	3.33	LOW	[angry][emphasis] Az a Doki átkozott Kém!		
-DEMOM-0420	mvm/mght/demoman_mvm_m_cloakedspyidentify07.mp3	A Mérnök egy átkozott Kém!	[worried][shouting]	3.069	7	2.28	LOW	[angry][shouting] A Mérnök egy átkozott Kém!		
-DEMOM-0421	mvm/mght/demoman_mvm_m_cloakedspyidentify08.mp3	Az a lövész átkozott Kém!	[worried][shouting]	2.768	9	3.25	LOW	[angry][shouting] Az a lövész átkozott Kém!		
-DEMOM-0422	mvm/mght/demoman_mvm_m_cloakedspyidentify09.mp3	Az a gyújtogató átkozott Kém!	[worried][shouting]	2.630	7	2.66	LOW	[angry][shouting] Az a gyújtogató átkozott Kém!		
+DEMOM-0419	mvm/mght/demoman_mvm_m_cloakedspyidentify06.mp3	Az a doki egy átkozott kém!	[worried][shouting]	2.402	8	3.33	LOW	[angry][emphasis] Az a doki egy átkozott kém!		
+DEMOM-0420	mvm/mght/demoman_mvm_m_cloakedspyidentify07.mp3	A mérnök egy átkozott kém!	[worried][shouting]	3.069	7	2.28	LOW	[angry][shouting] A mérnök egy átkozott kém!		
+DEMOM-0421	mvm/mght/demoman_mvm_m_cloakedspyidentify08.mp3	Az a lövész egy átkozott kém!	[worried][shouting]	2.768	9	3.25	LOW	[angry][shouting] Az a lövész egy átkozott kém!		
+DEMOM-0422	mvm/mght/demoman_mvm_m_cloakedspyidentify09.mp3	Az a gyújtogató egy átkozott kém!	[worried][shouting]	2.630	7	2.66	LOW	[angry][shouting] Az a gyújtogató egy átkozott kém!		
 DEMOM-0423	mvm/mght/demoman_mvm_m_dominationdemoman01.mp3	Most kezdődik az ezeréves véres uralmam!	[disdainful]	4.965	14	2.82	LOW	[proud][laughing][shouting] Most kezdődik az ezeréves véres uralmam!		
 DEMOM-0424	mvm/mght/demoman_mvm_m_dominationdemoman02.mp3	Dominálva! Mindent érzek! Mindent tudok!	[disdainful]	6.634	12	1.81	LOW	[disdainful][emphasis][shouting] Dominálva! [disdainful][emphasis][shouting] Mindent érzek! [disdainful][emphasis][shouting] Mindent tudok!		
 DEMOM-0425	mvm/mght/demoman_mvm_m_dominationdemoman03.mp3	Ez bizony dominálás!	[disdainful]	2.780	7	2.52	LOW	[disdainful] Ez bizony dominálás.		
@@ -626,15 +626,15 @@ DEMOM-0624	mvm/norm/demoman_mvm_cheers08.mp3	Szép munka, fiúk! Háhá!	[deligh
 DEMOM-0625	mvm/norm/demoman_mvm_cloakedspy01.mp3	Átkozott Kém!	[worried][shouting]	1.505	3	1.99	LOW	[angry][emphasis] Átkozott Kém!		
 DEMOM-0626	mvm/norm/demoman_mvm_cloakedspy02.mp3	Kém van a közelben!	[worried][shouting]	1.418	6	4.23	LOW	[panicked, speaking fast][shouting] Kém van a közelben!		
 DEMOM-0627	mvm/norm/demoman_mvm_cloakedspy03.mp3	Kém!	[worried][shouting]	1.054	1	0.95	LOW	[panicked, speaking fast][shouting] Kém!		
-DEMOM-0628	mvm/norm/demoman_mvm_cloakedspyidentify01.mp3	Az a Felderítő átkozott Kém!	[worried][shouting]	2.409	9	3.74	LOW	[worried][emphasis] Az a Felderítő átkozott Kém!		
-DEMOM-0629	mvm/norm/demoman_mvm_cloakedspyidentify02.mp3	Az a Katona átkozott Kém!	[worried][shouting]	2.516	8	3.18	LOW	[worried][shouting] Az a Katona átkozott Kém!		
-DEMOM-0630	mvm/norm/demoman_mvm_cloakedspyidentify03.mp3	Az a Gépágyús átkozott Kém!	[worried][shouting]	2.353	8	3.40	LOW	[angry][shouting] Az a Gépágyús átkozott Kém!		
-DEMOM-0631	mvm/norm/demoman_mvm_cloakedspyidentify04.mp3	Az a Robbantós átkozott Kém!	[worried][shouting]	2.225	8	3.60	LOW	[worried][shouting] Az a Robbantós átkozott Kém!		
+DEMOM-0628	mvm/norm/demoman_mvm_cloakedspyidentify01.mp3	Az a felderítő egy átkozott kém!	[worried][shouting]	2.409	9	3.74	LOW	[worried][emphasis] Az a felderítő egy átkozott kém!		
+DEMOM-0629	mvm/norm/demoman_mvm_cloakedspyidentify02.mp3	Az a katona egy átkozott kém!	[worried][shouting]	2.516	8	3.18	LOW	[worried][shouting] Az a katona egy átkozott kém!		
+DEMOM-0630	mvm/norm/demoman_mvm_cloakedspyidentify03.mp3	Az a gépágyús egy átkozott kém!	[worried][shouting]	2.353	8	3.40	LOW	[angry][shouting] Az a gépágyús egy átkozott kém!		
+DEMOM-0631	mvm/norm/demoman_mvm_cloakedspyidentify04.mp3	Az a robbantós egy átkozott kém!	[worried][shouting]	2.225	8	3.60	LOW	[worried][shouting] Az a robbantós egy átkozott kém!		
 DEMOM-0632	mvm/norm/demoman_mvm_cloakedspyidentify05.mp3	Az a Kém egy átkozott áruló!	[worried][shouting]	2.595	9	3.47	LOW	[angry][shouting] Az a Kém egy átkozott áruló!		
-DEMOM-0633	mvm/norm/demoman_mvm_cloakedspyidentify06.mp3	A Doktor átkozott Kém!	[worried][shouting]	2.351	8	3.40	LOW	[angry][shouting] A Doktor átkozott Kém!		
-DEMOM-0634	mvm/norm/demoman_mvm_cloakedspyidentify07.mp3	A Mérnök egy átkozott Kém!	[worried][shouting]	2.992	7	2.34	LOW	[worried][shouting] A Mérnök egy átkozott Kém!		
-DEMOM-0635	mvm/norm/demoman_mvm_cloakedspyidentify08.mp3	Az a Mesterlövész átkozott Kém!	[worried][shouting]	2.751	9	3.27	LOW	[angry][shouting] Az a Mesterlövész átkozott Kém!		
-DEMOM-0636	mvm/norm/demoman_mvm_cloakedspyidentify09.mp3	Az a Piró átkozott Kém!	[worried][shouting]	2.602	7	2.69	LOW	[angry][shouting] Az a Piró átkozott Kém!		
+DEMOM-0633	mvm/norm/demoman_mvm_cloakedspyidentify06.mp3	A doktor egy átkozott kém!	[worried][shouting]	2.351	8	3.40	LOW	[angry][shouting] A doktor egy átkozott kém!		
+DEMOM-0634	mvm/norm/demoman_mvm_cloakedspyidentify07.mp3	A mérnök egy átkozott kém!	[worried][shouting]	2.992	7	2.34	LOW	[worried][shouting] A mérnök egy átkozott kém!		
+DEMOM-0635	mvm/norm/demoman_mvm_cloakedspyidentify08.mp3	Az a mesterlövész egy átkozott kém!	[worried][shouting]	2.751	9	3.27	LOW	[angry][shouting] Az a mesterlövész egy átkozott kém!		
+DEMOM-0636	mvm/norm/demoman_mvm_cloakedspyidentify09.mp3	Az a piró egy átkozott kém!	[worried][shouting]	2.602	7	2.69	LOW	[angry][shouting] Az a piró egy átkozott kém!		
 DEMOM-0637	mvm/norm/demoman_mvm_dominationdemoman01.mp3	Most kezdődik az ezeréves véres uralmam!	[disdainful]	4.970	14	2.82	LOW	[disdainful][emphasis] Most kezdődik az ezeréves véres uralmam!		
 DEMOM-0638	mvm/norm/demoman_mvm_dominationdemoman02.mp3	Dominálva! Mindent érzek! Mindent tudok!	[disdainful]	6.613	12	1.81	LOW	[mocking][shouting] Dominálva! [laughing][shouting] Mindent érzek! [mocking][shouting] Mindent tudok!		
 DEMOM-0639	mvm/norm/demoman_mvm_dominationdemoman03.mp3	Ez bizony dominálás!	[disdainful]	2.844	7	2.46	LOW	[mocking][chuckling] Ez bizony dominálás!		

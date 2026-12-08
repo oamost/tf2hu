@@ -59,13 +59,13 @@ MEDIC-0057	medic_cloakedspy01.mp3	Kém!	[worried][shouting]	0.844	1	1.18	LOW	[an
 MEDIC-0058	medic_cloakedspy02.mp3	Vigyázat! Kém!	[worried][shouting]	1.523	4	2.63	LOW	[angry][emphasis] Vigyázat! [angry][emphasis] Kém!		
 MEDIC-0059	medic_cloakedspyidentify01.mp3	Az a Felderítő kém!	[worried][shouting]	1.810	7	3.87	LOW	[angry][emphasis] Az a Felderítő kém!		
 MEDIC-0060	medic_cloakedspyidentify02.mp3	Az a Katona kém!	[worried][shouting]	2.019	6	2.97	LOW	[angry][shouting] Az a Katona kém!		
-MEDIC-0061	medic_cloakedspyidentify03.mp3	Gépágyús kém!	[worried][shouting]	1.497	6	4.01	LOW	[angry][emphasis] Gépágyús kém!		
+MEDIC-0061	medic_cloakedspyidentify03.mp3	A gépágyús egy kém!	[worried][shouting]	1.497	6	4.01	LOW	[angry][emphasis] A gépágyús egy kém!		
 MEDIC-0062	medic_cloakedspyidentify04.mp3	Az a Piró kém!	[worried][shouting]	1.993	5	2.51	LOW	[angry][emphasis] Az a Piró kém!		
 MEDIC-0063	medic_cloakedspyidentify05.mp3	Az a Robbantós kém!	[worried][shouting]	1.915	6	3.13	LOW	[angry][emphasis] Az a Robbantós kém!		
 MEDIC-0064	medic_cloakedspyidentify06.mp3	A Kém kettős ügynök!	[worried][shouting]	2.046	4	1.96	LOW	[angry][emphasis] A Kém kettős ügynök!		
 MEDIC-0065	medic_cloakedspyidentify07.mp3	Az a doktor kém!	[worried][shouting]	1.601	6	3.75	LOW	[angry][emphasis] Az a doktor kém!		
 MEDIC-0066	medic_cloakedspyidentify08.mp3	Az a Mérnök kém!	[worried][shouting]	1.784	5	2.80	LOW	[angry] Az a Mérnök kém!		
-MEDIC-0067	medic_cloakedspyidentify09.mp3	Mesterlövész kém!	[worried][shouting]	1.915	7	3.66	LOW	[angry][emphasis] Mesterlövész kém!		
+MEDIC-0067	medic_cloakedspyidentify09.mp3	A mesterlövész egy kém!	[worried][shouting]	1.915	7	3.66	LOW	[angry][emphasis] A mesterlövész egy kém!		
 MEDIC-0068	medic_go01.mp3	Schnell! Schnell!	[determined][in a hurry tone]	1.001	2	2.00	LOW	[determined][in a hurry tone] Snel! [determined][in a hurry tone] Snel!		
 MEDIC-0069	medic_go02.mp3	Schnell! Előre, előre!	[determined][in a hurry tone]	2.046	7	3.42	LOW	[determined][in a hurry tone] Snel! [determined][in a hurry tone] Előre, előre!		
 MEDIC-0070	medic_go03.mp3	Mozgás! Schnell!	[determined][in a hurry tone]	1.236	3	2.43	LOW	[determined][in a hurry tone] Mozgás! [determined][in a hurry tone] Snel!		
@@ -400,7 +400,7 @@ MEDIC-0398	mvm/norm/medic_mvm_cloakedspyidentify01.mp3	Az a Felderítő kém!	[w
 MEDIC-0399	mvm/norm/medic_mvm_cloakedspyidentify02.mp3	Az a Katona kém!	[worried][shouting]	1.969	6	3.05	LOW	[angry][emphasis] Az a Katona kém!		
 MEDIC-0400	mvm/norm/medic_mvm_cloakedspyidentify03.mp3	Az a Gépágyús kém!	[worried][shouting]	1.483	6	4.05	LOW	[angry][emphasis] Az a Gépágyús kém!		
 MEDIC-0401	mvm/norm/medic_mvm_cloakedspyidentify04.mp3	Az a Piró kém!	[worried][shouting]	1.915	5	2.61	LOW	[angry][emphasis] Az a Piró kém!		
-MEDIC-0402	mvm/norm/medic_mvm_cloakedspyidentify05.mp3	Robbantós kém!	[worried][shouting]	1.834	6	3.27	LOW	[angry][emphasis] Robbantós kém.		
+MEDIC-0402	mvm/norm/medic_mvm_cloakedspyidentify05.mp3	A robbantós egy kém!	[worried][shouting]	1.834	6	3.27	LOW	[angry][emphasis] A robbantós egy kém!		
 MEDIC-0403	mvm/norm/medic_mvm_cloakedspyidentify06.mp3	Kém... kém!	[worried][shouting]	1.982	4	2.02	LOW	[angry] Kém... kém!		
 MEDIC-0404	mvm/norm/medic_mvm_cloakedspyidentify07.mp3	Az a Doki kém!	[worried][shouting]	1.543	6	3.89	LOW	[angry] Az a Doki kém!		
 MEDIC-0405	mvm/norm/medic_mvm_cloakedspyidentify08.mp3	Az a Mérnök kém!	[worried][shouting]	1.706	5	2.93	LOW	[angry] Az a Mérnök kém!		

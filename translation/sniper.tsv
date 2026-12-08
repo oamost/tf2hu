@@ -260,14 +260,14 @@ SNIPE-0258	mvm/norm/sniper_mvm_cheers08.mp3	Átkozottul pompás!	[proud]	1.421	5
 SNIPE-0259	mvm/norm/sniper_mvm_cloakedspy01.mp3	Kém!	[worried][shouting]	0.730	1	1.37	LOW	[worried][emphasis] Kém!		
 SNIPE-0260	mvm/norm/sniper_mvm_cloakedspy02.mp3	Itt egy kém!	[worried][shouting]	1.033	3	2.90	LOW	[worried][shouting] Itt egy kém!		
 SNIPE-0261	mvm/norm/sniper_mvm_cloakedspy03.mp3	Itt egy Kém!	[worried][shouting]	0.883	3	3.40	LOW	[worried][shouting] Itt egy Kém!		
-SNIPE-0262	mvm/norm/sniper_mvm_cloakedspyidentify01.mp3	A Felderítő Kém!	[worried][shouting]	1.531	6	3.92	LOW	[worried][emphasis] A Felderítő Kém!		
-SNIPE-0263	mvm/norm/sniper_mvm_cloakedspyidentify02.mp3	A Katona egy Kém!	[worried][shouting]	1.662	6	3.61	LOW	[worried][emphasis] A Katona egy Kém!		
-SNIPE-0264	mvm/norm/sniper_mvm_cloakedspyidentify03.mp3	Gépágyús Kém!	[worried][shouting]	1.508	6	3.98	LOW	[worried][emphasis] Gépágyús Kém!		
-SNIPE-0265	mvm/norm/sniper_mvm_cloakedspyidentify04.mp3	A Piró egy Kém!	[worried][shouting]	1.590	5	3.14	LOW	[worried][shouting] A Piró egy Kém!		
-SNIPE-0266	mvm/norm/sniper_mvm_cloakedspyidentify05.mp3	A Robbantós egy Kém!	[worried][shouting]	1.644	6	3.65	LOW	[worried][shouting] A Robbantós egy Kém!		
-SNIPE-0267	mvm/norm/sniper_mvm_cloakedspyidentify06.mp3	A Doki egy Kém!	[worried][shouting]	1.439	6	4.17	LOW	[worried][shouting] A Doki egy Kém!		
-SNIPE-0268	mvm/norm/sniper_mvm_cloakedspyidentify07.mp3	A Mérnök egy Kém!	[worried][shouting]	1.975	5	2.53	LOW	[worried][shouting] A Mérnök egy Kém!		
-SNIPE-0269	mvm/norm/sniper_mvm_cloakedspyidentify08.mp3	A Mesterlövész egy Kém!	[worried][shouting]	1.606	7	4.36	LOW	[worried][shouting] A Mesterlövész egy Kém!		
+SNIPE-0262	mvm/norm/sniper_mvm_cloakedspyidentify01.mp3	A felderítő egy kém!	[worried][shouting]	1.531	6	3.92	LOW	[worried][emphasis] A felderítő egy kém!		
+SNIPE-0263	mvm/norm/sniper_mvm_cloakedspyidentify02.mp3	A katona egy kém!	[worried][shouting]	1.662	6	3.61	LOW	[worried][emphasis] A katona egy kém!		
+SNIPE-0264	mvm/norm/sniper_mvm_cloakedspyidentify03.mp3	A gépágyús egy kém!	[worried][shouting]	1.508	6	3.98	LOW	[worried][emphasis] A gépágyús egy kém!		
+SNIPE-0265	mvm/norm/sniper_mvm_cloakedspyidentify04.mp3	A piró egy kém!	[worried][shouting]	1.590	5	3.14	LOW	[worried][shouting] A piró egy kém!		
+SNIPE-0266	mvm/norm/sniper_mvm_cloakedspyidentify05.mp3	A robbantós egy kém!	[worried][shouting]	1.644	6	3.65	LOW	[worried][shouting] A robbantós egy kém!		
+SNIPE-0267	mvm/norm/sniper_mvm_cloakedspyidentify06.mp3	A doki egy kém!	[worried][shouting]	1.439	6	4.17	LOW	[worried][shouting] A doki egy kém!		
+SNIPE-0268	mvm/norm/sniper_mvm_cloakedspyidentify07.mp3	A mérnök egy kém!	[worried][shouting]	1.975	5	2.53	LOW	[worried][shouting] A mérnök egy kém!		
+SNIPE-0269	mvm/norm/sniper_mvm_cloakedspyidentify08.mp3	A mesterlövész egy kém!	[worried][shouting]	1.606	7	4.36	LOW	[worried][shouting] A mesterlövész egy kém!		
 SNIPE-0270	mvm/norm/sniper_mvm_cloakedspyidentify09.mp3	Ellenséges Kém!	[worried][shouting]	1.667	5	3.00	LOW	[worried][emphasis] Ellenséges Kém!		
 SNIPE-0271	mvm/norm/sniper_mvm_domination01.mp3	Fel sem kellett volna kelned.	[disdainful][sarcastic]	2.084	8	3.84	LOW	[disdainful][sarcastic] Fel sem kellett volna kelned.		
 SNIPE-0272	mvm/norm/sniper_mvm_domination02.mp3	Megint a hátadon fekszel.	[confident][sarcastic]	2.636	8	3.03	LOW	[confident][sarcastic] Megint a hátadon fekszel.		
@@ -731,14 +731,14 @@ SNIPE-0729	sniper_cheers08.mp3	Átkozottul pompás!	[proud]	1.471	5	3.40	LOW	[pr
 SNIPE-0730	sniper_cloakedspy01.mp3	Kém!	[worried][shouting]	0.765	1	1.31	LOW	[worried][emphasis] Kém!		
 SNIPE-0731	sniper_cloakedspy02.mp3	Itt egy kém!	[worried][shouting]	1.079	3	2.78	LOW	[worried][shouting] Itt egy kém!		
 SNIPE-0732	sniper_cloakedspy03.mp3	Itt egy Kém!	[worried][shouting]	0.922	3	3.25	LOW	[worried][shouting] Itt egy Kém!		
-SNIPE-0733	sniper_cloakedspyidentify01.mp3	A Felderítő Kém!	[worried][shouting]	1.549	6	3.87	LOW	[worried][emphasis] A Felderítő Kém.		
-SNIPE-0734	sniper_cloakedspyidentify02.mp3	A Katona egy Kém!	[worried][shouting]	1.680	6	3.57	LOW	[worried][shouting] A Katona egy Kém!		
-SNIPE-0735	sniper_cloakedspyidentify03.mp3	A Gépágyús egy Kém!	[worried][shouting]	1.549	6	3.87	LOW	[worried][emphasis] A Gépágyús egy Kém.		
-SNIPE-0736	sniper_cloakedspyidentify04.mp3	A Piró egy Kém!	[worried][shouting]	1.628	5	3.07	LOW	[worried][shouting] A Piró egy Kém!		
-SNIPE-0737	sniper_cloakedspyidentify05.mp3	A Robbantós egy Kém!	[worried][shouting]	1.706	6	3.52	LOW	[worried][shouting] A Robbantós egy Kém!		
-SNIPE-0738	sniper_cloakedspyidentify06.mp3	A Doki egy Kém!	[worried][shouting]	1.497	6	4.01	LOW	[worried][shouting] A Doki egy Kém!		
-SNIPE-0739	sniper_cloakedspyidentify07.mp3	A Mérnök egy Kém!	[worried][shouting]	2.019	5	2.48	LOW	[worried][shouting] A Mérnök egy Kém!		
-SNIPE-0740	sniper_cloakedspyidentify08.mp3	A Mesterlövész egy Kém!	[worried][shouting]	1.654	7	4.23	LOW	[worried][shouting] A Mesterlövész egy Kém!		
+SNIPE-0733	sniper_cloakedspyidentify01.mp3	A felderítő egy kém!	[worried][shouting]	1.549	6	3.87	LOW	[worried][emphasis] A felderítő egy kém!		
+SNIPE-0734	sniper_cloakedspyidentify02.mp3	A katona egy kém!	[worried][shouting]	1.680	6	3.57	LOW	[worried][shouting] A katona egy kém!		
+SNIPE-0735	sniper_cloakedspyidentify03.mp3	A gépágyús egy kém!	[worried][shouting]	1.549	6	3.87	LOW	[worried][emphasis] A gépágyús egy kém!		
+SNIPE-0736	sniper_cloakedspyidentify04.mp3	A piró egy kém!	[worried][shouting]	1.628	5	3.07	LOW	[worried][shouting] A piró egy kém!		
+SNIPE-0737	sniper_cloakedspyidentify05.mp3	A robbantós egy kém!	[worried][shouting]	1.706	6	3.52	LOW	[worried][shouting] A robbantós egy kém!		
+SNIPE-0738	sniper_cloakedspyidentify06.mp3	A doki egy kém!	[worried][shouting]	1.497	6	4.01	LOW	[worried][shouting] A doki egy kém!		
+SNIPE-0739	sniper_cloakedspyidentify07.mp3	A mérnök egy kém!	[worried][shouting]	2.019	5	2.48	LOW	[worried][shouting] A mérnök egy kém!		
+SNIPE-0740	sniper_cloakedspyidentify08.mp3	A mesterlövész egy kém!	[worried][shouting]	1.654	7	4.23	LOW	[worried][shouting] A mesterlövész egy kém!		
 SNIPE-0741	sniper_cloakedspyidentify09.mp3	Ellenséges Kém!	[worried][shouting]	1.732	5	2.89	LOW	[worried][emphasis] Ellenséges Kém.		
 SNIPE-0742	sniper_domination01.mp3	Fel sem kellett volna kelned.	[disdainful][sarcastic]	2.098	8	3.81	LOW	[disdainful][sarcastic] Fel sem kellett volna kelned.		
 SNIPE-0743	sniper_domination02.mp3	Megint a hátadon fekszel.	[confident][sarcastic]	2.672	8	2.99	LOW	[confident][sarcastic] Megint a hátadon fekszel.		

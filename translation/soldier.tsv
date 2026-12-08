@@ -129,14 +129,14 @@ SOLDI-0127	mvm/mght/soldier_mvm_m_cheers06.mp3	Hurrá!	[determined][shouting]	1.
 SOLDI-0128	mvm/mght/soldier_mvm_m_cloakedspy01.mp3	Áruló van köztünk!	[laughing]	1.471	6	4.08	LOW	[angry][emphasis] Áruló van köztünk!		
 SOLDI-0129	mvm/mght/soldier_mvm_m_cloakedspy02.mp3	Kém van köztünk, fiúk!	[angry][shouting]	1.837	6	3.27	LOW	[angry][emphasis] Kém van köztünk, fiúk!		
 SOLDI-0130	mvm/mght/soldier_mvm_m_cloakedspy03.mp3	Kém!	[angry][shouting]	0.739	1	1.35	LOW	[angry] Kém!		
-SOLDI-0131	mvm/mght/soldier_mvm_m_cloakedspyidentify01.mp3	Az a Felderítő Kém!	[angry][shouting]	1.471	7	4.76	REVIEW	[angry] Az a Felderítő Kém!		
-SOLDI-0132	mvm/mght/soldier_mvm_m_cloakedspyidentify02.mp3	Az a katona Kém!	[angry][shouting]	1.654	6	3.63	LOW	[angry][emphasis] Az a katona Kém!		
-SOLDI-0133	mvm/mght/soldier_mvm_m_cloakedspyidentify03.mp3	Az a Gépágyús Kém!	[angry][shouting]	1.549	6	3.87	LOW	[angry][emphasis] Az a Gépágyús Kém!		
-SOLDI-0134	mvm/mght/soldier_mvm_m_cloakedspyidentify04.mp3	Az a Piró Kém!	[angry][shouting]	1.628	5	3.07	LOW	[angry] Az a Piró Kém!		
-SOLDI-0135	mvm/mght/soldier_mvm_m_cloakedspyidentify05.mp3	Az a Robbantós Kém!	[angry][shouting]	1.863	6	3.22	LOW	[angry][emphasis] Az a Robbantós Kém!		
-SOLDI-0136	mvm/mght/soldier_mvm_m_cloakedspyidentify06.mp3	Az a Doktor Kém!	[angry][shouting]	1.706	6	3.52	LOW	[angry] Az a Doktor Kém!		
-SOLDI-0137	mvm/mght/soldier_mvm_m_cloakedspyidentify07.mp3	Az a Mérnök Kém!	[angry][shouting]	1.941	5	2.58	LOW	[angry][emphasis] Az a Mérnök Kém!		
-SOLDI-0138	mvm/mght/soldier_mvm_m_cloakedspyidentify08.mp3	Az a Mesterlövész Kém!	[angry][shouting]	1.837	7	3.81	LOW	[angry] Az a Mesterlövész Kém!		
+SOLDI-0131	mvm/mght/soldier_mvm_m_cloakedspyidentify01.mp3	Az a felderítő egy kém!	[angry][shouting]	1.471	7	4.76	REVIEW	[angry] Az a felderítő egy kém!		
+SOLDI-0132	mvm/mght/soldier_mvm_m_cloakedspyidentify02.mp3	Az a katona egy kém!	[angry][shouting]	1.654	6	3.63	LOW	[angry][emphasis] Az a katona egy kém!		
+SOLDI-0133	mvm/mght/soldier_mvm_m_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[angry][shouting]	1.549	6	3.87	LOW	[angry][emphasis] Az a gépágyús egy kém!		
+SOLDI-0134	mvm/mght/soldier_mvm_m_cloakedspyidentify04.mp3	Az a piró egy kém!	[angry][shouting]	1.628	5	3.07	LOW	[angry] Az a piró egy kém!		
+SOLDI-0135	mvm/mght/soldier_mvm_m_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[angry][shouting]	1.863	6	3.22	LOW	[angry][emphasis] Az a robbantós egy kém!		
+SOLDI-0136	mvm/mght/soldier_mvm_m_cloakedspyidentify06.mp3	Az a doktor egy kém!	[angry][shouting]	1.706	6	3.52	LOW	[angry] Az a doktor egy kém!		
+SOLDI-0137	mvm/mght/soldier_mvm_m_cloakedspyidentify07.mp3	Az a mérnök egy kém!	[angry][shouting]	1.941	5	2.58	LOW	[angry][emphasis] Az a mérnök egy kém!		
+SOLDI-0138	mvm/mght/soldier_mvm_m_cloakedspyidentify08.mp3	Az a mesterlövész egy kém!	[angry][shouting]	1.837	7	3.81	LOW	[angry] Az a mesterlövész egy kém!		
 SOLDI-0139	mvm/mght/soldier_mvm_m_cloakedspyidentify09.mp3	Az a Kém nem közénk való!	[angry][shouting]	2.150	8	3.72	LOW	[angry][emphasis] Az a Kém nem közénk való!		
 SOLDI-0140	mvm/mght/soldier_mvm_m_directhittaunt01.mp3	Áááá!	[shouting]	1.523	4	2.63	UNMEASURABLE	[shouting] Áááá!		
 SOLDI-0141	mvm/mght/soldier_mvm_m_directhittaunt02.mp3	Jáááá!	[shouting]	2.411	4	1.66	UNMEASURABLE	[emphasis] Jáááá.		
@@ -414,14 +414,14 @@ SOLDI-0412	mvm/norm/soldier_mvm_cheers06.mp3	Hurrá!	[angry][shouting]	1.137	2	1
 SOLDI-0413	mvm/norm/soldier_mvm_cloakedspy01.mp3	Áruló van köztünk!	[laughing]	1.411	6	4.25	LOW	[angry][shouting] Áruló van köztünk!		
 SOLDI-0414	mvm/norm/soldier_mvm_cloakedspy02.mp3	Kém van köztünk, fiúk!	[angry][shouting]	1.758	6	3.41	LOW	[angry][shouting] Kém van köztünk, fiúk!		
 SOLDI-0415	mvm/norm/soldier_mvm_cloakedspy03.mp3	Kém!	[angry][shouting]	0.673	1	1.49	LOW	[angry][shouting] Kém!		
-SOLDI-0416	mvm/norm/soldier_mvm_cloakedspyidentify01.mp3	Az a Felderítő Kém!	[angry][shouting]	1.382	7	5.07	REVIEW	[angry][emphasis] Az a Felderítő Kém!		
-SOLDI-0417	mvm/norm/soldier_mvm_cloakedspyidentify02.mp3	Az a katona Kém!	[angry][shouting]	1.581	6	3.80	LOW	[angry][shouting] Az a katona Kém!		
-SOLDI-0418	mvm/norm/soldier_mvm_cloakedspyidentify03.mp3	Az a Gépágyús Kém!	[angry][shouting]	1.487	6	4.03	LOW	[angry][emphasis] Az a Gépágyús Kém!		
-SOLDI-0419	mvm/norm/soldier_mvm_cloakedspyidentify04.mp3	Az a Piró Kém!	[angry][shouting]	1.538	5	3.25	LOW	[angry][emphasis] Az a Piró Kém!		
-SOLDI-0420	mvm/norm/soldier_mvm_cloakedspyidentify05.mp3	Az a Robbantós Kém!	[angry][shouting]	1.790	6	3.35	LOW	[angry][emphasis] Az a Robbantós Kém!		
-SOLDI-0421	mvm/norm/soldier_mvm_cloakedspyidentify06.mp3	Az a Doktor Kém!	[angry][shouting]	1.652	6	3.63	LOW	[angry][emphasis] Az a Doktor Kém!		
-SOLDI-0422	mvm/norm/soldier_mvm_cloakedspyidentify07.mp3	Az a Mérnök Kém!	[angry][shouting]	1.848	5	2.71	LOW	[angry][shouting] Az a Mérnök Kém!		
-SOLDI-0423	mvm/norm/soldier_mvm_cloakedspyidentify08.mp3	Az a Mesterlövész Kém!	[angry][shouting]	1.765	7	3.97	LOW	[angry][shouting] Az a Mesterlövész Kém!		
+SOLDI-0416	mvm/norm/soldier_mvm_cloakedspyidentify01.mp3	Az a felderítő egy kém!	[angry][shouting]	1.382	7	5.07	REVIEW	[angry][emphasis] Az a felderítő egy kém!		
+SOLDI-0417	mvm/norm/soldier_mvm_cloakedspyidentify02.mp3	Az a katona egy kém!	[angry][shouting]	1.581	6	3.80	LOW	[angry][shouting] Az a katona egy kém!		
+SOLDI-0418	mvm/norm/soldier_mvm_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[angry][shouting]	1.487	6	4.03	LOW	[angry][emphasis] Az a gépágyús egy kém!		
+SOLDI-0419	mvm/norm/soldier_mvm_cloakedspyidentify04.mp3	Az a piró egy kém!	[angry][shouting]	1.538	5	3.25	LOW	[angry][emphasis] Az a piró egy kém!		
+SOLDI-0420	mvm/norm/soldier_mvm_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[angry][shouting]	1.790	6	3.35	LOW	[angry][emphasis] Az a robbantós egy kém!		
+SOLDI-0421	mvm/norm/soldier_mvm_cloakedspyidentify06.mp3	Az a doktor egy kém!	[angry][shouting]	1.652	6	3.63	LOW	[angry][emphasis] Az a doktor egy kém!		
+SOLDI-0422	mvm/norm/soldier_mvm_cloakedspyidentify07.mp3	Az a mérnök egy kém!	[angry][shouting]	1.848	5	2.71	LOW	[angry][shouting] Az a mérnök egy kém!		
+SOLDI-0423	mvm/norm/soldier_mvm_cloakedspyidentify08.mp3	Az a mesterlövész egy kém!	[angry][shouting]	1.765	7	3.97	LOW	[angry][shouting] Az a mesterlövész egy kém!		
 SOLDI-0424	mvm/norm/soldier_mvm_cloakedspyidentify09.mp3	Az a Kém nem közénk tartozik!	[angry][shouting]	2.077	9	4.33	LOW	[angry][shouting] Az a Kém nem közénk tartozik!		
 SOLDI-0425	mvm/norm/soldier_mvm_directhittaunt01.mp3	Áááá!	[shouting]	1.427	4	2.80	UNMEASURABLE	[shouting] Áááá!		
 SOLDI-0426	mvm/norm/soldier_mvm_directhittaunt02.mp3	Jáááá!	[shouting]	2.250	4	1.78	UNMEASURABLE	[emphasis] Jáááá.		
@@ -733,14 +733,14 @@ SOLDI-0731	soldier_cheers06.mp3	Hurrá!	[determined][shouting]	1.210	2	1.65	LOW	
 SOLDI-0732	soldier_cloakedspy01.mp3	Áruló van köztünk!	[laughing]	1.497	6	4.01	LOW	[angry][emphasis] Áruló van köztünk.		
 SOLDI-0733	soldier_cloakedspy02.mp3	Kém van köztünk, fiúk!	[angry][shouting]	1.810	6	3.31	LOW	[angry][shouting] Kém van köztünk, fiúk!		
 SOLDI-0734	soldier_cloakedspy03.mp3	Kém!	[angry][shouting]	0.713	1	1.40	LOW	[angry][emphasis] Kém.		
-SOLDI-0735	soldier_cloakedspyidentify01.mp3	Az a Felderítő Kém!	[angry][shouting]	1.445	7	4.84	REVIEW	[angry][emphasis] Az a Felderítő Kém.		
-SOLDI-0736	soldier_cloakedspyidentify02.mp3	Az a katona Kém!	[angry][shouting]	1.628	6	3.69	LOW	[angry] Az a katona Kém.		
-SOLDI-0737	soldier_cloakedspyidentify03.mp3	Az a Gépágyús Kém!	[angry][shouting]	1.523	6	3.94	LOW	[angry][emphasis] Az a Gépágyús Kém.		
-SOLDI-0738	soldier_cloakedspyidentify04.mp3	Az a Piró Kém!	[angry][shouting]	1.601	5	3.12	LOW	[angry] Az a Piró Kém.		
-SOLDI-0739	soldier_cloakedspyidentify05.mp3	Az a Robbantós Kém!	[angry][shouting]	1.837	6	3.27	LOW	[angry][emphasis] Az a Robbantós Kém.		
-SOLDI-0740	soldier_cloakedspyidentify06.mp3	Az a Doktor Kém!	[angry][shouting]	1.706	6	3.52	LOW	[angry][emphasis] Az a Doktor Kém.		
-SOLDI-0741	soldier_cloakedspyidentify07.mp3	Az a Mérnök Kém!	[angry][shouting]	1.915	5	2.61	LOW	[angry][emphasis] Az a Mérnök Kém.		
-SOLDI-0742	soldier_cloakedspyidentify08.mp3	Az a Mesterlövész Kém!	[angry][shouting]	1.810	7	3.87	LOW	[angry][emphasis] Az a Mesterlövész Kém.		
+SOLDI-0735	soldier_cloakedspyidentify01.mp3	Az a felderítő egy kém!	[angry][shouting]	1.445	7	4.84	REVIEW	[angry][emphasis] Az a felderítő egy kém!		
+SOLDI-0736	soldier_cloakedspyidentify02.mp3	Az a katona egy kém!	[angry][shouting]	1.628	6	3.69	LOW	[angry] Az a katona egy kém!		
+SOLDI-0737	soldier_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[angry][shouting]	1.523	6	3.94	LOW	[angry][emphasis] Az a gépágyús egy kém!		
+SOLDI-0738	soldier_cloakedspyidentify04.mp3	Az a piró egy kém!	[angry][shouting]	1.601	5	3.12	LOW	[angry] Az a piró egy kém!		
+SOLDI-0739	soldier_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[angry][shouting]	1.837	6	3.27	LOW	[angry][emphasis] Az a robbantós egy kém!		
+SOLDI-0740	soldier_cloakedspyidentify06.mp3	Az a doktor egy kém!	[angry][shouting]	1.706	6	3.52	LOW	[angry][emphasis] Az a doktor egy kém!		
+SOLDI-0741	soldier_cloakedspyidentify07.mp3	Az a mérnök egy kém!	[angry][shouting]	1.915	5	2.61	LOW	[angry][emphasis] Az a mérnök egy kém!		
+SOLDI-0742	soldier_cloakedspyidentify08.mp3	Az a mesterlövész egy kém!	[angry][shouting]	1.810	7	3.87	LOW	[angry][emphasis] Az a mesterlövész egy kém!		
 SOLDI-0743	soldier_cloakedspyidentify09.mp3	Az a Kém nem közénk tartozik!	[angry][shouting]	2.150	9	4.19	LOW	[angry][emphasis] Az a Kém nem közénk tartozik.		
 SOLDI-0744	soldier_directhittaunt01.mp3	Áááá!	[shouting]	1.941	4	2.06	UNMEASURABLE	[shouting] Áááá!		
 SOLDI-0745	soldier_directhittaunt02.mp3	Jáááá!	[shouting]	2.646	4	1.51	UNMEASURABLE	[shouting] Jáááá!		

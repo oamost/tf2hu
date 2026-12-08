@@ -153,15 +153,15 @@ ENGIN-0151	engineer_cheers07.mp3	Jippí-kajé, pajtások!	[delighted]	3.430	7	2.
 ENGIN-0152	engineer_cloakedspy01.mp3	Hé, fiúk! Kém van itt!	[worried][shouting]	1.680	6	3.57	LOW	[worried][shouting] Hé, fiúk! [worried][shouting] Kém van itt!		
 ENGIN-0153	engineer_cloakedspy02.mp3	Kém a közelben!	[worried][shouting]	1.445	5	3.46	LOW	[worried][emphasis] Kém a közelben!		
 ENGIN-0154	engineer_cloakedspy03.mp3	Itt bujkál egy Kém!	[worried][shouting]	1.863	7	3.76	LOW	[worried][shouting] Itt bujkál egy Kém!		
-ENGIN-0155	engineer_cloakedspyidentify01.mp3	A Felderítő Kém!	[worried][shouting]	1.549	6	3.87	LOW	[worried][emphasis] A Felderítő Kém!		
-ENGIN-0156	engineer_cloakedspyidentify02.mp3	Az a Katona Kém!	[worried][shouting]	1.419	6	4.23	LOW	[worried] Az a Katona Kém!		
-ENGIN-0157	engineer_cloakedspyidentify03.mp3	Az a Gépágyús Kém!	[worried][shouting]	1.628	6	3.69	LOW	[worried][shouting] Az a Gépágyús Kém!		
-ENGIN-0158	engineer_cloakedspyidentify04.mp3	Az a Piró Kém!	[worried][shouting]	1.706	5	2.93	LOW	[worried][shouting] Az a Piró Kém!		
-ENGIN-0159	engineer_cloakedspyidentify05.mp3	Az a Robbantós Kém!	[worried][shouting]	1.601	6	3.75	LOW	[worried][emphasis] Az a Robbantós Kém!		
+ENGIN-0155	engineer_cloakedspyidentify01.mp3	A felderítő egy kém!	[worried][shouting]	1.549	6	3.87	LOW	[worried][emphasis] A felderítő egy kém!		
+ENGIN-0156	engineer_cloakedspyidentify02.mp3	Az a katona egy kém!	[worried][shouting]	1.419	6	4.23	LOW	[worried] Az a katona egy kém!		
+ENGIN-0157	engineer_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[worried][shouting]	1.628	6	3.69	LOW	[worried][shouting] Az a gépágyús egy kém!		
+ENGIN-0158	engineer_cloakedspyidentify04.mp3	Az a piró egy kém!	[worried][shouting]	1.706	5	2.93	LOW	[worried][shouting] Az a piró egy kém!		
+ENGIN-0159	engineer_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[worried][shouting]	1.601	6	3.75	LOW	[worried][emphasis] Az a robbantós egy kém!		
 ENGIN-0160	engineer_cloakedspyidentify06.mp3	Az a Kém is közéjük tartozik!	[worried][shouting]	1.236	3	2.43	LOW	[worried][emphasis] Az a Kém is közéjük tartozik!		
-ENGIN-0161	engineer_cloakedspyidentify07.mp3	Az a Doki Kém!	[worried][shouting]	1.654	6	3.63	LOW	[worried][emphasis] Az a Doki Kém!		
-ENGIN-0162	engineer_cloakedspyidentify08.mp3	Az a Mérnök Kém!	[worried][shouting]	1.810	5	2.76	LOW	[worried][shouting] Az a Mérnök Kém!		
-ENGIN-0163	engineer_cloakedspyidentify09.mp3	Az a Mesterlövész Kém!	[worried][shouting]	1.628	7	4.30	LOW	[worried][emphasis] Az a Mesterlövész Kém!		
+ENGIN-0161	engineer_cloakedspyidentify07.mp3	Az a doki egy kém!	[worried][shouting]	1.654	6	3.63	LOW	[worried][emphasis] Az a doki egy kém!		
+ENGIN-0162	engineer_cloakedspyidentify08.mp3	Az a mérnök egy kém!	[worried][shouting]	1.810	5	2.76	LOW	[worried][shouting] Az a mérnök egy kém!		
+ENGIN-0163	engineer_cloakedspyidentify09.mp3	Az a mesterlövész egy kém!	[worried][shouting]	1.628	7	4.30	LOW	[worried][emphasis] Az a mesterlövész egy kém!		
 ENGIN-0164	engineer_cloakedspyidentify10.mp3	Az a Kém nem a miénk!	[worried][shouting]	1.810	7	3.87	LOW	[worried][shouting] Az a Kém nem a miénk!		
 ENGIN-0165	engineer_dominationdemoman01.mp3	Nem láttál még ekkora seggrúgást!	[disdainful]	3.613	10	2.77	LOW	[mocking][confident] Nem láttál még ekkora seggrúgást.		
 ENGIN-0166	engineer_dominationdemoman02.mp3	Részegen ne menj harcba, fiam!	[disdainful]	3.169	10	3.16	LOW	[disappointed] Részegen ne menj harcba, fiam.		
@@ -513,15 +513,15 @@ ENGIN-0511	mvm/norm/engineer_mvm_cheers07.mp3	Jippí-kajé, pajtások!	[delighte
 ENGIN-0512	mvm/norm/engineer_mvm_cloakedspy01.mp3	Kém van, fiúk!	[worried][shouting]	1.625	6	3.69	LOW	[worried][emphasis] Kém van, fiúk!		
 ENGIN-0513	mvm/norm/engineer_mvm_cloakedspy02.mp3	Kém a közelben!	[worried][shouting]	1.387	5	3.60	LOW	[worried][emphasis] Kém a közelben.		
 ENGIN-0514	mvm/norm/engineer_mvm_cloakedspy03.mp3	Itt bujkál egy Kém!	[worried][shouting]	1.829	7	3.83	LOW	[worried][emphasis] Itt bujkál egy Kém.		
-ENGIN-0515	mvm/norm/engineer_mvm_cloakedspyidentify01.mp3	A Felderítő Kém!	[worried][shouting]	1.481	6	4.05	LOW	[worried] A Felderítő Kém.		
-ENGIN-0516	mvm/norm/engineer_mvm_cloakedspyidentify02.mp3	Az a Katona Kém!	[worried][shouting]	1.356	6	4.42	LOW	[worried][emphasis] Az a Katona Kém!		
-ENGIN-0517	mvm/norm/engineer_mvm_cloakedspyidentify03.mp3	Az a Gépágyús Kém!	[worried][shouting]	1.575	6	3.81	LOW	[worried][shouting] Az a Gépágyús Kém!		
-ENGIN-0518	mvm/norm/engineer_mvm_cloakedspyidentify04.mp3	Az a Piró Kém!	[worried][shouting]	1.662	5	3.01	LOW	[worried][emphasis] Az a Piró Kém!		
-ENGIN-0519	mvm/norm/engineer_mvm_cloakedspyidentify05.mp3	Az a Robbantós Kém!	[worried][shouting]	1.551	6	3.87	LOW	[worried][emphasis] Az a Robbantós Kém!		
-ENGIN-0520	mvm/norm/engineer_mvm_cloakedspyidentify06.mp3	A Kém Kém!	[worried][shouting]	1.189	3	2.52	LOW	[worried][emphasis] A Kém Kém.		
-ENGIN-0521	mvm/norm/engineer_mvm_cloakedspyidentify07.mp3	Az a Doki Kém!	[worried][shouting]	1.583	6	3.79	LOW	[worried] Az a Doki Kém.		
-ENGIN-0522	mvm/norm/engineer_mvm_cloakedspyidentify08.mp3	Az a Mérnök Kém!	[worried][shouting]	1.743	5	2.87	LOW	[worried][emphasis] Az a Mérnök Kém!		
-ENGIN-0523	mvm/norm/engineer_mvm_cloakedspyidentify09.mp3	Az a Mesterlövész Kém!	[worried][shouting]	1.575	7	4.44	LOW	[worried] Az a Mesterlövész Kém.		
+ENGIN-0515	mvm/norm/engineer_mvm_cloakedspyidentify01.mp3	A felderítő egy kém!	[worried][shouting]	1.481	6	4.05	LOW	[worried] A felderítő egy kém!		
+ENGIN-0516	mvm/norm/engineer_mvm_cloakedspyidentify02.mp3	Az a katona egy kém!	[worried][shouting]	1.356	6	4.42	LOW	[worried][emphasis] Az a katona egy kém!		
+ENGIN-0517	mvm/norm/engineer_mvm_cloakedspyidentify03.mp3	Az a gépágyús egy kém!	[worried][shouting]	1.575	6	3.81	LOW	[worried][shouting] Az a gépágyús egy kém!		
+ENGIN-0518	mvm/norm/engineer_mvm_cloakedspyidentify04.mp3	Az a piró egy kém!	[worried][shouting]	1.662	5	3.01	LOW	[worried][emphasis] Az a piró egy kém!		
+ENGIN-0519	mvm/norm/engineer_mvm_cloakedspyidentify05.mp3	Az a robbantós egy kém!	[worried][shouting]	1.551	6	3.87	LOW	[worried][emphasis] Az a robbantós egy kém!		
+ENGIN-0520	mvm/norm/engineer_mvm_cloakedspyidentify06.mp3	Az a kém is közéjük tartozik!	[worried][shouting]	1.189	3	2.52	LOW	[worried][emphasis] Az a kém is közéjük tartozik!		
+ENGIN-0521	mvm/norm/engineer_mvm_cloakedspyidentify07.mp3	Az a doki egy kém!	[worried][shouting]	1.583	6	3.79	LOW	[worried] Az a doki egy kém!		
+ENGIN-0522	mvm/norm/engineer_mvm_cloakedspyidentify08.mp3	Az a mérnök egy kém!	[worried][shouting]	1.743	5	2.87	LOW	[worried][emphasis] Az a mérnök egy kém!		
+ENGIN-0523	mvm/norm/engineer_mvm_cloakedspyidentify09.mp3	Az a mesterlövész egy kém!	[worried][shouting]	1.575	7	4.44	LOW	[worried] Az a mesterlövész egy kém!		
 ENGIN-0524	mvm/norm/engineer_mvm_cloakedspyidentify10.mp3	Az a Kém nem a miénk!	[worried][shouting]	1.744	7	4.01	LOW	[worried][emphasis] Az a Kém nem a miénk.		
 ENGIN-0525	mvm/norm/engineer_mvm_dominationdemoman01.mp3	Nem láttál még ekkora seggrúgást!	[disdainful]	3.459	10	2.89	LOW	[mocking][confident] Nem láttál még ekkora seggrúgást.		
 ENGIN-0526	mvm/norm/engineer_mvm_dominationdemoman02.mp3	Részegen ne menj harcba, fiam!	[disdainful]	2.965	10	3.37	LOW	[disappointed] Részegen ne menj harcba, fiam.		
