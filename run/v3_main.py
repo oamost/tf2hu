@@ -92,12 +92,16 @@ def build_actions() -> dict:
         return problems
 
     def reset() -> dict:
+        if (mk / "reset.done").is_file():                                  # done once (also when run by hand on the owner's order)
+            return {"skipped": "already reset: " + (mk / "reset.done").read_text().strip()}
         if any((paths.DATA / "v3" / "batches").glob("*/ready.done")):     # failsafe: never reset once v3 audio exists
             raise RuntimeError("reset refused: v3 batches are already finished")
         subprocess.run(["git", "tag", "-f", "pre-v3-reset-" + time.strftime("%Y%m%d")], cwd=str(paths.ROOT), check=False)
         info = v3_actions.reset_old_audio(paths.DATA, paths.STATE, mk / "backup")
         # the dashboard held the old review.db (now in the backup): restart it so new verdicts go to a fresh database
-        subprocess.run([str(paths.ROOT / "review.sh"), "restart"], cwd=str(paths.ROOT), check=False, capture_output=True, timeout=300)
+        (mk / "reset.done").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + f" removed {info['removed_files']} files\n")
+        if subprocess.run(["curl", "-fs", "-m", "3", "http://127.0.0.1:8765/health"], capture_output=True).returncode == 0:
+            subprocess.run([str(paths.ROOT / "review.sh"), "restart"], cwd=str(paths.ROOT), check=False, capture_output=True, timeout=300)
         return info
 
     def verify() -> dict:

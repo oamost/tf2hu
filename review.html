@@ -64,6 +64,7 @@
   .chip.c1 { color:#ff8a7a; border-color:#e5604d; } .chip.c1.on { background:#e5604d; color:#fff; }
   .chip.c2 { color:#7fb6ff; border-color:#5b9cf0; } .chip.c2.on { background:#5b9cf0; color:#fff; }
   .chip.c3 { color:#ffc56b; border-color:#e0a83c; } .chip.c3.on { background:#e0a83c; color:#111; }
+  .chip.ok { color:#5fd39a; border-color:#2fa86d; } .chip.ok.on { background:#2fa86d; color:#fff; }
   .savestate { font-size:13px; color:var(--dim); margin-top:6px; } .savestate.ok { color:var(--ok); } .savestate.dirty { color:var(--warn); } .savestate.err { color:var(--bad); }
   h3 { margin:18px 0 6px; font-size:13px; color:var(--dim); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
   table.m { border-collapse:collapse; width:100%; font-size:13px; } table.m td, table.m th { border-bottom:1px solid var(--line); padding:3px 8px; text-align:left; vertical-align:top; }
@@ -225,6 +226,40 @@ function renderCard(){
   const head = el("div", "head");
   head.append(el("b", null, c.id), `${cur + 1} / ${view.length}`, `eredeti hossz ${c.dur || "–"} s`, `magyar ${c.huDur ?? "–"} s`, `🎧 ${listens[c.id] || 0}×`);
   root.append(head);
+  if (locked) root.append(el("div", "ready yes", "🔒 Véglegesítve – nem módosítható."));
+  else {
+    const dec = el("div", "decide" + (live() ? "" : " off"));
+    dec.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Rendben? Zöld gomb. Hibás? Kattints a hibára, vagy írd le, mi a gond. (Ha semmit nem jelölsz és végighallgattad, rendben van.)"));
+    if (!c.suggested) {
+      const chips = el("div", "chips");
+      const fault = draft.comment.trim() !== "" || [...draft.tags].some(t => !isPick(t));
+      const ok = el("span", "chip ok" + (v?.verdict === "accept" && !fault && !fresh ? " on" : ""), "✓ Rendben");
+      ok.onclick = () => {                              // approve: no fault, the clip counts as heard and accepted
+        [...draft.tags].filter(t => !isPick(t)).forEach(t => draft.tags.delete(t));
+        draft.comment = ""; played.add(c.id); pending = true; flushSave(); renderCard();
+      };
+      chips.append(ok);
+      CHIPS.forEach(([tag, cls, label]) => {
+        const ch = el("span", "chip " + cls + (draft.tags.has(tag) ? " on" : ""), label);
+        ch.onclick = () => { draft.tags.has(tag) ? draft.tags.delete(tag) : draft.tags.add(tag); ch.classList.toggle("on"); scheduleSave(true); };
+        chips.append(ch);
+      });
+      dec.append(chips);
+    }
+    const ta = el("textarea"); ta.id = "comment"; ta.rows = 2; ta.placeholder = c.suggested ? "pl. magyar legyen" : "Ha egyik gomb sem fedi: mi a hiba? (pl. „a »siker« szót »sziker«-nek mondja”, „vékony a hang”, „kétszer mondja”)";
+    ta.value = draft.comment; ta.oninput = () => { draft.comment = ta.value; scheduleSave(false); }; ta.onblur = flushSave;
+    const ss = el("div", "savestate", v && !fresh ? "Mentve ✓" : ""); ss.id = "saveState";
+    const rb = el("button", "resetbtn", "↺ Döntés törlése (vissza „nem hallgatott” állapotba)");
+    rb.onclick = async () => {
+      played.delete(c.id); draft.tags.clear(); draft.comment = ""; pending = false; clearTimeout(saveTimer);
+      delete verdicts[c.id];
+      try { await api("/api/verdict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:c.id, speaker:c.speaker, verdict:"clear", comment:"", tags:[]})}); toast("Döntés törölve"); }
+      catch (e) { toast("Nem sikerült: " + e.message); }
+      updateRow(c.id); progress(); renderCard();
+    };
+    dec.append(ta, ss, rb);
+    root.append(dec);
+  }
 
   // szövegek: eredeti angol, magyar (tagek nélkül), a TTS-bemenet (tagekkel)
   const tx = el("div", "texts");
@@ -263,33 +298,6 @@ function renderCard(){
   });
   root.append(pl);
 
-  if (locked) root.append(el("div", "ready yes", "🔒 Véglegesítve – nem módosítható."));
-  else {
-    const dec = el("div", "decide" + (live() ? "" : " off"));
-    dec.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Csak ha hibás: kattints a hibára, vagy írd le, mi a gond. Ha semmit nem jelölsz, rendben van."));
-    if (!c.suggested) {
-      const chips = el("div", "chips");
-      CHIPS.forEach(([tag, cls, label]) => {
-        const ch = el("span", "chip " + cls + (draft.tags.has(tag) ? " on" : ""), label);
-        ch.onclick = () => { draft.tags.has(tag) ? draft.tags.delete(tag) : draft.tags.add(tag); ch.classList.toggle("on"); scheduleSave(true); };
-        chips.append(ch);
-      });
-      dec.append(chips);
-    }
-    const ta = el("textarea"); ta.id = "comment"; ta.rows = 2; ta.placeholder = c.suggested ? "pl. magyar legyen" : "Ha egyik gomb sem fedi: mi a hiba? (pl. „a »siker« szót »sziker«-nek mondja”, „vékony a hang”, „kétszer mondja”)";
-    ta.value = draft.comment; ta.oninput = () => { draft.comment = ta.value; scheduleSave(false); }; ta.onblur = flushSave;
-    const ss = el("div", "savestate", v && !fresh ? "Mentve ✓" : ""); ss.id = "saveState";
-    const rb = el("button", "resetbtn", "↺ Döntés törlése (vissza „nem hallgatott” állapotba)");
-    rb.onclick = async () => {
-      played.delete(c.id); draft.tags.clear(); draft.comment = ""; pending = false; clearTimeout(saveTimer);
-      delete verdicts[c.id];
-      try { await api("/api/verdict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id:c.id, speaker:c.speaker, verdict:"clear", comment:"", tags:[]})}); toast("Döntés törölve"); }
-      catch (e) { toast("Nem sikerült: " + e.message); }
-      updateRow(c.id); progress(); renderCard();
-    };
-    dec.append(ta, ss, rb);
-    root.append(dec);
-  }
   const det = el("div"); det.id = "detail"; det.append(el("p", "head", "Mérések betöltése…"));
   root.append(det);
   m.replaceChildren(root);
