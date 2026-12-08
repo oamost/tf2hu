@@ -388,21 +388,26 @@ def keep_best_take(clip: Path, new_error: float, attempt: int, best) -> bool:
 
 def whisper_transcriber(model_dir: Path | None = None, *, rate: int = RATE,
                         batch_size: int = DEFAULT_BATCH_SIZE,
-                        workers: int = 4):
+                        workers: int = 4, device: str | None = None):
     """Build a batch transcriber: a list of WAV paths -> Hungarian texts.
 
     Same recipe as ``mapping.asr_english`` (Whisper large-v3, fp16, greedy) so
     the gate measures the same thing the English transcripts did.  Imported
-    here, inside the factory, because torch lives only in the RVC venv.
+    here, inside the factory, because torch lives only in the RVC venv.  The
+    device falls back to CPU in fp32 when torch sees no CUDA device (e.g.
+    ``CUDA_VISIBLE_DEVICES=``), so the gate can also run without the GPU.
     """
     import librosa
     import torch
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
     folder = Path(model_dir) if model_dir is not None else MODEL_DIR
+    if device is None:
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    dtype = torch.float16 if device == "cuda" else torch.float32
     processor = WhisperProcessor.from_pretrained(folder)
     model = WhisperForConditionalGeneration.from_pretrained(
-        folder, torch_dtype=torch.float16).to("cuda").eval()
+        folder, torch_dtype=dtype).to(device).eval()
 
     def transcribe(clips) -> list[str]:
         targets = [Path(clip) for clip in clips]
@@ -423,7 +428,7 @@ def whisper_transcriber(model_dir: Path | None = None, *, rate: int = RATE,
             features = processor(audios, sampling_rate=rate,
                                  return_tensors="pt").input_features
             with torch.inference_mode():
-                ids = model.generate(features.to("cuda", torch.float16),
+                ids = model.generate(features.to(device, dtype),
                                      language=LANGUAGE, task="transcribe",
                                      num_beams=1, max_new_tokens=220)
             texts.extend(" ".join(text.split()) for text in
