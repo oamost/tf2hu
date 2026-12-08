@@ -24,6 +24,7 @@ A projekt stratégiája és az owner döntései egy helyen. A feladatlista és a
 * A helyi Qwen (llama-server) a GPU-t foglalja (~24 GB): a Drama 3, a Whisper és az RVC futásához **nem futhat**; a Qwent csak az owner indítja és állítja le (`llm-control`), az LLM nem. A GPU-sor (`./gpu.sh`) akkor fut, ha a Qwen áll; szüneteltetni és folytatni **csak az owner szavára** lehet.
 * **A dashboard-szerver nem indul magától** (2026-12-05): csak az owner kérésére, és csak az LLM indítja (`./review.sh start`); a GPU-sor watchdogja a `./gpu.sh status`-ból olvas, nem a dashboardból.
 * **A review v2-ben az F5 megszűnt** (2026-11-30): minden javítókör 3 Drama 3 jelöltet (3 seed) készít; a második elutasításnál az LLM szószintű átfogalmazást ír. A klipid-listák (`bulk_regen*`, `extra_variants`) az első írás után fagyottak; a `rule` oszlopot ilyenkor nem írjuk át.
+* **Amit egy újabb modell vagy verzió leváltott, a régi törölhető** (owner, 2026-12-08): az új változat ellenőrzése (A/B, teszt) után a régit töröljük, nem archiváljuk. A TensorBoard-logok és a 2026-12-02-i mentés törölve.
 * **Az `english.tsv` Whisper-átirat, nem hivatalos szöveg** (2026-12-06): fordítást csak a játék `game_sounds_vo_phonemes.txt`-jéből kinyert szöveg (`state/tf2_phonemes_en.tsv`) alapján javítunk.
 
 ## Mérések és tanulságok (miért van így)
