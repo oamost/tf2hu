@@ -108,6 +108,8 @@ DECLARED_ARTIFACTS: tuple[DeclaredArtifact, ...] = (
     # ReDimNet2+ comparison (pipeline/speaker_embed_redimnet.py; code vendored from
     # lab260ru/redimnet2-plus @2a8d6dbd, MIT; weights Apache-2.0, pinned HF revision fd45d196).
     DeclaredArtifact("speaker_sim_redimnet2", "redimnet2-plus/pytorch_model_fsdp.bin", 100_531_990, "57056ea3ff1afcf6d825f0f44abc0a4c68fcdd6738ec36e23017df060712f02b", "https://huggingface.co/lab260/redimnet2-plus/resolve/fd45d1968c0ea91b62ad0d2469eee4607756bb07/pytorch_model_fsdp.bin"),
+    # Canary-1b-v2 (run/asr_canary.py, NeMo, CC-BY-4.0): FLEURS hu WER 12.90 on the model card.
+    DeclaredArtifact("asr_canary_1b_v2", "canary-1b-v2/canary-1b-v2.nemo", 6_358_958_080, "ae5ef1bf06812a95a1594a8f5f0ee9c51f35418e5ba96939fa6b98ab00431094", "https://huggingface.co/nvidia/canary-1b-v2/resolve/d455706339a6b32e1aa40f82c713a482a0c938e2/canary-1b-v2.nemo"),
 )
 
 
