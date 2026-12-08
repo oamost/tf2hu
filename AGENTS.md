@@ -14,7 +14,7 @@ do not restart finished tasks.
 ## Running things
 - Python: always `/data/project/tf2hu/thirdparty/venv/bin/python` (`python3` has no numpy/pytest). Run tools as `-m` modules from the repo root.
   Whisper/RVC use `thirdparty/rvc_env/bin/python`, F5 `alt_tts_env`, similarity `gate_env`, isolator `isolator_env` (separate torch versions: never mix).
-- Tests: `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` (446 pass). Tests must be hermetic: never read the real `state/` (a test that did broke once the sweep wrote `state/rvc_params/heavy.json`).
+- Tests: `/data/project/tf2hu/thirdparty/venv/bin/python -m pytest -q tests` (509 pass). Tests must be hermetic: never read the real `state/` (a test that did broke once the sweep wrote `state/rvc_params/heavy.json`).
 - `pgrep`/`pkill -f` patterns match your own shell command line too: use the `[p]attern` form in a separate call, or kill by PID. Never put `pkill -f` and the script path in one command.
 
 ## The GPU (one 24 GB card, ~23.5 GB usable, shared)
@@ -23,14 +23,15 @@ do not restart finished tasks.
   **RVC sweep up to ~13 GB** (Whisper + RVC call). **Two RVC lanes hit CUDA OOM** (2026-11-27): keep `RVC_LANES=1`; measure before ever raising it.
 - Background jobs run `nice -n 15`; the desktop must stay responsive (F5 <= 8 processes, Whisper 3 shards).
 
-## Current pipeline state and the RVC chain
-- Repairs (5 Drama 3 retake rounds, F5 passes) are finished. The RVC conversion runs as a failsafe chain: `run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`
-  (step markers in `state/to_rvc/*.done|*.failed`, `SUMMARY.txt`, `FINISHED`; log `/tmp/to_rvc.log`). Live view: `watch -n 10 .../python -m run.to_rvc_status`.
-  Restart (resumable, single instance): `(setsid nohup bash run/to_rvc_supervisor.sh >> /tmp/to_rvc.log 2>&1 &)`. Edit a running script only after stopping it (bash reads scripts incrementally).
-- Owner decisions: the RVC quality gate is OFF (`RVC_GATE=1` re-enables); the sweep stays (max quality, nothing is dropped); **do not start mastering, encoding or install
-  without the owner's approval**; the final QA is done by the owner on the dashboard at the very end.
+## Current pipeline state (2026-12-08)
+- The F5 repair chain and the old RVC chain (`run/to_rvc_supervisor.sh` -> `run/to_rvc.sh`, `state/to_rvc/`) are finished and superseded by the review-v2 GPU queue below; their scripts stay only as history.
+- Models: Drama 3 GGUF **V2** (the V1 file is deleted), audio.cpp **v0.9.7**, RVC `81eed5e` (origin/main tip). Both Drama 3 pieces run on the GPU for the first time when the queue resumes; if it stops with a pin or OOM error, say so, do not work around it.
+- **Never use the GPU on your own** (not for tests, A/Bs or builds): the owner pauses and resumes the queue with `./gpu.sh pause|resume`; do it only on his word. The dashboard server starts only on his request (`./review.sh start`).
+- What a newer model/version replaces is deleted, not archived (owner, 2026-12-08). Disk: check `df -h /data` before downloads; `/project` has ~335 GB free.
+- Owner decisions: the RVC quality gate is OFF (`RVC_GATE=1` re-enables); the sweep stays; **do not start mastering, encoding or install without the owner's approval**; the final QA is done by the owner on the dashboard at the very end.
 - A sweep must never write parameters from failed grid points (guard in `rvc_sweep`); a speaker without a valid sweep falls back to the default parameters.
 - Rows of `state/lines.tsv` without an id (584 nonspeech `rvc_only` rows) get `NS-<sha1(path)[:10]>` via `run/tts_batch.py: row_key` - use it everywhere ids are needed.
+- Measuring a new tool: compare on OUR clips and adopt only if clearly better (UTMOSv2 failed this and was removed). `state/english.tsv` is a Whisper transcript, not the official text: the official English is `state/tf2_phonemes_en.tsv`.
 
 ## The review-v2 GPU queue (2026-12-01)
 Everything left before the owner's review runs as ONE resumable job: `run/gpu_queue.sh` (steps + markers in `state/gpu_queue/`, log `/tmp/gpu_queue.log`;
