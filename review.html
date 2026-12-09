@@ -56,7 +56,11 @@
   .player { display:grid; grid-template-columns:230px 1fr auto; gap:10px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
   .player.main { border-color:var(--acc); } .player.picked { border-color:var(--ok); background:#15291f; }
   .player.orig { border-left:3px solid var(--acc); } .player.orig .cap { color:var(--acc); } .player.orig button.pick { border-color:var(--acc); }
-  .player audio { width:100%; height:34px; } .player small { color:var(--dim); display:block; font-size:12px; }
+  .player audio { width:100%; height:34px; } .player .mid { display:flex; gap:8px; align-items:center; } .player .mid audio { flex:1; min-width:0; }
+  .player audio::-webkit-media-controls-play-button { display:none; }
+  .player button.ps { width:38px; height:34px; padding:0; font-size:16px; line-height:1; }
+  .player.last { border-color:#ffd54a; box-shadow:0 0 0 1px #ffd54a, 0 0 16px 3px rgba(255,213,74,.45); }
+  .player small { color:var(--dim); display:block; font-size:12px; }
   .player button.pick.on { background:#1f4a38; border-color:var(--ok); }
   .decide { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:12px 0; }
   .decide .q { color:var(--dim); font-size:13px; margin-bottom:8px; }
@@ -103,7 +107,7 @@
   </div>
   <div class="progress" id="progress"></div>
   <div id="list"></div>
-  <div class="keys">Kijelölés: angol → magyar szól · <b>Space</b>: szünet / folytatás · ↑/↓: következő / előző · végigszólt és nincs jelölve = rendben</div>
+  <div class="keys">Nincs automatikus lejátszás · ▶ / ■ vagy <b>Space</b>: lejátszás / stop (vissza az elejére) · az utoljára lejátszott take sárgán ragyog · ↑/↓: következő / előző</div>
 </aside>
 <div id="split" title="Húzd a lista szélességének állításához"></div>
 <main>
@@ -119,14 +123,14 @@
 <script>
 "use strict";
 // Három gyakori hiba, jól megkülönböztethető színnel; minden mást a szövegmezőbe.
-const CHIPS = [["újra kell generálni", "c1", "Újragenerálás"], ["kiejtés / rossz szó", "c2", "Kiejtés"], ["érzelemszegény", "c3", "Érzelemszegény"], ["angol maradjon", "c4", "Maradjon az angol"]];
+const CHIPS = [["újra kell generálni", "c1", "Újragenerálás"], ["érzelemszegény", "c3", "Érzelemszegény"], ["angol maradjon", "c4", "Maradjon az angol"]];    // owner 2026-12-09: "Kiejtés" merged into "Újragenerálás" (a wrong word needs a new take as well; the reason goes into the comment)
 const isPick = t => typeof t === "string" && t.startsWith("változat:");
 // K-O: the five "original" takes (plain text: no word swap, no alternative emotion tags); A-J keep their letter
 const ORIG_TAKES = "KLMNO";
 const origNum = v => (typeof v === "string" && v.length === 1 && ORIG_TAKES.includes(v)) ? ORIG_TAKES.indexOf(v) + 1 : 0;
 let clips = [], verdicts = {}, fixes = {}, finals = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
 const live = () => $("fLive").checked;   // "Éles review": only then are decisions and listening saved
-let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve(), played = new Set(), seq = null;
+let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve(), played = new Set();
 const $ = id => document.getElementById(id);
 const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined && txt !== null) e.textContent = txt; return e; };
 const fmt = (x, d = 3) => (x === null || x === undefined) ? "–" : (typeof x === "number" ? x.toFixed(d) : x);
@@ -211,8 +215,7 @@ function renderList(){
 function select(i){
   if (i < 0 || i >= view.length) return;
   flushSave(); cur = i; renderList(); renderCard();
-  document.querySelector(".row.cur")?.scrollIntoView({block:"nearest"});
-  setTimeout(playAll, 60);
+  document.querySelector(".row.cur")?.scrollIntoView({block:"nearest"});          // no autoplay (owner 2026-12-09): the owner starts every take by hand
 }
 const audioUrl = (c, v) => `/audio?id=${encodeURIComponent(c.id)}&v=${v}`;
 
@@ -237,7 +240,7 @@ function renderCard(){
   if (!c) { m.replaceChildren(el("p", "meta", "Nincs a szűrőnek megfelelő klip.")); return; }
   const v = verdicts[c.id], locked = !!finals[c.id], fresh = statusOf(c) === "relisten";
   const auto = !!v && (v.tags || []).includes("automatikus");          // MvM line derived from the accepted normal take (run.v3_derive): approved by the machine, not a fault
-  draft = locked ? null : {id:c.id, speaker:c.speaker, comment: (fresh || auto) ? "" : (v?.comment || ""), tags: new Set(fresh ? [] : (v?.tags || []).filter(x => x !== "automatikus"))};
+  draft = locked ? null : {id:c.id, speaker:c.speaker, comment: (fresh || auto) ? "" : (v?.comment || ""), tags: new Set(fresh ? [] : (v?.tags || []).filter(x => x !== "automatikus" && (isPick(x) || CHIPS.some(ch => ch[0] === x))))};
   if (v?.verdict === "accept" && !fresh) played.add(c.id);
   const root = el("div");
   if (auto) root.append(el("div", "ready yes", "🤖 " + (v.comment || "Automatikusan a normál sorból származtatva") + " (jóváhagyott; ha eltérsz tőle, mentsd el a saját döntésedet)"));
@@ -305,10 +308,22 @@ function renderCard(){
     const [l1, l2] = sideLabel(c, name);
     const lab = el("div", isOrig ? "cap" : null); lab.append(l1, el("small", null, l2));
     const a = el("audio"); a.controls = true; a.preload = "auto"; a.src = audioUrl(c, name); a.dataset.v = name;
-    a.addEventListener("play", () => { lastAudio = a; document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); }); });
-    a.addEventListener("pause", () => logListen(c, name, a));
-    a.addEventListener("ended", () => onEnded(c, name));
-    r.append(lab, a);
+    const ps = el("button", "ps", "▶"); ps.title = "Lejátszás / stop (vissza az elejére)";
+    ps.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
+    const syncPs = () => { ps.textContent = a.paused ? "▶" : "■"; };
+    a.addEventListener("play", () => {
+      lastAudio = a; lastByClip.set(c.id, name); markLast(); syncPs();
+      document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); });
+    });
+    a.addEventListener("pause", () => {
+      logListen(c, name, a);
+      setTimeout(() => { if (!a.ended && a.paused) a.currentTime = 0; }, 0);          // pause = stop: it never stays paused in the middle (the natural end fires pause, then ended)
+      syncPs();
+    });
+    a.addEventListener("ended", () => { syncPs(); onEnded(c, name); });
+    const mid = el("div", "mid"); mid.append(ps, a);
+    r.dataset.v = name;
+    r.append(lab, mid);
     if (name.length === 1 && draft) {
       const b = el("button", "pick" + (picked ? " on" : ""), picked ? "✓ Ezt fogadom el" : "Ez a jó");
       if (!live()) b.disabled = true;
@@ -317,7 +332,7 @@ function renderCard(){
     } else r.append(el("span"));
     pl.append(r);
   });
-  root.append(pl);
+  root.append(pl); markLast(pl.parentNode);
 
   const det = el("div"); det.id = "detail"; det.append(el("p", "head", "Mérések betöltése…"));
   root.append(det);
@@ -396,33 +411,24 @@ function logListen(c, side, a){
 }
 function onEnded(c, side){
   const a = document.querySelector(`#main audio[data-v="${side}"]`); if (a) logListen(c, side, a);
-  if (seq && seq.length) { playNext(); return; }
-  seq = null;
   const s = sides(c);
-  if (live() && side === s[s.length - 1] && draft && draft.id === c.id && !finals[c.id]) {
+  if (live() && (c.takes || []).length < 2 && side === s[s.length - 1] && draft && draft.id === c.id && !finals[c.id]) {   // several takes: the owner must pick one ("Ez a jó")
     played.add(c.id);
     if (![...draft.tags].some(t => !isPick(t)) && !draft.comment.trim() && !c.suggested) { pending = true; flushSave(); setSaveState("Rendben ✓ (végighallgatva)", "ok"); }
   }
 }
-function playAll(){
-  const auds = [...document.querySelectorAll("#main audio")];
-  auds.forEach(a => { a.pause(); delete a.dataset.logged; });
-  seq = auds.map(a => a.dataset.v); playNext();
-}
-function playNext(){
-  if (!seq || !seq.length) { seq = null; return; }
-  const a = document.querySelector(`#main audio[data-v="${seq.shift()}"]`);
-  if (!a) return playNext();
-  a.currentTime = 0; a.play().catch(() => {});
-}
-// Space = pause / resume (owner 2026-12-08: it must NOT jump to the next clip, there is no time to rate it); the arrows still move, by hand only.
-// "pause": something plays; "resume": a take was paused in the middle; "start": nothing was started or the sequence is over -> play all takes of this clip.
+// Space = stop what plays / start the take played last (owner 2026-12-09: no autoplay, no play-all sequence); the arrows move by hand only.
 function spaceAction(auds, last){
-  if (auds.some(a => !a.paused && !a.ended)) return "pause";
-  if (last && auds.includes(last) && !last.ended && last.currentTime > 0) return "resume";
+  if (auds.some(a => !a.paused && !a.ended)) return "stop";
   return "start";
 }
-let lastAudio = null;
+let lastAudio = null; const lastByClip = new Map();
+// the take played last (within this clip) glows, so the owner always knows which one he heard most recently
+function markLast(scope = document){
+  const last = lastByClip.get(draftId());
+  scope.querySelectorAll(".player").forEach(r => r.classList.toggle("last", !!last && r.dataset.v === last));
+}
+const draftId = () => (view[cur] ? view[cur].id : null);
 document.addEventListener("keydown", e => {
   if (e.target.closest("input, textarea, select")) return;
   if (e.code === "Space") {
@@ -430,9 +436,8 @@ document.addEventListener("keydown", e => {
     if (e.repeat) return;
     if (e.target.blur && e.target !== document.body) e.target.blur();    // a focused button/player must not also react to the space
     const auds = [...document.querySelectorAll("#main audio")], act = spaceAction(auds, lastAudio);
-    if (act === "pause") auds.forEach(a => a.pause());
-    else if (act === "resume") lastAudio.play().catch(() => {});
-    else playAll();
+    if (act === "stop") auds.forEach(a => a.pause());                                   // pause = stop (the pause handler rewinds)
+    else { const n = lastByClip.get(draftId()); (auds.find(a => a.dataset.v === n) || auds[0])?.play().catch(() => {}); }   // the take played last in this clip, else the English original
   }
   else if (e.code === "ArrowDown") { e.preventDefault(); select(cur + 1); }
   else if (e.code === "ArrowUp") { e.preventDefault(); select(cur - 1); }
