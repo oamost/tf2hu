@@ -103,13 +103,18 @@ def run_derive(ctx: v3_steps.Ctx, rows: list[dict], db_path: Path, size: int = B
     steps = dict(v3_steps.make_steps(ctx))
     steps["tts"] = _prepare(ctx, pl["picks"], source_batch)
     steps["gate"] = lambda batch, wd: None                       # the verdict is inherited from the normal take
-    derived = 0
+    derived, failed, missing = 0, [], {}
     for batch in pl["batches"]:
         if stop():
             break
         wd = v3_chain.batch_dir(batch, ctx.root)
-        if not v3_chain.is_ready(batch, ctx.root):
-            v3_chain.run_batch(batch, ctx.root, steps)
-        _finish(ctx, wd, db_path)               # idempotent: also after a crash between ready.done and the approvals
+        try:
+            if not v3_chain.is_ready(batch, ctx.root):
+                v3_chain.run_batch(batch, ctx.root, steps)
+            _finish(ctx, wd, db_path)               # idempotent: also after a crash between ready.done and the approvals
+        except Exception:                           # one bad batch must not stop the phase (its marker keeps the traceback)
+            failed.append(batch.id)
+            continue
         derived += len(v3_steps._wd_json(wd, "derived.json"))
-    return {"derived": derived, "skipped": pl["skipped"], "batches": [b.id for b in pl["batches"]]}
+        missing.update(v3_steps._wd_json(wd, "missing.json"))
+    return {"derived": derived, "skipped": pl["skipped"], "missing": missing, "failed": failed, "batches": [b.id for b in pl["batches"]]}

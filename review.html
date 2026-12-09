@@ -231,9 +231,11 @@ function renderCard(){
   const m = $("main"), c = view[cur];
   if (!c) { m.replaceChildren(el("p", "meta", "Nincs a szűrőnek megfelelő klip.")); return; }
   const v = verdicts[c.id], locked = !!finals[c.id], fresh = statusOf(c) === "relisten";
-  draft = locked ? null : {id:c.id, speaker:c.speaker, comment: fresh ? "" : (v?.comment || ""), tags: new Set(fresh ? [] : (v?.tags || []))};
+  const auto = !!v && (v.tags || []).includes("automatikus");          // MvM line derived from the accepted normal take (run.v3_derive): approved by the machine, not a fault
+  draft = locked ? null : {id:c.id, speaker:c.speaker, comment: (fresh || auto) ? "" : (v?.comment || ""), tags: new Set(fresh ? [] : (v?.tags || []).filter(x => x !== "automatikus"))};
   if (v?.verdict === "accept" && !fresh) played.add(c.id);
   const root = el("div");
+  if (auto) root.append(el("div", "ready yes", "🤖 " + (v.comment || "Automatikusan a normál sorból származtatva") + " (jóváhagyott; ha eltérsz tőle, mentsd el a saját döntésedet)"));
   const rd = ready[c.speaker];
   if (rd && !rd.ready && rd.reason) root.append(el("div", "ready no", `${c.speaker}: ${rd.reason}`));
   const head = el("div", "head");

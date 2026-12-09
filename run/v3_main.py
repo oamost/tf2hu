@@ -282,7 +282,7 @@ def main(argv=None) -> int:
         summary = v3_derive.run_derive(ctx, list(rows.values()), paths.STATE / "review" / "review.db", stop=lambda: not (mk / "ARMED").is_file())
         from run import v3_actions
         v3_actions.write_json_atomic(mk / "derive_report.json", summary)
-        print(f"derived {summary['derived']} lines, skipped {len(summary['skipped'])}")
+        print(f"derived {summary['derived']} lines, skipped {len(summary['skipped'])}, source take missing {len(summary['missing'])}, failed batches {summary['failed']}")
         (mk / "ARMED").unlink(missing_ok=True)
         return 0
     else:                                                    # run: the loop itself (spawned by start only)

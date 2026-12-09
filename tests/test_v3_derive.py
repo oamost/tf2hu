@@ -96,3 +96,18 @@ def test_a_batch_that_became_ready_before_the_crash_is_still_finished_on_resume(
     v3_derive.run_derive(ctx, list(ctx.rows.values()), db)                                                          # resume: nothing re-run, but finished
     assert len(cmds) == n and sqlite3.connect(db).execute("SELECT COUNT(*) FROM verdicts WHERE clip_id='HM-1'").fetchone()[0] == 1
     assert json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))["HM-1"]["auto"] is True
+
+
+def test_a_failing_batch_does_not_stop_the_phase_and_missing_sources_are_reported(tmp_path):
+    ctx, cmds = _ctx(tmp_path)
+    ctx.rows["H-3"] = {**ctx.rows["H-1"], "id": "H-3", "path": "sound/vo/heavy/c.mp3", "text_a": "[a] Elég!", "text_b": "[a] Elég!"}
+    ctx.rows["HM-4"] = {**ctx.rows["HM-1"], "id": "HM-4", "path": "sound/vo/mvm/norm/heavy_4.mp3", "text_a": "[b] Elég", "text_b": "[b] Elég"}
+    db = _db(tmp_path, [("H-1", "accept", ["változat:C"]), ("H-3", "accept", ["változat:C"])])                    # H-3 has no raw file / gate entry
+    summary = v3_derive.run_derive(ctx, list(ctx.rows.values()), db)
+    assert summary["derived"] == 1 and summary["missing"] == {"HM-4": "source take H-3~C missing"} and summary["failed"] == []
+    ctx.run_cmd = lambda c: 1 if "pipeline.rvc_batch" in c else 0
+    ctx2, _ = _ctx(tmp_path / "second")
+    ctx2.run_cmd = ctx.run_cmd
+    db2 = _db(tmp_path / "second", [("H-1", "accept", ["változat:C"])])
+    bad = v3_derive.run_derive(ctx2, list(ctx2.rows.values()), db2)
+    assert bad["failed"] == ["heavy-mvmdup-000"] and bad["derived"] == 0
