@@ -28,7 +28,7 @@ def candidate_entry(line_id: str, speaker: str, scored: dict[str, dict], origina
     ranked = rank_line(line_id, scored, original_s)
     by_label = {r["label"]: r for r in ranked}
     takes = []
-    for label in sorted(by_label):
+    for label in sorted(by_label, key=lambda lab: (lab not in "KLMNO", lab)):          # the five original takes come first on the dashboard
         v = scored[f"{line_id}~{label}"]
         takes.append({"label": label, "file": f"{label}.wav", "hyp": v.get("hyp", ""), "wer": v["wer"], "wav": wavs.get(label, ""),
                       "text": texts.get(label, ""), "rank": by_label[label]["rank"], "passes": by_label[label]["passes"]})

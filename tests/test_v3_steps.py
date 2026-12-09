@@ -43,33 +43,34 @@ def _ctx(tmp_path, works):
     return ctx, cmds
 
 
-def test_full_batch_makes_ten_takes_per_line_and_the_swapped_text_rescues_a_failing_line(tmp_path):
-    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+def test_full_batch_makes_fifteen_takes_per_line_and_the_swapped_text_rescues_a_failing_line(tmp_path):
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     batch = Batch("heavy-000", "heavy", ("H-1", "H-2"))
     v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
     assert v3_chain.is_ready(batch, tmp_path / "v3")
-    assert ctx.tts_mod.calls == [list("ABCDEFGHIJ")]                        # ONE engine call, ten labels
+    assert ctx.tts_mod.calls == [list("ABCDEFGHIJKLMNO")]                        # ONE engine call, fifteen labels
     data = json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))
-    assert {t["label"] for t in data["H-1"]["takes"]} == set("ABCDEFGHIJ") and not data["H-1"]["unsolved"]
+    assert {t["label"] for t in data["H-1"]["takes"]} == set("ABCDEFGHIJKLMNO") and not data["H-1"]["unsolved"]
     h2 = data["H-2"]                                                         # text_a "rossz" fails the fake gate, text_b "okés" passes
     assert not h2["unsolved"] and h2["installed"] in "FGHIJ"
+    assert [x["label"] for x in data["H-1"]["takes"]][:5] == list("KLMNO")          # the originals come first on the dashboard
     assert {t["text"] for t in h2["takes"] if t["label"] in "ABCDE"} == {"rossz"} and {t["text"] for t in h2["takes"] if t["label"] in "FGHIJ"} == {"okés"}
     for tool in ("pipeline.rvc_batch", "pipeline.voice_isolator", "run.preview_master"):
-        assert sum(1 for c in cmds if tool in c) == 10                      # once per label
+        assert sum(1 for c in cmds if tool in c) == 15                      # once per label
 
 
 def test_engine_failure_of_one_label_marks_those_takes_bad_not_the_batch(tmp_path):
-    ctx, cmds = _ctx(tmp_path, works=set("ABCDFGHIJ"))                               # label E never renders
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDFGHIJKLMNO"))                               # label E never renders
     batch = Batch("heavy-000", "heavy", ("H-1",))
     v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
     data = json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))
     e = [t for t in data["H-1"]["takes"] if t["label"] == "E"][0]
-    assert not e["passes"] and len(data["H-1"]["takes"]) == 10
-    assert sum(1 for c in cmds if "pipeline.rvc_batch" in c) == 9        # no RVC for the label that produced nothing
+    assert not e["passes"] and len(data["H-1"]["takes"]) == 15
+    assert sum(1 for c in cmds if "pipeline.rvc_batch" in c) == 14        # no RVC for the label that produced nothing
 
 
 def test_resume_after_gate_failure_does_not_rerun_the_engine(tmp_path):
-    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     real = ctx.run_cmd
     boom = {"n": 0}
 
@@ -86,11 +87,11 @@ def test_resume_after_gate_failure_does_not_rerun_the_engine(tmp_path):
     except RuntimeError:
         pass
     v3_chain.run_batch(batch, tmp_path / "v3", steps)
-    assert v3_chain.is_ready(batch, tmp_path / "v3") and ctx.tts_mod.calls == [list("ABCDEFGHIJ")]
+    assert v3_chain.is_ready(batch, tmp_path / "v3") and ctx.tts_mod.calls == [list("ABCDEFGHIJKLMNO")]
 
 
 def test_take_whose_mastered_file_is_missing_is_shown_as_failed(tmp_path):
-    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     ctx.check_files = True                                                  # the fake subprocesses never write the mastered wavs
     batch = Batch("heavy-000", "heavy", ("H-1",))
     import pytest
@@ -103,7 +104,7 @@ def test_take_whose_mastered_file_is_missing_is_shown_as_failed(tmp_path):
 
 def test_live_swap_table_recomputes_text_b_and_learns_from_the_batch(tmp_path):
     from run import v3_swaps
-    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     ctx.rows["H-1"] = {**ctx.rows["H-1"], "text_a": "Hol a doki?", "text_b": "Hol a doki?"}
     ctx.swaps = v3_swaps.SwapState({"doki": ["doktor"]}, tmp_path / "stats.json")
     batch = Batch("heavy-000", "heavy", ("H-1",))
@@ -117,7 +118,7 @@ def test_live_swap_table_recomputes_text_b_and_learns_from_the_batch(tmp_path):
 
 
 def test_master_is_restricted_to_the_batch_and_uses_the_eq_cache(tmp_path):
-    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     batch = Batch("heavy-000", "heavy", ("H-1", "H-2"))
     v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
     m = [c for c in cmds if "run.preview_master" in c][0]
@@ -126,7 +127,7 @@ def test_master_is_restricted_to_the_batch_and_uses_the_eq_cache(tmp_path):
 
 
 def test_tts_is_chunked_and_resumes_without_rendering_finished_takes(tmp_path):
-    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     ctx.rows = {f"H-{i}": {**_rows()["H-1"], "id": f"H-{i}", "path": f"sound/vo/heavy/{i}.mp3"} for i in range(6)}   # 60 takes
     for p in ("raw",):
         pass
@@ -156,7 +157,7 @@ def test_a_batch_where_the_engine_renders_nothing_fails(tmp_path):
 
 def test_every_take_gets_its_own_swap_variant_and_the_choice_is_sticky_for_the_batch(tmp_path):
     from run import v3_swaps
-    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     ctx.rows["H-1"] = {**ctx.rows["H-1"], "text_a": "Hol a doki és a kém?", "text_b": "Hol a doktor és a kém?"}
     ctx.swaps = v3_swaps.SwapState({"doki": ["doktor", "orvos"], "kém": ["ügynök"]}, tmp_path / "stats.json")
     batch = Batch("heavy-000", "heavy", ("H-1",))
@@ -182,27 +183,27 @@ def _two_speaker_ctx(tmp_path, works):
 
 
 def test_ready_json_lists_every_speaker_with_batches_done_out_of_total(tmp_path):
-    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJ"))
+    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJKLMNO"))
     v3_steps.write_ready(ctx)
     data = json.loads(ctx.ready_json.read_text(encoding="utf-8"))
     assert data == {"heavy": {"ready": False, "reason": "0 / 1 köteg kész"}, "scout": {"ready": False, "reason": "0 / 1 köteg kész"}}
 
 
 def test_ready_json_counts_the_batch_that_just_finished(tmp_path):
-    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJ"))
+    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJKLMNO"))
     v3_chain.run_batch(Batch("heavy-000", "heavy", ("H-1",)), tmp_path / "v3", v3_steps.make_steps(ctx))
     data = json.loads(ctx.ready_json.read_text(encoding="utf-8"))
     assert data["heavy"] == {"ready": True, "reason": "1 / 1 köteg kész"} and data["scout"]["reason"] == "0 / 1 köteg kész"
 
 
 def test_ready_json_is_optional(tmp_path):
-    ctx, _ = _ctx(tmp_path, set("ABCDEFGHIJ"))
+    ctx, _ = _ctx(tmp_path, set("ABCDEFGHIJKLMNO"))
     v3_steps.write_ready(ctx)
     assert ctx.ready_json is None and not (tmp_path / "ready.json").exists()
 
 
 def test_ready_json_shows_both_phases_for_speakers_with_mvm_lines(tmp_path):
-    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJ"))
+    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJKLMNO"))
     ctx.rows["S-2"] = {**ctx.rows["S-1"], "id": "S-2", "path": "sound/vo/mvm/norm/scout_x.mp3", "text_a": "csak robot", "text_b": "csak robot"}   # no normal twin: own TTS
     v3_steps.write_ready(ctx)
     data = json.loads(ctx.ready_json.read_text(encoding="utf-8"))
@@ -211,7 +212,7 @@ def test_ready_json_shows_both_phases_for_speakers_with_mvm_lines(tmp_path):
 
 def test_alternative_emotion_tags_reach_the_no_reference_takes_of_a_batch(tmp_path):
     from run import v3_swaps
-    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     main = "[angry] Hol a doki?"
     ctx.rows["H-1"] = {**ctx.rows["H-1"], "text_a": main, "text_b": main}
     ctx.swaps = v3_swaps.SwapState({"doki": ["doktor"]}, tmp_path / "stats.json")
@@ -223,3 +224,5 @@ def test_alternative_emotion_tags_reach_the_no_reference_takes_of_a_batch(tmp_pa
                                                           "[worried] Hol a doktor?", "[confused] Hol a doktor?"]
     saved = json.loads((tmp_path / "v3" / "batches" / "heavy-000" / "variants.json").read_text(encoding="utf-8"))["H-1"]
     assert saved["texts"]["D"] == "[worried] Hol a doki?"                                   # sticky across a resume
+    assert all(texts[f"H-1~{lab}"] == main for lab in "KLMNO")                              # the five original takes: plain text, no swap, no alternative
+    assert set(saved["takes"]) == set("ABCDEFGHIJ")                                          # the swap statistics never see the original takes

@@ -33,8 +33,8 @@ TAKE_PROFILES = {
 
 
 def profile_for(label: str) -> dict:
-    """The sampling profile of a take label (A-E and F-J share the ladder; an unknown label gets the baseline)."""
-    for group in ("ABCDE", "FGHIJ"):
+    """The sampling profile of a take label (A-E, F-J and the original takes K-O share the ladder; an unknown label gets the baseline)."""
+    for group in ("ABCDE", "FGHIJ", "KLMNO"):
         if label in group:
             return TAKE_PROFILES[group.index(label)]
     return TAKE_PROFILES[0]

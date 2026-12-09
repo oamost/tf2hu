@@ -18,7 +18,9 @@ from typing import Callable
 from run.v3_plan import Batch
 from run import v3_chain, v3_gate, v3_rank
 
-LABELS = "ABCDEFGHIJ"
+LABELS = "ABCDEFGHIJKLMNO"      # A-J: the ten variant takes; K-O: five ORIGINAL takes (plain text, no swap, no alternative tags; owner 2026-12-09)
+ORIGINAL_LABELS = "KLMNO"
+VARIANT_LABELS = "ABCDEFGHIJ"
 TAKES = [(lab, f"text_{lab}") for lab in LABELS]       # every take has its own text variant (original / swap candidates), see run.v3_plan.take_variants
 
 
@@ -61,7 +63,7 @@ def _batch_rows(ctx: Ctx, wd: Path, ids: list[str]) -> list[dict]:
     if ctx.swaps is None:
         for r in rows:
             for k, lab in enumerate(LABELS):
-                r.setdefault(f"text_{lab}", r.get("text_a") if k < 5 else r.get("text_b", r.get("text_a")))
+                r.setdefault(f"text_{lab}", r.get("text_b", r.get("text_a")) if 5 <= k < 10 else r.get("text_a"))
         return rows
     from run.v3_plan import emotion_variants, swap_pool
     saved, options, info = _wd_json(wd, "variants.json"), ctx.swaps.options(), {}
@@ -70,9 +72,10 @@ def _batch_rows(ctx: Ctx, wd: Path, ids: list[str]) -> list[dict]:
         if prev:
             texts, takes, words = prev["texts"], prev["takes"], prev["words"]
         else:
-            vs = emotion_variants(r["text_a"], options, ctx.alts, len(LABELS))
-            texts = {lab: t for lab, (t, _) in zip(LABELS, vs)}
-            takes = {lab: [list(c) for c in ch] for lab, (_, ch) in zip(LABELS, vs)}
+            vs = emotion_variants(r["text_a"], options, ctx.alts, len(VARIANT_LABELS))
+            texts = {lab: t for lab, (t, _) in zip(VARIANT_LABELS, vs)}
+            takes = {lab: [list(c) for c in ch] for lab, (_, ch) in zip(VARIANT_LABELS, vs)}
+            texts.update({lab: r["text_a"] for lab in ORIGINAL_LABELS})          # the original takes: the plain current text
             words = swap_pool(r["text_a"], options)
         for lab in LABELS:
             r[f"text_{lab}"] = texts[lab]

@@ -10,7 +10,7 @@ import re
 import sqlite3
 from datetime import datetime
 
-VARIANT_TAG = re.compile(r"^változat:([A-J])$")
+VARIANT_TAG = re.compile(r"^változat:([A-O])$")
 AUTO_TAG = "automatikus"
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS verdicts(

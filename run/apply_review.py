@@ -660,7 +660,7 @@ def step_rvc(speaker: str) -> None:
 
 
 # ------------------------------------------------------------------ review v2: all 3 candidates go through the pipeline
-LABELS = "ABCDEFGHIJ"   # pipeline v3: 5 takes of the current text + 5 of the word-swapped text (review v2 used A-C)
+LABELS = "ABCDEFGHIJKLMNO"   # pipeline v3: A-J variant takes (5 current + 5 swapped text), K-O five original takes (review v2 used A-C)
 LEGACY_CANDIDATES = 3                      # review v2 fix rounds keep 3 candidates (A-C)
 CAND_ROOT = paths.DATA / "review_candidates"            # <k>/{tts,converted,final}/<speaker>/<rel>.wav
 CAND_PREVIEW = paths.DATA / "out" / "preview" / "candidates"   # <k>/<speaker>/<rel>.wav (mastered like the preview pack)
