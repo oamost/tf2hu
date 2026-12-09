@@ -60,6 +60,8 @@
   .player audio::-webkit-media-controls-play-button { display:none; }
   .player button.ps { width:38px; height:34px; padding:0; font-size:16px; line-height:1; }
   .player.last { border-color:#ffd54a; box-shadow:0 0 0 1px #ffd54a, 0 0 16px 3px rgba(255,213,74,.45); }
+  .player.picked { border-color:#3ddc84; background:#1b4d34; } .player.picked .cap, .player.picked small { color:#c9f5dc; }
+  .player.picked.last { border-color:#3ddc84; box-shadow:0 0 0 1px #3ddc84, 0 0 16px 3px rgba(255,213,74,.45); }
   .player small { color:var(--dim); display:block; font-size:12px; }
   .player button.pick.on { background:#1f4a38; border-color:var(--ok); }
   .decide { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:12px 0; }
@@ -102,8 +104,6 @@
       <option value="mvm">Csak robot (MvM) hangok</option>
     </select>
     <input type="text" id="fSearch" placeholder="Keresés (szöveg vagy azonosító)">
-    <label class="mode" title="Csak nézelődés: semmi nem mentődik (nincs automatikus „rendben”, nincs lejátszás-számlálás, a gombok le vannak tiltva)">
-      <input type="checkbox" id="fLive"> <span id="modeText"></span></label>
   </div>
   <div class="progress" id="progress"></div>
   <div id="list"></div>
@@ -129,7 +129,7 @@ const isPick = t => typeof t === "string" && t.startsWith("változat:");
 const ORIG_TAKES = "KLMNO";
 const origNum = v => (typeof v === "string" && v.length === 1 && ORIG_TAKES.includes(v)) ? ORIG_TAKES.indexOf(v) + 1 : 0;
 let clips = [], verdicts = {}, fixes = {}, finals = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
-const live = () => $("fLive").checked;   // "Éles review": only then are decisions and listening saved
+const live = () => true;   // owner 2026-12-09: the view-only mode is gone, decisions and listening are always saved
 let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve(), played = new Set();
 const $ = id => document.getElementById(id);
 const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt !== undefined && txt !== null) e.textContent = txt; return e; };
@@ -252,7 +252,7 @@ function renderCard(){
   if (locked) root.append(el("div", "ready yes", "🔒 Véglegesítve – nem módosítható."));
   else {
     const dec = el("div", "decide" + (live() ? "" : " off"));
-    dec.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Rendben? Zöld gomb. Hibás? Kattints a hibára, vagy írd le, mi a gond. (Ha semmit nem jelölsz és végighallgattad, rendben van.)"));
+    dec.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Rendben? Zöld gomb. Hibás? Kattints a hibára, vagy írd le, mi a gond."));
     if (!c.suggested) {
       const chips = el("div", "chips");
       const fault = draft.comment.trim() !== "" || [...draft.tags].some(t => !isPick(t));
@@ -272,7 +272,7 @@ function renderCard(){
     const ta = el("textarea"); ta.id = "comment"; ta.rows = 2; ta.placeholder = c.suggested ? "pl. magyar legyen" : "Ha egyik gomb sem fedi: mi a hiba? (pl. „a »siker« szót »sziker«-nek mondja”, „vékony a hang”, „kétszer mondja”)";
     ta.value = draft.comment; ta.oninput = () => { draft.comment = ta.value; scheduleSave(false); }; ta.onblur = flushSave;
     const ss = el("div", "savestate", v && !fresh ? "Mentve ✓" : ""); ss.id = "saveState";
-    const rb = el("button", "resetbtn", "↺ Döntés törlése (vissza „nem hallgatott” állapotba)");
+    const rb = el("button", "resetbtn", "↺ Szavazat reset (vissza „nem hallgatott” állapotba)");
     rb.onclick = async () => {
       played.delete(c.id); draft.tags.clear(); draft.comment = ""; pending = false; clearTimeout(saveTimer);
       delete verdicts[c.id];
@@ -412,10 +412,7 @@ function logListen(c, side, a){
 function onEnded(c, side){
   const a = document.querySelector(`#main audio[data-v="${side}"]`); if (a) logListen(c, side, a);
   const s = sides(c);
-  if (live() && (c.takes || []).length < 2 && side === s[s.length - 1] && draft && draft.id === c.id && !finals[c.id]) {   // several takes: the owner must pick one ("Ez a jó")
-    played.add(c.id);
-    if (![...draft.tags].some(t => !isPick(t)) && !draft.comment.trim() && !c.suggested) { pending = true; flushSave(); setSaveState("Rendben ✓ (végighallgatva)", "ok"); }
-  }
+
 }
 // Space = stop what plays / start the take played last (owner 2026-12-09: no autoplay, no play-all sequence); the arrows move by hand only.
 function spaceAction(auds, last){
@@ -476,10 +473,6 @@ async function pollStatus(){
 }
 
 ["fSpeaker", "fStatus", "fKind"].forEach(id => $(id).onchange = () => applyFilters(true));
-function paintMode(){ const l = live(); const m = document.querySelector(".mode"); m.className = "mode " + (l ? "live" : "browse");
-  $("modeText").textContent = l ? "Éles review – a döntések és a végighallgatás mentődnek" : "Csak nézelődés – semmi nem mentődik"; }
-$("fLive").checked = localStorage.getItem("tf2hu_live") === "1"; paintMode();
-$("fLive").onchange = () => { localStorage.setItem("tf2hu_live", live() ? "1" : "0"); paintMode(); renderCard(); };
 $("fSearch").oninput = () => applyFilters(true);
 (function(){ const sp = $("split"), saved = localStorage.getItem("tf2hu_sidebar_w");
   if (saved) document.body.style.setProperty("--sw", saved + "px");
