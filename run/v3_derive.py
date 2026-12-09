@@ -107,11 +107,9 @@ def run_derive(ctx: v3_steps.Ctx, rows: list[dict], db_path: Path, size: int = B
     for batch in pl["batches"]:
         if stop():
             break
-        if v3_chain.is_ready(batch, ctx.root):
-            derived += len(batch.ids)
-            continue
-        v3_chain.run_batch(batch, ctx.root, steps)
         wd = v3_chain.batch_dir(batch, ctx.root)
-        _finish(ctx, wd, db_path)
+        if not v3_chain.is_ready(batch, ctx.root):
+            v3_chain.run_batch(batch, ctx.root, steps)
+        _finish(ctx, wd, db_path)               # idempotent: also after a crash between ready.done and the approvals
         derived += len(v3_steps._wd_json(wd, "derived.json"))
     return {"derived": derived, "skipped": pl["skipped"], "batches": [b.id for b in pl["batches"]]}

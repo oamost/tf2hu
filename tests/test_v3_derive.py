@@ -77,3 +77,22 @@ def test_run_derive_twice_does_not_redo_a_finished_batch(tmp_path):
     n = len(cmds)
     v3_derive.run_derive(ctx, list(ctx.rows.values()), db)
     assert len(cmds) == n
+
+
+def test_a_batch_that_became_ready_before_the_crash_is_still_finished_on_resume(tmp_path):
+    ctx, cmds = _ctx(tmp_path)
+    db = _db(tmp_path, [("H-1", "accept", ["változat:C"])])
+    real = v3_derive._finish
+    v3_derive._finish = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("crash after ready.done"))
+    try:
+        try:
+            v3_derive.run_derive(ctx, list(ctx.rows.values()), db)
+        except RuntimeError:
+            pass
+    finally:
+        v3_derive._finish = real
+    assert sqlite3.connect(db).execute("SELECT COUNT(*) FROM verdicts WHERE clip_id='HM-1'").fetchone()[0] == 0     # not approved yet
+    n = len(cmds)
+    v3_derive.run_derive(ctx, list(ctx.rows.values()), db)                                                          # resume: nothing re-run, but finished
+    assert len(cmds) == n and sqlite3.connect(db).execute("SELECT COUNT(*) FROM verdicts WHERE clip_id='HM-1'").fetchone()[0] == 1
+    assert json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))["HM-1"]["auto"] is True
