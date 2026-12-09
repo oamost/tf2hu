@@ -55,6 +55,7 @@
   .players { display:grid; gap:8px; margin:12px 0; }
   .player { display:grid; grid-template-columns:230px 1fr auto; gap:10px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
   .player.main { border-color:var(--acc); } .player.picked { border-color:var(--ok); background:#15291f; }
+  .player.orig { border-left:3px solid var(--acc); } .player.orig .cap { color:var(--acc); } .player.orig button.pick { border-color:var(--acc); }
   .player audio { width:100%; height:34px; } .player small { color:var(--dim); display:block; font-size:12px; }
   .player button.pick.on { background:#1f4a38; border-color:var(--ok); }
   .decide { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:12px 0; }
@@ -120,6 +121,9 @@
 // Három gyakori hiba, jól megkülönböztethető színnel; minden mást a szövegmezőbe.
 const CHIPS = [["újra kell generálni", "c1", "Újragenerálás"], ["kiejtés / rossz szó", "c2", "Kiejtés"], ["érzelemszegény", "c3", "Érzelemszegény"], ["angol maradjon", "c4", "Maradjon az angol"]];
 const isPick = t => typeof t === "string" && t.startsWith("változat:");
+// K-O: the five "original" takes (plain text: no word swap, no alternative emotion tags); A-J keep their letter
+const ORIG_TAKES = "KLMNO";
+const origNum = v => (typeof v === "string" && v.length === 1 && ORIG_TAKES.includes(v)) ? ORIG_TAKES.indexOf(v) + 1 : 0;
 let clips = [], verdicts = {}, fixes = {}, finals = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
 const live = () => $("fLive").checked;   // "Éles review": only then are decisions and listening saved
 let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve(), played = new Set(), seq = null;
@@ -142,6 +146,7 @@ const sides = c => c.suggested ? ["en"] : (c.takes && c.takes.length) ? ["en", .
 function sideLabel(c, v){
   if (v === "en") return ["Eredeti (angol)", c.suggested ? "ez szól a játékban (gépi javaslat: angol marad)" : "hangerő- és hangszín-alap"];
   if (v === "hu") return ["Magyar – végleges", "izolátor + mastering, a játékban is ez szól"];
+  if (origNum(v)) return [`Eredeti ${origNum(v)}`, c.installed === v ? "most ez van bent" : "alternatíva"];
   return [`Magyar – ${v} változat`, c.installed === v ? "most ez van bent" : "alternatíva"];
 }
 
@@ -295,9 +300,10 @@ function renderCard(){
   const pl = el("div", "players");
   sides(c).forEach(name => {
     const picked = draft && draft.tags.has("változat:" + name);
-    const r = el("div", "player" + (name !== "en" ? " main" : "") + (picked ? " picked" : ""));
+    const isOrig = origNum(name) > 0;
+    const r = el("div", "player" + (name !== "en" ? " main" : "") + (picked ? " picked" : "") + (isOrig ? " orig" : ""));
     const [l1, l2] = sideLabel(c, name);
-    const lab = el("div"); lab.append(l1, el("small", null, l2));
+    const lab = el("div", isOrig ? "cap" : null); lab.append(l1, el("small", null, l2));
     const a = el("audio"); a.controls = true; a.preload = "auto"; a.src = audioUrl(c, name); a.dataset.v = name;
     a.addEventListener("play", () => { lastAudio = a; document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); }); });
     a.addEventListener("pause", () => logListen(c, name, a));
