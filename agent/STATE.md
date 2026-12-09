@@ -47,3 +47,4 @@ skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja 
 - Egy klip véglegesítése csak az owner "<beszélő> kész" jelére; tesztek hermetikusak; kis commitok; STATE <= 80 sor.
 - A `rule` oszlopot a fagyott kliplisták (`state/bulk_regen*`, `state/extra_variants`) miatt nem írjuk át; a szöveg futásidőben olvasódik.
 - Amit egy újabb modell/verzió leváltott, azt töröljük (nem archiváljuk). Új mérő csak akkor kapu, ha a saját klipjeinken egyértelműen jobb.
+- **Hangulat-alternatívák (12-09): kész, 8078 szöveg** (`mapping/emotion_alts.tsv`, 100 % fedés, az indítás előtti ellenőrzés kéri). Administrator..Medic kézzel írva, Merasmus..Wheatley gyúrt szomszéd-hangulat táblával (`auto.py`, a scratchpadben) és átnézve. Nyitott owner-döntés: -c végű szavak (francba, franc, harc…) csere/átírás.
