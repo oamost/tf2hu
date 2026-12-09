@@ -57,6 +57,7 @@ def test_full_batch_makes_fifteen_takes_per_line_and_the_swapped_text_rescues_a_
     assert {t["text"] for t in h2["takes"] if t["label"] in "ABCDE"} == {"rossz"} and {t["text"] for t in h2["takes"] if t["label"] in "FGHIJ"} == {"okés"}
     rvc = [c for c in cmds if "pipeline.rvc_batch" in c]                    # ONE model load per batch: one rvc_batch call with every label as a job
     assert len(rvc) == 1 and "--jobs" in rvc[0]
+    assert rvc[0][rvc[0].index("--chunk-size") + 1] == "96"                  # 200 clips of long lines hit CUDA OOM (21 GB) on batches 004/005: smaller chunks, still 5 loads instead of 15
     jobs = json.loads(open(rvc[0][rvc[0].index("--jobs") + 1], encoding="utf-8").read())
     assert [j["name"] for j in jobs] == list("ABCDEFGHIJKLMNO") and all(j["tts_root"].endswith("/raw/" + j["name"]) and j["out_root"].endswith("/converted/" + j["name"]) for j in jobs)
     for tool in ("pipeline.voice_isolator", "run.preview_master"):

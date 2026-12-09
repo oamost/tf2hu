@@ -168,6 +168,9 @@ def _table(ctx: Ctx, batch: Batch, ids: list[str], label: str, wd: Path) -> Path
     return t
 
 
+RVC_JOBS_CHUNK = 96     # clips per model load in the combined call: 200 of the longer lines needed 21 GB (CUDA OOM, batches 004/005); 96 keeps ~5 loads per batch
+
+
 def step_rvc(ctx: Ctx):
     def run(batch: Batch, wd: Path) -> None:
         jobs = [{"name": label, "lines": str(_table(ctx, batch, sorted(ids), label, wd)), "tts_root": str(ctx.dir("raw", label)),
@@ -176,7 +179,7 @@ def step_rvc(ctx: Ctx):
             return
         _write(wd, "rvc_jobs.json", jobs)
         base = [str(ctx.py["rvc"]), "-m", "pipeline.rvc_batch", "--speaker", batch.speaker]
-        if ctx.run_cmd(base + ["--jobs", str(wd / "rvc_jobs.json")]) == 0:      # all labels with one model load
+        if ctx.run_cmd(base + ["--jobs", str(wd / "rvc_jobs.json"), "--chunk-size", str(RVC_JOBS_CHUNK)]) == 0:      # all labels with one model load
             return
         for job in jobs:                                                        # fall back to the proven per-label calls
             cmd = base + ["--lines", job["lines"], "--tts-root", job["tts_root"], "--out-root", job["out_root"]]
