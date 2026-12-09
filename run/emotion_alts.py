@@ -21,11 +21,14 @@ import re
 from pathlib import Path
 
 from common import paths
+from pipeline.drama3_tags import EVENTS
 from run.emotion_tags import ALLOWED, MAX_TAGS, cue_text
 
 ROOT = paths.STATE / "review" / "emotion_alts"
 TABLE = paths.ROOT / "mapping" / "emotion_alts.tsv"
 LOUD_TAGS = {"shouting", "screaming", "emphasis"}   # delivery tags: they follow the English waveform, never rewritten here
+EVENT_TAGS = {tag.strip("[]") for tag, _ in EVENTS}  # sounds (laughs, sighs ...): part of the content, never rewritten here
+FIXED_TAGS = LOUD_TAGS | EVENT_TAGS
 TAG = re.compile(r"\[([^\]]+)\]")
 GROUP = re.compile(r"(?:\[[^\]]+\]\s*)+")
 TOKEN = re.compile(r"\[[^\]]+\]|[^\[\]]+")
@@ -92,9 +95,30 @@ def validate_alt(main: str, alt: str, others: list[str] = ()) -> str | None:
             return f"unknown tag [{unknown[0]}]"
         if sorted(t for t in atags if t in LOUD_TAGS) != sorted(t for t in mtags if t in LOUD_TAGS):
             return f"loudness tag differs in segment {i}"
-        if sorted(t for t in atags if t not in LOUD_TAGS) != sorted(t for t in mtags if t not in LOUD_TAGS):
+        if sorted(t for t in atags if t in EVENT_TAGS) != sorted(t for t in mtags if t in EVENT_TAGS):
+            return f"event tag differs in segment {i}"
+        if sorted(t for t in atags if t not in FIXED_TAGS) != sorted(t for t in mtags if t not in FIXED_TAGS):
             changed = True
     return None if changed else "no emotion tag differs"
+
+
+def rebuild(main: str, spec: str) -> str | None:
+    """The compact form of an alternative -> the full text.  ``spec`` lists the emotion tags per segment: segments split by ``;``,
+    tags inside a segment by ``,``, ``-`` keeps the emotion tags of the main text (``upset;sad``, ``-;worried,confused``).  The words,
+    speaker markers, loudness tags and sound tags of ``main`` stay exactly as they are.  None: wrong segment count / no tag groups."""
+    groups = list(GROUP.finditer(main or ""))
+    parts = [p.strip() for p in (spec or "").split(";")]
+    if not groups or len(groups) != len(parts) or len(groups) != len(parse_segments(main)):
+        return None
+    out, last = [], 0
+    for m, part in zip(groups, parts):
+        tags = TAG.findall(m.group(0))
+        fixed = [t for t in tags if t.strip().lower() in FIXED_TAGS]
+        emotions = [t for t in tags if t.strip().lower() not in FIXED_TAGS] if part in ("", "-") else [x.strip() for x in part.split(",") if x.strip()]
+        lead = m.group(0)[len(m.group(0).rstrip()):]        # the whitespace after the tag group
+        out.append(main[last:m.start()] + "".join(f"[{t}]" for t in emotions + fixed) + lead)
+        last = m.end()
+    return "".join(out) + main[last:]
 
 
 # ---------------------------------------------------------------- sources
@@ -127,6 +151,9 @@ def load_cues() -> dict[str, dict]:
 def prep(out_dir: Path, chunk: int = 200) -> int:
     """Write ``<out_dir>/in/chunk_NNN.tsv``: one row per unique text_a (normal and MvM lines), speakers alphabetical."""
     rows = load_rows()
+    from run.v3_plan import mvm_sources
+    twins = set(mvm_sources(list(rows.values())))        # MvM lines with a normal twin are derived, never synthesised: no alternatives needed
+    rows = {k: r for k, r in rows.items() if r.get("id") not in twins}
     official, cues = load_official(), load_cues()
     ordered = sorted(rows.values(), key=lambda r: ((r.get("speaker") or ""), (r.get("id") or "")))
     unique: dict[str, list] = {}                 # text_a -> [speaker, english, hungarian, cue]
@@ -161,16 +188,31 @@ def apply(in_dir: Path, out_dir: Path, table_path: Path) -> dict[str, int]:
     with the valid alternatives only, and ``<out_dir>/rejected.tsv`` (key, text_a, alt, reason)."""
     from run.tts_batch import read_rows
     texts: dict[str, str] = {}
+    by_chunk: dict[str, list[str]] = {}
     for f in sorted(Path(in_dir).glob("chunk_*.tsv")):
+        by_chunk[f.name] = []
         for r in read_rows(f):
             if (r.get("key") or "").strip():
                 texts.setdefault(r["key"].strip(), r.get("text_a") or "")
+                by_chunk[f.name].append(r["key"].strip())
     props: dict[str, tuple[str, str]] = {}
+
+    def expand(k: str, alt: str) -> str:
+        """A compact alternative (no tag brackets: ``upset;sad``) -> the full text; a full text stays."""
+        alt = (alt or "").strip()
+        if alt and "[" not in alt:
+            return rebuild(texts.get(k, ""), alt) or f"(bad compact form: {alt})"
+        return alt
+
     for f in sorted((Path(out_dir) / "out").glob("chunk_*.tsv")):
         for r in read_rows(f):
             k = (r.get("key") or "").strip()
+            if not k and (r.get("n") or "").strip().isdigit():          # the LLM names a line by its number inside the chunk
+                keys = by_chunk.get(f.name, [])
+                n = int(r["n"].strip())
+                k = keys[n - 1] if 1 <= n <= len(keys) else ""
             if k:
-                props.setdefault(k, ((r.get("alt1") or "").strip(), (r.get("alt2") or "").strip()))
+                props.setdefault(k, (expand(k, r.get("alt1")), expand(k, r.get("alt2"))))
     counts = {"ok": 0, "partial": 0, "rejected": 0, "missing": 0}
     good: dict[str, tuple[str, str]] = {}
     rejected: list[list[str]] = []

@@ -197,3 +197,48 @@ def test_load_alts_round_trip(tmp_path):
     table = tmp_path / "table.tsv"
     table.write_text("text_a\talt1\talt2\n[angry] X\t[upset] X\t\n[calm] Y\t[sad] Y\t[tired] Y\n", encoding="utf-8")
     assert ea.load_alts(table) == {"[angry] X": ("[upset] X", ""), "[calm] Y": ("[sad] Y", "[tired] Y")}
+
+
+# ---------------------------------------------------------------- compact alternatives (the LLM writes only the emotion words)
+def test_rebuild_replaces_emotions_and_keeps_loudness_events_and_markers():
+    assert ea.rebuild(MAIN, "upset;sad") == ALT
+    assert ea.rebuild("<blutarch> [angry][shouting] Maguk ott! [calm][laughs] Hah.", "-;worried") == \
+        "<blutarch> [angry][shouting] Maguk ott! [worried][laughs] Hah."
+    assert ea.rebuild("[angry] Elég.", "worried,confused") == "[worried][confused] Elég."
+
+
+def test_rebuild_refuses_a_wrong_segment_count_or_a_text_without_tags():
+    assert ea.rebuild(MAIN, "upset") is None
+    assert ea.rebuild("Csak szöveg.", "calm") is None
+
+
+def test_validate_alt_rejects_a_changed_event_tag():
+    assert ea.validate_alt("[calm][laughs] Hah.", "[worried] Hah.") == "event tag differs in segment 1"
+
+
+def _write_in_single(root: Path, texts) -> None:
+    (root / "in").mkdir(parents=True)
+    body = ["key\tspeaker\tenglish\thungarian\ttext_a\tcue"] + [f"{ea.key(t)}\tadministrator\t\t\t{t}\t" for t in texts]
+    (root / "in" / "chunk_000.tsv").write_text("\n".join(body) + "\n", encoding="utf-8")
+
+
+def test_apply_accepts_compact_alternatives_by_line_number(tmp_path):
+    _write_in_single(tmp_path, [MAIN, "[calm] Rendben."])
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "chunk_000.tsv").write_text("n\talt1\talt2\n1\tupset;sad\t-;tired\n2\tsad\tbogus\n", encoding="utf-8")
+    counts = ea.apply(tmp_path / "in", tmp_path, tmp_path / "table.tsv")
+    assert counts == {"ok": 1, "partial": 1, "rejected": 0, "missing": 0}
+    table = ea.load_alts(tmp_path / "table.tsv")
+    assert table[MAIN] == (ALT, "[angry][shouting] Maga gyilkos. [tired] Rendben.")
+    assert table["[calm] Rendben."] == ("[sad] Rendben.", "")
+
+
+def test_prep_skips_mvm_lines_that_have_a_normal_twin(tmp_path, monkeypatch):
+    rows = {**ROWS, "ADMIN-0099": {"id": "ADMIN-0099", "speaker": "administrator", "path": "vo/admin/9.wav", "rule": "tts",
+                                   "hungarian": "Csapdába estél!", "text_a": "[sad] Csapdába estél."}}
+    monkeypatch.setattr(ea, "load_rows", lambda: rows)
+    monkeypatch.setattr(ea, "load_official", lambda: {})
+    monkeypatch.setattr(ea, "load_cues", lambda: {})
+    ea.prep(tmp_path, chunk=50)
+    text = (tmp_path / "in" / "chunk_000.tsv").read_text(encoding="utf-8")
+    assert "[sad] Csapdába estél." in text and "[calm] Csapdába estél." not in text   # the MvM twin is derived, not synthesised
