@@ -46,6 +46,12 @@ def reference_english(whisper: dict[str, str], official_tsv: Path) -> dict[str, 
     return out
 
 
+def _load_alts() -> dict:
+    """The alternative emotion tag sets of every line (run.emotion_alts: takes D/I and E/J); a missing table gives {}."""
+    from run import emotion_alts
+    return emotion_alts.load_alts(emotion_alts.TABLE)
+
+
 def _ctx(root: Path, candidates: Path):
     from run import v3_steps, v3_tts
     rows = _load_rows()
@@ -55,6 +61,7 @@ def _ctx(root: Path, candidates: Path):
     ctx = v3_steps.Ctx(root=root, rows=rows, py=v3_steps.default_python(), english=english, tts_mod=v3_tts,
                        candidates_json=candidates, table=read_rows(paths.STATE / "lines.tsv"),
                        ready_json=paths.STATE / "review" / "ready.json")
+    ctx.alts = _load_alts()                        # takes D/I carry alt1, E/J alt2 (run.v3_plan.emotion_variants)
     v3_steps.write_ready(ctx)                      # the dashboard lists every speaker ("0 / N köteg kész") before the first batch finishes
     return ctx, rows
 
@@ -165,7 +172,8 @@ def _status(mk: Path) -> str:
     lines = [f"running:  {'YES (pid ' + str(pid) + ')' if pid else 'no'}",
              f"armed:    {'yes' if (mk / 'ARMED').is_file() else 'no (nothing can run until ./v3.sh start)'}",
              f"stage:    {st.get('stage')}",
-             f"batches:  1. menet normál {done1} / {N1}, 2. menet MvM saját szöveg {ready - done1} / {N2}, 3. menet származtatott MvM {done3} (./v3.sh derive)" + (f", {len(failed)} with a failed step: {', '.join(failed[:6])}" if failed else "")]
+             f"batches:  1. menet normál {done1} / {N1}, 2. menet MvM saját szöveg {ready - done1} / {N2}, 3. menet származtatott MvM {done3} (./v3.sh derive)" + (f", {len(failed)} with a failed step: {', '.join(failed[:6])}" if failed else ""),
+             f"emotion alternatives: {len(_load_alts())} texts"]
     dash = subprocess.run(["curl", "-fs", "-m", "3", "http://127.0.0.1:8765/health"], capture_output=True).returncode == 0
     lines.append(f"dashboard: {'running at http://127.0.0.1:8765/' if dash else 'not running (./review.sh start)'}")
     if st.get("halted"):
@@ -247,9 +255,10 @@ def main(argv=None) -> int:
     if args.cmd == "status":
         print(_status(mk))
     elif args.cmd == "variants":                             # the swap variants of every line, for vetting
-        from run.v3_plan import load_swap_candidates, take_variants
+        from run.v3_plan import emotion_variants, load_swap_candidates
         opts = load_swap_candidates(paths.ROOT / "mapping" / "pron_swaps.tsv")
-        rows = [(r, take_variants(r["text_a"], opts)) for r in _load_rows().values()]
+        alts = _load_alts()
+        rows = [(r, emotion_variants(r["text_a"], opts, alts)) for r in _load_rows().values()]
         rows = [(r, vs) for r, vs in rows if len({t for t, _ in vs}) > 1]
         out = mk / "swapped_lines.tsv"
         with out.open("w", encoding="utf-8", newline="") as fh:
