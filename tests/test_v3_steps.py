@@ -55,7 +55,11 @@ def test_full_batch_makes_fifteen_takes_per_line_and_the_swapped_text_rescues_a_
     assert not h2["unsolved"] and h2["installed"] in "FGHIJ"
     assert [x["label"] for x in data["H-1"]["takes"]][:5] == list("KLMNO")          # the originals come first on the dashboard
     assert {t["text"] for t in h2["takes"] if t["label"] in "ABCDE"} == {"rossz"} and {t["text"] for t in h2["takes"] if t["label"] in "FGHIJ"} == {"okés"}
-    for tool in ("pipeline.rvc_batch", "pipeline.voice_isolator", "run.preview_master"):
+    rvc = [c for c in cmds if "pipeline.rvc_batch" in c]                    # ONE model load per batch: one rvc_batch call with every label as a job
+    assert len(rvc) == 1 and "--jobs" in rvc[0]
+    jobs = json.loads(open(rvc[0][rvc[0].index("--jobs") + 1], encoding="utf-8").read())
+    assert [j["name"] for j in jobs] == list("ABCDEFGHIJKLMNO") and all(j["tts_root"].endswith("/raw/" + j["name"]) and j["out_root"].endswith("/converted/" + j["name"]) for j in jobs)
+    for tool in ("pipeline.voice_isolator", "run.preview_master"):
         assert sum(1 for c in cmds if tool in c) == 15                      # once per label
 
 
@@ -66,7 +70,8 @@ def test_engine_failure_of_one_label_marks_those_takes_bad_not_the_batch(tmp_pat
     data = json.loads((tmp_path / "candidates.json").read_text(encoding="utf-8"))
     e = [t for t in data["H-1"]["takes"] if t["label"] == "E"][0]
     assert not e["passes"] and len(data["H-1"]["takes"]) == 15
-    assert sum(1 for c in cmds if "pipeline.rvc_batch" in c) == 14        # no RVC for the label that produced nothing
+    rvc = [c for c in cmds if "pipeline.rvc_batch" in c][0]
+    assert [j["name"] for j in json.loads(open(rvc[rvc.index("--jobs") + 1], encoding="utf-8").read())] == list("ABCDFGHIJKLMNO")   # no RVC job for E
 
 
 def test_resume_after_gate_failure_does_not_rerun_the_engine(tmp_path):
@@ -226,3 +231,14 @@ def test_alternative_emotion_tags_reach_the_no_reference_takes_of_a_batch(tmp_pa
     assert saved["texts"]["D"] == "[worried] Hol a doki?"                                   # sticky across a resume
     assert all(texts[f"H-1~{lab}"] == main for lab in "KLMNO")                              # the five original takes: plain text, no swap, no alternative
     assert set(saved["takes"]) == set("ABCDEFGHIJ")                                          # the swap statistics never see the original takes
+
+
+def test_a_failing_combined_rvc_call_falls_back_to_one_call_per_label(tmp_path):
+    ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
+    real = ctx.run_cmd
+    ctx.run_cmd = lambda c: (cmds.append(c) or 1) if "--jobs" in c else real(c)
+    batch = Batch("heavy-000", "heavy", ("H-1",))
+    v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
+    rvc = [c for c in cmds if "pipeline.rvc_batch" in c]
+    assert len(rvc) == 16 and "--jobs" in rvc[0] and all("--tts-root" in c for c in rvc[1:])      # the proven per-label path
+    assert v3_chain.is_ready(batch, tmp_path / "v3")

@@ -170,12 +170,18 @@ def _table(ctx: Ctx, batch: Batch, ids: list[str], label: str, wd: Path) -> Path
 
 def step_rvc(ctx: Ctx):
     def run(batch: Batch, wd: Path) -> None:
-        for label, ids in sorted(_labels(wd).items()):
-            table = _table(ctx, batch, sorted(ids), label, wd)
-            cmd = [str(ctx.py["rvc"]), "-m", "pipeline.rvc_batch", "--speaker", batch.speaker, "--lines", str(table),
-                   "--tts-root", str(ctx.dir("raw", label)), "--out-root", str(ctx.dir("converted", label))]
+        jobs = [{"name": label, "lines": str(_table(ctx, batch, sorted(ids), label, wd)), "tts_root": str(ctx.dir("raw", label)),
+                 "out_root": str(ctx.dir("converted", label))} for label, ids in sorted(_labels(wd).items())]
+        if not jobs:
+            return
+        _write(wd, "rvc_jobs.json", jobs)
+        base = [str(ctx.py["rvc"]), "-m", "pipeline.rvc_batch", "--speaker", batch.speaker]
+        if ctx.run_cmd(base + ["--jobs", str(wd / "rvc_jobs.json")]) == 0:      # all labels with one model load
+            return
+        for job in jobs:                                                        # fall back to the proven per-label calls
+            cmd = base + ["--lines", job["lines"], "--tts-root", job["tts_root"], "--out-root", job["out_root"]]
             if ctx.run_cmd(cmd) != 0 and ctx.run_cmd(cmd + ["--chunk-size", "2"]) != 0:
-                raise RuntimeError(f"rvc_batch failed for label {label}")
+                raise RuntimeError(f"rvc_batch failed for label {job['name']}")
     return run
 
 

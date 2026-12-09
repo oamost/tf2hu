@@ -255,15 +255,15 @@ def _safe_stem(row_id: str) -> str:
     return f"{cleaned}_{hashlib.sha1(row_id.encode('utf-8')).hexdigest()[:6]}"
 
 
-def stage_chunk(clips, directory: Path) -> dict[str, Clip]:
+def stage_chunk(clips, directory: Path, keys=None) -> dict[str, Clip]:
     """Symlink ``clips`` into ``directory``; returns ``{staged stem: clip}``."""
     directory = Path(directory)
     if directory.exists():
         shutil.rmtree(directory)
     directory.mkdir(parents=True)
     staged = {}
-    for clip in clips:
-        stem = _safe_stem(clip.row_id)
+    for index, clip in enumerate(clips):
+        stem = _safe_stem(keys[index] if keys else clip.row_id)
         link = directory / (stem + clip.source.suffix.lower())
         try:
             os.symlink(clip.source.resolve(), link)
@@ -369,8 +369,12 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
         params_file: str | Path | None = None, out_root: str | Path | None = None,
         chunk_size: int = CHUNK_SIZE, dry_run: bool = False, state_root=None,
         tts_root=None, input_root=None, converted_root=None, model_root=None,
-        tmp_root=None, params_root=None, converter=None, vram_sampler=None) -> int:
-    """Convert one speaker's clips; returns 0 unless a conversion failed."""
+        tmp_root=None, params_root=None, converter=None, vram_sampler=None, jobs=None) -> int:
+    """Convert one speaker's clips; returns 0 unless a conversion failed.
+
+    ``jobs`` (pipeline v3: one entry per take label, ``{"name", "lines", "tts_root", "out_root"}``) replaces ``lines`` /
+    ``tts_root`` / ``out_root``: the clips of all jobs are pooled, so the model loads once per chunk instead of once per job.
+    The same row id occurs in every job, so the resume record of a job clip is keyed ``<row id>~<job name>``."""
     if not SLUG.match(speaker or ""):
         raise ValueError("speaker must be a lowercase slug")
     if chunk_size < 1:
@@ -379,8 +383,11 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
         raise ValueError("limit must not be negative")
     state = Path(state_root) if state_root is not None else Path(paths.STATE)
     source_table = Path(lines) if lines is not None else state / "lines.tsv"
-    if not source_table.is_file():
-        raise FileNotFoundError(f"lines table not found: {source_table}")
+    sources = ([(str(job["name"]), Path(job["lines"]), job["tts_root"], Path(job["out_root"])) for job in jobs] if jobs
+               else [("", source_table, tts_root, None)])
+    for _name, table_path, _tts, _out in sources:
+        if not table_path.is_file():
+            raise FileNotFoundError(f"lines table not found: {table_path}")
     converted = Path(out_root) if out_root is not None else Path(paths.CONVERTED)
     models = Path(model_root) if model_root is not None else Path(paths.RVC_MODELS)
     tmp = Path(tmp_root) if tmp_root is not None else Path(paths.TMP)
@@ -388,16 +395,23 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
     params = load_params(speaker, params_file, params_root)
     key = params_hash(params)
     split = split_models(models, speaker)        # (human_dir, robot_dir) when the speaker has separate models
-    table = _read_table(source_table)
-    clips, missing = select_clips(table, speaker, tts_root=tts_root,
-                                  input_root=input_root, converted_root=converted)
+    table, clips, missing, record_keys = [], [], [], []
+    for name, table_path, tts_dir, out_dir in sources:
+        rows = _read_table(table_path)
+        found, lost = select_clips(rows, speaker, tts_root=tts_dir, input_root=input_root,
+                                   converted_root=out_dir if out_dir is not None else converted)
+        table += rows
+        clips += found
+        missing += lost
+        record_keys += [f"{clip.row_id}~{name}" if name else clip.row_id for clip in found]
     skip_file = Path(paths.STATE) / "gpu_chain" / "skip_ids.txt"
-    if lines is None and out_root is None and tts_root is None and skip_file.is_file():
+    if not jobs and lines is None and out_root is None and tts_root is None and skip_file.is_file():
         # review-v2 GPU chain: clips about to be regenerated (bulk_regen) are not converted twice
         skip = set(skip_file.read_text(encoding="utf-8").split())
         clips = [clip for clip in clips if clip.row_id not in skip]
+        record_keys = [clip.row_id for clip in clips]
     if limit is not None:
-        clips = clips[:limit]
+        clips, record_keys = clips[:limit], record_keys[:limit]
 
     sidecar = sidecar_path(speaker, state)
     records = read_sidecar(sidecar)
@@ -409,16 +423,16 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
         variants = {"human": (split[0], params, params_hash(params) + ":" + model_tag(split[0])),
                     "robot": (split[1], robot_params, params_hash(robot_params) + ":" + model_tag(split[1]))}
     pending = []
-    for clip in clips:
+    for clip, record_key in zip(clips, record_keys):
         digest = _sha256(clip.source)
         variant = ("robot" if is_robot_clip(clip) else "human") if split else ""
         clip_key = variants[variant][2] if split else key
-        if is_current(records.get(clip.row_id), clip, digest, clip_key):
+        if is_current(records.get(record_key), clip, digest, clip_key):
             continue
-        pending.append((clip, digest, variant))
+        pending.append((clip, digest, variant, record_key))
 
     chunks = []
-    for variant in sorted({v for _c, _d, v in pending}):
+    for variant in sorted({v for _c, _d, v, _k in pending}):
         group = [item for item in pending if item[2] == variant]
         chunks += [group[index:index + chunk_size] for index in range(0, len(group), chunk_size)]
     summary = (f"speaker={speaker} rows={len(table)} selected={len(clips)} "
@@ -445,10 +459,11 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
             c_model, c_params, c_key = variants[variant] if variant else (model_dir, params, key)
             seed = (rvc_seed.derive_line_seed(chunk[0][0].row_id, c_params.seed)
                     if c_params.seed is not None else None)
-            digests = {clip.row_id: digest for clip, digest, _v in chunk}
+            digests = {record_key: digest for _clip, digest, _v, record_key in chunk}
             chunk_start = time.monotonic()
             try:
-                staged = stage_chunk([clip for clip, _digest, _v in chunk], stage)
+                staged = stage_chunk([item[0] for item in chunk], stage, keys=[item[3] for item in chunk])
+                keys_by_stem = {_safe_stem(item[3]): item[3] for item in chunk}
                 out.mkdir(parents=True, exist_ok=True)
                 convert(stage, out, params=c_params, model_dir=c_model, seed=seed)
             except Exception as exc:  # a dead chunk must not stop the rest
@@ -459,7 +474,8 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
             chunk_seconds = time.monotonic() - chunk_start
             share = chunk_seconds / len(chunk)
             for stem, clip in staged.items():
-                digest = digests[clip.row_id]
+                record_key = keys_by_stem[stem]
+                digest = digests[record_key]
                 produced = out / (stem + ".wav")
                 if not produced.is_file():
                     failed += 1
@@ -473,8 +489,8 @@ def run(*, speaker: str, lines: str | Path | None = None, limit: int | None = No
                     print(f"clip={clip.row_id} failed: {exc}")
                     continue
                 seconds = share + (time.monotonic() - finalise_start)
-                records[clip.row_id] = {
-                    "id": clip.row_id, "source_path": str(clip.source),
+                records[record_key] = {
+                    "id": record_key, "source_path": str(clip.source),
                     "source_sha256": digest, "out_path": str(clip.target),
                     "params_hash": c_key, "seconds": f"{seconds:.3f}"}
                 done += 1
@@ -510,6 +526,8 @@ def main(argv=None) -> int:
                         help="state directory (sidecar); default the project state (trial conversions use a scratch one)")
     parser.add_argument("--chunk-size", type=int, default=CHUNK_SIZE,
                         help=f"clips per RVC CLI call (default {CHUNK_SIZE})")
+    parser.add_argument("--jobs", type=Path, default=None,
+                        help="JSON list of {name, lines, tts_root, out_root}: convert all of them with one model load per chunk")
     parser.add_argument("--dry-run", action="store_true",
                         help="print counts only, never touch the GPU")
     args = parser.parse_args(argv)
@@ -523,7 +541,12 @@ def main(argv=None) -> int:
         parser.error(f"parameter file not found: {args.params}")
     if args.lines is not None and not args.lines.is_file():
         parser.error(f"lines table not found: {args.lines}")
-    return run(speaker=args.speaker, lines=args.lines, limit=args.limit,
+    jobs = None
+    if args.jobs is not None:
+        if not args.jobs.is_file():
+            parser.error(f"jobs file not found: {args.jobs}")
+        jobs = json.loads(args.jobs.read_text(encoding="utf-8"))
+    return run(jobs=jobs, speaker=args.speaker, lines=args.lines, limit=args.limit,
                params_file=args.params, out_root=args.out_root, tts_root=args.tts_root,
                chunk_size=args.chunk_size, dry_run=args.dry_run, state_root=args.state_root)
 

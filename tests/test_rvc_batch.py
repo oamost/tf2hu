@@ -423,3 +423,68 @@ def test_write_final_downmixes_and_resamples(tmp_path):
     assert len(samples) == pytest.approx(4800, abs=2)
     assert int(samples.max()) > 1000
     assert list(tmp_path.rglob("*.tmp")) == []
+
+
+# ---------------------------------------------------------------------------
+# Multi-job mode (pipeline v3: all take labels of a batch in one model load)
+# ---------------------------------------------------------------------------
+def make_jobs(env, rows, names=("A", "B")) -> list[dict]:
+    """One TTS root per job with a distinct tone per job, so a mixed-up output is detectable."""
+    jobs = []
+    for k, name in enumerate(names):
+        root = env.tts / name
+        for item in rows:
+            write_wav(root / "heavy" / (item["path"].replace("sound/vo/", "").rsplit(".", 1)[0] + ".wav"), freq=200.0 + 400.0 * k)
+        jobs.append({"name": name, "lines": str(write_table(env, rows, f"lines_{name}.tsv")), "tts_root": str(root),
+                     "out_root": str(env.converted / name)})
+    return jobs
+
+
+class CopyConverter(FakeConverter):
+    """The output of a staged clip is a copy of its input: the target must hold ITS job's source."""
+
+    def __call__(self, stage, out, *, params, model_dir, seed):
+        files = sorted(path for path in Path(stage).iterdir() if path.is_file())
+        self.calls.append({"stems": [p.stem for p in files], "model_dir": Path(model_dir), "seed": seed, "params": params, "index": len(self.calls)})
+        if len(self.calls) - 1 in self.fail_calls:
+            raise RuntimeError("boom")
+        for source in files:
+            (Path(out) / (source.stem + ".wav")).write_bytes(source.read_bytes())
+
+
+def _crossings(path: Path) -> int:
+    with wave.open(str(path), "rb") as stream:
+        data = stream.readframes(stream.getnframes())
+    samples = [int.from_bytes(data[i:i + 2], "little", signed=True) for i in range(0, len(data), 2)]
+    return sum(1 for a, b in zip(samples, samples[1:]) if (a < 0) != (b < 0))
+
+
+def test_jobs_share_one_converter_call_and_every_output_lands_in_its_own_root(env):
+    rows = [row("a"), row("b")]
+    jobs = make_jobs(env, rows)
+    converter = CopyConverter()
+
+    assert rvc_batch.run(speaker="heavy", jobs=jobs, converter=converter, vram_sampler=lambda: None) == 0
+    assert len(converter.calls) == 1 and len(set(converter.calls[0]["stems"])) == 4          # one load, the same row ids do not collide
+    for name in ("a", "b"):
+        low, high = env.converted / "A" / "heavy" / f"{name}.wav", env.converted / "B" / "heavy" / f"{name}.wav"
+        assert _crossings(low) < _crossings(high)                                            # job A holds the low tone, job B the high one
+    assert {r["id"] for r in sidecar_rows(env)} == {"HEAVY-A~A", "HEAVY-B~A", "HEAVY-A~B", "HEAVY-B~B"}
+
+
+def test_second_jobs_run_converts_nothing(env):
+    jobs = make_jobs(env, [row("a")])
+    assert rvc_batch.run(speaker="heavy", jobs=jobs, converter=CopyConverter(), vram_sampler=lambda: None) == 0
+    again = CopyConverter()
+    assert rvc_batch.run(speaker="heavy", jobs=jobs, converter=again, vram_sampler=lambda: None) == 0
+    assert again.calls == []
+
+
+def test_jobs_file_reaches_run_from_the_command_line(env, monkeypatch):
+    jobs = make_jobs(env, [row("a")])
+    target = env.tmp / "jobs.json"
+    target.write_text(json.dumps(jobs), encoding="utf-8")
+    seen = {}
+    monkeypatch.setattr(rvc_batch, "run", lambda **kw: seen.update(kw) or 0)
+    assert rvc_batch.main(["--speaker", "heavy", "--jobs", str(target)]) == 0
+    assert seen["jobs"] == jobs
