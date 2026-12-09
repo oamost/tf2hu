@@ -96,6 +96,13 @@ def build_actions() -> dict:
                 problems.append("mapping/pron_swaps.tsv has fewer than 10 words")
         except Exception as exc:                            # noqa: BLE001 - a broken table must stop the run before the reset
             problems.append(f"mapping/pron_swaps.tsv unreadable: {exc}")
+        try:                                                 # every text with a Drama 3 take needs its two alternative emotion tag sets (takes D/E/I/J)
+            from run import emotion_alts
+            covered, total, missing = emotion_alts.coverage(_load_rows(), _load_alts())
+            if covered < total:
+                problems.append(f"emotion alternatives: {covered} / {total} texts (missing e.g. " + "; ".join(m[:60] for m in missing[:3]) + ")")
+        except Exception as exc:                            # noqa: BLE001 - an unreadable table must stop the run before the reset
+            problems.append(f"emotion alternatives unreadable: {exc}")
         n_lines = sum(1 for _ in open(paths.STATE / "lines.tsv", encoding="utf-8")) if (paths.STATE / "lines.tsv").is_file() else 0
         if n_lines < 12000:
             problems.append(f"state/lines.tsv has {n_lines} lines (expected 12729): rebuild with python -m mapping.lines")

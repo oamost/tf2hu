@@ -257,6 +257,20 @@ def apply(in_dir: Path, out_dir: Path, table_path: Path) -> dict[str, int]:
     return counts
 
 
+def coverage(rows: dict, alts: dict) -> tuple[int, int, list[str]]:
+    """(texts that have both alternatives or cannot carry any, unique texts that get a Drama 3 take, up to 20 missing examples).
+    MvM lines with a normal twin are derived, not synthesised: they do not count (same rule as ``prep``)."""
+    from run.v3_plan import mvm_sources
+    twins = set(mvm_sources(list(rows.values())))
+    texts = sorted({(r.get("text_a") or r.get("tts_text") or "").strip() for r in rows.values() if r.get("id") not in twins} - {""})
+    missing = []
+    for t in texts:
+        a = alts.get(t)
+        if GROUP.search(t) and not (a and a[0] and a[1]):
+            missing.append(t)
+    return len(texts) - len(missing), len(texts), missing[:20]
+
+
 def load_alts(table_path: Path) -> dict[str, tuple[str, str]]:
     """text_a -> (alt1, alt2); missing entries are empty strings, a missing table gives {}."""
     from run.tts_batch import read_rows

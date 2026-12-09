@@ -242,3 +242,15 @@ def test_prep_skips_mvm_lines_that_have_a_normal_twin(tmp_path, monkeypatch):
     ea.prep(tmp_path, chunk=50)
     text = (tmp_path / "in" / "chunk_000.tsv").read_text(encoding="utf-8")
     assert "[sad] Csapdába estél." in text and "[calm] Csapdába estél." not in text   # the MvM twin is derived, not synthesised
+
+
+# ---------------------------------------------------------------- coverage (the run must not start with texts that have no alternatives)
+def test_coverage_counts_texts_with_both_alternatives_skips_mvm_twins_and_untagged_texts():
+    rows = {**ROWS,
+            "ADMIN-0009": {"id": "ADMIN-0009", "speaker": "administrator", "path": "vo/admin/9.wav", "rule": "tts", "hungarian": "Csak szöveg.", "text_a": "Csak szöveg."},
+            "ADMIN-0010": {"id": "ADMIN-0010", "speaker": "administrator", "path": "vo/admin/10.wav", "rule": "tts", "hungarian": "Csapdába estél.", "text_a": "[sad] Csapdába estél."}}
+    alts = {"[angry][shouting] Maga gyilkos.": ("[upset][shouting] Maga gyilkos.", "[sad][shouting] Maga gyilkos."),
+            "[angry] Rendben.": ("[sad] Rendben.", "")}                                   # second alternative missing: not covered
+    covered, total, missing = ea.coverage(rows, alts)
+    # texts: Maga gyilkos (covered), [angry] Rendben (half), "Csak szöveg." (untagged -> covered), [sad] Csapdába (no alt); the MvM twin text is not counted
+    assert (covered, total) == (2, 4) and set(missing) == {"[angry] Rendben.", "[sad] Csapdába estél."}
