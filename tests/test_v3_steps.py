@@ -199,3 +199,11 @@ def test_ready_json_is_optional(tmp_path):
     ctx, _ = _ctx(tmp_path, set("ABCDEFGHIJ"))
     v3_steps.write_ready(ctx)
     assert ctx.ready_json is None and not (tmp_path / "ready.json").exists()
+
+
+def test_ready_json_shows_both_phases_for_speakers_with_mvm_lines(tmp_path):
+    ctx, _ = _two_speaker_ctx(tmp_path, set("ABCDEFGHIJ"))
+    ctx.rows["S-2"] = {**ctx.rows["S-1"], "id": "S-2", "path": "sound/vo/mvm/norm/scout_x.mp3"}
+    v3_steps.write_ready(ctx)
+    data = json.loads(ctx.ready_json.read_text(encoding="utf-8"))
+    assert data["scout"]["reason"] == "normál 0 / 1 · MvM robot 0 / 1 köteg kész" and data["heavy"]["reason"] == "0 / 1 köteg kész"

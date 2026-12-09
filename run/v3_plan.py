@@ -1,7 +1,6 @@
 """Pipeline v3 planner: which lines are synthesised, in which stable batches, with which seeds.
 
-A batch = up to ``size`` lines of ONE speaker (one Drama 3 model load per batch).  Batch ids are stable: speakers are
-ordered busiest first (then by name), lines inside a speaker by id, so a restart always rebuilds the same batches.
+A batch = up to ``size`` lines of ONE speaker (one Drama 3 model load per batch).  Batch ids are stable: fixed alphabetical speaker order, phase 1 normal speech then phase 2 MvM robots, lines by id.
 """
 from __future__ import annotations
 
@@ -31,15 +30,29 @@ def select_rows(rows: list[dict]) -> list[dict]:
     return [r for r in rows if is_speech_tts(r)]
 
 
+def is_mvm(row: dict) -> bool:
+    """A line of the MvM robots (vo/mvm/...): phase 2 of the run (RVC uses the speaker's robot model for them)."""
+    return "/mvm/" in (row.get("path") or "")
+
+
+def phase_of(batch: "Batch") -> int:
+    return 2 if "-mvm-" in batch.id else 1
+
+
 def batches(rows: list[dict], size: int = BATCH_SIZE) -> list[Batch]:
-    by_speaker: dict[str, list[str]] = collections.defaultdict(list)
-    for r in select_rows(rows):
-        by_speaker[r["speaker"]].append(row_key(r))
+    """Fixed order (owner 2026-12-09): phase 1 = the normal speech of every speaker, phase 2 = the MvM robot speech of every speaker;
+    inside a phase the speakers alphabetically (the dashboard's order), lines by id, so a restart always rebuilds the same batches.
+    Batch ids: ``<speaker>-NNN`` (phase 1), ``<speaker>-mvm-NNN`` (phase 2)."""
     out = []
-    for speaker in sorted(by_speaker, key=lambda s: (-len(by_speaker[s]), s)):
-        ids = sorted(by_speaker[speaker])
-        for n, start in enumerate(range(0, len(ids), size)):
-            out.append(Batch(f"{speaker}-{n:03d}", speaker, tuple(ids[start:start + size])))
+    for mvm in (False, True):
+        by_speaker: dict[str, list[str]] = collections.defaultdict(list)
+        for r in select_rows(rows):
+            if is_mvm(r) == mvm:
+                by_speaker[r["speaker"]].append(row_key(r))
+        for speaker in sorted(by_speaker):
+            ids = sorted(by_speaker[speaker])
+            for n, start in enumerate(range(0, len(ids), size)):
+                out.append(Batch(f"{speaker}-{'mvm-' if mvm else ''}{n:03d}", speaker, tuple(ids[start:start + size])))
     return out
 
 

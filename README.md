@@ -33,7 +33,7 @@ Lépésről lépésre: **[docs/PIPELINE-V3.md](docs/PIPELINE-V3.md)**; terv: `do
 | Kiejtési szótár mind a 8375 szóra (`mapping/pron_dictionary.tsv`: verdikt + bizonyíték) | **kész** |
 | Kézzel, mondatban ellenőrzött, természetes szócserék (`mapping/pron_swaps.tsv`, 72 csere, 889 sor; kivétel-oszlop, névelő-egyeztetés) | **kész** |
 | A v3 kód: tervező, köteglánc, TTS (10 take/sor), kapu (Whisper + szó szerinti CTC-hallgató), csere-tanulás, RVC, izolátor, mastering, rangsor, dashboard A–J, indító | **kész, tesztelt (543 teszt), GPU-n még nem futott** |
-| Generálás: 357 köteg × ≤32 sor × 10 take = 111 810 teljes láncú take | **indításra vár** (az owner szavára) |
+| Generálás: 361 köteg (1. menet: normál beszéd 247 köteg, 2. menet: MvM robot 114 köteg; fix ábécé-sorrend) × ≤32 sor × 10 take = 111 810 teljes láncú take | **indításra vár** (az owner szavára) |
 | Owner meghallgatás a dashboardon, véglegesítés, kódolás, telepítés | a generálás közben/után; telepítés csak jóváhagyással |
 
 **Becslés:** 111 810 take × 4–7 mp ≈ **5–9 nap** folyamatos GPU (a V2 tempója még mérés nélkül), ~150 GB lemez; meghallgatandó: ~90–115 óra generált hang, reálisan **25–50 óra** átnézés (a gépi rangsor legjobbja + 2–3 változat soronként).
@@ -118,7 +118,7 @@ A TF2 helyét a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game
 ## Parancsok
 
 ```bash
-./v3.sh status                                                   # fut-e, élesítve-e, szakasz, kész kötegek (x / 357), megállás oka, dashboard
+./v3.sh status                                                   # fut-e, élesítve-e, szakasz, kész kötegek (x / 361), megállás oka, dashboard
 ./v3.sh start [--stop-qwen]                                      # CSAK az owner utasítására: indítás / folytatás (a dashboardot is elindítja)
 ./v3.sh pause                                                    # azonnali, biztonságos leállítás (a dashboard fut tovább; a köteg a következő startnál folytatódik)
 ./v3.sh variants                                                 # a szócserés sorok listája (state/v3/swapped_lines.tsv)
@@ -159,7 +159,7 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 
 | # | Mit | Státusz |
 |---|---|---|
-| V3.1 | A v3 generálás: 357 köteg, soronként 10 take (`./v3.sh start`, az owner szavára) | **indításra vár** |
+| V3.1 | A v3 generálás: 361 köteg két menetben (normál, majd MvM robot), fix ábécé-sorrend, soronként 10 take (`./v3.sh start`, az owner szavára) | **indításra vár** |
 | V3.2 | Owner meghallgatás a dashboardon generálás közben és után | todo |
 | V3.3 | A véglegesítés és a telepítés átállítása a 10 take-re (a `choose`/`finalize` még a review-v2 A/B/C útvonalán megy) | todo (a meghallgatás után) |
 | T.1 | A `line_audit.tsv` jelöltjei (hivatalos angol vs fordítás), SPY-0261 `rvc_only` | todo |

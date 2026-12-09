@@ -17,7 +17,7 @@ def test_batches_are_stable_and_capped():
     first = v3_plan.batches(rows, size=32)
     again = v3_plan.batches(list(reversed(rows)), size=32)
     assert [b.id for b in first] == [b.id for b in again]
-    assert [b.id for b in first] == ["heavy-000", "heavy-001", "heavy-002", "scout-000"]   # busiest speaker first
+    assert [b.id for b in first] == ["heavy-000", "heavy-001", "heavy-002", "scout-000"]   # fixed alphabetical speaker order (the dashboard's)
     assert [len(b.ids) for b in first] == [32, 32, 6, 5]
     assert first[0].ids == tuple(f"H-{n:03d}" for n in range(32))
 
@@ -65,3 +65,21 @@ def test_swaps_fix_the_definite_article():
     assert v3_plan.apply_swaps("[sad] A doktorod halott!", swaps)[0] == "[sad] Az orvosod halott!"
     assert v3_plan.apply_swaps("Az unikornis!", swaps)[0] == "Az egyszarvú!"
     assert v3_plan.apply_swaps("A MESTERLÖVÉSZ!", swaps)[0] == "AZ ORVLÖVÉSZ!"
+
+
+def test_fixed_alphabetical_order_and_two_phases_normal_speech_first_then_mvm_robots():
+    rows = ([_row(f"S-{n:03d}", speaker="scout") for n in range(3)] + [_row(f"A-{n}", speaker="administrator") for n in range(2)]
+            + [{**_row(f"SM-{n}", speaker="scout"), "path": f"vo/mvm/norm/s{n}.mp3"} for n in range(33)]
+            + [{**_row(f"HM-{n}", speaker="heavy"), "path": f"vo/mvm/mght/h{n}.mp3"} for n in range(2)]
+            + [_row("H-0", speaker="heavy"), _row("W-0", speaker="wheatley")])
+    bs = v3_plan.batches(rows, size=32)
+    assert [b.id for b in bs] == ["administrator-000", "heavy-000", "scout-000", "wheatley-000",       # phase 1: every speaker, alphabetical
+                                  "heavy-mvm-000", "scout-mvm-000", "scout-mvm-001"]                   # phase 2: MvM robots, same order
+    assert v3_plan.phase_of(bs[3]) == 1 and v3_plan.phase_of(bs[4]) == 2
+    assert [len(b.ids) for b in bs[4:]] == [2, 32, 1]
+    assert all("HM-" in i or "SM-" in i for b in bs[4:] for i in b.ids) and not any("HM-" in i or "SM-" in i for b in bs[:4] for i in b.ids)
+
+
+def test_phase_numbers_for_the_dashboard_and_the_status():
+    bs = v3_plan.batches([_row("A-1", speaker="administrator"), {**_row("M-1", speaker="medic"), "path": "vo/mvm/norm/m.mp3"}])
+    assert [(b.id, v3_plan.phase_of(b)) for b in bs] == [("administrator-000", 1), ("medic-mvm-000", 2)]

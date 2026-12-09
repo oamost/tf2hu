@@ -154,11 +154,12 @@ def _status(mk: Path) -> str:
     batches = paths.DATA / "v3" / "batches"
     ready = len(list(batches.glob("*/ready.done"))) if batches.is_dir() else 0
     failed = sorted({p.parent.name for p in batches.glob("*/*.failed")}) if batches.is_dir() else []
+    done1 = len([p for p in batches.glob("*/ready.done") if "-mvm-" not in p.parent.name]) if batches.is_dir() else 0
     pid = _loop_pid(mk)
     lines = [f"running:  {'YES (pid ' + str(pid) + ')' if pid else 'no'}",
              f"armed:    {'yes' if (mk / 'ARMED').is_file() else 'no (nothing can run until ./v3.sh start)'}",
              f"stage:    {st.get('stage')}",
-             f"batches:  {ready} / 357 ready" + (f", {len(failed)} with a failed step: {', '.join(failed[:6])}" if failed else "")]
+             f"batches:  {ready} / 361 ready (1. menet normál {done1} / 247, 2. menet MvM robot {ready - done1} / 114)" + (f", {len(failed)} with a failed step: {', '.join(failed[:6])}" if failed else "")]
     dash = subprocess.run(["curl", "-fs", "-m", "3", "http://127.0.0.1:8765/health"], capture_output=True).returncode == 0
     lines.append(f"dashboard: {'running at http://127.0.0.1:8765/' if dash else 'not running (./review.sh start)'}")
     if st.get("halted"):

@@ -234,14 +234,19 @@ def write_ready(ctx: Ctx, extra_done: set[str] = frozenset()) -> None:
     that have just finished (the chain writes its marker only after the step returns)."""
     if ctx.ready_json is None:
         return
-    from run.v3_plan import batches
-    total, done = {}, {}
+    from run.v3_plan import batches, phase_of
+    total, done = {}, {}                              # (speaker, phase) -> count
     for b in batches(list(ctx.rows.values())):
-        total[b.speaker] = total.get(b.speaker, 0) + 1
-        done.setdefault(b.speaker, 0)
+        k = (b.speaker, phase_of(b))
+        total[k] = total.get(k, 0) + 1
+        done.setdefault(k, 0)
         if b.id in extra_done or v3_chain.is_ready(b, ctx.root):
-            done[b.speaker] += 1
-    data = {sp: {"ready": done[sp] == n, "reason": f"{done[sp]} / {n} köteg kész"} for sp, n in sorted(total.items())}
+            done[k] += 1
+    data = {}
+    for sp in sorted({k[0] for k in total}):
+        n1, d1, n2, d2 = total.get((sp, 1), 0), done.get((sp, 1), 0), total.get((sp, 2), 0), done.get((sp, 2), 0)
+        reason = f"{d1} / {n1} köteg kész" if not n2 else f"normál {d1} / {n1} · MvM robot {d2} / {n2} köteg kész"
+        data[sp] = {"ready": d1 == n1 and d2 == n2, "reason": reason}
     ctx.ready_json.parent.mkdir(parents=True, exist_ok=True)
     tmp = ctx.ready_json.with_name(ctx.ready_json.name + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
