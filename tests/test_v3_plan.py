@@ -83,3 +83,24 @@ def test_fixed_alphabetical_order_and_two_phases_normal_speech_first_then_mvm_ro
 def test_phase_numbers_for_the_dashboard_and_the_status():
     bs = v3_plan.batches([_row("A-1", speaker="administrator"), {**_row("M-1", speaker="medic"), "path": "vo/mvm/norm/m.mp3"}])
     assert [(b.id, v3_plan.phase_of(b)) for b in bs] == [("administrator-000", 1), ("medic-mvm-000", 2)]
+
+
+def _txt(i, speaker, text, mvm=False):
+    return {**_row(i, speaker=speaker), "hungarian": text, "tts_text": f"[a] {text}", "path": f"vo/{'mvm/norm/' if mvm else ''}{i}.mp3"}
+
+
+def test_mvm_lines_with_the_text_of_a_normal_line_of_the_same_speaker_are_not_generated_again():
+    rows = [_txt("H-1", "heavy", "Nyomás, fiúk!"), _txt("HM-1", "heavy", "Nyomás fiúk", mvm=True),       # same words (case/punctuation/tags ignored)
+            _txt("HM-2", "heavy", "Ez új sor.", mvm=True), _txt("SM-1", "scout", "Nyomás, fiúk!", mvm=True)]   # other speaker: no normal source
+    assert v3_plan.mvm_sources(rows) == {"HM-1": ["H-1"]}
+    bs = v3_plan.batches(rows)
+    assert [(b.id, b.ids) for b in bs] == [("heavy-000", ("H-1",)), ("heavy-mvm-000", ("HM-2",)), ("scout-mvm-000", ("SM-1",))]
+
+
+def test_rows_without_text_are_never_duplicates():
+    rows = [_row("A-1", speaker="medic"), {**_row("AM-1", speaker="medic"), "path": "vo/mvm/norm/x.mp3"}]
+    assert v3_plan.mvm_sources(rows) == {} and len(v3_plan.batches(rows)) == 2
+
+
+def test_derived_batches_are_phase_three():
+    assert v3_plan.phase_of(v3_plan.Batch("scout-mvmdup-000", "scout", ("X",))) == 3

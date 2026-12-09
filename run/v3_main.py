@@ -150,16 +150,22 @@ def _loop_pid(mk: Path) -> int:
 
 def _status(mk: Path) -> str:
     from common import paths
+    from run.v3_plan import batches as planned, phase_of
+    plan = planned(list(_load_rows().values()))
+    N1, N2 = sum(1 for b in plan if phase_of(b) == 1), sum(1 for b in plan if phase_of(b) == 2)
     st = json.loads((mk / "autopilot.json").read_text(encoding="utf-8")) if (mk / "autopilot.json").is_file() else {"stage": "not started"}
     batches = paths.DATA / "v3" / "batches"
     ready = len(list(batches.glob("*/ready.done"))) if batches.is_dir() else 0
     failed = sorted({p.parent.name for p in batches.glob("*/*.failed")}) if batches.is_dir() else []
-    done1 = len([p for p in batches.glob("*/ready.done") if "-mvm-" not in p.parent.name]) if batches.is_dir() else 0
+    names = [p.parent.name for p in batches.glob("*/ready.done")] if batches.is_dir() else []
+    done1 = len([n for n in names if "-mvm-" not in n and "-mvmdup-" not in n])
+    done3 = len([n for n in names if "-mvmdup-" in n])
+    ready -= done3
     pid = _loop_pid(mk)
     lines = [f"running:  {'YES (pid ' + str(pid) + ')' if pid else 'no'}",
              f"armed:    {'yes' if (mk / 'ARMED').is_file() else 'no (nothing can run until ./v3.sh start)'}",
              f"stage:    {st.get('stage')}",
-             f"batches:  {ready} / 361 ready (1. menet normál {done1} / 247, 2. menet MvM robot {ready - done1} / 114)" + (f", {len(failed)} with a failed step: {', '.join(failed[:6])}" if failed else "")]
+             f"batches:  1. menet normál {done1} / {N1}, 2. menet MvM saját szöveg {ready - done1} / {N2}, 3. menet származtatott MvM {done3} (./v3.sh derive)" + (f", {len(failed)} with a failed step: {', '.join(failed[:6])}" if failed else "")]
     dash = subprocess.run(["curl", "-fs", "-m", "3", "http://127.0.0.1:8765/health"], capture_output=True).returncode == 0
     lines.append(f"dashboard: {'running at http://127.0.0.1:8765/' if dash else 'not running (./review.sh start)'}")
     if st.get("halted"):
@@ -192,7 +198,7 @@ def _stop_loop(mk: Path) -> str:
     return f"killed loop {pid} and its GPU jobs"
 
 
-def _start(mk: Path, stop_qwen: bool) -> int:
+def _start(mk: Path, stop_qwen: bool, mode: str = "run") -> int:
     """The ONLY way the pipeline runs: an explicit start (owner's order through the agent).  Refuses instead of waiting."""
     from common import paths
     from run import v3_actions
@@ -219,7 +225,7 @@ def _start(mk: Path, stop_qwen: bool) -> int:
     (mk / "PAUSE").unlink(missing_ok=True)
     (mk / "ARMED").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " started by ./v3.sh start\n")
     log = open("/tmp/v3_autopilot.log", "a")
-    subprocess.Popen(["setsid", sys.executable, "-m", "run.v3_main", "run"], stdout=log, stderr=log,
+    subprocess.Popen(["setsid", sys.executable, "-m", "run.v3_main", mode], stdout=log, stderr=log,
                      stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
     print("started (log /tmp/v3_autopilot.log)")
     # owner (2026-12-08): while the pipeline runs the dashboard runs too, so the review can happen at any time
@@ -233,7 +239,7 @@ def main(argv=None) -> int:
     from common import paths
     from run.v3_autopilot import Autopilot
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("cmd", choices=("start", "resume", "pause", "status", "variants", "run"))
+    ap.add_argument("cmd", choices=("start", "resume", "pause", "status", "variants", "run", "derive", "derive-run"))
     ap.add_argument("--stop-qwen", action="store_true", help="start: stop the local Qwen server first (owner's permission)")
     args = ap.parse_args(argv)
     mk = paths.STATE / "v3"
@@ -260,6 +266,25 @@ def main(argv=None) -> int:
             print("WARNING: the loop is still alive"); return 1
     elif args.cmd in ("start", "resume"):
         return _start(mk, args.stop_qwen)
+    elif args.cmd == "derive":                               # phase 3 (owner's order, after the normal review): MvM lines from his accepted takes
+        if (mk / "ARMED").is_file() and _loop_pid(mk):
+            print("REFUSED: the pipeline loop is running"); return 2
+        return _start(mk, args.stop_qwen, "derive-run")
+    elif args.cmd == "derive-run":
+        if not (mk / "ARMED").is_file():
+            print("not armed: run ./v3.sh derive (owner's order)"); return 0
+        held = _lock(mk)
+        if held is None:
+            print("another v3 loop is already running"); return 0
+        (mk / "loop.pid").write_text(str(os.getpid()))
+        from run import v3_derive
+        ctx, rows = _ctx(paths.DATA / "v3", paths.STATE / "review" / "candidates.json")
+        summary = v3_derive.run_derive(ctx, list(rows.values()), paths.STATE / "review" / "review.db", stop=lambda: not (mk / "ARMED").is_file())
+        from run import v3_actions
+        v3_actions.write_json_atomic(mk / "derive_report.json", summary)
+        print(f"derived {summary['derived']} lines, skipped {len(summary['skipped'])}")
+        (mk / "ARMED").unlink(missing_ok=True)
+        return 0
     else:                                                    # run: the loop itself (spawned by start only)
         if not (mk / "ARMED").is_file():
             print("not armed: run ./v3.sh start (owner's order)"); return 0

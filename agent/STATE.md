@@ -8,7 +8,7 @@ skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja 
 - A pipeline NEM fut, a törlés megtörtént, indítás csak az owner szavára (`./v3.sh start --stop-qwen`; előtte a `check_text` újra lefut).
 - Nyitott: humor-audit füllel (DeepSeek nem volt elérhető), rövid felkiáltások (Ja!, Igen igen igen!) -> `keep_original` döntés az ownerrel.
 
-- **Sorrend (owner, 12-09): fix ábécé (administrator..wheatley, mint a dashboard), 2 menet: 1. normál beszéd (247 köteg), 2. MvM robot (114 köteg, `<sp>-mvm-NNN`); összesen 361 köteg.**
+- **Sorrend (owner, 12-09): fix ábécé (administrator..wheatley, mint a dashboard), 3 fázis: 1. normál beszéd, 2. a saját szövegű MvM robot-sorok (947 sor, 750 szöveg, `<sp>-mvm-NNN`), 3. az owner által elfogadott normál take-ekből származtatott MvM sorok (2591 sor, `<sp>-mvmdup-NNN`, `./v3.sh derive`); a köteg-számokat a `./v3.sh status` mutatja.**
 
 ## Hol tartunk (2026-12-08 ~06:40): PIPELINE V3 (tiszta lap), az owner teljes felhatalmazásával
 - Owner (12-08): folyamatos munka; a Qwen addig dolgozik, amíg a pipeline el nem indulhat; **a pipeline magától indul** (autopilot: Qwen leállítása -> pilot 100 sor x 5 take -> régi hang törlése -> teljes generálás). Terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`, feladatok: `docs/superpowers/plans/2026-12-08-pipeline-v3.md`.

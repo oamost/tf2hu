@@ -36,18 +36,42 @@ def is_mvm(row: dict) -> bool:
 
 
 def phase_of(batch: "Batch") -> int:
-    return 2 if "-mvm-" in batch.id else 1
+    """1 = normal speech, 2 = MvM robot lines with an own text, 3 = MvM lines derived from an accepted normal take (v3_derive)."""
+    return 3 if "-mvmdup-" in batch.id else 2 if "-mvm-" in batch.id else 1
+
+
+def text_key(row: dict) -> str:
+    """The words of a line, lowercase, without tags, punctuation and case: two lines with the same key say the same thing ('' = no text)."""
+    text = row.get("text_a") or row.get("tts_text") or row.get("hungarian") or ""
+    text = re.sub(r"\[[^\]]*\]|</?[a-z_]+>", " ", text).lower()
+    return " ".join(re.findall(r"[a-záéíóöőúüű0-9]+", text))
+
+
+def mvm_sources(rows: list[dict]) -> dict[str, list[str]]:
+    """{MvM line id: [ids of the normal lines of the SAME speaker with the same words]} - only MvM lines that have such a twin.
+    Their voice is not generated again: it is derived from the accepted take of the normal line (run.v3_derive)."""
+    normal: dict[tuple[str, str], list[str]] = collections.defaultdict(list)
+    for r in select_rows(rows):
+        if not is_mvm(r) and text_key(r):
+            normal[(r["speaker"], text_key(r))].append(row_key(r))
+    out = {}
+    for r in select_rows(rows):
+        if is_mvm(r) and (r["speaker"], text_key(r)) in normal and text_key(r):
+            out[row_key(r)] = sorted(normal[(r["speaker"], text_key(r))])
+    return out
 
 
 def batches(rows: list[dict], size: int = BATCH_SIZE) -> list[Batch]:
     """Fixed order (owner 2026-12-09): phase 1 = the normal speech of every speaker, phase 2 = the MvM robot speech of every speaker;
     inside a phase the speakers alphabetically (the dashboard's order), lines by id, so a restart always rebuilds the same batches.
-    Batch ids: ``<speaker>-NNN`` (phase 1), ``<speaker>-mvm-NNN`` (phase 2)."""
+    Batch ids: ``<speaker>-NNN`` (phase 1), ``<speaker>-mvm-NNN`` (phase 2).  MvM lines that have a normal twin (same speaker, same words) are
+    NOT planned here: they are derived from the owner's accepted normal take (phase 3, run.v3_derive)."""
     out = []
+    twins = mvm_sources(rows)
     for mvm in (False, True):
         by_speaker: dict[str, list[str]] = collections.defaultdict(list)
         for r in select_rows(rows):
-            if is_mvm(r) == mvm:
+            if is_mvm(r) == mvm and row_key(r) not in twins:
                 by_speaker[r["speaker"]].append(row_key(r))
         for speaker in sorted(by_speaker):
             ids = sorted(by_speaker[speaker])

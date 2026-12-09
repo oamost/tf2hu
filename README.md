@@ -33,7 +33,7 @@ Lépésről lépésre: **[docs/PIPELINE-V3.md](docs/PIPELINE-V3.md)**; terv: `do
 | Kiejtési szótár mind a 8375 szóra (`mapping/pron_dictionary.tsv`: verdikt + bizonyíték) | **kész** |
 | Kézzel, mondatban ellenőrzött, természetes szócserék (`mapping/pron_swaps.tsv`, 72 csere, 889 sor; kivétel-oszlop, névelő-egyeztetés) | **kész** |
 | A v3 kód: tervező, köteglánc, TTS (10 take/sor), kapu (Whisper + szó szerinti CTC-hallgató), csere-tanulás, RVC, izolátor, mastering, rangsor, dashboard A–J, indító | **kész, tesztelt (543 teszt), GPU-n még nem futott** |
-| Generálás: 361 köteg (1. menet: normál beszéd 247 köteg, 2. menet: MvM robot 114 köteg; fix ábécé-sorrend) × ≤32 sor × 10 take = 111 810 teljes láncú take | **indításra vár** (az owner szavára) |
+| Generálás három fázisban: 1. normál beszéd (fix ábécé-sorrend), 2. a saját szövegű MvM robot-sorok (10 take, Drama 3, kapu), 3. az owner által elfogadott normál take-ekből származtatott MvM sorok (robot-RVC + izolátor + mastering); a köteg-számokat a `./v3.sh status` mutatja | **indításra vár** (az owner szavára) |
 | Owner meghallgatás a dashboardon, véglegesítés, kódolás, telepítés | a generálás közben/után; telepítés csak jóváhagyással |
 
 **Becslés:** 111 810 take × 4–7 mp ≈ **5–9 nap** folyamatos GPU (a V2 tempója még mérés nélkül), ~150 GB lemez; meghallgatandó: ~90–115 óra generált hang, reálisan **25–50 óra** átnézés (a gépi rangsor legjobbja + 2–3 változat soronként).
@@ -65,8 +65,10 @@ A `rebuild.sh` a review v2 előtti láncot írja le (egy modell/beszélő, nincs
 
 ```
 I. extrakció → II. RVC-tanítás (26 modell: ember + robot) → szöveg: fordítás + tagek + kiejtési szótár + szócserék
-   → v3 köteg: Drama 3 (10 take: A–E eredeti, F–J cserés szöveg) → kapu (Whisper + CTC, csere-tanulás)
-   → IV. RVC → V. izolátor → VI. mastering → rangsor → dashboard (owner választ) → (kódolás → telepítés, owner jóváhagyással)
+   → v3 1–2. fázis: Drama 3 (10 take: A–E eredeti, F–J cserés szöveg) → kapu (Whisper + CTC, csere-tanulás)
+   → IV. RVC → V. izolátor → VI. mastering → rangsor → dashboard (owner választ)
+   → v3 3. fázis (az owner normál meghallgatása után): elfogadott normál take → robot-RVC → izolátor → mastering az MvM klipre
+   → (kódolás → telepítés, owner jóváhagyással)
 ```
 
 Részletesen, számozott lépésekben: [docs/PIPELINE-V3.md](docs/PIPELINE-V3.md). Hibavédelem: minden lépés jelzőfájlokkal folytatható; ha a motor nem ad hangot vagy 3 köteg egymás után hibás, a futás megáll és kiírja az okát;
