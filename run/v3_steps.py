@@ -168,7 +168,7 @@ def _table(ctx: Ctx, batch: Batch, ids: list[str], label: str, wd: Path) -> Path
     return t
 
 
-RVC_JOBS_CHUNK = 96     # clips per model load in the combined call: 200 of the longer lines needed 21 GB (CUDA OOM, batches 004/005); 96 keeps ~5 loads per batch
+RVC_JOBS_CHUNK = 96     # clips per model load in the combined call: 200 of the longer lines needed 21 GB (CUDA OOM, batches 004/005); 96 keeps ~5 loads per batch. The real cause was RVC's per-shape CUDA Graph cache (19 GiB of private pools), now forced off in rvc_convert.build_rvc_env; the cap stays as a cheap bound.
 
 
 def step_rvc(ctx: Ctx):

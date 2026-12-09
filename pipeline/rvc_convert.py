@@ -89,7 +89,14 @@ def build_rvc_env(*, rvc_root: str | Path = DEFAULT_RVC_ROOT,
     tmp = str(Path(tmp_dir).resolve())
     env.update({"TMPDIR": tmp, "TMP": tmp, "TEMP": tmp,
                 "HF_HOME": str(Path(hf_home).resolve()),
-                "PYTHONDONTWRITEBYTECODE": "1", "OPENBLAS_NUM_THREADS": "1"})
+                "PYTHONDONTWRITEBYTECODE": "1", "OPENBLAS_NUM_THREADS": "1",
+                # RVC's CLI enables its per-input-shape CUDA Graph cache by default
+                # (configs/config.py -> tools/cuda_graph.configure_cuda_graph); every
+                # captured graph keeps a private memory pool alive, so one multi-clip
+                # --jobs call accumulates ~19 GiB of private pools and OOMs on long
+                # lines.  Eager is the upstream default (webui.py) and only costs
+                # speed, never audio: force it here.
+                "RVC_CUDA_GRAPH": "0"})
     root = str(Path(rvc_root).resolve())
     existing = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = root + (os.pathsep + existing if existing else "")
