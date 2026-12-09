@@ -62,10 +62,10 @@ def write_auto_approvals(db_path, items, now=None):
         con.executescript(SCHEMA)
         written = 0
         with con:
+            judged = _judged_by_owner(con, [item["clip_id"] for item in items])
             for item in items:
                 clip_id = item["clip_id"]
-                row = con.execute("SELECT tags FROM verdicts WHERE clip_id=?", (clip_id,)).fetchone()
-                if row is not None and AUTO_TAG not in _tags(row[0]):
+                if clip_id in judged:
                     continue
                 tags = json.dumps(["változat:" + item["label"], AUTO_TAG])
                 comment = f"automatikusan a(z) {item['source_id']} normál sorból"
@@ -85,16 +85,29 @@ def write_auto_approvals(db_path, items, now=None):
     return written
 
 
+def _judged_by_owner(con, clip_ids):
+    """Subset of clip_ids judged by the owner: no 'automatikus' tag on the verdict row
+    or on any verdict_log row for the clip (the dashboard may keep a stale auto tag)."""
+    clip_ids = list(clip_ids)
+    if not clip_ids:
+        return set()
+    marks = ",".join("?" * len(clip_ids))
+    out = set()
+    for table in ("verdicts", "verdict_log"):
+        for clip_id, raw in con.execute(
+                f"SELECT clip_id, tags FROM {table} WHERE clip_id IN ({marks})", clip_ids):
+            if AUTO_TAG not in _tags(raw):
+                out.add(clip_id)
+    return out
+
+
 def owner_decided(db_path, clip_ids):
-    """Subset of clip_ids whose verdict row is the owner's (no 'automatikus' tag)."""
+    """Subset of clip_ids judged by the owner (see _judged_by_owner)."""
     clip_ids = list(clip_ids)
     if not clip_ids or not os.path.exists(db_path):
         return set()
-    marks = ",".join("?" * len(clip_ids))
     try:
         with sqlite3.connect(str(db_path)) as con:
-            rows = con.execute(
-                f"SELECT clip_id, tags FROM verdicts WHERE clip_id IN ({marks})", clip_ids).fetchall()
+            return _judged_by_owner(con, clip_ids)
     except sqlite3.Error:
         return set()
-    return {clip_id for clip_id, raw in rows if AUTO_TAG not in _tags(raw)}

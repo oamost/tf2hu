@@ -119,6 +119,52 @@ def test_owner_decided(tmp_path):
     assert vdb.owner_decided(p, []) == set()
 
 
+def test_owner_decided_from_verdict_log_with_stale_auto_tag(tmp_path):
+    p = tmp_path / "review.db"
+    make_db(p, rows=[
+        ("d1", "heavy", "reject", "kiejtés rossz", tags("változat:C", "automatikus"),
+         "2026-12-03T10:00:00+01:00"),
+    ], log=[
+        ("d1", "heavy", "accept", "automatikusan a(z) heavy-1 normál sorból",
+         tags("változat:C", "automatikus"), "2026-12-02T10:00:00+01:00"),
+        ("d1", "heavy", "reject", "kiejtés rossz", tags("kiejtés / rossz szó"),
+         "2026-12-03T10:00:00+01:00"),
+        ("d3", "heavy", "reject", "hangsúly rossz", tags("hangsúly"), "2026-12-03T11:00:00+01:00"),
+    ])
+    assert vdb.owner_decided(p, ["d1", "d2", "d3"]) == {"d1", "d3"}
+    now = "2026-12-09T08:00:00+01:00"
+    items = [{"clip_id": "d1", "speaker": "heavy", "label": "A", "source_id": "heavy-99"}]
+    assert vdb.write_auto_approvals(p, items, now=now) == 0
+    rows, log = read_rows(p)
+    assert rows["d1"]["verdict"] == "reject"
+    assert rows["d1"]["comment"] == "kiejtés rossz"
+    assert json.loads(rows["d1"]["tags"]) == ["változat:C", "automatikus"]
+    assert rows["d1"]["updated_at"] == "2026-12-03T10:00:00+01:00"
+    assert len(log) == 3
+
+
+def test_owner_decided_ignores_automatic_log_rows(tmp_path):
+    p = tmp_path / "review.db"
+    make_db(p, rows=[
+        ("e1", "heavy", "accept", "automatikusan a(z) heavy-2 normál sorból",
+         tags("változat:B", "automatikus"), "2026-12-02T10:00:00+01:00"),
+    ], log=[
+        ("e1", "heavy", "accept", "automatikusan a(z) heavy-1 normál sorból",
+         tags("változat:A", "automatikus"), "2026-12-01T10:00:00+01:00"),
+        ("e1", "heavy", "accept", "automatikusan a(z) heavy-2 normál sorból",
+         tags("változat:B", "automatikus"), "2026-12-02T10:00:00+01:00"),
+    ])
+    assert vdb.owner_decided(p, ["e1"]) == set()
+    now = "2026-12-09T08:00:00+01:00"
+    items = [{"clip_id": "e1", "speaker": "heavy", "label": "E", "source_id": "heavy-10"}]
+    assert vdb.write_auto_approvals(p, items, now=now) == 1
+    rows, log = read_rows(p)
+    assert rows["e1"]["verdict"] == "accept"
+    assert json.loads(rows["e1"]["tags"]) == ["változat:E", "automatikus"]
+    assert rows["e1"]["updated_at"] == now
+    assert [e["clip_id"] for e in log] == ["e1", "e1", "e1"]
+
+
 def test_missing_db_is_empty(tmp_path):
     p = tmp_path / "nincs.db"
     assert vdb.accepted_choices(p) == {}
