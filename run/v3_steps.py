@@ -33,6 +33,7 @@ class Ctx:
     candidates_json: Path | None = None          # state/review/candidates.json
     table: list = field(default_factory=list)    # the full lines table (two-voice rows need it for their second reference)
     swaps: object = None                         # run.v3_swaps.SwapState: the live swap table (text_b is recomputed per batch)
+    alts: dict = field(default_factory=dict)     # {text_a: (alt1, alt2)} alternative emotion tags (run.emotion_alts.load_alts): takes D/I and E/J
     ready_json: Path | None = None               # state/review/ready.json: per speaker "k / N köteg kész" for the dashboard
     check_files: bool = True                     # tests with fake subprocesses switch the mastered-file check off
 
@@ -62,14 +63,14 @@ def _batch_rows(ctx: Ctx, wd: Path, ids: list[str]) -> list[dict]:
             for k, lab in enumerate(LABELS):
                 r.setdefault(f"text_{lab}", r.get("text_a") if k < 5 else r.get("text_b", r.get("text_a")))
         return rows
-    from run.v3_plan import swap_pool, take_variants
+    from run.v3_plan import emotion_variants, swap_pool
     saved, options, info = _wd_json(wd, "variants.json"), ctx.swaps.options(), {}
     for r in rows:
         prev = saved.get(r["id"])
         if prev:
             texts, takes, words = prev["texts"], prev["takes"], prev["words"]
         else:
-            vs = take_variants(r["text_a"], options, len(LABELS))
+            vs = emotion_variants(r["text_a"], options, ctx.alts, len(LABELS))
             texts = {lab: t for lab, (t, _) in zip(LABELS, vs)}
             takes = {lab: [list(c) for c in ch] for lab, (_, ch) in zip(LABELS, vs)}
             words = swap_pool(r["text_a"], options)

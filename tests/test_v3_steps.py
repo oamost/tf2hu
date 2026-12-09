@@ -207,3 +207,19 @@ def test_ready_json_shows_both_phases_for_speakers_with_mvm_lines(tmp_path):
     v3_steps.write_ready(ctx)
     data = json.loads(ctx.ready_json.read_text(encoding="utf-8"))
     assert data["scout"]["reason"] == "normál 0 / 1 · MvM robot 0 / 1 köteg kész" and data["heavy"]["reason"] == "0 / 1 köteg kész"
+
+
+def test_alternative_emotion_tags_reach_the_no_reference_takes_of_a_batch(tmp_path):
+    from run import v3_swaps
+    ctx, _ = _ctx(tmp_path, works=set("ABCDEFGHIJ"))
+    main = "[angry] Hol a doki?"
+    ctx.rows["H-1"] = {**ctx.rows["H-1"], "text_a": main, "text_b": main}
+    ctx.swaps = v3_swaps.SwapState({"doki": ["doktor"]}, tmp_path / "stats.json")
+    ctx.alts = {main: ("[worried] Hol a doki?", "[confused] Hol a doki?")}
+    batch = Batch("heavy-000", "heavy", ("H-1",))
+    v3_chain.run_batch(batch, tmp_path / "v3", v3_steps.make_steps(ctx))
+    texts = json.loads((tmp_path / "v3" / "batches" / "heavy-000" / "texts.json").read_text(encoding="utf-8"))
+    assert [texts[f"H-1~{lab}"] for lab in "ADEFIJ"] == [main, "[worried] Hol a doki?", "[confused] Hol a doki?", "[angry] Hol a doktor?",
+                                                          "[worried] Hol a doktor?", "[confused] Hol a doktor?"]
+    saved = json.loads((tmp_path / "v3" / "batches" / "heavy-000" / "variants.json").read_text(encoding="utf-8"))["H-1"]
+    assert saved["texts"]["D"] == "[worried] Hol a doki?"                                   # sticky across a resume

@@ -218,6 +218,27 @@ def take_variants(text: str, options: dict, n: int = TAKES) -> list[tuple[str, l
     return [vs[(i * len(vs)) // n] for i in range(n)]
 
 
+EMOTION_SLOT = {3: 1, 4: 2}     # position inside a group of five (A-E, F-J) -> alternative tag set; the no-reference takes (D/E, I/J) follow the tags most
+
+
+def emotion_variants(text: str, options: dict, alts: dict, n: int = TAKES) -> list[tuple[str, list[tuple[str, str]]]]:
+    """``take_variants`` plus emotion variety (owner 2026-12-09): takes D and I carry the first alternative tag set of the line
+    (``alts[text] = (alt1, alt2)``, run.emotion_alts), E and J the second.  The alternative has the same words, so the word swaps
+    of that take are re-applied on it: the swap axis (original word A-E, swapped F-J) stays independent and the swap statistics
+    (the ``changed`` lists) are unchanged.  A missing alternative leaves the take on the main tags."""
+    base = take_variants(text, options, n)
+    pair = alts.get(text) or ("", "")
+    out = []
+    for i, (t, changed) in enumerate(base):
+        alt = pair[EMOTION_SLOT[i % 5] - 1] if i % 5 in EMOTION_SLOT else ""
+        if alt:
+            same = [tv for tv, ch in variant_texts(alt, options, 1000) if ch == changed]
+            if same:
+                t = same[0]
+        out.append((t, changed))
+    return out
+
+
 def merge_texts(rows: list[dict], swaps: dict[str, str]) -> list[dict]:
     """The v3 line table: ``text_a`` = the current text (takes A-E), ``text_b`` = the same line with the approved word swaps
     (takes F-J; equal to text_a when no word is swapped), ``swapped`` = "old>new;..." for the dashboard; ``tts_text`` stays text_a."""
