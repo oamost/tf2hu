@@ -473,7 +473,7 @@ DEMOM-0471	mvm/mght/demoman_mvm_m_dominationspy03.mp3	Remélem, nem ijesztett me
 DEMOM-0472	mvm/mght/demoman_mvm_m_eyelandertaunt01.mp3	Csak egyetlen szem maradhat!	[excited]	4.947	8	1.62	LOW	[excited][emphasis][shouting] Csak egyetlen szem maradhat!		
 DEMOM-0473	mvm/mght/demoman_mvm_m_eyelandertaunt02.mp3	Csak egy maradhat!	[excited]	3.884	5	1.29	LOW	[excited][shouting] Csak egy maradhat!		
 DEMOM-0474	mvm/mght/demoman_mvm_m_gibberish01.mp3	A seggedet felrobbantom! Te punk! Á, a fenébe!	[confused][in a hurry tone]	7.751	18	2.32	LOW	[confused][in a hurry tone] A seggedet felrobbantom. [confused][in a hurry tone] Te punk. [confused][in a hurry tone] Á, a fenébe.		
-DEMOM-0475	mvm/mght/demoman_mvm_m_gibberish02.mp3	Én... én!	[confused][in a hurry tone]	3.769	6	1.59	LOW	[confused][in a hurry tone] Én... én.		
+DEMOM-0475	mvm/mght/demoman_mvm_m_gibberish02.mp3	Én... hát én.	[confused][in a hurry tone]	3.769	6	1.59	LOW	[confused][in a hurry tone] Én... hát én.		
 DEMOM-0476	mvm/mght/demoman_mvm_m_gibberish03.mp3	Szeretlek, haver!	[confused][in a hurry tone]	3.836	5	1.30	LOW	[confused][in a hurry tone][emphasis] Szeretlek, haver.		
 DEMOM-0477	mvm/mght/demoman_mvm_m_gibberish04.mp3	Aki jobbnak hiszi magát nálam... hát, annak... más vége lesz!	[confused][in a hurry tone]	5.518	17	3.08	LOW	[confused][in a hurry tone][emphasis] Aki jobbnak hiszi magát nálam... hát, annak... más vége lesz.		
 DEMOM-0478	mvm/mght/demoman_mvm_m_gibberish05.mp3	Mind a kettőtöket! Téged is!	[confused][in a hurry tone]	5.455	9	1.65	LOW	[confused][in a hurry tone][emphasis] Mind a kettőtöket. [confused][in a hurry tone][emphasis] Téged is.		
@@ -806,19 +806,19 @@ DEMOM-0804	mvm/norm/taunts/demoman_mvm_taunts13.mp3	Péppé olvasztalak!	[angry]
 DEMOM-0805	mvm/norm/taunts/demoman_mvm_taunts14.mp3	Puszta kézzel csavarom ki a nyakad!	[angry][shouting]	4.606	11	2.39	LOW	[angry][shouting] Puszta kézzel csavarom ki a nyakad!		
 DEMOM-0806	mvm/norm/taunts/demoman_mvm_taunts15.mp3	Nyelveteken: golyót a pofátokba!	[angry][shouting]	3.064	13	4.24	LOW	[mocking][emphasis] Nyelveteken: golyót a pofátokba.		
 DEMOM-0807	mvm/norm/taunts/demoman_mvm_taunts16.mp3	Bádogdobozba temetik, ami belőled marad!	[angry][shouting]	4.135	15	3.63	LOW	[angry][emphasis] Bádogdobozba temetik, ami belőled marad!		
-DEMOM-0808	taunts/demo/demo_aerobic_01.mp3	Hú! Hú! Ez az! Hoppá, hoppá!	[delighted]	4.788	9	1.88	LOW	[delighted][laughing][emphasis] Hú. [excited][emphasis] Hú. [delighted][emphasis] Ez az. [excited][emphasis] Hoppá, hoppá.		
+DEMOM-0808	taunts/demo/demo_aerobic_01.mp3	Hú. Hopsz. Ez az. Hoppá, naná.	[delighted]	4.788	9	1.88	LOW	[delighted][laughing][emphasis] Hú. [excited][emphasis] Hopsz. [delighted][emphasis] Ez az. [excited][emphasis] Hoppá, naná.		
 DEMOM-0809	taunts/demo/demo_aerobic_02.mp3	Hú-hú! Hú-hú! Óó!	[excited]	3.273	6	1.83	UNMEASURABLE	[excited][emphasis] Hú-hú. [excited][emphasis] Hú-hú. [delighted][laughing][emphasis] Óó.		
 DEMOM-0810	taunts/demo/demo_aerobic_03.mp3	Nyomás, fiúk! Hú! Hú! Ez az! Hú!	[delighted]	5.964	8	1.34	LOW	[delighted][shouting] Nyomás, fiúk! [delighted][laughing][emphasis] Hú. [delighted][emphasis] Hú. [delighted][emphasis] Ez az. [delighted][laughing][emphasis] Hú.		
-DEMOM-0811	taunts/demo/demo_aerobic_05.mp3	Hoppá, hoppá, hoppá, mindenki! Lábakat föl! Úgy! Hohó, igen!	[delighted]	7.479	15	2.01	LOW	[delighted][emphasis] Hoppá, hoppá, hoppá, mindenki. [delighted][emphasis] Lábakat föl. [delighted][emphasis] Úgy. [laughing][emphasis] Hohó, igen.		
+DEMOM-0811	taunts/demo/demo_aerobic_05.mp3	Hoppá, hé, hó, mindenki. Lábakat föl. Úgy. Hohó, igen.	[delighted]	7.479	15	2.01	LOW	[delighted][emphasis] Hoppá, hé, hó, mindenki. [delighted][emphasis] Lábakat föl. [delighted][emphasis] Úgy. [laughing][emphasis] Hohó, igen.		
 DEMOM-0812	taunts/demo/demo_aerobic_11.mp3	Ó, ezt már szeretem! Na? Óó!	[curious]	4.501	9	2.00	LOW	[curious][emphasis] Ó, ezt már szeretem! [curious] Na? [curious][emphasis] Óó!		
 DEMOM-0813	taunts/demo/demo_aerobic_12.mp3	Na, ehhez mit szóltok? Ó, igen!	[curious]	3.195	9	2.82	LOW	[mocking][emphasis] Na, ehhez mit szóltok? [delighted][laughing] Ó, igen.		
 DEMOM-0814	taunts/demo/demo_aerobic_13.mp3	Én vagyok a skót táncgép! Há!	[delighted]	3.404	8	2.35	LOW	[proud][emphasis] Én vagyok a skót táncgép. [laughing] Há.		
 DEMOM-0815	taunts/demo/demo_aerobic_15.mp3	Lángolok, a fenébe is!	[delighted]	2.255	7	3.10	LOW	[delighted] Lángolok, a fenébe is.		
 DEMOM-0816	taunts/demo/demo_aerobic_16.mp3	Ó, átkozottul lángolok!	[delighted]	2.046	8	3.91	LOW	[delighted][laughing] Ó, átkozottul lángolok.		
 DEMOM-0817	taunts/demo/demo_aerobic_17.mp3	Minek nekem két szem, ha ilyen tánclépéseim vannak?!	[curious]	3.926	16	4.08	LOW	[mocking][laughing] Minek nekem két szem, ha ilyen tánclépéseim vannak?		
-DEMOM-0818	taunts/demo/demo_aerobic_24.mp3	Én innen el nem megyek! Nem én! Nem! Óó!	[delighted]	5.650	12	2.12	LOW	[delighted] Én innen el nem megyek. [mocking] Nem én. [mocking] Nem. [tired] Óó.		
+DEMOM-0818	taunts/demo/demo_aerobic_24.mp3	Én innen el nem megyek. Nem én. Eszem ágában sincs. Óó.	[delighted]	5.650	12	2.12	LOW	[delighted] Én innen el nem megyek. [mocking] Nem én. [mocking] Eszem ágában sincs. [tired] Óó.		
 DEMOM-0819	taunts/demo/demo_aerobic_31.mp3	Egy kicsit ebből! Meg abból! És megint ebből!	[delighted]	5.285	13	2.46	LOW	[delighted][laughing] Egy kicsit ebből. [delighted][emphasis] Meg abból. [delighted][laughing] És megint ebből.		
-DEMOM-0820	taunts/demo/demo_aerobic_33.mp3	Ebből egy kicsit! És még ebből! Meg ebből!	[delighted]	5.206	12	2.31	LOW	[delighted][laughing] Ebből egy kicsit. [delighted] És még ebből. [delighted][laughing] Meg ebből.		
+DEMOM-0820	taunts/demo/demo_aerobic_33.mp3	Ebből egy kicsit. Abból is egy cseppet. Meg amabból.	[delighted]	5.206	12	2.31	LOW	[delighted][laughing] Ebből egy kicsit. [delighted] Abból is egy cseppet. [delighted][laughing] Meg amabból.		
 DEMOM-0821	taunts/demo/demo_aerobic_40.mp3	Lábakat föl! Így! Nyomás! Hohó! Ez az!	[delighted]	4.214	11	2.61	LOW	[delighted][emphasis] Lábakat föl. [delighted][emphasis] Így. [delighted][emphasis] Nyomás. [laughing][emphasis] Hohó. [delighted][emphasis] Ez az.		
 DEMOM-0822	taunts/demo/demo_aerobic_boom_02.mp3	És... Robban!	[excited]	1.863	2	1.07	UNMEASURABLE	[excited] És... [excited] Robban!		
 DEMOM-0823	taunts/demo/demo_aerobic_boom_03.mp3	És... robban a bomba!	[excited]	3.665	6	1.64	UNMEASURABLE	[excited] És... [excited][emphasis] robban a bomba.		

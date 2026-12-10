@@ -18,7 +18,7 @@ SOLDI-0016	compmode/cm_soldier_gamewon_rare_09.mp3	Majdnem ott vesztünk a dombo
 SOLDI-0017	compmode/cm_soldier_matchwon_01.mp3	Így kell győzni!	[determined][shouting]	1.515	4	2.64	LOW	[proud][emphasis] Így kell győzni!		
 SOLDI-0018	compmode/cm_soldier_matchwon_02.mp3	Így kell győzni!	[determined][shouting]	1.515	4	2.64	LOW	[proud][emphasis] Így kell győzni!		
 SOLDI-0019	compmode/cm_soldier_matchwon_03.mp3	Nyertünk!	[determined][shouting]	0.914	2	2.19	LOW	[proud][emphasis] Nyertünk!		
-SOLDI-0020	compmode/cm_soldier_matchwon_04.mp3	Nyertünk! Nyertünk!	[determined][shouting]	1.489	4	2.69	LOW	[excited][emphasis] Nyertünk! [excited][emphasis] Nyertünk!		
+SOLDI-0020	compmode/cm_soldier_matchwon_04.mp3	Nyertünk! Győztünk!	[determined][shouting]	1.489	4	2.69	LOW	[excited][emphasis] Nyertünk! [excited][emphasis] Győztünk!		
 SOLDI-0021	compmode/cm_soldier_matchwon_05.mp3	Nyertünk!	[determined][shouting]	1.149	3	2.61	LOW	[excited][emphasis] Nyertünk!		
 SOLDI-0022	compmode/cm_soldier_matchwon_06.mp3	Ú! Esz! Á!	[chuckling]	1.515	3	1.98	LOW	[proud][emphasis] Ú. [proud][emphasis] Esz. [proud][shouting] Á!		
 SOLDI-0023	compmode/cm_soldier_matchwon_07.mp3	Hasra! Győzelmet!	[laughing]	1.228	5	4.07	LOW	[confident] Hasra! [confident] Győzelmet!		
@@ -111,9 +111,9 @@ SOLDI-0109	mvm/mght/soldier_mvm_m_autocappedintelligence02.mp3	Így kell ezt csi
 SOLDI-0110	mvm/mght/soldier_mvm_m_autocappedintelligence03.mp3	Visszaszereztem az aktatáskát!	[worried][shouting]	2.333	10	4.29	LOW	[proud][emphasis] Visszaszereztem az aktatáskát.		
 SOLDI-0111	mvm/mght/soldier_mvm_m_autodejectedtie01.mp3	Elbuktuk, fiúk.	[frustrated][angry]	1.471	5	3.40	LOW	[disappointed][angry] Elbuktuk, fiúk.		
 SOLDI-0112	mvm/mght/soldier_mvm_m_autodejectedtie02.mp3	Nem tűröm a kudarcot a csapatomban.	[frustrated][angry]	2.672	12	4.49	LOW	[angry][contemptuous] Nem tűröm a kudarcot a csapatomban.		
-SOLDI-0113	mvm/mght/soldier_mvm_m_autoonfire01.mp3	Tűz! Tűz! Tűz!	[determined][shouting]	1.784	3	1.68	LOW	[excited][emphasis] Tűz! [emphasis] Tűz! [emphasis] Tűz!		
+SOLDI-0113	mvm/mght/soldier_mvm_m_autoonfire01.mp3	Tűz! Lángok! Ég!	[determined][shouting]	1.784	3	1.68	LOW	[excited][emphasis] Tűz! [emphasis] Lángok! [emphasis] Ég!		
 SOLDI-0114	mvm/mght/soldier_mvm_m_autoonfire02.mp3	Lángolok!	[worried][shouting]	2.255	3	1.33	LOW	[angry][emphasis] Lángolok!		
-SOLDI-0115	mvm/mght/soldier_mvm_m_autoonfire03.mp3	Éget! Éget!	[worried][shouting]	2.568	4	1.56	LOW	[groaning][shouting] Éget! [groaning][shouting] Éget!		
+SOLDI-0115	mvm/mght/soldier_mvm_m_autoonfire03.mp3	Éget. Perzsel!	[worried][shouting]	2.568	4	1.56	LOW	[groaning][shouting] Éget. [groaning][shouting] Perzsel!		
 SOLDI-0116	mvm/mght/soldier_mvm_m_battlecry01.mp3	Előre!	[determined][shouting]	1.183	2	1.69	LOW	[determined][emphasis] Előre!		
 SOLDI-0117	mvm/mght/soldier_mvm_m_battlecry02.mp3	Előre!	[determined][shouting]	0.792	3	3.79	LOW	[confident] Előre.		
 SOLDI-0118	mvm/mght/soldier_mvm_m_battlecry03.mp3	Pokolba velük, fiúk!	[determined][shouting]	1.497	7	4.68	REVIEW	[excited] Pokolba velük, fiúk!		
@@ -221,7 +221,7 @@ SOLDI-0219	mvm/mght/soldier_mvm_m_dominationspy05.mp3	Irány a fürdő, franci!	
 SOLDI-0220	mvm/mght/soldier_mvm_m_dominationspy06.mp3	Fehér zászló? A jenkigolyótól nem véd!	[angry][shouting]	2.803	12	4.28	LOW	[mocking][emphasis] Fehér zászló? [angry][emphasis] A jenkigolyótól nem véd.		
 SOLDI-0221	mvm/mght/soldier_mvm_m_dominationspy07.mp3	Szavakkal ki sem fejezhető, mennyire utálom most Franciaországot!	[disdainful][sarcastic]	2.960	11	3.72	LOW	[contemptuous][angry] Szavakkal ki sem fejezhető, mennyire utálom most Franciaországot.		
 SOLDI-0222	mvm/mght/soldier_mvm_m_dominationspy08.mp3	Bon voyage, pirítós!	[angry][shouting]	1.680	7	4.17	LOW	[mocking] Bon voyage, pirítós!		
-SOLDI-0223	mvm/mght/soldier_mvm_m_go01.mp3	Nyomás, nyomás, nyomás!	[determined][shouting]	1.732	6	3.46	LOW	[determined][emphasis] Nyomás, nyomás, nyomás!		
+SOLDI-0223	mvm/mght/soldier_mvm_m_go01.mp3	Nyomás, mozgás, gyerünk!	[determined][shouting]	1.732	6	3.46	LOW	[determined][emphasis] Nyomás, mozgás, gyerünk!		
 SOLDI-0224	mvm/mght/soldier_mvm_m_go02.mp3	Indulás!	[determined][shouting]	0.766	3	3.92	LOW	[determined] Indulás!		
 SOLDI-0225	mvm/mght/soldier_mvm_m_go03.mp3	Nyomás!	[determined][shouting]	0.896	2	2.23	LOW	[determined] Nyomás!		
 SOLDI-0226	mvm/mght/soldier_mvm_m_goodjob01.mp3	Szép munka!	[determined][shouting]	0.739	3	4.06	LOW	[determined] Szép munka.		
@@ -273,7 +273,7 @@ SOLDI-0271	mvm/mght/soldier_mvm_m_moveup01.mp3	Előre!	[determined][shouting]	0.
 SOLDI-0272	mvm/mght/soldier_mvm_m_moveup02.mp3	Mozgás előre!	[determined][shouting]	1.236	5	4.05	LOW	[determined] Mozgás előre!		
 SOLDI-0273	mvm/mght/soldier_mvm_m_moveup03.mp3	Előre! Mozgás!	[determined][shouting]	1.262	5	3.96	LOW	[determined] Előre. [determined] Mozgás.		
 SOLDI-0274	mvm/mght/soldier_mvm_m_needdispenser01.mp3	Adagolót ide!	[determined][shouting]	1.628	6	3.69	LOW	[determined] Adagolót ide.		
-SOLDI-0275	mvm/mght/soldier_mvm_m_needsentry01.mp3	Ágyút ide!	[determined][shouting]	1.523	5	3.28	LOW	[determined] Ágyút ide.		
+SOLDI-0275	mvm/mght/soldier_mvm_m_needsentry01.mp3	Őrgépágyút ide.	[determined][shouting]	1.523	5	3.28	LOW	[determined] Őrgépágyút ide.		
 SOLDI-0276	mvm/mght/soldier_mvm_m_needteleporter01.mp3	Teleportot ide!	[determined][shouting]	1.758	6	3.41	LOW	[determined] Teleportot ide!		
 SOLDI-0277	mvm/mght/soldier_mvm_m_negativevocalization01.mp3	A fenébe!	[frustrated][shouting]	1.053	4	3.80	LOW	[frustrated] A fenébe.		
 SOLDI-0278	mvm/mght/soldier_mvm_m_negativevocalization02.mp3	Nem!	[frustrated][shouting]	1.210	1	0.83	LOW	[frustrated] Nem.		
@@ -340,9 +340,9 @@ SOLDI-0338	mvm/mght/soldier_mvm_m_robot29.mp3	Telihold van! Megint robottá vál
 SOLDI-0339	mvm/mght/soldier_mvm_m_robot_see_ghost01.mp3	Bíp-bíp! Félek!	[confident][shouting]	1.549	4	2.58	LOW	[confident] Bíp-bíp. [mocking] Félek.		
 SOLDI-0340	mvm/mght/soldier_mvm_m_robot_see_ghost02.mp3	Bíp-búp! Halálra rémültem!	[confident][shouting]	2.307	8	3.47	LOW	[mocking] Bíp-búp! [sarcastic][emphasis] Halálra rémültem!		
 SOLDI-0341	mvm/mght/soldier_mvm_m_robot_see_ghost03.mp3	Ó, ne! Szellem a robot!	[confident][shouting]	2.333	9	3.86	LOW	[mocking] Ó, ne! [mocking] Szellem a robot!		
-SOLDI-0342	mvm/mght/soldier_mvm_m_sentryahead01.mp3	Ágyú elöl!	[determined][shouting]	1.157	5	4.32	LOW	[determined] Ágyú elöl!		
-SOLDI-0343	mvm/mght/soldier_mvm_m_sentryahead02.mp3	Riadó! Ágyú elöl!	[determined][shouting]	1.628	8	4.91	REVIEW	[determined] Riadó! [determined] Ágyú elöl!		
-SOLDI-0344	mvm/mght/soldier_mvm_m_sentryahead03.mp3	Ágyú!	[determined][shouting]	0.922	3	3.25	LOW	[determined] Ágyú!		
+SOLDI-0342	mvm/mght/soldier_mvm_m_sentryahead01.mp3	Őrgépágyú elöl.	[determined][shouting]	1.157	5	4.32	LOW	[determined] Őrgépágyú elöl.		
+SOLDI-0343	mvm/mght/soldier_mvm_m_sentryahead02.mp3	Riadó! Őrgépágyú elöl.	[determined][shouting]	1.628	8	4.91	REVIEW	[determined] Riadó! [determined] Őrgépágyú elöl.		
+SOLDI-0344	mvm/mght/soldier_mvm_m_sentryahead03.mp3	Őrgépágyú.	[determined][shouting]	0.922	3	3.25	LOW	[determined] Őrgépágyú.		
 SOLDI-0345	mvm/mght/soldier_mvm_m_specialcompleted-assistedkill01.mp3	Kösz, katona!	[proud][shouting]	1.001	4	4.00	LOW	[satisfied][confident] Kösz, katona.		
 SOLDI-0346	mvm/mght/soldier_mvm_m_specialcompleted01.mp3	Kritikus!	[proud][shouting]	1.027	3	2.92	LOW	[proud] Kritikus.		
 SOLDI-0347	mvm/mght/soldier_mvm_m_specialcompleted02.mp3	Kritikus!	[proud][shouting]	0.948	3	3.16	LOW	[proud][emphasis] Kritikus!		
@@ -396,9 +396,9 @@ SOLDI-0394	mvm/norm/soldier_mvm_autocappedintelligence02.mp3	Így kell ezt csin�
 SOLDI-0395	mvm/norm/soldier_mvm_autocappedintelligence03.mp3	Visszaszereztem az aktatáskát!	[worried][shouting]	2.271	10	4.40	LOW	[proud][emphasis] Visszaszereztem az aktatáskát.		
 SOLDI-0396	mvm/norm/soldier_mvm_autodejectedtie01.mp3	Elbuktuk, fiúk.	[frustrated][angry]	1.384	5	3.61	LOW	[disappointed][angry] Elbuktuk, fiúk.		
 SOLDI-0397	mvm/norm/soldier_mvm_autodejectedtie02.mp3	Nem tűröm a kudarcot a csapatomban.	[frustrated][angry]	2.600	12	4.62	REVIEW	[angry][contemptuous] Nem tűröm a kudarcot a csapatomban.		
-SOLDI-0398	mvm/norm/soldier_mvm_autoonfire01.mp3	Tűz! Tűz! Tűz!	[determined][shouting]	1.704	3	1.76	LOW	[excited][shouting] Tűz! [shouting] Tűz! [shouting] Tűz!		
+SOLDI-0398	mvm/norm/soldier_mvm_autoonfire01.mp3	Tűz! Lángok! Ég!	[determined][shouting]	1.704	3	1.76	LOW	[excited][shouting] Tűz! [shouting] Lángok! [shouting] Ég!		
 SOLDI-0399	mvm/norm/soldier_mvm_autoonfire02.mp3	Lángolok!	[worried][shouting]	2.185	3	1.37	LOW	[angry][shouting] Lángolok!		
-SOLDI-0400	mvm/norm/soldier_mvm_autoonfire03.mp3	Éget! Éget!	[worried][shouting]	2.486	4	1.61	LOW	[groaning][shouting] Éget! [groaning][shouting] Éget!		
+SOLDI-0400	mvm/norm/soldier_mvm_autoonfire03.mp3	Éget. Perzsel!	[worried][shouting]	2.486	4	1.61	LOW	[groaning][shouting] Éget. [groaning][shouting] Perzsel!		
 SOLDI-0401	mvm/norm/soldier_mvm_battlecry01.mp3	Előre!	[determined][shouting]	1.080	2	1.85	LOW	[determined][shouting] Előre!		
 SOLDI-0402	mvm/norm/soldier_mvm_battlecry02.mp3	Előre!	[determined][shouting]	0.739	3	4.06	LOW	[shouting] Előre!		
 SOLDI-0403	mvm/norm/soldier_mvm_battlecry03.mp3	Pokolba velük, fiúk!	[determined][shouting]	1.455	7	4.81	REVIEW	[excited][shouting] Pokolba velük, fiúk!		
@@ -506,7 +506,7 @@ SOLDI-0504	mvm/norm/soldier_mvm_dominationspy05.mp3	Irány a fürdő, franci!	[d
 SOLDI-0505	mvm/norm/soldier_mvm_dominationspy06.mp3	Fehér zászló? A jenkigolyótól nem véd!	[angry][shouting]	2.657	12	4.52	REVIEW	[mocking] Fehér zászló? [angry][shouting] A jenkigolyótól nem véd!		
 SOLDI-0506	mvm/norm/soldier_mvm_dominationspy07.mp3	Szavakkal ki sem fejezhető, mennyire utálom most Franciaországot!	[disdainful][sarcastic]	2.851	11	3.86	LOW	[disdainful][sarcastic][emphasis] Szavakkal ki sem fejezhető, mennyire utálom most Franciaországot.		
 SOLDI-0507	mvm/norm/soldier_mvm_dominationspy08.mp3	Bon voyage, pirítós!	[angry][shouting]	1.502	7	4.66	REVIEW	[mocking] Bon voyage, pirítós!		
-SOLDI-0508	mvm/norm/soldier_mvm_go01.mp3	Nyomás, nyomás, nyomás!	[determined][shouting]	1.650	6	3.64	LOW	[determined][shouting] Nyomás, nyomás, nyomás!		
+SOLDI-0508	mvm/norm/soldier_mvm_go01.mp3	Nyomás, mozgás, gyerünk!	[determined][shouting]	1.650	6	3.64	LOW	[determined][shouting] Nyomás, mozgás, gyerünk!		
 SOLDI-0509	mvm/norm/soldier_mvm_go02.mp3	Indulás!	[determined][shouting]	0.694	3	4.32	LOW	[determined][emphasis] Indulás!		
 SOLDI-0510	mvm/norm/soldier_mvm_go03.mp3	Nyomás!	[determined][shouting]	0.809	2	2.47	LOW	[determined][emphasis] Nyomás!		
 SOLDI-0511	mvm/norm/soldier_mvm_goodjob01.mp3	Szép munka!	[determined][shouting]	0.668	3	4.49	LOW	[determined][emphasis] Szép munka.		
@@ -558,7 +558,7 @@ SOLDI-0556	mvm/norm/soldier_mvm_moveup01.mp3	Előre!	[determined][shouting]	0.65
 SOLDI-0557	mvm/norm/soldier_mvm_moveup02.mp3	Mozgás előre!	[determined][shouting]	1.159	5	4.31	LOW	[determined][shouting] Mozgás előre!		
 SOLDI-0558	mvm/norm/soldier_mvm_moveup03.mp3	Előre! Mozgás!	[determined][shouting]	1.208	5	4.14	LOW	[determined][shouting] Előre! [determined][shouting] Mozgás!		
 SOLDI-0559	mvm/norm/soldier_mvm_needdispenser01.mp3	Adagolót ide!	[angry][shouting]	1.565	6	3.83	LOW	[determined][emphasis] Adagolót ide.		
-SOLDI-0560	mvm/norm/soldier_mvm_needsentry01.mp3	Ágyút ide!	[determined][shouting]	1.447	5	3.46	LOW	[determined][shouting] Ágyút ide!		
+SOLDI-0560	mvm/norm/soldier_mvm_needsentry01.mp3	Őrgépágyút ide.	[determined][shouting]	1.447	5	3.46	LOW	[determined][shouting] Őrgépágyút ide.		
 SOLDI-0561	mvm/norm/soldier_mvm_needteleporter01.mp3	Teleportot ide!	[angry][shouting]	1.688	6	3.55	LOW	[determined][emphasis] Teleportot ide!		
 SOLDI-0562	mvm/norm/soldier_mvm_negativevocalization01.mp3	A fenébe!	[frustrated][shouting]	0.992	4	4.03	LOW	[frustrated] A fenébe.		
 SOLDI-0563	mvm/norm/soldier_mvm_negativevocalization02.mp3	Nem!	[frustrated][shouting]	1.107	1	0.90	LOW	[frustrated] Nem!		
@@ -625,9 +625,9 @@ SOLDI-0623	mvm/norm/soldier_mvm_robot29.mp3	Telihold van! Megint robottá válto
 SOLDI-0624	mvm/norm/soldier_mvm_robot_see_ghost01.mp3	Bíp-bíp! Félek!	[confident][shouting]	1.480	4	2.70	LOW	[confident] Bíp-bíp. [mocking] Félek.		
 SOLDI-0625	mvm/norm/soldier_mvm_robot_see_ghost02.mp3	Bíp-búp! Halálra rémültem!	[confident][shouting]	2.207	8	3.62	LOW	[confident] Bíp-búp. [mocking] Halálra rémültem.		
 SOLDI-0626	mvm/norm/soldier_mvm_robot_see_ghost03.mp3	Ó, ne! Szellem a robot!	[confident][shouting]	2.257	9	3.99	LOW	[mocking][emphasis] Ó, ne! [mocking][emphasis] Szellem a robot!		
-SOLDI-0627	mvm/norm/soldier_mvm_sentryahead01.mp3	Ágyú elöl!	[determined][shouting]	1.088	5	4.60	REVIEW	[determined][shouting] Ágyú elöl!		
-SOLDI-0628	mvm/norm/soldier_mvm_sentryahead02.mp3	Riadó! Ágyú elöl!	[determined][shouting]	1.549	8	5.16	REVIEW	[determined][shouting] Riadó! [determined][shouting] Ágyú elöl!		
-SOLDI-0629	mvm/norm/soldier_mvm_sentryahead03.mp3	Ágyú!	[determined][shouting]	0.861	3	3.48	LOW	[determined][shouting] Ágyú!		
+SOLDI-0627	mvm/norm/soldier_mvm_sentryahead01.mp3	Őrgépágyú elöl.	[determined][shouting]	1.088	5	4.60	REVIEW	[determined][shouting] Őrgépágyú elöl.		
+SOLDI-0628	mvm/norm/soldier_mvm_sentryahead02.mp3	Riadó! Őrgépágyú elöl.	[determined][shouting]	1.549	8	5.16	REVIEW	[determined][shouting] Riadó! [determined][shouting] Őrgépágyú elöl.		
+SOLDI-0629	mvm/norm/soldier_mvm_sentryahead03.mp3	Őrgépágyú.	[determined][shouting]	0.861	3	3.48	LOW	[determined][shouting] Őrgépágyú.		
 SOLDI-0630	mvm/norm/soldier_mvm_specialcompleted-assistedkill01.mp3	Kösz, katona!	[proud][shouting]	0.934	4	4.28	LOW	[satisfied][confident] Kösz, katona!		
 SOLDI-0631	mvm/norm/soldier_mvm_specialcompleted01.mp3	Kritikus!	[proud][shouting]	0.927	3	3.24	LOW	[proud] Kritikus!		
 SOLDI-0632	mvm/norm/soldier_mvm_specialcompleted02.mp3	Kritikus!	[proud][shouting]	0.876	3	3.42	LOW	[proud][shouting] Kritikus!		
@@ -681,9 +681,9 @@ SOLDI-0679	soldier_autocappedintelligence02.mp3	Így kell ezt csinálni, fiúk!	
 SOLDI-0680	soldier_autocappedintelligence03.mp3	Visszaszereztem az aktatáskát!	[worried][shouting]	2.307	10	4.33	LOW	[proud] Visszaszereztem az aktatáskát.		
 SOLDI-0681	soldier_autodejectedtie01.mp3	Elbuktuk, fiúk.	[frustrated][angry]	1.445	5	3.46	LOW	[disappointed][angry] Elbuktuk, fiúk.		
 SOLDI-0682	soldier_autodejectedtie02.mp3	Nem tűröm a kudarcot a csapatomban.	[frustrated][angry]	2.646	12	4.54	REVIEW	[angry][contemptuous] Nem tűröm a kudarcot a csapatomban.		
-SOLDI-0683	soldier_autoonfire01.mp3	Tűz! Tűz! Tűz!	[determined][shouting]	1.758	3	1.71	LOW	[excited][screaming] Tűz! [screaming] Tűz! [screaming] Tűz!		
+SOLDI-0683	soldier_autoonfire01.mp3	Tűz! Lángok! Ég!	[determined][shouting]	1.758	3	1.71	LOW	[excited][screaming] Tűz! [screaming] Lángok! [screaming] Ég!		
 SOLDI-0684	soldier_autoonfire02.mp3	Lángolok!	[worried][shouting]	2.255	3	1.33	LOW	[angry][shouting] Lángolok!		
-SOLDI-0685	soldier_autoonfire03.mp3	Éget! Éget!	[worried][shouting]	2.568	4	1.56	LOW	[groaning][emphasis] Éget. [groaning][shouting] Éget!		
+SOLDI-0685	soldier_autoonfire03.mp3	Éget. Perzsel!	[worried][shouting]	2.568	4	1.56	LOW	[groaning][emphasis] Éget. [groaning][shouting] Perzsel!		
 SOLDI-0686	soldier_battlecry01.mp3	Előre!	[determined][shouting]	1.131	2	1.77	LOW	[determined][emphasis] Előre.		
 SOLDI-0687	soldier_battlecry02.mp3	Előre!	[determined][shouting]	0.765	3	3.92	LOW	[shouting] Előre!		
 SOLDI-0688	soldier_battlecry03.mp3	Pokolba velük, fiúk!	[determined][shouting]	1.523	7	4.60	REVIEW	[excited][shouting] Pokolba velük, fiúk!		
@@ -697,7 +697,7 @@ SOLDI-0695	soldier_cartgoingbackoffense02.mp3	Előre a kocsival!	[determined][sh
 SOLDI-0696	soldier_cartgoingforwarddefense01.mp3	Ne engedd a kocsit!	[determined][shouting]	1.915	6	3.13	LOW	[determined][emphasis] Ne engedd a kocsit!		
 SOLDI-0697	soldier_cartgoingforwarddefense02.mp3	Tartsátok a frontot! Állítsátok meg!	[determined][shouting]	2.359	11	4.66	REVIEW	[determined][emphasis] Tartsátok a frontot! [angry][emphasis] Állítsátok meg!		
 SOLDI-0698	soldier_cartgoingforwarddefense03.mp3	Állítsátok meg!	[laughing]	1.210	5	4.13	LOW	[angry][emphasis] Állítsátok meg!		
-SOLDI-0699	soldier_cartgoingforwardoffense01.mp3	Mozgás! Mozgás! Mozgás!	[determined][shouting]	1.419	6	4.23	LOW	[determined][emphasis] Mozgás. [determined][emphasis] Mozgás. [determined][shouting] Mozgás!		
+SOLDI-0699	soldier_cartgoingforwardoffense01.mp3	Mozgás. Gyerünk. Nyomás!	[determined][shouting]	1.419	6	4.23	LOW	[determined][emphasis] Mozgás. [determined][emphasis] Gyerünk. [determined][shouting] Nyomás!		
 SOLDI-0700	soldier_cartgoingforwardoffense02.mp3	Toljátok!	[determined][shouting]	0.713	2	2.81	LOW	[determined] Toljátok!		
 SOLDI-0701	soldier_cartgoingforwardoffense03.mp3	Nem látok elég tolást!	[worried][shouting]	1.967	7	3.56	LOW	[angry] Nem látok elég tolást!		
 SOLDI-0702	soldier_cartgoingforwardoffense04.mp3	Toljátok! Ez parancs!	[determined][shouting]	1.575	5	3.17	LOW	[angry][emphasis] Toljátok! [angry][emphasis] Ez parancs!		
@@ -717,7 +717,7 @@ SOLDI-0715	soldier_cartstaycloseoffense02.mp3	A kocsihoz, hölgyeim!	[determined
 SOLDI-0716	soldier_cartstaycloseoffense03.mp3	Mindenki a kocsihoz!	[determined][shouting]	1.732	7	4.04	LOW	[determined][emphasis] Mindenki a kocsihoz!		
 SOLDI-0717	soldier_cartstaycloseoffense04.mp3	A kocsihoz, kukacok!	[determined][shouting]	1.915	6	3.13	LOW	[determined][emphasis] A kocsihoz, kukacok!		
 SOLDI-0718	soldier_cartstaycloseoffense05.mp3	A kocsihoz! Ez parancs!	[determined][shouting]	2.934	7	2.39	LOW	[determined][emphasis] A kocsihoz. [determined][emphasis] Ez parancs.		
-SOLDI-0719	soldier_cartstaycloseoffense06.mp3	A kocsihoz! Tempó, tempó!	[determined][shouting]	1.732	8	4.62	REVIEW	[determined][emphasis] A kocsihoz! [determined][emphasis] Tempó, tempó!		
+SOLDI-0719	soldier_cartstaycloseoffense06.mp3	A kocsihoz! Tempó, gyorsan!	[determined][shouting]	1.732	8	4.62	REVIEW	[determined][emphasis] A kocsihoz! [determined][emphasis] Tempó, gyorsan!		
 SOLDI-0720	soldier_cartstopitdefense01.mp3	Állj a kocsi mellé, az istenit!	[determined][shouting]	2.072	10	4.83	REVIEW	[determined][emphasis] Állj a kocsi mellé, az istenit!		
 SOLDI-0721	soldier_cartstopitdefense02.mp3	A kocsihoz!	[determined][shouting]	1.027	4	3.89	LOW	[determined][emphasis] A kocsihoz!		
 SOLDI-0722	soldier_cartstopitdefense03.mp3	Odaállsz a kocsihoz, vagy én állítalak oda!	[determined][shouting]	3.952	15	3.80	LOW	[determined][emphasis] Odaállsz a kocsihoz, vagy én állítalak oda!		
@@ -825,7 +825,7 @@ SOLDI-0823	soldier_dominationspy05.mp3	Irány a fürdő, franci!	[disdainful][sa
 SOLDI-0824	soldier_dominationspy06.mp3	Fehér zászló? A jenkigolyótól nem véd!	[angry][shouting]	2.829	12	4.24	LOW	[angry][emphasis][doubtful] Fehér zászló? [angry][doubtful][emphasis] A jenkigolyótól nem véd!		
 SOLDI-0825	soldier_dominationspy07.mp3	Szavakkal ki sem fejezhető, mennyire utálom most Franciaországot!	[disdainful][sarcastic]	3.064	11	3.59	LOW	[disdainful][sarcastic] Szavakkal ki sem fejezhető, mennyire utálom most Franciaországot!		
 SOLDI-0826	soldier_dominationspy08.mp3	Bon voyage, pirítós!	[angry][shouting]	1.732	7	4.04	LOW	[angry] Bon voyage, pirítós.		
-SOLDI-0827	soldier_go01.mp3	Nyomás, nyomás, nyomás!	[determined][shouting]	1.706	6	3.52	LOW	[determined][shouting] Nyomás, nyomás, nyomás!		
+SOLDI-0827	soldier_go01.mp3	Nyomás, mozgás, gyerünk!	[determined][shouting]	1.706	6	3.52	LOW	[determined][shouting] Nyomás, mozgás, gyerünk!		
 SOLDI-0828	soldier_go02.mp3	Indulás!	[determined][shouting]	0.765	3	3.92	LOW	[determined][shouting] Indulás!		
 SOLDI-0829	soldier_go03.mp3	Nyomás!	[determined][shouting]	0.844	2	2.37	LOW	[determined][emphasis] Nyomás.		
 SOLDI-0830	soldier_goodjob01.mp3	Ügyes!	[determined][shouting]	0.713	3	4.21	LOW	[satisfied][confident] Ügyes.		
@@ -864,7 +864,7 @@ SOLDI-0862	soldier_item_birdhead_domination01.mp3	Elvertelek, cukornadrág! Kato
 SOLDI-0863	soldier_item_birdhead_domination02.mp3	Elvertelek! Libby, Montana hivatalos madara nevében! Sas-tény, féreg!	[disdainful][sarcastic]	5.024	23	4.58	REVIEW	[mocking][emphasis] Elvertelek! [proud][emphasis] Libby, Montana hivatalos madara nevében! [contemptuous][emphasis] Sas-tény, féreg!		
 SOLDI-0864	soldier_item_birdhead_domination03.mp3	Elvertelek! Az Egyesült Államok Nagy Fejpecsétjének nevében!	[disdainful][sarcastic]	4.161	19	4.57	REVIEW	[proud][emphasis] Elvertelek! [proud][emphasis] Az Egyesült Államok Nagy Fejpecsétjének nevében!		
 SOLDI-0865	soldier_item_birdhead_on_fire01.mp3	Milyen finom illata van a fejemnek!	[excited][shouting]	2.699	12	4.45	LOW	[delighted][excited] Milyen finom illata van a fejemnek!		
-SOLDI-0866	soldier_item_birdhead_on_fire02.mp3	Aú, aú! Brák! Tűz!	[excited][shouting]	2.568	6	2.34	LOW	[groaning][emphasis] Aú, aú. [emphasis] Brák. [panicked, speaking fast][shouting] Tűz!		
+SOLDI-0866	soldier_item_birdhead_on_fire02.mp3	Aú, jaj. Brák. Tűz!	[excited][shouting]	2.568	6	2.34	LOW	[groaning][emphasis] Aú, jaj. [emphasis] Brák. [panicked, speaking fast][shouting] Tűz!		
 SOLDI-0867	soldier_item_birdhead_round_start01.mp3	Visító sas!	[excited][shouting]	3.378	7	2.07	LOW	[proud][shouting] Visító sas!		
 SOLDI-0868	soldier_item_birdhead_round_start02.mp3	Leszállt a sas! Pont a fejemre!	[excited][shouting]	2.934	9	3.07	LOW	[proud][excited] Leszállt a sas! [delighted][shouting] Pont a fejemre!		
 SOLDI-0869	soldier_item_birdhead_round_start03.mp3	Én vagyok a tökéletes madár-harci gépezet!	[excited][shouting]	2.986	15	5.02	REVIEW	[proud][emphasis] Én vagyok a tökéletes madár-harci gépezet!		
@@ -985,7 +985,7 @@ SOLDI-0983	soldier_mvm_robot_sapped01.mp3	Robotot szabotálok!	[determined][shou
 SOLDI-0984	soldier_mvm_robot_sapped02.mp3	Ez a robot le van szabotálva!	[determined][shouting]	1.628	7	4.30	LOW	[worried] Ez a robot le van szabotálva!		
 SOLDI-0985	soldier_mvm_say_ready01.mp3	Kész.	[determined][shouting]	0.870	1	1.15	LOW	[determined][emphasis] Kész.		
 SOLDI-0986	soldier_mvm_say_ready02.mp3	Készen állok.	[determined][shouting]	1.236	4	3.24	LOW	[determined] Készen állok.		
-SOLDI-0987	soldier_mvm_sentry_buster01.mp3	Ágyúrobbantó!	[determined][shouting]	1.288	6	4.66	REVIEW	[determined][emphasis] Ágyúrobbantó!		
+SOLDI-0987	soldier_mvm_sentry_buster01.mp3	Őrgépágyú-robbantó!	[determined][shouting]	1.288	6	4.66	REVIEW	[determined][emphasis] Őrgépágyú-robbantó!		
 SOLDI-0988	soldier_mvm_sentry_buster02.mp3	Robbantó kilőve!	[determined][shouting]	1.732	6	3.46	LOW	[determined] Robbantó kilőve!		
 SOLDI-0989	soldier_mvm_sniper01.mp3	Mesterlövész!	[determined][shouting]	0.739	4	5.41	REVIEW	[determined] Mesterlövész!		
 SOLDI-0990	soldier_mvm_stand_alone01.mp3	Csak te meg én, robotlányok!	[determined][shouting]	2.359	10	4.24	LOW	[mocking][emphasis] Csak te meg én, robotlányok!		
@@ -1015,7 +1015,7 @@ SOLDI-1013	soldier_mvm_wave_end08.mp3	Ezt hívod vereségnek? Ennél nagyobbat i
 SOLDI-1014	soldier_mvm_wave_end09.mp3	Próbálják csak meg még egyszer!	[worried][shouting]	2.124	8	3.77	LOW	[angry] Próbálják csak meg még egyszer!		
 SOLDI-1015	soldier_mvm_wave_end10.mp3	Hát, ez gyorsan elszaródott!	[determined][shouting]	2.437	8	3.28	LOW	[sarcastic] Hát, ez gyorsan elszaródott!		
 SOLDI-1016	soldier_needdispenser01.mp3	Adagoló kell ide!	[determined][shouting]	1.628	6	3.69	LOW	[confident][emphasis] Adagoló kell ide.		
-SOLDI-1017	soldier_needsentry01.mp3	Ágyút ide!	[determined][shouting]	1.497	5	3.34	LOW	[determined][emphasis] Ágyút ide.		
+SOLDI-1017	soldier_needsentry01.mp3	Őrgépágyút ide.	[determined][shouting]	1.497	5	3.34	LOW	[determined][emphasis] Őrgépágyút ide.		
 SOLDI-1018	soldier_needteleporter01.mp3	Teleportot ide!	[determined][shouting]	1.758	6	3.41	LOW	[determined][emphasis] Teleportot ide.		
 SOLDI-1019	soldier_negativevocalization01.mp3	A fenébe!	[frustrated][shouting]	1.027	4	3.89	LOW	[frustrated][calm] A fenébe.		
 SOLDI-1020	soldier_negativevocalization02.mp3	Nem!	[frustrated][shouting]	1.183	1	0.85	LOW	[frustrated][shouting] Nem!		
@@ -1082,9 +1082,9 @@ SOLDI-1080	soldier_robot29.mp3	Telihold van! Megint robottá változtam! Auuu!	[
 SOLDI-1081	soldier_robot_see_ghost01.mp3	Bíp-bíp! Félek!	[confident][shouting]	1.601	4	2.50	LOW	[confident] Bíp-bíp! [confident] Félek!		
 SOLDI-1082	soldier_robot_see_ghost02.mp3	Bíp-búp! Halálra rémültem!	[confident][shouting]	2.255	8	3.55	LOW	[confident] Bíp-búp! [confident] Halálra rémültem!		
 SOLDI-1083	soldier_robot_see_ghost03.mp3	Ó, ne! Szellem a robot!	[confident][shouting]	2.333	9	3.86	LOW	[mocking] Ó, ne! [mocking] Szellem a robot!		
-SOLDI-1084	soldier_sentryahead01.mp3	Ágyú elöl!	[determined][shouting]	1.131	5	4.42	LOW	[determined][emphasis] Ágyú elöl.		
-SOLDI-1085	soldier_sentryahead02.mp3	Riadó! Ágyú elöl!	[determined][shouting]	1.575	8	5.08	REVIEW	[determined][shouting] Riadó! [determined][emphasis] Ágyú elöl.		
-SOLDI-1086	soldier_sentryahead03.mp3	Ágyú!	[determined][shouting]	0.896	3	3.35	LOW	[determined][emphasis] Ágyú.		
+SOLDI-1084	soldier_sentryahead01.mp3	Őrgépágyú elöl.	[determined][shouting]	1.131	5	4.42	LOW	[determined][emphasis] Őrgépágyú elöl.		
+SOLDI-1085	soldier_sentryahead02.mp3	Riadó! Őrgépágyú elöl.	[determined][shouting]	1.575	8	5.08	REVIEW	[determined][shouting] Riadó! [determined][emphasis] Őrgépágyú elöl.		
+SOLDI-1086	soldier_sentryahead03.mp3	Őrgépágyú.	[determined][shouting]	0.896	3	3.35	LOW	[determined][emphasis] Őrgépágyú.		
 SOLDI-1087	soldier_sf12_badmagic01.mp3	Pocsék lakótárs vagy!	[excited][shouting]	1.837	6	3.27	LOW	[angry][emphasis] Pocsék lakótárs vagy!		
 SOLDI-1088	soldier_sf12_badmagic02.mp3	Ó, a nagy fejem!	[excited][shouting]	2.019	7	3.47	LOW	[groaning][emphasis] Ó, a nagy fejem!		
 SOLDI-1089	soldier_sf12_badmagic03.mp3	Ó, az én pici fejem!	[excited][shouting]	2.124	7	3.30	LOW	[groaning][sad] Ó, az én pici fejem!		

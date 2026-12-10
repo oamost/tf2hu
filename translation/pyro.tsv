@@ -30,7 +30,7 @@ PYRO-0028	mvm/mght/pyro_mvm_m_laughshort01.mp3	Hehe!	[delighted][laughing]	0.560
 PYRO-0029	mvm/mght/pyro_mvm_m_medic01.mp3	Doki!	[scared][shouting]	0.748	2	2.67	LOW	[scared] Doki.		
 PYRO-0030	mvm/mght/pyro_mvm_m_moveup01.mp3	Előre! Most!	[determined][shouting]	1.417	4	2.82	LOW	[determined] Előre. [determined] Most.		
 PYRO-0031	mvm/mght/pyro_mvm_m_needdispenser01.mp3	Adagolót!	[worried][shouting]	1.327	4	3.01	LOW	[worried] Adagolót.		
-PYRO-0032	mvm/mght/pyro_mvm_m_needsentry01.mp3	Ágyút ide!	[worried][shouting]	1.357	5	3.68	LOW	[worried] Ágyút ide.		
+PYRO-0032	mvm/mght/pyro_mvm_m_needsentry01.mp3	Őrgépágyút ide!	[worried][shouting]	1.357	5	3.68	LOW	[worried] Őrgépágyút ide!		
 PYRO-0033	mvm/mght/pyro_mvm_m_needteleporter01.mp3	Teleportert!	[worried][shouting]	1.313	4	3.05	LOW	[worried] Teleportert.		
 PYRO-0034	mvm/mght/pyro_mvm_m_negativevocalization01.mp3	Á, dehogy!	[disdainful]	1.667	3	1.80	LOW	[disdainful][emphasis] Á, dehogy.		
 PYRO-0035	mvm/mght/pyro_mvm_m_niceshot01.mp3	Szép lövés!	[proud]	0.837	3	3.58	LOW	[proud][emphasis] Szép lövés.		
@@ -48,7 +48,7 @@ PYRO-0046	mvm/mght/pyro_mvm_m_painsharp05.mp3	Uff!	[surprised][gasping]	1.140	1	
 PYRO-0047	mvm/mght/pyro_mvm_m_painsharp06.mp3	Árrgh!	[surprised][gasping]	1.335	1	0.75	UNMEASURABLE	[surprised][gasping] Árrgh!		
 PYRO-0048	mvm/mght/pyro_mvm_m_painsharp07.mp3	Uhh!	[surprised][gasping]	1.398	1	0.72	UNMEASURABLE	[surprised][gasping] Uhh!		
 PYRO-0049	mvm/mght/pyro_mvm_m_positivevocalization01.mp3	Ez az!	[happy]	0.860	2	2.33	LOW	[happy][emphasis] Ez az.		
-PYRO-0050	mvm/mght/pyro_mvm_m_sentryahead01.mp3	Ágyú! Ott!	[worried][shouting]	1.126	4	3.55	LOW	[worried] Ágyú. [worried] Ott.		
+PYRO-0050	mvm/mght/pyro_mvm_m_sentryahead01.mp3	Őrgépágyú. Ott.	[worried][shouting]	1.126	4	3.55	LOW	[worried] Őrgépágyú. [worried] Ott.		
 PYRO-0051	mvm/mght/pyro_mvm_m_specialcompleted-assistedkill01.mp3	Megcsíptük!	[proud]	0.848	3	3.54	LOW	[proud][emphasis] Megcsíptük.		
 PYRO-0052	mvm/mght/pyro_mvm_m_specialcompleted01.mp3	Hah! Jól megpörköltük!	[proud]	2.264	6	2.65	LOW	[proud][emphasis] Hah. [proud][emphasis] Jól megpörköltük.		
 PYRO-0053	mvm/mght/pyro_mvm_m_standonthepoint01.mp3	Hé! Állj rá a pontra!	[frustrated][shouting]	2.225	6	2.70	LOW	[frustrated][laughing] Hé. [frustrated] Állj rá a pontra.		
@@ -91,7 +91,7 @@ PYRO-0089	mvm/norm/pyro_mvm_laughshort01.mp3	Hehe!	[delighted][laughing]	0.538	2
 PYRO-0090	mvm/norm/pyro_mvm_medic01.mp3	Doki!	[scared][shouting]	0.720	2	2.78	LOW	[scared] Doki.		
 PYRO-0091	mvm/norm/pyro_mvm_moveup01.mp3	Előre! Most!	[determined][shouting]	1.399	4	2.86	LOW	[determined][emphasis] Előre! [determined][emphasis] Most!		
 PYRO-0092	mvm/norm/pyro_mvm_needdispenser01.mp3	Adagolót!	[worried][shouting]	1.287	4	3.11	LOW	[worried] Adagolót!		
-PYRO-0093	mvm/norm/pyro_mvm_needsentry01.mp3	Ágyút ide!	[worried][shouting]	1.325	5	3.77	LOW	[worried] Ágyút ide!		
+PYRO-0093	mvm/norm/pyro_mvm_needsentry01.mp3	Őrgépágyút ide!	[worried][shouting]	1.325	5	3.77	LOW	[worried] Őrgépágyút ide!		
 PYRO-0094	mvm/norm/pyro_mvm_needteleporter01.mp3	Teleportert!	[worried][shouting]	1.274	4	3.14	LOW	[worried] Teleportert.		
 PYRO-0095	mvm/norm/pyro_mvm_negativevocalization01.mp3	Á, dehogy!	[disdainful]	1.644	3	1.82	LOW	[disdainful][emphasis] Á, dehogy.		
 PYRO-0096	mvm/norm/pyro_mvm_niceshot01.mp3	Szép lövés!	[proud]	0.825	3	3.64	LOW	[proud][emphasis] Szép lövés!		
@@ -109,7 +109,7 @@ PYRO-0107	mvm/norm/pyro_mvm_painsharp05.mp3	Uff!	[surprised][gasping]	0.595	1	1.
 PYRO-0108	mvm/norm/pyro_mvm_painsharp06.mp3	Árrgh!	[surprised][gasping]	0.501	1	2.00	UNMEASURABLE	[surprised][gasping] Árrgh!		
 PYRO-0109	mvm/norm/pyro_mvm_painsharp07.mp3	Uhh!	[surprised][gasping]	1.314	1	0.76	UNMEASURABLE	[surprised][gasping] Uhh!		
 PYRO-0110	mvm/norm/pyro_mvm_positivevocalization01.mp3	Ez az!	[happy]	0.832	2	2.40	LOW	[happy][emphasis] Ez az.		
-PYRO-0111	mvm/norm/pyro_mvm_sentryahead01.mp3	Ágyú! Ott!	[worried][shouting]	1.121	4	3.57	LOW	[worried] Ágyú. [worried] Ott.		
+PYRO-0111	mvm/norm/pyro_mvm_sentryahead01.mp3	Őrgépágyú. Ott.	[worried][shouting]	1.121	4	3.57	LOW	[worried] Őrgépágyú. [worried] Ott.		
 PYRO-0112	mvm/norm/pyro_mvm_specialcompleted-assistedkill01.mp3	Megcsíptük!	[proud]	0.830	3	3.61	LOW	[proud][emphasis] Megcsíptük.		
 PYRO-0113	mvm/norm/pyro_mvm_specialcompleted01.mp3	Hah! Jól megpörköltük!	[proud]	2.242	6	2.68	LOW	[proud] Hah. [proud][emphasis] Jól megpörköltük.		
 PYRO-0114	mvm/norm/pyro_mvm_standonthepoint01.mp3	Hé! Állj rá a pontra!	[frustrated][shouting]	2.212	6	2.71	LOW	[frustrated][laughing] Hé. [frustrated] Állj rá a pontra.		
@@ -152,7 +152,7 @@ PYRO-0150	pyro_laughshort01.mp3	Hehe!	[delighted][laughing]	0.557	2	3.59	UNMEASU
 PYRO-0151	pyro_medic01.mp3	Doki!	[scared][shouting]	0.765	2	2.61	LOW	[scared] Doki!		
 PYRO-0152	pyro_moveup01.mp3	Előre! Most!	[determined][shouting]	1.445	4	2.77	LOW	[determined] Előre! [determined] Most!		
 PYRO-0153	pyro_needdispenser01.mp3	Adagolót!	[worried][shouting]	1.288	4	3.11	LOW	[worried] Adagolót.		
-PYRO-0154	pyro_needsentry01.mp3	Ágyút ide!	[worried][shouting]	1.340	5	3.73	LOW	[worried] Ágyút ide!		
+PYRO-0154	pyro_needsentry01.mp3	Őrgépágyút ide!	[worried][shouting]	1.340	5	3.73	LOW	[worried] Őrgépágyút ide!		
 PYRO-0155	pyro_needteleporter01.mp3	Teleportert!	[worried][shouting]	1.314	4	3.04	LOW	[worried] Teleportert.		
 PYRO-0156	pyro_negativevocalization01.mp3	Á, dehogy!	[disdainful]	1.941	3	1.55	LOW	[disdainful][calm] Á, dehogy.		
 PYRO-0157	pyro_niceshot01.mp3	Szép lövés!	[proud]	0.844	3	3.55	LOW	[proud] Szép lövés!		
@@ -170,7 +170,7 @@ PYRO-0168	pyro_painsharp05.mp3	Uff!	[surprised][gasping]	0.452	1	2.21	UNMEASURAB
 PYRO-0169	pyro_painsharp06.mp3	Árrgh!	[surprised][gasping]	0.478	1	2.09	UNMEASURABLE	[surprised][gasping] Árrgh!		
 PYRO-0170	pyro_painsharp07.mp3	Uhh!	[surprised][gasping]	0.426	1	2.35	UNMEASURABLE	[surprised][gasping] Uhh!		
 PYRO-0171	pyro_positivevocalization01.mp3	Ez az!	[happy]	0.922	2	2.17	LOW	[happy] Ez az!		
-PYRO-0172	pyro_sentryahead01.mp3	Ágyú! Ott!	[worried][shouting]	1.262	4	3.17	LOW	[worried] Ágyú. [worried] Ott.		
+PYRO-0172	pyro_sentryahead01.mp3	Őrgépágyú. Ott.	[worried][shouting]	1.262	4	3.17	LOW	[worried] Őrgépágyú. [worried] Ott.		
 PYRO-0173	pyro_sf13_spell_generic01.mp3	Démonok, ébredjetek!	[excited][shouting]	2.463	7	2.84	LOW	[excited] Démonok, ébredjetek!		
 PYRO-0174	pyro_sf13_spell_generic02.mp3	Villám, sújts le!	[excited][shouting]	1.053	4	3.80	LOW	[excited] Villám, sújts le!		
 PYRO-0175	pyro_sf13_spell_generic03.mp3	Repülök!	[excited][shouting]	0.975	3	3.08	LOW	[excited][emphasis] Repülök!		
@@ -192,7 +192,7 @@ PYRO-0190	taunts/pyro/pyro_taunt_dosi_end_05.mp3	Még egy kör?	[happy][curious]
 PYRO-0191	taunts/pyro/pyro_taunt_dosi_end_09.mp3	Hopp!	[happy]	1.079	1	0.93	LOW	[happy][emphasis] Hopp!		
 PYRO-0192	taunts/pyro/pyro_taunt_dosi_int_01.mp3	Körbe-körbe!	[happy]	1.288	4	3.11	LOW	[happy] Körbe-körbe!		
 PYRO-0193	taunts/pyro/pyro_taunt_dosi_int_07.mp3	Na, gyere!	[happy]	1.131	3	2.65	LOW	[happy] Na, gyere!		
-PYRO-0194	taunts/pyro/pyro_taunt_dosi_int_14.mp3	Pördülj, pördülj!	[happy]	1.340	4	2.99	LOW	[happy][emphasis] Pördülj, pördülj!		
+PYRO-0194	taunts/pyro/pyro_taunt_dosi_int_14.mp3	Pördülj, forogj!	[happy]	1.340	4	2.99	LOW	[happy][emphasis] Pördülj, forogj!		
 PYRO-0195	taunts/pyro/pyro_taunt_dosi_int_16.mp3	Gyere ide!	[happy]	1.105	4	3.62	LOW	[happy] Gyere ide!		
 PYRO-0196	taunts/pyro/pyro_taunt_exert_12.mp3	Hoppá!	[determined][groaning]	0.739	2	2.71	UNMEASURABLE	[determined][groaning] Hoppá!		
 PYRO-0197	taunts/pyro/pyro_taunt_flip_admire_01.mp3	Hipp-hipp, hurrá!	[proud]	0.948	4	4.22	LOW	[proud] Hipp-hipp, hurrá!		
