@@ -220,12 +220,36 @@ def take_variants(text: str, options: dict, n: int = TAKES) -> list[tuple[str, l
 
 EMOTION_SLOT = {3: 1, 4: 2}     # position inside a group of five (A-E, F-J) -> alternative tag set; the no-reference takes (D/E, I/J) follow the tags most
 
+LOUD_TAGS = ("shouting", "screaming")          # the TTS shouts too often (owner 2026-12-10): the no-reference takes never carry them
+_TAG_GROUP = re.compile(r"\[[^\[\]]+\](?:[ \t]*\[[^\[\]]+\])*")     # adjacent tags, e.g. "[angry][shouting]" or "[proud][emphasis][shouting]"
+_TAG_PART = re.compile(r"([ \t]*)\[([^\[\]]+)\]")
+
+
+def no_shout(text: str) -> str:
+    """Drop the loudness of a text: in every tag group a [shouting]/[screaming] tag becomes [emphasis], or is removed when the
+    group already has [emphasis] (no duplicate, no doubled loudness).  Other tags, the words and the <speaker> markers stay."""
+    def fix(match: re.Match) -> str:
+        parts = _TAG_PART.findall(match.group(0))
+        if not any(tag.strip().lower() in LOUD_TAGS for _, tag in parts):
+            return match.group(0)
+        has_emphasis = any(tag.strip().lower() == "emphasis" for _, tag in parts)
+        out = []
+        for sep, tag in parts:
+            if tag.strip().lower() in LOUD_TAGS:
+                if has_emphasis:
+                    continue                       # the group already has [emphasis]: drop the loud tag with its separator
+                tag = "emphasis"
+            out.append(f"{sep}[{tag}]")
+        return "".join(out)
+    return _TAG_GROUP.sub(fix, text)
+
 
 def emotion_variants(text: str, options: dict, alts: dict, n: int = TAKES) -> list[tuple[str, list[tuple[str, str]]]]:
     """``take_variants`` plus emotion variety (owner 2026-12-09): takes D and I carry the first alternative tag set of the line
     (``alts[text] = (alt1, alt2)``, run.emotion_alts), E and J the second.  The alternative has the same words, so the word swaps
     of that take are re-applied on it: the swap axis (original word A-E, swapped F-J) stays independent and the swap statistics
-    (the ``changed`` lists) are unchanged.  A missing alternative leaves the take on the main tags."""
+    (the ``changed`` lists) are unchanged.  A missing alternative leaves the take on the main tags.  The no-reference takes
+    never shout (``no_shout``), with or without an alternative; the other takes are unchanged."""
     base = take_variants(text, options, n)
     pair = alts.get(text) or ("", "")
     out = []
@@ -235,6 +259,8 @@ def emotion_variants(text: str, options: dict, alts: dict, n: int = TAKES) -> li
             same = [tv for tv, ch in variant_texts(alt, options, 1000) if ch == changed]
             if same:
                 t = same[0]
+        if i % 5 in EMOTION_SLOT:
+            t = no_shout(t)
         out.append((t, changed))
     return out
 
