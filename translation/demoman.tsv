@@ -331,14 +331,14 @@ DEMOM-0329	demoman_sf13_influx_big05.mp3	Varázslat és pusztítás!	[excited][s
 DEMOM-0330	demoman_sf13_influx_small02.mp3	Ó, szép!	[surprised]	1.314	5	3.81	LOW	[surprised][delighted] Ó, szép.		
 DEMOM-0331	demoman_sf13_influx_small03.mp3	Ez varázslat!	[surprised]	1.392	6	4.31	LOW	[surprised][emphasis] Ez varázslat.		
 DEMOM-0332	demoman_sf13_influx_small04.mp3	Ez minőség!	[surprised]	1.392	6	4.31	LOW	[surprised][delighted] Ez minőség.		
-DEMOM-0333	demoman_sf13_magic_reac03.mp3	Túl sok a varázslat!	[confused]	2.281	6	2.63	LOW	[confused][emphasis][shouting] Túl sok a varázslat!		
+DEMOM-0333	demoman_sf13_magic_reac03.mp3	Túl sok a varázslat!	[confused]	2.281	6	2.63	LOW	[confused][emphasis] Túl sok a varázslat.		
 DEMOM-0334	demoman_sf13_magic_reac05.mp3	Ez az ördög műve!	[confused]	2.385	6	2.52	LOW	[confused][emphasis] Ez az ördög műve!		
-DEMOM-0335	demoman_sf13_midnight02.mp3	A híd! A HÍD!	[excited][shouting]	2.228	4	1.80	LOW	[excited][shouting] A híd! [excited][shouting] A HÍD!		
-DEMOM-0336	demoman_sf13_midnight04.mp3	Átjutunk a szigetre! Nyomás!	[excited][shouting]	2.594	9	3.47	LOW	[excited][shouting] Átjutunk a szigetre! [excited][shouting] Nyomás!		
+DEMOM-0335	demoman_sf13_midnight02.mp3	A híd! A HÍD!	[excited][shouting]	2.228	4	1.80	LOW	[excited][emphasis] A híd. [excited][shouting] A HÍD!		
+DEMOM-0336	demoman_sf13_midnight04.mp3	Átjutunk a szigetre! Nyomás!	[excited][shouting]	2.594	9	3.47	LOW	[excited][emphasis] Átjutunk a szigetre. [excited][shouting] Nyomás!		
 DEMOM-0337	demoman_sf13_midnight05.mp3	Ütött a boszorkányok órája!	[excited][shouting]	2.359	10	4.24	LOW	[excited][emphasis] Ütött a boszorkányok órája!		
 DEMOM-0338	demoman_sf13_midnight06.mp3	Éjfél van, fiúk!	[excited][shouting]	1.810	5	2.76	LOW	[excited][emphasis] Éjfél van, fiúk!		
-DEMOM-0339	demoman_sf13_round_start01.mp3	Szabadság! Tologassuk a vénembert a pokolba!	[excited][shouting]	5.024	15	2.99	LOW	[excited][shouting] Szabadság! [excited][shouting] Tologassuk a vénembert a pokolba!		
-DEMOM-0340	demoman_sf13_round_start02.mp3	Küldjük a vén rohadékot a pokolba!	[excited][shouting]	3.717	12	3.23	LOW	[excited][shouting] Küldjük a vén rohadékot a pokolba!		
+DEMOM-0339	demoman_sf13_round_start01.mp3	Szabadság! Tologassuk a vénembert a pokolba!	[excited][shouting]	5.024	15	2.99	LOW	[excited][shouting] Szabadság! [excited][emphasis] Tologassuk a vénembert a pokolba.		
+DEMOM-0340	demoman_sf13_round_start02.mp3	Küldjük a vén rohadékot a pokolba!	[excited][shouting]	3.717	12	3.23	LOW	[excited][emphasis] Küldjük a vén rohadékot a pokolba.		
 DEMOM-0341	demoman_sf13_spell_bombhead01.mp3	Kaputusz krepitusz!	[determined][shouting]	2.281	6	2.63	LOW	[determined][shouting] Kaputusz krepitusz!		
 DEMOM-0342	demoman_sf13_spell_devil_bargain01.mp3	Paktum diabolusz!	[determined][shouting]	2.176	6	2.76	LOW	[determined][shouting] Paktum diabolusz!		
 DEMOM-0343	demoman_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[determined][shouting]	2.542	7	2.75	LOW	[determined][shouting] Szeizmela tremoró!		
@@ -356,7 +356,7 @@ DEMOM-0354	demoman_specialcompleted-assistedkill01.mp3	Megcsináltuk, pajtás!	[
 DEMOM-0355	demoman_specialcompleted-assistedkill02.mp3	Nem is kellett segítened!	[satisfied]	1.941	8	4.12	LOW	[satisfied] Nem is kellett segítened!		
 DEMOM-0356	demoman_specialcompleted01.mp3	Ezt kapod, ha hozzám nyúlsz!	[satisfied]	3.117	7	2.25	LOW	[satisfied] Ezt kapod, ha hozzám nyúlsz!		
 DEMOM-0357	demoman_specialcompleted02.mp3	Igen! A jó kis üvegem!	[satisfied]	3.430	9	2.62	LOW	[satisfied][emphasis] Igen! [satisfied][emphasis] A jó kis üvegem!		
-DEMOM-0358	demoman_specialcompleted03.mp3	Hoppá! Aknára léptél!	[satisfied]	2.960	7	2.36	LOW	[satisfied][shouting] Hoppá! [satisfied][emphasis][shouting] Aknára léptél!		
+DEMOM-0358	demoman_specialcompleted03.mp3	Hoppá! Aknára léptél!	[satisfied]	2.960	7	2.36	LOW	[satisfied][emphasis] Hoppá. [satisfied][emphasis] Aknára léptél.		
 DEMOM-0359	demoman_specialcompleted04.mp3	Milyen, te tökfej?!	[sarcastic][doubtful]	2.568	7	2.73	LOW	[sarcastic][mocking] Milyen, te tökfej?!		
 DEMOM-0360	demoman_specialcompleted05.mp3	Az én pontomra léptél!	[satisfied]	3.534	7	1.98	LOW	[satisfied][emphasis] Az én pontomra léptél!		
 DEMOM-0361	demoman_specialcompleted06.mp3	Legközelebb kérj engedélyt, mielőtt rálépsz a pontomra!	[satisfied]	4.005	16	4.00	LOW	[satisfied][emphasis] Legközelebb kérj engedélyt, mielőtt rálépsz a pontomra!		
@@ -366,17 +366,17 @@ DEMOM-0364	demoman_specialcompleted09.mp3	A jó szemem végig rajtad volt!	[sati
 DEMOM-0365	demoman_specialcompleted10.mp3	Hát nem láttad a bombáimat?!	[sarcastic][doubtful]	2.228	9	4.04	LOW	[sarcastic][doubtful][emphasis] Hát nem láttad a bombáimat?		
 DEMOM-0366	demoman_specialcompleted11.mp3	Kabumm!	[satisfied]	2.019	2	0.99	LOW	[satisfied] Kabumm!		
 DEMOM-0367	demoman_specialcompleted12.mp3	Bumm!	[satisfied]	2.098	1	0.48	LOW	[satisfied] Bumm!		
-DEMOM-0368	demoman_standonthepoint01.mp3	Állj már a pontra, te félkegyelmű!	[determined][shouting]	3.064	10	3.26	LOW	[determined][shouting] Állj már a pontra, te félkegyelmű!		
-DEMOM-0369	demoman_standonthepoint02.mp3	Állj az átkozott pontra, te barom!	[determined][shouting]	2.385	9	3.77	LOW	[determined][shouting] Állj az átkozott pontra, te barom!		
+DEMOM-0368	demoman_standonthepoint01.mp3	Állj már a pontra, te félkegyelmű!	[determined][shouting]	3.064	10	3.26	LOW	[determined][emphasis] Állj már a pontra, te félkegyelmű.		
+DEMOM-0369	demoman_standonthepoint02.mp3	Állj az átkozott pontra, te barom!	[determined][shouting]	2.385	9	3.77	LOW	[determined][emphasis] Állj az átkozott pontra, te barom.		
 DEMOM-0370	demoman_thanks01.mp3	Köszi, haver!	[grateful]	1.001	4	4.00	LOW	[grateful] Köszi, haver.		
 DEMOM-0371	demoman_thanks02.mp3	Igen, köszi!	[grateful]	1.549	4	2.58	LOW	[grateful][emphasis] Igen, köszi.		
 DEMOM-0372	demoman_thanksfortheheal01.mp3	Hé, köszi, doki!	[grateful]	1.288	5	3.88	LOW	[grateful] Hé, köszi, doki.		
 DEMOM-0373	demoman_thanksfortheheal02.mp3	Kösz, doktor úr!	[grateful]	1.105	4	3.62	LOW	[grateful] Kösz, doktor úr.		
 DEMOM-0374	demoman_thanksfortheheal03.mp3	Köszi, doki!	[grateful]	1.001	4	4.00	LOW	[grateful][emphasis] Köszi, doki.		
-DEMOM-0375	demoman_thanksfortheteleporter01.mp3	Köszi a fuvart!	[grateful]	1.471	5	3.40	LOW	[grateful][shouting] Köszi a fuvart!		
-DEMOM-0376	demoman_thanksfortheteleporter02.mp3	Köszi, fiú!	[grateful]	1.053	4	3.80	LOW	[grateful][emphasis][shouting] Köszi, fiú!		
+DEMOM-0375	demoman_thanksfortheteleporter01.mp3	Köszi a fuvart!	[grateful]	1.471	5	3.40	LOW	[grateful][emphasis] Köszi a fuvart.		
+DEMOM-0376	demoman_thanksfortheteleporter02.mp3	Köszi, fiú!	[grateful]	1.053	4	3.80	LOW	[grateful][emphasis] Köszi, fiú.		
 DEMOM-0377	demoman_yes01.mp3	Igen!	[delighted]	0.661	2	3.03	LOW	[delighted] Igen.		
-DEMOM-0378	demoman_yes02.mp3	Igen!	[frustrated][groaning]	0.765	1	1.31	UNMEASURABLE	[excited][shouting] Igen!		
+DEMOM-0378	demoman_yes02.mp3	Igen!	[frustrated][groaning]	0.765	1	1.31	UNMEASURABLE	[excited][emphasis] Igen.		
 DEMOM-0379	demoman_yes03.mp3	Igen!	[delighted]	0.739	2	2.71	LOW	[excited] Igen.		
 DEMOM-0380	mvm/mght/demoman_mvm_m_activatecharge01.mp3	Nyomd, doki!	[determined][shouting]	0.739	3	4.06	LOW	[determined][shouting] Nyomd, doki!		
 DEMOM-0381	mvm/mght/demoman_mvm_m_activatecharge02.mp3	Adj bele, doki!	[determined][shouting]	1.131	3	2.65	LOW	[determined][emphasis] Adj bele, doki!		
@@ -425,7 +425,7 @@ DEMOM-0423	mvm/mght/demoman_mvm_m_dominationdemoman01.mp3	Most kezdődik az ezer
 DEMOM-0424	mvm/mght/demoman_mvm_m_dominationdemoman02.mp3	Dominálva! Mindent érzek! Mindent tudok!	[disdainful]	6.634	12	1.81	LOW	[disdainful][emphasis][shouting] Dominálva! [disdainful][emphasis][shouting] Mindent érzek! [disdainful][emphasis][shouting] Mindent tudok!		
 DEMOM-0425	mvm/mght/demoman_mvm_m_dominationdemoman03.mp3	Ez bizony dominálás!	[disdainful]	2.780	7	2.52	LOW	[disdainful] Ez bizony dominálás.		
 DEMOM-0426	mvm/mght/demoman_mvm_m_dominationdemoman04.mp3	Üdv a dominálás világában!	[disdainful]	2.986	10	3.35	LOW	[disdainful][emphasis][shouting] Üdv a dominálás világában!		
-DEMOM-0427	mvm/mght/demoman_mvm_m_dominationengineer01.mp3	Ne bújj a játékaid mögé, fiú!	[disdainful]	2.494	11	4.41	LOW	[disdainful][emphasis][shouting] Ne bújj a játékaid mögé, fiú!		
+DEMOM-0427	mvm/mght/demoman_mvm_m_dominationengineer01.mp3	Ne bújj a játékaid mögé, fiú!	[disdainful]	2.494	11	4.41	LOW	[disdainful][emphasis] Ne bújj a játékaid mögé, fiú.		
 DEMOM-0428	mvm/mght/demoman_mvm_m_dominationengineer02.mp3	Te gyenge vagy, én erős! Én nyertem, játékmester!	[disdainful]	4.525	14	3.09	LOW	[disdainful][emphasis] Te gyenge vagy, én erős! [disdainful][emphasis] Én nyertem, játékmester!		
 DEMOM-0429	mvm/mght/demoman_mvm_m_dominationengineer03.mp3	Szép kis halálgépet barkácsoltál, te nagyszájú liba!	[disdainful]	3.947	16	4.05	LOW	[mocking][shouting] Szép kis halálgépet barkácsoltál, te nagyszájú liba!		
 DEMOM-0430	mvm/mght/demoman_mvm_m_dominationengineer04.mp3	Még egyszer elém kerülsz, feldugom neked azt a csavarkulcsot!	[contemptuous][shouting]	4.193	18	4.29	LOW	[contemptuous][shouting] Még egyszer elém kerülsz, feldugom neked azt a csavarkulcsot!		
@@ -439,7 +439,7 @@ DEMOM-0437	mvm/mght/demoman_mvm_m_dominationheavy05.mp3	Túl sok pitét zabált�
 DEMOM-0438	mvm/mght/demoman_mvm_m_dominationmedic01.mp3	Dominálva, te német vén dajka! Háhá!	[disdainful][chuckling]	5.483	12	2.19	LOW	[disdainful][chuckling] Dominálva, te német vén dajka! [laughing] Háhá!		
 DEMOM-0439	mvm/mght/demoman_mvm_m_dominationmedic02.mp3	Na, mi lett a „ne árts” esküddel, doktor?	[sarcastic][doubtful]	4.479	11	2.46	LOW	[sarcastic][doubtful] Na, mi lett a „ne árts” esküddel, doktor?		
 DEMOM-0440	mvm/mght/demoman_mvm_m_dominationmedic03.mp3	Dominálva! És a feleségeddel is lefeküdtem! Háhá!	[contemptuous][shouting]	3.868	17	4.40	LOW	[contemptuous][shouting] Dominálva! [contemptuous][shouting] És a feleségeddel is lefeküdtem! [laughing] Háhá!		
-DEMOM-0441	mvm/mght/demoman_mvm_m_dominationmedic04.mp3	Dominálva, kuruzsló!	[disdainful]	2.536	8	3.15	LOW	[disdainful][emphasis][shouting] Dominálva, kuruzsló!		
+DEMOM-0441	mvm/mght/demoman_mvm_m_dominationmedic04.mp3	Dominálva, kuruzsló!	[disdainful]	2.536	8	3.15	LOW	[disdainful][emphasis] Dominálva, kuruzsló.		
 DEMOM-0442	mvm/mght/demoman_mvm_m_dominationpyro01.mp3	Szégyent hozol a fajtádra, te motyogó rémség!	[angry][shouting]	3.855	14	3.63	LOW	[angry][shouting] Szégyent hozol a fajtádra, te motyogó rémség!		
 DEMOM-0443	mvm/mght/demoman_mvm_m_dominationpyro02.mp3	Húzz haza, kislány! Itt a nagyfiúk harcolnak!	[disdainful]	3.175	13	4.09	LOW	[disdainful][emphasis] Húzz haza, kislány! [disdainful][emphasis] Itt a nagyfiúk harcolnak!		
 DEMOM-0444	mvm/mght/demoman_mvm_m_dominationpyro03.mp3	Pokolba veled! Üzenem az ördögnek: ő következik!	[angry][shouting]	4.022	16	3.98	LOW	[angry][shouting] Pokolba veled! [contemptuous][shouting] Üzenem az ördögnek: ő következik!		
@@ -487,7 +487,7 @@ DEMOM-0485	mvm/mght/demoman_mvm_m_gibberish13.mp3	Felültetlek a fájdalomvonatr
 DEMOM-0486	mvm/mght/demoman_mvm_m_go01.mp3	Nyomás!	[excited]	0.521	2	3.84	LOW	[excited][shouting] Nyomás!		
 DEMOM-0487	mvm/mght/demoman_mvm_m_go02.mp3	Mozgás, fiúk!	[excited]	1.090	4	3.67	LOW	[excited][shouting] Mozgás, fiúk!		
 DEMOM-0488	mvm/mght/demoman_mvm_m_go03.mp3	Indulás!	[excited]	1.194	3	2.51	LOW	[excited][emphasis][shouting] Indulás!		
-DEMOM-0489	mvm/mght/demoman_mvm_m_goodjob01.mp3	Ügyes, haver!	[delighted]	1.096	4	3.65	LOW	[delighted][laughing][shouting] Ügyes, haver!		
+DEMOM-0489	mvm/mght/demoman_mvm_m_goodjob01.mp3	Ügyes, haver!	[delighted]	1.096	4	3.65	LOW	[delighted][laughing][emphasis] Ügyes, haver.		
 DEMOM-0490	mvm/mght/demoman_mvm_m_goodjob02.mp3	Ügyes, fiú!	[delighted]	1.730	4	2.31	LOW	[delighted][emphasis] Ügyes, fiú!		
 DEMOM-0491	mvm/mght/demoman_mvm_m_headleft01.mp3	Bal felé!	[determined][shouting]	0.706	2	2.83	LOW	[determined][emphasis] Bal felé.		
 DEMOM-0492	mvm/mght/demoman_mvm_m_headleft02.mp3	Bal felé!	[determined][shouting]	0.690	3	4.35	LOW	[determined][emphasis] Bal felé.		
@@ -528,7 +528,7 @@ DEMOM-0526	mvm/mght/demoman_mvm_m_moveup02.mp3	Előre azzal!	[determined][shouti
 DEMOM-0527	mvm/mght/demoman_mvm_m_moveup03.mp3	Előre vele!	[determined][shouting]	1.348	5	3.71	LOW	[determined][emphasis] Előre vele!		
 DEMOM-0528	mvm/mght/demoman_mvm_m_needdispenser01.mp3	Adagoló ide!	[determined][shouting]	1.839	6	3.26	LOW	[determined][shouting] Adagoló ide!		
 DEMOM-0529	mvm/mght/demoman_mvm_m_needsentry01.mp3	Ágyút, ide!	[determined][shouting]	1.568	5	3.19	LOW	[determined][shouting] Ágyút, ide!		
-DEMOM-0530	mvm/mght/demoman_mvm_m_needteleporter01.mp3	Teleporter kell ide!	[determined][shouting]	2.097	6	2.86	LOW	[determined][shouting] Teleporter kell ide!		
+DEMOM-0530	mvm/mght/demoman_mvm_m_needteleporter01.mp3	Teleporter kell ide!	[determined][shouting]	2.097	6	2.86	LOW	[determined][emphasis] Teleporter kell ide.		
 DEMOM-0531	mvm/mght/demoman_mvm_m_negativevocalization01.mp3	Édesanyám, Tilly!	[frustrated]	1.538	5	3.25	LOW	[frustrated][emphasis] Édesanyám, Tilly.		
 DEMOM-0532	mvm/mght/demoman_mvm_m_negativevocalization02.mp3	Eh...	[groaning]	1.035	1	0.97	UNMEASURABLE	[groaning] Eh...		
 DEMOM-0533	mvm/mght/demoman_mvm_m_negativevocalization03.mp3	Áh!	[groaning]	0.662	1	1.51	UNMEASURABLE	[groaning] Áh!		
@@ -543,7 +543,7 @@ DEMOM-0541	mvm/mght/demoman_mvm_m_no02.mp3	Nem.	[frustrated]	0.712	1	1.40	LOW	[f
 DEMOM-0542	mvm/mght/demoman_mvm_m_no03.mp3	Á, nem!	[frustrated]	1.364	5	3.67	LOW	[disappointed][groaning] Á, nem.		
 DEMOM-0543	mvm/mght/demoman_mvm_m_painsharp07.mp3	Aú! Ez átkozottul fáj!	[laughing]	0.909	7	7.70	UNMEASURABLE	[groaning] Aú. [sarcastic][emphasis] Ez átkozottul fáj.		
 DEMOM-0544	mvm/mght/demoman_mvm_m_positivevocalization01.mp3	Átkozott jó!	[delighted]	1.768	3	1.70	LOW	[delighted][shouting] Átkozott jó!		
-DEMOM-0545	mvm/mght/demoman_mvm_m_positivevocalization02.mp3	Jó, legyen!	[delighted]	1.953	4	2.05	LOW	[delighted][shouting] Jó, legyen!		
+DEMOM-0545	mvm/mght/demoman_mvm_m_positivevocalization02.mp3	Jó, legyen!	[delighted]	1.953	4	2.05	LOW	[delighted][emphasis] Jó, legyen.		
 DEMOM-0546	mvm/mght/demoman_mvm_m_positivevocalization03.mp3	Ez a beszéd!	[delighted]	1.830	8	4.37	LOW	[delighted][emphasis] Ez a beszéd.		
 DEMOM-0547	mvm/mght/demoman_mvm_m_positivevocalization04.mp3	Na, ez az!	[delighted]	1.645	3	1.82	LOW	[delighted][shouting] Na, ez az!		
 DEMOM-0548	mvm/mght/demoman_mvm_m_positivevocalization05.mp3	Így kell ezt csinálni!	[delighted]	1.945	6	3.08	LOW	[delighted][shouting] Így kell ezt csinálni!		
@@ -555,9 +555,9 @@ DEMOM-0553	mvm/mght/demoman_mvm_m_specialcompleted-assistedkill02.mp3	Nem is kel
 DEMOM-0554	mvm/mght/demoman_mvm_m_specialcompleted01.mp3	Ezt kapod, ha hozzám nyúlsz!	[satisfied]	3.074	7	2.28	LOW	[mocking][shouting] Ezt kapod, ha hozzám nyúlsz!		
 DEMOM-0555	mvm/mght/demoman_mvm_m_specialcompleted02.mp3	Igen! A drága palackom!	[satisfied]	3.391	9	2.65	LOW	[delighted] Igen. [delighted][laughing] A drága palackom.		
 DEMOM-0556	mvm/mght/demoman_mvm_m_specialcompleted03.mp3	Hoppá! Aknára léptél!	[satisfied]	2.946	7	2.38	LOW	[mocking][chuckling] Hoppá! [mocking] Aknára léptél!		
-DEMOM-0557	mvm/mght/demoman_mvm_m_specialcompleted04.mp3	Na, ez milyen, te tökfej?!	[sarcastic][doubtful]	2.543	7	2.75	LOW	[mocking][shouting] Na, ez milyen, te tökfej?!		
-DEMOM-0558	mvm/mght/demoman_mvm_m_specialcompleted05.mp3	A pontomra léptél!	[satisfied]	3.495	7	2.00	LOW	[angry][shouting] A pontomra léptél!		
-DEMOM-0559	mvm/mght/demoman_mvm_m_specialcompleted06.mp3	Legközelebb kérdezz, mielőtt a pontomra lépsz!	[satisfied]	3.971	16	4.03	LOW	[angry][shouting] Legközelebb kérdezz, mielőtt a pontomra lépsz!		
+DEMOM-0557	mvm/mght/demoman_mvm_m_specialcompleted04.mp3	Na, ez milyen, te tökfej?!	[sarcastic][doubtful]	2.543	7	2.75	LOW	[mocking][emphasis] Na, ez milyen, te tökfej?		
+DEMOM-0558	mvm/mght/demoman_mvm_m_specialcompleted05.mp3	A pontomra léptél!	[satisfied]	3.495	7	2.00	LOW	[angry][emphasis] A pontomra léptél.		
+DEMOM-0559	mvm/mght/demoman_mvm_m_specialcompleted06.mp3	Legközelebb kérdezz, mielőtt a pontomra lépsz!	[satisfied]	3.971	16	4.03	LOW	[angry][emphasis] Legközelebb kérdezz, mielőtt a pontomra lépsz.		
 DEMOM-0560	mvm/mght/demoman_mvm_m_specialcompleted07.mp3	A fenébe! Az volt a kedvencem!	[satisfied]	3.220	9	2.80	LOW	[angry] A fenébe! [frustrated][shouting] Az volt a kedvencem!		
 DEMOM-0561	mvm/mght/demoman_mvm_m_specialcompleted08.mp3	Na, ebből tanulj, te barom!	[satisfied]	2.743	8	2.92	LOW	[mocking][shouting] Na, ebből tanulj, te barom!		
 DEMOM-0562	mvm/mght/demoman_mvm_m_specialcompleted09.mp3	A jó szemem végig rajtad volt!	[satisfied]	2.987	9	3.01	LOW	[proud][mocking] A jó szemem végig rajtad volt!		
@@ -592,14 +592,14 @@ DEMOM-0590	mvm/mght/taunts/demoman_mvm_m_taunts13.mp3	Péppé olvasztalak!	[angr
 DEMOM-0591	mvm/mght/taunts/demoman_mvm_m_taunts14.mp3	Puszta kézzel csavarom ki a nyakad!	[angry][shouting]	4.632	11	2.37	LOW	[angry][shouting] Puszta kézzel csavarom ki a nyakad!		
 DEMOM-0592	mvm/mght/taunts/demoman_mvm_m_taunts15.mp3	Nyelveteken: golyót a pofátokba!	[angry][shouting]	3.064	13	4.24	LOW	[mocking][emphasis] Nyelveteken: golyót a pofátokba.		
 DEMOM-0593	mvm/mght/taunts/demoman_mvm_m_taunts16.mp3	Bádogdobozba temetik, ami belőled marad!	[angry][shouting]	4.162	15	3.60	LOW	[angry][shouting] Bádogdobozba temetik, ami belőled marad!		
-DEMOM-0594	mvm/norm/demoman_mvm_activatecharge01.mp3	Nyomd, doktor!	[determined][shouting]	0.682	3	4.40	LOW	[determined][shouting] Nyomd, doktor!		
-DEMOM-0595	mvm/norm/demoman_mvm_activatecharge02.mp3	Töltés, doktor!	[determined][shouting]	1.069	3	2.81	LOW	[determined][shouting] Töltés, doktor!		
+DEMOM-0594	mvm/norm/demoman_mvm_activatecharge01.mp3	Nyomd, doktor!	[determined][shouting]	0.682	3	4.40	LOW	[determined][emphasis] Nyomd, doktor.		
+DEMOM-0595	mvm/norm/demoman_mvm_activatecharge02.mp3	Töltés, doktor!	[determined][shouting]	1.069	3	2.81	LOW	[determined][emphasis] Töltés, doktor.		
 DEMOM-0596	mvm/norm/demoman_mvm_activatecharge03.mp3	Most, doktor!	[determined][shouting]	0.849	3	3.53	LOW	[determined][shouting] Most, doktor!		
-DEMOM-0597	mvm/norm/demoman_mvm_autocappedcontrolpoint01.mp3	Csak így, fiúk!	[delighted]	1.571	6	3.82	LOW	[delighted][shouting] Csak így, fiúk!		
-DEMOM-0598	mvm/norm/demoman_mvm_autocappedcontrolpoint02.mp3	Dicsőség, fiúk!	[delighted]	2.416	9	3.73	LOW	[delighted][shouting] Dicsőség, fiúk!		
+DEMOM-0597	mvm/norm/demoman_mvm_autocappedcontrolpoint01.mp3	Csak így, fiúk!	[delighted]	1.571	6	3.82	LOW	[delighted][emphasis] Csak így, fiúk.		
+DEMOM-0598	mvm/norm/demoman_mvm_autocappedcontrolpoint02.mp3	Dicsőség, fiúk!	[delighted]	2.416	9	3.73	LOW	[delighted][emphasis] Dicsőség, fiúk.		
 DEMOM-0599	mvm/norm/demoman_mvm_autocappedcontrolpoint03.mp3	Miénk a pont! Háhá!	[delighted]	2.984	7	2.35	LOW	[delighted][emphasis] Miénk a pont. [laughing] Háhá.		
-DEMOM-0600	mvm/norm/demoman_mvm_autocappedintelligence01.mp3	Így kell ezt, fiúk! Háhá!	[delighted]	3.299	7	2.12	LOW	[delighted][shouting] Így kell ezt, fiúk! [laughing][shouting] Háhá!		
-DEMOM-0601	mvm/norm/demoman_mvm_autocappedintelligence02.mp3	Na, igyunk!	[delighted]	2.139	6	2.81	LOW	[delighted][laughing][shouting] Na, igyunk!		
+DEMOM-0600	mvm/norm/demoman_mvm_autocappedintelligence01.mp3	Így kell ezt, fiúk! Háhá!	[delighted]	3.299	7	2.12	LOW	[delighted][shouting] Így kell ezt, fiúk! [laughing][emphasis] Háhá.		
+DEMOM-0601	mvm/norm/demoman_mvm_autocappedintelligence02.mp3	Na, igyunk!	[delighted]	2.139	6	2.81	LOW	[delighted][laughing][emphasis] Na, igyunk.		
 DEMOM-0602	mvm/norm/demoman_mvm_autocappedintelligence03.mp3	Tanulják!	[delighted]	1.293	5	3.87	LOW	[delighted][emphasis] Tanulják!		
 DEMOM-0603	mvm/norm/demoman_mvm_autodejectedtie01.mp3	Ez nem így volt megírva!	[frustrated]	1.901	7	3.68	LOW	[frustrated][shouting] Ez nem így volt megírva!		
 DEMOM-0604	mvm/norm/demoman_mvm_autodejectedtie02.mp3	Hé! Ez meg mi volt?	[frustrated]	1.779	5	2.81	LOW	[frustrated] Hé! [doubtful] Ez meg mi volt?		
@@ -628,23 +628,23 @@ DEMOM-0626	mvm/norm/demoman_mvm_cloakedspy02.mp3	Kém van a közelben!	[worried]
 DEMOM-0627	mvm/norm/demoman_mvm_cloakedspy03.mp3	Kém!	[worried][shouting]	1.054	1	0.95	LOW	[panicked, speaking fast][shouting] Kém!		
 DEMOM-0628	mvm/norm/demoman_mvm_cloakedspyidentify01.mp3	Az a felderítő egy átkozott kém!	[worried][shouting]	2.409	9	3.74	LOW	[worried][emphasis] Az a felderítő egy átkozott kém!		
 DEMOM-0629	mvm/norm/demoman_mvm_cloakedspyidentify02.mp3	Az a katona egy átkozott kém!	[worried][shouting]	2.516	8	3.18	LOW	[worried][shouting] Az a katona egy átkozott kém!		
-DEMOM-0630	mvm/norm/demoman_mvm_cloakedspyidentify03.mp3	Az a gépágyús egy átkozott kém!	[worried][shouting]	2.353	8	3.40	LOW	[angry][shouting] Az a gépágyús egy átkozott kém!		
+DEMOM-0630	mvm/norm/demoman_mvm_cloakedspyidentify03.mp3	Az a gépágyús egy átkozott kém!	[worried][shouting]	2.353	8	3.40	LOW	[angry][emphasis] Az a gépágyús egy átkozott kém.		
 DEMOM-0631	mvm/norm/demoman_mvm_cloakedspyidentify04.mp3	Az a robbantós egy átkozott kém!	[worried][shouting]	2.225	8	3.60	LOW	[worried][shouting] Az a robbantós egy átkozott kém!		
 DEMOM-0632	mvm/norm/demoman_mvm_cloakedspyidentify05.mp3	Az a Kém egy átkozott áruló!	[worried][shouting]	2.595	9	3.47	LOW	[angry][shouting] Az a Kém egy átkozott áruló!		
-DEMOM-0633	mvm/norm/demoman_mvm_cloakedspyidentify06.mp3	A doktor egy átkozott kém!	[worried][shouting]	2.351	8	3.40	LOW	[angry][shouting] A doktor egy átkozott kém!		
+DEMOM-0633	mvm/norm/demoman_mvm_cloakedspyidentify06.mp3	A doktor egy átkozott kém!	[worried][shouting]	2.351	8	3.40	LOW	[angry][emphasis] A doktor egy átkozott kém.		
 DEMOM-0634	mvm/norm/demoman_mvm_cloakedspyidentify07.mp3	A mérnök egy átkozott kém!	[worried][shouting]	2.992	7	2.34	LOW	[worried][shouting] A mérnök egy átkozott kém!		
-DEMOM-0635	mvm/norm/demoman_mvm_cloakedspyidentify08.mp3	Az a mesterlövész egy átkozott kém!	[worried][shouting]	2.751	9	3.27	LOW	[angry][shouting] Az a mesterlövész egy átkozott kém!		
-DEMOM-0636	mvm/norm/demoman_mvm_cloakedspyidentify09.mp3	Az a piró egy átkozott kém!	[worried][shouting]	2.602	7	2.69	LOW	[angry][shouting] Az a piró egy átkozott kém!		
+DEMOM-0635	mvm/norm/demoman_mvm_cloakedspyidentify08.mp3	Az a mesterlövész egy átkozott kém!	[worried][shouting]	2.751	9	3.27	LOW	[angry][emphasis] Az a mesterlövész egy átkozott kém.		
+DEMOM-0636	mvm/norm/demoman_mvm_cloakedspyidentify09.mp3	Az a piró egy átkozott kém!	[worried][shouting]	2.602	7	2.69	LOW	[angry][emphasis] Az a piró egy átkozott kém.		
 DEMOM-0637	mvm/norm/demoman_mvm_dominationdemoman01.mp3	Most kezdődik az ezeréves véres uralmam!	[disdainful]	4.970	14	2.82	LOW	[disdainful][emphasis] Most kezdődik az ezeréves véres uralmam!		
 DEMOM-0638	mvm/norm/demoman_mvm_dominationdemoman02.mp3	Dominálva! Mindent érzek! Mindent tudok!	[disdainful]	6.613	12	1.81	LOW	[mocking][shouting] Dominálva! [laughing][shouting] Mindent érzek! [mocking][shouting] Mindent tudok!		
 DEMOM-0639	mvm/norm/demoman_mvm_dominationdemoman03.mp3	Ez bizony dominálás!	[disdainful]	2.844	7	2.46	LOW	[mocking][chuckling] Ez bizony dominálás!		
 DEMOM-0640	mvm/norm/demoman_mvm_dominationdemoman04.mp3	Üdv a dominálás világában!	[disdainful]	2.903	10	3.44	LOW	[mocking][emphasis] Üdv a dominálás világában!		
-DEMOM-0641	mvm/norm/demoman_mvm_dominationengineer01.mp3	Ne bújj a játékaid mögé, fiú!	[disdainful]	2.499	11	4.40	LOW	[mocking][shouting] Ne bújj a játékaid mögé, fiú!		
-DEMOM-0642	mvm/norm/demoman_mvm_dominationengineer02.mp3	Te gyenge vagy, én erős! Én nyertem, játékmester!	[disdainful]	4.520	14	3.10	LOW	[mocking][shouting] Te gyenge vagy, én erős! [laughing][shouting] Én nyertem, játékmester!		
+DEMOM-0641	mvm/norm/demoman_mvm_dominationengineer01.mp3	Ne bújj a játékaid mögé, fiú!	[disdainful]	2.499	11	4.40	LOW	[mocking][emphasis] Ne bújj a játékaid mögé, fiú.		
+DEMOM-0642	mvm/norm/demoman_mvm_dominationengineer02.mp3	Te gyenge vagy, én erős! Én nyertem, játékmester!	[disdainful]	4.520	14	3.10	LOW	[mocking][emphasis] Te gyenge vagy, én erős. [laughing][shouting] Én nyertem, játékmester!		
 DEMOM-0643	mvm/norm/demoman_mvm_dominationengineer03.mp3	Szép kis halálgépet barkácsoltál, te nagyszájú liba!	[disdainful]	3.931	16	4.07	LOW	[mocking][emphasis] Szép kis halálgépet barkácsoltál, te nagyszájú liba.		
 DEMOM-0644	mvm/norm/demoman_mvm_dominationengineer04.mp3	Még egyszer elém kerülsz, feldugom neked azt a csavarkulcsot!	[contemptuous][shouting]	4.180	18	4.31	LOW	[angry][shouting] Még egyszer elém kerülsz, feldugom neked azt a csavarkulcsot!		
 DEMOM-0645	mvm/norm/demoman_mvm_dominationengineer05.mp3	Építs csak több kis ágyút! Mindet feldugom neked!	[contemptuous][shouting]	4.648	14	3.01	LOW	[angry][shouting] Építs csak több kis ágyút! [angry][shouting] Mindet feldugom neked!		
-DEMOM-0646	mvm/norm/demoman_mvm_dominationengineer06.mp3	Bajt kerestél, fiú? Hát megtaláltad!	[sarcastic]	3.152	11	3.49	LOW	[mocking] Bajt kerestél, fiú? [mocking][shouting] Hát megtaláltad!		
+DEMOM-0646	mvm/norm/demoman_mvm_dominationengineer06.mp3	Bajt kerestél, fiú? Hát megtaláltad!	[sarcastic]	3.152	11	3.49	LOW	[mocking] Bajt kerestél, fiú? [mocking][emphasis] Hát megtaláltad.		
 DEMOM-0647	mvm/norm/demoman_mvm_dominationheavy01.mp3	Dominálva, te hájas!	[disdainful]	3.256	8	2.46	LOW	[mocking][laughing] Dominálva, te hájas!		
 DEMOM-0648	mvm/norm/demoman_mvm_dominationheavy02.mp3	Hoppá! Új angyal került a mennybe. Jó nagy, zsíros angyal!	[disdainful]	4.013	16	3.99	LOW	[mocking][chuckling][shouting] Hoppá! [mocking][shouting] Új angyal került a mennybe. [laughing][shouting] Jó nagy, zsíros angyal!		
 DEMOM-0649	mvm/norm/demoman_mvm_dominationheavy03.mp3	Dominálva, te dagadt bolsevik!	[disdainful]	2.631	10	3.80	LOW	[mocking][laughing] Dominálva, te dagadt bolsevik!		
@@ -652,12 +652,12 @@ DEMOM-0650	mvm/norm/demoman_mvm_dominationheavy04.mp3	Új angyal ment a mennybe!
 DEMOM-0651	mvm/norm/demoman_mvm_dominationheavy05.mp3	Túl sok pitét zabáltál, mi, kövérkém?	[sarcastic][doubtful]	4.393	11	2.50	LOW	[mocking][chuckling] Túl sok pitét zabáltál, mi, kövérkém?		
 DEMOM-0652	mvm/norm/demoman_mvm_dominationmedic01.mp3	Dominálva, te német vén dajka! Háhá!	[disdainful][chuckling]	5.510	12	2.18	LOW	[mocking][laughing] Dominálva, te német vén dajka! [laughing] Háhá!		
 DEMOM-0653	mvm/norm/demoman_mvm_dominationmedic02.mp3	Na, mi lett az esküddel, doktor?	[sarcastic][doubtful]	4.477	11	2.46	LOW	[sarcastic][laughing] Na, mi lett az esküddel, doktor?		
-DEMOM-0654	mvm/norm/demoman_mvm_dominationmedic03.mp3	Dominálva! És a feleségedet is megdugtam! Háhá!	[contemptuous][shouting]	3.840	17	4.43	LOW	[contemptuous][shouting] Dominálva! [laughing] És a feleségedet is megdugtam! [contemptuous][shouting] Háhá!		
+DEMOM-0654	mvm/norm/demoman_mvm_dominationmedic03.mp3	Dominálva! És a feleségedet is megdugtam! Háhá!	[contemptuous][shouting]	3.840	17	4.43	LOW	[contemptuous][emphasis] Dominálva. [laughing] És a feleségedet is megdugtam! [contemptuous][emphasis] Háhá.		
 DEMOM-0655	mvm/norm/demoman_mvm_dominationmedic04.mp3	Dominálva, te kuruzsló!	[disdainful]	2.533	8	3.16	LOW	[mocking][shouting] Dominálva, te kuruzsló!		
 DEMOM-0656	mvm/norm/demoman_mvm_dominationpyro01.mp3	Szégyent hozol a fajtádra, te motyogó rémség!	[angry][shouting]	3.631	14	3.86	LOW	[angry][emphasis] Szégyent hozol a fajtádra, te motyogó rémség.		
 DEMOM-0657	mvm/norm/demoman_mvm_dominationpyro02.mp3	Húzz haza, kislány! Itt a nagyfiúk harcolnak!	[disdainful]	3.132	13	4.15	LOW	[mocking] Húzz haza, kislány! [mocking][shouting] Itt a nagyfiúk harcolnak!		
 DEMOM-0658	mvm/norm/demoman_mvm_dominationpyro03.mp3	Eredj a pokolba, és mondd meg az ördögnek: mindjárt jövök!	[angry][shouting]	4.041	16	3.96	LOW	[angry][shouting] Eredj a pokolba, és mondd meg az ördögnek: mindjárt jövök!		
-DEMOM-0659	mvm/norm/demoman_mvm_dominationpyro04.mp3	Égj csak! A pokolban!	[disdainful]	1.835	6	3.27	LOW	[angry][shouting] Égj csak! [mocking][shouting] A pokolban!		
+DEMOM-0659	mvm/norm/demoman_mvm_dominationpyro04.mp3	Égj csak! A pokolban!	[disdainful]	1.835	6	3.27	LOW	[angry][emphasis] Égj csak. [mocking][shouting] A pokolban!		
 DEMOM-0660	mvm/norm/demoman_mvm_dominationscout01.mp3	Dominálva, lapátlábú!	[disdainful]	2.182	9	4.12	LOW	[mocking][emphasis] Dominálva, te lapátlábú!		
 DEMOM-0661	mvm/norm/demoman_mvm_dominationscout02.mp3	Dominálva, te kis pofagép!	[disdainful]	3.830	13	3.39	LOW	[mocking][shouting] Dominálva, te kis pofagép!		
 DEMOM-0662	mvm/norm/demoman_mvm_dominationscout03.mp3	Dominálva, te kis törpe!	[disdainful]	2.412	8	3.32	LOW	[mocking][laughing] Dominálva, te kis törpe!		
@@ -667,10 +667,10 @@ DEMOM-0665	mvm/norm/demoman_mvm_dominationscout06.mp3	Olyan átkozott kicsi vagy
 DEMOM-0666	mvm/norm/demoman_mvm_dominationscout07.mp3	Növessz szakállt, aztán gyere vissza, kölyök!	[disdainful]	3.329	12	3.60	LOW	[mocking][emphasis] Növessz szakállt, aztán gyere vissza, kölyök.		
 DEMOM-0667	mvm/norm/demoman_mvm_dominationscout08.mp3	Hát te is csak egy kisasszony vagy!	[disdainful]	3.154	9	2.85	LOW	[mocking][laughing] Hát te is csak egy kisasszony vagy!		
 DEMOM-0668	mvm/norm/demoman_mvm_dominationsniper01.mp3	Dominálva, te piperkőc menyét!	[disdainful]	4.172	10	2.40	LOW	[mocking][shouting] Dominálva, te piperkőc menyét!		
-DEMOM-0669	mvm/norm/demoman_mvm_dominationsniper02.mp3	Dominálva, te alattomos fejlövő!	[disdainful]	2.973	10	3.36	LOW	[mocking][shouting] Dominálva, te alattomos fejlövő!		
+DEMOM-0669	mvm/norm/demoman_mvm_dominationsniper02.mp3	Dominálva, te alattomos fejlövő!	[disdainful]	2.973	10	3.36	LOW	[mocking][emphasis] Dominálva, te alattomos fejlövő.		
 DEMOM-0670	mvm/norm/demoman_mvm_dominationsniper03.mp3	Utálom a lesből lövöldözőket! Mindenki utál titeket!	[disdainful]	4.851	19	3.92	LOW	[angry][shouting] Utálom a lesből lövöldözőket! [angry][shouting] Mindenki utál titeket!		
 DEMOM-0671	mvm/norm/demoman_mvm_dominationsniper04.mp3	Az ilyenek miatt rossz hírű a háború!	[disdainful]	3.346	13	3.89	LOW	[disdainful][emphasis] Az ilyenek miatt rossz hírű a háború.		
-DEMOM-0672	mvm/norm/demoman_mvm_dominationsoldier01.mp3	Dominálva! Háhá!	[disdainful][chuckling]	3.136	7	2.23	LOW	[mocking][shouting] Dominálva! [laughing][shouting] Háhá!		
+DEMOM-0672	mvm/norm/demoman_mvm_dominationsoldier01.mp3	Dominálva! Háhá!	[disdainful][chuckling]	3.136	7	2.23	LOW	[mocking][shouting] Dominálva! [laughing][emphasis] Háhá.		
 DEMOM-0673	mvm/norm/demoman_mvm_dominationsoldier02.mp3	Megírom a családodnak, milyen szarul harcoltál!	[contemptuous][shouting]	4.221	15	3.55	LOW	[contemptuous][emphasis] Megírom a családodnak, milyen szarul harcoltál!		
 DEMOM-0674	mvm/norm/demoman_mvm_dominationsoldier03.mp3	Hé, kopasz! Kicsit túl sokat vágtam le... a fejedből!	[disdainful]	4.937	14	2.84	LOW	[mocking] Hé, kopasz. [mocking][laughing] Kicsit túl sokat vágtam le... a fejedből.		
 DEMOM-0675	mvm/norm/demoman_mvm_dominationsoldier04.mp3	Szent ég! Ez aztán a dominálás!	[disdainful]	4.149	10	2.41	LOW	[surprised][shouting] Szent ég! [mocking][emphasis][shouting] Ez aztán a dominálás!		
@@ -701,22 +701,22 @@ DEMOM-0699	mvm/norm/demoman_mvm_gibberish13.mp3	Felültetlek a fájdalomvonatra!
 DEMOM-0700	mvm/norm/demoman_mvm_go01.mp3	Nyomás!	[excited]	0.507	2	3.94	LOW	[excited][shouting] Nyomás!		
 DEMOM-0701	mvm/norm/demoman_mvm_go02.mp3	Mozgás, fiúk!	[excited]	1.084	4	3.69	LOW	[excited][shouting] Mozgás, fiúk!		
 DEMOM-0702	mvm/norm/demoman_mvm_go03.mp3	Indulás!	[excited]	1.176	3	2.55	LOW	[excited][shouting] Indulás!		
-DEMOM-0703	mvm/norm/demoman_mvm_goodjob01.mp3	Szép volt, haver!	[delighted]	1.071	4	3.73	LOW	[delighted][shouting] Szép volt, haver!		
-DEMOM-0704	mvm/norm/demoman_mvm_goodjob02.mp3	Szép volt!	[delighted]	1.709	4	2.34	LOW	[delighted][shouting] Szép volt!		
+DEMOM-0703	mvm/norm/demoman_mvm_goodjob01.mp3	Szép volt, haver!	[delighted]	1.071	4	3.73	LOW	[delighted][emphasis] Szép volt, haver.		
+DEMOM-0704	mvm/norm/demoman_mvm_goodjob02.mp3	Szép volt!	[delighted]	1.709	4	2.34	LOW	[delighted][emphasis] Szép volt.		
 DEMOM-0705	mvm/norm/demoman_mvm_headleft01.mp3	Bal felé!	[determined][shouting]	0.690	2	2.90	LOW	[determined][shouting] Bal felé!		
-DEMOM-0706	mvm/norm/demoman_mvm_headleft02.mp3	Bal felé, fiúk!	[determined][shouting]	0.676	3	4.44	LOW	[determined][shouting] Bal felé, fiúk!		
+DEMOM-0706	mvm/norm/demoman_mvm_headleft02.mp3	Bal felé, fiúk!	[determined][shouting]	0.676	3	4.44	LOW	[determined][emphasis] Bal felé, fiúk.		
 DEMOM-0707	mvm/norm/demoman_mvm_headleft03.mp3	Bal felé!	[determined][shouting]	0.729	2	2.74	LOW	[determined][emphasis] Bal felé!		
 DEMOM-0708	mvm/norm/demoman_mvm_headright01.mp3	Jobb felé!	[determined][shouting]	0.678	2	2.95	LOW	[determined][shouting] Jobb felé!		
-DEMOM-0709	mvm/norm/demoman_mvm_headright02.mp3	Jobb felé, fiúk!	[determined][shouting]	0.874	3	3.43	LOW	[determined][shouting] Jobb felé, fiúk!		
+DEMOM-0709	mvm/norm/demoman_mvm_headright02.mp3	Jobb felé, fiúk!	[determined][shouting]	0.874	3	3.43	LOW	[determined][emphasis] Jobb felé, fiúk.		
 DEMOM-0710	mvm/norm/demoman_mvm_headright03.mp3	Jobb felé!	[determined][shouting]	0.706	2	2.83	LOW	[determined][shouting] Jobb felé!		
 DEMOM-0711	mvm/norm/demoman_mvm_helpme01.mp3	Ide hozzám!	[determined][shouting]	0.780	3	3.85	LOW	[panicked, speaking fast][shouting] Ide hozzám!		
-DEMOM-0712	mvm/norm/demoman_mvm_helpme02.mp3	Gyere ide!	[determined][shouting]	0.952	2	2.10	LOW	[panicked, speaking fast][shouting] Gyere ide!		
-DEMOM-0713	mvm/norm/demoman_mvm_helpme03.mp3	Hé! Gyere már ide!	[determined][shouting]	1.297	4	3.08	LOW	[determined][shouting] Hé! [determined][shouting] Gyere már ide!		
-DEMOM-0714	mvm/norm/demoman_mvm_helpmecapture01.mp3	Gyertek ide a ponthoz!	[determined][shouting]	1.879	8	4.26	LOW	[determined][shouting] Gyertek ide a ponthoz!		
+DEMOM-0712	mvm/norm/demoman_mvm_helpme02.mp3	Gyere ide!	[determined][shouting]	0.952	2	2.10	LOW	[panicked, speaking fast][emphasis] Gyere ide.		
+DEMOM-0713	mvm/norm/demoman_mvm_helpme03.mp3	Hé! Gyere már ide!	[determined][shouting]	1.297	4	3.08	LOW	[determined][emphasis] Hé. [determined][emphasis] Gyere már ide.		
+DEMOM-0714	mvm/norm/demoman_mvm_helpmecapture01.mp3	Gyertek ide a ponthoz!	[determined][shouting]	1.879	8	4.26	LOW	[determined][emphasis] Gyertek ide a ponthoz.		
 DEMOM-0715	mvm/norm/demoman_mvm_helpmecapture02.mp3	Gyere már az átkozott ponthoz!	[determined][shouting]	2.276	8	3.51	LOW	[determined][emphasis] Gyere már az átkozott ponthoz!		
-DEMOM-0716	mvm/norm/demoman_mvm_helpmecapture03.mp3	Gyere, foglaljuk el!	[determined][shouting]	2.101	8	3.81	LOW	[determined][shouting] Gyere, foglaljuk el!		
+DEMOM-0716	mvm/norm/demoman_mvm_helpmecapture03.mp3	Gyere, foglaljuk el!	[determined][shouting]	2.101	8	3.81	LOW	[determined][emphasis] Gyere, foglaljuk el.		
 DEMOM-0717	mvm/norm/demoman_mvm_helpmedefend01.mp3	Egyedül nem tudom feltartani őket!	[worried][shouting]	2.867	12	4.19	LOW	[panicked, speaking fast][shouting] Egyedül nem tudom feltartani őket!		
-DEMOM-0718	mvm/norm/demoman_mvm_helpmedefend02.mp3	Mindjárt áttörnek!	[worried][shouting]	2.124	9	4.24	LOW	[panicked, speaking fast][shouting] Mindjárt áttörnek!		
+DEMOM-0718	mvm/norm/demoman_mvm_helpmedefend02.mp3	Mindjárt áttörnek!	[worried][shouting]	2.124	9	4.24	LOW	[panicked, speaking fast][emphasis] Mindjárt áttörnek.		
 DEMOM-0719	mvm/norm/demoman_mvm_helpmedefend03.mp3	Gyere már védeni, te idióta!	[worried][shouting]	3.541	11	3.11	LOW	[angry][shouting] Gyere már védeni, te idióta!		
 DEMOM-0720	mvm/norm/demoman_mvm_incoming01.mp3	Jönnek!	[worried][shouting]	0.905	2	2.21	LOW	[panicked, speaking fast][shouting] Jönnek!		
 DEMOM-0721	mvm/norm/demoman_mvm_incoming02.mp3	Jönnek!	[worried][shouting]	1.007	2	1.99	LOW	[worried][shouting] Jönnek!		
@@ -742,7 +742,7 @@ DEMOM-0740	mvm/norm/demoman_mvm_moveup02.mp3	Előre azzal!	[determined][shouting
 DEMOM-0741	mvm/norm/demoman_mvm_moveup03.mp3	Előre vele!	[determined][shouting]	1.333	5	3.75	LOW	[determined][emphasis] Előre vele!		
 DEMOM-0742	mvm/norm/demoman_mvm_needdispenser01.mp3	Adagoló kell ide!	[determined][shouting]	1.825	6	3.29	LOW	[determined][emphasis] Adagoló kell ide!		
 DEMOM-0743	mvm/norm/demoman_mvm_needsentry01.mp3	Ágyút, ide!	[determined][shouting]	1.540	5	3.25	LOW	[determined][shouting] Ágyút, ide!		
-DEMOM-0744	mvm/norm/demoman_mvm_needteleporter01.mp3	Teleporter kell ide!	[determined][shouting]	2.079	6	2.89	LOW	[determined][shouting] Teleporter kell ide!		
+DEMOM-0744	mvm/norm/demoman_mvm_needteleporter01.mp3	Teleporter kell ide!	[determined][shouting]	2.079	6	2.89	LOW	[determined][emphasis] Teleporter kell ide.		
 DEMOM-0745	mvm/norm/demoman_mvm_negativevocalization01.mp3	Édesanyám, Tilly!	[frustrated]	1.518	5	3.29	LOW	[frustrated][groaning] Édesanyám, Tilly.		
 DEMOM-0746	mvm/norm/demoman_mvm_negativevocalization02.mp3	Eh...	[groaning]	1.021	1	0.98	UNMEASURABLE	[groaning] Eh...		
 DEMOM-0747	mvm/norm/demoman_mvm_negativevocalization03.mp3	Áh!	[groaning]	0.633	1	1.58	UNMEASURABLE	[groaning] Áh!		
@@ -758,7 +758,7 @@ DEMOM-0756	mvm/norm/demoman_mvm_no03.mp3	Á, nem!	[frustrated]	1.358	5	3.68	LOW	
 DEMOM-0757	mvm/norm/demoman_mvm_painsharp07.mp3	Au!	[groaning]	0.271	3	11.07	UNMEASURABLE	[groaning][screaming] Au!		
 DEMOM-0758	mvm/norm/demoman_mvm_positivevocalization01.mp3	Átkozott jó!	[delighted]	1.745	3	1.72	LOW	[delighted][shouting] Átkozott jó!		
 DEMOM-0759	mvm/norm/demoman_mvm_positivevocalization02.mp3	Hát jó, legyen!	[delighted]	1.930	4	2.07	LOW	[delighted][emphasis][shouting] Hát jó, legyen!		
-DEMOM-0760	mvm/norm/demoman_mvm_positivevocalization03.mp3	Ez a beszéd!	[delighted]	1.824	8	4.39	LOW	[delighted][shouting] Ez a beszéd!		
+DEMOM-0760	mvm/norm/demoman_mvm_positivevocalization03.mp3	Ez a beszéd!	[delighted]	1.824	8	4.39	LOW	[delighted][emphasis] Ez a beszéd.		
 DEMOM-0761	mvm/norm/demoman_mvm_positivevocalization04.mp3	Na, ez az!	[delighted]	1.629	3	1.84	LOW	[delighted][emphasis] Na, ez az!		
 DEMOM-0762	mvm/norm/demoman_mvm_positivevocalization05.mp3	Így kell ezt csinálni!	[delighted]	1.935	6	3.10	LOW	[delighted][shouting] Így kell ezt csinálni!		
 DEMOM-0763	mvm/norm/demoman_mvm_sentryahead01.mp3	Ágyú!	[worried][shouting]	1.117	3	2.69	LOW	[worried][shouting] Ágyú!		
@@ -771,7 +771,7 @@ DEMOM-0769	mvm/norm/demoman_mvm_specialcompleted02.mp3	Igen! A drága palackom!	
 DEMOM-0770	mvm/norm/demoman_mvm_specialcompleted03.mp3	Hoppá! Aknára léptél!	[satisfied]	2.903	7	2.41	LOW	[mocking][chuckling] Hoppá! [mocking] Aknára léptél!		
 DEMOM-0771	mvm/norm/demoman_mvm_specialcompleted04.mp3	Na, ez milyen, te tökfej?!	[sarcastic][doubtful]	2.521	7	2.78	LOW	[mocking][emphasis] Na, ez milyen, te tökfej?		
 DEMOM-0772	mvm/norm/demoman_mvm_specialcompleted05.mp3	Az én pontomra léptél!	[satisfied]	3.469	7	2.02	LOW	[angry][shouting] Az én pontomra léptél!		
-DEMOM-0773	mvm/norm/demoman_mvm_specialcompleted06.mp3	Legközelebb kérdezz, mielőtt a pontomra lépsz!	[satisfied]	3.958	16	4.04	LOW	[angry][shouting] Legközelebb kérdezz, mielőtt a pontomra lépsz!		
+DEMOM-0773	mvm/norm/demoman_mvm_specialcompleted06.mp3	Legközelebb kérdezz, mielőtt a pontomra lépsz!	[satisfied]	3.958	16	4.04	LOW	[angry][emphasis] Legközelebb kérdezz, mielőtt a pontomra lépsz.		
 DEMOM-0774	mvm/norm/demoman_mvm_specialcompleted07.mp3	A fenébe! Az volt a kedvencem!	[satisfied]	3.205	9	2.81	LOW	[angry] A fenébe! [frustrated][emphasis] Az volt a kedvencem!		
 DEMOM-0775	mvm/norm/demoman_mvm_specialcompleted08.mp3	Na, ebből tanulj, te barom!	[satisfied]	2.733	8	2.93	LOW	[mocking][emphasis] Na, ebből tanulj, te barom.		
 DEMOM-0776	mvm/norm/demoman_mvm_specialcompleted09.mp3	A jó szemem végig rajtad volt!	[satisfied]	2.953	9	3.05	LOW	[proud][mocking][shouting] A jó szemem végig rajtad volt!		
@@ -796,7 +796,7 @@ DEMOM-0794	mvm/norm/taunts/demoman_mvm_taunts03.mp3	Szemedbe nyomom az ujjam! M�
 DEMOM-0795	mvm/norm/taunts/demoman_mvm_taunts04.mp3	Nyugi, fiú! Finoman bánok veled!	[angry][shouting]	3.378	11	3.26	LOW	[mocking][chuckling] Nyugi, fiú! [mocking] Finoman bánok veled!		
 DEMOM-0796	mvm/norm/taunts/demoman_mvm_taunts05.mp3	Úgy szétverlek, hogy még a sírban is rángatózol!	[angry][shouting]	3.822	14	3.66	LOW	[angry][emphasis] Úgy szétverlek, hogy még a sírban is rángatózol.		
 DEMOM-0797	mvm/norm/taunts/demoman_mvm_taunts06.mp3	Rajtad leszek, mint a kiütés!	[angry][shouting]	3.926	9	2.29	LOW	[angry][emphasis] Rajtad leszek, mint a kiütés.		
-DEMOM-0798	mvm/norm/taunts/demoman_mvm_taunts07.mp3	Nagyon felhúztál!	[angry][shouting]	3.900	9	2.31	LOW	[angry][shouting] Nagyon felhúztál!		
+DEMOM-0798	mvm/norm/taunts/demoman_mvm_taunts07.mp3	Nagyon felhúztál!	[angry][shouting]	3.900	9	2.31	LOW	[angry][emphasis] Nagyon felhúztál.		
 DEMOM-0799	mvm/norm/taunts/demoman_mvm_taunts08.mp3	Darabokban kell majd összerakniuk! A pokolban!	[angry][shouting]	4.397	15	3.41	LOW	[angry][shouting] Darabokban kell majd összerakniuk! [angry][shouting] A pokolban!		
 DEMOM-0800	mvm/norm/taunts/demoman_mvm_taunts09.mp3	Péppé verlek, te nyomorult!	[angry][shouting]	3.665	10	2.73	LOW	[angry][emphasis] Péppé verlek, te nyomorult!		
 DEMOM-0801	mvm/norm/taunts/demoman_mvm_taunts10.mp3	Egy sikátorban találnak rád, és a macskák nyalogatnak majd!	[angry][shouting]	5.232	18	3.44	LOW	[angry][emphasis] Egy sikátorban találnak rád, és a macskák nyalogatnak majd.		
@@ -806,10 +806,10 @@ DEMOM-0804	mvm/norm/taunts/demoman_mvm_taunts13.mp3	Péppé olvasztalak!	[angry]
 DEMOM-0805	mvm/norm/taunts/demoman_mvm_taunts14.mp3	Puszta kézzel csavarom ki a nyakad!	[angry][shouting]	4.606	11	2.39	LOW	[angry][shouting] Puszta kézzel csavarom ki a nyakad!		
 DEMOM-0806	mvm/norm/taunts/demoman_mvm_taunts15.mp3	Nyelveteken: golyót a pofátokba!	[angry][shouting]	3.064	13	4.24	LOW	[mocking][emphasis] Nyelveteken: golyót a pofátokba.		
 DEMOM-0807	mvm/norm/taunts/demoman_mvm_taunts16.mp3	Bádogdobozba temetik, ami belőled marad!	[angry][shouting]	4.135	15	3.63	LOW	[angry][emphasis] Bádogdobozba temetik, ami belőled marad!		
-DEMOM-0808	taunts/demo/demo_aerobic_01.mp3	Hú! Hú! Ez az! Hoppá, hoppá!	[delighted]	4.788	9	1.88	LOW	[delighted][laughing][shouting] Hú! [excited][shouting] Hú! [delighted][shouting] Ez az! [excited][shouting] Hoppá, hoppá!		
-DEMOM-0809	taunts/demo/demo_aerobic_02.mp3	Hú-hú! Hú-hú! Óó!	[excited]	3.273	6	1.83	UNMEASURABLE	[excited][shouting] Hú-hú! [excited][shouting] Hú-hú! [delighted][laughing][shouting] Óó!		
-DEMOM-0810	taunts/demo/demo_aerobic_03.mp3	Nyomás, fiúk! Hú! Hú! Ez az! Hú!	[delighted]	5.964	8	1.34	LOW	[delighted][shouting] Nyomás, fiúk! [delighted][laughing][shouting] Hú! [delighted][shouting] Hú! [delighted][shouting] Ez az! [delighted][laughing][shouting] Hú!		
-DEMOM-0811	taunts/demo/demo_aerobic_05.mp3	Hoppá, hoppá, hoppá, mindenki! Lábakat föl! Úgy! Hohó, igen!	[delighted]	7.479	15	2.01	LOW	[delighted][shouting] Hoppá, hoppá, hoppá, mindenki! [delighted][shouting] Lábakat föl! [delighted][shouting] Úgy! [laughing][shouting] Hohó, igen!		
+DEMOM-0808	taunts/demo/demo_aerobic_01.mp3	Hú! Hú! Ez az! Hoppá, hoppá!	[delighted]	4.788	9	1.88	LOW	[delighted][laughing][emphasis] Hú. [excited][emphasis] Hú. [delighted][emphasis] Ez az. [excited][emphasis] Hoppá, hoppá.		
+DEMOM-0809	taunts/demo/demo_aerobic_02.mp3	Hú-hú! Hú-hú! Óó!	[excited]	3.273	6	1.83	UNMEASURABLE	[excited][emphasis] Hú-hú. [excited][emphasis] Hú-hú. [delighted][laughing][emphasis] Óó.		
+DEMOM-0810	taunts/demo/demo_aerobic_03.mp3	Nyomás, fiúk! Hú! Hú! Ez az! Hú!	[delighted]	5.964	8	1.34	LOW	[delighted][shouting] Nyomás, fiúk! [delighted][laughing][emphasis] Hú. [delighted][emphasis] Hú. [delighted][emphasis] Ez az. [delighted][laughing][emphasis] Hú.		
+DEMOM-0811	taunts/demo/demo_aerobic_05.mp3	Hoppá, hoppá, hoppá, mindenki! Lábakat föl! Úgy! Hohó, igen!	[delighted]	7.479	15	2.01	LOW	[delighted][emphasis] Hoppá, hoppá, hoppá, mindenki. [delighted][emphasis] Lábakat föl. [delighted][emphasis] Úgy. [laughing][emphasis] Hohó, igen.		
 DEMOM-0812	taunts/demo/demo_aerobic_11.mp3	Ó, ezt már szeretem! Na? Óó!	[curious]	4.501	9	2.00	LOW	[curious][emphasis] Ó, ezt már szeretem! [curious] Na? [curious][emphasis] Óó!		
 DEMOM-0813	taunts/demo/demo_aerobic_12.mp3	Na, ehhez mit szóltok? Ó, igen!	[curious]	3.195	9	2.82	LOW	[mocking][emphasis] Na, ehhez mit szóltok? [delighted][laughing] Ó, igen.		
 DEMOM-0814	taunts/demo/demo_aerobic_13.mp3	Én vagyok a skót táncgép! Há!	[delighted]	3.404	8	2.35	LOW	[proud][emphasis] Én vagyok a skót táncgép. [laughing] Há.		
@@ -819,7 +819,7 @@ DEMOM-0817	taunts/demo/demo_aerobic_17.mp3	Minek nekem két szem, ha ilyen tánc
 DEMOM-0818	taunts/demo/demo_aerobic_24.mp3	Én innen el nem megyek! Nem én! Nem! Óó!	[delighted]	5.650	12	2.12	LOW	[delighted] Én innen el nem megyek. [mocking] Nem én. [mocking] Nem. [tired] Óó.		
 DEMOM-0819	taunts/demo/demo_aerobic_31.mp3	Egy kicsit ebből! Meg abból! És megint ebből!	[delighted]	5.285	13	2.46	LOW	[delighted][laughing] Egy kicsit ebből. [delighted][emphasis] Meg abból. [delighted][laughing] És megint ebből.		
 DEMOM-0820	taunts/demo/demo_aerobic_33.mp3	Ebből egy kicsit! És még ebből! Meg ebből!	[delighted]	5.206	12	2.31	LOW	[delighted][laughing] Ebből egy kicsit. [delighted] És még ebből. [delighted][laughing] Meg ebből.		
-DEMOM-0821	taunts/demo/demo_aerobic_40.mp3	Lábakat föl! Így! Nyomás! Hohó! Ez az!	[delighted]	4.214	11	2.61	LOW	[delighted][shouting] Lábakat föl! [delighted][shouting] Így! [delighted][shouting] Nyomás! [laughing][shouting] Hohó! [delighted][shouting] Ez az!		
+DEMOM-0821	taunts/demo/demo_aerobic_40.mp3	Lábakat föl! Így! Nyomás! Hohó! Ez az!	[delighted]	4.214	11	2.61	LOW	[delighted][emphasis] Lábakat föl. [delighted][emphasis] Így. [delighted][emphasis] Nyomás. [laughing][emphasis] Hohó. [delighted][emphasis] Ez az.		
 DEMOM-0822	taunts/demo/demo_aerobic_boom_02.mp3	És... Robban!	[excited]	1.863	2	1.07	UNMEASURABLE	[excited] És... [excited] Robban!		
 DEMOM-0823	taunts/demo/demo_aerobic_boom_03.mp3	És... robban a bomba!	[excited]	3.665	6	1.64	UNMEASURABLE	[excited] És... [excited][emphasis] robban a bomba.		
 DEMOM-0824	taunts/demo/demo_aerobic_boom_04.mp3	És... robban a bomba!	[excited]	2.516	6	2.38	UNMEASURABLE	[excited] És... [excited][emphasis] robban a bomba!		
@@ -845,14 +845,14 @@ DEMOM-0843	taunts/demo/demo_trade_04.mp3	Ez tetszeni fog!	[delighted]	1.288	5	3.
 DEMOM-0844	taunts/demo/demo_trade_12.mp3	Hát ehhez mit szólsz?	[curious]	1.392	5	3.59	LOW	[curious][mocking] Hát ehhez mit szólsz?		
 DEMOM-0845	taunts/demo/demo_trade_15.mp3	Ezt nézd meg, pajtás!	[delighted]	1.784	5	2.80	LOW	[delighted] Ezt nézd meg, pajtás.		
 DEMOM-0846	taunts/demo/demo_trade_17.mp3	Nem rossz, ugye?	[curious]	1.366	5	3.66	LOW	[proud][chuckling] Nem rossz, ugye?		
-DEMOM-0847	taunts/demo/taunt_demo_admire_06.mp3	Hah hah! Igen!	[excited]	1.915	4	2.09	LOW	[excited][emphasis][shouting] Hah hah! [excited][emphasis][shouting] Igen!		
+DEMOM-0847	taunts/demo/taunt_demo_admire_06.mp3	Hah hah! Igen!	[excited]	1.915	4	2.09	LOW	[excited][emphasis] Hah hah. [excited][emphasis] Igen.		
 DEMOM-0848	taunts/demo/taunt_demo_conga_fun_08.mp3	Hé, hé, hé, hé!	[laughing]	1.654	4	2.42	UNMEASURABLE	[laughing] Hé, hé, hé, hé!		
 DEMOM-0849	taunts/demo/taunt_demo_conga_fun_10.mp3	Hú hú!	[laughing]	0.922	2	2.17	UNMEASURABLE	[laughing] Hú hú!		
 DEMOM-0850	taunts/demo/taunt_demo_conga_fun_11.mp3	Hopp, hé!	[laughing]	0.896	2	2.23	UNMEASURABLE	[laughing] Hopp, hé!		
 DEMOM-0851	taunts/demo/taunt_demo_conga_fun_12.mp3	Konga! Konga! Konga!	[delighted]	1.419	6	4.23	LOW	[delighted] Konga! [delighted][emphasis] Konga! [delighted][emphasis] Konga!		
 DEMOM-0852	taunts/demo/taunt_demo_conga_fun_18.mp3	Konga, konga, konga!	[delighted]	1.497	6	4.01	LOW	[delighted] Konga, konga, konga!		
 DEMOM-0853	taunts/demo/taunt_demo_conga_fun_19.mp3	Konga! Konga! Konga!	[delighted]	1.523	6	3.94	LOW	[delighted] Konga! [delighted][emphasis] Konga! [delighted][emphasis] Konga!		
-DEMOM-0854	taunts/demo/taunt_demo_conga_fun_24.mp3	Imádom ezt a kongát!	[delighted]	2.359	7	2.97	LOW	[delighted][shouting] Imádom ezt a kongát!		
+DEMOM-0854	taunts/demo/taunt_demo_conga_fun_24.mp3	Imádom ezt a kongát!	[delighted]	2.359	7	2.97	LOW	[delighted][emphasis] Imádom ezt a kongát.		
 DEMOM-0855	taunts/demo/taunt_demo_conga_int_01.mp3	Konga, fiúk!	[delighted]	1.053	4	3.80	LOW	[delighted][emphasis] Konga, fiúk.		
 DEMOM-0856	taunts/demo/taunt_demo_conga_int_02.mp3	Konga! Konga! Háháhá!	[delighted]	3.770	7	1.86	LOW	[delighted] Konga! [delighted][emphasis] Konga! [delighted][emphasis] Háháhá!		
 DEMOM-0857	taunts/demo/taunt_demo_conga_int_04.mp3	Konga!	[excited]	0.870	2	2.30	UNMEASURABLE	[excited] Konga!		
@@ -867,7 +867,7 @@ DEMOM-0865	taunts/demo/taunt_demo_dose_end_05.mp3	Úúúgh!	[excited]	0.609	3	4.
 DEMOM-0866	taunts/demo/taunt_demo_dose_fun_07.mp3	Ha ha ha!	[laughing]	0.818	3	3.67	UNMEASURABLE	[laughing] Ha ha ha!		
 DEMOM-0867	taunts/demo/taunt_demo_dose_int_04.mp3	Táncra fel!	[excited]	1.366	3	2.20	UNMEASURABLE	[excited][emphasis] Táncra fel.		
 DEMOM-0868	taunts/demo/taunt_demo_dose_int_05.mp3	Na, táncoljunk!	[delighted]	2.594	4	1.54	LOW	[delighted][emphasis] Na, táncoljunk.		
-DEMOM-0869	taunts/demo/taunt_demo_dose_int_09.mp3	Táncoljunk, fiúk! Háhá!	[delighted]	3.378	7	2.07	LOW	[delighted][shouting] Táncoljunk, fiúk! [laughing] Háhá!		
+DEMOM-0869	taunts/demo/taunt_demo_dose_int_09.mp3	Táncoljunk, fiúk! Háhá!	[delighted]	3.378	7	2.07	LOW	[delighted][emphasis] Táncoljunk, fiúk. [laughing] Háhá!		
 DEMOM-0870	taunts/demo/taunt_demo_exert_04.mp3	Hopp!	[groaning]	0.504	1	1.98	UNMEASURABLE	[groaning] Hopp!		
 DEMOM-0871	taunts/demo/taunt_demo_exert_06.mp3	Hopp!	[groaning]	0.348	1	2.87	UNMEASURABLE	[groaning] Hopp!		
 DEMOM-0872	taunts/demo/taunt_demo_exert_08.mp3	Hopp!	[groaning]	0.557	1	1.80	UNMEASURABLE	[groaning] Hopp!		
@@ -876,12 +876,12 @@ DEMOM-0874	taunts/demo/taunt_demo_flip_fun_01.mp3	Húúúú!	[laughing]	1.340	4	
 DEMOM-0875	taunts/demo/taunt_demo_flip_fun_03.mp3	Húúú!	[laughing]	0.948	3	3.16	UNMEASURABLE	[laughing] Húúú!		
 DEMOM-0876	taunts/demo/taunt_demo_flip_int_05.mp3	Na, feldoblak!	[excited]	0.975	4	4.10	LOW	[excited][emphasis] Na, feldoblak.		
 DEMOM-0877	taunts/demo/taunt_demo_flip_int_06.mp3	Feldoblak!	[groaning]	0.818	3	3.67	UNMEASURABLE	[mocking][chuckling] Feldoblak.		
-DEMOM-0878	taunts/demo/taunt_demo_flip_int_08.mp3	Ki akar repülni?	[curious]	1.340	6	4.48	LOW	[mocking][shouting] Ki akar repülni?		
-DEMOM-0879	taunts/demo/taunt_demo_flip_int_10.mp3	Ki akar repülni?!	[curious]	1.628	7	4.30	LOW	[mocking][shouting] Ki akar repülni?!		
+DEMOM-0878	taunts/demo/taunt_demo_flip_int_08.mp3	Ki akar repülni?	[curious]	1.340	6	4.48	LOW	[mocking][emphasis] Ki akar repülni?		
+DEMOM-0879	taunts/demo/taunt_demo_flip_int_10.mp3	Ki akar repülni?!	[curious]	1.628	7	4.30	LOW	[mocking][emphasis] Ki akar repülni?		
 DEMOM-0880	taunts/demo/taunt_demo_flip_int_12.mp3	Na, dobjunk!	[groaning]	1.001	3	3.00	UNMEASURABLE	[excited] Na, dobjunk.		
 DEMOM-0881	taunts/demo/taunt_demo_flip_int_13.mp3	Ki mer?	[curious]	0.948	4	4.22	LOW	[curious][emphasis] Ki mer?		
 DEMOM-0882	taunts/demo/taunt_demo_flip_int_14.mp3	Ki mer egyet?	[curious]	1.105	4	3.62	LOW	[curious][mocking] Ki mer egyet?		
-DEMOM-0883	taunts/demo/taunt_demo_flip_int_16.mp3	Hé, nyomás már!	[excited]	1.392	4	2.87	LOW	[excited][shouting] Hé, nyomás már!		
+DEMOM-0883	taunts/demo/taunt_demo_flip_int_16.mp3	Hé, nyomás már!	[excited]	1.392	4	2.87	LOW	[excited][emphasis] Hé, nyomás már.		
 DEMOM-0884	taunts/demo/taunt_demo_flip_int_18.mp3	Igen, nyomás.	[excited]	1.105	4	3.62	LOW	[excited][emphasis] Igen, nyomás.		
 DEMOM-0885	taunts/demo/taunt_demo_flip_int_20.mp3	Gyere, pajtás!	[excited]	1.210	5	4.13	LOW	[excited][emphasis] Gyere, pajtás.		
 DEMOM-0886	taunts/demo/taunt_demo_flip_neg_02.mp3	Uhh!	[groaning]	0.896	1	1.12	UNMEASURABLE	[groaning] Uhh!		
@@ -890,21 +890,21 @@ DEMOM-0888	taunts/demo/taunt_demo_flip_post_fun_03.mp3	Hó! Szédülök!	[confus
 DEMOM-0889	taunts/demo/taunt_demo_flip_post_fun_04.mp3	Hú, még mindig részeg vagyok!	[happy]	2.202	8	3.63	LOW	[happy][laughing] Hú, még mindig részeg vagyok.		
 DEMOM-0890	taunts/demo/taunt_demo_flip_post_fun_05.mp3	Hoppá... au!	[happy]	1.497	4	2.67	LOW	[surprised][groaning] Hoppá... au.		
 DEMOM-0891	taunts/demo/taunt_demo_flip_post_fun_point_03.mp3	Háhá! Ez az ember!	[happy]	2.228	6	2.69	LOW	[happy][laughing] Háhá. [happy][emphasis] Ez az ember.		
-DEMOM-0892	taunts/demo/taunt_demo_flip_post_fun_point_04.mp3	Háhá! Ott van!	[happy]	2.307	4	1.73	LOW	[delighted][laughing] Háhá! [delighted][shouting] Ott van!		
+DEMOM-0892	taunts/demo/taunt_demo_flip_post_fun_point_04.mp3	Háhá! Ott van!	[happy]	2.307	4	1.73	LOW	[delighted][laughing] Háhá! [delighted][emphasis] Ott van.		
 DEMOM-0893	taunts/demo/taunt_demo_flip_post_fun_point_06.mp3	Háhá! Te őrült!	[happy]	2.333	5	2.14	LOW	[happy][laughing] Háhá. [happy][emphasis] Te őrült.		
 DEMOM-0894	taunts/demo/taunt_demo_head_exert_05.mp3	Errrúgh!	[groaning]	0.635	2	3.15	UNMEASURABLE	[groaning] Errrúgh!		
 DEMOM-0895	taunts/demo/taunt_demo_head_int_01.mp3	Pont itt!	[delighted]	1.210	4	3.31	LOW	[delighted][emphasis] Pont itt.		
 DEMOM-0896	taunts/demo/taunt_demo_head_int_09.mp3	Na, ki kér egy fejest?	[curious]	1.706	6	3.52	LOW	[curious][mocking] Na, ki kér egy fejest?		
 DEMOM-0897	taunts/demo/taunt_demo_head_rec_05.mp3	Ez aztán a fejelés!	[delighted]	1.784	7	3.92	LOW	[delighted][emphasis] Ez aztán a fejelés.		
-DEMOM-0898	taunts/demo/taunt_demo_int_01.mp3	Nyomás!	[excited]	1.001	2	2.00	UNMEASURABLE	[excited][shouting] Nyomás!		
-DEMOM-0899	taunts/demo/taunt_demo_int_03.mp3	Nyomás!	[excited]	1.105	2	1.81	UNMEASURABLE	[excited][shouting] Nyomás!		
-DEMOM-0900	taunts/demo/taunt_demo_int_04.mp3	Nyomás.	[excited]	0.792	2	2.53	UNMEASURABLE	[excited][shouting] Nyomás.		
-DEMOM-0901	taunts/demo/taunt_demo_int_05.mp3	Na, kapj el!	[delighted]	1.105	3	2.71	LOW	[mocking][shouting] Na, kapj el!		
+DEMOM-0898	taunts/demo/taunt_demo_int_01.mp3	Nyomás!	[excited]	1.001	2	2.00	UNMEASURABLE	[excited][emphasis] Nyomás.		
+DEMOM-0899	taunts/demo/taunt_demo_int_03.mp3	Nyomás!	[excited]	1.105	2	1.81	UNMEASURABLE	[excited][emphasis] Nyomás.		
+DEMOM-0900	taunts/demo/taunt_demo_int_04.mp3	Nyomás.	[excited]	0.792	2	2.53	UNMEASURABLE	[excited][emphasis] Nyomás.		
+DEMOM-0901	taunts/demo/taunt_demo_int_05.mp3	Na, kapj el!	[delighted]	1.105	3	2.71	LOW	[mocking][emphasis] Na, kapj el.		
 DEMOM-0902	taunts/demo/taunt_demo_int_10.mp3	Igen!	[excited]	0.948	2	2.11	UNMEASURABLE	[excited][emphasis] Igen.		
 DEMOM-0903	taunts/demo/taunt_demo_int_15.mp3	Igen! Csináljuk!	[delighted]	1.366	5	3.66	LOW	[delighted][emphasis] Igen. [delighted][emphasis] Csináljuk.		
 DEMOM-0904	taunts/demo/taunt_demo_int_19.mp3	Csináljuk!	[delighted]	1.445	5	3.46	LOW	[delighted][emphasis] Csináljuk.		
 DEMOM-0905	taunts/demo/taunt_demo_int_21.mp3	Na, csináljuk!	[delighted]	1.445	4	2.77	LOW	[delighted][emphasis] Na, csináljuk.		
-DEMOM-0906	taunts/demo/taunt_demo_int_27.mp3	Nyomás már!	[excited]	0.975	3	3.08	UNMEASURABLE	[excited][shouting] Nyomás már!		
+DEMOM-0906	taunts/demo/taunt_demo_int_27.mp3	Nyomás már!	[excited]	0.975	3	3.08	UNMEASURABLE	[excited][emphasis] Nyomás már.		
 DEMOM-0907	taunts/demo/taunt_demo_int_30.mp3	Nyomás már!	[excited]	1.079	3	2.78	UNMEASURABLE	[excited][emphasis] Nyomás már.		
 DEMOM-0908	taunts/demo/taunt_demo_int_34.mp3	Gyere csak ide!	[delighted]	1.445	5	3.46	LOW	[mocking][emphasis] Gyere csak ide.		
 DEMOM-0909	taunts/demo/taunt_demo_rps_exert_04.mp3	Egy, kettő, három!	[delighted]	1.288	5	3.88	LOW	[delighted][emphasis] Egy, kettő, három.		
@@ -913,31 +913,31 @@ DEMOM-0911	taunts/demo/taunt_demo_rps_int_06.mp3	Ki játszik?	[curious]	1.027	3	
 DEMOM-0912	taunts/demo/taunt_demo_rps_lose_04.mp3	Ne!	[frustrated]	1.053	4	3.80	LOW	[frustrated][groaning] Ne.		
 DEMOM-0913	taunts/demo/taunt_demo_rps_lose_06.mp3	Á, na ne már!	[frustrated]	1.784	4	2.24	LOW	[frustrated][groaning] Á, na ne már.		
 DEMOM-0914	taunts/demo/taunt_demo_rps_lose_09.mp3	Átkozott sötét nap ez!	[frustrated]	1.967	6	3.05	LOW	[sad][sighing] Átkozott sötét nap ez.		
-DEMOM-0915	taunts/demo/taunt_demo_rps_win_05.mp3	Ó, igen!	[proud]	1.706	5	2.93	LOW	[delighted][shouting] Ó, igen!		
-DEMOM-0916	taunts/demo/taunt_demo_rps_win_06.mp3	Au, de jó!	[proud]	1.157	3	2.59	LOW	[delighted][laughing][shouting] Au, de jó!		
+DEMOM-0915	taunts/demo/taunt_demo_rps_win_05.mp3	Ó, igen!	[proud]	1.706	5	2.93	LOW	[delighted][emphasis] Ó, igen.		
+DEMOM-0916	taunts/demo/taunt_demo_rps_win_06.mp3	Au, de jó!	[proud]	1.157	3	2.59	LOW	[delighted][laughing][emphasis] Au, de jó.		
 DEMOM-0917	taunts/demo/taunt_demo_rps_win_08.mp3	Ó, tökéletes!	[proud]	1.810	5	2.76	LOW	[delighted][chuckling] Ó, tökéletes!		
 DEMOM-0918	taunts/demo/taunt_demo_rps_win_25.mp3	Hú hú hú hú!	[laughing]	1.471	4	2.72	UNMEASURABLE	[laughing] Hú hú hú hú!		
 DEMOM-0919	taunts/demo/taunt_demo_rps_win_27.mp3	Jiháá!	[laughing]	1.236	3	2.43	UNMEASURABLE	[laughing] Jiháá!		
 DEMOM-0920	taunts/demo/taunt_demo_rps_win_28.mp3	Na, ez ám valami!	[proud]	1.419	6	4.23	LOW	[proud] Na, ez ám valami.		
 DEMOM-0921	taunts/demo/taunt_demo_strike_01.mp3	Hah!	[laughing]	0.948	1	1.05	UNMEASURABLE	[laughing] Hah!		
 DEMOM-0922	taunts/demo_guzzle_01.mp3	Hörp!	[groaning]	1.863	1	0.54	UNMEASURABLE	[groaning] Hörp!		
-DEMOM-0923	taunts/demoman_positivevocalization01.mp3	Átkozott jó!	[laughing]	1.810	3	1.66	UNMEASURABLE	[delighted][laughing][shouting] Átkozott jó!		
-DEMOM-0924	taunts/demoman_taunts01.mp3	Ti bolond bohócok! Tele a fejetek szemgolyóval!	[angry][shouting]	5.572	19	3.41	LOW	[angry][shouting] Ti bolond bohócok! [angry][shouting] Tele a fejetek szemgolyóval!		
-DEMOM-0925	taunts/demoman_taunts02.mp3	Te tejfölképű mamlasz!	[angry][shouting]	3.090	11	3.56	LOW	[angry][shouting] Te tejfölképű mamlasz!		
-DEMOM-0926	taunts/demoman_taunts03.mp3	Szemedbe nyomom az ujjam! Míg meg nem döglesz!	[angry][shouting]	4.266	17	3.98	LOW	[angry][shouting] Szemedbe nyomom az ujjam! [angry][shouting] Míg meg nem döglesz!		
-DEMOM-0927	taunts/demoman_taunts04.mp3	Nyugi, fiú! Finoman bánok veled!	[angry][shouting]	3.378	11	3.26	LOW	[mocking][chuckling][shouting] Nyugi, fiú! [mocking][shouting] Finoman bánok veled!		
-DEMOM-0928	taunts/demoman_taunts05.mp3	Úgy szétverlek, hogy még a sírban is rángatózol!	[angry][shouting]	3.822	14	3.66	LOW	[angry][shouting] Úgy szétverlek, hogy még a sírban is rángatózol!		
-DEMOM-0929	taunts/demoman_taunts06.mp3	Rajtad leszek, mint a kiütés!	[angry][shouting]	3.926	9	2.29	LOW	[angry][shouting] Rajtad leszek, mint a kiütés!		
-DEMOM-0930	taunts/demoman_taunts07.mp3	Na most aztán nagyon felhúztál!	[angry][shouting]	3.874	9	2.32	LOW	[angry][shouting] Na most aztán nagyon felhúztál!		
-DEMOM-0931	taunts/demoman_taunts08.mp3	Darabokban kell majd összerakniuk! A pokolban!	[angry][shouting]	4.397	15	3.41	LOW	[angry][shouting] Darabokban kell majd összerakniuk! [angry][shouting] A pokolban!		
+DEMOM-0923	taunts/demoman_positivevocalization01.mp3	Átkozott jó!	[laughing]	1.810	3	1.66	UNMEASURABLE	[delighted][laughing][emphasis] Átkozott jó.		
+DEMOM-0924	taunts/demoman_taunts01.mp3	Ti bolond bohócok! Tele a fejetek szemgolyóval!	[angry][shouting]	5.572	19	3.41	LOW	[angry][shouting] Ti bolond bohócok! [angry][emphasis] Tele a fejetek szemgolyóval.		
+DEMOM-0925	taunts/demoman_taunts02.mp3	Te tejfölképű mamlasz!	[angry][shouting]	3.090	11	3.56	LOW	[angry][emphasis] Te tejfölképű mamlasz.		
+DEMOM-0926	taunts/demoman_taunts03.mp3	Szemedbe nyomom az ujjam! Míg meg nem döglesz!	[angry][shouting]	4.266	17	3.98	LOW	[angry][emphasis] Szemedbe nyomom az ujjam. [angry][shouting] Míg meg nem döglesz!		
+DEMOM-0927	taunts/demoman_taunts04.mp3	Nyugi, fiú! Finoman bánok veled!	[angry][shouting]	3.378	11	3.26	LOW	[mocking][chuckling][emphasis] Nyugi, fiú. [mocking][emphasis] Finoman bánok veled.		
+DEMOM-0928	taunts/demoman_taunts05.mp3	Úgy szétverlek, hogy még a sírban is rángatózol!	[angry][shouting]	3.822	14	3.66	LOW	[angry][emphasis] Úgy szétverlek, hogy még a sírban is rángatózol.		
+DEMOM-0929	taunts/demoman_taunts06.mp3	Rajtad leszek, mint a kiütés!	[angry][shouting]	3.926	9	2.29	LOW	[angry][emphasis] Rajtad leszek, mint a kiütés.		
+DEMOM-0930	taunts/demoman_taunts07.mp3	Na most aztán nagyon felhúztál!	[angry][shouting]	3.874	9	2.32	LOW	[angry][emphasis] Na most aztán nagyon felhúztál.		
+DEMOM-0931	taunts/demoman_taunts08.mp3	Darabokban kell majd összerakniuk! A pokolban!	[angry][shouting]	4.397	15	3.41	LOW	[angry][emphasis] Darabokban kell majd összerakniuk. [angry][shouting] A pokolban!		
 DEMOM-0932	taunts/demoman_taunts09.mp3	Péppé verlek, te nyomorult!	[angry][shouting]	3.691	10	2.71	LOW	[angry][emphasis] Péppé verlek, te nyomorult.		
 DEMOM-0933	taunts/demoman_taunts10.mp3	Egy sikátorban találnak rád, és a macskák nyalogatnak majd!	[angry][shouting]	5.259	18	3.42	LOW	[angry][emphasis] Egy sikátorban találnak rád, és a macskák nyalogatnak majd!		
 DEMOM-0934	taunts/demoman_taunts11.mp3	Egyikőtök se éli túl!	[angry][shouting]	3.299	8	2.42	LOW	[angry][shouting] Egyikőtök se éli túl!		
 DEMOM-0935	taunts/demoman_taunts12.mp3	Mind meg fogtok dögleni!	[angry][shouting]	1.601	7	4.37	LOW	[angry][shouting] Mind meg fogtok dögleni!		
 DEMOM-0936	taunts/demoman_taunts13.mp3	Péppé olvasztalak!	[angry][shouting]	3.952	7	1.77	LOW	[angry][calm] Péppé olvasztalak.		
-DEMOM-0937	taunts/demoman_taunts14.mp3	Puszta kézzel csavarom ki a nyakad!	[angry][shouting]	4.606	11	2.39	LOW	[angry][shouting] Puszta kézzel csavarom ki a nyakad!		
+DEMOM-0937	taunts/demoman_taunts14.mp3	Puszta kézzel csavarom ki a nyakad!	[angry][shouting]	4.606	11	2.39	LOW	[angry][emphasis] Puszta kézzel csavarom ki a nyakad.		
 DEMOM-0938	taunts/demoman_taunts15.mp3	Nyelveteken: golyót a pofátokba!	[angry][shouting]	3.038	13	4.28	LOW	[mocking][emphasis] Nyelveteken: golyót a pofátokba!		
-DEMOM-0939	taunts/demoman_taunts16.mp3	Bádogdobozba temetik, ami belőled marad!	[angry][shouting]	4.109	15	3.65	LOW	[angry][shouting] Bádogdobozba temetik, ami belőled marad!		
+DEMOM-0939	taunts/demoman_taunts16.mp3	Bádogdobozba temetik, ami belőled marad!	[angry][shouting]	4.109	15	3.65	LOW	[angry][emphasis] Bádogdobozba temetik, ami belőled marad.		
 DEMOM-0940	taunts/demoman_taunts17.mp3	Húúúúú! Húúú! Hú.	[excited]	5.128	9	1.76	UNMEASURABLE	[excited] Húúúúú! [excited][emphasis] Húúú! [excited][emphasis] Hú.		
 DEMOM-0941	toughbreak/demo_quest_complete_easy_01.mp3	Á, szép volt, fiú!	[proud]	1.549	5	3.23	LOW	[proud] Á, szép volt, fiú.		
 DEMOM-0942	toughbreak/demo_quest_complete_easy_02.mp3	Hohó! Ennyi volt?!	[sarcastic]	2.202	5	2.27	LOW	[mocking][laughing] Hohó! [mocking][shouting] Ennyi volt?!		

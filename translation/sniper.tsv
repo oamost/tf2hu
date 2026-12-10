@@ -23,21 +23,21 @@ SNIPE-0021	compmode/cm_sniper_matchwon_03.mp3	Apróság!	[proud]	0.967	3	3.10	LO
 SNIPE-0022	compmode/cm_sniper_matchwon_04.mp3	Ha ha ha ha ha ha!	[satisfied][chuckling]	1.437	6	4.18	LOW	[satisfied][chuckling] Ha ha ha ha ha ha!		
 SNIPE-0023	compmode/cm_sniper_matchwon_05.mp3	Ez rutin.	[satisfied]	1.254	3	2.39	LOW	[satisfied] Ez rutin.		
 SNIPE-0024	compmode/cm_sniper_matchwon_06.mp3	Szép munka, fiúk!	[proud]	1.306	5	3.83	LOW	[proud] Szép munka, fiúk!		
-SNIPE-0025	compmode/cm_sniper_matchwon_07.mp3	Ha! Megmutattuk, ugye?	[proud]	2.168	7	3.23	LOW	[laughing][shouting] Ha! [proud][doubtful][shouting] Megmutattuk, ugye?		
+SNIPE-0025	compmode/cm_sniper_matchwon_07.mp3	Ha! Megmutattuk, ugye?	[proud]	2.168	7	3.23	LOW	[laughing][emphasis] Ha. [proud][doubtful][emphasis] Megmutattuk, ugye?		
 SNIPE-0026	compmode/cm_sniper_matchwon_08.mp3	Vége! Irány a kocsma!	[proud]	2.116	7	3.31	LOW	[proud] Vége! [happy][excited] Irány a kocsma!		
 SNIPE-0027	compmode/cm_sniper_matchwon_09.mp3	Ennyi volt a meccs.	[satisfied]	1.358	5	3.68	LOW	[satisfied] Ennyi volt a meccs.		
-SNIPE-0028	compmode/cm_sniper_matchwon_10.mp3	Ha ha! Tudtam, hogy nyerünk!	[satisfied][chuckling]	1.802	7	3.88	LOW	[satisfied][laughing][shouting] Ha ha! [satisfied][shouting] Tudtam, hogy nyerünk!		
+SNIPE-0028	compmode/cm_sniper_matchwon_10.mp3	Ha ha! Tudtam, hogy nyerünk!	[satisfied][chuckling]	1.802	7	3.88	LOW	[satisfied][laughing][emphasis] Ha ha. [satisfied][emphasis] Tudtam, hogy nyerünk.		
 SNIPE-0029	compmode/cm_sniper_matchwon_11.mp3	Igen, sikerült!	[proud]	1.175	5	4.26	LOW	[proud][shouting] Igen, sikerült!		
-SNIPE-0030	compmode/cm_sniper_matchwon_12.mp3	Szép munka, haverok!	[proud]	1.776	6	3.38	LOW	[proud][shouting] Szép munka, haverok!		
+SNIPE-0030	compmode/cm_sniper_matchwon_12.mp3	Szép munka, haverok!	[proud]	1.776	6	3.38	LOW	[proud][emphasis] Szép munka, haverok.		
 SNIPE-0031	compmode/cm_sniper_matchwon_13.mp3	Hát ez is meccs volt!	[proud]	1.620	5	3.09	LOW	[proud] Hát ez is meccs volt!		
 SNIPE-0032	compmode/cm_sniper_matchwon_14.mp3	Nem is erőlködtünk.	[satisfied]	1.567	6	3.83	LOW	[satisfied] Nem is erőlködtünk.		
 SNIPE-0033	compmode/cm_sniper_matchwon_15.mp3	Ha ha! Remek!	[satisfied][chuckling]	1.593	5	3.14	LOW	[laughing] Ha ha! [satisfied] Remek!		
 SNIPE-0034	compmode/cm_sniper_matchwon_16.mp3	Ha ha. Sikerült!	[satisfied][chuckling]	1.175	5	4.26	LOW	[satisfied][laughing] Ha ha. [satisfied] Sikerült!		
 SNIPE-0035	compmode/cm_sniper_pregamefirst_01.mp3	Nem kezdem, csak befejezem.	[determined]	3.109	13	4.18	LOW	[calm][confident] Nem kezdem, [determined][mocking] csak befejezem.		
-SNIPE-0036	compmode/cm_sniper_pregamefirst_03.mp3	Mutassuk meg nekik!	[determined]	1.567	6	3.83	LOW	[determined][emphasis][shouting] Mutassuk meg nekik!		
+SNIPE-0036	compmode/cm_sniper_pregamefirst_03.mp3	Mutassuk meg nekik!	[determined]	1.567	6	3.83	LOW	[determined][emphasis] Mutassuk meg nekik.		
 SNIPE-0037	compmode/cm_sniper_pregamefirst_06.mp3	Semmi gond! Itt a Mesterlövész.	[determined]	2.586	9	3.48	LOW	[determined][emphasis] Semmi gond. [determined][emphasis] Itt a Mesterlövész.		
 SNIPE-0038	compmode/cm_sniper_pregamefirst_07.mp3	Nyerjünk, fiúk!	[determined]	1.463	6	4.10	LOW	[determined] Nyerjünk, fiúk!		
-SNIPE-0039	compmode/cm_sniper_pregamefirst_08.mp3	Nyerjünk, fiúk!	[determined]	1.463	6	4.10	LOW	[determined][shouting] Nyerjünk, fiúk!		
+SNIPE-0039	compmode/cm_sniper_pregamefirst_08.mp3	Nyerjünk, fiúk!	[determined]	1.463	6	4.10	LOW	[determined][emphasis] Nyerjünk, fiúk.		
 SNIPE-0040	compmode/cm_sniper_pregamefirst_09.mp3	Nyerjünk!	[determined]	1.385	4	2.89	LOW	[determined] Nyerjünk!		
 SNIPE-0041	compmode/cm_sniper_pregamefirst_10.mp3	Készen állok.	[determined]	1.123	4	3.56	LOW	[calm][confident] Készen állok.		
 SNIPE-0042	compmode/cm_sniper_pregamefirst_11.mp3	Kezdjük!	[determined]	0.836	2	2.39	LOW	[calm][determined] Kezdjük.		
@@ -62,29 +62,29 @@ SNIPE-0060	compmode/cm_sniper_pregamefirst_rare_02.mp3	Szeretem ezt a melót. In
 SNIPE-0061	compmode/cm_sniper_pregamefirst_rare_03.mp3	Ne panaszkodj. Célozz a fejére!	[confident]	3.239	10	3.09	LOW	[calm][confident] Ne panaszkodj. [confident][emphasis] Célozz a fejére.		
 SNIPE-0062	compmode/cm_sniper_pregamefirst_rare_04.mp3	Nem nehéz ez a mesterlövészet. Jó szem, biztos kéz, és pontosan kell lőni.	[confident]	5.773	22	3.81	LOW	[calm][confident] Nem nehéz ez a mesterlövészet. [confident][emphasis] Jó szem, biztos kéz, és pontosan kell lőni.		
 SNIPE-0063	compmode/cm_sniper_pregamelostlast_01.mp3	Még nem nyertek!	[determined]	1.306	4	3.06	LOW	[determined][emphasis] Még nem nyertek!		
-SNIPE-0064	compmode/cm_sniper_pregamelostlast_02.mp3	Nyomás! Még nem nyertek!	[determined]	1.802	6	3.33	LOW	[determined][emphasis][shouting] Nyomás! [determined][emphasis][shouting] Még nem nyertek!		
-SNIPE-0065	compmode/cm_sniper_pregamelostlast_03.mp3	Egyenlítsük ki, fiúk!	[determined]	1.776	7	3.94	LOW	[determined][emphasis][shouting] Egyenlítsük ki, fiúk!		
-SNIPE-0066	compmode/cm_sniper_pregamelostlast_04.mp3	Még nincs vége!	[determined]	1.123	4	3.56	LOW	[determined][shouting] Még nincs vége!		
-SNIPE-0067	compmode/cm_sniper_pregamelostlast_05.mp3	Nyomás! Még nincs vége!	[determined]	1.620	6	3.70	LOW	[determined][shouting] Nyomás! [determined][emphasis][shouting] Még nincs vége!		
-SNIPE-0068	compmode/cm_sniper_pregamelostlast_06.mp3	Kapjunk bele, fiúk!	[determined]	1.593	6	3.77	LOW	[determined][shouting] Kapjunk bele, fiúk!		
+SNIPE-0064	compmode/cm_sniper_pregamelostlast_02.mp3	Nyomás! Még nem nyertek!	[determined]	1.802	6	3.33	LOW	[determined][emphasis] Nyomás. [determined][emphasis] Még nem nyertek.		
+SNIPE-0065	compmode/cm_sniper_pregamelostlast_03.mp3	Egyenlítsük ki, fiúk!	[determined]	1.776	7	3.94	LOW	[determined][emphasis] Egyenlítsük ki, fiúk.		
+SNIPE-0066	compmode/cm_sniper_pregamelostlast_04.mp3	Még nincs vége!	[determined]	1.123	4	3.56	LOW	[determined][emphasis] Még nincs vége.		
+SNIPE-0067	compmode/cm_sniper_pregamelostlast_05.mp3	Nyomás! Még nincs vége!	[determined]	1.620	6	3.70	LOW	[determined][emphasis] Nyomás. [determined][emphasis] Még nincs vége.		
+SNIPE-0068	compmode/cm_sniper_pregamelostlast_06.mp3	Kapjunk bele, fiúk!	[determined]	1.593	6	3.77	LOW	[determined][emphasis] Kapjunk bele, fiúk.		
 SNIPE-0069	compmode/cm_sniper_pregamelostlast_rare_01.mp3	Csak a célzáson kellett igazítanom. Most jó.	[confident]	3.474	14	4.03	LOW	[confident] Csak a célzáson kellett igazítanom. [confident] Most jó.		
-SNIPE-0070	compmode/cm_sniper_pregamelostlast_rare_02.mp3	Szedjétek össze magatokat! Nyerni kell!	[confident]	3.370	12	3.56	LOW	[confident][shouting] Szedjétek össze magatokat! [determined][shouting] Nyerni kell!		
+SNIPE-0070	compmode/cm_sniper_pregamelostlast_rare_02.mp3	Szedjétek össze magatokat! Nyerni kell!	[confident]	3.370	12	3.56	LOW	[confident][emphasis] Szedjétek össze magatokat. [determined][emphasis] Nyerni kell.		
 SNIPE-0071	compmode/cm_sniper_pregametie_01.mp3	Döntetlen? Na, azt nem!	[determined]	1.437	6	4.18	LOW	[determined][curious] Döntetlen? [determined][curious][emphasis] Na, azt nem.		
-SNIPE-0072	compmode/cm_sniper_pregametie_02.mp3	Törjük meg ezt, fiúk!	[determined]	1.541	6	3.89	LOW	[determined][shouting] Törjük meg ezt, fiúk!		
+SNIPE-0072	compmode/cm_sniper_pregametie_02.mp3	Törjük meg ezt, fiúk!	[determined]	1.541	6	3.89	LOW	[determined][emphasis] Törjük meg ezt, fiúk.		
 SNIPE-0073	compmode/cm_sniper_pregametie_04.mp3	Egy-egy, mi? Döntsük el!	[determined]	1.985	6	3.02	LOW	[determined][curious][emphasis] Egy-egy, mi? [determined][curious][emphasis] Döntsük el!		
 SNIPE-0074	compmode/cm_sniper_pregametie_05.mp3	Döntetlen, fiúk. Ideje megnyerni!	[determined]	2.455	11	4.48	LOW	[determined][emphasis] Döntetlen, fiúk. [determined][emphasis] Ideje megnyerni!		
 SNIPE-0075	compmode/cm_sniper_pregametie_06.mp3	Nem szeretem a döntetlent. Nyerjünk, jó?	[determined]	3.291	13	3.95	LOW	[calm][disdainful] Nem szeretem a döntetlent. [determined][curious] Nyerjünk, jó?		
 SNIPE-0076	compmode/cm_sniper_pregametie_07.mp3	Zárjuk le!	[determined]	0.810	3	3.70	LOW	[determined][emphasis] Zárjuk le.		
 SNIPE-0077	compmode/cm_sniper_pregametie_rare_01.mp3	Biztos célzás, hideg fej. Szerezzünk előnyt.	[confident]	3.683	12	3.26	LOW	[calm][confident] Biztos célzás, hideg fej. [determined][confident] Szerezzünk előnyt.		
 SNIPE-0078	compmode/cm_sniper_pregamewonlast_01.mp3	Még nem nyertünk!	[proud]	1.123	4	3.56	LOW	[proud][emphasis] Még nem nyertünk!		
-SNIPE-0079	compmode/cm_sniper_pregamewonlast_02.mp3	Nyugi, fiúk! Még nincs meg!	[proud]	2.273	9	3.96	LOW	[calm][determined] Nyugi, fiúk! [determined][emphasis][shouting] Még nincs meg!		
+SNIPE-0079	compmode/cm_sniper_pregamewonlast_02.mp3	Nyugi, fiúk! Még nincs meg!	[proud]	2.273	9	3.96	LOW	[calm][determined] Nyugi, fiúk! [determined][emphasis] Még nincs meg.		
 SNIPE-0080	compmode/cm_sniper_pregamewonlast_03.mp3	Nyomjuk vissza őket!	[proud]	2.038	6	2.94	LOW	[proud] Nyomjuk vissza őket!		
-SNIPE-0081	compmode/cm_sniper_pregamewonlast_04.mp3	Még nem végeztünk! Nyomjuk vissza őket!	[proud]	3.135	11	3.51	LOW	[proud][emphasis][shouting] Még nem végeztünk! [proud][emphasis][shouting] Nyomjuk vissza őket!		
+SNIPE-0081	compmode/cm_sniper_pregamewonlast_04.mp3	Még nem végeztünk! Nyomjuk vissza őket!	[proud]	3.135	11	3.51	LOW	[proud][emphasis] Még nem végeztünk. [proud][emphasis] Nyomjuk vissza őket.		
 SNIPE-0082	compmode/cm_sniper_pregamewonlast_05.mp3	Tartsuk a nyomást!	[proud]	1.829	5	2.73	LOW	[proud][emphasis] Tartsuk a nyomást!		
 SNIPE-0083	compmode/cm_sniper_pregamewonlast_06.mp3	Ne bízzátok el magatokat!	[proud]	2.220	9	4.05	LOW	[calm][confident] Ne bízzátok el magatokat.		
-SNIPE-0084	compmode/cm_sniper_pregamewonlast_07.mp3	Jól néz ki! De nincs még vége!	[proud]	2.273	8	3.52	LOW	[proud][shouting] Jól néz ki! [proud][emphasis][shouting] De nincs még vége!		
-SNIPE-0085	compmode/cm_sniper_pregamewonlast_08.mp3	Mint az előbb. Még egyszer!	[proud]	2.769	7	2.53	LOW	[proud][shouting] Mint az előbb. [proud][emphasis][shouting] Még egyszer!		
-SNIPE-0086	compmode/cm_sniper_pregamewonlast_09.mp3	Ez a meccs már megvan!	[proud]	1.881	6	3.19	LOW	[proud][emphasis][shouting] Ez a meccs már megvan!		
+SNIPE-0084	compmode/cm_sniper_pregamewonlast_07.mp3	Jól néz ki! De nincs még vége!	[proud]	2.273	8	3.52	LOW	[proud][emphasis] Jól néz ki. [proud][emphasis] De nincs még vége.		
+SNIPE-0085	compmode/cm_sniper_pregamewonlast_08.mp3	Mint az előbb. Még egyszer!	[proud]	2.769	7	2.53	LOW	[proud][emphasis] Mint az előbb. [proud][emphasis] Még egyszer.		
+SNIPE-0086	compmode/cm_sniper_pregamewonlast_09.mp3	Ez a meccs már megvan!	[proud]	1.881	6	3.19	LOW	[proud][emphasis] Ez a meccs már megvan.		
 SNIPE-0087	compmode/cm_sniper_pregamewonlast_rare_01.mp3	Ne fuss, haver! Csak fáradtan halsz meg!	[proud]	2.769	10	3.61	LOW	[calm][mocking] Ne fuss, haver. [mocking][sarcastic] Csak fáradtan halsz meg.		
 SNIPE-0088	compmode/cm_sniper_pregamewonlast_rare_02.mp3	Két vonalat ne lépj át: vízszintes, függőleges.	[satisfied]	3.997	14	3.50	LOW	[calm][mocking] Két vonalat ne lépj át: vízszintes, függőleges.		
 SNIPE-0089	compmode/cm_sniper_pregamewonlast_rare_03.mp3	Lőj egyenesen. Lőj először. Ennyi.	[satisfied]	3.082	11	3.57	LOW	[calm] Lőj egyenesen. [calm] Lőj először. [satisfied] Ennyi.		
@@ -171,15 +171,15 @@ SNIPE-0169	mvm/norm/sniper_mvm_cartgoingbackdefensesoft08.mp3	Gurul vissza a bom
 SNIPE-0170	mvm/norm/sniper_mvm_cartgoingbackoffense01.mp3	A kocsihoz, ti barmok!	[determined][shouting]	1.944	7	3.60	LOW	[determined][shouting] A kocsihoz, ti barmok!		
 SNIPE-0171	mvm/norm/sniper_mvm_cartgoingbackoffense02.mp3	A kocsi rossz irányba megy!	[determined][shouting]	2.123	8	3.77	LOW	[determined][shouting] A kocsi rossz irányba megy!		
 SNIPE-0172	mvm/norm/sniper_mvm_cartgoingbackoffense03.mp3	Kocsihoz, fiúk!	[determined][shouting]	1.189	5	4.21	LOW	[determined][shouting] Kocsihoz, fiúk!		
-SNIPE-0173	mvm/norm/sniper_mvm_cartgoingbackoffense04.mp3	A bomba magától nem megy!	[determined][shouting]	2.007	8	3.99	LOW	[angry][shouting] A bomba magától nem megy!		
-SNIPE-0174	mvm/norm/sniper_mvm_cartgoingbackoffense05.mp3	Megy hátra a bomba!	[determined][shouting]	1.706	5	2.93	LOW	[determined][shouting] Megy hátra a bomba!		
+SNIPE-0173	mvm/norm/sniper_mvm_cartgoingbackoffense04.mp3	A bomba magától nem megy!	[determined][shouting]	2.007	8	3.99	LOW	[angry][emphasis] A bomba magától nem megy.		
+SNIPE-0174	mvm/norm/sniper_mvm_cartgoingbackoffense05.mp3	Megy hátra a bomba!	[determined][shouting]	1.706	5	2.93	LOW	[determined][emphasis] Megy hátra a bomba.		
 SNIPE-0175	mvm/norm/sniper_mvm_cartgoingbackoffense06.mp3	A bombát, fiúk! Ne feledjétek!	[determined][shouting]	2.437	10	4.10	LOW	[determined][shouting] A bombát, fiúk! [determined][shouting] Ne feledjétek!		
 SNIPE-0176	mvm/norm/sniper_mvm_cartgoingbackoffense07.mp3	Toljatok előre!	[determined][shouting]	1.919	6	3.13	LOW	[determined][shouting] Toljatok előre!		
 SNIPE-0177	mvm/norm/sniper_mvm_cartgoingbackoffensesoft01.mp3	A kocsihoz, fiúk!	[determined]	1.973	6	3.04	LOW	[determined] A kocsihoz, fiúk!		
 SNIPE-0178	mvm/norm/sniper_mvm_cartgoingbackoffensesoft02.mp3	Kocsi rossz irányba megy!	[determined]	1.832	7	3.82	LOW	[determined] Kocsi rossz irányba megy!		
 SNIPE-0179	mvm/norm/sniper_mvm_cartgoingbackoffensesoft03.mp3	Kocsihoz, fiúk!	[determined]	1.451	5	3.45	LOW	[determined][emphasis][shouting] Kocsihoz, fiúk!		
 SNIPE-0180	mvm/norm/sniper_mvm_cartgoingbackoffensesoft04.mp3	Magától nem gurul!	[determined]	1.903	6	3.15	LOW	[determined][emphasis] Magától nem gurul.		
-SNIPE-0181	mvm/norm/sniper_mvm_cartgoingbackoffensesoft05.mp3	Megy hátra a bomba!	[determined]	1.523	5	3.28	LOW	[determined][emphasis][shouting] Megy hátra a bomba!		
+SNIPE-0181	mvm/norm/sniper_mvm_cartgoingbackoffensesoft05.mp3	Megy hátra a bomba!	[determined]	1.523	5	3.28	LOW	[determined][emphasis] Megy hátra a bomba.		
 SNIPE-0182	mvm/norm/sniper_mvm_cartgoingbackoffensesoft06.mp3	A bombát, fiúk! Ne feledjétek!	[determined]	2.629	10	3.80	LOW	[determined][emphasis] A bombát, fiúk. [determined][emphasis] Ne feledjétek.		
 SNIPE-0183	mvm/norm/sniper_mvm_cartgoingbackoffensesoft07.mp3	Toljátok előre, ne hátra!	[determined]	2.328	9	3.87	LOW	[determined][emphasis] Toljátok előre, ne hátra!		
 SNIPE-0184	mvm/norm/sniper_mvm_cartmovingforwarddefense01.mp3	Jön az átkozott bomba!	[worried][shouting]	1.632	6	3.68	LOW	[worried][emphasis] Jön az átkozott bomba!		
@@ -200,8 +200,8 @@ SNIPE-0198	mvm/norm/sniper_mvm_cartmovingforwardoffense03.mp3	Toljátok meg!	[de
 SNIPE-0199	mvm/norm/sniper_mvm_cartmovingforwardoffense04.mp3	Ez nem kirándulás! Toljátok!	[determined][shouting]	2.393	9	3.76	LOW	[determined][shouting] Ez nem kirándulás! [determined][shouting] Toljátok!		
 SNIPE-0200	mvm/norm/sniper_mvm_cartmovingforwardoffense05.mp3	Toljátok! A kocsit!	[determined][shouting]	1.605	6	3.74	LOW	[determined][shouting] Toljátok! [determined][shouting] A kocsit!		
 SNIPE-0201	mvm/norm/sniper_mvm_cartmovingforwardoffense06.mp3	Toljátok!	[determined][shouting]	0.996	3	3.01	LOW	[determined][emphasis] Toljátok!		
-SNIPE-0202	mvm/norm/sniper_mvm_cartmovingforwardoffense07.mp3	Toljátok! Toljátok!	[determined][shouting]	1.900	6	3.16	LOW	[determined][shouting] Toljátok! [determined][shouting] Toljátok!		
-SNIPE-0203	mvm/norm/sniper_mvm_cartmovingforwardoffense08.mp3	Nyomás már! Toljátok!	[determined][shouting]	2.203	6	2.72	LOW	[angry][shouting] Nyomás már! [angry][shouting] Toljátok!		
+SNIPE-0202	mvm/norm/sniper_mvm_cartmovingforwardoffense07.mp3	Toljátok! Toljátok!	[determined][shouting]	1.900	6	3.16	LOW	[determined][emphasis] Toljátok. [determined][shouting] Toljátok!		
+SNIPE-0203	mvm/norm/sniper_mvm_cartmovingforwardoffense08.mp3	Nyomás már! Toljátok!	[determined][shouting]	2.203	6	2.72	LOW	[angry][emphasis] Nyomás már. [angry][shouting] Toljátok!		
 SNIPE-0204	mvm/norm/sniper_mvm_cartmovingforwardoffense09.mp3	Nyomás, fiúk, toljátok!	[determined][shouting]	1.671	7	4.19	LOW	[determined][shouting] Nyomás, fiúk, toljátok!		
 SNIPE-0205	mvm/norm/sniper_mvm_cartmovingforwardoffense10.mp3	Tudtok ti tolni?	[determined][shouting][doubtful]	1.913	5	2.61	LOW	[determined][doubtful][shouting] Tudtok ti tolni?		
 SNIPE-0206	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft01.mp3	Toljátok tovább!	[determined]	1.358	5	3.68	LOW	[determined][emphasis] Toljátok tovább.		
@@ -211,7 +211,7 @@ SNIPE-0209	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft04.mp3	Ez nem kiránd
 SNIPE-0210	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft05.mp3	Toljátok! A kocsit!	[determined]	1.582	6	3.79	LOW	[determined] Toljátok! [determined][emphasis] A kocsit!		
 SNIPE-0211	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft06.mp3	Toljátok!	[determined]	1.057	3	2.84	LOW	[determined] Toljátok.		
 SNIPE-0212	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft07.mp3	Toljátok! Toljátok!	[determined]	1.924	6	3.12	LOW	[determined] Toljátok! [determined][emphasis] Toljátok!		
-SNIPE-0213	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft08.mp3	Nyomás már! Toljátok!	[determined]	1.796	6	3.34	LOW	[angry][shouting] Nyomás már! [angry][shouting] Toljátok!		
+SNIPE-0213	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft08.mp3	Nyomás már! Toljátok!	[determined]	1.796	6	3.34	LOW	[angry][emphasis] Nyomás már. [angry][shouting] Toljátok!		
 SNIPE-0214	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft09.mp3	Nyomás, toljátok!	[determined]	1.661	5	3.01	LOW	[determined][emphasis] Nyomás, toljátok.		
 SNIPE-0215	mvm/norm/sniper_mvm_cartmovingforwardoffensesoft10.mp3	Tudtok ti tolni?!	[determined][doubtful]	1.493	5	3.35	LOW	[determined][doubtful] Tudtok ti tolni?		
 SNIPE-0216	mvm/norm/sniper_mvm_cartstaycloseoffense01.mp3	Kocsihoz, barmok!	[determined][shouting]	1.389	5	3.60	LOW	[determined][shouting] Kocsihoz, barmok!		
@@ -220,7 +220,7 @@ SNIPE-0218	mvm/norm/sniper_mvm_cartstaycloseoffense03.mp3	Maradjatok a kocsinál
 SNIPE-0219	mvm/norm/sniper_mvm_cartstaycloseoffense04.mp3	Bombánál!	[determined][shouting]	1.680	6	3.57	LOW	[determined][emphasis] Bombánál!		
 SNIPE-0220	mvm/norm/sniper_mvm_cartstaycloseoffense05.mp3	Maradjatok az átkozott kocsinál!	[determined][shouting]	2.330	10	4.29	LOW	[determined][shouting] Maradjatok az átkozott kocsinál!		
 SNIPE-0221	mvm/norm/sniper_mvm_cartstaycloseoffense06.mp3	Kocsinál maradj!	[determined][shouting]	1.591	5	3.14	LOW	[determined][emphasis] Kocsinál maradj.		
-SNIPE-0222	mvm/norm/sniper_mvm_cartstaycloseoffense07.mp3	Mozgás! A kocsihoz!	[determined][shouting]	2.566	9	3.51	LOW	[angry][shouting] Mozgás! [angry][shouting] A kocsihoz!		
+SNIPE-0222	mvm/norm/sniper_mvm_cartstaycloseoffense07.mp3	Mozgás! A kocsihoz!	[determined][shouting]	2.566	9	3.51	LOW	[angry][emphasis] Mozgás. [angry][emphasis] A kocsihoz.		
 SNIPE-0223	mvm/norm/sniper_mvm_cartstaycloseoffensesoft01.mp3	Kocsihoz, barmok!	[determined]	1.430	5	3.50	LOW	[determined][emphasis] Kocsihoz, barmok.		
 SNIPE-0224	mvm/norm/sniper_mvm_cartstaycloseoffensesoft02.mp3	A kocsihoz!	[determined]	1.355	4	2.95	LOW	[determined][emphasis] A kocsihoz.		
 SNIPE-0225	mvm/norm/sniper_mvm_cartstaycloseoffensesoft03.mp3	Maradjatok a kocsinál!	[determined]	2.076	8	3.85	LOW	[determined][emphasis] Maradjatok a kocsinál.		
@@ -233,7 +233,7 @@ SNIPE-0231	mvm/norm/sniper_mvm_cartstopitdefense02.mp3	Állítsátok meg azt!	[w
 SNIPE-0232	mvm/norm/sniper_mvm_cartstopitdefense03.mp3	Állítsátok meg!	[worried][shouting]	1.390	5	3.60	LOW	[worried][shouting] Állítsátok meg!		
 SNIPE-0233	mvm/norm/sniper_mvm_cartstopitdefense04.mp3	Fogjátok meg a bombát!	[worried][shouting]	1.595	7	4.39	LOW	[worried][shouting] Fogjátok meg a bombát!		
 SNIPE-0234	mvm/norm/sniper_mvm_cartstopitdefense05.mp3	Állítsátok meg azt!	[worried][shouting]	1.821	6	3.29	LOW	[worried][shouting] Állítsátok meg azt!		
-SNIPE-0235	mvm/norm/sniper_mvm_cartstopitdefense06.mp3	Ne hagyjátok!	[worried][shouting]	1.402	5	3.57	LOW	[angry][shouting] Ne hagyjátok!		
+SNIPE-0235	mvm/norm/sniper_mvm_cartstopitdefense06.mp3	Ne hagyjátok!	[worried][shouting]	1.402	5	3.57	LOW	[angry][emphasis] Ne hagyjátok.		
 SNIPE-0236	mvm/norm/sniper_mvm_cartstopitdefensesoft01.mp3	Állítsátok meg a bombát!	[worried][shouting]	2.086	8	3.84	LOW	[worried] Állítsátok meg a bombát.		
 SNIPE-0237	mvm/norm/sniper_mvm_cartstopitdefensesoft02.mp3	Állítsátok meg!	[worried][shouting]	1.386	5	3.61	LOW	[worried][emphasis] Állítsátok meg.		
 SNIPE-0238	mvm/norm/sniper_mvm_cartstopitdefensesoft03.mp3	Állítsátok meg!	[worried][shouting]	1.597	5	3.13	LOW	[worried][emphasis] Állítsátok meg.		
@@ -311,7 +311,7 @@ SNIPE-0309	mvm/norm/sniper_mvm_dominationheavy03.mp3	Ezt hárítsd el, te hájas
 SNIPE-0310	mvm/norm/sniper_mvm_dominationheavy04.mp3	Hé, kövér! Még a golyóm is zsíros lett!	[confident][sarcastic]	2.596	11	4.24	LOW	[confident][sarcastic][emphasis] Hé, kövér! [confident][sarcastic][emphasis] Még a golyóm is zsíros lett!		
 SNIPE-0311	mvm/norm/sniper_mvm_dominationheavy05.mp3	Kösz, hogy ekkora célpont vagy, haver!	[disdainful][sarcastic]	2.661	10	3.76	LOW	[disdainful][sarcastic][emphasis] Kösz, hogy ekkora célpont vagy, haver!		
 SNIPE-0312	mvm/norm/sniper_mvm_dominationheavy06.mp3	Épp most lőttem le a világ legkövérebb emberét!	[confident][sarcastic]	2.840	10	3.52	LOW	[confident][sarcastic][emphasis] Épp most lőttem le a világ legkövérebb emberét!		
-SNIPE-0313	mvm/norm/sniper_mvm_dominationheavy07.mp3	Ezt kapd ki, te hájas ökör!	[disdainful][shouting]	2.437	8	3.28	LOW	[disdainful][shouting] Ezt kapd ki, te hájas ökör!		
+SNIPE-0313	mvm/norm/sniper_mvm_dominationheavy07.mp3	Ezt kapd ki, te hájas ökör!	[disdainful][shouting]	2.437	8	3.28	LOW	[disdainful][emphasis] Ezt kapd ki, te hájas ökör.		
 SNIPE-0314	mvm/norm/sniper_mvm_dominationmedic01.mp3	Mi van, Doktor? Heh!	[sarcastic][chuckling]	1.933	7	3.62	LOW	[sarcastic][chuckling] Mi van, Doktor? [sarcastic][emphasis] Heh.		
 SNIPE-0315	mvm/norm/sniper_mvm_dominationmedic02.mp3	Megvagy, te kontár!	[disdainful][shouting]	1.912	6	3.14	LOW	[disdainful] Megvagy, te kontár!		
 SNIPE-0316	mvm/norm/sniper_mvm_dominationmedic03.mp3	Ne nyafogj! Nyeld le, mint férfi!	[disdainful][sarcastic]	2.739	9	3.29	LOW	[disdainful][sarcastic][emphasis] Ne nyafogj! [emphasis] Nyeld le, mint férfi!		
@@ -324,14 +324,14 @@ SNIPE-0322	mvm/norm/sniper_mvm_dominationpyro04.mp3	Eloltottam a lángod, gyújt
 SNIPE-0323	mvm/norm/sniper_mvm_dominationpyro05.mp3	Tudod, mi az a dominálás, te őrült?	[confident][sarcastic][doubtful]	3.448	12	3.48	LOW	[confident][sarcastic][doubtful] Tudod, mi az a dominálás, te őrült?		
 SNIPE-0324	mvm/norm/sniper_mvm_dominationscout01.mp3	Ez dominálás, te kis bokapincs!	[confident][sarcastic]	2.589	9	3.48	LOW	[confident][sarcastic][emphasis] Ez dominálás, te kis bokapincs!		
 SNIPE-0325	mvm/norm/sniper_mvm_dominationscout02.mp3	Na, ez majd lelassít, te huligán!	[confident][sarcastic]	2.464	10	4.06	LOW	[confident][sarcastic] Na, ez majd lelassít, te huligán.		
-SNIPE-0326	mvm/norm/sniper_mvm_dominationscout03.mp3	Ez dominálás, te kis suhanc!	[confident][sarcastic]	2.645	10	3.78	LOW	[confident][sarcastic][shouting] Ez dominálás, te kis suhanc!		
+SNIPE-0326	mvm/norm/sniper_mvm_dominationscout03.mp3	Ez dominálás, te kis suhanc!	[confident][sarcastic]	2.645	10	3.78	LOW	[confident][sarcastic][emphasis] Ez dominálás, te kis suhanc.		
 SNIPE-0327	mvm/norm/sniper_mvm_dominationscout04.mp3	Ezt nem ugrottad át, ripacs?	[disdainful][sarcastic][doubtful]	3.024	10	3.31	LOW	[disdainful][sarcastic] Ezt nem ugrottad át, ripacs?		
 SNIPE-0328	mvm/norm/sniper_mvm_dominationscout05.mp3	Megvagy, te hülye kis kobold!	[confident][sarcastic]	2.287	8	3.50	LOW	[confident][sarcastic][emphasis] Megvagy, te hülye kis kobold!		
 SNIPE-0329	mvm/norm/sniper_mvm_dominationsniper18.mp3	A cső keskeny végén jön a golyó!	[confident][sarcastic]	2.309	10	4.33	LOW	[confident][sarcastic][emphasis] A cső keskeny végén jön a golyó!		
 SNIPE-0330	mvm/norm/sniper_mvm_dominationsniper19.mp3	Szép próba, de jobb vagyok!	[disdainful][sarcastic]	2.324	9	3.87	LOW	[disdainful][sarcastic][emphasis] Szép próba, de jobb vagyok!		
 SNIPE-0331	mvm/norm/sniper_mvm_dominationsniper20.mp3	Ez lövészet?	[confident][sarcastic][doubtful]	1.242	4	3.22	LOW	[confident][sarcastic][doubtful] Ez lövészet?		
-SNIPE-0332	mvm/norm/sniper_mvm_dominationsniper21.mp3	Ez dominálás, te vaksi féreg!	[disdainful][shouting]	2.696	9	3.34	LOW	[disdainful][shouting] Ez dominálás, te vaksi féreg!		
-SNIPE-0333	mvm/norm/sniper_mvm_dominationsniper22.mp3	Egy Mesterlövésztől a másiknak: add fel!	[confident][sarcastic]	3.370	12	3.56	LOW	[confident][sarcastic][shouting] Egy Mesterlövésztől a másiknak: add fel!		
+SNIPE-0332	mvm/norm/sniper_mvm_dominationsniper21.mp3	Ez dominálás, te vaksi féreg!	[disdainful][shouting]	2.696	9	3.34	LOW	[disdainful][emphasis] Ez dominálás, te vaksi féreg.		
+SNIPE-0333	mvm/norm/sniper_mvm_dominationsniper22.mp3	Egy Mesterlövésztől a másiknak: add fel!	[confident][sarcastic]	3.370	12	3.56	LOW	[confident][sarcastic][emphasis] Egy Mesterlövésztől a másiknak: add fel.		
 SNIPE-0334	mvm/norm/sniper_mvm_dominationsoldier01.mp3	Elkaptalak, te fancsali tökfej!	[confident][sarcastic]	2.898	10	3.45	LOW	[confident][sarcastic][emphasis] Elkaptalak, te fancsali tökfej!		
 SNIPE-0335	mvm/norm/sniper_mvm_dominationsoldier02.mp3	Rakétád van, eszed nincs!	[confident][sarcastic]	1.705	7	4.11	LOW	[confident][sarcastic][emphasis] Rakétád van, eszed nincs.		
 SNIPE-0336	mvm/norm/sniper_mvm_dominationsoldier03.mp3	Megvagy, te rakétázó együgyű!	[disdainful][shouting]	3.248	10	3.08	LOW	[disdainful] Megvagy, te rakétázó együgyű!		
@@ -343,7 +343,7 @@ SNIPE-0341	mvm/norm/sniper_mvm_dominationspy02.mp3	Megvagy, te kétarcú féreg!
 SNIPE-0342	mvm/norm/sniper_mvm_dominationspy03.mp3	Ezt szúrd hátba, te kígyó!	[confident][sarcastic]	2.202	7	3.18	LOW	[confident][sarcastic][emphasis] Ezt szúrd hátba, te kígyó!		
 SNIPE-0343	mvm/norm/sniper_mvm_dominationspy04.mp3	Vér került az öltönyödre?	[confident][sarcastic][doubtful]	1.990	8	4.02	LOW	[confident][sarcastic][doubtful] Vér került az öltönyödre?		
 SNIPE-0344	mvm/norm/sniper_mvm_dominationspy05.mp3	Na, ezt csináld utána, Kém!	[confident][sarcastic]	2.526	6	2.38	LOW	[confident][sarcastic] Na, ezt csináld utána, Kém!		
-SNIPE-0345	mvm/norm/sniper_mvm_dominationspy06.mp3	Én nyertem, te aljas hátbaszúró!	[confident][sarcastic]	3.813	10	2.62	LOW	[confident][sarcastic][shouting] Én nyertem, te aljas hátbaszúró!		
+SNIPE-0345	mvm/norm/sniper_mvm_dominationspy06.mp3	Én nyertem, te aljas hátbaszúró!	[confident][sarcastic]	3.813	10	2.62	LOW	[confident][sarcastic][emphasis] Én nyertem, te aljas hátbaszúró.		
 SNIPE-0346	mvm/norm/sniper_mvm_dominationspy07.mp3	Én se voltam soha a te oldaladon, tökfej!	[confident][sarcastic]	3.516	14	3.98	LOW	[confident][sarcastic][emphasis] Én se voltam soha a te oldaladon, tökfej!		
 SNIPE-0347	mvm/norm/sniper_mvm_fightoncap01.mp3	Pontra, haverok!	[determined][shouting]	1.223	5	4.09	LOW	[determined] Pontra, haverok!		
 SNIPE-0348	mvm/norm/sniper_mvm_fightoncap02.mp3	Harcoljatok!	[determined][shouting]	1.003	4	3.99	LOW	[determined][emphasis] Harcoljatok!		
@@ -357,16 +357,16 @@ SNIPE-0355	mvm/norm/sniper_mvm_go03.mp3	Nyomás, nyomás!	[determined][shouting]
 SNIPE-0356	mvm/norm/sniper_mvm_goodjob01.mp3	Pont jó!	[proud]	0.878	2	2.28	LOW	[proud][emphasis] Pont jó!		
 SNIPE-0357	mvm/norm/sniper_mvm_goodjob02.mp3	Szép munka!	[proud]	0.720	3	4.17	LOW	[proud] Szép munka!		
 SNIPE-0358	mvm/norm/sniper_mvm_goodjob03.mp3	Szép volt!	[proud]	0.723	2	2.77	LOW	[proud] Szép volt!		
-SNIPE-0359	mvm/norm/sniper_mvm_headleft01.mp3	Bal felé!	[determined][shouting]	0.669	2	2.99	LOW	[determined][shouting] Bal felé!		
+SNIPE-0359	mvm/norm/sniper_mvm_headleft01.mp3	Bal felé!	[determined][shouting]	0.669	2	2.99	LOW	[determined][emphasis] Bal felé.		
 SNIPE-0360	mvm/norm/sniper_mvm_headleft02.mp3	Bal felé!	[determined][shouting]	0.764	2	2.62	LOW	[determined][emphasis] Bal felé!		
-SNIPE-0361	mvm/norm/sniper_mvm_headleft03.mp3	Bal felé!	[determined][shouting]	0.715	2	2.80	LOW	[determined][shouting] Bal felé!		
-SNIPE-0362	mvm/norm/sniper_mvm_headright01.mp3	Jobb felé!	[determined][shouting]	0.833	2	2.40	LOW	[determined][shouting] Jobb felé!		
-SNIPE-0363	mvm/norm/sniper_mvm_headright02.mp3	Jobb felé!	[determined][shouting]	0.621	2	3.22	LOW	[determined][shouting] Jobb felé!		
-SNIPE-0364	mvm/norm/sniper_mvm_headright03.mp3	Jobb felé!	[determined][shouting]	0.660	2	3.03	LOW	[determined][shouting] Jobb felé!		
+SNIPE-0361	mvm/norm/sniper_mvm_headleft03.mp3	Bal felé!	[determined][shouting]	0.715	2	2.80	LOW	[determined][emphasis] Bal felé.		
+SNIPE-0362	mvm/norm/sniper_mvm_headright01.mp3	Jobb felé!	[determined][shouting]	0.833	2	2.40	LOW	[determined][emphasis] Jobb felé.		
+SNIPE-0363	mvm/norm/sniper_mvm_headright02.mp3	Jobb felé!	[determined][shouting]	0.621	2	3.22	LOW	[determined][emphasis] Jobb felé.		
+SNIPE-0364	mvm/norm/sniper_mvm_headright03.mp3	Jobb felé!	[determined][shouting]	0.660	2	3.03	LOW	[determined][emphasis] Jobb felé.		
 SNIPE-0365	mvm/norm/sniper_mvm_helpme01.mp3	Segítség!	[worried][shouting]	0.684	3	4.39	LOW	[worried][shouting] Segítség!		
 SNIPE-0366	mvm/norm/sniper_mvm_helpme02.mp3	Segíts!	[worried][shouting]	0.627	2	3.19	LOW	[worried][emphasis] Segíts!		
 SNIPE-0367	mvm/norm/sniper_mvm_helpme03.mp3	Segítség kell!	[worried][shouting]	1.181	4	3.39	LOW	[worried][shouting] Segítség kell!		
-SNIPE-0368	mvm/norm/sniper_mvm_helpmecapture01.mp3	Foglaljuk el!	[worried][shouting]	1.322	4	3.03	LOW	[worried][shouting] Foglaljuk el!		
+SNIPE-0368	mvm/norm/sniper_mvm_helpmecapture01.mp3	Foglaljuk el!	[worried][shouting]	1.322	4	3.03	LOW	[worried][emphasis] Foglaljuk el.		
 SNIPE-0369	mvm/norm/sniper_mvm_helpmecapture02.mp3	Segíts elfoglalni ezt!	[worried][shouting]	2.009	7	3.48	LOW	[worried][emphasis] Segíts elfoglalni ezt!		
 SNIPE-0370	mvm/norm/sniper_mvm_helpmecapture03.mp3	Segíts elfoglalni!	[worried][shouting]	1.911	6	3.14	LOW	[worried][shouting] Segíts elfoglalni!		
 SNIPE-0371	mvm/norm/sniper_mvm_helpmedefend01.mp3	Gyere védeni!	[worried][shouting]	1.377	5	3.63	LOW	[worried][shouting] Gyere védeni!		
@@ -489,7 +489,7 @@ SNIPE-0487	mvm/norm/sniper_mvm_specialcompleted11.mp3	Puhány!	[confident][sarca
 SNIPE-0488	mvm/norm/sniper_mvm_specialcompleted12.mp3	Átkozott hülye Kémek!	[confident][sarcastic]	2.266	6	2.65	LOW	[confident][sarcastic][emphasis] Átkozott hülye Kémek!		
 SNIPE-0489	mvm/norm/sniper_mvm_specialcompleted13.mp3	Féreg!	[confident][sarcastic]	0.853	1	1.17	LOW	[confident][sarcastic] Féreg.		
 SNIPE-0490	mvm/norm/sniper_mvm_specialcompleted14.mp3	Pff!	[confident][sarcastic]	2.508	0	0.00	UNMEASURABLE	[contemptuous][sarcastic] Pff.		
-SNIPE-0491	mvm/norm/sniper_mvm_specialcompleted15.mp3	Búcsúzz, tökfej!	[confident][sarcastic]	1.625	5	3.08	LOW	[confident][sarcastic][shouting] Búcsúzz, tökfej!		
+SNIPE-0491	mvm/norm/sniper_mvm_specialcompleted15.mp3	Búcsúzz, tökfej!	[confident][sarcastic]	1.625	5	3.08	LOW	[confident][sarcastic][emphasis] Búcsúzz, tökfej.		
 SNIPE-0492	mvm/norm/sniper_mvm_specialcompleted16.mp3	Állsz ott, mint egy idióta!	[confident][sarcastic]	2.224	8	3.60	LOW	[confident][sarcastic][shouting] Állsz ott, mint egy idióta!		
 SNIPE-0493	mvm/norm/sniper_mvm_specialcompleted17.mp3	Nyugi, nyugi!	[satisfied][sarcastic]	1.548	4	2.58	LOW	[satisfied][sarcastic] Nyugi, nyugi.		
 SNIPE-0494	mvm/norm/sniper_mvm_specialcompleted18.mp3	Haszontalan Kémek.	[confident][sarcastic]	2.156	6	2.78	LOW	[confident][sarcastic] Haszontalan Kémek.		
@@ -529,7 +529,7 @@ SNIPE-0527	mvm/norm/sniper_mvm_specialweapon06.mp3	Ez aztán szép fegyver.	[sat
 SNIPE-0528	mvm/norm/sniper_mvm_specialweapon07.mp3	Ez a cucc átkozott hasznosnak tűnik.	[satisfied]	2.595	10	3.85	LOW	[satisfied] Ez a cucc átkozott hasznosnak tűnik.		
 SNIPE-0529	mvm/norm/sniper_mvm_specialweapon08.mp3	Olyan, mint karácsony reggel.	[satisfied]	3.362	8	2.38	LOW	[satisfied] Olyan, mint karácsony reggel.		
 SNIPE-0530	mvm/norm/sniper_mvm_specialweapon09.mp3	Nézd meg ezt, kicsi hercegnő.	[satisfied]	2.868	8	2.79	LOW	[satisfied] Nézd meg ezt, kicsi hercegnő.		
-SNIPE-0531	mvm/norm/sniper_mvm_standonthepoint01.mp3	Állj a pontra, te tökfej!	[determined][shouting]	1.763	7	3.97	LOW	[determined][shouting] Állj a pontra, te tökfej!		
+SNIPE-0531	mvm/norm/sniper_mvm_standonthepoint01.mp3	Állj a pontra, te tökfej!	[determined][shouting]	1.763	7	3.97	LOW	[determined][emphasis] Állj a pontra, te tökfej.		
 SNIPE-0532	mvm/norm/sniper_mvm_standonthepoint02.mp3	Gyere a pontra, te átkozott puhány!	[determined][shouting]	2.458	10	4.07	LOW	[determined][shouting] Gyere a pontra, te átkozott puhány!		
 SNIPE-0533	mvm/norm/sniper_mvm_thanks01.mp3	Kösz!	[grateful]	0.630	1	1.59	LOW	[grateful] Kösz.		
 SNIPE-0534	mvm/norm/sniper_mvm_thanks02.mp3	Köszi!	[grateful]	0.679	2	2.95	LOW	[grateful] Köszi.		
@@ -543,26 +543,26 @@ SNIPE-0541	mvm/norm/sniper_mvm_yes01.mp3	Ja!	[confident]	0.358	1	2.79	LOW	[confi
 SNIPE-0542	mvm/norm/sniper_mvm_yes02.mp3	Oké.	[confident]	0.491	2	4.07	LOW	[confident] Oké.		
 SNIPE-0543	mvm/norm/sniper_mvm_yes03.mp3	Oké!	[confident]	0.605	2	3.31	LOW	[confident] Oké.		
 SNIPE-0544	mvm/norm/taunts/sniper_mvm_taunts02.mp3	Nyomorult tahó!	[disdainful][shouting]	1.210	5	4.13	LOW	[disdainful][emphasis] Nyomorult tahó!		
-SNIPE-0545	mvm/norm/taunts/sniper_mvm_taunts03.mp3	Hús-vér ausztrál vagyok, nem rajzfilm!	[disdainful][shouting]	2.960	10	3.38	LOW	[disdainful][shouting] Hús-vér ausztrál vagyok, nem rajzfilm!		
+SNIPE-0545	mvm/norm/taunts/sniper_mvm_taunts03.mp3	Hús-vér ausztrál vagyok, nem rajzfilm!	[disdainful][shouting]	2.960	10	3.38	LOW	[disdainful][emphasis] Hús-vér ausztrál vagyok, nem rajzfilm.		
 SNIPE-0546	mvm/norm/taunts/sniper_mvm_taunts04.mp3	Keményebb dögben is aludtam már!	[disdainful][shouting]	3.247	9	2.77	LOW	[disdainful][emphasis] Keményebb dögben is aludtam már.		
 SNIPE-0547	mvm/norm/taunts/sniper_mvm_taunts05.mp3	Ti nagy fejű tökfejek!	[disdainful][shouting]	1.732	6	3.46	LOW	[disdainful][emphasis] Ti nagy fejű tökfejek!		
 SNIPE-0548	mvm/norm/taunts/sniper_mvm_taunts06.mp3	Ti táncoló pónik!	[disdainful][shouting]	1.915	6	3.13	LOW	[disdainful][emphasis] Ti táncoló pónik!		
 SNIPE-0549	mvm/norm/taunts/sniper_mvm_taunts07.mp3	Ez férfiaknak van?	[sarcastic][doubtful]	1.732	6	3.46	LOW	[sarcastic][doubtful] Ez férfiaknak van?		
-SNIPE-0550	mvm/norm/taunts/sniper_mvm_taunts08.mp3	Ti átkozott tökfejek!	[disdainful][shouting]	1.575	5	3.17	LOW	[disdainful][shouting] Ti átkozott tökfejek!		
+SNIPE-0550	mvm/norm/taunts/sniper_mvm_taunts08.mp3	Ti átkozott tökfejek!	[disdainful][shouting]	1.575	5	3.17	LOW	[disdainful][emphasis] Ti átkozott tökfejek.		
 SNIPE-0551	mvm/norm/taunts/sniper_mvm_taunts09.mp3	Reménytelen alakok!	[disdainful][shouting]	1.915	7	3.66	LOW	[disdainful][shouting] Reménytelen alakok!		
 SNIPE-0552	mvm/norm/taunts/sniper_mvm_taunts10.mp3	Minden fejetek akkora, mint egy pajta!	[disdainful][shouting]	2.855	12	4.20	LOW	[disdainful][emphasis] Minden fejetek akkora, mint egy pajta.		
 SNIPE-0553	mvm/norm/taunts/sniper_mvm_taunts11.mp3	Pont a szemed közé ültetek egyet!	[disdainful][shouting]	3.430	11	3.21	LOW	[disdainful][shouting] Pont a szemed közé ültetek egyet!		
 SNIPE-0554	mvm/norm/taunts/sniper_mvm_taunts12.mp3	Fogd a fejed, haver!	[disdainful][shouting]	1.863	6	3.22	LOW	[disdainful][shouting] Fogd a fejed, haver!		
 SNIPE-0555	mvm/norm/taunts/sniper_mvm_taunts13.mp3	Négy megyébe fröccsen szét az agyad!	[disdainful][shouting]	3.848	10	2.60	LOW	[disdainful][shouting] Négy megyébe fröccsen szét az agyad!		
-SNIPE-0556	mvm/norm/taunts/sniper_mvm_taunts14.mp3	Vadászom rátok, patkányok!	[disdainful][shouting]	2.098	7	3.34	LOW	[disdainful][shouting] Vadászom rátok, patkányok!		
+SNIPE-0556	mvm/norm/taunts/sniper_mvm_taunts14.mp3	Vadászom rátok, patkányok!	[disdainful][shouting]	2.098	7	3.34	LOW	[disdainful][emphasis] Vadászom rátok, patkányok.		
 SNIPE-0557	mvm/norm/taunts/sniper_mvm_taunts15.mp3	Takarodjatok, patkányok!	[disdainful][shouting]	1.601	7	4.37	LOW	[disdainful][emphasis] Takarodjatok, patkányok!		
 SNIPE-0558	mvm/norm/taunts/sniper_mvm_taunts16.mp3	Húzzatok a fenébe, ti barmok!	[disdainful][shouting]	2.098	9	4.29	LOW	[disdainful][shouting] Húzzatok a fenébe, ti barmok!		
-SNIPE-0559	mvm/norm/taunts/sniper_mvm_taunts17.mp3	Ez gyerekjáték lesz, ti gyümölcsárusok!	[disdainful][shouting]	4.527	14	3.09	LOW	[disdainful][shouting] Ez gyerekjáték lesz, ti gyümölcsárusok!		
-SNIPE-0560	mvm/norm/taunts/sniper_mvm_taunts18.mp3	Járjon csak a szátok, amíg van fejetek!	[disdainful][shouting]	3.770	12	3.18	LOW	[disdainful][shouting] Járjon csak a szátok, amíg van fejetek!		
+SNIPE-0559	mvm/norm/taunts/sniper_mvm_taunts17.mp3	Ez gyerekjáték lesz, ti gyümölcsárusok!	[disdainful][shouting]	4.527	14	3.09	LOW	[disdainful][emphasis] Ez gyerekjáték lesz, ti gyümölcsárusok.		
+SNIPE-0560	mvm/norm/taunts/sniper_mvm_taunts18.mp3	Járjon csak a szátok, amíg van fejetek!	[disdainful][shouting]	3.770	12	3.18	LOW	[disdainful][emphasis] Járjon csak a szátok, amíg van fejetek.		
 SNIPE-0561	mvm/norm/taunts/sniper_mvm_taunts19.mp3	Vörös esőt csinálok belőled!	[disdainful][shouting]	2.437	10	4.10	LOW	[disdainful][emphasis] Vörös esőt csinálok belőled!		
 SNIPE-0562	mvm/norm/taunts/sniper_mvm_taunts20.mp3	Jó tálka lesz a sisakodból az agyadhoz!	[disdainful][shouting]	3.221	13	4.04	LOW	[disdainful][shouting] Jó tálka lesz a sisakodból az agyadhoz!		
 SNIPE-0563	mvm/norm/taunts/sniper_mvm_taunts21.mp3	Húzz el, nagyfejű!	[disdainful][shouting]	1.575	5	3.17	LOW	[disdainful][emphasis] Húzz el, nagyfejű!		
-SNIPE-0564	mvm/norm/taunts/sniper_mvm_taunts22.mp3	A fejed fölött mindent vörös köddé lövök!	[disdainful][shouting]	3.404	13	3.82	LOW	[disdainful][shouting] A fejed fölött mindent vörös köddé lövök!		
+SNIPE-0564	mvm/norm/taunts/sniper_mvm_taunts22.mp3	A fejed fölött mindent vörös köddé lövök!	[disdainful][shouting]	3.404	13	3.82	LOW	[disdainful][emphasis] A fejed fölött mindent vörös köddé lövök.		
 SNIPE-0565	mvm/norm/taunts/sniper_mvm_taunts24.mp3	Tahó!	[sarcastic]	1.157	5	4.32	LOW	[sarcastic] Tahó!		
 SNIPE-0566	mvm/norm/taunts/sniper_mvm_taunts25.mp3	Ausztrál vagyok, nem rajzfilm!	[disdainful][shouting]	2.646	8	3.02	LOW	[disdainful] Ausztrál vagyok, nem rajzfilm.		
 SNIPE-0567	mvm/norm/taunts/sniper_mvm_taunts26.mp3	Aludtam már keményebb dög gyomrában is!	[disdainful][shouting]	2.699	12	4.45	LOW	[disdainful] Aludtam már keményebb dög gyomrában is.		
@@ -617,11 +617,11 @@ SNIPE-0615	sniper_award11.mp3	Nekem könnyű.	[satisfied]	1.183	4	3.38	LOW	[sati
 SNIPE-0616	sniper_award12.mp3	Így kell ezt csinálni!	[proud]	1.889	6	3.18	LOW	[proud] Így kell ezt csinálni!		
 SNIPE-0617	sniper_award13.mp3	Egész nap bírnám.	[satisfied]	1.340	5	3.73	LOW	[satisfied] Egész nap bírnám.		
 SNIPE-0618	sniper_award14.mp3	Ez remek, haver.	[satisfied]	1.680	6	3.57	LOW	[satisfied] Ez remek, haver.		
-SNIPE-0619	sniper_battlecry01.mp3	Vágjunk bele!	[determined][shouting]	2.072	4	1.93	LOW	[determined][shouting] Vágjunk bele!		
-SNIPE-0620	sniper_battlecry02.mp3	Hajrá!	[determined][shouting]	0.948	2	2.11	LOW	[determined][shouting] Hajrá!		
+SNIPE-0619	sniper_battlecry01.mp3	Vágjunk bele!	[determined][shouting]	2.072	4	1.93	LOW	[determined][emphasis] Vágjunk bele.		
+SNIPE-0620	sniper_battlecry02.mp3	Hajrá!	[determined][shouting]	0.948	2	2.11	LOW	[determined][emphasis] Hajrá.		
 SNIPE-0621	sniper_battlecry03.mp3	Áááá!	[shouting]	1.601	4	2.50	UNMEASURABLE	[shouting] Áááá!		
-SNIPE-0622	sniper_battlecry04.mp3	Nyomás, haverok!	[determined][shouting]	1.732	5	2.89	LOW	[determined][shouting] Nyomás, haverok!		
-SNIPE-0623	sniper_battlecry05.mp3	Isten óvja a királynőt!	[determined][shouting]	2.072	8	3.86	LOW	[determined][shouting] Isten óvja a királynőt!		
+SNIPE-0622	sniper_battlecry04.mp3	Nyomás, haverok!	[determined][shouting]	1.732	5	2.89	LOW	[determined][emphasis] Nyomás, haverok.		
+SNIPE-0623	sniper_battlecry05.mp3	Isten óvja a királynőt!	[determined][shouting]	2.072	8	3.86	LOW	[determined][emphasis] Isten óvja a királynőt.		
 SNIPE-0624	sniper_battlecry06.mp3	Kapják be!	[determined][shouting]	1.784	3	1.68	LOW	[determined][emphasis] Kapják be!		
 SNIPE-0625	sniper_cartgoingbackdefense01.mp3	A kocsi visszamegy!	[determined][shouting]	2.046	6	2.93	LOW	[determined][emphasis] A kocsi visszamegy!		
 SNIPE-0626	sniper_cartgoingbackdefense02.mp3	Megy vissza!	[determined][shouting]	1.001	3	3.00	LOW	[determined][emphasis] Megy vissza!		
@@ -639,25 +639,25 @@ SNIPE-0637	sniper_cartgoingbackdefensesoft05.mp3	Kocsi hátra!	[determined]	0.97
 SNIPE-0638	sniper_cartgoingbackdefensesoft06.mp3	Remek! Megy a kocsi.	[determined]	1.706	6	3.52	LOW	[determined][emphasis] Remek. [determined][emphasis] Megy a kocsi.		
 SNIPE-0639	sniper_cartgoingbackdefensesoft07.mp3	Szép munka! A bomba visszamegy.	[determined]	2.359	9	3.82	LOW	[determined] Szép munka. [determined] A bomba visszamegy.		
 SNIPE-0640	sniper_cartgoingbackdefensesoft08.mp3	A bomba visszafelé megy!	[determined]	2.098	8	3.81	LOW	[determined] A bomba visszafelé megy.		
-SNIPE-0641	sniper_cartgoingbackoffense01.mp3	A kocsihoz, ti barmok!	[determined][shouting]	1.993	7	3.51	LOW	[determined][shouting] A kocsihoz, ti barmok!		
-SNIPE-0642	sniper_cartgoingbackoffense02.mp3	A kocsi rossz irányba megy!	[determined][shouting]	2.176	8	3.68	LOW	[determined][shouting] A kocsi rossz irányba megy!		
+SNIPE-0641	sniper_cartgoingbackoffense01.mp3	A kocsihoz, ti barmok!	[determined][shouting]	1.993	7	3.51	LOW	[determined][emphasis] A kocsihoz, ti barmok.		
+SNIPE-0642	sniper_cartgoingbackoffense02.mp3	A kocsi rossz irányba megy!	[determined][shouting]	2.176	8	3.68	LOW	[determined][emphasis] A kocsi rossz irányba megy.		
 SNIPE-0643	sniper_cartgoingbackoffense03.mp3	Kocsihoz, fiúk!	[determined][shouting]	1.236	5	4.05	LOW	[determined][emphasis] Kocsihoz, fiúk!		
 SNIPE-0644	sniper_cartgoingbackoffense04.mp3	A bomba nem tolja magát!	[determined][shouting]	2.072	8	3.86	LOW	[determined][emphasis] A bomba nem tolja magát!		
-SNIPE-0645	sniper_cartgoingbackoffense05.mp3	Hátrál a bomba!	[determined][shouting]	1.758	5	2.84	LOW	[determined][shouting] Hátrál a bomba!		
-SNIPE-0646	sniper_cartgoingbackoffense06.mp3	A bombát, fiúk! Ne feledjétek!	[determined][shouting]	2.490	10	4.02	LOW	[determined][shouting] A bombát, fiúk! [determined][shouting] Ne feledjétek!		
-SNIPE-0647	sniper_cartgoingbackoffense07.mp3	Toljatok előre!	[determined][shouting]	1.993	6	3.01	LOW	[determined][shouting] Toljatok előre!		
+SNIPE-0645	sniper_cartgoingbackoffense05.mp3	Hátrál a bomba!	[determined][shouting]	1.758	5	2.84	LOW	[determined][emphasis] Hátrál a bomba.		
+SNIPE-0646	sniper_cartgoingbackoffense06.mp3	A bombát, fiúk! Ne feledjétek!	[determined][shouting]	2.490	10	4.02	LOW	[determined][emphasis] A bombát, fiúk. [determined][emphasis] Ne feledjétek.		
+SNIPE-0647	sniper_cartgoingbackoffense07.mp3	Toljatok előre!	[determined][shouting]	1.993	6	3.01	LOW	[determined][emphasis] Toljatok előre.		
 SNIPE-0648	sniper_cartgoingbackoffensesoft01.mp3	A kocsihoz, ti barmok!	[determined]	1.993	7	3.51	LOW	[determined] A kocsihoz, ti barmok!		
 SNIPE-0649	sniper_cartgoingbackoffensesoft02.mp3	Kocsi rossz irányba megy!	[determined]	1.863	7	3.76	LOW	[determined] Kocsi rossz irányba megy!		
 SNIPE-0650	sniper_cartgoingbackoffensesoft03.mp3	Kocsihoz, fiúk!	[determined]	1.471	5	3.40	LOW	[determined][emphasis] Kocsihoz, fiúk!		
 SNIPE-0651	sniper_cartgoingbackoffensesoft04.mp3	Magától nem gurul!	[determined]	1.889	6	3.18	LOW	[determined][emphasis] Magától nem gurul.		
-SNIPE-0652	sniper_cartgoingbackoffensesoft05.mp3	Hátrál a bomba!	[determined]	1.549	5	3.23	LOW	[determined][shouting] Hátrál a bomba!		
+SNIPE-0652	sniper_cartgoingbackoffensesoft05.mp3	Hátrál a bomba!	[determined]	1.549	5	3.23	LOW	[determined][emphasis] Hátrál a bomba.		
 SNIPE-0653	sniper_cartgoingbackoffensesoft06.mp3	A bombát, fiúk! Ne feledjétek!	[determined]	2.620	10	3.82	LOW	[determined][emphasis] A bombát, fiúk! [determined][emphasis] Ne feledjétek!		
 SNIPE-0654	sniper_cartgoingbackoffensesoft07.mp3	Toljátok előre, ne hátra!	[determined]	2.359	9	3.82	LOW	[determined] Toljátok előre, ne hátra!		
-SNIPE-0655	sniper_cartmovingforwarddefense01.mp3	Itt jön az átkozott bomba!	[worried][shouting]	1.680	7	4.17	LOW	[worried][shouting] Itt jön az átkozott bomba!		
+SNIPE-0655	sniper_cartmovingforwarddefense01.mp3	Itt jön az átkozott bomba!	[worried][shouting]	1.680	7	4.17	LOW	[worried][emphasis] Itt jön az átkozott bomba.		
 SNIPE-0656	sniper_cartmovingforwarddefense02.mp3	Vigyázz, jön a bomba!	[worried][shouting]	1.758	6	3.41	LOW	[worried][emphasis] Vigyázz, jön a bomba!		
-SNIPE-0657	sniper_cartmovingforwarddefense03.mp3	Ördögbe! Jön a bomba!	[worried][shouting]	1.601	6	3.75	LOW	[worried][shouting] Ördögbe! [worried][shouting] Jön a bomba!		
-SNIPE-0658	sniper_cartmovingforwarddefense04.mp3	Állítsátok meg a kocsit!	[worried][shouting]	2.725	8	2.94	LOW	[worried][shouting] Állítsátok meg a kocsit!		
-SNIPE-0659	sniper_cartmovingforwarddefense05.mp3	Jön a bomba!	[worried][shouting]	1.288	4	3.11	LOW	[worried][shouting] Jön a bomba!		
+SNIPE-0657	sniper_cartmovingforwarddefense03.mp3	Ördögbe! Jön a bomba!	[worried][shouting]	1.601	6	3.75	LOW	[worried][emphasis] Ördögbe. [worried][shouting] Jön a bomba!		
+SNIPE-0658	sniper_cartmovingforwarddefense04.mp3	Állítsátok meg a kocsit!	[worried][shouting]	2.725	8	2.94	LOW	[worried][emphasis] Állítsátok meg a kocsit.		
+SNIPE-0659	sniper_cartmovingforwarddefense05.mp3	Jön a bomba!	[worried][shouting]	1.288	4	3.11	LOW	[worried][emphasis] Jön a bomba.		
 SNIPE-0660	sniper_cartmovingforwarddefense06.mp3	Jön a kocsi!	[worried][shouting]	1.105	4	3.62	LOW	[worried][emphasis] Jön a kocsi!		
 SNIPE-0661	sniper_cartmovingforwarddefensesoft01.mp3	Jön az átkozott bomba!	[worried][shouting]	1.497	6	4.01	LOW	[worried][emphasis] Jön az átkozott bomba!		
 SNIPE-0662	sniper_cartmovingforwarddefensesoft02.mp3	Vigyázz, jön a bomba!	[worried][shouting]	2.098	6	2.86	LOW	[worried][emphasis] Vigyázz, jön a bomba!		
@@ -671,9 +671,9 @@ SNIPE-0669	sniper_cartmovingforwardoffense03.mp3	Toljátok meg!	[determined][sho
 SNIPE-0670	sniper_cartmovingforwardoffense04.mp3	Ez nem kirándulás! Toljátok!	[determined][shouting]	2.463	9	3.65	LOW	[determined][emphasis] Ez nem kirándulás! [determined][emphasis] Toljátok!		
 SNIPE-0671	sniper_cartmovingforwardoffense05.mp3	Toljátok! A kocsit!	[determined][shouting]	1.628	6	3.69	LOW	[determined][emphasis] Toljátok! [determined][emphasis] A kocsit!		
 SNIPE-0672	sniper_cartmovingforwardoffense06.mp3	Toljátok!	[determined][shouting]	1.079	3	2.78	LOW	[determined] Toljátok!		
-SNIPE-0673	sniper_cartmovingforwardoffense07.mp3	Toljátok, fiúk! Toljátok!	[determined][shouting]	1.941	8	4.12	LOW	[determined][shouting] Toljátok, fiúk! [determined][shouting] Toljátok!		
-SNIPE-0674	sniper_cartmovingforwardoffense08.mp3	Menjünk már! Toljátok!	[determined][shouting]	2.281	6	2.63	LOW	[determined][shouting] Menjünk már! [determined][shouting] Toljátok!		
-SNIPE-0675	sniper_cartmovingforwardoffense09.mp3	Nyomás, fiúk, toljátok!	[determined][shouting]	1.706	7	4.10	LOW	[determined][shouting] Nyomás, fiúk, toljátok!		
+SNIPE-0673	sniper_cartmovingforwardoffense07.mp3	Toljátok, fiúk! Toljátok!	[determined][shouting]	1.941	8	4.12	LOW	[determined][emphasis] Toljátok, fiúk. [determined][shouting] Toljátok!		
+SNIPE-0674	sniper_cartmovingforwardoffense08.mp3	Menjünk már! Toljátok!	[determined][shouting]	2.281	6	2.63	LOW	[determined][emphasis] Menjünk már. [determined][shouting] Toljátok!		
+SNIPE-0675	sniper_cartmovingforwardoffense09.mp3	Nyomás, fiúk, toljátok!	[determined][shouting]	1.706	7	4.10	LOW	[determined][emphasis] Nyomás, fiúk, toljátok.		
 SNIPE-0676	sniper_cartmovingforwardoffense10.mp3	Tudtok ti tolni?	[determined][shouting][doubtful]	1.993	5	2.51	LOW	[determined][emphasis][doubtful] Tudtok ti tolni?		
 SNIPE-0677	sniper_cartmovingforwardoffensesoft01.mp3	Toljátok tovább!	[determined]	1.419	5	3.52	LOW	[determined][emphasis] Toljátok tovább!		
 SNIPE-0678	sniper_cartmovingforwardoffensesoft02.mp3	Toljátok a kocsit!	[determined]	1.889	6	3.18	LOW	[determined] Toljátok a kocsit!		
@@ -681,7 +681,7 @@ SNIPE-0679	sniper_cartmovingforwardoffensesoft03.mp3	Toljátok meg!	[determined]
 SNIPE-0680	sniper_cartmovingforwardoffensesoft04.mp3	Ez nem kirándulás! Toljátok!	[determined]	2.568	9	3.50	LOW	[determined][emphasis] Ez nem kirándulás! [determined][emphasis] Toljátok!		
 SNIPE-0681	sniper_cartmovingforwardoffensesoft05.mp3	Toljátok a kocsit!	[determined]	1.654	6	3.63	LOW	[determined] Toljátok a kocsit!		
 SNIPE-0682	sniper_cartmovingforwardoffensesoft06.mp3	Toljátok!	[determined]	1.105	3	2.71	LOW	[determined] Toljátok.		
-SNIPE-0683	sniper_cartmovingforwardoffensesoft07.mp3	Toljátok, fiúk! Toljátok!	[determined]	1.967	8	4.07	LOW	[determined][shouting] Toljátok, fiúk! [determined][emphasis][shouting] Toljátok!		
+SNIPE-0683	sniper_cartmovingforwardoffensesoft07.mp3	Toljátok, fiúk! Toljátok!	[determined]	1.967	8	4.07	LOW	[determined][emphasis] Toljátok, fiúk. [determined][emphasis][shouting] Toljátok!		
 SNIPE-0684	sniper_cartmovingforwardoffensesoft08.mp3	Menjünk már! Toljátok!	[determined]	1.863	6	3.22	LOW	[determined][emphasis] Menjünk már! [determined][emphasis] Toljátok!		
 SNIPE-0685	sniper_cartmovingforwardoffensesoft09.mp3	Nyomás, fiúk, toljátok!	[determined]	1.706	7	4.10	LOW	[determined][emphasis] Nyomás, fiúk, toljátok!		
 SNIPE-0686	sniper_cartmovingforwardoffensesoft10.mp3	Tudtok ti tolni?!	[determined][doubtful]	1.549	5	3.23	LOW	[determined][doubtful] Tudtok ti tolni?		
@@ -691,7 +691,7 @@ SNIPE-0689	sniper_cartstaycloseoffense03.mp3	Maradjatok a kocsinál!	[determined
 SNIPE-0690	sniper_cartstaycloseoffense04.mp3	Bombánál maradni!	[determined][shouting]	1.758	6	3.41	LOW	[determined][emphasis] Bombánál maradni!		
 SNIPE-0691	sniper_cartstaycloseoffense05.mp3	Maradjatok az átkozott kocsinál!	[determined][shouting]	2.411	10	4.15	LOW	[determined][emphasis] Maradjatok az átkozott kocsinál!		
 SNIPE-0692	sniper_cartstaycloseoffense06.mp3	Kocsinál maradj!	[determined][shouting]	1.628	5	3.07	LOW	[determined][emphasis] Kocsinál maradj!		
-SNIPE-0693	sniper_cartstaycloseoffense07.mp3	Ne lógjatok! A kocsihoz!	[determined][shouting]	2.620	9	3.44	LOW	[determined][shouting] Ne lógjatok! [determined][shouting] A kocsihoz!		
+SNIPE-0693	sniper_cartstaycloseoffense07.mp3	Ne lógjatok! A kocsihoz!	[determined][shouting]	2.620	9	3.44	LOW	[determined][emphasis] Ne lógjatok. [determined][emphasis] A kocsihoz.		
 SNIPE-0694	sniper_cartstaycloseoffensesoft01.mp3	Kocsihoz, barmok!	[determined]	1.497	5	3.34	LOW	[determined][emphasis] Kocsihoz, barmok!		
 SNIPE-0695	sniper_cartstaycloseoffensesoft02.mp3	A kocsihoz!	[determined]	1.392	4	2.87	LOW	[determined][emphasis] A kocsihoz!		
 SNIPE-0696	sniper_cartstaycloseoffensesoft03.mp3	Maradjatok a kocsinál!	[determined]	2.098	8	3.81	LOW	[determined][emphasis] Maradjatok a kocsinál!		
@@ -699,11 +699,11 @@ SNIPE-0697	sniper_cartstaycloseoffensesoft04.mp3	Maradj a bombánál!	[determine
 SNIPE-0698	sniper_cartstaycloseoffensesoft05.mp3	Kocsinál maradjatok!	[determined]	1.810	7	3.87	LOW	[determined][emphasis] Kocsinál maradjatok!		
 SNIPE-0699	sniper_cartstaycloseoffensesoft06.mp3	Kocsinál maradjatok!	[determined]	1.784	7	3.92	LOW	[determined][emphasis] Kocsinál maradjatok!		
 SNIPE-0700	sniper_cartstaycloseoffensesoft07.mp3	Ne lógjatok, a bombához!	[determined]	2.307	9	3.90	LOW	[determined][emphasis] Ne lógjatok, a bombához!		
-SNIPE-0701	sniper_cartstopitdefense01.mp3	Állítsátok meg a bombát!	[worried][shouting]	2.307	8	3.47	LOW	[worried][shouting] Állítsátok meg a bombát!		
-SNIPE-0702	sniper_cartstopitdefense02.mp3	Állítsátok meg azt!	[worried][shouting]	1.993	6	3.01	LOW	[worried][shouting] Állítsátok meg azt!		
+SNIPE-0701	sniper_cartstopitdefense01.mp3	Állítsátok meg a bombát!	[worried][shouting]	2.307	8	3.47	LOW	[worried][emphasis] Állítsátok meg a bombát.		
+SNIPE-0702	sniper_cartstopitdefense02.mp3	Állítsátok meg azt!	[worried][shouting]	1.993	6	3.01	LOW	[worried][emphasis] Állítsátok meg azt.		
 SNIPE-0703	sniper_cartstopitdefense03.mp3	Állítsátok meg!	[worried][shouting]	1.523	5	3.28	LOW	[worried][emphasis] Állítsátok meg!		
 SNIPE-0704	sniper_cartstopitdefense04.mp3	Fogjátok meg a bombát!	[worried][shouting]	1.680	7	4.17	LOW	[worried][shouting] Fogjátok meg a bombát!		
-SNIPE-0705	sniper_cartstopitdefense05.mp3	Állítsátok meg azt!	[worried][shouting]	1.863	6	3.22	LOW	[worried][shouting] Állítsátok meg azt!		
+SNIPE-0705	sniper_cartstopitdefense05.mp3	Állítsátok meg azt!	[worried][shouting]	1.863	6	3.22	LOW	[worried][emphasis] Állítsátok meg azt.		
 SNIPE-0706	sniper_cartstopitdefense06.mp3	Ne hagyjátok át!	[worried][shouting]	1.497	5	3.34	LOW	[worried][emphasis] Ne hagyjátok át!		
 SNIPE-0707	sniper_cartstopitdefensesoft01.mp3	Állítsátok meg a bombát!	[worried][shouting]	2.150	8	3.72	LOW	[worried] Állítsátok meg a bombát!		
 SNIPE-0708	sniper_cartstopitdefensesoft02.mp3	Állítsátok meg!	[worried][shouting]	1.419	5	3.52	LOW	[worried][emphasis] Állítsátok meg!		
@@ -724,21 +724,21 @@ SNIPE-0722	sniper_cheers01.mp3	Ja!	[proud]	1.079	1	0.93	LOW	[frustrated][emphasi
 SNIPE-0723	sniper_cheers02.mp3	Király!	[proud]	0.844	2	2.37	LOW	[proud] Király!		
 SNIPE-0724	sniper_cheers03.mp3	Remek!	[proud]	0.975	2	2.05	LOW	[proud][emphasis] Remek!		
 SNIPE-0725	sniper_cheers04.mp3	Szép munka!	[proud]	1.392	3	2.16	LOW	[proud][emphasis] Szép munka!		
-SNIPE-0726	sniper_cheers05.mp3	Rendben!	[proud]	1.628	2	1.23	LOW	[proud][shouting] Rendben!		
+SNIPE-0726	sniper_cheers05.mp3	Rendben!	[proud]	1.628	2	1.23	LOW	[proud][emphasis] Rendben.		
 SNIPE-0727	sniper_cheers06.mp3	Átkozottul elvertük őket!	[proud]	2.202	8	3.63	LOW	[proud] Átkozottul elvertük őket.		
 SNIPE-0728	sniper_cheers07.mp3	Pompás!	[proud]	1.236	2	1.62	LOW	[proud][emphasis] Pompás!		
 SNIPE-0729	sniper_cheers08.mp3	Átkozottul pompás!	[proud]	1.471	5	3.40	LOW	[proud] Átkozottul pompás!		
 SNIPE-0730	sniper_cloakedspy01.mp3	Kém!	[worried][shouting]	0.765	1	1.31	LOW	[worried][emphasis] Kém!		
-SNIPE-0731	sniper_cloakedspy02.mp3	Itt egy kém!	[worried][shouting]	1.079	3	2.78	LOW	[worried][shouting] Itt egy kém!		
-SNIPE-0732	sniper_cloakedspy03.mp3	Itt egy Kém!	[worried][shouting]	0.922	3	3.25	LOW	[worried][shouting] Itt egy Kém!		
+SNIPE-0731	sniper_cloakedspy02.mp3	Itt egy kém!	[worried][shouting]	1.079	3	2.78	LOW	[worried][emphasis] Itt egy kém.		
+SNIPE-0732	sniper_cloakedspy03.mp3	Itt egy Kém!	[worried][shouting]	0.922	3	3.25	LOW	[worried][emphasis] Itt egy Kém.		
 SNIPE-0733	sniper_cloakedspyidentify01.mp3	A felderítő egy kém!	[worried][shouting]	1.549	6	3.87	LOW	[worried][emphasis] A felderítő egy kém.		
-SNIPE-0734	sniper_cloakedspyidentify02.mp3	A katona egy kém!	[worried][shouting]	1.680	6	3.57	LOW	[worried][shouting] A katona egy kém!		
+SNIPE-0734	sniper_cloakedspyidentify02.mp3	A katona egy kém!	[worried][shouting]	1.680	6	3.57	LOW	[worried][emphasis] A katona egy kém.		
 SNIPE-0735	sniper_cloakedspyidentify03.mp3	A gépágyús egy kém!	[worried][shouting]	1.549	6	3.87	LOW	[worried][emphasis] A gépágyús egy kém.		
-SNIPE-0736	sniper_cloakedspyidentify04.mp3	A piró egy kém!	[worried][shouting]	1.628	5	3.07	LOW	[worried][shouting] A piró egy kém!		
-SNIPE-0737	sniper_cloakedspyidentify05.mp3	A robbantós egy kém!	[worried][shouting]	1.706	6	3.52	LOW	[worried][shouting] A robbantós egy kém!		
-SNIPE-0738	sniper_cloakedspyidentify06.mp3	A doki egy kém!	[worried][shouting]	1.497	6	4.01	LOW	[worried][shouting] A doki egy kém!		
-SNIPE-0739	sniper_cloakedspyidentify07.mp3	A mérnök egy kém!	[worried][shouting]	2.019	5	2.48	LOW	[worried][shouting] A mérnök egy kém!		
-SNIPE-0740	sniper_cloakedspyidentify08.mp3	A mesterlövész egy kém!	[worried][shouting]	1.654	7	4.23	LOW	[worried][shouting] A mesterlövész egy kém!		
+SNIPE-0736	sniper_cloakedspyidentify04.mp3	A piró egy kém!	[worried][shouting]	1.628	5	3.07	LOW	[worried][emphasis] A piró egy kém.		
+SNIPE-0737	sniper_cloakedspyidentify05.mp3	A robbantós egy kém!	[worried][shouting]	1.706	6	3.52	LOW	[worried][emphasis] A robbantós egy kém.		
+SNIPE-0738	sniper_cloakedspyidentify06.mp3	A doki egy kém!	[worried][shouting]	1.497	6	4.01	LOW	[worried][emphasis] A doki egy kém.		
+SNIPE-0739	sniper_cloakedspyidentify07.mp3	A mérnök egy kém!	[worried][shouting]	2.019	5	2.48	LOW	[worried][emphasis] A mérnök egy kém.		
+SNIPE-0740	sniper_cloakedspyidentify08.mp3	A mesterlövész egy kém!	[worried][shouting]	1.654	7	4.23	LOW	[worried][emphasis] A mesterlövész egy kém.		
 SNIPE-0741	sniper_cloakedspyidentify09.mp3	Ellenséges Kém!	[worried][shouting]	1.732	5	2.89	LOW	[worried][emphasis] Ellenséges Kém.		
 SNIPE-0742	sniper_domination01.mp3	Fel sem kellett volna kelned.	[disdainful][sarcastic]	2.098	8	3.81	LOW	[disdainful][sarcastic] Fel sem kellett volna kelned.		
 SNIPE-0743	sniper_domination02.mp3	Megint a hátadon fekszel.	[confident][sarcastic]	2.672	8	2.99	LOW	[confident][sarcastic] Megint a hátadon fekszel.		
@@ -779,10 +779,10 @@ SNIPE-0777	sniper_dominationengineer06.mp3	Mindig kitalálsz új módot, hogy le
 SNIPE-0778	sniper_dominationheavy01.mp3	Megvagy, te pocakos hájzsák!	[disdainful][shouting]	2.385	8	3.35	LOW	[disdainful][emphasis] Megvagy, te pocakos hájzsák.		
 SNIPE-0779	sniper_dominationheavy02.mp3	Kösz a célgyakorlatot, te dagadt mutatványos!	[disdainful][sarcastic]	3.691	14	3.79	LOW	[disdainful][sarcastic] Kösz a célgyakorlatot, te dagadt mutatványos.		
 SNIPE-0780	sniper_dominationheavy03.mp3	Ezt hárítsd ki, te remegő vajasgombóc!	[confident][sarcastic]	3.299	12	3.64	LOW	[confident][sarcastic][emphasis] Ezt hárítsd ki, te remegő vajasgombóc.		
-SNIPE-0781	sniper_dominationheavy04.mp3	Hé, kövér! Még a golyóm is zsíros lett!	[confident][sarcastic]	2.646	11	4.16	LOW	[confident][sarcastic][shouting] Hé, kövér! [confident][sarcastic][shouting] Még a golyóm is zsíros lett!		
+SNIPE-0781	sniper_dominationheavy04.mp3	Hé, kövér! Még a golyóm is zsíros lett!	[confident][sarcastic]	2.646	11	4.16	LOW	[confident][sarcastic][emphasis] Hé, kövér. [confident][sarcastic][emphasis] Még a golyóm is zsíros lett.		
 SNIPE-0782	sniper_dominationheavy05.mp3	Kösz, hogy ekkora célpont vagy, haver!	[disdainful][sarcastic]	2.725	10	3.67	LOW	[disdainful][sarcastic] Kösz, hogy ekkora célpont vagy, haver.		
 SNIPE-0783	sniper_dominationheavy06.mp3	Épp most lőttem le a világ legkövérebb emberét!	[confident][sarcastic]	2.934	10	3.41	LOW	[confident][sarcastic] Épp most lőttem le a világ legkövérebb emberét!		
-SNIPE-0784	sniper_dominationheavy07.mp3	Megvagy, te hájas ökör!	[disdainful][shouting]	2.594	8	3.08	LOW	[disdainful][shouting] Megvagy, te hájas ökör!		
+SNIPE-0784	sniper_dominationheavy07.mp3	Megvagy, te hájas ökör!	[disdainful][shouting]	2.594	8	3.08	LOW	[disdainful][emphasis] Megvagy, te hájas ökör.		
 SNIPE-0785	sniper_dominationmedic01.mp3	Na mi van, Doktor? Heh-heh!	[sarcastic][chuckling]	2.019	7	3.47	LOW	[sarcastic][chuckling][doubtful] Na mi van, Doktor? [sarcastic][doubtful][emphasis] Heh-heh.		
 SNIPE-0786	sniper_dominationmedic02.mp3	Ezt vidd, te kuruzsló!	[disdainful][shouting]	1.941	6	3.09	LOW	[disdainful] Ezt vidd, te kuruzsló!		
 SNIPE-0787	sniper_dominationmedic03.mp3	Ne panaszkodj! Vedd be, mint egy férfi!	[disdainful][sarcastic]	2.934	9	3.07	LOW	[disdainful][sarcastic] Ne panaszkodj! [disdainful][sarcastic][emphasis] Vedd be, mint egy férfi!		
@@ -795,27 +795,27 @@ SNIPE-0793	sniper_dominationpyro04.mp3	Eloltottam a lángod, gyújtogató!	[conf
 SNIPE-0794	sniper_dominationpyro05.mp3	Tudod, mit jelent a dominálás, te őrült?!	[confident][sarcastic][doubtful]	3.561	13	3.65	LOW	[confident][sarcastic][emphasis] Tudod, mit jelent a dominálás, te őrült?		
 SNIPE-0795	sniper_dominationscout01.mp3	Megalázva, te kis törpe!	[confident][sarcastic]	2.751	8	2.91	LOW	[confident][sarcastic] Megalázva, te kis törpe!		
 SNIPE-0796	sniper_dominationscout02.mp3	Ez lelassít, te huligán!	[confident][sarcastic]	2.516	10	3.97	LOW	[confident][sarcastic][emphasis] Ez lelassít, te huligán.		
-SNIPE-0797	sniper_dominationscout03.mp3	Megalázva, te hitvány kis suhanc!	[confident][sarcastic]	2.777	10	3.60	LOW	[confident][sarcastic][shouting] Megalázva, te hitvány kis suhanc!		
+SNIPE-0797	sniper_dominationscout03.mp3	Megalázva, te hitvány kis suhanc!	[confident][sarcastic]	2.777	10	3.60	LOW	[confident][sarcastic][emphasis] Megalázva, te hitvány kis suhanc.		
 SNIPE-0798	sniper_dominationscout04.mp3	Ezt nem ugrottad át, mi, kis ripacs?	[disdainful][sarcastic][doubtful]	3.169	10	3.16	LOW	[disdainful][sarcastic][emphasis] Ezt nem ugrottad át, mi, kis ripacs?		
 SNIPE-0799	sniper_dominationscout05.mp3	Megvagy, te hülye kis kobold!	[confident][sarcastic]	2.333	8	3.43	LOW	[confident][sarcastic][emphasis] Megvagy, te hülye kis kobold.		
 SNIPE-0800	sniper_dominationsniper18.mp3	A cső keskeny végén jön a golyó!	[confident][sarcastic]	2.490	10	4.02	LOW	[confident][sarcastic][emphasis] A cső keskeny végén jön a golyó.		
 SNIPE-0801	sniper_dominationsniper19.mp3	Szép próba, haver, de jobb vagyok!	[disdainful][sarcastic]	2.463	9	3.65	LOW	[disdainful][sarcastic][emphasis] Szép próba, haver, de jobb vagyok.		
 SNIPE-0802	sniper_dominationsniper20.mp3	Ez nálad lövészet?	[confident][sarcastic][doubtful]	1.445	6	4.15	LOW	[confident][sarcastic][doubtful] Ez nálad lövészet?		
-SNIPE-0803	sniper_dominationsniper21.mp3	Megalázva, te vaksi féreg!	[disdainful][shouting]	2.881	9	3.12	LOW	[disdainful][shouting] Megalázva, te vaksi féreg!		
+SNIPE-0803	sniper_dominationsniper21.mp3	Megalázva, te vaksi féreg!	[disdainful][shouting]	2.881	9	3.12	LOW	[disdainful][emphasis] Megalázva, te vaksi féreg.		
 SNIPE-0804	sniper_dominationsniper22.mp3	Mesterlövésztől mesterlövésznek: add fel, haver!	[disdainful][sarcastic]	3.561	14	3.93	LOW	[disdainful][sarcastic] Mesterlövésztől mesterlövésznek: add fel, haver!		
-SNIPE-0805	sniper_dominationsoldier01.mp3	Megvagy, te fancsali tökfej!	[confident][sarcastic]	3.090	10	3.24	LOW	[confident][sarcastic][shouting] Megvagy, te fancsali tökfej!		
+SNIPE-0805	sniper_dominationsoldier01.mp3	Megvagy, te fancsali tökfej!	[confident][sarcastic]	3.090	10	3.24	LOW	[confident][sarcastic][emphasis] Megvagy, te fancsali tökfej.		
 SNIPE-0806	sniper_dominationsoldier02.mp3	Rakétád van, eszed nincs!	[confident][sarcastic]	1.863	7	3.76	LOW	[confident][sarcastic] Rakétád van, eszed nincs.		
 SNIPE-0807	sniper_dominationsoldier03.mp3	Ezt vidd, te rakétázó együgyű!	[disdainful][shouting]	3.430	10	2.92	LOW	[disdainful][emphasis] Ezt vidd, te rakétázó együgyű!		
 SNIPE-0808	sniper_dominationsoldier04.mp3	Add ide a lapátod, megásom a sírod!	[confident][sarcastic]	3.508	13	3.71	LOW	[confident][sarcastic] Add ide a lapátod, megásom a sírod!		
 SNIPE-0809	sniper_dominationsoldier05.mp3	Megalázva, te lassú krumplifej!	[confident][sarcastic]	3.012	10	3.32	LOW	[confident][sarcastic] Megalázva, te lassú krumplifej!		
 SNIPE-0810	sniper_dominationsoldier06.mp3	Pihenj csak! Ha-ha-ha!	[sarcastic][chuckling]	2.281	6	2.63	LOW	[sarcastic][chuckling] Pihenj csak! [laughing] Ha-ha-ha!		
-SNIPE-0811	sniper_dominationspy01.mp3	Ezt osontad be, te alattomos féreg!	[disdainful][shouting]	2.934	12	4.09	LOW	[disdainful][shouting] Ezt osontad be, te alattomos féreg!		
+SNIPE-0811	sniper_dominationspy01.mp3	Ezt osontad be, te alattomos féreg!	[disdainful][shouting]	2.934	12	4.09	LOW	[disdainful][emphasis] Ezt osontad be, te alattomos féreg.		
 SNIPE-0812	sniper_dominationspy02.mp3	Ezt vidd, te kétarcú féreg!	[disdainful][shouting]	2.542	7	2.75	LOW	[disdainful][emphasis] Ezt vidd, te kétarcú féreg!		
 SNIPE-0813	sniper_dominationspy03.mp3	Ezt szúrd hátba, te kígyó!	[confident][sarcastic]	2.281	7	3.07	LOW	[confident][sarcastic][emphasis] Ezt szúrd hátba, te kígyó.		
 SNIPE-0814	sniper_dominationspy04.mp3	Vér került az öltönyödre?	[confident][sarcastic][doubtful]	2.072	8	3.86	LOW	[confident][sarcastic][doubtful] Vér került az öltönyödre?		
 SNIPE-0815	sniper_dominationspy05.mp3	Ebből mászhatsz ki, te Kém!	[confident][sarcastic]	2.646	6	2.27	LOW	[confident][sarcastic] Ebből mászhatsz ki, te Kém.		
-SNIPE-0816	sniper_dominationspy06.mp3	Én nyertem! Te átkozott hátbaszúró!	[disdainful][shouting]	3.952	10	2.53	LOW	[disdainful][shouting] Én nyertem! [disdainful][shouting] Te átkozott hátbaszúró!		
-SNIPE-0817	sniper_dominationspy07.mp3	Én se voltam soha a te oldaladon, tökfej!	[confident][sarcastic]	3.691	14	3.79	LOW	[confident][sarcastic][shouting] Én se voltam soha a te oldaladon, tökfej!		
+SNIPE-0816	sniper_dominationspy06.mp3	Én nyertem! Te átkozott hátbaszúró!	[disdainful][shouting]	3.952	10	2.53	LOW	[disdainful][shouting] Én nyertem! [disdainful][emphasis] Te átkozott hátbaszúró.		
+SNIPE-0817	sniper_dominationspy07.mp3	Én se voltam soha a te oldaladon, tökfej!	[confident][sarcastic]	3.691	14	3.79	LOW	[confident][sarcastic][emphasis] Én se voltam soha a te oldaladon, tökfej.		
 SNIPE-0818	sniper_fightoncap01.mp3	Pontra, haverok!	[determined][shouting]	1.314	5	3.81	LOW	[determined] Pontra, haverok!		
 SNIPE-0819	sniper_fightoncap02.mp3	Harcoljatok!	[determined][shouting]	1.053	4	3.80	LOW	[determined] Harcoljatok!		
 SNIPE-0820	sniper_fightoncap03.mp3	A pontra!	[determined][shouting]	1.210	3	2.48	LOW	[determined] A pontra!		
@@ -824,25 +824,25 @@ SNIPE-0822	sniper_fightoncap05.mp3	Álljatok a pontra!	[determined][shouting]	1.
 SNIPE-0823	sniper_fightoncap06.mp3	A pontra!	[determined][shouting]	1.471	3	2.04	LOW	[determined] A pontra!		
 SNIPE-0824	sniper_go01.mp3	Menjetek már!	[determined][shouting]	1.549	4	2.58	LOW	[determined][emphasis] Menjetek már!		
 SNIPE-0825	sniper_go02.mp3	Nyomás, haverok!	[determined][shouting]	1.680	5	2.98	LOW	[determined] Nyomás, haverok!		
-SNIPE-0826	sniper_go03.mp3	Nyomás, nyomás!	[determined][shouting]	1.001	4	4.00	LOW	[determined][shouting] Nyomás, nyomás!		
+SNIPE-0826	sniper_go03.mp3	Nyomás, nyomás!	[determined][shouting]	1.001	4	4.00	LOW	[determined][emphasis] Nyomás, nyomás.		
 SNIPE-0827	sniper_goodjob01.mp3	Pont jó!	[proud]	0.922	2	2.17	LOW	[proud] Pont jó!		
 SNIPE-0828	sniper_goodjob02.mp3	Szép munka!	[proud]	0.765	3	3.92	LOW	[proud][emphasis] Szép munka!		
 SNIPE-0829	sniper_goodjob03.mp3	Szép volt!	[proud]	0.739	2	2.71	LOW	[proud] Szép volt!		
-SNIPE-0830	sniper_headleft01.mp3	Balra!	[determined][shouting]	0.713	2	2.81	LOW	[determined][shouting] Balra!		
-SNIPE-0831	sniper_headleft02.mp3	Balra!	[determined][shouting]	0.818	2	2.44	LOW	[determined][shouting] Balra!		
-SNIPE-0832	sniper_headleft03.mp3	Balra!	[determined][shouting]	0.765	2	2.61	LOW	[determined][shouting] Balra!		
-SNIPE-0833	sniper_headright01.mp3	Jobbra!	[determined][shouting]	0.870	2	2.30	LOW	[determined][shouting] Jobbra!		
+SNIPE-0830	sniper_headleft01.mp3	Balra!	[determined][shouting]	0.713	2	2.81	LOW	[determined][emphasis] Balra.		
+SNIPE-0831	sniper_headleft02.mp3	Balra!	[determined][shouting]	0.818	2	2.44	LOW	[determined][emphasis] Balra.		
+SNIPE-0832	sniper_headleft03.mp3	Balra!	[determined][shouting]	0.765	2	2.61	LOW	[determined][emphasis] Balra.		
+SNIPE-0833	sniper_headright01.mp3	Jobbra!	[determined][shouting]	0.870	2	2.30	LOW	[determined][emphasis] Jobbra.		
 SNIPE-0834	sniper_headright02.mp3	Jobbra!	[determined][shouting]	0.661	2	3.03	LOW	[determined][emphasis] Jobbra!		
-SNIPE-0835	sniper_headright03.mp3	Jobbra!	[determined][shouting]	0.687	2	2.91	LOW	[determined][shouting] Jobbra!		
+SNIPE-0835	sniper_headright03.mp3	Jobbra!	[determined][shouting]	0.687	2	2.91	LOW	[determined][emphasis] Jobbra.		
 SNIPE-0836	sniper_helpme01.mp3	Segítség!	[worried][shouting]	0.739	3	4.06	LOW	[worried][shouting] Segítség!		
 SNIPE-0837	sniper_helpme02.mp3	Segíts!	[worried][shouting]	0.661	2	3.03	LOW	[worried][emphasis] Segíts!		
 SNIPE-0838	sniper_helpme03.mp3	Segítség kell!	[worried][shouting]	1.210	4	3.31	LOW	[worried][shouting] Segítség kell!		
-SNIPE-0839	sniper_helpmecapture01.mp3	Segíts elfoglalni!	[worried][shouting]	1.366	6	4.39	LOW	[worried][shouting] Segíts elfoglalni!		
+SNIPE-0839	sniper_helpmecapture01.mp3	Segíts elfoglalni!	[worried][shouting]	1.366	6	4.39	LOW	[worried][emphasis] Segíts elfoglalni.		
 SNIPE-0840	sniper_helpmecapture02.mp3	Segíts elfoglalni ezt!	[worried][shouting]	2.019	7	3.47	LOW	[worried][emphasis] Segíts elfoglalni ezt.		
-SNIPE-0841	sniper_helpmecapture03.mp3	Segíts elfoglalni!	[worried][shouting]	1.967	6	3.05	LOW	[worried][shouting] Segíts elfoglalni!		
-SNIPE-0842	sniper_helpmedefend01.mp3	Gyere védeni!	[worried][shouting]	1.419	5	3.52	LOW	[worried][shouting] Gyere védeni!		
+SNIPE-0841	sniper_helpmecapture03.mp3	Segíts elfoglalni!	[worried][shouting]	1.967	6	3.05	LOW	[worried][emphasis] Segíts elfoglalni.		
+SNIPE-0842	sniper_helpmedefend01.mp3	Gyere védeni!	[worried][shouting]	1.419	5	3.52	LOW	[worried][emphasis] Gyere védeni.		
 SNIPE-0843	sniper_helpmedefend02.mp3	Segíts védekezni!	[worried][shouting]	1.758	6	3.41	LOW	[worried][emphasis] Segíts védekezni!		
-SNIPE-0844	sniper_helpmedefend03.mp3	Gyertek már védeni, ti barmok!	[worried][shouting]	2.777	9	3.24	LOW	[worried][shouting] Gyertek már védeni, ti barmok!		
+SNIPE-0844	sniper_helpmedefend03.mp3	Gyertek már védeni, ti barmok!	[worried][shouting]	2.777	9	3.24	LOW	[worried][emphasis] Gyertek már védeni, ti barmok.		
 SNIPE-0845	sniper_incoming01.mp3	Jönnek!	[worried][shouting]	1.392	2	1.44	LOW	[worried][shouting] Jönnek!		
 SNIPE-0846	sniper_incoming02.mp3	Jönnek!	[worried][shouting]	0.975	2	2.05	LOW	[worried][shouting] Jönnek!		
 SNIPE-0847	sniper_incoming03.mp3	Jönnek!	[worried][shouting]	1.288	2	1.55	LOW	[worried][shouting] Jönnek!		
@@ -850,20 +850,20 @@ SNIPE-0848	sniper_incoming04.mp3	Jönnek.	[worried][shouting]	0.739	2	2.71	LOW	[
 SNIPE-0849	sniper_item_birdhead_cart_push01.mp3	Nyomás! Hú-hú!	[excited]	1.053	3	2.85	LOW	[excited] Nyomás! [excited][emphasis] Hú-hú!		
 SNIPE-0850	sniper_item_birdhead_cart_push02.mp3	A bagoly tolja!	[excited]	1.183	5	4.23	LOW	[excited][emphasis] A bagoly tolja!		
 SNIPE-0851	sniper_item_birdhead_domination01.mp3	Nagyon hasonlítunk, haver. Csak én bagoly vagyok, te halott.	[excited]	4.449	17	3.82	LOW	[excited] Nagyon hasonlítunk, haver. [excited] Csak én bagoly vagyok, te halott.		
-SNIPE-0852	sniper_item_birdhead_domination02.mp3	Megalázva! Hú-hú!	[excited][shouting]	1.706	6	3.52	LOW	[excited][shouting] Megalázva! [excited][shouting] Hú-hú!		
-SNIPE-0853	sniper_item_birdhead_domination03.mp3	Bagolyfejjel is megalázlak!	[excited][shouting]	2.202	9	4.09	LOW	[excited][shouting] Bagolyfejjel is megalázlak!		
+SNIPE-0852	sniper_item_birdhead_domination02.mp3	Megalázva! Hú-hú!	[excited][shouting]	1.706	6	3.52	LOW	[excited][shouting] Megalázva! [excited][emphasis] Hú-hú.		
+SNIPE-0853	sniper_item_birdhead_domination03.mp3	Bagolyfejjel is megalázlak!	[excited][shouting]	2.202	9	4.09	LOW	[excited][emphasis] Bagolyfejjel is megalázlak.		
 SNIPE-0854	sniper_item_birdhead_jarate01.mp3	Bagoly-húgykarate!	[confident][shouting]	1.340	6	4.48	LOW	[confident][emphasis] Bagoly-húgykarate!		
 SNIPE-0855	sniper_item_birdhead_kill_scoped01.mp3	Imádok bagolyfejű lenni!	[excited][shouting]	2.333	9	3.86	LOW	[excited] Imádok bagolyfejű lenni.		
 SNIPE-0856	sniper_item_birdhead_kill_scoped02.mp3	Hát nem vagyok pompás bagolyként?	[excited][doubtful]	2.307	9	3.90	LOW	[excited][doubtful] Hát nem vagyok pompás bagolyként?		
 SNIPE-0857	sniper_item_birdhead_kill_scoped03.mp3	Imádom ezt a bagolyfejet!	[excited][shouting]	2.307	9	3.90	LOW	[excited] Imádom ezt a bagolyfejet.		
 SNIPE-0858	sniper_item_birdhead_round_start02.mp3	Hú! Hú!	[excited]	1.732	2	1.15	LOW	[excited] Hú! [excited][emphasis] Hú!		
-SNIPE-0859	sniper_item_birdhead_round_start03.mp3	Bagoly Mesterlövész! Támadás!	[excited][shouting]	3.456	9	2.60	LOW	[excited][shouting] Bagoly Mesterlövész! [excited][shouting] Támadás!		
+SNIPE-0859	sniper_item_birdhead_round_start03.mp3	Bagoly Mesterlövész! Támadás!	[excited][shouting]	3.456	9	2.60	LOW	[excited][emphasis] Bagoly Mesterlövész. [excited][shouting] Támadás!		
 SNIPE-0860	sniper_item_birdhead_round_start04.mp3	Nézzétek, bagolyfejem van!	[excited][shouting]	3.221	8	2.48	LOW	[excited][shouting] Nézzétek, bagolyfejem van!		
-SNIPE-0861	sniper_item_birdhead_round_start05.mp3	Bagolyfejű Mesterlövész! Jövök!	[excited][shouting]	2.646	10	3.78	LOW	[excited][shouting] Bagolyfejű Mesterlövész! [excited][shouting] Jövök!		
+SNIPE-0861	sniper_item_birdhead_round_start05.mp3	Bagolyfejű Mesterlövész! Jövök!	[excited][shouting]	2.646	10	3.78	LOW	[excited][emphasis] Bagolyfejű Mesterlövész. [excited][shouting] Jövök!		
 SNIPE-0862	sniper_item_birdhead_round_start06.mp3	Hú!	[excited]	0.687	1	1.46	UNMEASURABLE	[excited] Hú!		
-SNIPE-0863	sniper_item_birdhead_round_start07.mp3	Húúú! Csak én vagyok átkozott bagoly?	[excited][shouting]	3.064	11	3.59	LOW	[excited][shouting] Húúú! [curious][shouting] Csak én vagyok átkozott bagoly?		
+SNIPE-0863	sniper_item_birdhead_round_start07.mp3	Húúú! Csak én vagyok átkozott bagoly?	[excited][shouting]	3.064	11	3.59	LOW	[excited][shouting] Húúú! [curious][emphasis] Csak én vagyok átkozott bagoly?		
 SNIPE-0864	sniper_item_birdhead_uber01.mp3	Hú! HÚÚÚ!	[excited]	2.359	4	1.70	LOW	[excited] Hú! [excited][emphasis] HÚÚÚ!		
-SNIPE-0865	sniper_item_unicorn_cart_forward01.mp3	Egyszarvúak! Toljátok!	[excited]	2.202	7	3.18	LOW	[excited][shouting] Egyszarvúak! [excited][emphasis][shouting] Toljátok!		
+SNIPE-0865	sniper_item_unicorn_cart_forward01.mp3	Egyszarvúak! Toljátok!	[excited]	2.202	7	3.18	LOW	[excited][emphasis] Egyszarvúak. [excited][emphasis] Toljátok.		
 SNIPE-0866	sniper_item_unicorn_cart_forward02.mp3	Toljátok, egyszarvúak!	[excited]	1.810	7	3.87	LOW	[excited][emphasis] Toljátok, egyszarvúak!		
 SNIPE-0867	sniper_item_unicorn_round_start01.mp3	Átkozott egyszarvú vagyok!	[excited]	2.542	7	2.75	LOW	[excited] Átkozott egyszarvú vagyok!		
 SNIPE-0868	sniper_item_unicorn_round_start02.mp3	Egyszarvú erő! Ugye?	[excited]	2.202	7	3.18	LOW	[excited][emphasis] Egyszarvú erő! [doubtful] Ugye?		
@@ -907,7 +907,7 @@ SNIPE-0905	sniper_meleedare06.mp3	Nyomás!	[confident]	1.001	2	2.00	LOW	[confide
 SNIPE-0906	sniper_meleedare07.mp3	Ideje szúrni!	[confident]	1.392	5	3.59	LOW	[confident][emphasis] Ideje szúrni.		
 SNIPE-0907	sniper_meleedare08.mp3	Szúrok, szúrok, szúrok!	[confident]	1.967	6	3.05	LOW	[confident][emphasis] Szúrok, szúrok, szúrok.		
 SNIPE-0908	sniper_meleedare09.mp3	Vágok neked egy mosolyt!	[confident]	1.941	7	3.61	LOW	[confident] Vágok neked egy mosolyt.		
-SNIPE-0909	sniper_moveup01.mp3	Nyomás, előre!	[determined][shouting]	1.262	5	3.96	LOW	[determined][shouting] Nyomás, előre!		
+SNIPE-0909	sniper_moveup01.mp3	Nyomás, előre!	[determined][shouting]	1.262	5	3.96	LOW	[determined][emphasis] Nyomás, előre.		
 SNIPE-0910	sniper_moveup02.mp3	Irány előre!	[determined][shouting]	1.131	5	4.42	LOW	[determined][emphasis] Irány előre!		
 SNIPE-0911	sniper_mvm_loot_common01.mp3	Ha ha. Szép.	[satisfied][chuckling]	1.680	4	2.38	LOW	[satisfied][laughing] Ha ha. [satisfied] Szép.		
 SNIPE-0912	sniper_mvm_loot_common02.mp3	Elveszem!	[proud]	1.601	3	1.87	LOW	[proud][emphasis] Elveszem.		
@@ -915,8 +915,8 @@ SNIPE-0913	sniper_mvm_loot_common03.mp3	Nem rossz!	[proud]	1.601	2	1.25	LOW	[pro
 SNIPE-0914	sniper_mvm_loot_common04.mp3	Boldog Ausztrália-napot nekem!	[proud]	2.463	11	4.47	LOW	[proud][emphasis] Boldog Ausztrália-napot nekem.		
 SNIPE-0915	sniper_mvm_loot_common05.mp3	Ez átkozottul megteszi!	[proud]	2.124	7	3.30	LOW	[proud] Ez átkozottul megteszi.		
 SNIPE-0916	sniper_mvm_loot_common06.mp3	Hű, ez aztán szép!	[proud]	1.889	5	2.65	LOW	[proud][emphasis] Hű, ez aztán szép.		
-SNIPE-0917	sniper_mvm_loot_godlike01.mp3	Ez kész csoda! Egy átkozott ausztrál karácsonyi csoda!	[proud]	4.945	16	3.24	LOW	[proud][shouting] Ez kész csoda! [proud][shouting] Egy átkozott ausztrál karácsonyi csoda!		
-SNIPE-0918	sniper_mvm_loot_godlike02.mp3	Gazdag vagyok! Gazdag! Mocskosul, bűnösen gazdag!	[proud]	4.606	14	3.04	LOW	[proud][shouting] Gazdag vagyok! [proud][shouting] Gazdag! [proud][shouting] Mocskosul, bűnösen gazdag!		
+SNIPE-0917	sniper_mvm_loot_godlike01.mp3	Ez kész csoda! Egy átkozott ausztrál karácsonyi csoda!	[proud]	4.945	16	3.24	LOW	[proud][emphasis] Ez kész csoda. [proud][emphasis] Egy átkozott ausztrál karácsonyi csoda.		
+SNIPE-0918	sniper_mvm_loot_godlike02.mp3	Gazdag vagyok! Gazdag! Mocskosul, bűnösen gazdag!	[proud]	4.606	14	3.04	LOW	[proud][emphasis] Gazdag vagyok. [proud][emphasis] Gazdag. [proud][shouting] Mocskosul, bűnösen gazdag!		
 SNIPE-0919	sniper_mvm_loot_rare01.mp3	Hú, hehe! Ez valami gyönyörű!	[satisfied][chuckling]	2.881	10	3.47	LOW	[surprised][chuckling] Hú, hehe. [delighted] Ez valami gyönyörű.		
 SNIPE-0920	sniper_mvm_loot_rare02.mp3	Na ezt nem látod mindennap!	[proud]	3.090	8	2.59	LOW	[proud][emphasis] Na ezt nem látod mindennap.		
 SNIPE-0921	sniper_mvm_loot_rare03.mp3	Átkozott gyönyörű!	[proud]	3.064	5	1.63	LOW	[proud][emphasis] Átkozott gyönyörű.		
@@ -925,9 +925,9 @@ SNIPE-0923	sniper_mvm_loot_rare05.mp3	Gyere csak a Mesterlövészhez, szépsége
 SNIPE-0924	sniper_mvm_loot_rare06.mp3	Nálam jó helyen leszel.	[satisfied]	2.176	7	3.22	LOW	[satisfied] Nálam jó helyen leszel.		
 SNIPE-0925	sniper_mvm_loot_rare07.mp3	Nagyon, nagyon szép!	[proud]	3.064	5	1.63	LOW	[proud] Nagyon, nagyon szép.		
 SNIPE-0926	sniper_mvm_loot_rare08.mp3	Ha ha ha! Ezt nem látni mindennap!	[satisfied][chuckling]	3.534	12	3.40	LOW	[satisfied][laughing] Ha ha ha. [satisfied] Ezt nem látni mindennap.		
-SNIPE-0927	sniper_mvm_mannhattan_gate_atk01.mp3	A robotok törik a kaput!	[worried][shouting]	2.307	9	3.90	LOW	[worried][shouting] A robotok törik a kaput!		
-SNIPE-0928	sniper_mvm_mannhattan_gate_atk02.mp3	Robotok a kapunál!	[worried][shouting]	1.863	7	3.76	LOW	[worried][shouting] Robotok a kapunál!		
-SNIPE-0929	sniper_mvm_mannhattan_gate_take01.mp3	Elvitték a kaput!	[worried][shouting]	1.392	6	4.31	LOW	[worried][shouting] Elvitték a kaput!		
+SNIPE-0927	sniper_mvm_mannhattan_gate_atk01.mp3	A robotok törik a kaput!	[worried][shouting]	2.307	9	3.90	LOW	[worried][emphasis] A robotok törik a kaput.		
+SNIPE-0928	sniper_mvm_mannhattan_gate_atk02.mp3	Robotok a kapunál!	[worried][shouting]	1.863	7	3.76	LOW	[worried][emphasis] Robotok a kapunál.		
+SNIPE-0929	sniper_mvm_mannhattan_gate_take01.mp3	Elvitték a kaput!	[worried][shouting]	1.392	6	4.31	LOW	[worried][emphasis] Elvitték a kaput.		
 SNIPE-0930	sniper_mvm_resurrect01.mp3	Ah! Mi a csoda történt?	[surprised]	1.993	7	3.51	LOW	[surprised] Ah! [confused] Mi a csoda történt?		
 SNIPE-0931	sniper_mvm_resurrect02.mp3	Mi történt?	[surprised][confused]	0.713	3	4.21	LOW	[surprised][confused] Mi történt?		
 SNIPE-0932	sniper_mvm_resurrect03.mp3	Hublublublu! A fenébe!	[surprised]	2.046	7	3.42	LOW	[surprised] Hublublublu! [surprised][emphasis] A fenébe!		
@@ -944,7 +944,7 @@ SNIPE-0942	sniper_negativevocalization06.mp3	A fene.	[frustrated]	0.765	3	3.92	L
 SNIPE-0943	sniper_negativevocalization07.mp3	A fene.	[frustrated]	1.001	4	4.00	LOW	[frustrated][calm] A fene.		
 SNIPE-0944	sniper_negativevocalization08.mp3	Fene.	[frustrated]	0.452	2	4.42	LOW	[frustrated] Fene.		
 SNIPE-0945	sniper_negativevocalization09.mp3	Nnngg.	[groaning]	0.975	0	0.00	UNMEASURABLE	[groaning] Nnngg.		
-SNIPE-0946	sniper_niceshot01.mp3	Szép lövés!	[proud]	0.687	3	4.37	LOW	[proud][shouting] Szép lövés!		
+SNIPE-0946	sniper_niceshot01.mp3	Szép lövés!	[proud]	0.687	3	4.37	LOW	[proud][emphasis] Szép lövés.		
 SNIPE-0947	sniper_niceshot02.mp3	Szép lövés!	[proud]	0.792	3	3.79	LOW	[proud] Szép lövés.		
 SNIPE-0948	sniper_niceshot03.mp3	Szép lövés!	[proud]	1.001	3	3.00	LOW	[proud] Szép lövés!		
 SNIPE-0949	sniper_no01.mp3	Nem!	[frustrated]	0.609	1	1.64	LOW	[frustrated][emphasis] Nem.		
@@ -952,18 +952,18 @@ SNIPE-0950	sniper_no02.mp3	Nem!	[frustrated]	0.504	1	1.98	LOW	[frustrated] Nem.
 SNIPE-0951	sniper_no03.mp3	Nem!	[frustrated]	0.452	1	2.21	LOW	[frustrated][emphasis] Nem.		
 SNIPE-0952	sniper_no04.mp3	Nem.	[frustrated]	0.478	1	2.09	LOW	[frustrated] Nem.		
 SNIPE-0953	sniper_painsevere01.mp3	Hah!	[groaning]	0.739	1	1.35	UNMEASURABLE	[groaning] Hah!		
-SNIPE-0954	sniper_painsevere02.mp3	Ja!	[groaning]	0.609	1	1.64	UNMEASURABLE	[groaning][shouting] Ja!		
+SNIPE-0954	sniper_painsevere02.mp3	Ja!	[groaning]	0.609	1	1.64	UNMEASURABLE	[groaning][emphasis] Ja.		
 SNIPE-0955	sniper_painsevere03.mp3	Áá!	[groaning]	0.557	2	3.59	UNMEASURABLE	[groaning] Áá!		
 SNIPE-0956	sniper_painsevere04.mp3	Ah!	[groaning]	0.713	1	1.40	UNMEASURABLE	[groaning] Ah.		
 SNIPE-0957	sniper_painsharp01.mp3	Uh!	[groaning]	0.400	1	2.50	UNMEASURABLE	[groaning] Uh!		
 SNIPE-0958	sniper_painsharp02.mp3	Uff!	[groaning]	0.530	1	1.89	UNMEASURABLE	[groaning] Uff!		
 SNIPE-0959	sniper_painsharp03.mp3	Ah!	[groaning]	0.348	1	2.87	UNMEASURABLE	[groaning] Ah!		
 SNIPE-0960	sniper_painsharp04.mp3	Ah!	[groaning]	0.452	1	2.21	UNMEASURABLE	[groaning] Ah.		
-SNIPE-0961	sniper_positivevocalization01.mp3	Szép volt, te féreg!	[satisfied]	1.314	5	3.81	LOW	[satisfied][shouting] Szép volt, te féreg!		
+SNIPE-0961	sniper_positivevocalization01.mp3	Szép volt, te féreg!	[satisfied]	1.314	5	3.81	LOW	[satisfied][emphasis] Szép volt, te féreg.		
 SNIPE-0962	sniper_positivevocalization02.mp3	Az istenit!!	[satisfied]	1.419	4	2.82	LOW	[satisfied] Az istenit!!		
-SNIPE-0963	sniper_positivevocalization03.mp3	Semmi gond!	[satisfied]	1.183	3	2.54	LOW	[satisfied][emphasis][shouting] Semmi gond!		
+SNIPE-0963	sniper_positivevocalization03.mp3	Semmi gond!	[satisfied]	1.183	3	2.54	LOW	[satisfied][emphasis] Semmi gond.		
 SNIPE-0964	sniper_positivevocalization04.mp3	Gyerekjáték!	[satisfied]	1.131	3	2.65	LOW	[satisfied][emphasis] Gyerekjáték!		
-SNIPE-0965	sniper_positivevocalization05.mp3	Tessék!	[satisfied]	1.183	2	1.69	LOW	[satisfied][shouting] Tessék!		
+SNIPE-0965	sniper_positivevocalization05.mp3	Tessék!	[satisfied]	1.183	2	1.69	LOW	[satisfied][emphasis] Tessék.		
 SNIPE-0966	sniper_positivevocalization06.mp3	Remek, te kis.	[satisfied]	1.497	4	2.67	LOW	[satisfied] Remek, te kis.		
 SNIPE-0967	sniper_positivevocalization07.mp3	A fenébe.	[satisfied]	1.366	3	2.20	LOW	[satisfied] A fenébe.		
 SNIPE-0968	sniper_positivevocalization08.mp3	Semmi gond.	[satisfied]	0.948	3	3.16	LOW	[satisfied] Semmi gond.		
@@ -994,32 +994,32 @@ SNIPE-0992	sniper_revenge22.mp3	Itt egy tanács: legközelebb előbb lőj.	[conf
 SNIPE-0993	sniper_revenge23.mp3	Sajnálom, a saját csapatod fizetett ezért.	[confident][sarcastic]	3.639	14	3.85	LOW	[confident][sarcastic] Sajnálom, a saját csapatod fizetett ezért.		
 SNIPE-0994	sniper_revenge24.mp3	Hogy tetszik, te nyálas kis korcs?	[confident][sarcastic][doubtful]	2.829	8	2.83	LOW	[confident][sarcastic][doubtful] Hogy tetszik, te nyálas kis korcs?		
 SNIPE-0995	sniper_revenge25.mp3	Ott álltál, nagy mellénnyel. Meglepődtél. Aztán meghaltál.	[confident][sarcastic]	7.531	23	3.05	LOW	[confident][sarcastic] Ott álltál, nagy mellénnyel. [sarcastic] Meglepődtél. [sarcastic] Aztán meghaltál.		
-SNIPE-0996	sniper_sentryahead01.mp3	Ágyú!	[worried][shouting]	1.001	3	3.00	LOW	[worried][shouting] Ágyú!		
+SNIPE-0996	sniper_sentryahead01.mp3	Ágyú!	[worried][shouting]	1.001	3	3.00	LOW	[worried][emphasis] Ágyú.		
 SNIPE-0997	sniper_sf13_influx_big01.mp3	Én vagyok Ausztrália királya!	[excited][shouting]	3.561	11	3.09	LOW	[excited][shouting] Én vagyok Ausztrália királya!		
 SNIPE-0998	sniper_sf13_influx_big02.mp3	Annyi átkozott erő!	[excited][shouting]	3.744	6	1.60	LOW	[excited][shouting] Annyi átkozott erő!		
 SNIPE-0999	sniper_sf13_influx_big03.mp3	Átkozott isten vagyok, haver!	[excited][shouting]	2.255	8	3.55	LOW	[excited][shouting] Átkozott isten vagyok, haver!		
-SNIPE-1000	sniper_sf13_influx_big05.mp3	Átkozott jó érzés!	[excited][shouting]	2.803	5	1.78	LOW	[excited][shouting] Átkozott jó érzés!		
+SNIPE-1000	sniper_sf13_influx_big05.mp3	Átkozott jó érzés!	[excited][shouting]	2.803	5	1.78	LOW	[excited][emphasis] Átkozott jó érzés.		
 SNIPE-1001	sniper_sf13_influx_small01.mp3	Remek.	[excited][shouting]	1.314	2	1.52	LOW	[excited] Remek.		
-SNIPE-1002	sniper_sf13_magic_reac01.mp3	Az egész világ megőrült!	[surprised]	2.725	8	2.94	LOW	[surprised][emphasis][shouting] Az egész világ megőrült!		
+SNIPE-1002	sniper_sf13_magic_reac01.mp3	Az egész világ megőrült!	[surprised]	2.725	8	2.94	LOW	[surprised][emphasis] Az egész világ megőrült.		
 SNIPE-1003	sniper_sf13_magic_reac03.mp3	Csukjátok be a szemeteket!	[surprised]	2.072	9	4.34	LOW	[surprised] Csukjátok be a szemeteket!		
 SNIPE-1004	sniper_sf13_magic_reac04.mp3	Ez már túl sok!	[surprised]	2.307	4	1.73	LOW	[surprised][emphasis][shouting] Ez már túl sok!		
 SNIPE-1005	sniper_sf13_magic_reac05.mp3	Tele a fejem mágiával!	[surprised]	2.255	9	3.99	LOW	[surprised][emphasis] Tele a fejem mágiával!		
 SNIPE-1006	sniper_sf13_magic_reac06.mp3	Ez mágia. Csakis mágia!	[surprised]	2.333	9	3.86	LOW	[surprised][emphasis] Ez mágia. [surprised][emphasis] Csakis mágia.		
-SNIPE-1007	sniper_sf13_magic_reac07.mp3	Mindenütt mágia van körülöttem!	[surprised]	3.273	11	3.36	LOW	[surprised][emphasis][shouting] Mindenütt mágia van körülöttem!		
+SNIPE-1007	sniper_sf13_magic_reac07.mp3	Mindenütt mágia van körülöttem!	[surprised]	3.273	11	3.36	LOW	[surprised][emphasis] Mindenütt mágia van körülöttem.		
 SNIPE-1008	sniper_sf13_midnight01.mp3	Lent a híd!	[worried][shouting]	1.288	5	3.88	LOW	[worried][emphasis] Lent a híd!		
-SNIPE-1009	sniper_sf13_midnight02.mp3	Boszorkányóra!	[worried][shouting]	1.601	5	3.12	LOW	[worried][shouting] Boszorkányóra!		
+SNIPE-1009	sniper_sf13_midnight02.mp3	Boszorkányóra!	[worried][shouting]	1.601	5	3.12	LOW	[worried][emphasis] Boszorkányóra.		
 SNIPE-1010	sniper_sf13_midnight03.mp3	Lent a híd!	[worried][shouting]	1.628	5	3.07	LOW	[worried][emphasis] Lent a híd!		
-SNIPE-1011	sniper_sf13_midnight05.mp3	A szigetre! Nyomás!	[worried][shouting]	1.863	6	3.22	LOW	[worried][shouting] A szigetre! [worried][shouting] Nyomás!		
+SNIPE-1011	sniper_sf13_midnight05.mp3	A szigetre! Nyomás!	[worried][shouting]	1.863	6	3.22	LOW	[worried][emphasis] A szigetre. [worried][shouting] Nyomás!		
 SNIPE-1012	sniper_sf13_round_start01.mp3	Zúzzuk a csontokat!	[determined]	2.176	6	2.76	LOW	[determined][emphasis] Zúzzuk a csontokat!		
 SNIPE-1013	sniper_sf13_round_start02.mp3	Csináljunk egy kis mágiát!	[determined]	1.993	8	4.01	LOW	[determined][emphasis] Csináljunk egy kis mágiát!		
 SNIPE-1014	sniper_sf13_spell_bombhead01.mp3	Kaputusz krepitusz!	[determined][shouting]	2.019	6	2.97	LOW	[determined][emphasis] Kaputusz krepitusz.		
 SNIPE-1015	sniper_sf13_spell_devil_bargain01.mp3	Paktum diabolusz!	[determined][shouting]	2.072	6	2.90	LOW	[determined][emphasis] Paktum diabolusz.		
-SNIPE-1016	sniper_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[determined][shouting]	2.124	7	3.30	LOW	[determined][shouting] Szeizmela tremoró!		
-SNIPE-1017	sniper_sf13_spell_generic04.mp3	Barpo kabalto!	[determined][shouting]	1.680	5	2.98	LOW	[determined][shouting] Barpo kabalto!		
+SNIPE-1016	sniper_sf13_spell_earthquake01.mp3	Szeizmela tremoró!	[determined][shouting]	2.124	7	3.30	LOW	[determined][emphasis] Szeizmela tremoró.		
+SNIPE-1017	sniper_sf13_spell_generic04.mp3	Barpo kabalto!	[determined][shouting]	1.680	5	2.98	LOW	[determined][emphasis] Barpo kabalto.		
 SNIPE-1018	sniper_sf13_spell_invisibility01.mp3	Barpo invizium!	[determined][shouting]	1.941	6	3.09	LOW	[determined][emphasis] Barpo invizium.		
-SNIPE-1019	sniper_sf13_spell_lightning_bolt01.mp3	Imputum fulmenusz!	[determined][shouting]	2.646	6	2.27	LOW	[determined][shouting] Imputum fulmenusz!		
+SNIPE-1019	sniper_sf13_spell_lightning_bolt01.mp3	Imputum fulmenusz!	[determined][shouting]	2.646	6	2.27	LOW	[determined][emphasis] Imputum fulmenusz.		
 SNIPE-1020	sniper_sf13_spell_summon_monoculous01.mp3	Invokum Monokulusz!	[determined][shouting]	2.463	7	2.84	LOW	[determined][emphasis] Invokum Monokulusz.		
-SNIPE-1021	sniper_sf13_spell_super_jump01.mp3	Amplusz tripúdió!	[determined][shouting]	2.228	6	2.69	LOW	[determined][shouting] Amplusz tripúdió!		
+SNIPE-1021	sniper_sf13_spell_super_jump01.mp3	Amplusz tripúdió!	[determined][shouting]	2.228	6	2.69	LOW	[determined][emphasis] Amplusz tripúdió.		
 SNIPE-1022	sniper_sf13_spell_super_speed01.mp3	Pajdum kelerisz!	[determined][shouting]	1.758	6	3.41	LOW	[determined][emphasis] Pajdum kelerisz.		
 SNIPE-1023	sniper_sf13_spell_teleport_self01.mp3	Ipszum inszantárium!	[determined][shouting]	2.255	7	3.10	LOW	[determined][emphasis] Ipszum inszantárium.		
 SNIPE-1024	sniper_sf13_spell_uber01.mp3	Deusz inviktusz!	[determined][shouting]	2.150	5	2.33	LOW	[determined][emphasis] Deusz inviktusz.		
@@ -1045,7 +1045,7 @@ SNIPE-1043	sniper_specialcompleted17.mp3	Nyugi, nyugi!	[satisfied][sarcastic]	1.
 SNIPE-1044	sniper_specialcompleted18.mp3	Átkozott haszontalan Kémek.	[confident][sarcastic]	2.202	8	3.63	LOW	[confident][sarcastic] Átkozott haszontalan Kémek.		
 SNIPE-1045	sniper_specialcompleted19.mp3	Látlak!	[confident][sarcastic]	0.661	2	3.03	LOW	[confident][sarcastic] Látlak.		
 SNIPE-1046	sniper_specialcompleted20.mp3	A sisak nem ment meg.	[confident][sarcastic]	1.497	6	4.01	LOW	[confident][sarcastic] A sisak nem ment meg.		
-SNIPE-1047	sniper_specialcompleted21.mp3	Ezt kémleld, te puccos puhány!	[confident][sarcastic]	2.463	8	3.25	LOW	[confident][sarcastic][shouting] Ezt kémleld, te puccos puhány!		
+SNIPE-1047	sniper_specialcompleted21.mp3	Ezt kémleld, te puccos puhány!	[confident][sarcastic]	2.463	8	3.25	LOW	[confident][sarcastic][emphasis] Ezt kémleld, te puccos puhány.		
 SNIPE-1048	sniper_specialcompleted22.mp3	Ez aztán rendes buli volt!	[confident][sarcastic]	2.359	8	3.39	LOW	[confident][sarcastic] Ez aztán rendes buli volt.		
 SNIPE-1049	sniper_specialcompleted23.mp3	Zárt koporsó lesz, haver.	[confident][sarcastic]	1.941	7	3.61	LOW	[confident][sarcastic][calm] Zárt koporsó lesz, haver.		
 SNIPE-1050	sniper_specialcompleted25.mp3	Másik nyakat keress!	[confident][sarcastic]	1.732	6	3.46	LOW	[confident][sarcastic] Másik nyakat keress.		
@@ -1079,8 +1079,8 @@ SNIPE-1077	sniper_specialweapon06.mp3	Ez aztán szép fegyver.	[satisfied]	3.273
 SNIPE-1078	sniper_specialweapon07.mp3	Ez a cucc átkozott hasznosnak tűnik.	[satisfied]	2.620	10	3.82	LOW	[satisfied] Ez a cucc átkozott hasznosnak tűnik.		
 SNIPE-1079	sniper_specialweapon08.mp3	Olyan, mint karácsony reggel.	[satisfied]	3.352	8	2.39	LOW	[satisfied] Olyan, mint karácsony reggel.		
 SNIPE-1080	sniper_specialweapon09.mp3	Nézd meg ezt, kicsi hercegnő.	[satisfied]	2.908	8	2.75	LOW	[satisfied] Nézd meg ezt, kicsi hercegnő.		
-SNIPE-1081	sniper_standonthepoint01.mp3	A pontra, tökfej!	[determined][shouting]	1.810	6	3.31	LOW	[determined][shouting] A pontra, tökfej!		
-SNIPE-1082	sniper_standonthepoint02.mp3	Gyere a pontra, te átkozott puhány!	[determined][shouting]	2.516	10	3.97	LOW	[determined][shouting] Gyere a pontra, te átkozott puhány!		
+SNIPE-1081	sniper_standonthepoint01.mp3	A pontra, tökfej!	[determined][shouting]	1.810	6	3.31	LOW	[determined][emphasis] A pontra, tökfej.		
+SNIPE-1082	sniper_standonthepoint02.mp3	Gyere a pontra, te átkozott puhány!	[determined][shouting]	2.516	10	3.97	LOW	[determined][emphasis] Gyere a pontra, te átkozott puhány.		
 SNIPE-1083	sniper_thanks01.mp3	Kösz!	[grateful]	0.661	1	1.51	LOW	[grateful] Kösz!		
 SNIPE-1084	sniper_thanks02.mp3	Köszi!	[grateful]	0.713	2	2.81	LOW	[grateful][emphasis] Köszi!		
 SNIPE-1085	sniper_thanksfortheheal01.mp3	Kösz, haver!	[grateful]	0.713	3	4.21	LOW	[grateful][emphasis] Kösz, haver.		
@@ -1119,14 +1119,14 @@ SNIPE-1117	taunts/sniper/sniper_taunt_admire_19.mp3	Szép munka!	[satisfied]	0.7
 SNIPE-1118	taunts/sniper/sniper_taunt_admire_20.mp3	Szép napot, haver!	[satisfied]	1.183	5	4.23	LOW	[satisfied] Szép napot, haver.		
 SNIPE-1119	taunts/sniper/sniper_taunt_cong_fun_01.mp3	Hi hii!	[chuckling]	1.262	3	2.38	UNMEASURABLE	[chuckling] Hi hii.		
 SNIPE-1120	taunts/sniper/sniper_taunt_cong_fun_02.mp3	Nézz csak, hogy megyek, ha ha ha!	[happy]	2.385	8	3.35	LOW	[happy] Nézz csak, hogy megyek, [laughing] ha ha ha.		
-SNIPE-1121	taunts/sniper/sniper_taunt_cong_fun_03.mp3	Ausztráliában most kongázunk!	[happy]	3.273	10	3.06	LOW	[happy][shouting] Ausztráliában most kongázunk!		
+SNIPE-1121	taunts/sniper/sniper_taunt_cong_fun_03.mp3	Ausztráliában most kongázunk!	[happy]	3.273	10	3.06	LOW	[happy][emphasis] Ausztráliában most kongázunk.		
 SNIPE-1122	taunts/sniper/sniper_taunt_cong_fun_04.mp3	Ó, ó ó, ah!	[groaning]	2.046	4	1.96	UNMEASURABLE	[groaning] Ó, ó ó, ah!		
 SNIPE-1123	taunts/sniper/sniper_taunt_cong_fun_05.mp3	Ó ó, umph ah!	[panting]	1.445	4	2.77	UNMEASURABLE	[panting] Ó ó, umph ah.		
 SNIPE-1124	taunts/sniper/sniper_taunt_cong_fun_06.mp3	Ajj, ú, hm, hm, uff, á!	[panting]	1.471	4	2.72	UNMEASURABLE	[panting] Ajj, ú, hm, hm, uff, á!		
-SNIPE-1125	taunts/sniper/sniper_taunt_cong_fun_10.mp3	Nézd, hogy kongázok!	[happy]	1.419	5	3.52	LOW	[happy][shouting] Nézd, hogy kongázok!		
+SNIPE-1125	taunts/sniper/sniper_taunt_cong_fun_10.mp3	Nézd, hogy kongázok!	[happy]	1.419	5	3.52	LOW	[happy][emphasis] Nézd, hogy kongázok.		
 SNIPE-1126	taunts/sniper/sniper_taunt_cong_fun_11.mp3	Ha hah!	[chuckling]	1.079	2	1.85	UNMEASURABLE	[chuckling] Ha hah!		
 SNIPE-1127	taunts/sniper/sniper_taunt_cong_fun_12.mp3	Gyertek, ti mulyák!	[happy]	1.288	5	3.88	LOW	[happy] Gyertek, ti mulyák!		
-SNIPE-1128	taunts/sniper/sniper_taunt_cong_fun_17.mp3	Rendben!	[happy]	0.583	2	3.43	LOW	[happy][emphasis][shouting] Rendben!		
+SNIPE-1128	taunts/sniper/sniper_taunt_cong_fun_17.mp3	Rendben!	[happy]	0.583	2	3.43	LOW	[happy][emphasis] Rendben.		
 SNIPE-1129	taunts/sniper/sniper_taunt_cong_fun_18.mp3	Rendben, ti mulyák!	[happy]	1.183	5	4.23	LOW	[happy][emphasis] Rendben, ti mulyák!		
 SNIPE-1130	taunts/sniper/sniper_taunt_cong_fun_24.mp3	Hú-hú, hú-hú, ha ha ha ha!	[happy]	2.568	10	3.89	LOW	[happy][emphasis] Hú-hú, hú-hú, ha ha ha ha!		
 SNIPE-1131	taunts/sniper/sniper_taunt_cong_fun_25.mp3	Fejlövés-konga!	[happy]	1.628	5	3.07	LOW	[happy][emphasis] Fejlövés-konga.		
@@ -1149,7 +1149,7 @@ SNIPE-1147	taunts/sniper/sniper_taunt_dosi_int_09.mp3	Ki jön táncolni?	[relaxe
 SNIPE-1148	taunts/sniper/sniper_taunt_exert_03.mp3	Hujah!	[groaning]	0.739	2	2.71	UNMEASURABLE	[groaning] Hujah!		
 SNIPE-1149	taunts/sniper/sniper_taunt_exert_07.mp3	Njah!	[groaning]	0.870	2	2.30	UNMEASURABLE	[groaning] Njah.		
 SNIPE-1150	taunts/sniper/sniper_taunt_exert_10.mp3	Huah!	[groaning]	0.713	2	2.81	UNMEASURABLE	[groaning] Huah!		
-SNIPE-1151	taunts/sniper/sniper_taunt_exert_15.mp3	Tökfej!	[confident]	1.053	2	1.90	LOW	[confident][shouting] Tökfej!		
+SNIPE-1151	taunts/sniper/sniper_taunt_exert_15.mp3	Tökfej!	[confident]	1.053	2	1.90	LOW	[confident][emphasis] Tökfej.		
 SNIPE-1152	taunts/sniper/sniper_taunt_flip_end_02.mp3	Ha ha ha ha ha!	[laughing]	1.392	5	3.59	UNMEASURABLE	[laughing] Ha ha ha ha ha!		
 SNIPE-1153	taunts/sniper/sniper_taunt_flip_end_03.mp3	Ha ha ha ha, tökfej!	[happy]	1.575	6	3.81	LOW	[happy][emphasis] Ha ha ha ha, tökfej.		
 SNIPE-1154	taunts/sniper/sniper_taunt_flip_end_04.mp3	Ha! Átkozott remek!	[happy]	2.019	5	2.48	LOW	[happy][laughing] Ha. [happy] Átkozott remek.		
@@ -1219,27 +1219,27 @@ SNIPE-1217	taunts/sniper/sniper_taunt_rps_win_18.mp3	Kő veri az ollót!	[confid
 SNIPE-1218	taunts/sniper/sniper_taunt_rps_win_20.mp3	Olló vág papírt!	[confident]	1.497	5	3.34	LOW	[confident][emphasis] Olló vág papírt.		
 SNIPE-1219	taunts/sniper/sniper_trade_05.mp3	Ez valami.	[satisfied]	1.053	4	3.80	LOW	[satisfied] Ez valami.		
 SNIPE-1220	taunts/sniper/sniper_trade_13.mp3	Arany!	[satisfied]	0.975	4	4.10	LOW	[satisfied] Arany.		
-SNIPE-1221	taunts/sniper_taunts02.mp3	Nyomorult tahó!	[disdainful][shouting]	1.183	5	4.23	LOW	[disdainful][shouting] Nyomorult tahó!		
-SNIPE-1222	taunts/sniper_taunts03.mp3	Hús-vér ausztrál vagyok, nem rajzfilmfigura!	[disdainful][shouting]	2.908	13	4.47	LOW	[disdainful][shouting] Hús-vér ausztrál vagyok, nem rajzfilmfigura!		
+SNIPE-1221	taunts/sniper_taunts02.mp3	Nyomorult tahó!	[disdainful][shouting]	1.183	5	4.23	LOW	[disdainful][emphasis] Nyomorult tahó.		
+SNIPE-1222	taunts/sniper_taunts03.mp3	Hús-vér ausztrál vagyok, nem rajzfilmfigura!	[disdainful][shouting]	2.908	13	4.47	LOW	[disdainful][emphasis] Hús-vér ausztrál vagyok, nem rajzfilmfigura.		
 SNIPE-1223	taunts/sniper_taunts04.mp3	Bivalydögben is aludtam már!	[disdainful][shouting]	3.221	9	2.79	LOW	[disdainful][emphasis] Bivalydögben is aludtam már.		
-SNIPE-1224	taunts/sniper_taunts05.mp3	Ti nagyfejű barmok!	[disdainful][shouting]	1.732	6	3.46	LOW	[disdainful][shouting] Ti nagyfejű barmok!		
-SNIPE-1225	taunts/sniper_taunts06.mp3	Ti táncoló pónik!	[disdainful][shouting]	1.941	6	3.09	LOW	[disdainful][shouting] Ti táncoló pónik!		
+SNIPE-1224	taunts/sniper_taunts05.mp3	Ti nagyfejű barmok!	[disdainful][shouting]	1.732	6	3.46	LOW	[disdainful][emphasis] Ti nagyfejű barmok.		
+SNIPE-1225	taunts/sniper_taunts06.mp3	Ti táncoló pónik!	[disdainful][shouting]	1.941	6	3.09	LOW	[disdainful][emphasis] Ti táncoló pónik.		
 SNIPE-1226	taunts/sniper_taunts07.mp3	Ez férfiaknak van?	[sarcastic][doubtful]	1.706	6	3.52	LOW	[sarcastic][doubtful] Ez férfiaknak van?		
-SNIPE-1227	taunts/sniper_taunts08.mp3	Ti átkozott patkányok!	[disdainful][shouting]	1.575	5	3.17	LOW	[disdainful][shouting] Ti átkozott patkányok!		
-SNIPE-1228	taunts/sniper_taunts09.mp3	Reménytelen alakok!	[disdainful][shouting]	1.915	7	3.66	LOW	[disdainful][shouting] Reménytelen alakok!		
+SNIPE-1227	taunts/sniper_taunts08.mp3	Ti átkozott patkányok!	[disdainful][shouting]	1.575	5	3.17	LOW	[disdainful][emphasis] Ti átkozott patkányok.		
+SNIPE-1228	taunts/sniper_taunts09.mp3	Reménytelen alakok!	[disdainful][shouting]	1.915	7	3.66	LOW	[disdainful][emphasis] Reménytelen alakok.		
 SNIPE-1229	taunts/sniper_taunts10.mp3	A fejetek akkora, mint egy pajta!	[disdainful][shouting]	2.855	11	3.85	LOW	[disdainful][emphasis] A fejetek akkora, mint egy pajta!		
-SNIPE-1230	taunts/sniper_taunts11.mp3	Pont a szemed közé ültetek egyet!	[disdainful][shouting]	3.430	11	3.21	LOW	[disdainful][shouting] Pont a szemed közé ültetek egyet!		
-SNIPE-1231	taunts/sniper_taunts12.mp3	Fogd a fejed, haver!	[disdainful][shouting]	1.837	6	3.27	LOW	[disdainful][shouting] Fogd a fejed, haver!		
-SNIPE-1232	taunts/sniper_taunts13.mp3	Négy megyébe fröccsen szét az agyad!	[disdainful][shouting]	3.822	10	2.62	LOW	[disdainful][shouting] Négy megyébe fröccsen szét az agyad!		
-SNIPE-1233	taunts/sniper_taunts14.mp3	Vadászom rátok, korcsok!	[disdainful][shouting]	2.072	7	3.38	LOW	[disdainful][shouting] Vadászom rátok, korcsok!		
-SNIPE-1234	taunts/sniper_taunts15.mp3	Takarodjatok, korcsok!	[disdainful][shouting]	1.601	7	4.37	LOW	[disdainful][shouting] Takarodjatok, korcsok!		
-SNIPE-1235	taunts/sniper_taunts16.mp3	Húzzatok a fenébe, ti barmok!	[disdainful][shouting]	2.098	9	4.29	LOW	[disdainful][shouting] Húzzatok a fenébe, ti barmok!		
-SNIPE-1236	taunts/sniper_taunts17.mp3	Ez gyerekjáték, ti átkozott gyümölcsárusok!	[disdainful][shouting]	4.579	13	2.84	LOW	[disdainful][shouting] Ez gyerekjáték, ti átkozott gyümölcsárusok!		
-SNIPE-1237	taunts/sniper_taunts18.mp3	Járjon még a szátok, amíg van fejetek!	[disdainful][shouting]	3.770	12	3.18	LOW	[disdainful][shouting] Járjon még a szátok, amíg van fejetek!		
-SNIPE-1238	taunts/sniper_taunts19.mp3	Vörös esőt csinálok belőled!	[disdainful][shouting]	2.411	10	4.15	LOW	[disdainful][shouting] Vörös esőt csinálok belőled!		
-SNIPE-1239	taunts/sniper_taunts20.mp3	Jó tálka lesz a sisakodból az agyadhoz!	[disdainful][shouting]	3.221	13	4.04	LOW	[disdainful][shouting] Jó tálka lesz a sisakodból az agyadhoz!		
-SNIPE-1240	taunts/sniper_taunts21.mp3	Húzz el, nagyfejű!	[disdainful][shouting]	1.575	5	3.17	LOW	[disdainful][shouting] Húzz el, nagyfejű!		
-SNIPE-1241	taunts/sniper_taunts22.mp3	A nyakad fölött minden vörös köddé válik!	[disdainful][shouting]	3.430	13	3.79	LOW	[disdainful][shouting] A nyakad fölött minden vörös köddé válik!		
+SNIPE-1230	taunts/sniper_taunts11.mp3	Pont a szemed közé ültetek egyet!	[disdainful][shouting]	3.430	11	3.21	LOW	[disdainful][emphasis] Pont a szemed közé ültetek egyet.		
+SNIPE-1231	taunts/sniper_taunts12.mp3	Fogd a fejed, haver!	[disdainful][shouting]	1.837	6	3.27	LOW	[disdainful][emphasis] Fogd a fejed, haver.		
+SNIPE-1232	taunts/sniper_taunts13.mp3	Négy megyébe fröccsen szét az agyad!	[disdainful][shouting]	3.822	10	2.62	LOW	[disdainful][emphasis] Négy megyébe fröccsen szét az agyad.		
+SNIPE-1233	taunts/sniper_taunts14.mp3	Vadászom rátok, korcsok!	[disdainful][shouting]	2.072	7	3.38	LOW	[disdainful][emphasis] Vadászom rátok, korcsok.		
+SNIPE-1234	taunts/sniper_taunts15.mp3	Takarodjatok, korcsok!	[disdainful][shouting]	1.601	7	4.37	LOW	[disdainful][emphasis] Takarodjatok, korcsok.		
+SNIPE-1235	taunts/sniper_taunts16.mp3	Húzzatok a fenébe, ti barmok!	[disdainful][shouting]	2.098	9	4.29	LOW	[disdainful][emphasis] Húzzatok a fenébe, ti barmok.		
+SNIPE-1236	taunts/sniper_taunts17.mp3	Ez gyerekjáték, ti átkozott gyümölcsárusok!	[disdainful][shouting]	4.579	13	2.84	LOW	[disdainful][emphasis] Ez gyerekjáték, ti átkozott gyümölcsárusok.		
+SNIPE-1237	taunts/sniper_taunts18.mp3	Járjon még a szátok, amíg van fejetek!	[disdainful][shouting]	3.770	12	3.18	LOW	[disdainful][emphasis] Járjon még a szátok, amíg van fejetek.		
+SNIPE-1238	taunts/sniper_taunts19.mp3	Vörös esőt csinálok belőled!	[disdainful][shouting]	2.411	10	4.15	LOW	[disdainful][emphasis] Vörös esőt csinálok belőled.		
+SNIPE-1239	taunts/sniper_taunts20.mp3	Jó tálka lesz a sisakodból az agyadhoz!	[disdainful][shouting]	3.221	13	4.04	LOW	[disdainful][emphasis] Jó tálka lesz a sisakodból az agyadhoz.		
+SNIPE-1240	taunts/sniper_taunts21.mp3	Húzz el, nagyfejű!	[disdainful][shouting]	1.575	5	3.17	LOW	[disdainful][emphasis] Húzz el, nagyfejű.		
+SNIPE-1241	taunts/sniper_taunts22.mp3	A nyakad fölött minden vörös köddé válik!	[disdainful][shouting]	3.430	13	3.79	LOW	[disdainful][emphasis] A nyakad fölött minden vörös köddé válik.		
 SNIPE-1242	taunts/sniper_taunts24.mp3	Nyomorult tahó.	[sarcastic]	1.131	5	4.42	LOW	[sarcastic] Nyomorult tahó.		
 SNIPE-1243	taunts/sniper_taunts25.mp3	Ausztrál vagyok, nem rajzfilm!	[disdainful][shouting]	2.594	8	3.08	LOW	[disdainful] Ausztrál vagyok, nem rajzfilm.		
 SNIPE-1244	taunts/sniper_taunts26.mp3	Dögök gyomrában is aludtam!	[disdainful][shouting]	2.646	9	3.40	LOW	[disdainful] Dögök gyomrában is aludtam.		
@@ -1261,7 +1261,7 @@ SNIPE-1259	taunts/sniper_taunts41.mp3	Vörös esőt csinálok belőled.	[sarcast
 SNIPE-1260	taunts/sniper_taunts42.mp3	A sisakodból szép agytál lesz.	[sarcastic]	2.829	9	3.18	LOW	[sarcastic] A sisakodból szép agytál lesz.		
 SNIPE-1261	taunts/sniper_taunts43.mp3	Húzz el, nagyfejű.	[sarcastic]	1.523	5	3.28	LOW	[sarcastic][calm] Húzz el, nagyfejű.		
 SNIPE-1262	taunts/sniper_taunts44.mp3	A nyakad fölött minden vörös köddé válik.	[sarcastic]	3.822	13	3.40	LOW	[sarcastic][calm] A nyakad fölött minden vörös köddé válik.		
-SNIPE-1263	taunts/sniper_taunts45.mp3	Maradj!	[disdainful][shouting]	1.183	3	2.54	LOW	[disdainful][shouting] Maradj!		
+SNIPE-1263	taunts/sniper_taunts45.mp3	Maradj!	[disdainful][shouting]	1.183	3	2.54	LOW	[disdainful][emphasis] Maradj.		
 SNIPE-1264	taunts/sniper_taunts46.mp3	Maradj!	[disdainful][shouting]	1.131	3	2.65	LOW	[disdainful][calm] Maradj!		
 SNIPE-1265	toughbreak/sniper_quest_complete_easy_01.mp3	Kocc!	[proud]	0.635	1	1.57	LOW	[proud] Kocc.		
 SNIPE-1266	toughbreak/sniper_quest_complete_easy_02.mp3	Pompás.	[satisfied]	0.609	2	3.28	LOW	[satisfied] Pompás.		
