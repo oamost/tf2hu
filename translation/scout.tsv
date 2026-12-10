@@ -439,7 +439,7 @@ SCOUT-0437	mvm/mght/scout_mvm_m_needsentry01.mp3	Őrgépágyút ide.	[confident]
 SCOUT-0438	mvm/mght/scout_mvm_m_needteleporter01.mp3	Teleport kell ide.	[relaxed]	1.295	6	4.63	REVIEW	[relaxed] Teleport kell ide.		
 SCOUT-0439	mvm/mght/scout_mvm_m_negativevocalization01.mp3	Ugh!	[frustrated][groaning]	0.621	1	1.61	UNMEASURABLE	[frustrated][groaning] Ugh!		
 SCOUT-0440	mvm/mght/scout_mvm_m_negativevocalization02.mp3	Nekünk annyi!	[frustrated]	1.503	4	2.66	LOW	[frustrated][emphasis] Nekünk annyi.		
-SCOUT-0441	mvm/mght/scout_mvm_m_negativevocalization03.mp3	Hülye, ostoba, gyagya.	[frustrated]	2.280	6	2.63	LOW	[angry][frustrated] Hülye, ostoba, gyagya.		
+SCOUT-0441	mvm/mght/scout_mvm_m_negativevocalization03.mp3	Hülye, ostoba, idióta.	[frustrated]	2.280	6	2.63	LOW	[angry][frustrated] Hülye, ostoba, idióta.		
 SCOUT-0442	mvm/mght/scout_mvm_m_negativevocalization04.mp3	Áh!	[frustrated][groaning]	0.971	1	1.03	UNMEASURABLE	[frustrated][groaning] Áh!		
 SCOUT-0443	mvm/mght/scout_mvm_m_negativevocalization05.mp3	Öö, oké. Ez nem néz ki jól.	[frustrated]	1.970	9	4.57	REVIEW	[uncertain] Öö, oké. [worried] Ez nem néz ki jól.		
 SCOUT-0444	mvm/mght/scout_mvm_m_niceshot01.mp3	Szép lövés!	[satisfied]	1.043	3	2.88	LOW	[excited][shouting] Szép lövés!		
@@ -844,7 +844,7 @@ SCOUT-0842	mvm/norm/scout_mvm_needsentry01.mp3	Őrgépágyú kell ide!	[confiden
 SCOUT-0843	mvm/norm/scout_mvm_needteleporter01.mp3	Teleport kell ide.	[relaxed]	1.300	6	4.62	REVIEW	[relaxed] Teleport kell ide.		
 SCOUT-0844	mvm/norm/scout_mvm_negativevocalization01.mp3	Ugh!	[frustrated][groaning]	0.607	1	1.65	UNMEASURABLE	[frustrated][groaning] Ugh!		
 SCOUT-0845	mvm/norm/scout_mvm_negativevocalization02.mp3	Na, nekünk annyi!	[frustrated]	1.479	5	3.38	LOW	[frustrated][emphasis][shouting] Na, nekünk annyi!		
-SCOUT-0846	mvm/norm/scout_mvm_negativevocalization03.mp3	Hülye, ostoba, gyagya.	[frustrated]	2.264	6	2.65	LOW	[frustrated][emphasis] Hülye, ostoba, gyagya.		
+SCOUT-0846	mvm/norm/scout_mvm_negativevocalization03.mp3	Hülye, ostoba, idióta.	[frustrated]	2.264	6	2.65	LOW	[frustrated][emphasis] Hülye, ostoba, idióta.		
 SCOUT-0847	mvm/norm/scout_mvm_negativevocalization04.mp3	Áh!	[frustrated][groaning]	0.967	1	1.03	UNMEASURABLE	[frustrated][groaning] Áh!		
 SCOUT-0848	mvm/norm/scout_mvm_negativevocalization05.mp3	Öö, oké. Ez nem néz ki jól.	[frustrated]	1.956	9	4.60	REVIEW	[frustrated] Öö, oké. [frustrated] Ez nem néz ki jól.		
 SCOUT-0849	mvm/norm/scout_mvm_niceshot01.mp3	Szép lövés!	[satisfied]	1.037	3	2.89	LOW	[satisfied][emphasis] Szép lövés!		
@@ -1332,7 +1332,7 @@ SCOUT-1330	scout_needsentry01.mp3	Őrgépágyú kell ide!	[confident]	1.210	6	4.
 SCOUT-1331	scout_needteleporter01.mp3	Teleport kell ide.	[relaxed]	1.340	6	4.48	LOW	[relaxed] Teleport kell ide.		
 SCOUT-1332	scout_negativevocalization01.mp3	Ugh!	[frustrated][groaning]	0.661	1	1.51	UNMEASURABLE	[frustrated][groaning] Ugh!		
 SCOUT-1333	scout_negativevocalization02.mp3	Na, nekünk annyi!	[frustrated]	1.523	5	3.28	LOW	[frustrated] Na, nekünk annyi.		
-SCOUT-1334	scout_negativevocalization03.mp3	Hülye, ostoba, gyagya.	[frustrated]	2.333	6	2.57	LOW	[frustrated][emphasis] Hülye, ostoba, gyagya.		
+SCOUT-1334	scout_negativevocalization03.mp3	Hülye, ostoba, idióta.	[frustrated]	2.333	6	2.57	LOW	[frustrated][emphasis] Hülye, ostoba, idióta.		
 SCOUT-1335	scout_negativevocalization04.mp3	Áh!	[frustrated][groaning]	1.027	1	0.97	UNMEASURABLE	[frustrated][groaning] Áh!		
 SCOUT-1336	scout_negativevocalization05.mp3	Oké, ez nem jó.	[frustrated]	1.993	9	4.52	REVIEW	[uncertain] Oké, [anxious] ez nem jó.		
 SCOUT-1337	scout_niceshot01.mp3	Szép lövés!	[satisfied]	1.079	3	2.78	LOW	[satisfied][emphasis] Szép lövés.		
