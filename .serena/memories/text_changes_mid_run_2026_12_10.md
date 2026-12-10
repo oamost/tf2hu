@@ -1,0 +1,5 @@
+# Changing texts while the v3 run is going (2026-12-10)
+- Only batches without variants.json may get new text; edit translation/*.tsv (tts_text + hungarian), then `python -m mapping.lines` and `python -m run.tts_inputs`, add emotion_alts rows for the new texts (preflight needs 100 % coverage), commit, then `./v3.sh pause` + `./v3.sh start --stop-qwen` (the loop holds rows in memory).
+- TRAP: MvM lines derived from a normal twin match by words (v3_plan.text_key). Rewording a normal line must reword its MvM twins too (compute twins from the BEFORE lines table), else they drop into own-TTS phase 2 with the old words.
+- reword/segment replacement must keep <speaker> markers inside the word regions.
+- Owner rules now applied to not-yet-generated lines: shout only where really needed, per sentence (run/shout_soften.py, decisions in state/review/shout/out); takes D/E/I/J never shout (v3_plan.no_shout); sentry = "őrgépágyú" (not "ágyú"; Heavy "Gépágyús" stays); no repeated words, vary with synonyms (run/text_vary.py, state/review/vary). Already generated lines and rejected ones are fixed later, only on the owner's instruction.
