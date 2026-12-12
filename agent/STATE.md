@@ -1,5 +1,9 @@
 # STATE (2026-12-08 ~06:30 CET)
 
+## 2026-12-12 01:50 - PAUSED at owner request (system update)
+- Pipeline stopped (`./v3.sh pause`): 135/247 normal batches, Pauling was running when paused. Dashboard stopped (`./review.sh stop`), GPU is free (809 MiB).
+- Resume ONLY on the owner's word: `./v3.sh start --stop-qwen` and `./review.sh start`.
+
 Review v2: az owner csak a legvégén jön (17 beszélő "kész" + végső telepítés). A harness-szabályok (worker-használat, Qwen/DeepSeek,
 skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja felül. Régebbi bejegyzések: `git log -p agent/STATE.md` (és a törölt `agent/HANDOFF.md`).
 
