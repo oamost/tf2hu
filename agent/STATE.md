@@ -4,6 +4,13 @@
 - Pipeline stopped (`./v3.sh pause`): 135/247 normal batches, Pauling was running when paused. Dashboard stopped (`./review.sh stop`), GPU is free (809 MiB).
 - Resume ONLY on the owner's word: `./v3.sh start --stop-qwen` and `./review.sh start`.
 
+## 2026-12-12 ~08:30 - fix queue + locked list prepared (owner request)
+- Frozen batch plan: `state/v3/plan.json` (`run/v3_fixplan.py`; `python -m run.v3_main fixplan --fixplan freeze|show|add-fixes`). The chain runs the FROZEN plan and halts on drift (`drift()`), so reassigning rows can never reshuffle finished batches.
+- Bombinomicon fix READY: `mapping/speaker_overrides.tsv` (72 `halloween_merasmus/sf12_bcon_*` -> bombinomicon, hooked into `roster.classify`), lines.tsv rebuilt (exactly 72 speaker cells changed), 3 fix batches (`fix-bombinomicon-000..002`, 32/32/8) prepended to the plan; they run first on `./v3.sh start`.
+- Locked list: `run/finalize_v3.py` (`--all [--dry-run|--check]`) writes `finals` rows (accepted take = `változat:` tag else installed; owner keeps = keep_original.tsv owner notes + `angol maradjon` tag; machine suggestions never locked). Dashboard: read-only "Végleges (locked)" view + K-O takes playable (`6e3892d`, `17ef604`).
+- Mann Brothers (28 two-voice clips) NOT ready: needs a segment-wise renderer (per-segment TTS + per-segment RVC with redmond/blutarch models); spec: `agent/tasks/mb-two-voice-fix.md`. Its fix batch is NOT in the plan until the tool exists.
+- On the owner's "folytatódhat": run `python -m run.finalize_v3 --all` (lock), then `./v3.sh start --stop-qwen` (fix batches first, then the normal run resumes at pauling), `./review.sh start`.
+
 Review v2: az owner csak a legvégén jön (17 beszélő "kész" + végső telepítés). A harness-szabályok (worker-használat, Qwen/DeepSeek,
 skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja felül. Régebbi bejegyzések: `git log -p agent/STATE.md` (és a törölt `agent/HANDOFF.md`).
 
