@@ -7,10 +7,10 @@ the v3 material lives in ``v3/mastered/<label>/<speaker>/<rel>.wav``, so this mo
 records the take the owner actually picked: the ``valtozat:<label>`` tag of the verdict,
 else the batch's ``installed`` label from ``entries.json``.
 
-English-stays come from two sources, both the owner's own decision:
-  * ``mapping/keep_original.tsv`` rows whose note is the owner's (``machine suggestion``
-    rows wait for him and are never locked here);
-  * clips carrying the owner's ``angol maradjon`` review tag.
+English-stays come from two sources, both final keep decisions (owner 2026-12-12: the
+machine suggestions lock too - the re-comb marked 45 more that the strategy had missed):
+  * every row of ``mapping/keep_original.tsv`` (owner-confirmed AND machine suggestions);
+  * clips carrying the ``angol maradjon`` review tag.
 
     python -m run.finalize_v3 --speaker medic --speaker merasmus
     python -m run.finalize_v3 --all
@@ -29,9 +29,8 @@ import time
 from pathlib import Path
 
 from common import paths
-from run.tts_batch import read_rows, relative_clip
+from run.tts_batch import read_rows, relative_clip, row_key
 
-OWNER_KEEP_NOTE = "owner review: the English original stays"
 KEEP_TAG = "angol maradjon"
 FINALS_DDL = """CREATE TABLE IF NOT EXISTS finals(
     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL,
@@ -100,15 +99,19 @@ def v3_files(root: Path, speaker: str, row: dict, label: str) -> dict[str, Path]
 
 
 def owner_keeps(path: Path) -> list[tuple[str, str, str]]:
-    """(clip id, path, note) of the owner-confirmed English-stays; machine suggestions are skipped."""
+    """(clip id, path, note) of every keep_original.tsv row.
+
+    Owner 2026-12-12: the machine suggestions lock too - they are keep-English decisions
+    like the owner-confirmed ones (the re-comb marked 45 more that the strategy had missed)."""
     if not Path(path).is_file():
         return []
     out = []
     for row in read_rows(path):
-        note = (row.get("note") or "").strip()
-        if note != OWNER_KEEP_NOTE:
+        clip_id = (row.get("id") or "").strip()
+        clip_path = (row.get("path") or "").strip()
+        if not clip_id and not clip_path:
             continue
-        out.append(((row.get("id") or "").strip(), (row.get("path") or "").strip(), note))
+        out.append((clip_id, clip_path, (row.get("note") or "").strip()))
     return out
 
 
@@ -135,11 +138,14 @@ def finalize(speakers: list[str], *, root: Path, db: Path, table: Path, keep_fil
              input_root: Path | None = None, dry_run: bool = False) -> dict:
     """Lock the accepted clips of ``speakers`` plus every owner-confirmed English-stay."""
     input_root = Path(input_root if input_root is not None else paths.INPUT)
+    # rows are keyed with run.tts_batch.row_key (the id, or NS-<sha1(path)[:10]> for the
+    # id-less rows): 575 keep rows point at such rows and the dashboard/verdicts use the
+    # same key, so raw-id lookup silently skipped them (owner 2026-12-12: no remainder).
     rows = {}
     for row in read_rows(table):
-        clip_id = (row.get("id") or "").strip()
-        if clip_id:
-            rows[clip_id] = row
+        key = row_key(row)
+        if key:
+            rows[key] = row
     by_path = {(r.get("path") or "").strip(): r for r in rows.values()}
     installed = installed_labels(root)
     con = _connect(db)
@@ -178,13 +184,13 @@ def finalize(speakers: list[str], *, root: Path, db: Path, table: Path, keep_fil
         row = rows.get(clip_id)
         if row is not None and (not wanted or row.get("speaker") in wanted):
             keeps.append((row, "review tag"))
-    # 3) the owner-confirmed rows of mapping/keep_original.tsv
+    # 3) every row of mapping/keep_original.tsv (owner-confirmed and machine suggestions)
     for clip_id, path, _note in owner_keeps(keep_file):
         row = rows.get(clip_id) if clip_id else by_path.get(path)
         if row is not None and (not wanted or row.get("speaker") in wanted):
             keeps.append((row, "keep_original.tsv"))
     for row, _why in keeps:
-        clip_id = row["id"]
+        clip_id = row_key(row)
         if clip_id in done:
             continue
         original = input_root / (row.get("path") or "")
@@ -207,8 +213,9 @@ def check(*, root: Path, db: Path, table: Path, input_root: Path | None = None) 
     input_root = Path(input_root if input_root is not None else paths.INPUT)
     rows = {}
     for row in read_rows(table):
-        if (row.get("id") or "").strip():
-            rows[row["id"].strip()] = row
+        key = row_key(row)
+        if key:
+            rows[key] = row
     installed = installed_labels(root)
     con = _connect(db)
     tags = {r[0]: r[1] for r in con.execute("SELECT clip_id, tags FROM verdicts")}
@@ -239,11 +246,17 @@ def check(*, root: Path, db: Path, table: Path, input_root: Path | None = None) 
     return 1 if bad else 0
 
 
-def all_speakers(db: Path) -> list[str]:
+def all_speakers(db: Path, table: Path | None = None) -> list[str]:
+    """The speakers to finalize.  Without ``table``: every speaker with verdicts.  With it:
+    also every speaker of the lines table - the keep decisions (owner notes AND machine
+    suggestions, owner 2026-12-12) span speakers that have no verdicts yet."""
     con = _connect(db)
-    names = sorted({r[0] for r in con.execute("SELECT DISTINCT speaker FROM verdicts")})
+    names = {r[0] for r in con.execute("SELECT DISTINCT speaker FROM verdicts")}
     con.close()
-    return names
+    if table is not None:
+        names |= {(r.get("speaker") or "").strip() for r in read_rows(table)}
+        names.discard("")
+    return sorted(names)
 
 
 def main(argv=None) -> int:
@@ -260,7 +273,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.check:
         return check(root=args.root, db=args.db, table=args.table, input_root=args.input_root)
-    speakers = all_speakers(args.db) if args.all else (args.speaker or [])
+    speakers = all_speakers(args.db, args.table) if args.all else (args.speaker or [])
     if not speakers:
         parser.error("give --speaker SLUG (repeatable) or --all")
     result = finalize(speakers, root=args.root, db=args.db, table=args.table, keep_file=args.keep_file,

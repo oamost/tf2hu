@@ -117,7 +117,10 @@ public class CatalogService
                     row.GetValueOrDefault("hungarian", ""), english.GetValueOrDefault(path, ""),
                     row.GetValueOrDefault("original_duration_sec", ""), path.Contains("/mvm/"),
                     Variants.Where(found.ContainsKey).ToList(), sum.Engine, sum.Gate, sum.Wer, sum.Cls,
-                    wflags.GetValueOrDefault(id, ""), keepOriginal, HuSeconds(Path.Combine(preview, "src_current", speaker, rel + ".wav")),
+                    // owner 2026-12-12: the Mann Brothers clips are two-voice dialogue; the word flags come
+                    // from single-voice ASR of mixed audio and misfire ("DUPLÁZOTT?", "mann->man").
+                    speaker == "mann_brothers" ? "" : wflags.GetValueOrDefault(id, ""), keepOriginal,
+                    HuSeconds(Path.Combine(preview, "src_current", speaker, rel + ".wav")),
                     loud.TryGetValue(path, out var lr) ? Num(lr.GetValueOrDefault("en_lufs", "")) : null,
                     loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("lufs_out", "")) : null,
                     loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("tp_out", "")) : null,

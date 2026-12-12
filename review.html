@@ -62,6 +62,8 @@
   .player.last { border-color:#ffd54a; box-shadow:0 0 0 1px #ffd54a, 0 0 16px 3px rgba(255,213,74,.45); }
   .player.picked { border-color:#3ddc84; background:#1b4d34; } .player.picked .cap, .player.picked small { color:#c9f5dc; }
   .player.picked.last { border-color:#3ddc84; box-shadow:0 0 0 1px #3ddc84, 0 0 16px 3px rgba(255,213,74,.45); }
+  /* owner 2026-12-12: the locked view shows only the English original + the finalized take, the latter with a green outline */
+  .player.locked-final { outline:3px solid #3ddc84; outline-offset:-1px; background:#15291f; }
   .player small { color:var(--dim); display:block; font-size:12px; }
   .player button.pick.on { background:#1f4a38; border-color:var(--ok); }
   .decide { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:12px 0; }
@@ -90,14 +92,6 @@
 <aside>
   <div class="filters">
     <select id="fSpeaker"></select>
-    <select id="fStatus">
-      <option value="all">Mind</option>
-      <option value="open">Nem hallgatott</option>
-      <option value="rejected">Hibás</option>
-      <option value="relisten">Javítva – újrahallgatandó</option>
-      <option value="accepted">Rendben</option>
-      <option value="suggested">Gépi javaslat: angol marad</option>
-    </select>
     <select id="fKind" title="Az MvM (Mann vs. Machine) hangok robot-hangok: az angol eredetijük is robot-szűrős">
       <option value="all">Minden hang</option>
       <option value="nomvm">Robot (MvM) hangok elrejtve</option>
@@ -153,6 +147,13 @@ function sideLabel(c, v){
   if (origNum(v)) return [`Eredeti ${origNum(v)}`, c.installed === v ? "most ez van bent" : "alternatíva"];
   return [`Magyar – ${v} változat`, c.installed === v ? "most ez van bent" : "alternatíva"];
 }
+// owner 2026-12-12: the locked view plays only the English original + the finalized take (green outline).
+// The finalized take follows the same rule as run.finalize_v3.chosen_label: the owner's "változat:" tag, else the installed label.
+function finalTake(c){
+  const v = verdicts[c.id];
+  if (v) { const t = (v.tags || []).find(x => x.startsWith("változat:")); if (t) return t.slice("változat:".length).trim(); }
+  return c.installed || null;
+}
 
 async function load(){
   [clips, verdicts, fixes, finals, listens, ready] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"), api("/api/listens"), api("/api/ready")]);
@@ -167,14 +168,14 @@ async function load(){
 
 function applyFilters(keepFirst){
   flushSave();
-  const f = {sp:$("fSpeaker").value, st:$("fStatus").value, kd:$("fKind").value, q:$("fSearch").value.trim().toLowerCase()};
-  localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fStatus:f.st, fKind:f.kd, fSearch:$("fSearch").value}));
+  const f = {sp:$("fSpeaker").value, kd:$("fKind").value, q:$("fSearch").value.trim().toLowerCase()};
+  localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fKind:f.kd, fSearch:$("fSearch").value}));
   const lockedView = f.sp === "__locked__";   // read-only view: only the clips present in `finals`, sorted by speaker then id
+  $("fKind").style.display = lockedView ? "none" : "";   // owner 2026-12-12: the locked view keeps only the speaker dropdown
   const v = lockedView
-      ? clips.filter(c => !!finals[c.id]).sort((a, b) => a.speaker.localeCompare(b.speaker) || a.id.localeCompare(b.id))
-      : clips.filter(c => c.speaker === f.sp && c.engine !== "f5"
-      && (f.st === "suggested" ? c.suggested : !c.suggested)
-      && (f.st === "all" || f.st === "suggested" || statusOf(c) === f.st)
+      ? clips.filter(c => !!finals[c.id] && (!f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q)))
+             .sort((a, b) => a.speaker.localeCompare(b.speaker) || a.id.localeCompare(b.id))
+      : clips.filter(c => c.speaker === f.sp && c.engine !== "f5" && !finals[c.id]   // locked clips live in the locked view only
       && (f.kd === "all" || (f.kd === "mvm") === !!c.mvm)
       && (!f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q)));
   const prevId = view[cur]?.id;
@@ -308,12 +309,20 @@ function renderCard(){
   root.append(g);
 
   const pl = el("div", "players");
-  sides(c).forEach(name => {
+  // locked view (owner 2026-12-12): only the English original + the finalized take, the latter with a green outline;
+  // a keep_original lock delivers the English original itself.
+  let lockFinal = null, list = sides(c);
+  if (locked) {
+    lockFinal = finals[c.id].source === "keep_original" ? "en" : finalTake(c);
+    list = lockFinal ? (lockFinal === "en" ? ["en"] : ["en", lockFinal]) : ["en"];
+  }
+  list.forEach(name => {
     const picked = draft && draft.tags.has("változat:" + name);
     const isOrig = origNum(name) > 0;
-    const r = el("div", "player" + (name !== "en" ? " main" : "") + (picked ? " picked" : "") + (isOrig ? " orig" : ""));
+    const r = el("div", "player" + (name !== "en" ? " main" : "") + (picked ? " picked" : "") + (isOrig ? " orig" : "") + (locked && name === lockFinal ? " locked-final" : ""));
     const [l1, l2] = sideLabel(c, name);
-    const lab = el("div", isOrig ? "cap" : null); lab.append(l1, el("small", null, l2));
+    const sub = locked && name === lockFinal ? "✔ véglegesítve – ez szól a játékban" : l2;
+    const lab = el("div", isOrig ? "cap" : null); lab.append(l1, el("small", null, sub));
     const a = el("audio"); a.controls = true; a.preload = "auto"; a.src = audioUrl(c, name); a.dataset.v = name;
     const ps = el("button", "ps", "▶"); ps.title = "Lejátszás / stop (vissza az elejére)";
     ps.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
@@ -479,7 +488,7 @@ async function pollStatus(){
   } catch (e) { $("chip").textContent = "Az állapot nem elérhető: " + e.message; }
 }
 
-["fSpeaker", "fStatus", "fKind"].forEach(id => $(id).onchange = () => applyFilters(true));
+["fSpeaker", "fKind"].forEach(id => $(id).onchange = () => applyFilters(true));
 $("fSearch").oninput = () => applyFilters(true);
 (function(){ const sp = $("split"), saved = localStorage.getItem("tf2hu_sidebar_w");
   if (saved) document.body.style.setProperty("--sw", saved + "px");

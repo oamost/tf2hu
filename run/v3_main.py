@@ -242,7 +242,8 @@ def _start(mk: Path, stop_qwen: bool, mode: str = "run") -> int:
     if busy:
         print(f"REFUSED: {busy} (close it first)"); return 2
     from run import finalize_v3                                     # the owner's locked list (idempotent)
-    locked = finalize_v3.finalize(finalize_v3.all_speakers(paths.STATE / "review" / "review.db"),
+    locked = finalize_v3.finalize(finalize_v3.all_speakers(paths.STATE / "review" / "review.db",
+                                                           paths.STATE / "lines.tsv"),
                                   root=paths.DATA / "v3", db=paths.STATE / "review" / "review.db",
                                   table=paths.STATE / "lines.tsv",
                                   keep_file=paths.ROOT / "mapping" / "keep_original.tsv")

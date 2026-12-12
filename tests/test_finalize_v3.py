@@ -50,14 +50,14 @@ def world(tmp_path):
         ("medic", "sound/vo/medic_yes03.mp3", "MEDIC-0003", "tts"),             # accepted but its mastered file is gone
         ("merasmus", "sound/vo/halloween_merasmus/sf12_ranged_attack07.mp3", "MERAS-0001", "copy"),   # tagged "angol maradjon"
         ("heavy", "sound/vo/heavy_h01.mp3", "HEAVY-0001", "copy"),              # owner note in keep_original.tsv
-        ("heavy", "sound/vo/heavy_h02.mp3", "HEAVY-0002", "copy"),              # machine suggestion: never locked
+        ("heavy", "sound/vo/heavy_h02.mp3", "HEAVY-0002", "copy"),              # machine suggestion: locked too (owner 2026-12-12)
     ])
     write_db(db, [
         ("MEDIC-0001", "medic", "accept", ["változat:M"]),
         ("MEDIC-0002", "medic", "accept", []),
         ("MEDIC-0003", "medic", "accept", ["változat:K"]),
         ("MERAS-0001", "merasmus", "reject", ["angol maradjon"]),
-        ("HEAVY-0002", "heavy", "reject", []),                                  # machine row: not a keep decision
+        ("HEAVY-0002", "heavy", "reject", []),
     ])
     keep.write_text(
         "path\tspeaker\tid\tnote\n"
@@ -99,22 +99,25 @@ def test_chosen_label_prefers_the_owner_tag_then_the_installed_take():
     assert fz.chosen_label("NEW-0001", "not json", {}) is None
 
 
-def test_owner_keeps_ignores_machine_suggestions(world):
+def test_owner_keeps_locks_machine_suggestions_too(world):
+    """Owner 2026-12-12: every keep_original.tsv row is a keep decision - the machine
+    suggestions lock with the owner-confirmed ones (the re-comb marked 45 more)."""
     rows = fz.owner_keeps(world["keep"])
-    assert [(i, p) for i, p, _ in rows] == [("HEAVY-0001", "sound/vo/heavy_h01.mp3")]
+    assert [(i, p) for i, p, _ in rows] == [("HEAVY-0001", "sound/vo/heavy_h01.mp3"),
+                                            ("HEAVY-0002", "sound/vo/heavy_h02.mp3")]
 
 
 def test_finalize_locks_accepted_and_owner_keeps(world):
     result = run_finalize(world)
     got = finals(world)
-    assert sorted(got) == ["HEAVY-0001", "MEDIC-0001", "MEDIC-0002", "MERAS-0001"]
+    assert sorted(got) == ["HEAVY-0001", "HEAVY-0002", "MEDIC-0001", "MEDIC-0002", "MERAS-0001"]
     assert got["MEDIC-0001"][0] == "medic" and got["MEDIC-0001"][2] == "accepted"
     assert set(got["MEDIC-0001"][3]) == {"mastered", "converted"}          # the take the owner tagged (M)
     assert got["MEDIC-0002"][3]["mastered"] != got["MEDIC-0001"][3]["mastered"]   # the installed take (K)
     assert got["MERAS-0001"][2] == "keep_original" and list(got["MERAS-0001"][3]) == ["original"]
     assert got["HEAVY-0001"][2] == "keep_original"
-    assert "HEAVY-0002" not in got                                        # machine suggestion stays unlocked
-    assert result["accepted"] == 2 and result["keep_original"] == 2
+    assert got["HEAVY-0002"][2] == "keep_original"                         # machine suggestion locks too
+    assert result["accepted"] == 2 and result["keep_original"] == 3
     assert [(clip, why) for clip, why in result["missing"]] == [("MEDIC-0003", "no mastered file for take K")]
 
 
@@ -122,7 +125,7 @@ def test_finalize_is_idempotent(world):
     run_finalize(world)
     again = run_finalize(world)
     assert again["accepted"] == 0 and again["keep_original"] == 0
-    assert len(finals(world)) == 4
+    assert len(finals(world)) == 5
 
 
 def test_dry_run_writes_nothing(world):
@@ -143,3 +146,31 @@ def test_check_detects_a_changed_delivered_file(world):
     assert fz.check(root=world["root"], db=world["db"], table=world["table"], input_root=world["input"]) == 0
     (world["root"] / "mastered" / "M" / "medic" / "medic_yes01.wav").write_bytes(b"RIFFother")
     assert fz.check(root=world["root"], db=world["db"], table=world["table"], input_root=world["input"]) == 1
+
+
+def test_finalize_locks_keeps_of_id_less_rows(world):
+    """NS- rows: 575 keep rows point at lines.tsv rows without an id.  The dashboard and
+    apply_review resolve them with run.tts_batch.row_key; finalize used raw ids only and
+    silently skipped them (owner 2026-12-12: every keep row locks, no remainder)."""
+    from run.tts_batch import row_key
+    with world["table"].open("a", encoding="utf-8") as fh:
+        fh.write("medic\tsound/vo/medic_laugh01.mp3\t\trvc_only\n")            # no id -> NS- key
+    with world["keep"].open("a", encoding="utf-8") as fh:
+        fh.write("sound/vo/medic_laugh01.mp3\tmedic\t\tmachine suggestion (owner pattern), not yet confirmed\n")
+    touch(world["input"] / "sound/vo/medic_laugh01.mp3")
+    result = run_finalize(world)
+    ns = row_key({"id": "", "path": "sound/vo/medic_laugh01.mp3"})
+    got = finals(world)
+    assert ns in got and got[ns][0] == "medic" and got[ns][2] == "keep_original"
+    assert list(got[ns][3]) == ["original"]
+    assert result["keep_original"] == 4                                         # MERAS-0001 + 2 HEAVY + the NS- row
+
+
+def test_all_speakers_covers_the_table_too(world):
+    """Owner 2026-12-12: the machine suggestions span 9 speakers, some without verdicts
+    yet - --all must lock their keeps too, so the speaker scope includes the table."""
+    with world["table"].open("a", encoding="utf-8") as fh:
+        fh.write("scout\tsound/vo/scout_x01.mp3\tSCOUT-9999\ttts\n")
+    assert "scout" not in fz.all_speakers(world["db"])                         # verdicts only
+    assert "scout" in fz.all_speakers(world["db"], world["table"])             # + the lines table
+    assert {"medic", "heavy", "merasmus"} <= set(fz.all_speakers(world["db"], world["table"]))
