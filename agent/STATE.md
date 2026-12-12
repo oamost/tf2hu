@@ -1,10 +1,10 @@
 # STATE (2026-12-08 ~06:30 CET)
 
-## 2026-12-12 ~23:05 - bombinomicon fix done; its 32 rejects cleared; the clear belongs in step_ready (worker)
+## 2026-12-12 ~23:05 - bombinomicon fix done; its 32 rejects cleared; the verdict clear now lives in step_ready
 - The bombinomicon fix ran 15:57-16:04 (normal batch path, 32/32 clips mastered, 0 errors); the chain runs on: scout-000/001 done, scout-002 in TTS at 23:03 (normal round 153/251, GPU ~19 GB).
 - The 32 MERAS-0178..0209 verdicts stayed red: `clear_verdicts` lived only in `v3_two_voice_fix.run_fix_batch`, and `pending_batches()` feeds it ONLY `fix-mann_brothers*` batches - the bombinomicon batch is a normal plan batch, so `v3_steps.step_ready` ran without it.
 - Cleared live via `POST /api/verdict` (32/32, 0 left; verdict_log keeps the history) -> grey "not heard" in the dashboard.
-- Fix in progress (impl-free worker, task `verdict-clear-normal-batch`): `clear_verdicts` moves into `v3_steps.py` and is called from `step_ready` (every produced batch clears its own clips, finals kept), the copy in run_fix_batch goes, new test in tests/test_v3_steps.py.
+- Fix DONE and pushed (`67f878c`): `clear_verdicts` lives in `v3_steps.py`, `step_ready` calls it for the batch's own entries (finals kept, verdict_log keeps the history) - every regenerated batch goes grey, not only the two-voice fix; the copy in run_fix_batch is gone. New test `test_step_ready_clears_the_verdicts_of_the_clips_it_regenerates` (RED->GREEN), suite 737 passed.
 - Note: the running chain imported the old code at 15:33; the change takes effect on the next `./v3.sh start`.
 
 ## 2026-12-12 ~15:20 - MB fix completed live; owner paused the chain; dashboard fixes (736 tests, build 0 errors)
