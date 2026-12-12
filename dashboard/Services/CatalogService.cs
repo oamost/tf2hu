@@ -7,7 +7,7 @@ namespace Tf2hu.Dashboard.Services;
 /// <summary>The reviewable clips (rule tts / rvc_only with at least one produced Hungarian variant), cached for 20 s.</summary>
 public class CatalogService
 {
-    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J" };   // review v2 plays en + hu
+    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O" };   // review v2 plays en + hu; K-O = the five original takes, reviewed first
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
     readonly MetricsService _m;
@@ -64,12 +64,15 @@ public class CatalogService
                 .GroupBy(r => r.GetValueOrDefault("path", "")).ToDictionary(g => g.Key, g => g.First());
             var clips = new List<Clip>();
             var files = new Dictionary<string, Dictionary<string, string>>();
+            var fin = _store.Finals();
             foreach (var row in Tsv.Read(Path.Combine(_p.State, "lines.tsv")))
             {
                 var rule = row.GetValueOrDefault("rule", "");
-                var keepOriginal = rule == "copy" && suggested.Contains(row.GetValueOrDefault("path", "").Trim());
-                if (rule != "tts" && rule != "rvc_only" && !keepOriginal) continue;   // other copy rows are untouched originals nobody reviews
                 var path = row.GetValueOrDefault("path", "").Trim();
+                var id = RowKey(row.GetValueOrDefault("id", ""), path);
+                var isFinal = fin.ContainsKey(id);
+                var keepOriginal = rule == "copy" && suggested.Contains(row.GetValueOrDefault("path", "").Trim());
+                if (rule != "tts" && rule != "rvc_only" && !keepOriginal && !isFinal) continue;   // other copy rows are untouched originals nobody reviews
                 var rel = RelativeClip(path);
                 if (rel is null) continue;
                 var speaker = row.GetValueOrDefault("speaker", "");
@@ -85,10 +88,9 @@ public class CatalogService
                 Add("hu", Path.Combine(preview, "tf2hu_hungarian_vo", path));            // the newest preview pack = what the game plays
                 Add("hu", Path.Combine(preview, "src_current", speaker, rel + ".wav"));   // the newest mastered take (no game pack is built any more)
                 if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
-                var id = RowKey(row.GetValueOrDefault("id", ""), path);
                 var hasCandidates = cands.ContainsKey(id);   // pipeline v3: the takes live in candidates.json (old roots are empty after the reset)
                 if (keepOriginal) { }
-                else if (!found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack") && !hasCandidates) continue;
+                else if (!isFinal && !found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack") && !hasCandidates) continue;
                 List<string>? takes = null; string installed = "", takeInfo = "";
                 if (!keepOriginal && cands.TryGetValue(id, out var ce) && ce.TryGetProperty("takes", out var tk))
                 {
