@@ -12,7 +12,9 @@ Hungarian register they use, and which verbal habits must survive translation.
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass, field
+from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Speaker identity
@@ -114,11 +116,47 @@ def _strip_ext(name: str) -> str:
     return name.rsplit(".", 1)[0] if "." in name else name
 
 
+#: Owner decisions that beat every path rule (mapping/speaker_overrides.tsv).  Loaded
+#: once; a missing or empty table is a no-op.  Keyed by the path relative to sound/vo/,
+#: so the same table works for a corpus path, a "./"-prefixed path and a bare name.
+_OVERRIDES_PATH = Path(__file__).resolve().with_name("speaker_overrides.tsv")
+_OVERRIDES: dict[str, str] | None = None
+
+
+def _normalize_key(path: str) -> str:
+    text = (path or "").strip().replace("\\", "/")
+    previous = None
+    while text != previous:                      # strip ./ and sound/vo/ until stable (defensive)
+        previous = text
+        while text.startswith("./"):
+            text = text[2:]
+        if text.startswith("sound/vo/"):
+            text = text[len("sound/vo/"):]
+    return text
+
+
+def _overrides() -> dict[str, str]:
+    global _OVERRIDES
+    if _OVERRIDES is None:
+        table: dict[str, str] = {}
+        if _OVERRIDES_PATH.is_file():
+            with _OVERRIDES_PATH.open(encoding="utf-8", newline="") as stream:
+                for row in csv.reader(stream, delimiter="\t"):
+                    if len(row) >= 2 and row[0].strip() and row[0].strip() != "path":
+                        table[_normalize_key(row[0])] = row[1].strip()
+        _OVERRIDES = table
+    return _OVERRIDES
+
+
 def classify(path: str) -> str:
     """Return the speaker slug for a corpus-relative path, or ``SFX``.
 
-    ``path`` is relative to ``sound/vo/`` and keeps its original case.
+    ``path`` is relative to ``sound/vo/`` and keeps its original case.  An
+    owner override (mapping/speaker_overrides.tsv) always wins over every rule.
     """
+    override = _overrides().get(_normalize_key(path))
+    if override:
+        return override
     low = path.lower()
     parts = low.split("/")
     base = _strip_ext(parts[-1])

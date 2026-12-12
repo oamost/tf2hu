@@ -34,7 +34,8 @@ class Ctx:
     run_cmd: Callable[[list[str]], int] = staticmethod(lambda cmd: subprocess.run(cmd, check=False).returncode)
     candidates_json: Path | None = None          # state/review/candidates.json
     table: list = field(default_factory=list)    # the full lines table (two-voice rows need it for their second reference)
-    swaps: object = None                         # run.v3_swaps.SwapState: the live swap table (text_b is recomputed per batch)
+    swaps: object = None                         # run.v3_swaps.SwapState: t
+    plan: list | None = None                     # the frozen batch plan (run.v3_fixplan), set by run_chainhe live swap table (text_b is recomputed per batch)
     alts: dict = field(default_factory=dict)     # {text_a: (alt1, alt2)} alternative emotion tags (run.emotion_alts.load_alts): takes D/I and E/J
     ready_json: Path | None = None               # state/review/ready.json: per speaker "k / N köteg kész" for the dashboard
     check_files: bool = True                     # tests with fake subprocesses switch the mastered-file check off
@@ -249,7 +250,7 @@ def write_ready(ctx: Ctx, extra_done: set[str] = frozenset()) -> None:
         return
     from run.v3_plan import batches, phase_of
     total, done = {}, {}                              # (speaker, phase) -> count
-    for b in batches(list(ctx.rows.values())):
+    for b in (ctx.plan if ctx.plan is not None else batches(list(ctx.rows.values()))):
         k = (b.speaker, phase_of(b))
         total[k] = total.get(k, 0) + 1
         done.setdefault(k, 0)

@@ -68,7 +68,7 @@ def _ctx(root: Path, candidates: Path):
 
 def build_actions() -> dict:
     from common import paths
-    from run import pron_v3_words, v3_actions, v3_chain, v3_plan, v3_steps, v3_swaps
+    from run import pron_v3_words, v3_actions, v3_chain, v3_fixplan, v3_plan, v3_steps, v3_swaps
     mk = paths.STATE / "v3"
 
     def armed() -> bool:
@@ -77,8 +77,12 @@ def build_actions() -> dict:
     def run_chain() -> dict:
         ctx, rows = _ctx(paths.DATA / "v3", paths.STATE / "review" / "candidates.json")
         ctx.swaps = v3_swaps.SwapState(v3_plan.load_swap_candidates(paths.ROOT / "mapping" / "pron_swaps.tsv"), mk / "swap_stats.json")
-        batches = v3_plan.batches(list(rows.values()))
-        return v3_chain.run_all(batches, ctx.root, v3_steps.make_steps(ctx), stop=lambda: not armed())
+        plan = v3_fixplan.load_or_freeze(list(rows.values()), mk / "plan.json")
+        problems = v3_fixplan.drift(plan, ctx.root)                  # a finished batch must never cover different ids
+        if problems:
+            raise RuntimeError("frozen plan drift: " + "; ".join(problems[:3]))
+        ctx.plan = plan
+        return v3_chain.run_all(plan, ctx.root, v3_steps.make_steps(ctx), stop=lambda: not armed())
 
     def preflight() -> list[str]:
         problems = []
@@ -164,8 +168,10 @@ def _loop_pid(mk: Path) -> int:
 
 def _status(mk: Path) -> str:
     from common import paths
+    from run import v3_fixplan
     from run.v3_plan import batches as planned, phase_of
-    plan = planned(list(_load_rows().values()))
+    plan_file = mk / "plan.json"
+    plan = v3_fixplan.load(plan_file) if plan_file.is_file() else planned(list(_load_rows().values()))
     N1, N2 = sum(1 for b in plan if phase_of(b) == 1), sum(1 for b in plan if phase_of(b) == 2)
     st = json.loads((mk / "autopilot.json").read_text(encoding="utf-8")) if (mk / "autopilot.json").is_file() else {"stage": "not started"}
     batches = paths.DATA / "v3" / "batches"
@@ -254,8 +260,9 @@ def main(argv=None) -> int:
     from common import paths
     from run.v3_autopilot import Autopilot
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("cmd", choices=("start", "resume", "pause", "status", "variants", "run", "derive", "derive-run"))
+    ap.add_argument("cmd", choices=("start", "resume", "pause", "status", "variants", "run", "derive", "derive-run", "fixplan"))
     ap.add_argument("--stop-qwen", action="store_true", help="start: stop the local Qwen server first (owner's permission)")
+    ap.add_argument("--fixplan", choices=("freeze", "show", "add-fixes"), help="fixplan: freeze the plan / show it / prepend state/v3/fixes.json")
     args = ap.parse_args(argv)
     mk = paths.STATE / "v3"
     mk.mkdir(parents=True, exist_ok=True)
@@ -301,6 +308,25 @@ def main(argv=None) -> int:
         print(f"derived {summary['derived']} lines, skipped {len(summary['skipped'])}, source take missing {len(summary['missing'])}, failed batches {summary['failed']}")
         (mk / "ARMED").unlink(missing_ok=True)
         return 0
+    elif args.cmd == "fixplan":
+        from run import v3_fixplan
+        plan_file = mk / "plan.json"
+        if args.fixplan == "freeze":
+            plan = v3_fixplan.load_or_freeze(list(_load_rows().values()), plan_file)
+            print(f"frozen plan: {len(plan)} batches -> {plan_file}")
+        elif args.fixplan == "show":
+            for b in v3_fixplan.load(plan_file):
+                print(f"{b.id}\t{b.speaker}\t{len(b.ids)}")
+        else:                                                                   # add-fixes
+            if (mk / "ARMED").is_file() and _loop_pid(mk):
+                print("REFUSED: the pipeline loop is running"); return 2
+            fixes_path = mk / "fixes.json"
+            if not fixes_path.is_file():
+                print(f"REFUSED: {fixes_path} does not exist"); return 2
+            data = json.loads(fixes_path.read_text(encoding="utf-8"))
+            fixes = [Batch(id=e["id"], speaker=e["speaker"], ids=tuple(e["ids"])) for e in data.get("batches", [])]
+            plan = v3_fixplan.add_fix_batches(plan_file, fixes)
+            print(f"added {len(fixes)} fix batches; plan now {len(plan)} batches")
     else:                                                    # run: the loop itself (spawned by start only)
         if not (mk / "ARMED").is_file():
             print("not armed: run ./v3.sh start (owner's order)"); return 0
