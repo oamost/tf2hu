@@ -168,7 +168,7 @@ def run_fix_batch(batch, ctx: v3_steps.Ctx, wd: Path, *, stop=lambda: False) -> 
     gate = _wd_json(wd, "gate.json")
     usable = {k: v for k, v in gate.items() if v.get("verdict") in ("ok", "bad")}
 
-    # ---- RVC / isolator / mastering per voice, then concatenate per line
+    # ---- RVC + isolator per voice; then concat the segments per line and master the clip
     scored: dict[str, dict] = {}
     for label in v3_steps.LABELS:
         if stop():
@@ -181,8 +181,6 @@ def run_fix_batch(batch, ctx: v3_steps.Ctx, wd: Path, *, stop=lambda: False) -> 
             table = wd / f"lines_{label}_{voice_name}.tsv"
             table.write_text("id\tspeaker\tpath\ttts_text\n" + "".join(
                 f"{s['id']}\t{s['speaker']}\t{s['path']}\t{s['text']}\n" for s in group), encoding="utf-8")
-            ids = wd / f"ids_{label}_{voice_name}.txt"
-            ids.write_text("\n".join(s["id"] for s in group) + "\n", encoding="utf-8")
             steps = [
                 [str(ctx.py["rvc"]), "-m", "pipeline.rvc_batch", "--speaker", voice_name,
                  "--lines", str(table), "--tts-root", str(ctx.root / "raw" / label),
@@ -190,24 +188,42 @@ def run_fix_batch(batch, ctx: v3_steps.Ctx, wd: Path, *, stop=lambda: False) -> 
                 [str(ctx.py["iso"]), "-m", "pipeline.voice_isolator", "--speaker", voice_name,
                  "--src-root", str(ctx.root / "converted" / label), "--dst-root", str(ctx.root / "final" / label),
                  "--state-root", str(ctx.root / "state" / label)],
-                [str(ctx.py["main"]), "-m", "run.preview_master", "--speaker", voice_name,
-                 "--src", str(ctx.root / "final" / label), "--out", str(ctx.root / "mastered" / label),
-                 "--no-copy", "--ids", str(ids), "--eq-dir", str(ctx.root / "eq")],
             ]
             for cmd in steps:
                 if ctx.run_cmd(cmd) != 0:
                     raise RuntimeError(f"two-voice fix: {' '.join(cmd[:4])} failed")
+        # concat the isolated segments of every line (crossfade), under the batch speaker
         for row in rows:
             segs = sorted((s for s in subs if s["parent"] == row["id"] and s["label"] == label
                            and f"{s['id']}~{label}" in usable), key=lambda s: s["seg"])
             if not segs:
                 continue
-            srcs = [ctx.root / "mastered" / label / s["speaker"] / (relative_clip(s["path"]) + ".wav") for s in segs]
+            srcs = [ctx.root / "final" / label / s["speaker"] / (relative_clip(s["path"]) + ".wav") for s in segs]
             missing = [p for p in srcs if not p.is_file()]
             if missing:
-                raise RuntimeError(f"two-voice fix: mastered segment missing: {missing[0]}")
-            rel = relative_clip(row["path"]) + ".wav"
-            concat_wavs(srcs, ctx.root / "mastered" / label / batch.speaker / rel)
+                raise RuntimeError(f"two-voice fix: isolated segment missing: {missing[0]}")
+            concat_wavs(srcs, ctx.root / "final" / label / batch.speaker / (relative_clip(row["path"]) + ".wav"))
+        # master the concatenated clips: the parent ids ARE rows of state/lines.tsv (a segment
+        # id is not - the segments exist only in this batch and have no English original of
+        # their own), so preview_master finds the English reference, tempo-fits and level-
+        # matches them, and reuses the existing eq/<speaker>.npy curve.  The old per-voice
+        # "preview_master --ids <segment ids>" matched nothing in lines.tsv: "clips: 0", no
+        # mastered file, and the batch halted (the 2026-12-12 live failure).
+        ids = wd / f"ids_{label}.txt"
+        ids.write_text("\n".join(r["id"] for r in rows) + "\n", encoding="utf-8")
+        cmd = [str(ctx.py["main"]), "-m", "run.preview_master", "--speaker", batch.speaker,
+               "--src", str(ctx.root / "final" / label), "--out", str(ctx.root / "mastered" / label),
+               "--no-copy", "--ids", str(ids), "--eq-dir", str(ctx.root / "eq")]
+        if ctx.run_cmd(cmd) != 0:
+            raise RuntimeError(f"two-voice fix: preview_master failed for label {label}")
+        for row in rows:
+            segs = sorted((s for s in subs if s["parent"] == row["id"] and s["label"] == label
+                           and f"{s['id']}~{label}" in usable), key=lambda s: s["seg"])
+            if not segs:
+                continue
+            mastered = ctx.root / "mastered" / label / batch.speaker / (relative_clip(row["path"]) + ".wav")
+            if not mastered.is_file():
+                raise RuntimeError(f"two-voice fix: mastered clip missing: {mastered}")
             vs = [gate[f"{s['id']}~{label}"] for s in segs]
             scored[f"{row['id']}~{label}"] = {
                 "verdict": "ok" if all(v.get("verdict") == "ok" for v in vs) else "bad",

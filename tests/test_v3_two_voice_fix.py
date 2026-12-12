@@ -209,6 +209,32 @@ def test_run_fix_batch_renders_segments_and_concats(ctx, tmp_path):
     assert (wd / "entries.json").read_text() == before
 
 
+def test_preview_master_ids_are_rows_of_the_table(ctx, tmp_path):
+    """The 2026-12-12 halt: the fix passed SEGMENT ids (MB-0001-K-s0, which exist only in
+    the batch's own per-voice tables) to preview_master --ids, but preview_master resolves
+    --ids against state/lines.tsv, where only the PARENT rows (MB-0001) live: it matched
+    nothing ("clips: 0"), mastered no segment, and the batch died on the concat check.
+    The mastering call must therefore carry ids the line table knows."""
+    from run.v3_plan import Batch
+    calls = []
+    real = ctx.run_cmd
+
+    def spy(cmd):
+        if any("run.preview_master" in c for c in cmd):
+            ids_file = Path(cmd[cmd.index("--ids") + 1])
+            calls.append({ln.strip() for ln in ids_file.read_text(encoding="utf-8").splitlines() if ln.strip()})
+        return real(cmd)
+
+    ctx.run_cmd = spy
+    batch = Batch("fix-mann_brothers-000", "mann_brothers", ("MB-0001", "MB-0027"))
+    wd = tmp_path / "v3" / "batches" / batch.id
+    tf.run_fix_batch(batch, ctx, wd, stop=lambda: False)
+    assert calls, "no preview_master call happened"
+    for ids in calls:
+        assert ids <= set(ctx.rows), \
+            f"preview_master --ids carries ids the line table does not know: {sorted(ids - set(ctx.rows))}"
+
+
 def test_run_fix_batch_is_resumable(ctx, tmp_path):
     from run.v3_plan import Batch
     batch = Batch("fix-mann_brothers-000", "mann_brothers", ("MB-0001",))
