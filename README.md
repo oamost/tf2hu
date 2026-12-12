@@ -25,8 +25,9 @@ A `state/lines.tsv` 12 728 sora közül 1 526 `rule=copy` sor marad angolul, 11 
 származtatott klipje: nincs a tervben, és nem kap új Drama 3-at vagy kaput, hanem egy elfogadott normál take-ből robot-RVC-vel és masteringgel készül.
 ~30 nem beszéd sort klip-azonosító nélkül tartunk nyilván.
 
-Soronként 15 take: **A–J** a tíz terv-take (A–E az eredeti szöveggel, F–J a kiejtés miatt lecserélt szavakkal), **K–O** az eredeti szöveg öt take-je szócsere
-és alternatív tag nélkül, új seedekkel; ahol nincs cserélhető szó, ott az A–J szövege azonos, csak a seed más. **D és I** az első, **E és J** a második
+Soronként 15 take: **A–J** a tíz terv-take a sor szövegváltozataival (az eredeti szöveg és a szócsere-jelöltek kombinációi, legkevesebb cserével
+kezdve; két változatnál 5/5, háromnál 4/3/3 a felosztás, és ahol nincs cserélhető szó, ott mind a tíz szövege azonos, csak a seed más), **K–O** az eredeti szöveg öt take-je
+szócsere és alternatív tag nélkül, új seedekkel. **D és I** az első, **E és J** a második
 alternatív érzelem-tag készletét viszi (`mapping/emotion_alts.tsv`, ugyanazok a szavak). A dashboard csak az **A–J** take-eket játssza le (owner kérés,
 2026-12-12), a generálás a K–O take-eket is elkészíti. Nincs pilot és nincs külön tesztfutás: minden élesben megy.
 Lépésről lépésre: **[docs/PIPELINE-V3.md](docs/PIPELINE-V3.md)**; terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`.
@@ -35,8 +36,8 @@ Lépésről lépésre: **[docs/PIPELINE-V3.md](docs/PIPELINE-V3.md)**; terv: `do
 Az utolsó 12 köteg ~**23 perc/köteg** volt, ezért az 1–2. fázisra még nagyjából **2 nap GPU** kell, utána a 3. fázis (sokkal gyorsabb) következik.
 Eddig **4 558** klip készült el (masteringgel), ebből **3 490 zárolt** (végleges, SHA-256), **577 nyitott owner-elutasítás**, **491 kész, de még nem hallgatott** (szürke).
 
-Két javítóköteg lefutott: `fix-mann_brothers-000` (28 kétszereplős klip, szegmensenkénti renderelés) és `fix-bombinomicon-000..002` (72 klip,
-merasmusból átsorolva); a regenerált klipek régi verdiktjei törlődnek (`run/v3_steps.py: step_ready`), így újra szürkék, a `verdict_log` megőrzi az előzményt.
+Két javítás lefutott: `fix-mann_brothers-000` (28 kétszereplős klip, szegmensenkénti renderelés) és a három bombinomicon köteg,
+`fix-bombinomicon-000..002` (32+32+8 = 72 klip, merasmusból átsorolva); a regenerált klipek régi verdiktjei törlődnek (`run/v3_steps.py: step_ready`), így újra szürkék, a `verdict_log` megőrzi az előzményt.
 
 **Nincs automatikus indulás.** A generálás csak a `./v3.sh start` parancsra indul, amit az agent **kizárólag az owner utasítására** ad ki (`--stop-qwen`, ha a helyi Qwen-t is le kell állítani).
 `./v3.sh pause` azonnal leállít mindent a GPU-munkával együtt, a következő `start` onnan folytatja. Élesítés (`state/v3/ARMED`) nélkül a háttérfolyamat azonnal kilép;
@@ -74,7 +75,7 @@ szócsere (`mapping/pron_swaps.tsv`). **Lemez (2026-12-12):** a `/data` 268 GB s
 | soldier | 1452 | 193 | 0 | 0 | 0 | 0 | 831 | 428 |
 | spy | 946 | 117 | 0 | 0 | 0 | 0 | 702 | 127 |
 | wheatley | 231 | 7 | 0 | 0 | 0 | 0 | 217 | 0 |
-| TOTAL | 12728 | 1526 | 4558 | 3490 | 577 | 491 | 4022 | 2592 |
+| ÖSSZESEN | 12728 | 1526 | 4558 | 3490 | 577 | 491 | 4022 | 2592 |
 
 Jelmagyarázat: **Angolul marad** = `rule=copy` sor (az eredeti angol szól); **Gyártott klip** = masteringelt klip a `candidates.json`-ban; **Zárolt** = véglegesített
 (`finals`, SHA-256); **Elutasítva** = nyitott owner-elutasítás; **Nem hallgatott** = szürke, kész de nincs verdikt; **Hátralévő TTS** = a fagyott tervben lévő,
@@ -114,7 +115,7 @@ A Horseman, Monoculus, robot-sfx és az owner által angolnak hagyott klipek vá
 | `input/` | az eredeti angol VO, bájtra azonos a VPK-val (12 728 fájl) |
 | `rvc/dataset/`, `rvc/models/` | beszélőnkénti tanítóadat (a 9 zsoldosnál `<név>_human` / `<név>_robot` szétválasztva); a kész modellek (`model.pth`, `index.faiss`, `provenance.txt`) |
 | `v3/` | **a generálás hangja**: `raw/<A–O>/`, `converted/<A–O>/`, `final/<A–O>/`, `mastered/<A–O>/` (`<beszélő>/<klip>.wav`), `batches/<köteg>/` (lépésjelzők, `tts.json`, `gate.json`, `entries.json`), `eq/` (beszélőnkénti mastering-EQ) |
-| `tts/`, `converted/`, `final/`, `mastered/`, `out/preview/` | a review-v2 hangjai: a 2026-12-08-i tiszta lap törölte őket, csak a régi `out/preview/src_v8` maradt |
+| `tts/`, `converted/`, `final/`, `mastered/`, `out/preview/` | a review-v2 hangkönyvtárai: a 2026-12-08-i tiszta lap kiürítette őket (üresek); a régi `out/preview` verziók is törölve |
 | `state/` | gépi állapot: `v3/` (`autopilot.json`, `ARMED`, `ALERT`, `plan.json` a fagyott kötegterv, `fixes.json` a javítókötegek, `swap_stats.json`, `backup/`), `lines.tsv` (per-sor tábla), `english.tsv` (Whisper), `tf2_phonemes_en.tsv` (hivatalos angol), `review/` (SQLite `review.db`, `candidates.json`, `emotion/`, `emotion_meter.tsv`, `line_audit.tsv`, `fix_work/`), `gpu_queue/` (a leváltott review-v2 sor jelzői), `log.txt` |
 | `dotnet-artifacts/` | a dashboard build-kimenete (a repóba nem kerül) |
 
@@ -148,7 +149,7 @@ A TF2 helyét a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game
 ./v3.sh resume                                                   # folytatás szünet után
 ./v3.sh variants                                                 # a szócserés sorok listája (state/v3/swapped_lines.tsv)
 ./v3.sh fixplan show                                             # a fagyott kötegterv (state/v3/plan.json)
-./v3.sh fixplan add-fixes <beszélő>                              # javítóköteg hozzáadása a tervhez (state/v3/fixes.json)
+./v3.sh fixplan add-fixes                                        # javítókötegek hozzáadása a tervhez (state/v3/fixes.json)
 ./v3.sh derive                                                   # a 3. fázis származtatott MvM klipjei
 python -m mapping.lines --check                                  # a state/lines.tsv és a translation/*.tsv egyezése (üres tábla: python -m mapping.lines)
 python -m run.bootstrap --check                                  # függőségek hash-ellenőrzése
@@ -177,7 +178,7 @@ A régi `run.apply_review finalize` a review-v2 könyvtárait hashelte, a v3-hoz
 
 ### A review alkalmazása (elutasítások → javítás)
 
-A v3-ban a javítás **javítóköteg**: a `state/v3/fixes.json` írja le, a `./v3.sh fixplan add-fixes <beszélő>` adja hozzá a fagyott tervhez, és a köteg
+A v3-ban a javítás **javítóköteg**: a `state/v3/fixes.json` írja le, a `./v3.sh fixplan add-fixes` adja hozzá a fagyott tervhez, és a köteg
 a normál láncon fut végig (Drama 3 → kapu → RVC → izolátor → mastering). Az elkészült javítókötegek: `fix-mann_brothers-000` (kétszereplős renderelés,
 `run/v3_two_voice_fix.py`) és `fix-bombinomicon-000..002`.
 A köteg, amely klipeket regenerál, azok **régi verdiktjeit törli** (`run/v3_steps.py: step_ready`), így a dashboardon újra szürkék lesznek, és újra meg kell
