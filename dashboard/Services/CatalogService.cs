@@ -7,7 +7,9 @@ namespace Tf2hu.Dashboard.Services;
 /// <summary>The reviewable clips (rule tts / rvc_only with at least one produced Hungarian variant), cached for 20 s.</summary>
 public class CatalogService
 {
-    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O" };   // review v2 plays en + hu; K-O = the five original takes, reviewed first
+    // review v2 plays en + hu; owner 2026-12-12: K-O (the five original takes, "Eredeti 1-5") are
+    // NOT played - only the A-J fix takes (a finalized K-O take still plays through `found`)
+    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J" };
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
     readonly MetricsService _m;
@@ -113,21 +115,25 @@ public class CatalogService
                 }
                 files[id] = found;
                 var sum = _m.Summary(id);
+                // owner 2026-12-12: the two-voice Mann Brothers dialogue has no single pitch: the
+                // single-voice metrics (f0 ratio, low band, thin) misfire there, like the word flags.
+                var twoVoice = speaker == "mann_brothers";
+                var vm = twoVoice ? null : voice.GetValueOrDefault(id);
                 clips.Add(new Clip(id, speaker, path, row.GetValueOrDefault("category", ""), rule, row.GetValueOrDefault("tags", ""),
                     row.GetValueOrDefault("hungarian", ""), english.GetValueOrDefault(path, ""),
                     row.GetValueOrDefault("original_duration_sec", ""), path.Contains("/mvm/"),
                     Variants.Where(found.ContainsKey).ToList(), sum.Engine, sum.Gate, sum.Wer, sum.Cls,
                     // owner 2026-12-12: the Mann Brothers clips are two-voice dialogue; the word flags come
                     // from single-voice ASR of mixed audio and misfire ("DUPLÁZOTT?", "mann->man").
-                    speaker == "mann_brothers" ? "" : wflags.GetValueOrDefault(id, ""), keepOriginal,
+                    twoVoice ? "" : wflags.GetValueOrDefault(id, ""), keepOriginal,
                     HuSeconds(Path.Combine(preview, "src_current", speaker, rel + ".wav")),
                     loud.TryGetValue(path, out var lr) ? Num(lr.GetValueOrDefault("en_lufs", "")) : null,
                     loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("lufs_out", "")) : null,
                     loud.TryGetValue(path, out lr) ? Num(lr.GetValueOrDefault("tp_out", "")) : null,
-                    voice.TryGetValue(id, out var vm) ? Num(vm.GetValueOrDefault("semitones", "")) : null,
-                    voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_en", "")) : null,
-                    voice.TryGetValue(id, out vm) ? Num(vm.GetValueOrDefault("low_hu", "")) : null,
-                    voice.TryGetValue(id, out vm) && vm.GetValueOrDefault("thin", "") == "1",
+                    vm is null ? null : Num(vm.GetValueOrDefault("semitones", "")),
+                    vm is null ? null : Num(vm.GetValueOrDefault("low_en", "")),
+                    vm is null ? null : Num(vm.GetValueOrDefault("low_hu", "")),
+                    vm is not null && vm.GetValueOrDefault("thin", "") == "1",
                     takes, installed, takeInfo, ttsInput.GetValueOrDefault(id, row.GetValueOrDefault("tts_text", ""))));
             }
             (_clips, _files, _at) = (clips, files, DateTime.UtcNow);

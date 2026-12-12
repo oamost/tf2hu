@@ -60,7 +60,8 @@ def _ctx(root: Path, candidates: Path):
     english = reference_english(load_english(paths.STATE / "english.tsv"), paths.STATE / "tf2_phonemes_en.tsv")
     ctx = v3_steps.Ctx(root=root, rows=rows, py=v3_steps.default_python(), english=english, tts_mod=v3_tts,
                        candidates_json=candidates, table=read_rows(paths.STATE / "lines.tsv"),
-                       ready_json=paths.STATE / "review" / "ready.json")
+                       ready_json=paths.STATE / "review" / "ready.json",
+                       review_db=paths.STATE / "review" / "review.db")
     ctx.alts = _load_alts()                        # takes D/I carry alt1, E/J alt2 (run.v3_plan.emotion_variants)
     v3_steps.write_ready(ctx)                      # the dashboard lists every speaker ("0 / N köteg kész") before the first batch finishes
     return ctx, rows

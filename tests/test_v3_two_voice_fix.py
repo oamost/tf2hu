@@ -262,3 +262,31 @@ def test_run_fix_batch_completes_a_zepheniah_line(ctx, tmp_path):
     assert tts and all(v["ok"] for v in tts.values())
     texts = json.loads((wd / "texts.json").read_text())
     assert all("<zepheniah>" not in t for k, t in texts.items() if "~" in k and "-s" in k)
+
+
+def test_fix_batch_clears_the_verdicts_of_the_regenerated_clips(ctx, tmp_path):
+    """Owner 2026-12-12: the clips of a fix batch are regenerated - new audio - so the
+    owner's old verdict (the reject of the old take) no longer describes them: the fix
+    deletes it and the clip goes back to "not heard" (grey) in the dashboard.  A
+    finalized clip keeps its verdict (the locked view needs the take choice)."""
+    import sqlite3
+    from run.v3_plan import Batch
+    db = tmp_path / "review.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE verdicts (clip_id TEXT PRIMARY KEY, speaker TEXT, verdict TEXT,"
+                " comment TEXT, tags TEXT, updated_at TEXT)")
+    con.execute("CREATE TABLE finals (clip_id TEXT PRIMARY KEY, speaker TEXT, finalized_at TEXT,"
+                " source TEXT, files TEXT)")
+    con.execute("INSERT INTO verdicts VALUES ('MB-0001', 'mann_brothers', 'reject', '', '[]', '2026-12-11T11:47:11+01:00')")
+    con.execute("INSERT INTO verdicts VALUES ('MB-0027', 'mann_brothers', 'reject', '', '[]', '2026-12-11T11:47:16+01:00')")
+    con.execute("INSERT INTO finals VALUES ('MB-0001', 'mann_brothers', '2026-12-11', 'take', '[]')")
+    con.commit()
+    con.close()
+    ctx.review_db = db
+    batch = Batch("fix-mann_brothers-000", "mann_brothers", ("MB-0001", "MB-0027"))
+    wd = tmp_path / "v3" / "batches" / batch.id
+    tf.run_fix_batch(batch, ctx, wd, stop=lambda: False)
+    con = sqlite3.connect(db)
+    left = dict(con.execute("SELECT clip_id, verdict FROM verdicts").fetchall())
+    con.close()
+    assert left == {"MB-0001": "reject"}   # MB-0027 cleared (new audio); MB-0001 is final: kept

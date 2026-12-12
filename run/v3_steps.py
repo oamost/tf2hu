@@ -33,6 +33,7 @@ class Ctx:
     tts_mod: object = None                       # run.v3_tts (injected in tests)
     run_cmd: Callable[[list[str]], int] = staticmethod(lambda cmd: subprocess.run(cmd, check=False).returncode)
     candidates_json: Path | None = None          # state/review/candidates.json
+    review_db: Path | None = None                # state/review/review.db: a fix batch clears the verdicts of the clips it regenerates
     table: list = field(default_factory=list)    # the full lines table (two-voice rows need it for their second reference)
     swaps: object = None                         # run.v3_swaps.SwapState: t
     plan: list | None = None                     # the frozen batch plan (run.v3_fixplan), set by run_chainhe live swap table (text_b is recomputed per batch)

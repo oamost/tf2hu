@@ -211,7 +211,8 @@ function renderList(){
   view.forEach((c, i) => {
     const d = el("div", "row" + (i === cur ? " cur" : "")); d.dataset.id = c.id;
     d.append(el("span", "dot " + statusOf(c)), el("span", "id", c.id), el("span", "hu", c.hu || c.path.split("/").pop()));
-    if (c.takes && c.takes.length > 1) d.append(el("span", "badge v", c.takes.length + " változat"));
+    const nTake = (c.takes || []).filter(v => c.variants.includes(v)).length;   // owner 2026-12-12: only the A-J fix takes count (K-O "Eredeti 1-5" are not played)
+    if (nTake > 1) d.append(el("span", "badge v", nTake + " változat"));
     if (c.mvm) { const r = el("span", "badge w", "🤖 MvM"); r.title = "MvM robot-hang: az angol eredeti is robot-szűrős"; d.append(r); }
     if (c.thin) d.append(el("span", "badge w", "vékony?"));
     if (c.wflags) { const w = el("span", "badge w", "⚠ szó"); w.title = c.wflags; d.append(w); }
