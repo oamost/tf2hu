@@ -70,6 +70,19 @@ def test_sub_rows_of_a_single_voice_row_keep_the_row_voice():
     assert subs[0]["id"] == "MB-0027-K-s0"
 
 
+def test_build_subs_drop_the_zepheniah_marker():
+    """Owner 2026-11-25 (two_voice.EXTRA_SPEAKERS): no clean Zepheniah reference clip
+    exists, his half-lines are read with the row's own voice.  The marker must not reach
+    the engine - Request.problems() rejects it as an unclosed scoped tag, which killed
+    60 segments of MB-0027/0028 in the first live run (2026-12-12)."""
+    row = {"id": "MB-0027", "speaker": "mann_brothers",
+           "path": "sound/vo/halloween_mann_brothers/z27.mp3"}
+    subs = tf.build_subs(row, {"A": "<redmond> Figyelj rám! <zepheniah> Szép munka volt, fiam."})
+    assert subs[0]["speaker"] == "redmond"
+    assert "<zepheniah>" not in subs[0]["text"]
+    assert "Figyelj rám!" in subs[0]["text"] and "Szép munka volt, fiam." in subs[0]["text"]
+
+
 def test_concat_wavs_joins_in_order_with_a_short_fade():
     a, b, out = Path("/tmp/tv_a.wav"), Path("/tmp/tv_b.wav"), Path("/tmp/tv_out.wav")
     write_wav(a, 1000); write_wav(b, 5000)
@@ -89,12 +102,26 @@ def test_concat_wavs_refuses_mixed_rates(tmp_path):
 # ---------------------------------------------------------------- the batch run (fake engine)
 
 class FakeTts:
+    """Mimics run.v3_tts.synthesize's REAL contract: engine items are keyed by
+    request.line_id and looked up by plan["row"]["id"], and a request whose
+    problems() is non-empty never reaches the engine.  Both rules broke the first
+    live run (2026-12-12); the old fake keyed by take label and skipped validation,
+    hiding both bugs."""
+
     def synthesize(self, plans, *, staging_dir, **kw):
+        items = {}
+        for p in plans:
+            if p["request"].problems():
+                continue                          # the real call dies in build_cli_sequence
+            write_wav(Path(p["target"]), 2000)
+            items[p["request"].line_id] = {"ok": True, "path": str(p["target"]),
+                                           "duration_s": 0.2, "error": ""}
         out = {}
         for p in plans:
-            write_wav(Path(p["target"]), 2000)
-            out[f"{p['line_id']}~{p['label']}"] = {"ok": True, "path": str(p["target"]),
-                                                   "duration_s": 0.2, "error": ""}
+            item = items.get(p["row"]["id"])
+            out[f"{p['line_id']}~{p['label']}"] = item or {
+                "ok": False, "path": "", "duration_s": 0.0,
+                "error": "no item returned by the engine"}
         return out
 
 
@@ -141,7 +168,7 @@ def fake_run_cmd(cmd):
 def ctx(tmp_path):
     from run.v3_steps import Ctx
     rows = {}
-    for i, (rid, text) in enumerate([("MB-0001", "<redmond> [w] Egy. <blutarch> [a] Kettő."),
+    for i, (rid, text) in enumerate([("MB-0001", "<redmond> [worried] Egy. <blutarch> [angry] Kettő."),
                                      ("MB-0027", "Egyszerű mondat.")]):
         rows[rid] = {"id": rid, "speaker": "mann_brothers", "category": "speech",
                      "path": f"sound/vo/halloween_mann_brothers/clip{i}.mp3",
@@ -191,3 +218,21 @@ def test_run_fix_batch_is_resumable(ctx, tmp_path):
     tts = json.loads((wd / "tts.json").read_text())
     assert len(tts) == 2 * 15                    # two segments x fifteen takes
     assert all(v["ok"] for v in tts.values())
+
+
+def test_run_fix_batch_completes_a_zepheniah_line(ctx, tmp_path):
+    """MB-0027/0028 end to end: the <zepheniah> marker is dropped before the engine
+    (the first live run died here: 60 segments failed validation, 2026-12-12)."""
+    from run.v3_plan import Batch
+    ctx.rows["MB-0028"] = {"id": "MB-0028", "speaker": "mann_brothers", "category": "speech",
+                           "path": "sound/vo/halloween_mann_brothers/z28.mp3",
+                           "text_a": "<redmond> Figyelj! <zepheniah> Szép munka, fiam.",
+                           "text_b": "<redmond> Figyelj! <zepheniah> Szép munka, fiam.",
+                           "original_duration_sec": "2.0"}
+    batch = Batch("fix-mann_brothers-001", "mann_brothers", ("MB-0028",))
+    wd = tmp_path / "v3" / "batches" / batch.id
+    tf.run_fix_batch(batch, ctx, wd, stop=lambda: False)
+    tts = json.loads((wd / "tts.json").read_text())
+    assert tts and all(v["ok"] for v in tts.values())
+    texts = json.loads((wd / "texts.json").read_text())
+    assert all("<zepheniah>" not in t for k, t in texts.items() if "~" in k and "-s" in k)

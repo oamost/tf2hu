@@ -32,6 +32,12 @@ from run import v3_chain, v3_rank, v3_steps
 from run.tts_batch import output_path, reference_decision, relative_clip, seed_for
 
 MARKER = re.compile(r"<(redmond|blutarch)>")
+# Owner decision 2026-11-25 (pipeline/two_voice.py EXTRA_SPEAKERS): no clean Zepheniah reference
+# clip exists, his half-lines are read with the row's own voice.  Segment-wise rendering gives
+# every request one voice's reference, so the marker is dropped here and the segment's voice
+# reads his sentences.  Keeping it broke Request.problems() ("unclosed scoped tag in the
+# Hungarian") and failed 60 segments of MB-0027/0028 in the first live run (2026-12-12).
+EXTRA_MARKER = re.compile(r"</?(?:" + "|".join(two_voice.EXTRA_SPEAKERS) + r")>")
 TTS_CHUNK = 48          # same engine-call size as the normal step
 FADE_MS = 100           # crossfade between two segments of one line
 
@@ -58,7 +64,8 @@ def build_subs(row: dict, texts: dict[str, str]) -> list[dict]:
     for label, text in texts.items():
         for idx, (voice, piece) in enumerate(segments(text, row.get("speaker") or "mann_brothers")):
             subs.append({"id": f"{row['id']}-{label}-s{idx}", "label": label, "seg": idx,
-                         "speaker": voice, "parent": row["id"], "text": piece,
+                         "speaker": voice, "parent": row["id"],
+                         "text": EXTRA_MARKER.sub("", piece),
                          "path": f"{parent}/{row['id']}-{label}-s{idx}.mp3"})
     return subs
 
@@ -141,7 +148,11 @@ def run_fix_batch(batch, ctx: v3_steps.Ctx, wd: Path, *, stop=lambda: False) -> 
             refs = (Reference(audio_path=str(paths.INPUT / row["path"]), text=english_text),) if used else ()
         request = Request(line_id=key, text=sub["text"], output_path=str(target), language="hu",
                           references=refs, sampling=Sampling(seed=seed))
-        plans.append({"row": {"id": sub["id"]}, "target": target, "used": bool(refs),
+        # run.v3_tts.synthesize looks the engine result up by plan["row"]["id"], and engine
+        # items are keyed by request.line_id: the two must be the same take key, or every
+        # take records "no item returned by the engine" although the audio was installed
+        # (the 2026-12-12 live failure: 1680 good takes recorded as failed, batch died at 0%).
+        plans.append({"row": {"id": key}, "target": target, "used": bool(refs),
                       "reason": "two_voice_fix", "request": request, "ref_rows": [],
                       "line_id": sub["id"], "label": sub["label"]})
     _write(wd, "texts.json", texts_json)
