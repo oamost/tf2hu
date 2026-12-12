@@ -234,6 +234,40 @@ def test_alternative_emotion_tags_reach_the_no_reference_takes_of_a_batch(tmp_pa
     assert set(saved["takes"]) == set("ABCDEFGHIJ")                                          # the swap statistics never see the original takes
 
 
+def test_step_ready_clears_the_verdicts_of_the_clips_it_regenerates(tmp_path):
+    """Owner 2026-12-12: every batch regenerates its clips - new audio - so step_ready deletes
+    their review verdicts (they go back to "not heard", grey, in the dashboard).  A finalized
+    clip keeps its verdict (the locked view needs the take choice), other clips are untouched."""
+    import sqlite3
+    db = tmp_path / "review.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE verdicts (clip_id TEXT PRIMARY KEY, speaker TEXT, verdict TEXT,"
+                " comment TEXT, tags TEXT, updated_at TEXT)")
+    con.execute("CREATE TABLE finals (clip_id TEXT PRIMARY KEY, speaker TEXT, finalized_at TEXT,"
+                " source TEXT, files TEXT)")
+    con.execute("INSERT INTO verdicts VALUES ('H-1', 'heavy', 'reject', '', '[]', '2026-12-11T11:47:11+01:00')")
+    con.execute("INSERT INTO verdicts VALUES ('H-3', 'heavy', 'reject', '', '[]', '2026-12-11T11:47:13+01:00')")
+    con.execute("INSERT INTO verdicts VALUES ('H-9', 'heavy', 'accept', '', '[]', '2026-12-11T11:47:14+01:00')")
+    con.execute("INSERT INTO finals VALUES ('H-3', 'heavy', '2026-12-11', 'take', '[]')")
+    con.commit()
+    con.close()
+    ctx = v3_steps.Ctx(root=tmp_path / "v3", rows={}, py={}, candidates_json=tmp_path / "candidates.json", review_db=db)
+    batch = Batch("fix-heavy-000", "heavy", ("H-1", "H-3"))
+    wd = tmp_path / "v3" / "batches" / batch.id
+    wd.mkdir(parents=True)
+    entries = {cid: {"id": cid, "takes": []} for cid in ("H-1", "H-3")}
+    (wd / "entries.json").write_text(json.dumps(entries), encoding="utf-8")
+    (wd / "variants.json").write_text("{}", encoding="utf-8")
+    (wd / "gate.json").write_text("{}", encoding="utf-8")
+    ctx.candidates_json.write_text("{}", encoding="utf-8")
+    v3_steps.step_ready(ctx)(batch, wd)
+    con = sqlite3.connect(db)
+    left = dict(con.execute("SELECT clip_id, verdict FROM verdicts").fetchall())
+    con.close()
+    assert left == {"H-3": "reject", "H-9": "accept"}
+    assert set(json.loads(ctx.candidates_json.read_text(encoding="utf-8"))) == {"H-1", "H-3"}
+
+
 def test_a_failing_combined_rvc_call_falls_back_to_one_call_per_label(tmp_path):
     ctx, cmds = _ctx(tmp_path, works=set("ABCDEFGHIJKLMNO"))
     real = ctx.run_cmd

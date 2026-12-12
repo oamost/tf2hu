@@ -115,24 +115,6 @@ def _write(wd: Path, name: str, data) -> None:
     tmp.replace(wd / name)
 
 
-def clear_verdicts(db: Path | None, ids) -> int:
-    """Delete the review verdicts of the given clips.  Owner 2026-12-12: a fix batch
-    regenerates its clips - new audio - so an old verdict (the reject of the old take)
-    would misdescribe them; the clips go back to "not heard" (grey) in the dashboard.
-    Finalized clips keep theirs (the locked view needs the take choice); verdict_log
-    keeps the history.  No db file: nothing to do (tests without a review.db)."""
-    ids = list(ids)
-    if db is None or not db.is_file() or not ids:
-        return 0
-    import sqlite3
-    q = ",".join("?" * len(ids))
-    with sqlite3.connect(db, timeout=30) as con:
-        cur = con.execute(f"DELETE FROM verdicts WHERE clip_id IN ({q})"
-                          " AND clip_id NOT IN (SELECT clip_id FROM finals)", ids)
-        con.commit()
-        return cur.rowcount
-
-
 def run_fix_batch(batch, ctx: v3_steps.Ctx, wd: Path, *, stop=lambda: False) -> dict:
     """Render one two-voice fix batch segment-wise; returns the summary (``stopped`` when asked)."""
     if v3_chain.is_ready(batch, ctx.root):
@@ -265,10 +247,7 @@ def run_fix_batch(batch, ctx: v3_steps.Ctx, wd: Path, *, stop=lambda: False) -> 
     v3_steps._require(sum(1 for e in entries.values() for t in e["takes"]
                           if Path(t["wav"]).is_file()) / max(1, sum(len(e["takes"]) for e in entries.values())),
                       "a mastered file")
-    v3_steps.step_ready(ctx)(batch, wd)
-    # the regenerated clips are new audio: the old verdicts would misdescribe them
-    n = clear_verdicts(ctx.review_db, [r["id"] for r in rows])
-    print(f"{batch.id}: verdicts cleared: {n}")
+    v3_steps.step_ready(ctx)(batch, wd)      # merges the entries and clears the verdicts of these clips
     for name in ("tts", "gate", "rvc", "iso", "master", "measure", "ready"):
         (wd / f"{name}.done").write_text("")
     return {"batch": batch.id, "lines": len(entries)}

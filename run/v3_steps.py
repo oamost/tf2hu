@@ -268,12 +268,34 @@ def write_ready(ctx: Ctx, extra_done: set[str] = frozenset()) -> None:
     os.replace(tmp, ctx.ready_json)
 
 
+def clear_verdicts(db: Path | None, ids) -> int:
+    """Delete the review verdicts of the given clips.  Owner 2026-12-12: a batch
+    regenerates its clips - new audio - so an old verdict (the reject of the old take)
+    would misdescribe them; the clips go back to "not heard" (grey) in the dashboard.
+    Finalized clips keep theirs (the locked view needs the take choice); verdict_log
+    keeps the history.  No db file: nothing to do (tests without a review.db)."""
+    ids = list(ids)
+    if db is None or not db.is_file() or not ids:
+        return 0
+    import sqlite3
+    q = ",".join("?" * len(ids))
+    with sqlite3.connect(db, timeout=30) as con:
+        cur = con.execute(f"DELETE FROM verdicts WHERE clip_id IN ({q})"
+                          " AND clip_id NOT IN (SELECT clip_id FROM finals)", ids)
+        con.commit()
+        return cur.rowcount
+
+
 def step_ready(ctx: Ctx):
     """Merge the batch entries into candidates.json atomically: the dashboard shows the batch from now on."""
     def run(batch: Batch, wd: Path) -> None:
         target = ctx.candidates_json
         data = json.loads(target.read_text(encoding="utf-8")) if target and target.is_file() else {}
-        data.update(_wd_json(wd, "entries.json"))
+        entries = _wd_json(wd, "entries.json")
+        data.update(entries)
+        # the clips of this batch are new audio: delete their old verdicts (grey "not heard" again)
+        n = clear_verdicts(ctx.review_db, list(entries))
+        print(f"{batch.id}: verdicts cleared: {n}")
         if ctx.swaps is not None:                       # live learning: count how the swaps of this batch fared on Drama 3
             ctx.swaps.record(_wd_json(wd, "variants.json"), _wd_json(wd, "gate.json"), batch.id)
         if target:
