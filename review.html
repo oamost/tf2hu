@@ -157,10 +157,11 @@ function sideLabel(c, v){
 async function load(){
   [clips, verdicts, fixes, finals, listens, ready] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"), api("/api/listens"), api("/api/ready")]);
   const speakers = [...new Set([...clips.map(c => c.speaker), ...Object.keys(ready)])].sort();      // every speaker of the pipeline, also those without audio yet
-  const sel = $("fSpeaker"); sel.replaceChildren(...speakers.map(s => { const o = el("option", null, s + (ready[s] ? (ready[s].ready ? "  ✔" : "  …") : "")); o.value = s; return o; }));
+  const lockOpt = el("option", null, "✔ Végleges (locked)"); lockOpt.value = "__locked__";   // read-only view of the finalized clips, FIRST in the list
+  const sel = $("fSpeaker"); sel.replaceChildren(lockOpt, ...speakers.map(s => { const o = el("option", null, s + (ready[s] ? (ready[s].ready ? "  ✔" : "  …") : "")); o.value = s; return o; }));
   const saved = JSON.parse(localStorage.getItem("tf2hu_review_v2") || "{}");
   for (const [k, v] of Object.entries(saved)) { const e = $(k); if (e) e.value = v; }
-  if (!speakers.includes(sel.value)) sel.value = speakers[0];
+  if (sel.value !== "__locked__" && !speakers.includes(sel.value)) sel.value = speakers[0];   // keep the locked view across reloads
   applyFilters(true);
 }
 
@@ -168,7 +169,10 @@ function applyFilters(keepFirst){
   flushSave();
   const f = {sp:$("fSpeaker").value, st:$("fStatus").value, kd:$("fKind").value, q:$("fSearch").value.trim().toLowerCase()};
   localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fStatus:f.st, fKind:f.kd, fSearch:$("fSearch").value}));
-  const v = clips.filter(c => c.speaker === f.sp && c.engine !== "f5"
+  const lockedView = f.sp === "__locked__";   // read-only view: only the clips present in `finals`, sorted by speaker then id
+  const v = lockedView
+      ? clips.filter(c => !!finals[c.id]).sort((a, b) => a.speaker.localeCompare(b.speaker) || a.id.localeCompare(b.id))
+      : clips.filter(c => c.speaker === f.sp && c.engine !== "f5"
       && (f.st === "suggested" ? c.suggested : !c.suggested)
       && (f.st === "all" || f.st === "suggested" || statusOf(c) === f.st)
       && (f.kd === "all" || (f.kd === "mvm") === !!c.mvm)
@@ -185,6 +189,9 @@ function mvmCount(){
 }
 function progress(){
   const sp = $("fSpeaker").value;
+  if (sp === "__locked__") {                                            // locked view: the counter shows how many clips are finalized
+    const box = $("progress"); box.replaceChildren(el("div", "meta", "✔ Végleges (locked): " + clips.filter(c => !!finals[c.id]).length + " klip")); return;
+  }
   const pool = clips.filter(c => c.speaker === sp && !c.suggested && c.engine !== "f5");
   const n = {accepted:0, rejected:0, relisten:0, open:0, final:0};
   pool.forEach(c => n[statusOf(c)]++);
@@ -237,7 +244,7 @@ function gauge(title, leftWord, rightWord, value, range, okBand, numberText, okT
 
 function renderCard(){
   const m = $("main"), c = view[cur];
-  if (!c) { m.replaceChildren(el("p", "meta", "Nincs a szűrőnek megfelelő klip.")); return; }
+  if (!c) { m.replaceChildren(el("p", "meta", $("fSpeaker").value === "__locked__" ? "Még nincs véglegesített klip." : "Nincs a szűrőnek megfelelő klip.")); return; }
   const v = verdicts[c.id], locked = !!finals[c.id], fresh = statusOf(c) === "relisten";
   const auto = !!v && (v.tags || []).includes("automatikus");          // MvM line derived from the accepted normal take (run.v3_derive): approved by the machine, not a fault
   draft = locked ? null : {id:c.id, speaker:c.speaker, comment: (fresh || auto) ? "" : (v?.comment || ""), tags: new Set(fresh ? [] : (v?.tags || []).filter(x => x !== "automatikus" && (isPick(x) || CHIPS.some(ch => ch[0] === x))))};
@@ -249,7 +256,7 @@ function renderCard(){
   const head = el("div", "head");
   head.append(el("b", null, c.id), `${cur + 1} / ${view.length}`, `eredeti hossz ${c.dur || "–"} s`, `magyar ${c.huDur ?? "–"} s`, `🎧 ${listens[c.id] || 0}×`);
   root.append(head);
-  if (locked) root.append(el("div", "ready yes", "🔒 Véglegesítve – nem módosítható."));
+  if (locked) root.append(el("div", "ready yes", "Végleges – nem módosítható."));
   else {
     const dec = el("div", "decide" + (live() ? "" : " off"));
     dec.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Rendben? Zöld gomb. Hibás? Kattints a hibára, vagy írd le, mi a gond."));
