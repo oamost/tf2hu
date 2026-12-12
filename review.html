@@ -263,7 +263,8 @@ function renderCard(){
   // owner 2026-12-12: the header and the decision buttons are one sticky bar, so they stay reachable while scrolling to the takes
   const top = el("div", "topbar");
   const head = el("div", "head");
-  head.append(el("b", null, c.id), `${cur + 1} / ${view.length}`, `eredeti hossz ${c.dur || "–"} s`, `magyar ${c.huDur ?? "–"} s`, `🎧 ${listens[c.id] || 0}×`);
+  head.append(el("b", null, c.id), el("span", null, `${cur + 1} / ${view.length}`), el("span", null, `eredeti hossz ${c.dur || "–"} s`),
+              el("span", null, `magyar ${c.huDur ?? "–"} s`), el("span", null, `🎧 ${listens[c.id] || 0}×`));
   top.append(head);
   if (locked) top.append(el("div", "ready yes", "Végleges – nem módosítható."));
   else {

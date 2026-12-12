@@ -1,5 +1,10 @@
 # STATE (2026-12-08 ~06:30 CET)
 
+## 2026-12-12 ~23:55 - review card: sticky header + decision buttons (owner request)
+- The clip card's head line and the decision row (✓ Rendben, the 3 chips, verdict reset) are now ONE `position:sticky` bar (`.topbar`, top:0, z-index 6, opaque `var(--bg)`, full-width via negative margins); `main` lost its top padding, `.tabs` gained `padding-top:16px`. The question line, textarea and the "Mentve" state stay in the normal flow (`.decide` below the bar).
+- Gotcha: `.head` is `display:flex`, so raw text nodes merge into one item with no gaps - every piece is an `el("span")`.
+- Verified in Chromium (Playwright, `/tmp/review_check/check.py`): after 474 px of scroll the bar stays at top 0 (84 px tall), all 4 chips and 11 players visible, background rgb(20,23,28) opaque, no JS errors; `node --check` on the extracted script exits 0. Commit `ac98fdf` + the head-span fix.
+
 ## 2026-12-12 ~23:05 - bombinomicon fix done; its 32 rejects cleared; the verdict clear now lives in step_ready
 - The bombinomicon fix ran 15:57-16:04 (normal batch path, 32/32 clips mastered, 0 errors); the chain runs on: scout-000/001 done, scout-002 in TTS at 23:03 (normal round 153/251, GPU ~19 GB).
 - The 32 MERAS-0178..0209 verdicts stayed red: `clear_verdicts` lived only in `v3_two_voice_fix.run_fix_batch`, and `pending_batches()` feeds it ONLY `fix-mann_brothers*` batches - the bombinomicon batch is a normal plan batch, so `v3_steps.step_ready` ran without it.
