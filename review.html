@@ -27,13 +27,18 @@
   .dot.accepted { background:var(--ok); } .dot.rejected { background:var(--bad); } .dot.relisten { background:#f2d13b; } .dot.final { background:var(--ok); box-shadow:0 0 0 2px #1f4a38; }
   .badge { font-size:11px; padding:0 7px; border-radius:99px; border:1px solid var(--line); color:var(--dim); white-space:nowrap; }
   .badge.w { color:var(--warn); border-color:var(--warn); } .badge.v { color:var(--acc); border-color:var(--acc); }
-  main { padding:16px 26px 40px; overflow:auto; }
-  .tabs { display:flex; gap:6px; margin-bottom:12px; align-items:center; }
+  main { padding:0 26px 40px; overflow:auto; }
+  .tabs { display:flex; gap:6px; margin-bottom:12px; align-items:center; padding-top:16px; }
   .tabs button.on { border-color:var(--acc); background:#26334a; }
   #chip { margin-left:auto; color:var(--dim); font-size:13px; }
   .ready { border-radius:8px; padding:6px 12px; margin-bottom:10px; font-size:13px; } .ready.no { background:#3a3314; color:#f2d98a; } .ready.yes { background:#14301f; color:#bfe8d1; }
   .head { display:flex; gap:12px; align-items:baseline; margin-bottom:10px; color:var(--dim); font-size:13px; flex-wrap:wrap; }
   .head b { color:var(--fg); font-size:16px; }
+  /* owner 2026-12-12: the clip header + decision buttons stick to the top while the takes scroll */
+  .topbar { position:sticky; top:0; z-index:6; background:var(--bg); margin:0 -26px 10px; padding:8px 26px 6px; border-bottom:1px solid var(--line); box-shadow:0 10px 16px -12px #000; }
+  .topbar .head { margin-bottom:6px; }
+  .topbar .chips { margin-bottom:0; }
+  .chips .resetbtn { margin:0 0 0 auto; font-size:13px; padding:6px 10px; }
   .texts { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px 14px; }
   .texts div { padding:7px 0; border-bottom:1px solid var(--line); } .texts div:last-child { border-bottom:none; }
   .texts small { display:block; color:var(--dim); font-size:12px; } .texts .hu { font-size:20px; } .texts .tts { font-family:ui-monospace, monospace; font-size:13px; color:#c9d1d9; }
@@ -255,33 +260,30 @@ function renderCard(){
   if (auto) root.append(el("div", "ready yes", "🤖 " + (v.comment || "Automatikusan a normál sorból származtatva") + " (jóváhagyott; ha eltérsz tőle, mentsd el a saját döntésedet)"));
   const rd = ready[c.speaker];
   if (rd && !rd.ready && rd.reason) root.append(el("div", "ready no", `${c.speaker}: ${rd.reason}`));
+  // owner 2026-12-12: the header and the decision buttons are one sticky bar, so they stay reachable while scrolling to the takes
+  const top = el("div", "topbar");
   const head = el("div", "head");
   head.append(el("b", null, c.id), `${cur + 1} / ${view.length}`, `eredeti hossz ${c.dur || "–"} s`, `magyar ${c.huDur ?? "–"} s`, `🎧 ${listens[c.id] || 0}×`);
-  root.append(head);
-  if (locked) root.append(el("div", "ready yes", "Végleges – nem módosítható."));
+  top.append(head);
+  if (locked) top.append(el("div", "ready yes", "Végleges – nem módosítható."));
   else {
-    const dec = el("div", "decide" + (live() ? "" : " off"));
-    dec.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Rendben? Zöld gomb. Hibás? Kattints a hibára, vagy írd le, mi a gond."));
+    const act = el("div", "chips");
     if (!c.suggested) {
-      const chips = el("div", "chips");
       const fault = draft.comment.trim() !== "" || [...draft.tags].some(t => !isPick(t));
       const ok = el("span", "chip ok" + (v?.verdict === "accept" && !fault && !fresh ? " on" : ""), "✓ Rendben");
       ok.onclick = () => {                              // approve: no fault, the clip counts as heard and accepted
         [...draft.tags].filter(t => !isPick(t)).forEach(t => draft.tags.delete(t));
         draft.comment = ""; played.add(c.id); pending = true; flushSave(); renderCard();
       };
-      chips.append(ok);
+      act.append(ok);
       CHIPS.forEach(([tag, cls, label]) => {
         const ch = el("span", "chip " + cls + (draft.tags.has(tag) ? " on" : ""), label);
         ch.onclick = () => { draft.tags.has(tag) ? draft.tags.delete(tag) : draft.tags.add(tag); ch.classList.toggle("on"); scheduleSave(true); };
-        chips.append(ch);
+        act.append(ch);
       });
-      dec.append(chips);
     }
-    const ta = el("textarea"); ta.id = "comment"; ta.rows = 2; ta.placeholder = c.suggested ? "pl. magyar legyen" : "Ha egyik gomb sem fedi: mi a hiba? (pl. „a »siker« szót »sziker«-nek mondja”, „vékony a hang”, „kétszer mondja”)";
-    ta.value = draft.comment; ta.oninput = () => { draft.comment = ta.value; scheduleSave(false); }; ta.onblur = flushSave;
-    const ss = el("div", "savestate", v && !fresh ? "Mentve ✓" : ""); ss.id = "saveState";
-    const rb = el("button", "resetbtn", "↺ Szavazat reset (vissza „nem hallgatott” állapotba)");
+    const rb = el("button", "resetbtn", "↺ Szavazat reset");
+    rb.title = "Vissza „nem hallgatott” állapotba";
     rb.onclick = async () => {
       played.delete(c.id); draft.tags.clear(); draft.comment = ""; pending = false; clearTimeout(saveTimer);
       delete verdicts[c.id];
@@ -289,9 +291,17 @@ function renderCard(){
       catch (e) { toast("Nem sikerült: " + e.message); }
       updateRow(c.id); progress(); renderCard();
     };
-    dec.append(ta, ss, rb);
-    root.append(dec);
+    act.append(rb);
+    top.append(act);
+    root.append(top);
+    const ta = el("textarea"); ta.id = "comment"; ta.rows = 2; ta.placeholder = c.suggested ? "pl. magyar legyen" : "Ha egyik gomb sem fedi: mi a hiba? (pl. „a »siker« szót »sziker«-nek mondja”, „vékony a hang”, „kétszer mondja”)";
+    ta.value = draft.comment; ta.oninput = () => { draft.comment = ta.value; scheduleSave(false); }; ta.onblur = flushSave;
+    const ss = el("div", "savestate", v && !fresh ? "Mentve ✓" : ""); ss.id = "saveState";
+    const nb = el("div", "decide");
+    nb.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Rendben? Zöld gomb. Hibás? Kattints a hibára, vagy írd le, mi a gond."), ta, ss);
+    root.append(nb);
   }
+  if (locked) root.append(top);
 
   // szövegek: eredeti angol, magyar (tagek nélkül), a TTS-bemenet (tagekkel)
   const tx = el("div", "texts");
