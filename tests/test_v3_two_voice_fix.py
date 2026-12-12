@@ -1,0 +1,193 @@
+"""Tests for run.v3_two_voice_fix: the segment-wise renderer of the two-voice Mann Brothers clips (fake engine, no GPU)."""
+
+from __future__ import annotations
+
+import json
+import sys
+import wave
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from run import v3_two_voice_fix as tf  # noqa: E402
+
+
+def write_wav(path: Path, level: int, seconds: float = 0.2, rate: int = 48000) -> Path:
+    import struct
+    path.parent.mkdir(parents=True, exist_ok=True)
+    n = int(rate * seconds)
+    with wave.open(str(path), "wb") as fh:
+        fh.setnchannels(1); fh.setsampwidth(2); fh.setframerate(rate)
+        fh.writeframes(struct.pack(f"<{n}h", *([level] * n)))
+    return path
+
+
+def read_wav(path: Path):
+    with wave.open(str(path), "rb") as fh:
+        return fh.getframerate(), fh.getnframes(), fh.readframes(fh.getnframes())
+
+
+# ---------------------------------------------------------------- pure parts
+
+def test_segments_split_on_markers_and_keep_tags_with_their_voice():
+    text = "<redmond> [worried] Varázslatok! <blutarch> [angry] Ne higgyenek!"
+    assert tf.segments(text, "mann_brothers") == [
+        ("redmond", " [worried] Varázslatok! "), ("blutarch", " [angry] Ne higgyenek!")]
+
+
+def test_segments_without_markers_use_the_default_voice():
+    assert tf.segments("Egyszerű szöveg.", "mann_brothers") == [("mann_brothers", "Egyszerű szöveg.")]
+    assert tf.segments("<redmond> Csak egy.", "mann_brothers") == [("redmond", " Csak egy.")]
+
+
+def test_segments_keep_unknown_markers_and_drop_empty_pieces():
+    text = "<redmond> <zepheniah> Szöveg <blutarch><blutarch> Másik"
+    got = tf.segments(text, "mann_brothers")
+    assert got[0] == ("redmond", " <zepheniah> Szöveg ")
+    assert got[-1][0] == "blutarch" and "Másik" in got[-1][1]
+
+
+def test_sub_rows_have_unique_ids_paths_and_voices():
+    row = {"id": "MB-0001", "speaker": "mann_brothers", "path": "sound/vo/halloween_mann_brothers/a01.mp3"}
+    texts = {"K": "<redmond> [w] Egy. <blutarch> [a] Kettő.", "L": "<redmond> Más. <blutarch> Harmadik."}
+    subs = tf.build_subs(row, texts)
+    ids = [s["id"] for s in subs]
+    assert len(ids) == len(set(ids)) == 4
+    assert {s["speaker"] for s in subs} == {"redmond", "blutarch"}
+    paths = [s["path"] for s in subs]
+    assert len(paths) == len(set(paths))
+    assert all(p.startswith("sound/vo/") and p.endswith(".mp3") for p in paths)
+    assert [(s["label"], s["seg"]) for s in subs] == [("K", 0), ("K", 1), ("L", 0), ("L", 1)]
+
+
+def test_sub_rows_of_a_single_voice_row_keep_the_row_voice():
+    row = {"id": "MB-0027", "speaker": "mann_brothers", "path": "sound/vo/halloween_mann_brothers/z01.mp3"}
+    subs = tf.build_subs(row, {"K": "Egyszerű mondat."})
+    assert [s["speaker"] for s in subs] == ["mann_brothers"]
+    assert subs[0]["id"] == "MB-0027-K-s0"
+
+
+def test_concat_wavs_joins_in_order_with_a_short_fade():
+    a, b, out = Path("/tmp/tv_a.wav"), Path("/tmp/tv_b.wav"), Path("/tmp/tv_out.wav")
+    write_wav(a, 1000); write_wav(b, 5000)
+    tf.concat_wavs([a, b], out, fade_ms=100)
+    rate, frames, data = read_wav(out)
+    assert rate == 48000
+    assert frames == 2 * 9600 - 4800            # two clips minus one 100 ms fade
+    assert data[:4] == b"\xe8\x03\xe8\x03"      # the first two samples are clip a's
+
+
+def test_concat_wavs_refuses_mixed_rates(tmp_path):
+    a, b = write_wav(tmp_path / "a.wav", 10), write_wav(tmp_path / "b.wav", 20, rate=16000)
+    with pytest.raises(ValueError):
+        tf.concat_wavs([a, b], tmp_path / "o.wav")
+
+
+# ---------------------------------------------------------------- the batch run (fake engine)
+
+class FakeTts:
+    def synthesize(self, plans, *, staging_dir, **kw):
+        out = {}
+        for p in plans:
+            write_wav(Path(p["target"]), 2000)
+            out[f"{p['line_id']}~{p['label']}"] = {"ok": True, "path": str(p["target"]),
+                                                   "duration_s": 0.2, "error": ""}
+        return out
+
+
+def fake_run_cmd(cmd):
+    import shutil
+    if any("run.v3_gate" in c for c in cmd):
+        src = Path(cmd[cmd.index("--out") + 1] if "--takes" not in cmd else cmd[cmd.index("--takes") + 1])
+        takes = json.loads(Path(cmd[cmd.index("--takes") + 1]).read_text())
+        dst = Path(cmd[cmd.index("--out") + 1])
+        dst.write_text(json.dumps({t["take_id"]: {"verdict": "ok", "hyp": "x", "wer": 0.1, "duration_s": 0.2}
+                                   for t in takes}))
+        return 0
+    if any("pipeline.rvc_batch" in c for c in cmd):
+        speaker = cmd[cmd.index("--speaker") + 1]
+        lines = Path(cmd[cmd.index("--lines") + 1]); tts_root = Path(cmd[cmd.index("--tts-root") + 1])
+        out_root = Path(cmd[cmd.index("--out-root") + 1])
+        import csv as _csv
+        for row in _csv.DictReader(lines.open(), delimiter="\t"):
+            rel = row["path"].removeprefix("sound/vo/").rsplit(".", 1)[0] + ".wav"
+            src, dst = tts_root / speaker / rel, out_root / speaker / rel
+            if src.is_file():
+                dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy(src, dst)
+        return 0
+    if any("pipeline.voice_isolator" in c for c in cmd):
+        speaker = cmd[cmd.index("--speaker") + 1]
+        src = Path(cmd[cmd.index("--src-root") + 1]) / speaker
+        dst = Path(cmd[cmd.index("--dst-root") + 1]) / speaker
+        for f in src.rglob("*.wav"):
+            dst = dst / f.relative_to(src)
+            dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, dst)
+        return 0
+    if any("run.preview_master" in c for c in cmd):
+        speaker = cmd[cmd.index("--speaker") + 1]
+        src = Path(cmd[cmd.index("--src") + 1]) / speaker
+        out = Path(cmd[cmd.index("--out") + 1]) / speaker
+        for f in src.glob("**/*.wav"):
+            dst = out / f.relative_to(src)
+            dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, dst)
+        return 0
+    return 0
+
+
+@pytest.fixture()
+def ctx(tmp_path):
+    from run.v3_steps import Ctx
+    rows = {}
+    for i, (rid, text) in enumerate([("MB-0001", "<redmond> [w] Egy. <blutarch> [a] Kettő."),
+                                     ("MB-0027", "Egyszerű mondat.")]):
+        rows[rid] = {"id": rid, "speaker": "mann_brothers", "category": "speech",
+                     "path": f"sound/vo/halloween_mann_brothers/clip{i}.mp3",
+                     "tts_text": text, "text_a": text, "text_b": text,
+                     "original_duration_sec": "2.0"}
+    c = Ctx(root=tmp_path / "v3", rows=rows, py={"rvc": Path(sys.executable), "iso": Path(sys.executable),
+                                                 "main": Path(sys.executable)},
+            tts_mod=FakeTts(), run_cmd=fake_run_cmd, candidates_json=tmp_path / "cands.json",
+            check_files=False)
+    c.table = list(rows.values())
+    return c
+
+
+def test_run_fix_batch_renders_segments_and_concats(ctx, tmp_path):
+    from run.v3_plan import Batch
+    from run import v3_chain
+    batch = Batch("fix-mann_brothers-000", "mann_brothers", ("MB-0001", "MB-0027"))
+    wd = tmp_path / "v3" / "batches" / batch.id
+    tf.run_fix_batch(batch, ctx, wd, stop=lambda: False)
+    assert (wd / "ready.done").is_file()
+    entries = json.loads((wd / "entries.json").read_text())
+    assert sorted(entries) == ["MB-0001", "MB-0027"]
+    for label in "KLMNO":
+        wav = ctx.root / "mastered" / label / "mann_brothers" / "halloween_mann_brothers" / f"clip0.wav"
+        assert wav.is_file(), label
+        rate, frames, _ = read_wav(wav)
+        assert frames > 9600                      # the two segments of MB-0001 joined
+        take = next(x for x in entries["MB-0001"]["takes"] if x["label"] == label)
+        assert take["wav"] == str(wav)
+    # the single-voice row keeps one segment: its mastered file is the segment itself
+    assert (ctx.root / "mastered" / "K" / "mann_brothers" / "halloween_mann_brothers" / "clip1.wav").is_file()
+    # the dashboard entries were merged
+    cands = json.loads((tmp_path / "cands.json").read_text())
+    assert set(cands) == {"MB-0001", "MB-0027"}
+    # a second call does nothing (ready.done)
+    before = (wd / "entries.json").read_text()
+    tf.run_fix_batch(batch, ctx, wd, stop=lambda: False)
+    assert (wd / "entries.json").read_text() == before
+
+
+def test_run_fix_batch_is_resumable(ctx, tmp_path):
+    from run.v3_plan import Batch
+    batch = Batch("fix-mann_brothers-000", "mann_brothers", ("MB-0001",))
+    wd = tmp_path / "v3" / "batches" / batch.id
+    wd.mkdir(parents=True)
+    tf.run_fix_batch(batch, ctx, wd, stop=lambda: False)
+    tts = json.loads((wd / "tts.json").read_text())
+    assert len(tts) == 2 * 15                    # two segments x fifteen takes
+    assert all(v["ok"] for v in tts.values())

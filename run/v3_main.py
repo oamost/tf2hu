@@ -68,7 +68,7 @@ def _ctx(root: Path, candidates: Path):
 
 def build_actions() -> dict:
     from common import paths
-    from run import pron_v3_words, v3_actions, v3_chain, v3_fixplan, v3_plan, v3_steps, v3_swaps
+    from run import pron_v3_words, v3_actions, v3_chain, v3_fixplan, v3_plan, v3_steps, v3_swaps, v3_two_voice_fix
     mk = paths.STATE / "v3"
 
     def armed() -> bool:
@@ -82,6 +82,11 @@ def build_actions() -> dict:
         if problems:
             raise RuntimeError("frozen plan drift: " + "; ".join(problems[:3]))
         ctx.plan = plan
+        for batch in v3_two_voice_fix.pending_batches(plan):     # the two-voice fix runs before everything else
+            wd = v3_chain.batch_dir(batch, ctx.root)
+            summary = v3_two_voice_fix.run_fix_batch(batch, ctx, wd, stop=lambda: not armed())
+            if summary.get("stopped"):
+                return {"ready": [], "failed": [], "stopped": "stop"}
         return v3_chain.run_all(plan, ctx.root, v3_steps.make_steps(ctx), stop=lambda: not armed())
 
     def preflight() -> list[str]:
@@ -236,6 +241,12 @@ def _start(mk: Path, stop_qwen: bool, mode: str = "run") -> int:
     busy = v3_actions.gpu_busy()
     if busy:
         print(f"REFUSED: {busy} (close it first)"); return 2
+    from run import finalize_v3                                     # the owner's locked list (idempotent)
+    locked = finalize_v3.finalize(finalize_v3.all_speakers(paths.STATE / "review" / "review.db"),
+                                  root=paths.DATA / "v3", db=paths.STATE / "review" / "review.db",
+                                  table=paths.STATE / "lines.tsv",
+                                  keep_file=paths.ROOT / "mapping" / "keep_original.tsv")
+    print(f"locked: {locked['accepted']} accepted + {locked['keep_original']} keep_original clips")
     state = mk / "autopilot.json"
     if state.is_file():                                     # a halted run continues after the cause was fixed
         d = json.loads(state.read_text(encoding="utf-8"))
@@ -325,6 +336,8 @@ def main(argv=None) -> int:
                 print(f"REFUSED: {fixes_path} does not exist"); return 2
             data = json.loads(fixes_path.read_text(encoding="utf-8"))
             fixes = [Batch(id=e["id"], speaker=e["speaker"], ids=tuple(e["ids"])) for e in data.get("batches", [])]
+            existing = {b.id for b in v3_fixplan.load(plan_file)}     # idempotent: already added batches are skipped
+            fixes = [b for b in fixes if b.id not in existing]
             plan = v3_fixplan.add_fix_batches(plan_file, fixes)
             print(f"added {len(fixes)} fix batches; plan now {len(plan)} batches")
     else:                                                    # run: the loop itself (spawned by start only)
