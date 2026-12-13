@@ -34,7 +34,7 @@ Lépésről lépésre: **[docs/PIPELINE-V3.md](docs/PIPELINE-V3.md)**; terv: `do
 
 **A generálás fut** (pid 1078081, 2026-12-09 óta): az 1. fázis **153/251** kötegnél tart (most scout-002), a 2. fázis **0/35**, a 3. fázis hátra van.
 Az utolsó 12 köteg ~**23 perc/köteg** volt, ezért az 1–2. fázisra még nagyjából **2 nap GPU** kell, utána a 3. fázis (sokkal gyorsabb) következik.
-Eddig **4 813** klip készült el (masteringgel), ebből **3 942 zárolt** (végleges, SHA-256), **648 nyitott owner-elutasítás**, **223 kész, de még nem hallgatott** (szürke). A véglegesített klipek száma összesen **5 322** (a 3 942 gyártott mellett 1 380 soha nem gyártott „angolul marad" sor is végleges).
+Eddig **4 973** klip készült el (masteringgel), ebből **4 150 zárolt** (végleges, SHA-256), **684 nyitott owner-elutasítás**, **139 kész, de még nem hallgatott** (szürke). A véglegesített klipek száma összesen **5 530** (a 4 150 gyártott mellett 1 380 soha nem gyártott „angolul marad" sor is végleges).
 
 Két javítás lefutott: `fix-mann_brothers-000` (28 kétszereplős klip, szegmensenkénti renderelés) és a három bombinomicon köteg,
 `fix-bombinomicon-000..002` (32+32+8 = 72 klip, merasmusból átsorolva); a regenerált klipek régi verdiktjei törlődnek (`run/v3_steps.py: step_ready`), így újra szürkék, a `verdict_log` megőrzi az előzményt.
@@ -69,13 +69,13 @@ szócsere (`mapping/pron_swaps.tsv`). **Lemez (2026-12-12):** a `/data` 268 GB s
 | pauling | 343 | 0 | 343 | 306 | 37 | 0 | 0 | 0 |
 | pyro | 322 | 135 | 97 | 89 | 8 | 0 | 6 | 84 |
 | redmond | 111 | 0 | 111 | 103 | 8 | 0 | 0 | 0 |
-| scout | 1768 | 174 | 319 | 89 | 7 | 223 | 834 | 441 |
+| scout | 1768 | 174 | 479 | 297 | 43 | 139 | 674 | 441 |
 | sfx | 44 | 44 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sniper | 1313 | 103 | 0 | 0 | 0 | 0 | 872 | 338 |
 | soldier | 1452 | 193 | 0 | 0 | 0 | 0 | 831 | 428 |
 | spy | 946 | 117 | 0 | 0 | 0 | 0 | 702 | 127 |
 | wheatley | 231 | 7 | 0 | 0 | 0 | 0 | 217 | 0 |
-| ÖSSZESEN | 12728 | 1526 | 4813 | 3942 | 648 | 223 | 3767 | 2592 |
+| ÖSSZESEN | 12728 | 1526 | 4973 | 4150 | 684 | 139 | 3607 | 2592 |
 
 Jelmagyarázat: **Angolul marad** = `rule=copy` sor (az eredeti angol szól); **Gyártott klip** = masteringelt klip a `candidates.json`-ban; **Zárolt** = a gyártott klipből véglegesített (`finals`, SHA-256; a soha nem gyártott angolul maradó sorok nincsenek
 benne); **Elutasítva** = nyitott owner-elutasítás; **Nem hallgatott** = szürke, kész de nincs verdikt; **Hátralévő TTS** = a fagyott tervben lévő,
@@ -192,7 +192,7 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 |---|---|---|
 | V3.1 | 1. fázis: normál beszéd, fix ábécé-sorrend, soronként 15 take | **folyamatban (153/251)** |
 | V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **sorban (0/35)** |
-| V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (3 942 zárolt gyártott klip, összesen 5 322 végleges, 648 nyitott elutasítás, 223 nem hallgatott) |
+| V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (4 150 zárolt gyártott klip, összesen 5 530 végleges, 684 nyitott elutasítás, 139 nem hallgatott) |
 | V3.4 | A nyitott elutasítások javítása javítókötegekkel | todo |
 | V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (a normál meghallgatás után) |
 | V3.6 | Kódolás az eredeti formátumra és overlay-telepítés `tf/custom/tf2hu_hungarian_vo` alá; **telepítés előtt owner jóváhagyás** | todo |
