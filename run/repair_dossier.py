@@ -23,7 +23,7 @@ from pathlib import Path
 
 PLANNED = "ABCDEFGHIJ"          # the ten planned takes; K-O are the five old "original" takes
 FIELDS = ("id", "speaker", "path", "en", "hu", "tags", "dur", "timing_risk", "rejected_take", "gate_pass", "missed", "dups",
-          "en_lufs", "en_rate", "en_mmax", "owner_note")
+          "en_lufs", "en_rate", "en_mmax", "style", "whisper", "owner_note")
 
 
 def norm(text: str) -> str:
@@ -60,9 +60,11 @@ def dup_groups(rows: dict[str, dict], status: dict[str, str]) -> dict[str, list[
     return out
 
 
-def build(ids, rows, cands, english, cues, status, taken, notes=None) -> list[dict]:
+def build(ids, rows, cands, english, cues, status, taken, notes=None, whisper=None, styles=None) -> list[dict]:
     """One record per id (see FIELDS); ``taken`` = {id: label of the rejected take}, ``status`` = {id: final|rejected|accepted|open}."""
     notes = notes or {}
+    whisper = whisper or {}
+    styles = styles or {}
     dups = dup_groups(rows, status)
     out = []
     for cid in ids:
@@ -79,6 +81,7 @@ def build(ids, rows, cands, english, cues, status, taken, notes=None) -> list[di
             "missed": ";".join(f"{w}:{n}" for w, n in miss),
             "dups": ";".join(f"{o}:{s}" for o, s in dups.get(cid, [])),
             "en_lufs": cue.get("en_lufs", ""), "en_rate": cue.get("en_rate", ""), "en_mmax": cue.get("en_mmax", ""),
+            "style": styles.get(cid, ""), "whisper": whisper.get(cid, ""),
             "owner_note": notes.get(cid, ""),
         })
     return out
@@ -138,7 +141,13 @@ def main(argv=None) -> int:
     taken = {cid: chosen_label(cid, verdicts[cid][1], installed) or "" for cid in rejects if cid in verdicts}
     notes = {cid: verdicts[cid][2] for cid in rejects if cid in verdicts and verdicts[cid][2].strip()}
     ids = sorted(cid for cid in rejects if cid in rows and (not args.speaker or rows[cid].get("speaker") in args.speaker))
-    files = write(build(ids, rows, cands, english, cues, status, taken, notes), args.out)
+    wc = _tsv(paths.STATE / "repair" / "r1" / "whisper_cues.tsv", "id")
+    whisper = {cid: f"{r['score']}/{r['class']}" for cid, r in wc.items() if r.get("score")}
+    try:
+        styles = {r[0]: r[1] for r in db.execute("SELECT clip_id, style FROM original_style")}     # the owner's ear (dashboard chips)
+    except sqlite3.OperationalError:
+        styles = {}
+    files = write(build(ids, rows, cands, english, cues, status, taken, notes, whisper, styles), args.out)
     print(f"{len(ids)} rejected lines -> {len(files)} dossier files in {args.out}")
     return 0
 

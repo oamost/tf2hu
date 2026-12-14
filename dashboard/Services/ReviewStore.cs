@@ -41,6 +41,8 @@ public class ReviewStore
                   CREATE TABLE IF NOT EXISTS fix_request_log(
                     id INTEGER PRIMARY KEY AUTOINCREMENT, clip_id TEXT NOT NULL, speaker TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '',
                     variants TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, at TEXT NOT NULL);
+                  CREATE TABLE IF NOT EXISTS original_style(
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, style TEXT NOT NULL, at TEXT NOT NULL);
                   CREATE TABLE IF NOT EXISTS listens2(
                     clip_id TEXT NOT NULL, speaker TEXT NOT NULL, which TEXT NOT NULL CHECK(which IN ('en','hu')), seconds REAL NOT NULL, at TEXT NOT NULL);");
     }
@@ -173,6 +175,41 @@ public class ReviewStore
         using var r = cmd.ExecuteReader();
         while (r.Read()) result[r.GetString(0)] = new Final(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4));
         return result;
+    }
+
+    public static readonly string[] Styles = { "whisper", "mutter", "normal", "shout" };
+
+    /// <summary>The owner's ear: how the English ORIGINAL of a clip is delivered (whisper | mutter | normal | shout), by clip id.</summary>
+    public Dictionary<string, string> OriginalStyles()
+    {
+        var result = new Dictionary<string, string>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT clip_id, style FROM original_style";
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) result[r.GetString(0)] = r.GetString(1);
+        return result;
+    }
+
+    /// <summary>Sets (or, with an empty style, clears) the delivery style of a clip's English original.</summary>
+    public string SetOriginalStyle(string id, string speaker, string style)
+    {
+        if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("id required");
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        if (string.IsNullOrEmpty(style))
+        {
+            cmd.CommandText = "DELETE FROM original_style WHERE clip_id=$id"; cmd.Parameters.AddWithValue("$id", id);
+            cmd.ExecuteNonQuery();
+            return "";
+        }
+        if (!Styles.Contains(style)) throw new ArgumentException("style must be one of " + string.Join(", ", Styles));
+        cmd.CommandText = @"INSERT INTO original_style(clip_id, speaker, style, at) VALUES($id,$sp,$st,$at)
+                            ON CONFLICT(clip_id) DO UPDATE SET speaker=$sp, style=$st, at=$at";
+        cmd.Parameters.AddWithValue("$id", id); cmd.Parameters.AddWithValue("$sp", speaker ?? ""); cmd.Parameters.AddWithValue("$st", style);
+        cmd.Parameters.AddWithValue("$at", DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz"));
+        cmd.ExecuteNonQuery();
+        return style;
     }
 
     /// <summary>The open fix requests (the owner's text about a rejected clip, yellow in the dashboard), by clip id.</summary>

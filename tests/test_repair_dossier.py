@@ -57,3 +57,9 @@ def test_write_makes_one_tsv_per_speaker(tmp_path):
     paths = rd.write(recs, tmp_path)
     assert sorted(p.name for p in paths) == ["engineer.tsv", "scout.tsv"]
     assert "E-1" in (tmp_path / "engineer.tsv").read_text(encoding="utf-8")
+
+
+def test_build_carries_the_owners_ear_and_the_whisper_hint():
+    rows = {"E-1": {"speaker": "engineer", "path": "p.mp3", "hungarian": "Szó.", "tags": "", "original_duration_sec": "1.0", "timing_risk": "LOW"}}
+    out = rd.build(["E-1"], rows, {}, {}, {}, {"E-1": "rejected"}, {}, whisper={"E-1": "0.46/whisper"}, styles={"E-1": "whisper"})
+    assert out[0]["style"] == "whisper" and out[0]["whisper"] == "0.46/whisper"

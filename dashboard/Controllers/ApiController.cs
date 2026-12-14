@@ -39,6 +39,17 @@ public class ApiController : Controller
     [HttpGet("/api/meta")]
     public IActionResult Meta() => Json(new { gameVpk = _p.GameVpk, inputRoot = Path.Combine(_p.Data, "input") });
 
+    [HttpGet("/api/style")]
+    public IActionResult OriginalStyles() => Json(_store.OriginalStyles());
+
+    /// <summary>The owner's ear: the delivery style of the English original (whisper | mutter | normal | shout; empty clears it).</summary>
+    [HttpPost("/api/style")]
+    public IActionResult SetOriginalStyle([FromBody] StyleInput input)
+    {
+        try { return Json(new { id = input.Id, style = _store.SetOriginalStyle(input.Id, input.Speaker, input.Style) }); }
+        catch (ArgumentException e) { return BadRequest(new { error = e.Message }); }
+    }
+
     [HttpGet("/api/fixreq")]
     public IActionResult FixRequests() => Json(_store.FixRequests());
 

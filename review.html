@@ -186,6 +186,10 @@
   #pairHost .pair .bar button { padding:3px 9px; font-size:12px; border-radius:7px; }
   #pairHost .pair .bar .chip { padding:2px 9px; font-size:12px; font-weight:600; border-width:1px; margin-left:auto; }
   #pairHost .pair .state { font-size:11px; color:var(--dim); }
+  .rfstyle { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--dim); }
+  .rfstyle .chip { padding:3px 12px; font-size:12.5px; border-width:1px; font-weight:600; border-color:var(--line); color:var(--fg); background:#0f1217; }
+  .rfstyle .chip.on { background:#26334a; border-color:var(--acc); }
+  .badge.st { border-color:transparent; font-size:13px; padding:0 3px; }
   .pbrk { color:var(--dim); font-size:11px; letter-spacing:.1px; font-variant-numeric:tabular-nums; margin-top:-3px; }
 </style>
 </head>
@@ -202,6 +206,7 @@
       <option value="all">Minden elutasított</option>
       <option value="none">Még nincs kérés (piros)</option>
       <option value="requested">Kérve (sárga)</option>
+      <option value="nostyle">Nincs megjelölve az eredeti hangja</option>
     </select>
     <select id="fViewSp" style="display:none; grid-column:1 / -1" title="Csak az adott beszélő klipjei (végleges és elutasított nézetben)"><option value="all">Minden beszélő</option></select>
     <input type="text" id="fSearch" placeholder="Keresés (szöveg vagy azonosító)">
@@ -231,7 +236,7 @@ const isPick = t => typeof t === "string" && t.startsWith("változat:");
 const ORIG_TAKES = "KLMNO";
 const origNum = v => (typeof v === "string" && v.length === 1 && ORIG_TAKES.includes(v)) ? ORIG_TAKES.indexOf(v) + 1 : 0;
 let clips = [], verdicts = {}, fixes = {}, finals = {}, rejects = {}, fixreq = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
-let meta = {};                                                         // /api/meta: where the original audio lives (game install)
+let meta = {}, styles = {};                                                         // /api/meta: where the original audio lives (game install)
 const srcPath = c => (meta.gameVpk ? meta.gameVpk + " › " : "") + c.path;   // owner 2026-12-14: the original audio file of the game install is shown everywhere
 const live = () => true;   // owner 2026-12-09: the view-only mode is gone, decisions and listening are always saved
 let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve(), played = new Set();
@@ -280,8 +285,8 @@ function fillViewSpeakers(kind){
 }
 
 async function load(){
-  [clips, verdicts, fixes, finals, rejects, fixreq, listens, ready, meta] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"),
-    api("/api/rejects").catch(() => ({})), api("/api/fixreq").catch(() => ({})), api("/api/listens"), api("/api/ready"), api("/api/meta").catch(() => ({}))]);   // a régi szerveren még nincs /api/rejects: akkor üres
+  [clips, verdicts, fixes, finals, rejects, fixreq, listens, ready, meta, styles] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"),
+    api("/api/rejects").catch(() => ({})), api("/api/fixreq").catch(() => ({})), api("/api/listens"), api("/api/ready"), api("/api/meta").catch(() => ({})), api("/api/style").catch(() => ({}))]);   // a régi szerveren még nincs /api/rejects: akkor üres
   const speakers = [...new Set([...clips.map(c => c.speaker), ...Object.keys(ready)])].sort();      // every speaker of the pipeline, also those without audio yet
   const lockOpt = el("option", null, "✔ Végleges (locked)"); lockOpt.value = "__locked__";   // read-only view of the finalized clips, FIRST in the list
   const rejOpt = el("option", null, "✗ Elutasitott (open)"); rejOpt.value = "__rejects__";   // owner 2026-12-14: the classified rejects, right under the locked view
@@ -292,6 +297,7 @@ async function load(){
   applyFilters(true);
 }
 
+const rqOk = (c, rq) => rq === "all" || (rq === "nostyle" ? !styles[c.id] : (rq === "requested") === !!fixreq[c.id]);
 function applyFilters(keepFirst){
   flushSave();
   const f = {sp:$("fSpeaker").value, kd:$("fKind").value, rq:$("fReq").value, q:$("fSearch").value.trim().toLowerCase()};
@@ -307,7 +313,7 @@ function applyFilters(keepFirst){
   const v = lockedView
       ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && match(c)).sort(bySpeaker)
       : rejectView
-      ? clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects") && match(c) && (f.rq === "all" || (f.rq === "requested") === !!fixreq[c.id])).sort(bySpeaker)     // owner 2026-12-14: the classified rejects left the normal list
+      ? clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects") && match(c) && rqOk(c, f.rq)).sort(bySpeaker)     // owner 2026-12-14: the classified rejects left the normal list
       : clips.filter(c => c.speaker === f.sp && c.engine !== "f5" && !finals[c.id] && !rejects[c.id]   // locked and rejected clips live in their own views only
       && (f.kd === "all" || (f.kd === "mvm") === !!c.mvm)
       && match(c));
@@ -333,7 +339,7 @@ function progress(){
     const all = clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects")), req = all.filter(c => !!fixreq[c.id]).length, tot = all.length || 1;
     const bar = el("div", "pbar");
     [["f", req], ["r", all.length - req]].forEach(([k, x]) => { const i = el("i", k); i.style.width = (100 * x / tot) + "%"; bar.append(i); });
-    box.replaceChildren(head("✗ Elutasitott (open)" + (viewSp.rejects !== "all" ? " · " + viewSp.rejects : ""), all.length + " klip"), el("div", "pbrk", `🟡 kérve ${req} · 🔴 még nincs kérés ${all.length - req}`), bar); return;
+    box.replaceChildren(head("✗ Elutasitott (open)" + (viewSp.rejects !== "all" ? " · " + viewSp.rejects : ""), all.length + " klip"), el("div", "pbrk", `🟡 kérve ${req} · 🔴 még nincs kérés ${all.length - req} · 🎙 hang jelölve ${all.filter(c => !!styles[c.id]).length}/${all.length}`), bar); return;
   }
   const pool = clips.filter(c => c.speaker === sp && !c.suggested && c.engine !== "f5");
   const n = {accepted:0, rejected:0, requested:0, relisten:0, open:0, final:0};
@@ -361,6 +367,7 @@ function renderList(){
     const nTake = (c.takes || []).filter(v => c.variants.includes(v)).length;   // owner 2026-12-12: only the A-J fix takes count (K-O "Eredeti 1-5" are not played)
     if (nTake > 1) d.append(el("span", "badge v", nTake + " változat"));
     if (fixreq[c.id]) d.append(el("span", "badge req", "🟡 kérve"));
+    if (styles[c.id]) d.append(el("span", "badge st", STYLE_ICON[styles[c.id]]));
     if (c.mvm) { const r = el("span", "badge w", "🤖 MvM"); r.title = "MvM robot-hang: az angol eredeti is robot-szűrős"; d.append(r); }
     if (c.thin) d.append(el("span", "badge w", "vékony?"));
     if (c.wflags) { const w = el("span", "badge w", "⚠ szó"); w.title = c.wflags; d.append(w); }
@@ -521,6 +528,31 @@ function nextOpenAfter(id){                                              // the 
   for (let k = 1; k < view.length; k++) { const c = view[(i + k) % view.length]; if (c.id !== id && !fixreq[c.id]) return c.id; }
   return null;
 }
+// owner 2026-12-14: the owner's ear: how is the English ORIGINAL delivered? (a hard input of the emotion tags in repair round R1)
+const STYLES = [["whisper", "🤫 suttogó"], ["mutter", "😶 motyogó"], ["normal", "💬 normál"], ["shout", "📣 kiabáló"]];
+const STYLE_ICON = {whisper: "🤫", mutter: "😶", normal: "💬", shout: "📣"};
+function styleRow(c){
+  const row = el("div", "rfstyle"), chips = {};
+  row.append(el("span", null, "Az angol eredeti hangja:"));
+  const paint = () => Object.entries(chips).forEach(([k, b]) => b.classList.toggle("on", styles[c.id] === k));
+  STYLES.forEach(([k, label]) => {
+    const b = el("span", "chip", label); chips[k] = b;
+    b.onclick = async () => {
+      const next = styles[c.id] === k ? "" : k;
+      try {
+        await api("/api/style", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id:c.id, speaker:c.speaker, style: next})});
+        if (next) styles[c.id] = next; else delete styles[c.id];
+        paint();
+        const r = document.querySelector(`.row[data-id="${CSS.escape(c.id)}"]`);
+        if (r) { r.querySelector(".badge.st")?.remove(); if (next) { const bd = el("span", "badge st", STYLE_ICON[next]); r.insertBefore(bd, r.querySelector(".badge.v, .badge.w, .badge.req") || null); } }
+        progress();
+      } catch (e) { toast("Nem sikerült: " + e.message); }
+    };
+    row.append(b);
+  });
+  paint();
+  return row;
+}
 function reqForm(c){
   const fr = fixreq[c.id], v = verdicts[c.id];
   // owner 2026-12-14: ONE text box (the fault and the wanted new takes together); it is stored in `reason`, `variants` stays empty
@@ -531,7 +563,7 @@ function reqForm(c){
   const st = el("span", "rfstate " + (fr ? "yes" : "no"), fr ? "🟡 kérve · " + String(fr.updatedAt).replace("T", " ").slice(0, 16) : "🔴 még nincs kérés"); st.style.marginLeft = "auto";
   info.append(el("b", null, c.id), el("span", null, `${cur + 1} / ${view.length}`), el("span", null, `eredeti ${c.dur || "–"} s`),
               el("span", null, `magyar ${c.huDur ?? "–"} s`), el("span", null, `🎧 ${listens[c.id] || 0}×`), st);
-  sec.append(info);
+  sec.append(info, styleRow(c));
   const tags = (v?.tags || []).filter(x => !isPick(x));
   if (v && (v.comment || tags.length)) sec.append(el("div", "rfctx", "Az eredeti elutasításod: " + [v.comment, tags.length ? "[" + tags.join(", ") + "]" : ""].filter(Boolean).join(" ")));
   const field = el("label", "rffield"), ta = el("textarea");
