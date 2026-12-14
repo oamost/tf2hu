@@ -16,7 +16,6 @@
 - The 32 MERAS-0178..0209 verdicts stayed red: `clear_verdicts` lived only in `v3_two_voice_fix.run_fix_batch`, and `pending_batches()` feeds it ONLY `fix-mann_brothers*` batches - the bombinomicon batch is a normal plan batch, so `v3_steps.step_ready` ran without it.
 - Cleared live via `POST /api/verdict` (32/32, 0 left; verdict_log keeps the history) -> grey "not heard" in the dashboard.
 - Fix DONE and pushed (`67f878c`): `clear_verdicts` lives in `v3_steps.py`, `step_ready` calls it for the batch's own entries (finals kept, verdict_log keeps the history) - every regenerated batch goes grey, not only the two-voice fix; the copy in run_fix_batch is gone. New test `test_step_ready_clears_the_verdicts_of_the_clips_it_regenerates` (RED->GREEN), suite 737 passed.
-- Note: the running chain imported the old code at 15:33; the change takes effect on the next `./v3.sh start`.
 
 ## 2026-12-12 ~15:20 - MB fix completed live; owner paused the chain; dashboard fixes (736 tests, build 0 errors)
 - Owner resumed (~14:15): the MB two-voice fix ran to completion (14:55, `done 28 errors=0` per label, entries + candidates.json updated, all markers). Owner paused 14:58 - the dashboard looked empty because it updates only on batch completion (the fix finished 3 min before the pause).
