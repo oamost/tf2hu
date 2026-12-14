@@ -44,7 +44,7 @@ Kiegészítések (javaslat): a) a **névmondás** (Blutarch, Redmond, Merasmus, 
 
 | # | Mit | Státusz |
 |---|---|---|
-| R1.1 | Adatgyűjtő (dosszié): soronként az angol, a mostani magyar, tagek, a take-ek gépi hallása, a félrehallott szavak, a duplikációs csoport, az érzelem-jelzők | todo |
+| R1.1 | Adatgyűjtő (dosszié): `python -m run.repair_dossier` → `$DATA/state/repair/r1/dossier/<beszélő>.tsv` (1 194 sor, 17 fájl): angol, magyar, tagek, elutasított take, kapu-átmenet, félrehallott szavak, duplikációk státusszal, akusztikus jelzők | **kész** (6 teszt) |
 | R1.2 | Akusztikus suttogás/kiabálás-jelző az angol eredetiből (CPU) | todo |
 | R1.3 | Szerzői formátum + `repair_check.py` + tesztek | todo |
 | R1.4 | **Szerzés (LLM):** generikus csoportok → névmondás → többi, beszélőnként kötegekben (≈30 sor/köteg), minden sor mély elemzéssel | todo |
