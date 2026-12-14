@@ -69,6 +69,7 @@
   .player.picked.last { border-color:#3ddc84; box-shadow:0 0 0 1px #3ddc84, 0 0 16px 3px rgba(255,213,74,.45); }
   /* owner 2026-12-12: the locked view shows only the English original + the finalized take, the latter with a green outline */
   .player.locked-final { outline:3px solid #3ddc84; outline-offset:-1px; background:#15291f; }
+  .player.rej-take { outline:3px solid #e5604d; outline-offset:-1px; background:#2a1714; }   /* owner 2026-12-14: the rejected take */
   .player small { color:var(--dim); display:block; font-size:12px; }
   .player button.pick.on { background:#1f4a38; border-color:var(--ok); }
   .decide { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:12px 0; }
@@ -91,6 +92,31 @@
   .decide.off { opacity:.45; pointer-events:none; }
   .resetbtn { margin-top:8px; font-size:13px; }
   .keys { color:var(--dim); font-size:12px; padding:8px 12px; border-top:1px solid var(--line); }
+  /* owner 2026-12-14: pie charts at the top of the "Vegleges" and "Elutasitott" views */
+  .charts { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:12px; margin-bottom:12px; }
+  .chart { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .chart h4 { margin:0 0 8px; font-size:13px; color:var(--dim); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .chart .body { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .pie { width:132px; height:132px; flex:none; }
+  .legend { display:grid; gap:3px; font-size:13px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:7px; }
+  .legend .n { color:var(--dim); }
+  /* owner 2026-12-14: the pair player (English + Hungarian) of the two read-only views */
+  .pair { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:12px; display:grid; gap:8px; }
+  .pair .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .pair .bar b { font-size:14px; }
+  .pair .state { color:var(--dim); font-size:13px; }
+  .pair .txt { font-size:13px; color:var(--dim); display:grid; gap:2px; }
+  .pair .txt .en { color:#9fc2f0; } .pair .txt .hu { color:var(--fg); }
+  .pair button.on { border-color:var(--ok); background:#1f4a38; }
+  /* owner 2026-12-14: the simplified per-speaker status line */
+  .pills { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0; align-items:center; }
+  .pill { font-size:12px; padding:2px 9px; border-radius:99px; border:1px solid var(--line); color:var(--dim); white-space:nowrap; }
+  .pill.ok { color:#bfe8d1; border-color:#2fa86d; background:#14301f; }
+  .pill.bad { color:#ffc9c0; border-color:#a3453a; background:#2a1714; }
+  .pill.wait { color:var(--fg); }
+  .pill.fin { color:#c9f5dc; border-color:#3ddc84; background:#15291f; }
+  .statusline { color:var(--dim); font-size:12px; margin-top:2px; }
 </style>
 </head>
 <body>
@@ -127,7 +153,7 @@ const isPick = t => typeof t === "string" && t.startsWith("változat:");
 // K-O: the five "original" takes (plain text: no word swap, no alternative emotion tags); A-J keep their letter
 const ORIG_TAKES = "KLMNO";
 const origNum = v => (typeof v === "string" && v.length === 1 && ORIG_TAKES.includes(v)) ? ORIG_TAKES.indexOf(v) + 1 : 0;
-let clips = [], verdicts = {}, fixes = {}, finals = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
+let clips = [], verdicts = {}, fixes = {}, finals = {}, rejects = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
 const live = () => true;   // owner 2026-12-09: the view-only mode is gone, decisions and listening are always saved
 let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve(), played = new Set();
 const $ = id => document.getElementById(id);
@@ -161,13 +187,15 @@ function finalTake(c){
 }
 
 async function load(){
-  [clips, verdicts, fixes, finals, listens, ready] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"), api("/api/listens"), api("/api/ready")]);
+  [clips, verdicts, fixes, finals, rejects, listens, ready] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"),
+    api("/api/rejects").catch(() => ({})), api("/api/listens"), api("/api/ready")]);   // a régi szerveren még nincs /api/rejects: akkor üres
   const speakers = [...new Set([...clips.map(c => c.speaker), ...Object.keys(ready)])].sort();      // every speaker of the pipeline, also those without audio yet
   const lockOpt = el("option", null, "✔ Végleges (locked)"); lockOpt.value = "__locked__";   // read-only view of the finalized clips, FIRST in the list
-  const sel = $("fSpeaker"); sel.replaceChildren(lockOpt, ...speakers.map(s => { const o = el("option", null, s + (ready[s] ? (ready[s].ready ? "  ✔" : "  …") : "")); o.value = s; return o; }));
+  const rejOpt = el("option", null, "✗ Elutasitott (open)"); rejOpt.value = "__rejects__";   // owner 2026-12-14: the classified rejects, right under the locked view
+  const sel = $("fSpeaker"); sel.replaceChildren(lockOpt, rejOpt, ...speakers.map(s => { const o = el("option", null, s + (ready[s] ? (ready[s].ready ? "  ✔" : "  …") : "")); o.value = s; return o; }));
   const saved = JSON.parse(localStorage.getItem("tf2hu_review_v2") || "{}");
   for (const [k, v] of Object.entries(saved)) { const e = $(k); if (e) e.value = v; }
-  if (sel.value !== "__locked__" && !speakers.includes(sel.value)) sel.value = speakers[0];   // keep the locked view across reloads
+  if (!["__locked__", "__rejects__"].includes(sel.value) && !speakers.includes(sel.value)) sel.value = speakers[0];   // keep a read-only view across reloads
   applyFilters(true);
 }
 
@@ -175,14 +203,18 @@ function applyFilters(keepFirst){
   flushSave();
   const f = {sp:$("fSpeaker").value, kd:$("fKind").value, q:$("fSearch").value.trim().toLowerCase()};
   localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fKind:f.kd, fSearch:$("fSearch").value}));
-  const lockedView = f.sp === "__locked__";   // read-only view: only the clips present in `finals`, sorted by speaker then id
-  $("fKind").style.display = lockedView ? "none" : "";   // owner 2026-12-12: the locked view keeps only the speaker dropdown
+  const lockedView = f.sp === "__locked__", rejectView = f.sp === "__rejects__";   // read-only views: only the clips present in `finals` / `rejects`, sorted by speaker then id
+  $("fKind").style.display = (lockedView || rejectView) ? "none" : "";   // owner 2026-12-12: the read-only views keep only the speaker dropdown
+  pairReset();                                                          // a view change stops the pair player and re-picks a random pair
+  const match = c => !f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q);
+  const bySpeaker = (a, b) => a.speaker.localeCompare(b.speaker) || a.id.localeCompare(b.id);
   const v = lockedView
-      ? clips.filter(c => !!finals[c.id] && (!f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q)))
-             .sort((a, b) => a.speaker.localeCompare(b.speaker) || a.id.localeCompare(b.id))
-      : clips.filter(c => c.speaker === f.sp && c.engine !== "f5" && !finals[c.id]   // locked clips live in the locked view only
+      ? clips.filter(c => !!finals[c.id] && match(c)).sort(bySpeaker)
+      : rejectView
+      ? clips.filter(c => !!rejects[c.id] && match(c)).sort(bySpeaker)     // owner 2026-12-14: the classified rejects left the normal list
+      : clips.filter(c => c.speaker === f.sp && c.engine !== "f5" && !finals[c.id] && !rejects[c.id]   // locked and rejected clips live in their own views only
       && (f.kd === "all" || (f.kd === "mvm") === !!c.mvm)
-      && (!f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q)));
+      && match(c));
   const prevId = view[cur]?.id;
   view = v;
   cur = keepFirst ? (view.length ? 0 : -1) : Math.max(view.findIndex(c => c.id === prevId), view.length ? 0 : -1);
@@ -194,21 +226,27 @@ function mvmCount(){
   return `${sp}: ${all.length} hang, ebből ${m} robot (MvM), ${all.length - m} normál`;
 }
 function progress(){
-  const sp = $("fSpeaker").value;
-  if (sp === "__locked__") {                                            // locked view: the counter shows how many clips are finalized
-    const box = $("progress"); box.replaceChildren(el("div", "meta", "✔ Végleges (locked): " + clips.filter(c => !!finals[c.id]).length + " klip")); return;
+  const sp = $("fSpeaker").value, box = $("progress");
+  if (sp === "__locked__" || sp === "__rejects__") {                     // read-only views: one plain counter
+    const n = sp === "__locked__" ? clips.filter(c => !!finals[c.id]).length : clips.filter(c => !!rejects[c.id]).length;
+    box.replaceChildren(el("div", "meta", (sp === "__locked__" ? "✔ Végleges (locked): " : "✗ Elutasitott (open): ") + n + " klip")); return;
   }
   const pool = clips.filter(c => c.speaker === sp && !c.suggested && c.engine !== "f5");
   const n = {accepted:0, rejected:0, relisten:0, open:0, final:0};
   pool.forEach(c => n[statusOf(c)]++);
   const tot = pool.length || 1, acc = n.accepted + n.final, pct = x => (100 * x / tot);
-  const box = $("progress"); box.replaceChildren();
   const bar = el("div", "pbar");
   [["a", acc], ["r", n.rejected], ["f", n.relisten]].forEach(([k, x]) => { const i = el("i", k); i.style.width = pct(x) + "%"; bar.append(i); });
-  const t = el("div"); t.append(el("b", null, `${Math.round(pct(acc + n.rejected + n.relisten))}% kész`),
-    ` · ✓ ${Math.round(pct(acc))}% rendben (${acc}) · ✗ ${Math.round(pct(n.rejected))}% hibás (${n.rejected}) · ${n.open} hátra · ${pool.length} klip`);
-  const mv = el("div", "meta", "🤖 " + mvmCount());
-  box.append(bar, t, mv);
+  // owner 2026-12-14: the per-speaker status line is now short pills instead of one long sentence
+  const pills = el("div", "pills");
+  pills.append(el("b", null, sp),
+    el("span", "pill ok", `✓ rendben ${n.accepted}`),
+    el("span", "pill bad", `✗ hibás ${n.rejected}`),
+    el("span", "pill wait", `hallgatásra ${n.open}`),
+    el("span", "pill fin", `✔ végleges ${n.final}`),
+    el("span", "pill", `összesen ${pool.length}`));
+  const line = el("div", "statusline", `${Math.round(pct(acc + n.rejected + n.relisten))}% megítélve · 🤖 ${mvmCount()}`);
+  box.replaceChildren(bar, pills, line);
 }
 function renderList(){
   progress();
@@ -233,7 +271,111 @@ function select(i){
 }
 const audioUrl = (c, v) => `/audio?id=${encodeURIComponent(c.id)}&v=${v}`;
 
-// ---- egyszerű, azonnal érthető mérők: hangszín és hangerő az eredeti angolhoz képest
+// ---- owner 2026-12-14: a "Végleges" és az "Elutasitott" nézet kördiagramja és véletlen páros lejátszója
+const roView = () => ["__locked__", "__rejects__"].includes($("fSpeaker").value);   // both views are read-only
+const PIE_COLORS = ["#5b9cf0", "#3fb27f", "#e0a83c", "#e5604d", "#a78bfa", "#38bdf8", "#f472b6", "#84cc16", "#fb923c", "#22d3ee", "#94a3b8", "#fbbf24"];
+function pie(slices){
+  const NS = "http://www.w3.org/2000/svg", tot = slices.reduce((a, s) => a + s.n, 0);
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 42 42"); svg.setAttribute("class", "pie");
+  const ring = document.createElementNS(NS, "circle");
+  ring.setAttribute("cx", "21"); ring.setAttribute("cy", "21"); ring.setAttribute("r", "15.9155");
+  ring.setAttribute("fill", "none"); ring.setAttribute("stroke", "#2c333d"); ring.setAttribute("stroke-width", "9");
+  svg.append(ring);
+  let off = 0;
+  slices.filter(s => s.n > 0).forEach(s => {
+    const part = 100 * s.n / (tot || 1), c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", "21"); c.setAttribute("cy", "21"); c.setAttribute("r", "15.9155");
+    c.setAttribute("fill", "none"); c.setAttribute("stroke", s.color); c.setAttribute("stroke-width", "9");
+    c.setAttribute("stroke-dasharray", `${part} ${100 - part}`); c.setAttribute("stroke-dashoffset", String(25 - off));
+    svg.append(c); off += part;
+  });
+  return svg;
+}
+function chartCard(title, slices){
+  const box = el("div", "chart"), body = el("div", "body"), tot = slices.reduce((a, s) => a + s.n, 0), leg = el("div", "legend");
+  slices.forEach(s => { const r = el("div"), i = el("i"); i.style.background = s.color;
+    r.append(i, el("span", null, s.label + " "), el("span", "n", `${s.n}${tot ? " · " + Math.round(100 * s.n / tot) + "%" : ""}`)); leg.append(r); });
+  body.append(pie(slices), leg);
+  box.append(el("h4", null, title), body);
+  return box;
+}
+function speakerSlices(list){
+  const m = new Map();
+  list.forEach(c => m.set(c.speaker, (m.get(c.speaker) || 0) + 1));
+  return [...m.keys()].sort().map((s, i) => ({ label: s, n: m.get(s), color: PIE_COLORS[i % PIE_COLORS.length] }));
+}
+function chartBlock(kind){
+  const box = el("div", "charts");
+  if (kind === "finals") {
+    const list = clips.filter(c => !!finals[c.id]), keep = list.filter(c => finals[c.id].source === "keep_original").length;
+    box.append(chartCard("Végleges anyag összetétele", [{ label: "Magyar take", n: list.length - keep, color: PIE_COLORS[1] },
+                                                        { label: "Angol marad", n: keep, color: PIE_COLORS[2] }]),
+               chartCard("Beszélőnként", speakerSlices(list)));
+  } else box.append(chartCard("Elutasított klipek beszélőnként", speakerSlices(clips.filter(c => !!rejects[c.id]))));
+  return box;
+}
+
+// ---- owner 2026-12-14: véletlen páros lejátszó (angol + magyar), automatikus vagy kézi módban
+let pair = { kind: null, id: null, auto: localStorage.getItem("tf2hu_pair_auto") !== "0" }, pairTok = 0, pairBox = null;
+const pairKind = () => $("fSpeaker").value === "__locked__" ? "finals" : "rejects";
+function pairPool(kind){
+  return kind === "finals"
+      ? clips.filter(c => !!finals[c.id] && finals[c.id].source !== "keep_original" && finalTake(c))   // "angol marad" klipeknek nincs magyar párja
+      : clips.filter(c => !!rejects[c.id]);
+}
+function pairReset(){ pairTok++; pairBox = null; const a = $("pairAudio"); if (a) { a.onended = null; a.pause(); } }
+function pairShow(kind){
+  if (!pairBox) return;
+  const pool = pairPool(kind), st = pairBox.querySelector(".state");
+  pair.kind = kind;
+  if (!pool.length) { pair.id = null; st.textContent = "Nincs pár ebben a nézetben."; return; }
+  let c = pool[Math.floor(Math.random() * pool.length)];
+  for (let i = 0; i < 12 && pool.length > 1 && c.id === pair.id; i++) c = pool[Math.floor(Math.random() * pool.length)];
+  pair.id = c.id;
+  const take = finalTake(c);
+  pairBox.querySelector(".txt .en").textContent = "EN · " + (c.en || c.path.split("/").pop());
+  pairBox.querySelector(".txt .hu").textContent = "HU · " + (c.hu || "(nem beszéd)") + (take ? " · take " + take : "");
+  st.textContent = `${c.speaker} · ${c.id} · ${pool.length} pár`;
+}
+function pairPlay(sides){
+  const c = clips.find(x => x.id === pair.id), a = $("pairAudio");
+  if (!c || !a) return;
+  const take = finalTake(c), seq = sides.map(s => s === "en" ? "en" : take).filter(Boolean);
+  if (!seq.length) return;
+  const tok = ++pairTok, st = pairBox.querySelector(".state");
+  document.querySelectorAll("#main .players audio").forEach(o => o.pause());       // egyszerre csak egy hang szól
+  const step = i => {
+    if (tok !== pairTok) return;
+    if (i >= seq.length) {
+      if (!pair.auto) { st.textContent = `${c.speaker} · ${c.id} · kész`; return; }
+      st.textContent = `${c.speaker} · ${c.id} · következik…`;
+      setTimeout(() => { if (tok === pairTok) { pairShow(pair.kind); pairPlay(["en", "hu"]); } }, 1200);
+      return;
+    }
+    a.src = audioUrl(c, seq[i]);
+    a.onended = () => step(i + 1);
+    a.play().catch(() => {});
+  };
+  step(0);
+}
+function pairBlock(kind){
+  if (pairBox && pair.kind === kind) return pairBox;
+  const box = el("div", "pair"); pairBox = box; pair.kind = kind; pair.id = null;
+  const bar = el("div", "bar"), mk = (label, fn) => { const b = el("button", null, label); b.onclick = fn; return b; };
+  const auto = el("button", "chip " + (pair.auto ? "ok on" : ""), "Automatikus folytatás");
+  auto.title = "Be: angol → magyar → következő pár, magától. Ki: egy pár után megáll.";
+  auto.onclick = () => { pair.auto = !pair.auto; localStorage.setItem("tf2hu_pair_auto", pair.auto ? "1" : "0"); auto.className = "chip " + (pair.auto ? "ok on" : ""); };
+  bar.append(mk("▶ Véletlen pár", () => { pairShow(kind); pairPlay(["en", "hu"]); }),
+             mk("Angol", () => { if (!pair.id) pairShow(kind); pairPlay(["en"]); }),
+             mk("Magyar", () => { if (!pair.id) pairShow(kind); pairPlay(["hu"]); }),
+             mk("⏭ Másik pár", () => pairShow(kind)), auto, el("span", "state"));
+  const txt = el("div", "txt"); txt.append(el("span", "en", "EN · –"), el("span", "hu", "HU · –"));
+  const a = el("audio"); a.id = "pairAudio"; a.preload = "auto";
+  box.append(txt, a, bar);
+  pairShow(kind);
+  return box;
+}
+
 // Egyértelmű ítélet: nagy színes mondat + egy sáv, középen az eredeti.  value < 0 = bal oldal (vékonyabb / halkabb).
 function gauge(title, leftWord, rightWord, value, range, okBand, numberText, okText, versus){
   const g = el("div", "gauge");
@@ -250,13 +392,16 @@ function gauge(title, leftWord, rightWord, value, range, okBand, numberText, okT
 }
 
 function renderCard(){
-  const m = $("main"), c = view[cur];
-  if (!c) { m.replaceChildren(el("p", "meta", $("fSpeaker").value === "__locked__" ? "Még nincs véglegesített klip." : "Nincs a szűrőnek megfelelő klip.")); return; }
+  const m = $("main"), c = view[cur], ro = roView(), kind = ro ? pairKind() : null;
+  if (!c) { m.replaceChildren(el("p", "meta", kind === "finals" ? "Még nincs véglegesített klip."
+    : kind === "rejects" ? "Nincs elutasított klip ebben a nézetben." : "Nincs a szűrőnek megfelelő klip.")); return; }
   const v = verdicts[c.id], locked = !!finals[c.id], fresh = statusOf(c) === "relisten";
   const auto = !!v && (v.tags || []).includes("automatikus");          // MvM line derived from the accepted normal take (run.v3_derive): approved by the machine, not a fault
-  draft = locked ? null : {id:c.id, speaker:c.speaker, comment: (fresh || auto) ? "" : (v?.comment || ""), tags: new Set(fresh ? [] : (v?.tags || []).filter(x => x !== "automatikus" && (isPick(x) || CHIPS.some(ch => ch[0] === x))))};
+  draft = locked || ro ? null : {id:c.id, speaker:c.speaker, comment: (fresh || auto) ? "" : (v?.comment || ""), tags: new Set(fresh ? [] : (v?.tags || []).filter(x => x !== "automatikus" && (isPick(x) || CHIPS.some(ch => ch[0] === x))))};
   if (v?.verdict === "accept" && !fresh) played.add(c.id);
   const root = el("div");
+  // owner 2026-12-14: both read-only views open with the pie chart(s) and the random English+Hungarian pair player
+  if (ro) root.append(chartBlock(kind), pairBlock(kind));
   if (auto) root.append(el("div", "ready yes", "🤖 " + (v.comment || "Automatikusan a normál sorból származtatva") + " (jóváhagyott; ha eltérsz tőle, mentsd el a saját döntésedet)"));
   const rd = ready[c.speaker];
   if (rd && !rd.ready && rd.reason) root.append(el("div", "ready no", `${c.speaker}: ${rd.reason}`));
@@ -266,7 +411,7 @@ function renderCard(){
   head.append(el("b", null, c.id), el("span", null, `${cur + 1} / ${view.length}`), el("span", null, `eredeti hossz ${c.dur || "–"} s`),
               el("span", null, `magyar ${c.huDur ?? "–"} s`), el("span", null, `🎧 ${listens[c.id] || 0}×`));
   top.append(head);
-  if (locked) top.append(el("div", "ready yes", "Végleges – nem módosítható."));
+  if (ro) { top.append(el("div", locked ? "ready yes" : "ready no", locked ? "Végleges – nem módosítható." : "Elutasítva – az „Elutasitott (open)” listában van, itt nem módosítható.")); root.append(top); }
   else {
     const act = el("div", "chips");
     if (!c.suggested) {
@@ -302,7 +447,6 @@ function renderCard(){
     nb.append(el("div", "q", c.suggested ? "Gépi javaslat: angol marad. Ha magyarul kellene, írd be: „magyar legyen”." : "Rendben? Zöld gomb. Hibás? Kattints a hibára, vagy írd le, mi a gond."), ta, ss);
     root.append(nb);
   }
-  if (locked) root.append(top);
 
   // szövegek: eredeti angol, magyar (tagek nélkül), a TTS-bemenet (tagekkel)
   const tx = el("div", "texts");
@@ -323,17 +467,22 @@ function renderCard(){
   const pl = el("div", "players");
   // locked view (owner 2026-12-12): only the English original + the finalized take, the latter with a green outline;
   // a keep_original lock delivers the English original itself.
-  let lockFinal = null, list = sides(c);
+  let lockFinal = null, rejTake = null, list = sides(c);
   if (locked) {
     lockFinal = finals[c.id].source === "keep_original" ? "en" : finalTake(c);
     list = lockFinal ? (lockFinal === "en" ? ["en"] : ["en", lockFinal]) : ["en"];
+  } else if (ro) {                                        // rejected view: the English original + the take that was rejected (red outline)
+    rejTake = finalTake(c);
+    if (rejTake && rejTake !== "en") list = [...new Set(["en", rejTake])];
   }
   list.forEach(name => {
     const picked = draft && draft.tags.has("változat:" + name);
     const isOrig = origNum(name) > 0;
-    const r = el("div", "player" + (name !== "en" ? " main" : "") + (picked ? " picked" : "") + (isOrig ? " orig" : "") + (locked && name === lockFinal ? " locked-final" : ""));
+    const r = el("div", "player" + (name !== "en" ? " main" : "") + (picked ? " picked" : "") + (isOrig ? " orig" : "") + (locked && name === lockFinal ? " locked-final" : "")
+                  + (rejTake && name === rejTake ? " rej-take" : ""));
     const [l1, l2] = sideLabel(c, name);
-    const sub = locked && name === lockFinal ? "✔ véglegesítve – ez szól a játékban" : l2;
+    const sub = locked && name === lockFinal ? "✔ véglegesítve – ez szól a játékban"
+              : rejTake && name === rejTake ? "✗ elutasítva – ezt hallotta a játékban" : l2;
     const lab = el("div", isOrig ? "cap" : null); lab.append(l1, el("small", null, sub));
     const a = el("audio"); a.controls = true; a.preload = "auto"; a.src = audioUrl(c, name); a.dataset.v = name;
     const ps = el("button", "ps", "▶"); ps.title = "Lejátszás / stop (vissza az elejére)";
@@ -462,7 +611,7 @@ document.addEventListener("keydown", e => {
     if (e.target.blur && e.target !== document.body) e.target.blur();    // a focused button/player must not also react to the space
     const auds = [...document.querySelectorAll("#main audio")], act = spaceAction(auds, lastAudio);
     if (act === "stop") auds.forEach(a => a.pause());                                   // pause = stop (the pause handler rewinds)
-    else { const n = lastByClip.get(draftId()); (auds.find(a => a.dataset.v === n) || auds[0])?.play().catch(() => {}); }   // the take played last in this clip, else the English original
+    else { const n = lastByClip.get(draftId()); (auds.find(a => a.dataset.v === n) || document.querySelector("#main .players audio"))?.play().catch(() => {}); }   // the take played last in this clip, else the English original
   }
   else if (e.code === "ArrowDown") { e.preventDefault(); select(cur + 1); }
   else if (e.code === "ArrowUp") { e.preventDefault(); select(cur - 1); }

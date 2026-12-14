@@ -35,6 +35,11 @@ KEEP_TAG = "angol maradjon"
 FINALS_DDL = """CREATE TABLE IF NOT EXISTS finals(
     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL,
     source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}')"""
+# owner 2026-12-14: the rejected clips got their own dashboard category ("Elutasitott (open)");
+# run.reject_v3 fills this table on the owner's signal, finalizing a clip clears its row.
+REJECTS_DDL = """CREATE TABLE IF NOT EXISTS rejects(
+    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, rejected_at TEXT NOT NULL,
+    source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}')"""
 
 
 def now() -> str:
@@ -131,6 +136,7 @@ def tagged_keeps(con: sqlite3.Connection) -> list[tuple[str, str]]:
 def _connect(db: Path) -> sqlite3.Connection:
     con = sqlite3.connect(db, timeout=30)
     con.execute(FINALS_DDL)
+    con.execute(REJECTS_DDL)
     return con
 
 
@@ -158,6 +164,7 @@ def finalize(speakers: list[str], *, root: Path, db: Path, table: Path, keep_fil
         if not dry_run:
             con.execute("INSERT INTO finals(clip_id, speaker, finalized_at, source, files) VALUES(?,?,?,?,?)",
                         (clip_id, speaker, now(), source, json.dumps(files)))
+            con.execute("DELETE FROM rejects WHERE clip_id=?", (clip_id,))     # final beats rejected
         done.add(clip_id)
 
     # 1) the owner's accepted takes
