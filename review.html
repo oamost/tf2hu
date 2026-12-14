@@ -239,9 +239,9 @@ function progress(){
   [["a", acc], ["r", n.rejected], ["f", n.relisten]].forEach(([k, x]) => { const i = el("i", k); i.style.width = pct(x) + "%"; bar.append(i); });
   // owner 2026-12-14: the per-speaker status line is now short pills instead of one long sentence
   const pills = el("div", "pills");
-  pills.append(el("b", null, sp),
-    el("span", "pill ok", `✓ rendben ${n.accepted}`),
-    el("span", "pill bad", `✗ hibás ${n.rejected}`),
+  pills.append(el("b", null, sp));
+  if (n.accepted) pills.append(el("span", "pill ok", `✓ rendben ${n.accepted}`));   // accepted, not locked yet
+  pills.append(el("span", "pill bad", `✗ hibás ${n.rejected}`),
     el("span", "pill wait", `hallgatásra ${n.open}`),
     el("span", "pill fin", `✔ végleges ${n.final}`),
     el("span", "pill", `összesen ${pool.length}`));

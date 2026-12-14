@@ -3,7 +3,7 @@
 ## 2026-12-14 - dashboard: "Elutasitott (open)" nézet, páros lejátszó, kördiagramok (owner kérés, `7883261`)
 - `run/reject_v3.py` (+ 8 teszt) viszi a `rejects` táblába az elutasított klipeket, ugyanazzal a szemantikával, mint a `finalize_v3` (owner jelére, idempotens, `--all --check` a SHA-256 lenyomatokat ellenőrzi); véglegesítéskor és verdikt-váltáskor a rejects-sor törlődik, a `/api/rejects` végpont olvassa.
 - A beszélő-listában a „✔ Végleges (locked)” alatt új „✗ Elutasitott (open)” nézet; a besorolt elutasítások kikerülnek a normál listából. Mindkét csak olvasható nézet tetején kördiagram (végleges: magyar take / angol marad + beszélőnként; elutasított: beszélőnként) és véletlen angol→magyar páros lejátszó (automatikus folytatás vagy kézi); a beszélőnkénti állapot rövid pirulákban.
-- Ellenőrzés: `pytest -q tests` 745 passed; Playwright 18/18 külön adatkörnyezetben (1 013 besorolt elutasítással), élesben a friss build fut (8765). Az élő DB besorolása az owner jelére vár: `python -m run.reject_v3 --all` (dry run: 1 013 klip, 0 hiányzó).
+- Ellenőrzés: `pytest -q tests` 745 passed; Playwright 18/18 külön adatkörnyezetben (1 013 besorolt elutasítással), élesben a friss build fut (8765). Az élő DB besorolása kész (owner jóváhagyás, 07:40): 1 013 klip a `rejects` táblában, `--all --check`: 0 eltérő; a normál beszélő-listák ennyivel rövidültek.
 
 ## 2026-12-13 - owner's review waves finalized: 6 891 finals; README matrix refreshed
 - `python -m run.finalize_v3 --all` locked the owner's approvals: 395 accepted takes + 57 English-stays (the dry run predicted exactly these); finals 4 870 -> 5 322, by source accepted 3 760 (every accept verdict) + keep_original 1 562. All 182 `angol maradjon`-tagged clips are finals; 0 accepted-without-final left; `--check`: 0 changed files.
@@ -66,7 +66,6 @@ skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja 
 - A régi GPU-sor (`run/gpu_queue.sh`) szünetel a `round2_merasmus` lépésnél; a v3 reset törli a régi hangot (RVC modellek, `rvc/dataset`, `input` marad).
 - GPU: a v3 autopilot használhatja (owner engedélye 12-08); egyébként csak az owner szavára. Dashboard-szerver csak kérésre (`./review.sh start`).
 - Watchdog (`aut_24721ea3d001MB3bNnz9vgfA7B`, 30 perc): `./gpu.sh status`-ból olvas, csak a `/tmp/gpu_watchdog_alert.log`-ba ír.
-
 
 ## Nyitott tételek
 - A sor végén: `verify` hiánylista (ENGIN-0483 és a kimondhatatlan sorok), SPY-0261 -> `rule=rvc_only`, a `line_audit.tsv` jelöltjeinek javítása (`--only-ids` + RVC), a 8 nem egyhangú ASR-klip meghallgatása.
