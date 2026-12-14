@@ -4,7 +4,7 @@ Ezt kell követnie annak, aki az elutasított sorok új szövegeit írja (`trans
 
 ## 1. Mit kell csinálni egy sorral
 
-Egy **köteg** (`agent/repair/r1/batches/<beszélő>.<NN>.txt`) azonosítóit kapod. Minden azonosítóhoz a **dosszié** (`$DATA/state/repair/r1/dossier/<beszélő>.tsv`, DATA = `/data/project/tf2hu`) sorából dolgozol: angol (`en`, a `[Textless]` = ismeretlen angol szöveg: a fájlnévből, a szomszéd sorokból és a magyar szövegből következtess), a mostani magyar (`hu`), a tagek, az eredeti hossza (`dur`), az **elutasított take** és a **kapu** eredménye (`gate_pass`), a Drama 3 által **félrehallott szavak** (`missed`, pl. `nyomás:10` = 10 take-ből 10-ben), a **duplikációk** (`dups`: ugyanezt mondó másik sorok státusszal).
+Egy **köteg** (`agent/repair/r1/batches/<beszélő>.<NN>.txt`) azonosítóit kapod. Minden azonosítóhoz a **dosszié** (`$DATA/state/repair/r1/dossier/<beszélő>.tsv`, DATA = `/data/project/tf2hu`) sorából dolgozol: angol (`en`; ha `[Textless]`, a hivatalos felirat nem tartalmazza: ilyenkor az **`en_asr`** oszlop a Whisper-átirat az angol hangból, ez az egyetlen szöveg, amire támaszkodhatsz; a hibás átiratot a fájlnévvel és a magyar szöveggel vesd össze), a mostani magyar (`hu`), a tagek, az eredeti hossza (`dur`), az **elutasított take** és a **kapu** eredménye (`gate_pass`), a Drama 3 által **félrehallott szavak** (`missed`, pl. `nyomás:10` = 10 take-ből 10-ben), a **duplikációk** (`dups`: ugyanezt mondó másik sorok státusszal).
 
 Soronként döntsd el és írd fel (a `kind` oszlopba, szóközzel elválasztva):
 

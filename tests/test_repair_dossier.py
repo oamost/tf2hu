@@ -63,3 +63,10 @@ def test_build_carries_the_owners_ear_and_the_whisper_hint():
     rows = {"E-1": {"speaker": "engineer", "path": "p.mp3", "hungarian": "Szó.", "tags": "", "original_duration_sec": "1.0", "timing_risk": "LOW"}}
     out = rd.build(["E-1"], rows, {}, {}, {}, {"E-1": "rejected"}, {}, whisper={"E-1": "0.46/whisper"}, styles={"E-1": "whisper"})
     assert out[0]["style"] == "whisper" and out[0]["whisper"] == "0.46/whisper"
+
+
+def test_textless_clips_get_the_whisper_transcript():
+    rows = {"E-1": {"speaker": "engineer", "path": "p.mp3", "hungarian": "Szó.", "tags": "", "original_duration_sec": "1.0", "timing_risk": "LOW"},
+            "E-2": {"speaker": "engineer", "path": "q.mp3", "hungarian": "Más.", "tags": "", "original_duration_sec": "1.0", "timing_risk": "LOW"}}
+    out = rd.build(["E-1", "E-2"], rows, {}, {"p.mp3": "[Textless]", "q.mp3": "Real text."}, {}, {}, {}, asr={"p.mp3": "come on now", "q.mp3": "come on now"})
+    assert out[0]["en_asr"] == "come on now" and out[1]["en_asr"] == ""

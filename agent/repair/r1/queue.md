@@ -6,3 +6,7 @@ heavy.00-02, pauling.00-01, wheatley.00-01, bombinomicon.00-01, blutarch.00, pyr
 
 Done: engineer.00-04 (121 rows, 0 errors).
 Status: `python -m run.repair_batches status`; check all: `python -m run.repair_check --all`.
+
+Recheck (after the speakers' batches): the 27 rows already authored while the English was "[Textless]" must be re-read against the Whisper
+transcript (`en_asr` column of the dossier, since 2026-12-14): agent/repair/r1/recheck_textless.txt. The batches from scout.02 on see `en_asr`.
+Done: engineer.00-04, scout.00-01 (171 rows).

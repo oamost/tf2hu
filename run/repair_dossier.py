@@ -22,7 +22,7 @@ import sqlite3
 from pathlib import Path
 
 PLANNED = "ABCDEFGHIJ"          # the ten planned takes; K-O are the five old "original" takes
-FIELDS = ("id", "speaker", "path", "en", "hu", "tags", "dur", "timing_risk", "rejected_take", "gate_pass", "missed", "dups",
+FIELDS = ("id", "speaker", "path", "en", "en_asr", "hu", "tags", "dur", "timing_risk", "rejected_take", "gate_pass", "missed", "dups",
           "en_lufs", "en_rate", "en_mmax", "style", "whisper", "owner_note")
 
 
@@ -60,11 +60,12 @@ def dup_groups(rows: dict[str, dict], status: dict[str, str]) -> dict[str, list[
     return out
 
 
-def build(ids, rows, cands, english, cues, status, taken, notes=None, whisper=None, styles=None) -> list[dict]:
+def build(ids, rows, cands, english, cues, status, taken, notes=None, whisper=None, styles=None, asr=None) -> list[dict]:
     """One record per id (see FIELDS); ``taken`` = {id: label of the rejected take}, ``status`` = {id: final|rejected|accepted|open}."""
     notes = notes or {}
     whisper = whisper or {}
     styles = styles or {}
+    asr = asr or {}
     dups = dup_groups(rows, status)
     out = []
     for cid in ids:
@@ -74,7 +75,10 @@ def build(ids, rows, cands, english, cues, status, taken, notes=None, whisper=No
         cue = cues.get(cid, {})
         out.append({
             "id": cid, "speaker": r.get("speaker", ""), "path": r.get("path", ""),
-            "en": english.get(r.get("path", ""), ""), "hu": r.get("hungarian", ""), "tags": r.get("tags", ""),
+            "en": english.get(r.get("path", ""), ""),
+            # the official English is "[Textless]" for some clips: then the Whisper transcript of the English audio is the only text we have
+            "en_asr": asr.get(r.get("path", ""), "") if english.get(r.get("path", ""), "").strip() in ("", "[Textless]") else "",
+            "hu": r.get("hungarian", ""), "tags": r.get("tags", ""),
             "dur": r.get("original_duration_sec", ""), "timing_risk": r.get("timing_risk", ""),
             "rejected_take": taken.get(cid, ""),
             "gate_pass": f"{sum(1 for t in takes if t.get('passes'))}/{len(takes)}",
@@ -147,7 +151,8 @@ def main(argv=None) -> int:
         styles = {r[0]: r[1] for r in db.execute("SELECT clip_id, style FROM original_style")}     # the owner's ear (dashboard chips)
     except sqlite3.OperationalError:
         styles = {}
-    files = write(build(ids, rows, cands, english, cues, status, taken, notes, whisper, styles), args.out)
+    asr = _tsv(paths.STATE / "english.tsv", "path", "english")
+    files = write(build(ids, rows, cands, english, cues, status, taken, notes, whisper, styles, asr), args.out)
     print(f"{len(ids)} rejected lines -> {len(files)} dossier files in {args.out}")
     return 0
 
