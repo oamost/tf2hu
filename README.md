@@ -1,56 +1,73 @@
 # tf2hu – Team Fortress 2 magyar szinkron
 
-Cél: a TF2 teljes angol hanganyagának jó minőségű, autentikus magyar szinkronja, amely megőrzi az eredeti karakterek lelkét, hangulatát és dinamikáját
+**Cél:** a TF2 teljes angol hanganyagának jó minőségű, autentikus magyar szinkronja, amely megőrzi az eredeti karakterek lelkét, hangulatát és dinamikáját
 (prozódia, időzítés, humor, hangszín).
 
-## Folyamatábra (az extrakciótól a telepítésig)
+> **Állapot dióhéjban (2026-12-14)**
+>
+> - **A generálás SZÜNETEL** (owner kérésére, `./v3.sh pause`); folytatás csak az owner szavára: `./v3.sh resume`.
+> - **Kész:** az 1. fázis (normál beszéd, 251/251 köteg). **Folyamatban:** a 2. fázis (MvM robot-sorok, 1/35) és az owner meghallgatása.
+> - **7 668** klip készült el, ebből **5 927 zárolt** (végleges), **1 102 elutasított**, **639 még nem hallgatott**; összesen **7 307 végleges** sor.
+> - **Hátra:** 2. fázis, a nyitott elutasítások javítása, 3. fázis (származtatott MvM), kódolás és telepítés (ez előtt owner jóváhagyás kell).
+
+**Tartalom:**
+[1. Folyamatábra](#1-folyamatábra) ·
+[2. Státusz mátrix](#2-státusz-mátrix) ·
+[3. Toolchain](#3-toolchain) ·
+[4. Pipeline stratégia](#4-pipeline-stratégia) ·
+[5. Modellek](#5-modellek) ·
+[6. Szöveg és kiejtés](#6-szöveg-és-kiejtés) ·
+[7. Review és dashboard](#7-review-és-dashboard) ·
+[8. Parancsok](#8-parancsok) ·
+[9. Adatelrendezés](#9-adatelrendezés) ·
+[10. Kód-térkép](#10-kód-térkép) ·
+[11. Feladatok](#11-feladatok) ·
+[12. Ismert gyenge pontok](#12-ismert-gyenge-pontok-és-fejlesztési-irányok) ·
+[13. Dokumentáció](#13-dokumentáció)
+
+---
+
+## 1. Folyamatábra
 
 ![A teljes pipeline az extrakciótól a telepítésig](docs/img/pipeline.png)
 
-Jelmagyarázat: zöld = kész, sárga = fut, szürke = hátra (a kép forrása: [`docs/pipeline.mmd`](docs/pipeline.mmd), Mermaid; újrarenderelése Playwrighttal PNG-be, ld. `docs/ENVIRONMENT.md`).
+*Jelmagyarázat: zöld = kész, sárga = fut, szürke = hátra. A kép forrása: [`docs/pipeline.mmd`](docs/pipeline.mmd) (Mermaid); újrarenderelése Playwrighttal PNG-be, ld. [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md).*
+
+A folyamat szavakban, szakaszonként:
+
+| Szakasz | Mi történik | Állapot |
+|---|---|---|
+| **I. Extrakció** | az eredeti angol VO kinyerése a játékból, per-sor tábla (`state/lines.tsv`) | kész |
+| **II. RVC-tanítás** | 26 modell (ember + robot hangszín beszélőnként) | kész |
+| **Szöveg** | fordítás, érzelem-tagek, kiejtési szótár, szócserék | kész |
+| **1–2. fázis: TTS** | Drama 3, soronként 15 take, majd kapu (Whisper + CTC, csere-tanulás) | 1. fázis kész, 2. fázis 1/35 (**szünetel**) |
+| **IV–VI. Hangfeldolgozás** | RVC-konverzió → hangizolátor → mastering → rangsor | a kötegekkel együtt fut |
+| **Review** | az owner a dashboardon választ, az LLM véglegesít | folyamatban |
+| **3. fázis: származtatott MvM** | elfogadott normál take → robot-RVC → izolátor → mastering az MvM klipre | hátra (a normál review után) |
+| **Kódolás és telepítés** | eredeti formátum, overlay `tf/custom` alá | hátra, **owner jóváhagyással** |
 
 A repó csak a szerzői kódot, a fordítási korpuszt (`translation/*.tsv`) és a szabályokat tartalmazza. Minden letöltött, kinyert, tanított vagy generált adat a repón
 kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf2hu`).
 
-**A repó gyökere** csak belépési pontokat tartalmaz: `README.md`, `AGENTS.md`, `rebuild.sh` (újraépítés), `review.sh` + `review.html` (értékelő dashboard), `v3.sh` (a generálás: `start|pause|resume|status|variants|fixplan|derive`);
-a kód a `common/`, `mapping/`, `pipeline/`, `run/`, `dashboard/`, `tests/` alatt, a függőséglisták a `requirements/` alatt vannak.
+---
 
-**Dokumentáció:** [docs/PIPELINE-V3.md](docs/PIPELINE-V3.md) (a jelenlegi pipeline lépésről lépésre, közérthetően) · [docs/REBUILD.md](docs/REBUILD.md) (újraépítés a nulláról) · [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) (verziók, modellek, fájlhelyek, az audio.cpp build) ·
-[docs/DECISIONS.md](docs/DECISIONS.md) (owner döntések és mérési tanulságok) · [docs/DONE.md](docs/DONE.md) (kész feladatok) · `agent/STATE.md` (pillanatnyi munkaállapot).
+## 2. Státusz mátrix
 
-## Aktuális állapot (2026-12-12 este)
+### Összkép
 
-A `state/lines.tsv` 12 728 sora közül 1 526 `rule=copy` sor marad angolul, 11 202 magyar sor van. **8 580 klip van a fagyott tervben** (`state/v3/plan.json`):
-251 normál köteg (7 636 klip) és 35 saját szövegű MvM köteg (944 klip), soronként **15 take**, összesen **128 700 take**. A további 2 592 MvM-sor a 3. fázis
-származtatott klipje: nincs a tervben, és nem kap új Drama 3-at vagy kaput, hanem egy elfogadott normál take-ből robot-RVC-vel és masteringgel készül.
-~30 nem beszéd sort klip-azonosító nélkül tartunk nyilván.
+| Mutató | Érték |
+|---|---|
+| A `state/lines.tsv` sorai | **12 728** (ebből 1 526 `rule=copy`: angolul marad; 11 202 magyar sor) |
+| A fagyott terv (`state/v3/plan.json`) | **8 580 klip**: 251 normál köteg (7 636 klip) + 35 saját szövegű MvM köteg (944 klip), soronként 15 take, összesen **128 700 take** |
+| Származtatott MvM (3. fázis, nincs a tervben) | **2 592 sor**: új Drama 3 vagy kapu nélkül, elfogadott normál take-ből robot-RVC-vel és masteringgel |
+| Elkészült klip (masteringgel) | **7 668** |
+| Ebből zárolt (végleges, SHA-256) | **5 927** |
+| Nyitott owner-elutasítás | **1 102** |
+| Kész, de még nem hallgatott (szürke) | **639** (főleg spy, wheatley, demoman) |
+| Véglegesített sorok összesen | **7 307** (az 5 927 gyártott mellett 1 380 soha nem gyártott „angolul marad” sor is végleges) |
+| Nem beszéd sorok klip-azonosító nélkül | ~30 |
 
-Soronként 15 take: **A–J** a tíz terv-take a sor szövegváltozataival (az eredeti szöveg és a szócsere-jelöltek kombinációi, legkevesebb cserével
-kezdve; két változatnál 5/5, háromnál 4/3/3 a felosztás, és ahol nincs cserélhető szó, ott mind a tíz szövege azonos, csak a seed más), **K–O** az eredeti szöveg öt take-je
-szócsere és alternatív tag nélkül, új seedekkel. **D és I** az első, **E és J** a második
-alternatív érzelem-tag készletét viszi (`mapping/emotion_alts.tsv`, ugyanazok a szavak). A dashboard csak az **A–J** take-eket játssza le (owner kérés,
-2026-12-12), a generálás a K–O take-eket is elkészíti. Nincs pilot és nincs külön tesztfutás: minden élesben megy.
-Lépésről lépésre: **[docs/PIPELINE-V3.md](docs/PIPELINE-V3.md)**; terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`.
-
-**A generálás SZÜNETEL** (owner kérésére `./v3.sh pause`, 2026-12-14; folytatás az owner szavára: `./v3.sh resume`; korábban a pid 1078081 futott 2026-12-09 óta): az 1. fázis **kész (251/251)**, a 2. fázis **1/35** kötegnél tart (élő szám: `./v3.sh status`), a 3. fázis hátra van.
-A kötegek most ~**17 perc/köteg** tempóban futnak, ezért a 2. fázis hátralévő 34 kötegére még nagyjából **9,5 óra GPU** kell, utána a 3. fázis (sokkal gyorsabb) következik.
-Eddig **7 668** klip készült el (masteringgel), ebből **5 927 zárolt** (végleges, SHA-256), **1 102 nyitott owner-elutasítás**, **639 kész, de még nem hallgatott** (szürke, főleg spy/wheatley). A véglegesített klipek száma összesen **7 307** (a 5 927 gyártott mellett 1 380 soha nem gyártott „angolul marad" sor is végleges).
-
-Két javítás lefutott: `fix-mann_brothers-000` (28 kétszereplős klip, szegmensenkénti renderelés) és a három bombinomicon köteg,
-`fix-bombinomicon-000..002` (32+32+8 = 72 klip, merasmusból átsorolva); a regenerált klipek régi verdiktjei törlődnek (`run/v3_steps.py: step_ready`), így újra szürkék, a `verdict_log` megőrzi az előzményt.
-
-**Nincs automatikus indulás.** A generálás csak a `./v3.sh start` parancsra indul, amit az agent **kizárólag az owner utasítására** ad ki (`--stop-qwen`, ha a helyi Qwen-t is le kell állítani).
-`./v3.sh pause` azonnal leállít mindent a GPU-munkával együtt, a következő `start` onnan folytatja. Élesítés (`state/v3/ARMED`) nélkül a háttérfolyamat azonnal kilép;
-foglalt GPU (pl. fut a játék) vagy futó Qwen esetén a `start` nem vár, hanem visszautasít és kiírja az okát. Figyelő-automatizmus nincs: az állapotot a `./v3.sh status` mutatja.
-
-**Modellek:** Drama 3 GGUF **V2** (`Jmica/Drama-3-GGUF` @060acc8), audio.cpp **v0.9.7** (`b913f2e`), RVC `81eed5e`, Whisper large-v3 (kapu),
-`jonatasgrosman/wav2vec2-large-xlsr-53-hungarian` (szó szerinti hallgató, nyelvi modell nélkül, `run/ctc_literal.py`), Inworld izolátor, Rubber Band 4.0.0.
-Mérési tanulságok: [docs/RESEARCH-2026-12.md](docs/RESEARCH-2026-12.md).
-
-**Szöveg kész:** fordítás + érzelem-tagek, kiejtési szótár mind a 8 375 szóra (`mapping/pron_dictionary.tsv`), 72 kézzel, mondatban ellenőrzött
-szócsere (`mapping/pron_swaps.tsv`). **Lemez (2026-12-12):** a `/data` 268 GB szabad (53 %), a `/project` partíción 336 GB szabad.
-
-## Státusz mátrix (2026-12-13)
+### Beszélőnként (2026-12-14)
 
 | Beszélő | Sor | Angolul marad | Gyártott klip | Zárolt | Elutasítva | Nem hallgatott | Hátralévő TTS | Származtatott |
 |---|---|---|---|---|---|---|---|---|
@@ -75,39 +92,219 @@ szócsere (`mapping/pron_swaps.tsv`). **Lemez (2026-12-12):** a `/data` 268 GB s
 | soldier | 1452 | 193 | 719 | 596 | 123 | 0 | 112 | 428 |
 | spy | 946 | 117 | 595 | 170 | 35 | 390 | 107 | 127 |
 | wheatley | 231 | 7 | 217 | 0 | 0 | 217 | 0 | 0 |
-| ÖSSZESEN | 12728 | 1526 | 7668 | 5927 | 1102 | 639 | 912 | 2592 |
+| **ÖSSZESEN** | **12728** | **1526** | **7668** | **5927** | **1102** | **639** | **912** | **2592** |
 
-Jelmagyarázat: **Angolul marad** = `rule=copy` sor (az eredeti angol szól); **Gyártott klip** = masteringelt klip a `candidates.json`-ban; **Zárolt** = a gyártott klipből véglegesített (`finals`, SHA-256; a soha nem gyártott angolul maradó sorok nincsenek
-benne); **Elutasítva** = nyitott owner-elutasítás; **Nem hallgatott** = szürke, kész de nincs verdikt; **Hátralévő TTS** = a fagyott tervben lévő,
-még nem gyártott klip; **Származtatott** = 3. fázisú MvM sor (nincs a tervben). A klip-azonosító nélküli nem beszéd sorok miatt a beszélőnkénti oszlopok
-néhány sorral eltérhetnek.
+**Oszlopok:**
+**Angolul marad** = `rule=copy` sor (az eredeti angol szól) ·
+**Gyártott klip** = masteringelt klip a `candidates.json`-ban ·
+**Zárolt** = a gyártott klipből véglegesített (`finals`, SHA-256; a soha nem gyártott angolul maradó sorok nincsenek benne) ·
+**Elutasítva** = nyitott owner-elutasítás ·
+**Nem hallgatott** = szürke, kész, de nincs verdikt ·
+**Hátralévő TTS** = a fagyott tervben lévő, még nem gyártott klip ·
+**Származtatott** = 3. fázisú MvM sor (nincs a tervben).
+A klip-azonosító nélküli nem beszéd sorok miatt a beszélőnkénti oszlopok néhány sorral eltérhetnek.
 
-## Pipeline
+A tábla forrása: `state/lines.tsv`, `state/v3/plan.json`, `state/review/candidates.json`, `state/review/review.db`; mindig újraszámolva, kézzel nem módosítva.
 
-```
-I. extrakció → II. RVC-tanítás (26 modell: ember + robot) → szöveg: fordítás + tagek + kiejtési szótár + szócserék
-   → 1–2. fázis: Drama 3 (15 take) → kapu (Whisper + CTC, csere-tanulás)
-   → IV. RVC → V. izolátor → VI. mastering → rangsor → dashboard (owner választ)
-   → 3. fázis (az owner normál meghallgatása után): elfogadott normál take → robot-RVC → izolátor → mastering az MvM klipre
-   → (kódolás → telepítés, owner jóváhagyással)
-```
+**Lemez (2026-12-14):** a `/data` 210 GB szabad (37 % szabad), a `/project` partíción 336 GB szabad.
 
-Részletesen, számozott lépésekben: [docs/PIPELINE-V3.md](docs/PIPELINE-V3.md). Hibavédelem: minden lépés jelzőfájlokkal folytatható; ha a motor nem ad hangot vagy 3 köteg egymás után hibás, a futás megáll és kiírja az okát;
-kevés lemezhelynél megáll; a már kész hangot soha nem törli. A „tiszta lap" (régi hang törlése) egyszer, 2026-12-08-án lefutott (`state/v3/reset.done`), és visszautasít, ha már van kész v3-as köteg.
+---
+
+## 3. Toolchain
+
+*Frissesség-ellenőrzés: 2026-12-14, csak lekérdezés. **Owner döntés: most nem frissítünk**, mert a különbség az upstreamhez képest csekély; a pinelt verziók a már elfogadott klipekkel konzisztensek.*
+
+### 3.1 Gép és rendszer
+
+| Elem | Verzió | Upstream-állapot |
+|---|---|---|
+| OS, hardver | Arch Linux (kernel 7.3), RTX 3090 Ti 24 GB (sm_86), 16 CPU mag, 46 GB RAM | – |
+| NVIDIA driver | 620.85.02 | naprakész |
+| CUDA toolkit | 13.5.37 | naprakész |
+| gcc / cmake / ninja | 16.2.1 / 4.5.0 / 1.13.2 | naprakész |
+| ffmpeg / Rubber Band | 9.0.2 / 4.0.0 | naprakész |
+| uv | 0.13.14 | 0.13.15 elérhető (apró) |
+| .NET SDK (dashboard) | 10.0.114 (`dotnet-sdk-10.0`) | 10.0.16 elérhető (apró) |
+| `Microsoft.Data.Sqlite.Core` + `SQLitePCLRaw.bundle_sqlite3` | 10.0.0 / 2.1.11 | a rendszer `libsqlite3`-át használja (a csomagolt `e_sqlite3` 2.1.11-nek biztonsági figyelmeztetése van) |
+
+### 3.2 Python-környezetek (`<TF2HU_DATA>/thirdparty/`)
+
+| Környezet | Python / torch | Mire | Építő | Upstream-állapot |
+|---|---|---|---|---|
+| `venv` | 3.13 | projekt-eszközök, tesztek (srctools, numpy, pytest) | `rebuild.sh init` | naprakész |
+| `rvc_env` | 3.12, torch 2.7.1+cu118 | RVC tanítás/inferencia, Whisper large-v3 (transformers) | `python -m run.rvc_env` | az RVC kód miatt szándékosan pinelt (régi gradio, fastapi, httpx) |
+| `gate_env` | 3.12, torch 2.9.1+cu128 | ECAPA-TDNN beszélő-hasonlóság (CPU) | `python -m run.gate_env` | csak apró elmaradások (CUDA-könyvtárak 12.8 → 12.9, httpx, huggingface-hub) |
+| `isolator_env` | 3.12, torch cu128 | `inworld-voice-isolation` | `python -m run.isolator_env` | ugyanaz, mint a `gate_env` |
+| `canary_env` | 3.12, torch 2.9.1+cu128, NeMo 3.0 | Canary-1b-v2, harmadik magyar ASR-vélemény (`run/asr_canary.py`) | kézzel (`uv pip install`, ld. a fájl fejléce) | apró elmaradások |
+| `pw_env` + `pw_browsers` (opcionális) | Playwright + Chromium (`PLAYWRIGHT_BROWSERS_PATH`) | a dashboard böngészős tesztjéhez és a folyamatábra PNG-jéhez | kézzel | – |
+
+**Figyelem:** a környezetek külön torch-verziókat használnak, **soha nem keverjük őket**. Pinek: `requirements/*.txt`; az `rvc_env` sha256-lock a modulban.
+
+### 3.3 audio.cpp (a Drama 3 motorja)
+
+| Mi | Érték |
+|---|---|
+| Verzió | **v0.9.7** (`b913f2e`), forrásból fordítva (`run/build_audiocpp.sh`) |
+| Upstream | v0.9.8 megjelent (2026-12-08), 65 további commit a `main`-ben; **nem frissítünk**, mert a Drama 3 kimenetét változtathatja |
+| Hova kerül | `audio.cpp-drama3/app/` (`audiocpp_cli`, `audiocpp_server`), CUDA futásidejű libek az `audio.cpp-bin/runtime/` alatt |
+| CMake | Ninja, Release, `AUDIOCPP_MODEL_SET=full`, CUDA + CUDA-gráfok + OpenMP, Vulkan kikapcsolva, `CMAKE_CUDA_ARCHITECTURES=86` |
+
+A pontos build: [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md).
+
+---
+
+## 4. Pipeline stratégia
+
+### 4.1 Három fázis
+
+1. **Fázis: normál beszéd.** Fix ábécé-sorrend (administrator … wheatley, mint a dashboard), köteg-alapú Drama 3, soronként 15 take.
+2. **Fázis: saját szövegű MvM robot-sorok** (944 klip, 35 köteg, `<beszélő>-mvm-NNN`), ugyanaz a lánc.
+3. **Fázis: származtatott MvM** (2 592 sor, `<beszélő>-mvmdup-NNN`): az owner által elfogadott normál take-ből robot-RVC → izolátor → mastering; nincs új Drama 3, nincs kapu. Indítás: `./v3.sh derive`, csak az owner szavára.
+
+Nincs pilot és nincs külön tesztfutás: minden élesben megy. Részletes, számozott lépések: [docs/PIPELINE-V3.md](docs/PIPELINE-V3.md); terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`.
+
+### 4.2 Soronként 15 take
+
+| Take-csoport | Mi |
+|---|---|
+| **A–J** (10 terv-take) | a sor szövegváltozatai: az eredeti szöveg és a szócsere-jelöltek kombinációi, legkevesebb cserével kezdve; két változatnál 5/5, háromnál 4/3/3 a felosztás; ahol nincs cserélhető szó, ott mind a tíz szövege azonos, csak a seed más |
+| **K–O** (5 take) | az eredeti szöveg öt take-je szócsere és alternatív tag nélkül, új seedekkel |
+| **D és I** / **E és J** | az első / a második alternatív érzelem-tag készletet viszi (`mapping/emotion_alts.tsv`, ugyanazok a szavak) |
+
+A dashboard csak az **A–J** take-eket játssza le (owner kérés, 2026-12-12), a generálás a K–O take-eket is elkészíti.
+
+### 4.3 Kapu és kiválasztás
+
+- **Két hallgató:** Whisper large-v3 és egy szó szerinti CTC-modell (`run/v3_gate.py`, `run/ctc_literal.py`); a második és harmadik magyar ASR (`BuzzASR`, `Canary`) véleményként használható.
+- **Csere-tanulás** (`run/v3_swaps.py`, `mapping/pron_swaps.tsv`): ha egy szó rendre rosszul szól, a rendszer a cserét tanulja meg, csak az A–J take-eknél.
+- **RVC-minőségkapu: KI** (owner döntés; `RVC_GATE=1` kapcsolja vissza), az RVC-sweep marad; hibás rácspontból paraméter nem íródik.
+- **Rangsor:** `run/v3_rank.py`; a végső ítélet az owneré (dashboard).
+- **Új mérő** csak akkor kerül be, ha a saját klipjeinken mérve egyértelműen jobb (mérési tanulságok: [docs/RESEARCH-2026-12.md](docs/RESEARCH-2026-12.md)).
+
+### 4.4 Hangerő (szabály a végső buildre)
+
+Minden dubolt klip integrált hangerejének (ebur128 LUFS) az angol eredetivel kell egyeznie: tiszta gain, ±24 dB clamp, `alimiter`, −1 dBTP true-peak plafon; a mastering beszélőnként rögzített hangszín-EQ-val dolgozik. A keep-original (angol) klipek byte-azonosak.
 A Horseman, Monoculus, robot-sfx és az owner által angolnak hagyott klipek változatlanul települnek; a lecserélt VO a hivatalos szervereken is működik (`tf/custom`).
 
-**Hangerő (szabály a végső buildre):** minden dubolt klip integrált hangerejének (ebur128 LUFS) az angol eredetivel kell egyeznie (tiszta gain, ±24 dB clamp, `alimiter`, −1 dBTP true-peak plafon); a mastering beszélőnként rögzített hangszín-EQ-val dolgozik. A keep-original (angol) klipek byte-azonosak.
+### 4.5 Hibavédelem
 
-## Futtatási szabályok (kötelezőek minden GPU/CPU-s feladatra)
+Minden lépés jelzőfájlokkal folytatható. Ha a motor nem ad hangot, vagy 3 köteg egymás után hibás, a futás megáll és kiírja az okát (`state/v3/ALERT`); kevés lemezhelynél megáll; a már kész hangot soha nem törli.
+A „tiszta lap” (régi hang törlése) egyszer, 2026-12-08-án lefutott (`state/v3/reset.done`), és visszautasít, ha már van kész v3-as köteg.
 
-1. **Egy GPU-s lépés egyszerre** (egy 24 GB-os kártya, ~23,5 GB használható). A generálás **csak az owner utasítására** indul (`./v3.sh start`), és visszautasít, ha a GPU-t más használja (játék, Qwen); a Qwen-t csak az owner engedélyével (`--stop-qwen`) állítja le.
-2. Mért VRAM-igények: Drama 3 `cpu_expert_layers=14` (a BF16 embed/fej profil alapértéke, `pipeline/drama3_adapter.py`), mért ~19–21 GB (**egyedül** fut), Whisper large-v3 ~5,6 GB batch 8 (3 shard), RVC-tanítás ~10–11 GB/folyamat, RVC-konverzió ≤ ~11 GB,
-   **RVC-sweep csúcs ~13 GB** → **két RVC-sáv nem fér el** (CUDA OOM, mérve 2026-11-27): `RVC_LANES=1`.
-3. CPU: 16 mag. A háttérfutások `nice -n 15`-tel indulnak, és a CPU-terhelés nem megy a magok száma fölé: **az asztal reagálóképessége számít**.
+### 4.6 Indítás és szüneteltetés
+
+- **Nincs automatikus indulás.** A generálás csak a `./v3.sh start` parancsra indul, amit az agent **kizárólag az owner utasítására** ad ki (`--stop-qwen`, ha a helyi Qwen-t is le kell állítani).
+- `./v3.sh pause` azonnal leállít mindent a GPU-munkával együtt; a következő `start` / `resume` onnan folytatja. Élesítés (`state/v3/ARMED`) nélkül a háttérfolyamat azonnal kilép.
+- Foglalt GPU (pl. fut a játék) vagy futó Qwen esetén a `start` nem vár, hanem visszautasít és kiírja az okát. Figyelő-automatizmus nincs: az állapotot a `./v3.sh status` mutatja.
+- **A GPU-t az agent soha nem használja magától** (sem tesztre, sem A/B-re, sem buildre).
+
+### 4.7 Erőforrás-szabályok (kötelezők minden GPU/CPU-s feladatra)
+
+1. **Egy GPU-s lépés egyszerre** (egy 24 GB-os kártya, ~23,5 GB használható).
+2. **Mért VRAM-igények:** Drama 3 `cpu_expert_layers=14` (a BF16 embed/fej profil alapértéke, `pipeline/drama3_adapter.py`) ~19–21 GB, **egyedül** fut; Whisper large-v3 ~5,6 GB batch 8-cal (3 shard); RVC-tanítás ~10–11 GB/folyamat; RVC-konverzió ≤ ~11 GB; **RVC-sweep csúcs ~13 GB**. **Két RVC-sáv nem fér el** (CUDA OOM, mérve 2026-11-27): `RVC_LANES=1`.
+3. **CPU:** 16 mag; a háttérfutások `nice -n 15`-tel indulnak, és a terhelés nem megy a magok száma fölé: az asztal reagálóképessége számít.
 4. Ugyanazt a beszélőt/klipet soha nem dolgozhatja két folyamat (a v3 hurok zárral védett); a hosszú futás saját folyamatcsoportban fut (`setsid`), így a `pause` minden GPU-munkáját egyszerre állítja le.
-5. A futtatók folytathatók: megszakítás után újraindítva a kész munkát kihagyják; a retake által félretett klipekhez `python -m run.restore_missing --all`.
+5. A futtatók folytathatók: megszakítás után újraindítva a kész munkát kihagyják; a retake által félretett klipekhez: `python -m run.restore_missing --all`.
 
-## Adatelrendezés (`TF2HU_DATA`, alapértelmezés `/data/project/tf2hu`)
+---
+
+## 5. Modellek
+
+| Modell | Verzió / pin | Szerep | Upstream-állapot |
+|---|---|---|---|
+| **Drama 3 GGUF V2** (Q4_K_S, 25,6 GB) | `Jmica/Drama-3-GGUF` @`060acc8` (a fishaudio 2026-10-29-i checkpointja) | magyar TTS (a V1 törölve 2026-12-08) | naprakész |
+| **RVC** | `Retrieval-based-Voice-Conversion-WebUI` @`81eed5e` + előtanított v2 48k G/D, rmvpe, hubert | hangszín-konverzió, 26 modell | a `main` csúcsa |
+| **Whisper large-v3** | `openai/whisper-large-v3` | generikus kapu, angol átirat | változatlan (2024) |
+| **Whisper large-v3 magyar** | `Trendency/whisper-large-v3-hu` | kiejtés-besorolás | változatlan (2025) |
+| **BuzzASR/hungarian** | @`4c7e9c3` | második magyar ASR (`run/asr_alt.py`) | naprakész |
+| **Canary-1b-v2** | `nvidia/canary-1b-v2` @`d455706` | harmadik magyar ASR (`run/asr_canary.py`) | naprakész |
+| **wav2vec2 XLSR-53 magyar** | `jonatasgrosman/wav2vec2-large-xlsr-53-hungarian` | szó szerinti hallgató, nyelvi modell nélkül (`run/ctc_literal.py`) | – |
+| **ECAPA-TDNN** | `speechbrain/spkrec-ecapa-voxceleb` @`0f99f2d` | beszélő-hasonlóság | naprakész |
+| **voice-isolator** | `inworld/voice-isolator` @`9b0285b` (Apache-2.0) | hangleválasztás | naprakész |
+| **audeering emotion** | `audeering-emotion/` | érzelemmérő (`run/emotion_meter.py`), csak HU–EN **különbségként** | – |
+
+Minden letöltés hash-pinelt (`run/bootstrap.py` `DECLARED_ARTIFACTS`; a forrásból épülők kivételével). Ellenőrzés: `python -m run.bootstrap --check`.
+
+**Licenc:** a Drama 3 (Fish Audio kutatási/community licenc) és az audeering érzelemmodell (CC-BY-NC-SA) nem kereskedelmi: **személyes használat**; a modellek és a belőlük készült anyag terjesztése külön mérlegelést igényel.
+
+---
+
+## 6. Szöveg és kiejtés
+
+- **Szöveg kész:** fordítás (`translation/*.tsv`) + érzelem-tagek, kiejtési szótár mind a 8 375 szóra (`mapping/pron_dictionary.tsv`), 72 kézzel, mondatban ellenőrzött szócsere (`mapping/pron_swaps.tsv`).
+- **Érzelem-tagek:** a mondat elején és ott is, ahol az érzelem változik; támogatott minden lépésben (Drama 3, `tts_lexicon`, `tts_verify`, `run.emotion_tags`).
+- **A TF2 helye:** a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game_root()`; `TF2HU_GAME`, `TF2HU_STEAM_VDF` felülírja). A játék fájljai csak olvashatók; kizárólag a végső `tf/custom/tf2hu_hungarian_vo` overlay telepíthető.
+
+---
+
+## 7. Review és dashboard
+
+### 7.1 Értékelő dashboard (ASP.NET Core MVC + SQLite)
+
+```bash
+./review.sh start|stop|restart|status|build    # a ./v3.sh start magától elindítja (az owner kérése: generálás közben bármikor review-zhasson)
+```
+
+- Cím: `http://127.0.0.1:8765/` (csak loopback). A build a `$TF2HU_DATA/dotnet-artifacts` alá kerül (.NET 10 SDK kell).
+- Beszélőnként a kész klipek és az **A–J take-ek** (a K–O take-eket 2026-12-12 óta nem játssza le a felület), mindegyiknél a gépi átirat, az átment-jel (✓), a szócserés takeknél a tényleges szöveg és a mérőszámok (Whisper, időzítés, RVC-hasonlóság, vékonyság, érzelem-, szókockázat-jelzők).
+- Szűrők, **élő állapot** fül (GPU-sor); billentyűparancs nincs (owner kérés).
+- Elfogadás / elutasítás + megjegyzés + okcímkék a `state/review/review.db` SQLite-ba kerülnek; minden módosítás azonnal mentődik, a döntés később átírható.
+- Az oldalsáv beszélőnként: fejléc (klipszám, megítélt %), apró bontássor (rendben / hibás / végleges), folyamatsáv, a **„hallgatásra”** számláló, robot-sor (MvM) számláló.
+
+### 7.2 Állapotok
+
+| Jel | Jelentés |
+|---|---|
+| ⚪ szürke | nem hallgatott (kész, nincs verdikt) |
+| 🔵 kék | elfogadott, véglegesítésre vár |
+| 🟡 sárga | javítva, újrahallgatandó |
+| 🔴 piros | elutasított |
+| 🔒 zöld | végleges (zárolt) |
+
+### 7.3 Véglegesítés és elutasítások
+
+- **Véglegesíteni csak az LLM tud**, egy review-hullám lezárása után, az owner jelentésére: `python -m run.finalize_v3 --all` rögzíti a `finals` táblát SHA-256 lenyomattal (`--check` ellenőrzi); a szerver a véglegesítettre küldött módosítást 409-cel utasítja el. A véglegesített klipek a **„Végleges (locked)”** nézetbe kerülnek.
+- Az elutasított klipek külön, csak olvasható nézetbe gyűlnek: `python -m run.reject_v3 --all` rögzíti a `rejects` táblát (SHA-256 lenyomattal, `--check` ellenőrzi); a besorolt klipek kikerülnek a normál listából az **„Elutasitott (open)”** nézetbe. A véglegesítés törli a rejects-sorukat, a végleges mindig erősebb.
+- Mindkét csak olvasható nézet tetején **kördiagram** mutatja az összetételt (végleges: magyar take / angol marad, illetve beszélőnként; elutasított: beszélőnként), alatta véletlen **páros lejátszó** szól angol → magyar sorrendben, automatikus folytatással vagy kézzel (a véglegeseknél az „angol maradjon” klipek kimaradnak).
+- A régi `run.apply_review finalize` a review-v2 könyvtárait hashelte, a v3-hoz nem használható.
+
+### 7.4 Az elutasítások javítása
+
+A v3-ban a javítás **javítóköteg**: a `state/v3/fixes.json` írja le, a `./v3.sh fixplan add-fixes` adja hozzá a fagyott tervhez, és a köteg a normál láncon fut végig (Drama 3 → kapu → RVC → izolátor → mastering).
+Elkészült javítókötegek: `fix-mann_brothers-000` (28 kétszereplős klip, szegmensenkénti renderelés, `run/v3_two_voice_fix.py`) és `fix-bombinomicon-000..002` (32+32+8 = 72 klip, merasmusból átsorolva).
+A köteg, amely klipeket regenerál, azok **régi verdiktjeit törli** (`run/v3_steps.py: step_ready`), így a dashboardon újra szürkék lesznek, és újra meg kell hallgatni őket; a `verdict_log` megőrzi az előzményt, a zárolt klipekhez a folyamat nem nyúl.
+
+---
+
+## 8. Parancsok
+
+```bash
+./v3.sh status                                                   # fut-e, élesítve-e, szakasz, kész kötegek, megállás oka, dashboard
+./v3.sh start [--stop-qwen]                                      # CSAK az owner utasítására: indítás / folytatás (a dashboardot is elindítja)
+./v3.sh pause                                                    # azonnali, biztonságos leállítás (a dashboard fut tovább; a köteg a következő startnál folytatódik)
+./v3.sh resume                                                   # folytatás szünet után
+./v3.sh variants                                                 # a szócserés sorok listája (state/v3/swapped_lines.tsv)
+./v3.sh fixplan show                                             # a fagyott kötegterv (state/v3/plan.json)
+./v3.sh fixplan add-fixes                                        # javítókötegek hozzáadása a tervhez (state/v3/fixes.json)
+./v3.sh derive                                                   # a 3. fázis származtatott MvM klipjei
+python -m run.finalize_v3 --all [--dry-run|--check]              # a review-hullám véglegesítése
+python -m run.reject_v3 --all [--dry-run|--check]                # az elutasítások besorolása az „Elutasitott (open)” nézetbe
+python -m mapping.lines --check                                  # a state/lines.tsv és a translation/*.tsv egyezése (üres tábla: python -m mapping.lines)
+python -m run.bootstrap --check                                  # függőségek hash-ellenőrzése
+python -m pytest -q tests                                        # 745 egységteszt (a projekt-venv Pythonjával)
+```
+
+Python: a projekt-venv (`thirdparty/venv/bin/python`); a Whisper/RVC/torch-os lépések `thirdparty/rvc_env/bin/python`; a hasonlóság `gate_env`; az isolator `isolator_env`; a Canary `canary_env`.
+Modulként, a repó gyökeréből futtatunk (`python -m run.x`); a közös útvonalmodul: `from common import paths`.
+
+**A repó gyökere** csak belépési pontokat tartalmaz: `README.md`, `AGENTS.md`, `rebuild.sh` (újraépítés), `review.sh` + `review.html` (értékelő dashboard), `v3.sh` (a generálás).
+A kód a `common/`, `mapping/`, `pipeline/`, `run/`, `dashboard/`, `tests/` alatt, a függőséglisták a `requirements/` alatt vannak.
+
+---
+
+## 9. Adatelrendezés
+
+`TF2HU_DATA`, alapértelmezés `/data/project/tf2hu`:
 
 | Könyvtár | Tartalom |
 |---|---|
@@ -121,9 +318,9 @@ A Horseman, Monoculus, robot-sfx és az owner által angolnak hagyott klipek vá
 
 Mentés nincs: a 2026-12-02-i másolatot (`/project/tf2hu-backup`) az owner kérésére töröltük (2026-12-08). **Törölve:** az RVC tanítási logok és köztes checkpointok (a tanítás nem folytatható, újratanításhoz az `rvc/dataset`-ből kell újraépíteni), a régi közös zsoldosmodellek, az RVC epoch-snapshotok, a régi `out/preview` verziók, a `tts_staging`, a `fix_work/cands` és a `tts/*/_takes`; a `converted_v1` még megvan.
 
-A TF2 helyét a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game_root()`; `TF2HU_GAME`, `TF2HU_STEAM_VDF` felülírja). A játék fájljai csak olvashatók; kizárólag a végső `tf/custom/tf2hu_hungarian_vo` overlay telepíthető.
+---
 
-## Kód-térkép
+## 10. Kód-térkép
 
 | Terület | Modulok |
 |---|---|
@@ -132,72 +329,24 @@ A TF2 helyét a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game
 | II. RVC-tanítás | `run/{rvc_step,rvc_train,rvc_split_datasets,robot_params,pitch_plan,pitch_tune}.py`, `run/rvc_all.sh` |
 | III. TTS | `pipeline/{drama3_adapter,drama3_binding,drama3_tags,sentence_tags,synthesis_request,take_lineage,two_voice}.py`, `run/{tts_batch,tts_verify,tts_missing,tts_inputs}.py`, `run/tts_all.sh` |
 | Javítás | `pipeline/{gap_compact,pron_class}.py`, `run/{pron_check,reeval_verify,restore_missing}.py` |
-| **Pipeline v3** | `run/v3_main.py` (`./v3.sh`), `run/v3_autopilot.py` (szakaszgép), `run/v3_plan.py` (kötegek, szövegváltozatok, csere + névelő), `run/v3_fixplan.py` (fagyott terv, javítókötegek), `run/v3_chain.py` (jelzők, folytatás, hibavédelem), `run/v3_steps.py` (a lépések), `run/v3_tts.py` (15 take, 48-as motorhívások), `run/v3_gate.py` + `run/ctc_literal.py` (két hallgató), `run/v3_swaps.py` (csere-tanulás), `run/v3_rank.py`, `run/v3_two_voice_fix.py` (kétszereplős renderelés), `run/v3_actions.py` (GPU-ellenőrzés, tiszta lap), `run/finalize_v3.py` (zárolás, SHA-256) |
+| **Pipeline v3** | `run/v3_main.py` (`./v3.sh`), `run/v3_autopilot.py` (szakaszgép), `run/v3_plan.py` (kötegek, szövegváltozatok, csere + névelő), `run/v3_fixplan.py` (fagyott terv, javítókötegek), `run/v3_chain.py` (jelzők, folytatás, hibavédelem), `run/v3_steps.py` (a lépések), `run/v3_tts.py` (15 take, 48-as motorhívások), `run/v3_gate.py` + `run/ctc_literal.py` (két hallgató), `run/v3_swaps.py` (csere-tanulás), `run/v3_rank.py`, `run/v3_two_voice_fix.py` (kétszereplős renderelés), `run/v3_actions.py` (GPU-ellenőrzés, tiszta lap), `run/finalize_v3.py` (zárolás, SHA-256), `run/reject_v3.py` (elutasítások besorolása) |
 | Sor-átnézés, ellenőrzők | `run/emotion_tags.py` (chunkok `tempo` oszloppal, `prep`/`apply`), `run/tf2_glossary.py`, `run/tf2_phonemes.py`, `run/tf2_line_audit.py`, `run/d3_lexicon.py`, `run/emotion_meter.py` (CPU, EN↔HU különbség), `run/emotion_cues.py`, `run/word_flags.py`, `run/voice_metrics.py` |
-| Mérők | `run/asr_alt.py` (második magyar ASR: `BuzzASR/hungarian`, ugyanaz a felület, mint a Whisper), `run/asr_canary.py` (harmadik: `nvidia/canary-1b-v2`, külön `thirdparty/canary_env` NeMo-környezet, harmadik véleménynek); új mérő csak akkor kerül a kapuba, ha a saját klipjeinken mérve egyértelműen jobb |
+| Mérők | `run/asr_alt.py` (BuzzASR, ugyanaz a felület, mint a Whisper), `run/asr_canary.py` (Canary, külön `thirdparty/canary_env`) |
 | Kiejtés | `common/hu_phon.py` (hangtani összevetés), `run/pron_dictionary.py` → `mapping/pron_dictionary.tsv`, `mapping/pron_swaps.tsv`, `run/pron_v3_{chunks,qwen,auto,words}.py` (a szóverdiktek előállítása) |
 | IV–VI | `pipeline/{rvc_convert,rvc_batch,rvc_sweep,rvc_seed,rvc_gate,speaker_sim,voice_isolator,mastering,master_gate,encode_final}.py`, `run/install_dub.py` |
 | Értékelő dashboard | `dashboard/` (ASP.NET Core MVC + SQLite), `review.html`, `review.sh` |
 | **Leváltott (review v2)** | `run/gpu_queue.{py,sh}` (`./gpu.sh`), `run/apply_review.{py,sh}`, `run/reconvert_candidates.py`, `run/review_ready.py`, `run/review_en.py`, `run/preview_master.py` |
 
-## Parancsok
+---
 
-```bash
-./v3.sh status                                                   # fut-e, élesítve-e, szakasz, kész kötegek, megállás oka, dashboard
-./v3.sh start [--stop-qwen]                                      # CSAK az owner utasítására: indítás / folytatás (a dashboardot is elindítja)
-./v3.sh pause                                                    # azonnali, biztonságos leállítás (a dashboard fut tovább; a köteg a következő startnál folytatódik)
-./v3.sh resume                                                   # folytatás szünet után
-./v3.sh variants                                                 # a szócserés sorok listája (state/v3/swapped_lines.tsv)
-./v3.sh fixplan show                                             # a fagyott kötegterv (state/v3/plan.json)
-./v3.sh fixplan add-fixes                                        # javítókötegek hozzáadása a tervhez (state/v3/fixes.json)
-./v3.sh derive                                                   # a 3. fázis származtatott MvM klipjei
-python -m mapping.lines --check                                  # a state/lines.tsv és a translation/*.tsv egyezése (üres tábla: python -m mapping.lines)
-python -m run.bootstrap --check                                  # függőségek hash-ellenőrzése
-python -m pytest -q tests                                        # 737 egységteszt (a projekt-venv Pythonjával)
-```
-
-Python: a projekt-venv (`thirdparty/venv/bin/python`), a Whisper/RVC/torch-os lépések `thirdparty/rvc_env/bin/python`, a hasonlóság `gate_env`, az isolator `isolator_env`, a Canary `canary_env`.
-Modulként, a repó gyökeréből futtatunk (`python -m run.x`); a közös útvonalmodul: `from common import paths`.
-
-### Értékelő dashboard (ASP.NET Core MVC + SQLite)
-
-```bash
-./review.sh start|stop|restart|status|build    # a ./v3.sh start magától elindítja (az owner kérése: generálás közben bármikor review-zhasson)
-```
-
-`http://127.0.0.1:8765/` (csak loopback). Beszélőnként a kész klipek és az **A–J take-ek** (a K–O eredeti take-eket az owner kérésére 2026-12-12 óta nem játssza le
-a felület, a generálás továbbra is elkészíti őket), mindegyiknél a gépi átirat, az átment-jel (✓), a szócserés takeknél a tényleges szöveg és a mérőszámok
-(Whisper, időzítés, RVC-hasonlóság, vékonyság, érzelem-, szókockázat-jelzők). Szűrők és **élő állapot** fül (GPU-sor); billentyűparancs nincs.
-Elfogadás / elutasítás + megjegyzés + okcímkék a `state/review/review.db` SQLite-ba kerülnek; minden módosítás azonnal mentődik, a döntés később átírható.
-A build a `$TF2HU_DATA/dotnet-artifacts` alá kerül (.NET 10 SDK kell).
-
-Állapotok: ⚪ szürke = nem hallgatott (kész, nincs verdikt), 🔵 kék = elfogadott, véglegesítésre vár, 🟡 sárga = javítva, újrahallgatandó,
-🔴 piros = elutasított, 🔒 zöld = végleges (zárolt). **Véglegesíteni csak az LLM tud**, egy review-hullám lezárása után, az owner jelentésére:
-`python -m run.finalize_v3 --all` rögzíti a `finals` táblát SHA-256 lenyomattal; a szerver a véglegesítettre küldött módosítást 409-cel utasítja el.
-
-Az elutasított klipek külön, csak olvasható nézetbe gyűlnek: `python -m run.reject_v3 --all` rögzíti a `rejects` táblát (SHA-256 lenyomattal, `--check` ellenőrzi),
-a besorolt klipek kikerülnek a normál listából az **Elutasitott (open)** nézetbe (a „Végleges (locked)” alatt); a véglegesítés törli a rejects-sorukat. Mindkét
-csak olvasható nézet tetején kördiagram mutatja az összetételt (végleges: magyar take / angol marad, illetve beszélőnként; elutasított: beszélőnként), alatta
-véletlen **páros lejátszó** szól angol → magyar sorrendben, automatikus folytatással vagy kézzel (a véglegeseknél az „angol maradjon” klipek kimaradnak).
-
-A régi `run.apply_review finalize` a review-v2 könyvtárait hashelte, a v3-hoz nem használható.
-
-### A review alkalmazása (elutasítások → javítás)
-
-A v3-ban a javítás **javítóköteg**: a `state/v3/fixes.json` írja le, a `./v3.sh fixplan add-fixes` adja hozzá a fagyott tervhez, és a köteg
-a normál láncon fut végig (Drama 3 → kapu → RVC → izolátor → mastering). Az elkészült javítókötegek: `fix-mann_brothers-000` (kétszereplős renderelés,
-`run/v3_two_voice_fix.py`) és `fix-bombinomicon-000..002`.
-A köteg, amely klipeket regenerál, azok **régi verdiktjeit törli** (`run/v3_steps.py: step_ready`), így a dashboardon újra szürkék lesznek, és újra meg kell
-hallgatni őket; a `verdict_log` megőrzi az előzményt, a zárolt klipekhez a folyamat nem nyúl. Az elfogadott klipek véglegesítése: `python -m run.finalize_v3 --all`.
-
-## Feladatok (nyitott munka)
+## 11. Feladatok
 
 Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [docs/DONE.md](docs/DONE.md)-ben vannak.
 
 | # | Mit | Státusz |
 |---|---|---|
 | V3.1 | 1. fázis: normál beszéd, fix ábécé-sorrend, soronként 15 take | **kész (251/251)** |
-| V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (1/35)** |
+| V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (1/35), szünetel** |
 | V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (5 927 zárolt gyártott klip, összesen 7 307 végleges, 1 102 nyitott elutasítás, 639 nem hallgatott) |
 | V3.4 | A nyitott elutasítások javítása javítókötegekkel | todo |
 | V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (a normál meghallgatás után) |
@@ -205,10 +354,25 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 | R.2 | A teljes újraépítés nulláról; a `rebuild.sh` frissítése a v3-ra | todo |
 | T.1 | A `line_audit.tsv` jelöltjei (hivatalos angol vs fordítás), SPY-0261 `rvc_only` | todo |
 
-## Ismert gyenge pontok és fejlesztési irányok
+---
 
-- A hosszeloszlás: a magyar TTS-klipek jelentős része hosszabb az eredetnél (a mastering gyorsítása ≤ +20 %), a +20 %-os gyorsítás hallhatóan sietősebb hangot ad.
-- Az RVC-minőség beszélőnként eltér: a Pyro, a Mann Brothers és a Bombinomicon kevés adatból tanult; a tanítóklipeken a hangleválasztás nem segít (mérve: a játék eredeti hangjai tiszták, nincs mit kivenni).
-- A Whisper-kapu gyenge, a rejtett torzulásokat nem fogja meg; a végső ítélet emberi. Az érzelemmérő (`emotion_meter`) csak **különbségként** (HU–EN) használható, nem abszolút jutalomként.
-- Az eredeti előadás **prozódiájának** átvitele a magyarra még nincs megoldva. Irányok: időtérképes (Rubber Band `--timemap`) tempó az egyenletes gyorsítás helyett; hangerő-burkoló átvitele (±6 dB); az eredeti f0 relatív alakja az RVC-nek (kísérlet, nagy kockázat);
-  szó-szintű javítás (a hibás szót újragenerálni egy egész klip eldobása helyett).
+## 12. Ismert gyenge pontok és fejlesztési irányok
+
+- **Hosszeloszlás:** a magyar TTS-klipek jelentős része hosszabb az eredetnél (a mastering gyorsítása ≤ +20 %), a +20 %-os gyorsítás hallhatóan sietősebb hangot ad.
+- **RVC-minőség** beszélőnként eltér: a Pyro, a Mann Brothers és a Bombinomicon kevés adatból tanult; a tanítóklipeken a hangleválasztás nem segít (mérve: a játék eredeti hangjai tiszták, nincs mit kivenni).
+- **A Whisper-kapu gyenge**, a rejtett torzulásokat nem fogja meg; a végső ítélet emberi. Az érzelemmérő (`emotion_meter`) csak **különbségként** (HU–EN) használható, nem abszolút jutalomként.
+- **Az eredeti előadás prozódiájának** átvitele a magyarra még nincs megoldva. Irányok: időtérképes (Rubber Band `--timemap`) tempó az egyenletes gyorsítás helyett; hangerő-burkoló átvitele (±6 dB); az eredeti f0 relatív alakja az RVC-nek (kísérlet, nagy kockázat); szó-szintű javítás (a hibás szót újragenerálni egy egész klip eldobása helyett).
+
+---
+
+## 13. Dokumentáció
+
+| Dokumentum | Tartalom |
+|---|---|
+| [docs/PIPELINE-V3.md](docs/PIPELINE-V3.md) | a jelenlegi pipeline lépésről lépésre, közérthetően |
+| [docs/REBUILD.md](docs/REBUILD.md) | újraépítés a nulláról |
+| [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) | verziók, modellek, fájlhelyek, az audio.cpp build |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | owner döntések és mérési tanulságok |
+| [docs/RESEARCH-2026-12.md](docs/RESEARCH-2026-12.md) | mérési tanulságok (modellek, mérők) |
+| [docs/DONE.md](docs/DONE.md) | kész feladatok |
+| `agent/STATE.md` | pillanatnyi munkaállapot |

@@ -1,7 +1,7 @@
 # Környezet, verziók, fájlhelyek
 
 ## A fejlesztési gép
-Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.73, CUDA toolkit 13.5.37, gcc 16.2.1, cmake 4.5.0, ninja 1.13.2, ffmpeg 9.0.2, rubberband 4.0.0, uv 0.13.9, 16 CPU mag, 46 GB RAM.
+Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.85.02, CUDA toolkit 13.5.37, gcc 16.2.1, cmake 4.5.0, ninja 1.13.2, ffmpeg 9.0.2, rubberband 4.0.0, uv 0.13.14, 16 CPU mag, 46 GB RAM.
 
 ## Python-környezetek (`<TF2HU_DATA>/thirdparty/`)
 | Környezet | Python | Mire | Építő | Pinek |
