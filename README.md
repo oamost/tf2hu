@@ -5,7 +5,7 @@
 
 > **Állapot dióhéjban (2026-12-14)**
 >
-> - **A generálás SZÜNETEL** (owner kérésére, `./v3.sh pause`); folytatás csak az owner szavára: `./v3.sh resume`.
+> - **A generálás fut** (az owner szavára folytatva, 2026-12-14 ~10:45); szüneteltetés: `./v3.sh pause`.
 > - **Kész:** az 1. fázis (normál beszéd, 251/251 köteg). **Folyamatban:** a 2. fázis (MvM robot-sorok, 1/35) és az owner meghallgatása.
 > - **7 668** klip készült el, ebből **5 927 zárolt** (végleges), **1 102 elutasított**, **639 még nem hallgatott**; összesen **7 307 végleges** sor.
 > - **Hátra:** 2. fázis, a nyitott elutasítások javítása, 3. fázis (származtatott MvM), kódolás és telepítés (ez előtt owner jóváhagyás kell).
@@ -40,7 +40,7 @@ A folyamat szavakban, szakaszonként:
 | **I. Extrakció** | az eredeti angol VO kinyerése a játékból, per-sor tábla (`state/lines.tsv`) | kész |
 | **II. RVC-tanítás** | 26 modell (ember + robot hangszín beszélőnként) | kész |
 | **Szöveg** | fordítás, érzelem-tagek, kiejtési szótár, szócserék | kész |
-| **1–2. fázis: TTS** | Drama 3, soronként 15 take, majd kapu (Whisper + CTC, csere-tanulás) | 1. fázis kész, 2. fázis 1/35 (**szünetel**) |
+| **1–2. fázis: TTS** | Drama 3, soronként 15 take, majd kapu (Whisper + CTC, csere-tanulás) | 1. fázis kész, 2. fázis folyamatban (1/35 a folytatáskor) |
 | **IV–VI. Hangfeldolgozás** | RVC-konverzió → hangizolátor → mastering → rangsor | a kötegekkel együtt fut |
 | **Review** | az owner a dashboardon választ, az LLM véglegesít | folyamatban |
 | **3. fázis: származtatott MvM** | elfogadott normál take → robot-RVC → izolátor → mastering az MvM klipre | hátra (a normál review után) |
@@ -351,7 +351,7 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 | # | Mit | Státusz |
 |---|---|---|
 | V3.1 | 1. fázis: normál beszéd, fix ábécé-sorrend, soronként 15 take | **kész (251/251)** |
-| V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (1/35), szünetel** |
+| V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (1/35 a folytatáskor)** |
 | V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (5 927 zárolt gyártott klip, összesen 7 307 végleges, 1 102 nyitott elutasítás, 639 nem hallgatott) |
 | V3.4 | A nyitott elutasítások javítása javítókötegekkel | todo |
 | V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (a normál meghallgatás után) |
