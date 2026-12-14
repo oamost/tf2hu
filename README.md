@@ -174,6 +174,12 @@ A build a `$TF2HU_DATA/dotnet-artifacts` alá kerül (.NET 10 SDK kell).
 Állapotok: ⚪ szürke = nem hallgatott (kész, nincs verdikt), 🔵 kék = elfogadott, véglegesítésre vár, 🟡 sárga = javítva, újrahallgatandó,
 🔴 piros = elutasított, 🔒 zöld = végleges (zárolt). **Véglegesíteni csak az LLM tud**, egy review-hullám lezárása után, az owner jelentésére:
 `python -m run.finalize_v3 --all` rögzíti a `finals` táblát SHA-256 lenyomattal; a szerver a véglegesítettre küldött módosítást 409-cel utasítja el.
+
+Az elutasított klipek külön, csak olvasható nézetbe gyűlnek: `python -m run.reject_v3 --all` rögzíti a `rejects` táblát (SHA-256 lenyomattal, `--check` ellenőrzi),
+a besorolt klipek kikerülnek a normál listából az **Elutasitott (open)** nézetbe (a „Végleges (locked)” alatt); a véglegesítés törli a rejects-sorukat. Mindkét
+csak olvasható nézet tetején kördiagram mutatja az összetételt (végleges: magyar take / angol marad, illetve beszélőnként; elutasított: beszélőnként), alatta
+véletlen **páros lejátszó** szól angol → magyar sorrendben, automatikus folytatással vagy kézzel (a véglegeseknél az „angol maradjon” klipek kimaradnak).
+
 A régi `run.apply_review finalize` a review-v2 könyvtárait hashelte, a v3-hoz nem használható.
 
 ### A review alkalmazása (elutasítások → javítás)

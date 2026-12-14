@@ -1,4 +1,9 @@
-# STATE (2026-12-08 ~06:30 CET)
+# STATE (2026-12-14 ~07:45 CET)
+
+## 2026-12-14 - dashboard: "Elutasitott (open)" nézet, páros lejátszó, kördiagramok (owner kérés, `7883261`)
+- `run/reject_v3.py` (+ 8 teszt) viszi a `rejects` táblába az elutasított klipeket, ugyanazzal a szemantikával, mint a `finalize_v3` (owner jelére, idempotens, `--all --check` a SHA-256 lenyomatokat ellenőrzi); véglegesítéskor és verdikt-váltáskor a rejects-sor törlődik, a `/api/rejects` végpont olvassa.
+- A beszélő-listában a „✔ Végleges (locked)” alatt új „✗ Elutasitott (open)” nézet; a besorolt elutasítások kikerülnek a normál listából. Mindkét csak olvasható nézet tetején kördiagram (végleges: magyar take / angol marad + beszélőnként; elutasított: beszélőnként) és véletlen angol→magyar páros lejátszó (automatikus folytatás vagy kézi); a beszélőnkénti állapot rövid pirulákban.
+- Ellenőrzés: `pytest -q tests` 745 passed; Playwright 18/18 külön adatkörnyezetben (1 013 besorolt elutasítással), élesben a friss build fut (8765). Az élő DB besorolása az owner jelére vár: `python -m run.reject_v3 --all` (dry run: 1 013 klip, 0 hiányzó).
 
 ## 2026-12-13 - owner's review waves finalized: 6 891 finals; README matrix refreshed
 - `python -m run.finalize_v3 --all` locked the owner's approvals: 395 accepted takes + 57 English-stays (the dry run predicted exactly these); finals 4 870 -> 5 322, by source accepted 3 760 (every accept verdict) + keep_original 1 562. All 182 `angol maradjon`-tagged clips are finals; 0 accepted-without-final left; `--check`: 0 changed files.
@@ -62,16 +67,6 @@ skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja 
 - GPU: a v3 autopilot használhatja (owner engedélye 12-08); egyébként csak az owner szavára. Dashboard-szerver csak kérésre (`./review.sh start`).
 - Watchdog (`aut_24721ea3d001MB3bNnz9vgfA7B`, 30 perc): `./gpu.sh status`-ból olvas, csak a `/tmp/gpu_watchdog_alert.log`-ba ír.
 
-## 2026-12-08: frissítések (a legfrissebbre állítva, a régiek törölve)
-- Drama 3 GGUF **V2** (`drama3-gguf/`, sha 415e20ee…, a V1 törölve), audio.cpp **v0.9.7** (`b913f2e`, éles könyvtárban, pinek frissítve), RVC `81eed5e` = origin/main (a 2.3.260718 címkénél újabb).
-  Az `drama3_adapter` pinjét a V2 méretére/sha-jára állítottuk (a régi pin minden szintézist megbuktatott volna). **A V2 és a v0.9.7 még nem futott GPU-n**: a sor indulásakor derül ki.
-- Mérők: `run/asr_alt.py` (BuzzASR, 85 % ítélet-egyezés a Whisper-hu-val 40 klipen), `run/asr_canary.py` (Canary-1b-v2, `thirdparty/canary_env`, nem egyértelműen jobb; a 8 nem egyhangú klipet az owner füllel dönti el),
-  a ReDimNet2+ kiértékelés nélkül eltávolítva (az ECAPA marad a kapu). UTMOSv2 elvetve (EN 1,84 vs HU 2,31, r=0,25), törölve.
-- Hibatanulságok: `speaker_sim.embed(cache_dir=None)` az ECAPA-gyorsítótárra esik vissza (két modell azonos számokat adott); `nice VAR=x cmd` hibás, `nice -n 15 env VAR=x cmd` kell;
-  DeepSeek ingyenes korlát több worker-t megállított: lépésenként commitolni.
-- Hivatalos angol szöveg: `run/tf2_phonemes.py` -> `state/tf2_phonemes_en.tsv` (a `english.tsv` Whisper-átirat, hibázik). Gépi ellenőrző: `run/tf2_line_audit.py` -> `state/review/line_audit.tsv` (438 jelölt).
-- Eszközök: `run/round2_listen.py` (beszélőnként N klip: EN + A/B/C). Kutatási jelentés: `docs/RESEARCH-2026-12.md`.
-- Lemez (nagy takarítás után): `/data` ~276 GB szabad (51 %), `/project` ~336 GB. Törölve (owner jóváhagyásával): RVC logok/checkpointok + köztes epoch-súlyok + régi közös zsoldosmodellek (~132 GB), régi `out/preview` verziók (~19 GB), `tts_staging` (pending), `fix_work/cands` (kész beszélők), `tts/*/_takes` (~18 GB), mind a merasmus kivételével. A `/` fájlrendszer 54 GB szabad (45 %): az előző 94 % lecsökkent (a snapper-snapshotok takarítása nem tőlem).
 
 ## Nyitott tételek
 - A sor végén: `verify` hiánylista (ENGIN-0483 és a kimondhatatlan sorok), SPY-0261 -> `rule=rvc_only`, a `line_audit.tsv` jelöltjeinek javítása (`--only-ids` + RVC), a 8 nem egyhangú ASR-klip meghallgatása.
