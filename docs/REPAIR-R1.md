@@ -1,0 +1,55 @@
+# Javítási kör R1: az elutasított klipek újragyártása (terv, 2026-12-14)
+
+Állapot: **előkészítés** (a futó pipeline-hoz nem nyúlunk; az R1 futás csak az owner szavára indul, a 3. fázis előtt vagy után az owner dönt, de a 3. fázis csak 0 elutasított után indulhat).
+
+## 1. Az owner négy generikus pontja (2026-12-14)
+
+| # | Hiba | Mit kell tenni |
+|---|---|---|
+| 1 | **Ismétlődő fordítás** egy beszélőnél („Nyomás már!” × 4): a legjobb take lett elfogadva, a többi elutasítva | Az elutasított sorok csoportjai beszélőnként **ne ismételjék egymást és az elfogadott sorokat sem**, de őrizzék a TF2 humorát, és ugyanabba az időzítési korlátba férjenek, mint az eredetik. |
+| 2 | **A Drama 3 nem tudja kimondani a szót** („nojomás”, „szegitsz”, „mikszoda”, „dzsobra”) | Minden elutasított sort mélyen elemezni; **legalább 10 egyedi szóváltozat** (azonos jelentés, más szavak/szórend/szinonima) újragyártáshoz. |
+| 3 | **Rossz érzelem-tag** (a sniper suttogása normál hangon, hibás tagek) | Minden szóváltozathoz **2 külön, legjobbnak ítélt érzelem-tag készlet**: **10 × 2 = 20 take** soronként. |
+| 4 | **Gyenge alapfordítás** (szóismétlés, hiányos, „flippin” → „pörgés”) | Minden elutasított sor fordítását újragondolni (megtartani vagy cserélni a megfelelő indokkal). |
+
+Kiegészítések (javaslat): a) a **névmondás** (Blutarch, Redmond, Merasmus, Pauling, Bombinomicon) külön kiejtési átírásokkal; b) **akusztikus jelzők az angol eredetiből** (suttogás/kiabálás: hangerő, zöngés arány, spektrális laposság) az érzelem-tagek megalapozásához, az LLM ellenőrzésével; c) a **tanult szócserék** és a mérési statisztika (mit ejtett jól a Drama 3 az elfogadott klipekben) felhasználása; d) **kötelező ellenőrzők** (ld. 4.): hossz, kockázatos szavak, duplikáció; e) a jellemző hibák **sorrendje**: előbb a generikus csoportok (duplikáció, névmondás, ismétlődően félrehallott szavak), utána a sor-specifikus indokok (a szövegmezőbe az owner ír).
+
+## 2. Mért kiindulás (az 1 194 nyitott elutasítás)
+
+* Mind a címke „újra kell generálni”; 1 sornak van megjegyzése (a többit az owner most a generikus pontokban írta le).
+* **527 / 1 194** elutasított sor magyar szövege megegyezik ugyanazon beszélő egy másik sorával (**93 csoport, 213 sor** csak az elutasítottak közt ismétlődik; a többi elfogadott sorral ütközik).
+* Beszélőnként: sniper 180, merasmus 138, scout 123, soldier 123, engineer 121, spy 92, demoman 89, administrator 73, medic 65, heavy 58, pauling 37, wheatley 35, bombinomicon 28, blutarch 9, pyro 8, redmond 8, mann_brothers 7.
+* A leggyakrabban **félrehallott szavak** a 11 940 elemzett take-ben: nyomás (417), micsoda (193), blutarch (193), sikeres (166), segíts (103), mesterlövész (98), jobbra (95), redmond (90), merasmus (89), segítség (84), pauling (73), bamm (70), balra (67), egyszarvú (63), bombafej (60), sosem (58).
+* A suttogás a sniper sorainál nem a fordítás-tagekben, hanem az angol hangban van: az `emotion_cues.tsv` hangerő-adatai önmagukban nem elég jelzők (8 nagyon halk sor, de a zöngés arányuk magas) → külön akusztikus mérés kell.
+* **GPU-költség**: 1 194 × 20 = 23 880 take; a mért ~28 take/perc (köteg: 17 perc / 480 take) alapján **kb. 14–15 óra** (TTS + kapu + RVC + izolátor + mastering).
+
+## 3. Architektúra (a futó pipeline védelme)
+
+**Szabály:** amíg a v3 futás tart, a `run/`, `pipeline/`, `common/` meglévő moduljai **nem módosíthatók** (a lánc alfolyamatai minden lépésnél újra beolvassák őket). Az R1 gépezet **új modulokban** készül (`run/repair_*.py`), a meglévőket csak futás nélküli időben bővítjük, tesztekkel.
+
+* **Külön adatgyökér:** `<DATA>/v3r1/` (ugyanaz az elrendezés: `raw|converted|final|mastered/<címke>/`, `batches/`), saját terv (`state/v3r1/plan.json`), saját `candidates_r1.json`. A régi take-ek és fordítások **érintetlenek**.
+* **Címkék:** az R1 take-ei `A`–`T` (20 db); a `K`–`O` itt valódi take (az „eredeti 1–5” szemantika csak a régi gyökérre igaz). A dashboard a `Clip.Repair = "r1"` jelző alapján választ.
+* **Bemenet (szerzői fájl):** `translation/repair_r1/<beszélő>.tsv` (git-ben, tehát visszagörgethető): `id | új_magyar_alap | v1…v10 (||-val) | tagek1 | tagek2 | indok`. A tagek mondatonként (`|`) vannak megadva, minden szóváltozat mondatszáma egyezik az alapéval (az `emotion_tags` chunkolásával összhangban).
+* **Szerzői ellenőrző** (`run/repair_check.py`): 10 egyedi változat, ≥1 különbség szóban (nem csak írásjel), azonos mondatszám, kötelező tagek érvényessége (`pipeline/drama3_tags.VOCABULARY`), **hossz-korlát** (az eredeti hossza és a becsült magyar hossz aránya a meglévő `timing_risk` szabály szerint), a `mapping/tts_lexicon.tsv` kockázatos szavai nélkül, **nincs ütközés** a beszélő más soraival (elfogadott/végleges is) és a saját csoportjával.
+* **Futás:** új, külön lánc (`run/repair_main.py`, `./v3.sh repair-start`), amely a `v3_chain`/`v3_steps` lépéseit a 20 címkével használja; csak az owner szavára indul, a v3 hurok futása közben nem.
+* **Dashboard:** az új take-ekkel rendelkező klip **szürkén** jelenik meg az adott beszélő normál listájában (A–T take-ek), és **eltűnik az „Elutasitott (open)” listából** (az új verdikt nélküli állapot miatt a `reject_v3 --all` prune kiveszi).
+
+## 4. Visszagörgethetőség (DB, mintavétel, take)
+
+1. **DB:** a futás előtt `review.db` pillanatkép `state/review/backup/review_pre_r1_<idő>.db`; a verdikt-törlés a `verdict_log`-ba kerül (a napló append-only); a `rejects`/`fix_requests` sorok a pillanatképben.
+2. **Mintavétel/szöveg:** az R1 szövegei és tagjei csak a `translation/repair_r1/` és `state/v3r1/` alatt élnek; a régi `candidates.json`, `plan.json`, `variants.json` nem íródik.
+3. **Take:** külön gyökér (`v3r1`), a régi fájlok nem kerülnek felülírásra.
+4. **Visszagörgetés:** `python -m run.repair_rollback r1` (új modul): visszaállítja a verdiktsorokat a pillanatképből az érintett klipekre, kikapcsolja a kört a `state/v3r1/active.json`-ban (a dashboard a régi take-eket mutatja), és a `reject_v3 --all` újra besorolja az elutasításokat. Az új take-ek a lemezen maradnak (törlés csak az owner szavára).
+
+## 5. Lépések (feladatok)
+
+| # | Mit | Státusz |
+|---|---|---|
+| R1.1 | Adatgyűjtő (dosszié): soronként az angol, a mostani magyar, tagek, a take-ek gépi hallása, a félrehallott szavak, a duplikációs csoport, az érzelem-jelzők | todo |
+| R1.2 | Akusztikus suttogás/kiabálás-jelző az angol eredetiből (CPU) | todo |
+| R1.3 | Szerzői formátum + `repair_check.py` + tesztek | todo |
+| R1.4 | **Szerzés (LLM):** generikus csoportok → névmondás → többi, beszélőnként kötegekben (≈30 sor/köteg), minden sor mély elemzéssel | todo |
+| R1.5 | `repair_*` lánc: terv, 20 take, külön gyökér, snapshot, `fixplan`-szerű kapcsolódás | todo |
+| R1.6 | Dashboard: `Clip.Repair`, A–T take-ek, szürke állapot a normál listában, eltűnés az elutasítottak közül | todo |
+| R1.7 | `repair_rollback` + tesztek | todo |
+| R1.8 | Szimulált (GPU nélküli) próbafutás a lánc teszt-fixture-jeivel | todo |
+| R1.9 | Az owner jóváhagyása, majd az éles R1 futás (~14–15 óra GPU) | owner szavára |

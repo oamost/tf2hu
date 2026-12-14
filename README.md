@@ -363,7 +363,7 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 | V3.1 | 1. fázis: normál beszéd, fix ábécé-sorrend, soronként 15 take | **kész (251/251)** |
 | V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (10/35)** |
 | V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (6 702 zárolt gyártott klip, összesen 8 082 végleges, 1 194 nyitott elutasítás, 0 nem hallgatott) |
-| V3.4 | A nyitott elutasítások javítása javítókötegekkel | todo |
+| V3.4 | A nyitott elutasítások javítása: **R1 kör** (soronként 10 szóváltozat × 2 érzelem-tag = 20 take, új fordítások a duplikátumokra, külön gyökér, visszagörgethető); terv: [docs/REPAIR-R1.md](docs/REPAIR-R1.md) | **előkészítés** (az éles futás az owner szavára) |
 | V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (**csak** ha minden elutasított klip ki van javítva; a `derive` addig visszautasít) |
 | V3.6 | Kódolás az eredeti formátumra és overlay-telepítés `tf/custom/tf2hu_hungarian_vo` alá; **telepítés előtt owner jóváhagyás** | todo |
 | V3.7 | **Visszhang-utófeldolgozás** az administrator, bombinomicon, blutarch, mann_brothers és redmond klipjeire (ld. 4.7) | todo (a teljes anyag kész, 0 elutasított; a V3.6 kódolás **előtt**) |
