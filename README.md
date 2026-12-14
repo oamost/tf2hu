@@ -6,8 +6,8 @@
 > **Állapot dióhéjban (2026-12-14)**
 >
 > - **A generálás fut** (az owner szavára folytatva, 2026-12-14 ~10:45); szüneteltetés: `./v3.sh pause`.
-> - **Kész:** az 1. fázis (normál beszéd, 251/251 köteg). **Folyamatban:** a 2. fázis (MvM robot-sorok, 1/35) és az owner meghallgatása.
-> - **7 668** klip készült el, ebből **5 927 zárolt** (végleges), **1 102 elutasított**, **639 még nem hallgatott**; összesen **7 307 végleges** sor.
+> - **Kész:** az 1. fázis (normál beszéd, 251/251 köteg). **Folyamatban:** a 2. fázis (MvM robot-sorok, 2/35) és az owner meghallgatása.
+> - **7 700** klip készült el, ebből **6 008 zárolt** (végleges), **1 110 elutasított**, **581 még nem hallgatott**; összesen **7 388 végleges** sor.
 > - **Hátra:** 2. fázis, a nyitott elutasítások javítása, 3. fázis (származtatott MvM), kódolás és telepítés (ez előtt owner jóváhagyás kell).
 
 **Tartalom:**
@@ -40,7 +40,7 @@ A folyamat szavakban, szakaszonként:
 | **I. Extrakció** | az eredeti angol VO kinyerése a játékból, per-sor tábla (`state/lines.tsv`) | kész |
 | **II. RVC-tanítás** | 26 modell (ember + robot hangszín beszélőnként) | kész |
 | **Szöveg** | fordítás, érzelem-tagek, kiejtési szótár, szócserék | kész |
-| **1–2. fázis: TTS** | Drama 3, soronként 15 take, majd kapu (Whisper + CTC, csere-tanulás) | 1. fázis kész, 2. fázis folyamatban (1/35 a folytatáskor) |
+| **1–2. fázis: TTS** | Drama 3, soronként 15 take, majd kapu (Whisper + CTC, csere-tanulás) | 1. fázis kész, 2. fázis folyamatban (2/35) |
 | **IV–VI. Hangfeldolgozás** | RVC-konverzió → hangizolátor → mastering → rangsor | a kötegekkel együtt fut |
 | **Review** | az owner a dashboardon választ, az LLM véglegesít | folyamatban |
 | **3. fázis: származtatott MvM** | elfogadott normál take → robot-RVC → izolátor → mastering az MvM klipre | hátra (a normál review után) |
@@ -60,11 +60,11 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | A `state/lines.tsv` sorai | **12 728** (ebből 1 526 `rule=copy`: angolul marad; 11 202 magyar sor) |
 | A fagyott terv (`state/v3/plan.json`) | **8 580 klip**: 251 normál köteg (7 636 klip) + 35 saját szövegű MvM köteg (944 klip), soronként 15 take, összesen **128 700 take** |
 | Származtatott MvM (3. fázis, nincs a tervben) | **2 592 sor**: új Drama 3 vagy kapu nélkül, elfogadott normál take-ből robot-RVC-vel és masteringgel |
-| Elkészült klip (masteringgel) | **7 668** |
-| Ebből zárolt (végleges, SHA-256) | **5 927** |
-| Nyitott owner-elutasítás | **1 102** |
-| Kész, de még nem hallgatott (szürke) | **639** (főleg spy, wheatley, demoman) |
-| Véglegesített sorok összesen | **7 307** (az 5 927 gyártott mellett 1 380 soha nem gyártott „angolul marad” sor is végleges) |
+| Elkészült klip (masteringgel) | **7 700** |
+| Ebből zárolt (végleges, SHA-256) | **6 008** |
+| Nyitott owner-elutasítás | **1 110** |
+| Kész, de még nem hallgatott (szürke) | **581** (főleg spy, wheatley, demoman) |
+| Véglegesített sorok összesen | **7 388** (a 6 008 gyártott mellett 1 380 soha nem gyártott „angolul marad” sor is végleges) |
 | Nem beszéd sorok klip-azonosító nélkül | ~30 |
 
 ### Beszélőnként (2026-12-14)
@@ -75,7 +75,7 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | blutarch | 132 | 0 | 131 | 122 | 9 | 0 | 0 | 0 |
 | bombinomicon | 134 | 0 | 134 | 106 | 28 | 0 | 0 | 0 |
 | bot_worker | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
-| demoman | 1064 | 195 | 490 | 369 | 89 | 32 | 64 | 315 |
+| demoman | 1064 | 195 | 522 | 369 | 89 | 64 | 32 | 315 |
 | engineer | 961 | 182 | 534 | 413 | 121 | 0 | 68 | 177 |
 | heavy | 1500 | 179 | 651 | 593 | 58 | 0 | 110 | 560 |
 | hhh | 43 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -90,9 +90,9 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | sfx | 44 | 44 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sniper | 1313 | 103 | 757 | 577 | 180 | 0 | 115 | 338 |
 | soldier | 1452 | 193 | 719 | 596 | 123 | 0 | 112 | 428 |
-| spy | 946 | 117 | 595 | 170 | 35 | 390 | 107 | 127 |
+| spy | 946 | 117 | 595 | 251 | 43 | 300 | 107 | 127 |
 | wheatley | 231 | 7 | 217 | 0 | 0 | 217 | 0 | 0 |
-| **ÖSSZESEN** | **12728** | **1526** | **7668** | **5927** | **1102** | **639** | **912** | **2592** |
+| **ÖSSZESEN** | **12728** | **1526** | **7700** | **6008** | **1110** | **581** | **880** | **2592** |
 
 **Oszlopok:**
 **Angolul marad** = `rule=copy` sor (az eredeti angol szól) ·
@@ -351,8 +351,8 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 | # | Mit | Státusz |
 |---|---|---|
 | V3.1 | 1. fázis: normál beszéd, fix ábécé-sorrend, soronként 15 take | **kész (251/251)** |
-| V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (1/35 a folytatáskor)** |
-| V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (5 927 zárolt gyártott klip, összesen 7 307 végleges, 1 102 nyitott elutasítás, 639 nem hallgatott) |
+| V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (2/35)** |
+| V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (6 008 zárolt gyártott klip, összesen 7 388 végleges, 1 110 nyitott elutasítás, 581 nem hallgatott) |
 | V3.4 | A nyitott elutasítások javítása javítókötegekkel | todo |
 | V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (a normál meghallgatás után) |
 | V3.6 | Kódolás az eredeti formátumra és overlay-telepítés `tf/custom/tf2hu_hungarian_vo` alá; **telepítés előtt owner jóváhagyás** | todo |
