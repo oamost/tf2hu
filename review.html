@@ -168,6 +168,14 @@
   .vrow .vl { font-weight:700; font-size:16px; } .vrow button { width:34px; height:30px; padding:0; }
   .vtxt { display:grid; gap:2px; font-size:13px; } .vtxt .t { font-family:ui-monospace, monospace; color:#c9d1d9; } .vtxt .h { color:var(--dim); }
   .vrow.rej { outline:2px solid #e5604d; outline-offset:-1px; background:#2a1714; border-radius:8px; }
+  /* owner 2026-12-14: in the locked view the clip card AND the two players (English + the final take) stay pinned together */
+  .stickywrap { position:sticky; top:0; z-index:6; background:var(--bg); margin:0 -26px 10px; padding:0 26px 8px; box-shadow:0 12px 18px -12px #000; border-bottom:1px solid var(--line); }
+  .stickywrap .topbar { position:static; box-shadow:none; border-bottom:0; margin:0 -26px 4px; }
+  .stickywrap .players { margin:6px 0 0; gap:6px; } .stickywrap .player { padding:5px 12px; }
+  .stickywrap .topbar { padding-top:6px; padding-bottom:2px; } .stickywrap .topbar .head { margin-bottom:4px; } .stickywrap .topbar .ready { margin:3px 0 4px; padding:3px 12px; }
+  .stickywrap .texts { display:grid; grid-template-columns:1fr 1fr; gap:0 22px; padding:5px 14px; margin:0 0 6px; }
+  .stickywrap .texts div { padding:3px 0; border-bottom:0; } .stickywrap .texts div:nth-child(n+3) { grid-column:1 / -1; }
+  .stickywrap .texts small { font-size:11px; } .stickywrap .texts .hu { font-size:18px; } .stickywrap .texts .tts { font-size:12px; word-break:break-all; }
   .pbrk { color:var(--dim); font-size:11px; letter-spacing:.1px; font-variant-numeric:tabular-nums; margin-top:-3px; }
 </style>
 </head>
@@ -710,6 +718,7 @@ function renderCard(){
     pl.append(r);
   });
   root.append(pl); markLast(pl.parentNode);
+  if (ro && !rejView) { const sw = el("div", "stickywrap"); sw.append(top, tx, pl); root.prepend(sw); }   // locked view: the card, its texts and both players are pinned together
   if (rejView) root.append(variantsBlock(), g);                                // owner 2026-12-14: texts + players, then the request form, then the measurements
 
   const det = el("div"); det.id = "detail"; det.append(el("p", "head", "Mérések betöltése…"));

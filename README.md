@@ -43,7 +43,7 @@ A folyamat szavakban, szakaszonként:
 | **1–2. fázis: TTS** | Drama 3, soronként 15 take, majd kapu (Whisper + CTC, csere-tanulás) | 1. fázis kész, 2. fázis folyamatban (9/35) |
 | **IV–VI. Hangfeldolgozás** | RVC-konverzió → hangizolátor → mastering → rangsor | a kötegekkel együtt fut |
 | **Review** | az owner a dashboardon választ, az LLM véglegesít | folyamatban |
-| **3. fázis: származtatott MvM** | elfogadott normál take → robot-RVC → izolátor → mastering az MvM klipre | hátra (a normál review után) |
+| **3. fázis: származtatott MvM** | elfogadott normál take → robot-RVC → izolátor → mastering az MvM klipre | hátra (csak ha minden elutasított ki van javítva) |
 | **Kódolás és telepítés** | eredeti formátum, overlay `tf/custom` alá | hátra, **owner jóváhagyással** |
 
 A repó csak a szerzői kódot, a fordítási korpuszt (`translation/*.tsv`) és a szabályokat tartalmazza. Minden letöltött, kinyert, tanított vagy generált adat a repón
@@ -159,7 +159,7 @@ A pontos build: [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md).
 
 1. **Fázis: normál beszéd.** Fix ábécé-sorrend (administrator … wheatley, mint a dashboard), köteg-alapú Drama 3, soronként 15 take.
 2. **Fázis: saját szövegű MvM robot-sorok** (944 klip, 35 köteg, `<beszélő>-mvm-NNN`), ugyanaz a lánc.
-3. **Fázis: származtatott MvM** (2 592 sor, `<beszélő>-mvmdup-NNN`): az owner által elfogadott normál take-ből robot-RVC → izolátor → mastering; nincs új Drama 3, nincs kapu. Indítás: `./v3.sh derive`, csak az owner szavára.
+3. **Fázis: származtatott MvM** (2 592 sor, `<beszélő>-mvmdup-NNN`): az owner által elfogadott normál take-ből robot-RVC → izolátor → mastering; nincs új Drama 3, nincs kapu. Indítás: `./v3.sh derive`, csak az owner szavára, **és csak akkor, ha minden elutasított klip ki van javítva (0 nyitott elutasítás); hamarabb semmiképpen** (owner, 2026-12-14). Ezt a kód is kikényszeríti: amíg van javítatlan elutasítás, a `derive` `REFUSED` üzenettel visszautasít, kerülő út nincs (`run/v3_derive_db.py: open_rejects`).
 
 Nincs pilot és nincs külön tesztfutás: minden élesben megy. Részletes, számozott lépések: [docs/PIPELINE-V3.md](docs/PIPELINE-V3.md); terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`.
 
@@ -198,7 +198,17 @@ A „tiszta lap” (régi hang törlése) egyszer, 2026-12-08-án lefutott (`sta
 - Foglalt GPU (pl. fut a játék) vagy futó Qwen esetén a `start` nem vár, hanem visszautasít és kiírja az okát. Figyelő-automatizmus nincs: az állapotot a `./v3.sh status` mutatja.
 - **A GPU-t az agent soha nem használja magától** (sem tesztre, sem A/B-re, sem buildre).
 
-### 4.7 Erőforrás-szabályok (kötelezők minden GPU/CPU-s feladatra)
+### 4.7 Terv: visszhang-utófeldolgozás (owner, 2026-12-14)
+
+Amikor **a teljes anyag elkészült és az elutasítottak száma nullára csökkent**, az alábbi beszélők klipjeire **enyhe visszhang (reverb/echo) effektet** kell garantálni utófeldolgozásként, mert az eredeti angol hangjaik is visszhangosak:
+**administrator, bombinomicon, blutarch, mann_brothers, redmond**.
+
+- **Mikor:** a kódolás és telepítés (V3.6) előtt, a legvégén; addig a klipek változatlanok.
+- **Hogyan (terv):** a zárolt (`finals`, SHA-256) mastered fájlokat **nem módosítjuk**; az effektet a kiszállított fájlokra rakjuk a végső build lépésében (a zárolt forrásból, külön kimeneti könyvtárba), így a lenyomatok érvényesek maradnak.
+- **Paraméterek:** a saját klipjeinken, az angol eredetikhez hasonlítva hangoljuk (lecsengési idő, nedves/száraz arány); az effekt után a hangerő-szabály (4.4) újra érvényes: a LUFS-nek az eredetivel kell egyeznie.
+- **Ellenőrzés:** hallgatás a dashboardon (A/B az angol eredetivel) és mérés; telepítés csak az owner jóváhagyásával.
+
+### 4.8 Erőforrás-szabályok (kötelezők minden GPU/CPU-s feladatra)
 
 1. **Egy GPU-s lépés egyszerre** (egy 24 GB-os kártya, ~23,5 GB használható).
 2. **Mért VRAM-igények:** Drama 3 `cpu_expert_layers=14` (a BF16 embed/fej profil alapértéke, `pipeline/drama3_adapter.py`) ~19–21 GB, **egyedül** fut; Whisper large-v3 ~5,6 GB batch 8-cal (3 shard); RVC-tanítás ~10–11 GB/folyamat; RVC-konverzió ≤ ~11 GB; **RVC-sweep csúcs ~13 GB**. **Két RVC-sáv nem fér el** (CUDA OOM, mérve 2026-11-27): `RVC_LANES=1`.
@@ -354,8 +364,9 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 | V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (9/35)** |
 | V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (6 670 zárolt gyártott klip, összesen 8 050 végleges, 1 194 nyitott elutasítás, 0 nem hallgatott) |
 | V3.4 | A nyitott elutasítások javítása javítókötegekkel | todo |
-| V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (a normál meghallgatás után) |
+| V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (**csak** ha minden elutasított klip ki van javítva; a `derive` addig visszautasít) |
 | V3.6 | Kódolás az eredeti formátumra és overlay-telepítés `tf/custom/tf2hu_hungarian_vo` alá; **telepítés előtt owner jóváhagyás** | todo |
+| V3.7 | **Visszhang-utófeldolgozás** az administrator, bombinomicon, blutarch, mann_brothers és redmond klipjeire (ld. 4.7) | todo (a teljes anyag kész, 0 elutasított; a V3.6 kódolás **előtt**) |
 | R.2 | A teljes újraépítés nulláról; a `rebuild.sh` frissítése a v3-ra | todo |
 | T.1 | A `line_audit.tsv` jelöltjei (hivatalos angol vs fordítás), SPY-0261 `rvc_only` | todo |
 

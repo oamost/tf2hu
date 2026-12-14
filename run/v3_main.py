@@ -268,6 +268,17 @@ def _start(mk: Path, stop_qwen: bool, mode: str = "run") -> int:
     return 0
 
 
+def _derive_blocked() -> bool:
+    """Owner 2026-12-14: phase 3 starts only when EVERY rejected clip is fixed, never earlier (no override)."""
+    from common import paths
+    from run import v3_derive_db
+    open_ids = v3_derive_db.open_rejects(paths.STATE / "review" / "review.db")
+    if open_ids:
+        print(f"REFUSED: phase 3 may only start when every rejected clip is fixed; {len(open_ids)} still open "
+              f"(e.g. {', '.join(open_ids[:5])})")
+    return bool(open_ids)
+
+
 def main(argv=None) -> int:
     import argparse
     from common import paths
@@ -302,6 +313,8 @@ def main(argv=None) -> int:
             print("WARNING: the loop is still alive"); return 1
     elif args.cmd in ("start", "resume"):
         return _start(mk, args.stop_qwen)
+    elif args.cmd in ("derive", "derive-run") and _derive_blocked():
+        return 2
     elif args.cmd == "derive":                               # phase 3 (owner's order, after the normal review): MvM lines from his accepted takes
         if (mk / "ARMED").is_file() and _loop_pid(mk):
             print("REFUSED: the pipeline loop is running"); return 2

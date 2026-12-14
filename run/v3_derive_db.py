@@ -32,6 +32,26 @@ def _tags(raw):
     return [t for t in value if isinstance(t, str)]
 
 
+def open_rejects(db_path):
+    """Sorted ids of the rejected clips that are not fixed yet (a final clip counts as fixed).
+
+    Owner 2026-12-14: phase 3 (``./v3.sh derive``) may start only when this list is empty -
+    under no circumstances earlier.  A missing database has nothing open.
+    """
+    if not os.path.exists(db_path):
+        return []
+    with sqlite3.connect(str(db_path)) as con:
+        try:
+            rows = con.execute("SELECT clip_id FROM verdicts WHERE verdict='reject'").fetchall()
+        except sqlite3.OperationalError:
+            return []
+        try:
+            final = {r[0] for r in con.execute("SELECT clip_id FROM finals")}
+        except sqlite3.OperationalError:
+            final = set()
+    return sorted(r[0] for r in rows if r[0] not in final)
+
+
 def accepted_choices(db_path):
     """{clip_id: take label A..J} for accepted verdicts carrying a 'változat:X' tag."""
     if not os.path.exists(db_path):
