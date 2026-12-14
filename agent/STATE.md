@@ -1,10 +1,10 @@
 # STATE (2026-12-08 ~06:30 CET)
 
-## 2026-12-13 - owner's review waves finalized: 6 541 finals; README matrix refreshed
+## 2026-12-13 - owner's review waves finalized: 6 688 finals; README matrix refreshed
 - `python -m run.finalize_v3 --all` locked the owner's approvals: 395 accepted takes + 57 English-stays (the dry run predicted exactly these); finals 4 870 -> 5 322, by source accepted 3 760 (every accept verdict) + keep_original 1 562. All 182 `angol maradjon`-tagged clips are finals; 0 accepted-without-final left; `--check`: 0 changed files.
 - Locked clips leave the normal review list and move to the "Végleges (locked)" dashboard view (409 for them).
 - README matrix recomputed from lines.tsv + plan.json + state/review/candidates.json + review.db (mode=ro): produced 4 813, locked-among-produced 3 942, open rejects 648, unheard 223, plan left 3 767, derived MvM 2 592 (unchanged; `mvm_sources` rows not in the plan). Note the 1 380 locked English-stay rows never get a produced clip, so they are not in the Zárolt column.
-- Review waves 2-14 (owner, 2026-12-13/14): +1 130 more accepted takes and +89 English-stays -> finals 5 322 -> 6 541 (4 890 accepted + 1 651 keep_original); every wave ran `finalize_v3 --all` then `--check` with 0 changed files. Current matrix: scout 854 produced / 731 locked / 123 rejected / 0 unheard / 299 plan left; sniper 757 / 577 / 180 / 0 / 115; soldier 719 produced (all grey); spy 595 produced (all grey); totals produced 7 451, locked 5 161, rejected 944, unheard 1 346, left 1 129, derived MvM 2 592 (unchanged).
+- Review waves 2-15 (owner, 2026-12-13/14): +1 277 more accepted takes and +89 English-stays -> finals 5 322 -> 6 688 (5 037 accepted + 1 651 keep_original); every wave ran `finalize_v3 --all` then `--check` with 0 changed files. Current matrix: scout 854 produced / 731 locked / 123 rejected / 0 unheard / 299 plan left; sniper 757 / 577 / 180 / 0 / 115; soldier 719 / 147 / 28 / 544 / 112; spy 595 produced (all grey); totals produced 7 483, locked 5 308, rejected 972, unheard 1 203, left 1 097, derived MvM 2 592 (unchanged).
 
 ## 2026-12-12 ~23:55 - review card: sticky header + decision buttons (owner request)
 - The clip card's head line and the decision row (✓ Rendben, the 3 chips, verdict reset) are now ONE `position:sticky` bar (`.topbar`, top:0, z-index 6, opaque `var(--bg)`, full-width via negative margins); `main` lost its top padding, `.tabs` gained `padding-top:16px`. The question line, textarea and the "Mentve" state stay in the normal flow (`.decide` below the bar).
