@@ -26,6 +26,17 @@ public record Fix(string Id, string Speaker, string Action, string OriginalComme
 /// <summary>A clip the review wave finalized (run/apply_review.py finalize): locked for the owner, protected from later pipeline changes.</summary>
 public record Final(string Id, string Speaker, string FinalizedAt, string Source, string Files);
 
+/// <summary>What the owner wrote about a rejected clip: the fault and the wanted new takes (status requested = yellow, done = handled).</summary>
+public record FixRequest(string Id, string Speaker, string Reason, string Variants, string Status, string RequestedAt, string UpdatedAt);
+
+public class FixRequestInput
+{
+    public string Id { get; set; } = "";
+    public string Speaker { get; set; } = "";
+    public string Reason { get; set; } = "";
+    public string Variants { get; set; } = "";
+}
+
 public class VerdictInput
 {
     public string Id { get; set; } = "";

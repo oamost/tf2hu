@@ -40,6 +40,12 @@ FINALS_DDL = """CREATE TABLE IF NOT EXISTS finals(
 REJECTS_DDL = """CREATE TABLE IF NOT EXISTS rejects(
     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, rejected_at TEXT NOT NULL,
     source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}')"""
+# owner 2026-12-14: what the owner wrote about a rejected clip (the fault + the wanted new takes).  status
+# 'requested' = yellow in the dashboard (the pipeline will reprocess the clip with this input), 'done' = handled.
+# The dashboard writes it; a clip that becomes final loses its request, a regenerated clip's request turns 'done'.
+FIXREQ_DDL = """CREATE TABLE IF NOT EXISTS fix_requests(
+    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', variants TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'requested', requested_at TEXT NOT NULL, updated_at TEXT NOT NULL)"""
 
 
 def now() -> str:
@@ -137,6 +143,7 @@ def _connect(db: Path) -> sqlite3.Connection:
     con = sqlite3.connect(db, timeout=30)
     con.execute(FINALS_DDL)
     con.execute(REJECTS_DDL)
+    con.execute(FIXREQ_DDL)
     return con
 
 
@@ -165,6 +172,7 @@ def finalize(speakers: list[str], *, root: Path, db: Path, table: Path, keep_fil
             con.execute("INSERT INTO finals(clip_id, speaker, finalized_at, source, files) VALUES(?,?,?,?,?)",
                         (clip_id, speaker, now(), source, json.dumps(files)))
             con.execute("DELETE FROM rejects WHERE clip_id=?", (clip_id,))     # final beats rejected
+            con.execute("DELETE FROM fix_requests WHERE clip_id=?", (clip_id,))  # a final clip needs no fix
         done.add(clip_id)
 
     # 1) the owner's accepted takes

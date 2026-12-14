@@ -35,6 +35,12 @@ public class ReviewStore
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');
                   CREATE TABLE IF NOT EXISTS rejects(
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, rejected_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');
+                  CREATE TABLE IF NOT EXISTS fix_requests(
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', variants TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'requested', requested_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+                  CREATE TABLE IF NOT EXISTS fix_request_log(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, clip_id TEXT NOT NULL, speaker TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '',
+                    variants TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, at TEXT NOT NULL);
                   CREATE TABLE IF NOT EXISTS listens2(
                     clip_id TEXT NOT NULL, speaker TEXT NOT NULL, which TEXT NOT NULL CHECK(which IN ('en','hu')), seconds REAL NOT NULL, at TEXT NOT NULL);");
     }
@@ -169,6 +175,76 @@ public class ReviewStore
         return result;
     }
 
+    /// <summary>The open fix requests (the owner's text about a rejected clip, yellow in the dashboard), by clip id.</summary>
+    public Dictionary<string, FixRequest> FixRequests()
+    {
+        var result = new Dictionary<string, FixRequest>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT clip_id, speaker, reason, variants, status, requested_at, updated_at FROM fix_requests WHERE status='requested'";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+            result[r.GetString(0)] = new FixRequest(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6));
+        return result;
+    }
+
+    /// <summary>Saves (or replaces) the owner's fix request of a rejected clip; the clip turns yellow. Final clips are refused (409).</summary>
+    public FixRequest SaveFixRequest(FixRequestInput i)
+    {
+        var reason = (i.Reason ?? "").Trim(); var variants = (i.Variants ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(i.Id) || string.IsNullOrWhiteSpace(i.Speaker))
+            throw new ArgumentException("id and speaker required");
+        if (reason == "" && variants == "") throw new ArgumentException("write the fault or the wanted variants");
+        if (reason.Length > 4000) reason = reason[..4000];
+        if (variants.Length > 4000) variants = variants[..4000];
+        var now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz");
+        using var c = Open();
+        if (IsFinal(c, i.Id)) throw new InvalidOperationException("A klip véglegesítve van, nem módosítható.");
+        using (var q = c.CreateCommand())
+        {
+            q.CommandText = "SELECT 1 FROM rejects WHERE clip_id=$id UNION SELECT 1 FROM verdicts WHERE clip_id=$id AND verdict='reject'";
+            q.Parameters.AddWithValue("$id", i.Id);
+            if (q.ExecuteScalar() is null) throw new ArgumentException("only a rejected clip can get a fix request");
+        }
+        using var tx = c.BeginTransaction();
+        void Run(string sql, params (string, object)[] ps)
+        {
+            using var cmd = c.CreateCommand(); cmd.Transaction = tx; cmd.CommandText = sql;
+            foreach (var (n, val) in ps) cmd.Parameters.AddWithValue(n, val);
+            cmd.ExecuteNonQuery();
+        }
+        Run(@"INSERT INTO fix_requests(clip_id, speaker, reason, variants, status, requested_at, updated_at) VALUES($id,$sp,$r,$v,'requested',$at,$at)
+              ON CONFLICT(clip_id) DO UPDATE SET speaker=$sp, reason=$r, variants=$v, status='requested', updated_at=$at",
+            ("$id", i.Id), ("$sp", i.Speaker), ("$r", reason), ("$v", variants), ("$at", now));
+        Run("INSERT INTO fix_request_log(clip_id, speaker, reason, variants, action, at) VALUES($id,$sp,$r,$v,'submit',$at)",
+            ("$id", i.Id), ("$sp", i.Speaker), ("$r", reason), ("$v", variants), ("$at", now));
+        tx.Commit();
+        using var g = c.CreateCommand();
+        g.CommandText = "SELECT requested_at FROM fix_requests WHERE clip_id=$id";
+        g.Parameters.AddWithValue("$id", i.Id);
+        return new FixRequest(i.Id, i.Speaker, reason, variants, "requested", (string)(g.ExecuteScalar() ?? now), now);
+    }
+
+    /// <summary>Withdraws the open fix request of a clip (it is red again); the log keeps the history.</summary>
+    public bool DeleteFixRequest(string id)
+    {
+        var now = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:sszzz");
+        using var c = Open();
+        using var tx = c.BeginTransaction();
+        using var del = c.CreateCommand(); del.Transaction = tx;
+        del.CommandText = "DELETE FROM fix_requests WHERE clip_id=$id AND status='requested'"; del.Parameters.AddWithValue("$id", id);
+        var n = del.ExecuteNonQuery();
+        if (n > 0)
+        {
+            using var log = c.CreateCommand(); log.Transaction = tx;
+            log.CommandText = "INSERT INTO fix_request_log(clip_id, speaker, action, at) SELECT clip_id, speaker, 'withdraw', $at FROM verdicts WHERE clip_id=$id";
+            log.Parameters.AddWithValue("$id", id); log.Parameters.AddWithValue("$at", now);
+            log.ExecuteNonQuery();
+        }
+        tx.Commit();
+        return n > 0;
+    }
+
     static DateTimeOffset ParseTs(string s)
     {
         s = System.Text.RegularExpressions.Regex.Replace(s, @"([+-]\d{2})(\d{2})$", "$1:$2");   // +0100 -> +01:00
@@ -248,6 +324,7 @@ public class ReviewStore
                    ON CONFLICT(clip_id) DO UPDATE SET speaker=$sp, verdict=$v, comment=$c, tags=$t, updated_at=$at",
             ("$id", v.Id), ("$sp", v.Speaker), ("$v", v.Verdict), ("$c", comment), ("$t", tags), ("$at", now));
         if (v.Verdict != "reject") Run("DELETE FROM rejects WHERE clip_id=$id", ("$id", v.Id));
+        if (v.Verdict != "reject") Run("DELETE FROM fix_requests WHERE clip_id=$id AND status='requested'", ("$id", v.Id));   // a flipped verdict withdraws the request
         tx.Commit();
         return v.Verdict == "clear" ? null : new Verdict(v.Id, v.Speaker, v.Verdict, comment, v.Tags, now);
     }

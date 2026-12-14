@@ -49,6 +49,11 @@ def reject(speakers: list[str], *, root: Path, db: Path, table: Path, dry_run: b
     if not dry_run:
         for clip_id in stale:                                   # the owner reset or flipped the verdict
             con.execute("DELETE FROM rejects WHERE clip_id=?", (clip_id,))
+            if con.execute("SELECT 1 FROM verdicts WHERE clip_id=?", (clip_id,)).fetchone():
+                con.execute("DELETE FROM fix_requests WHERE clip_id=?", (clip_id,))   # flipped: the request is withdrawn
+            else:                                                                      # regenerated (old verdict deleted): handled
+                con.execute("UPDATE fix_requests SET status='done', updated_at=? WHERE clip_id=? AND status='requested'",
+                            (now(), clip_id))
 
     for clip_id, tags in con.execute("SELECT clip_id, tags FROM verdicts WHERE verdict='reject'").fetchall():
         row = rows.get(clip_id)

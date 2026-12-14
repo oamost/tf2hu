@@ -35,6 +35,21 @@ public class ApiController : Controller
     [HttpGet("/api/rejects")]
     public IActionResult Rejects() => Json(_store.Rejects());
 
+    [HttpGet("/api/fixreq")]
+    public IActionResult FixRequests() => Json(_store.FixRequests());
+
+    /// <summary>The owner's text about a rejected clip (the fault + the wanted new takes): the clip turns yellow.</summary>
+    [HttpPost("/api/fixreq")]
+    public IActionResult SaveFixRequest([FromBody] FixRequestInput input)
+    {
+        try { return Json(_store.SaveFixRequest(input)); }
+        catch (ArgumentException e) { return BadRequest(new { error = e.Message }); }
+        catch (InvalidOperationException e) { return Conflict(new { error = e.Message }); }   // finalized clip
+    }
+
+    [HttpDelete("/api/fixreq")]
+    public IActionResult DeleteFixRequest(string id) => Json(new { id, withdrawn = _store.DeleteFixRequest(id) });
+
     [HttpGet("/api/fixes")]
     public IActionResult Fixes() => Json(_store.Fixes());
 

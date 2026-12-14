@@ -148,3 +148,59 @@ def test_check_flags_a_stale_row(world):
     run_reject(world)
     set_verdict(world["db"], "MEDIC-0002", "clear")
     assert rj.check(root=world["root"], db=world["db"], table=world["table"]) == 1
+
+
+# ---- owner 2026-12-14: fix requests (the yellow state of a rejected clip) ----------------------------------------
+
+def add_request(w, clip: str, status: str = "requested") -> None:
+    con = sqlite3.connect(w["db"])
+    con.execute(fz.FIXREQ_DDL)
+    con.execute("INSERT INTO fix_requests(clip_id, speaker, reason, variants, status, requested_at, updated_at)"
+                " VALUES(?,?,?,?,?,?,?)", (clip, "medic", "wrong word", "3 new takes", status,
+                                           "2026-12-14T10:00:00+01:00", "2026-12-14T10:00:00+01:00"))
+    con.commit()
+    con.close()
+
+
+def requests(w) -> dict:
+    con = sqlite3.connect(w["db"])
+    out = {r[0]: r[1] for r in con.execute("SELECT clip_id, status FROM fix_requests")}
+    con.close()
+    return out
+
+
+def test_regenerated_clip_marks_its_request_done(world):
+    run_reject(world)
+    add_request(world, "MEDIC-0001")
+    con = sqlite3.connect(world["db"])
+    con.execute("DELETE FROM verdicts WHERE clip_id='MEDIC-0001'")         # run.v3_steps.step_ready after the regeneration
+    con.commit()
+    con.close()
+    run_reject(world)
+    assert requests(world) == {"MEDIC-0001": "done"}
+    assert "MEDIC-0001" not in rejects(world)
+
+
+def test_flipped_verdict_withdraws_the_request(world):
+    run_reject(world)
+    add_request(world, "MEDIC-0001")
+    set_verdict(world["db"], "MEDIC-0001", "accept")
+    run_reject(world)
+    assert requests(world) == {}
+
+
+def test_dry_run_keeps_the_requests(world):
+    run_reject(world)
+    add_request(world, "MEDIC-0001")
+    set_verdict(world["db"], "MEDIC-0001", "accept")
+    run_reject(world, dry_run=True)
+    assert requests(world) == {"MEDIC-0001": "requested"}
+
+
+def test_finalizing_a_clip_clears_its_request(world):
+    run_reject(world)
+    add_request(world, "MEDIC-0001")
+    set_verdict(world["db"], "MEDIC-0001", "accept")
+    fz.finalize(["medic"], root=world["root"], db=world["db"], table=world["table"],
+                keep_file=world["keep"], input_root=world["input"])
+    assert requests(world) == {}
