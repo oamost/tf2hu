@@ -33,6 +33,8 @@ public class ReviewStore
                     SELECT clip_id, applied_at, action, original_comment, detail FROM fixes;
                   CREATE TABLE IF NOT EXISTS finals(
                     clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, finalized_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');
+                  CREATE TABLE IF NOT EXISTS rejects(
+                    clip_id TEXT PRIMARY KEY, speaker TEXT NOT NULL, rejected_at TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL DEFAULT '{}');
                   CREATE TABLE IF NOT EXISTS listens2(
                     clip_id TEXT NOT NULL, speaker TEXT NOT NULL, which TEXT NOT NULL CHECK(which IN ('en','hu')), seconds REAL NOT NULL, at TEXT NOT NULL);");
     }
@@ -155,6 +157,18 @@ public class ReviewStore
         return result;
     }
 
+    /// <summary>The clips the owner's rejections were classified into (run/reject_v3.py), by clip id.</summary>
+    public Dictionary<string, Final> Rejects()
+    {
+        var result = new Dictionary<string, Final>();
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT clip_id, speaker, rejected_at, source, files FROM rejects";
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) result[r.GetString(0)] = new Final(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4));
+        return result;
+    }
+
     static DateTimeOffset ParseTs(string s)
     {
         s = System.Text.RegularExpressions.Regex.Replace(s, @"([+-]\d{2})(\d{2})$", "$1:$2");   // +0100 -> +01:00
@@ -233,6 +247,7 @@ public class ReviewStore
         else Run(@"INSERT INTO verdicts(clip_id, speaker, verdict, comment, tags, updated_at) VALUES($id,$sp,$v,$c,$t,$at)
                    ON CONFLICT(clip_id) DO UPDATE SET speaker=$sp, verdict=$v, comment=$c, tags=$t, updated_at=$at",
             ("$id", v.Id), ("$sp", v.Speaker), ("$v", v.Verdict), ("$c", comment), ("$t", tags), ("$at", now));
+        if (v.Verdict != "reject") Run("DELETE FROM rejects WHERE clip_id=$id", ("$id", v.Id));
         tx.Commit();
         return v.Verdict == "clear" ? null : new Verdict(v.Id, v.Speaker, v.Verdict, comment, v.Tags, now);
     }

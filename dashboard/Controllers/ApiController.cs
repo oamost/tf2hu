@@ -32,6 +32,9 @@ public class ApiController : Controller
     [HttpGet("/api/finals")]
     public IActionResult Finals() => Json(_store.Finals());
 
+    [HttpGet("/api/rejects")]
+    public IActionResult Rejects() => Json(_store.Rejects());
+
     [HttpGet("/api/fixes")]
     public IActionResult Fixes() => Json(_store.Fixes());
 
