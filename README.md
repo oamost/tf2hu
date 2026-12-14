@@ -33,7 +33,7 @@ alternatív érzelem-tag készletét viszi (`mapping/emotion_alts.tsv`, ugyanazo
 Lépésről lépésre: **[docs/PIPELINE-V3.md](docs/PIPELINE-V3.md)**; terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`.
 
 **A generálás fut** (pid 1078081, 2026-12-09 óta): az 1. fázis **248/251** kötegnél tart (élő szám: `./v3.sh status`), a 2. fázis **0/35**, a 3. fázis hátra van.
-A kötegek most ~**17 perc/köteg** tempóban futnak, ezért az 1–2. fázis hátralévő 52 kötegére még nagyjából **15 óra GPU** kell, utána a 3. fázis (sokkal gyorsabb) következik.
+A kötegek most ~**17 perc/köteg** tempóban futnak, ezért az 1–2. fázis hátralévő 38 kötegére még nagyjából **11 óra GPU** kell, utána a 3. fázis (sokkal gyorsabb) következik.
 Eddig **7 547** klip készült el (masteringgel), ebből **5 584 zárolt** (végleges, SHA-256), **1 037 nyitott owner-elutasítás**, **926 kész, de még nem hallgatott** (szürke, főleg soldier/spy/wheatley). A véglegesített klipek száma összesen **6 964** (a 5 584 gyártott mellett 1 380 soha nem gyártott „angolul marad" sor is végleges).
 
 Két javítás lefutott: `fix-mann_brothers-000` (28 kétszereplős klip, szegmensenkénti renderelés) és a három bombinomicon köteg,
