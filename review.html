@@ -93,14 +93,23 @@
   .resetbtn { margin-top:8px; font-size:13px; }
   .keys { color:var(--dim); font-size:12px; padding:8px 12px; border-top:1px solid var(--line); }
   /* owner 2026-12-14: pie charts at the top of the "Vegleges" and "Elutasitott" views */
-  .charts { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:12px; margin-bottom:12px; }
-  .chart { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
-  .chart h4 { margin:0 0 8px; font-size:13px; color:var(--dim); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
-  .chart .body { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
-  .pie { width:132px; height:132px; flex:none; }
-  .legend { display:grid; gap:3px; font-size:13px; }
-  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:7px; }
-  .legend .n { color:var(--dim); }
+  /* owner 2026-12-14: the diagrams sit at the bottom of the read-only views, big donut + ranked bars */
+  .chartsec { margin:26px 0 6px; padding-top:14px; border-top:1px solid var(--line); }
+  .chartsec > h3 { margin:0 0 10px; font-size:14px; }
+  .charts { display:grid; grid-template-columns:minmax(380px, 1fr) minmax(460px, 1.5fr); gap:14px; align-items:start; }
+  @media (max-width: 1100px) { .charts { grid-template-columns:1fr; } }
+  .chart { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px 16px; }
+  .chart h4 { margin:0 0 12px; font-size:15px; color:var(--fg); font-weight:700; }
+  .chart .body { display:flex; gap:22px; align-items:center; flex-wrap:wrap; }
+  .pie { width:190px; height:190px; flex:none; filter:drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .pie text { text-anchor:middle; fill:var(--fg); } .pie text.big { font-size:6.6px; font-weight:700; } .pie text.sub { font-size:2.5px; fill:var(--dim); letter-spacing:.06em; text-transform:uppercase; }
+  .bars { flex:1; min-width:300px; display:grid; gap:5px; }
+  .brow { display:grid; grid-template-columns:132px 1fr 52px 38px; gap:10px; align-items:center; font-size:13px; padding:2px 6px; border-radius:7px; }
+  .brow.sel { background:#26334a; box-shadow:0 0 0 1px var(--acc) inset; }
+  .brow .bn { display:flex; align-items:center; gap:7px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .brow .bn i { width:11px; height:11px; border-radius:3px; flex:none; }
+  .brow .btrack { height:9px; border-radius:99px; background:#0f1217; overflow:hidden; } .brow .btrack b { display:block; height:100%; border-radius:99px; }
+  .brow .bv { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; } .brow .bp { text-align:right; color:var(--dim); font-variant-numeric:tabular-nums; }
+  .pair .txt .src { font-family:ui-monospace, monospace; font-size:12px; color:var(--dim); word-break:break-all; }
   /* owner 2026-12-14: the pair player (English + Hungarian) of the two read-only views */
   .pair { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:12px; display:grid; gap:8px; }
   .pair .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
@@ -203,6 +212,8 @@ const isPick = t => typeof t === "string" && t.startsWith("változat:");
 const ORIG_TAKES = "KLMNO";
 const origNum = v => (typeof v === "string" && v.length === 1 && ORIG_TAKES.includes(v)) ? ORIG_TAKES.indexOf(v) + 1 : 0;
 let clips = [], verdicts = {}, fixes = {}, finals = {}, rejects = {}, fixreq = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
+let meta = {};                                                         // /api/meta: where the original audio lives (game install)
+const srcPath = c => (meta.gameVpk ? meta.gameVpk + " › " : "") + c.path;   // owner 2026-12-14: the original audio file of the game install is shown everywhere
 const live = () => true;   // owner 2026-12-09: the view-only mode is gone, decisions and listening are always saved
 let draft = null, pending = false, saveTimer = null, saveChain = Promise.resolve(), played = new Set();
 const $ = id => document.getElementById(id);
@@ -250,8 +261,8 @@ function fillViewSpeakers(kind){
 }
 
 async function load(){
-  [clips, verdicts, fixes, finals, rejects, fixreq, listens, ready] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"),
-    api("/api/rejects").catch(() => ({})), api("/api/fixreq").catch(() => ({})), api("/api/listens"), api("/api/ready")]);   // a régi szerveren még nincs /api/rejects: akkor üres
+  [clips, verdicts, fixes, finals, rejects, fixreq, listens, ready, meta] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"),
+    api("/api/rejects").catch(() => ({})), api("/api/fixreq").catch(() => ({})), api("/api/listens"), api("/api/ready"), api("/api/meta").catch(() => ({}))]);   // a régi szerveren még nincs /api/rejects: akkor üres
   const speakers = [...new Set([...clips.map(c => c.speaker), ...Object.keys(ready)])].sort();      // every speaker of the pipeline, also those without audio yet
   const lockOpt = el("option", null, "✔ Végleges (locked)"); lockOpt.value = "__locked__";   // read-only view of the finalized clips, FIRST in the list
   const rejOpt = el("option", null, "✗ Elutasitott (open)"); rejOpt.value = "__rejects__";   // owner 2026-12-14: the classified rejects, right under the locked view
@@ -325,7 +336,7 @@ function renderList(){
   progress();
   const frag = document.createDocumentFragment();
   view.forEach((c, i) => {
-    const d = el("div", "row" + (i === cur ? " cur" : "")); d.dataset.id = c.id;
+    const d = el("div", "row" + (i === cur ? " cur" : "")); d.dataset.id = c.id; d.title = srcPath(c);
     d.append(el("span", "dot " + statusOf(c)), el("span", "id", c.id), el("span", "hu", c.hu || c.path.split("/").pop()));
     const nTake = (c.takes || []).filter(v => c.variants.includes(v)).length;   // owner 2026-12-12: only the A-J fix takes count (K-O "Eredeti 1-5" are not played)
     if (nTake > 1) d.append(el("span", "badge v", nTake + " változat"));
@@ -348,35 +359,40 @@ const audioUrl = (c, v) => `/audio?id=${encodeURIComponent(c.id)}&v=${v}`;
 // ---- owner 2026-12-14: a "Végleges" és az "Elutasitott" nézet kördiagramja és véletlen páros lejátszója
 const roView = () => ["__locked__", "__rejects__"].includes($("fSpeaker").value);   // both views are read-only
 const PIE_COLORS = ["#5b9cf0", "#3fb27f", "#e0a83c", "#e5604d", "#a78bfa", "#38bdf8", "#f472b6", "#84cc16", "#fb923c", "#22d3ee", "#94a3b8", "#fbbf24"];
-function pie(slices){
-  const NS = "http://www.w3.org/2000/svg", tot = slices.reduce((a, s) => a + s.n, 0);
-  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 42 42"); svg.setAttribute("class", "pie");
-  const ring = document.createElementNS(NS, "circle");
-  ring.setAttribute("cx", "21"); ring.setAttribute("cy", "21"); ring.setAttribute("r", "15.9155");
-  ring.setAttribute("fill", "none"); ring.setAttribute("stroke", "#2c333d"); ring.setAttribute("stroke-width", "9");
-  svg.append(ring);
+const hu = n => Number(n).toLocaleString("hu-HU").replace(/\u00a0/g, " ");
+function pie(slices, big, sub){
+  const NS = "http://www.w3.org/2000/svg", tot = slices.reduce((a, s) => a + s.n, 0), mk = (n, a) => { const e = document.createElementNS(NS, n); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+  const svg = mk("svg", {viewBox: "0 0 42 42", class: "pie"});
+  svg.append(mk("circle", {cx: 21, cy: 21, r: 15.9155, fill: "none", stroke: "#2c333d", "stroke-width": 6}));
   let off = 0;
   slices.filter(s => s.n > 0).forEach(s => {
-    const part = 100 * s.n / (tot || 1), c = document.createElementNS(NS, "circle");
-    c.setAttribute("cx", "21"); c.setAttribute("cy", "21"); c.setAttribute("r", "15.9155");
-    c.setAttribute("fill", "none"); c.setAttribute("stroke", s.color); c.setAttribute("stroke-width", "9");
-    c.setAttribute("stroke-dasharray", `${part} ${100 - part}`); c.setAttribute("stroke-dashoffset", String(25 - off));
-    svg.append(c); off += part;
+    const part = 100 * s.n / (tot || 1), gap = slices.filter(x => x.n > 0).length > 1 ? 0.45 : 0;     // a thin gap between the slices
+    svg.append(mk("circle", {cx: 21, cy: 21, r: 15.9155, fill: "none", stroke: s.color, "stroke-width": 6,
+                             "stroke-dasharray": `${Math.max(part - gap, 0.1)} ${100 - Math.max(part - gap, 0.1)}`, "stroke-dashoffset": 25 - off}));
+    off += part;
   });
+  const t1 = mk("text", {x: 21, y: 22.3, class: "big"}); t1.textContent = big;
+  const t2 = mk("text", {x: 21, y: 26.6, class: "sub"}); t2.textContent = sub;
+  svg.append(t1, t2);
   return svg;
 }
-function chartCard(title, slices){
-  const box = el("div", "chart"), body = el("div", "body"), tot = slices.reduce((a, s) => a + s.n, 0), leg = el("div", "legend");
-  slices.forEach(s => { const r = el("div"), i = el("i"); i.style.background = s.color;
-    r.append(i, el("span", null, s.label + " "), el("span", "n", `${s.n}${tot ? " · " + Math.round(100 * s.n / tot) + "%" : ""}`)); leg.append(r); });
-  body.append(pie(slices), leg);
+function chartCard(title, slices, opt = {}){
+  const box = el("div", "chart"), body = el("div", "body"), tot = slices.reduce((a, s) => a + s.n, 0), max = Math.max(1, ...slices.map(s => s.n)), bars = el("div", "bars");
+  (opt.sort ? [...slices].sort((a, b) => b.n - a.n) : slices).forEach(s => {
+    const r = el("div", "brow" + (opt.sel && opt.sel === s.label ? " sel" : "")), nm = el("span", "bn"), i = el("i"), tr = el("span", "btrack"), fill = el("b");
+    i.style.background = s.color; nm.append(i, s.label); nm.title = s.label;
+    fill.style.width = (100 * s.n / max) + "%"; fill.style.background = s.color; tr.append(fill);
+    r.append(nm, tr, el("span", "bv", hu(s.n)), el("span", "bp", tot ? Math.round(100 * s.n / tot) + "%" : ""));
+    bars.append(r);
+  });
+  body.append(pie(slices, hu(tot), opt.unit || "klip"), bars);
   box.append(el("h4", null, title), body);
   return box;
 }
 function speakerSlices(list){
   const m = new Map();
   list.forEach(c => m.set(c.speaker, (m.get(c.speaker) || 0) + 1));
-  return [...m.keys()].sort().map((s, i) => ({ label: s, n: m.get(s), color: PIE_COLORS[i % PIE_COLORS.length] }));
+  return [...m.keys()].sort().map((s, i) => ({ label: s, n: m.get(s), color: `hsl(${Math.round((i * 137.5) % 360)} 62% 60%)` }));
 }
 function chartBlock(kind){
   const box = el("div", "charts");
@@ -384,11 +400,11 @@ function chartBlock(kind){
     const list = clips.filter(c => !!finals[c.id]), keep = list.filter(c => finals[c.id].source === "keep_original").length;
     box.append(chartCard("Végleges anyag összetétele", [{ label: "Magyar take", n: list.length - keep, color: PIE_COLORS[1] },
                                                         { label: "Angol marad", n: keep, color: PIE_COLORS[2] }]),
-               chartCard("Beszélőnként", speakerSlices(list)));
+               chartCard("Beszélőnként", speakerSlices(list), { sort: true, sel: viewSp.finals }));
   } else {
     const list = clips.filter(c => !!rejects[c.id]), req = list.filter(c => !!fixreq[c.id]).length;
     box.append(chartCard("Javítási kérések", [{ label: "Kérve (sárga)", n: req, color: "#f2d13b" }, { label: "Még nincs kérés (piros)", n: list.length - req, color: PIE_COLORS[3] }]),
-               chartCard("Elutasított klipek beszélőnként", speakerSlices(list)));
+               chartCard("Elutasított klipek beszélőnként", speakerSlices(list), { sort: true, sel: viewSp.rejects }));
   }
   return box;
 }
@@ -412,6 +428,7 @@ function pairShow(kind){
   pair.id = c.id;
   const take = finalTake(c);
   pairBox.querySelector(".txt .en").textContent = "EN · " + (c.en || c.path.split("/").pop());
+  pairBox.querySelector(".txt .src").textContent = "📁 " + srcPath(c);
   pairBox.querySelector(".txt .hu").textContent = "HU · " + (c.hu || "(nem beszéd)") + (take ? " · take " + take : "");
   st.textContent = `${c.speaker} · ${c.id} · ${pool.length} pár`;
 }
@@ -447,7 +464,7 @@ function pairBlock(kind){
              mk("Angol", () => { if (!pair.id) pairShow(kind); pairPlay(["en"]); }),
              mk("Magyar", () => { if (!pair.id) pairShow(kind); pairPlay(["hu"]); }),
              mk("⏭ Másik pár", () => pairShow(kind)), auto, el("span", "state"));
-  const txt = el("div", "txt"); txt.append(el("span", "en", "EN · –"), el("span", "hu", "HU · –"));
+  const txt = el("div", "txt"); txt.append(el("span", "en", "EN · –"), el("span", "hu", "HU · –"), el("span", "src", ""));
   const a = el("audio"); a.id = "pairAudio"; a.preload = "auto";
   box.append(txt, a, bar);
   pairShow(kind);
@@ -573,10 +590,10 @@ function renderCard(){
   // owner 2026-12-14: both read-only views open with the pie chart(s) and the random English+Hungarian pair player
   if (rejView) {                                                         // the work area (the form) comes first, the overview is folded away
     const dt = el("details", "overview"); dt.open = localStorage.getItem("tf2hu_rej_overview") === "1";
-    dt.append(el("summary", null, "📊 Áttekintés és páros lejátszó"), chartBlock(kind), pairBlock(kind));
+    dt.append(el("summary", null, "🎧 Páros lejátszó (véletlen angol → magyar)"), pairBlock(kind));
     dt.ontoggle = () => localStorage.setItem("tf2hu_rej_overview", dt.open ? "1" : "0");
     root.append(reqForm(c), dt);                                          // the pinned request card first, the folded overview below it
-  } else if (ro) root.append(chartBlock(kind), pairBlock(kind));
+  }
   if (auto) root.append(el("div", "ready yes", "🤖 " + (v.comment || "Automatikusan a normál sorból származtatva") + " (jóváhagyott; ha eltérsz tőle, mentsd el a saját döntésedet)"));
   const rd = ready[c.speaker];
   if (rd && !rd.ready && rd.reason) root.append(el("div", "ready no", `${c.speaker}: ${rd.reason}`));
@@ -592,7 +609,7 @@ function renderCard(){
     top.append(locked ? el("div", "ready yes", "Végleges – nem módosítható.")
                       : fr ? el("div", "ready req", "🟡 Javítás kérve – a pipeline a jövőben újra feldolgozza ezt a klipet a megadott bemenettel.")
                       : el("div", "ready rej", "🔴 Elutasítva – még nincs javítási kérés. Írd le lent, mi a baj és milyen új take-ek kellenek."));
-    root.append(top);
+    root.append(top, pairBlock(kind));                                    // owner 2026-12-14: the clip card is the first (pinned) element, the pair player follows
   }
   else {
     const act = el("div", "chips");
@@ -633,7 +650,8 @@ function renderCard(){
   // szövegek: eredeti angol, magyar (tagek nélkül), a TTS-bemenet (tagekkel)
   const tx = el("div", "texts");
   const row = (label, text, cls) => { const d = el("div"); d.append(el("small", null, label), el("span", cls, text || "–")); return d; };
-  tx.append(row("Eredeti angol szöveg", c.en), row("Magyar szöveg", c.hu || "(nem beszéd)", "hu"), row("Drama 3 bemenet (pontosan ezt a szöveget kapja)", c.ttsText || "–", "tts"));
+  tx.append(row("Eredeti angol szöveg", c.en), row("Magyar szöveg", c.hu || "(nem beszéd)", "hu"), row("Drama 3 bemenet (pontosan ezt a szöveget kapja)", c.ttsText || "–", "tts"),
+            row("Eredeti hangfájl a játék telepítésében", srcPath(c), "tts"));
   root.append(tx);
   if (c.wflags) root.append(el("div", "head", "⚠ Kockázatos szó / amit a gépi hallás hallott: " + c.wflags));
 
@@ -696,6 +714,7 @@ function renderCard(){
 
   const det = el("div"); det.id = "detail"; det.append(el("p", "head", "Mérések betöltése…"));
   root.append(det);
+  if (ro) { const cs = el("section", "chartsec"); cs.append(el("h3", null, "📊 Összetétel"), chartBlock(kind)); root.append(cs); }   // owner 2026-12-14: the diagrams are at the bottom
   m.replaceChildren(root);
   loadDetail(c);
 }

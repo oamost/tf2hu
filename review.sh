@@ -26,6 +26,8 @@ do_start() {
     do_build || return 1    # never start a stale binary after a failed build
     [ -f "$dll" ] || { echo "build failed (see above)"; return 1; }
   fi
+  PYV="$DATA/thirdparty/venv/bin/python"   # the original audio path (game install) shown in the dashboard
+  [ -x "$PYV" ] && export TF2HU_GAME_VPK="$(cd "$ROOT" && "$PYV" -c 'from common import paths; print(paths.game_root() / paths.VO_VPK)' 2>/dev/null)"
   setsid nohup dotnet "$dll" > "$LOG" 2>&1 &
   echo $! > "$PIDFILE"
   for _ in $(seq 1 40); do

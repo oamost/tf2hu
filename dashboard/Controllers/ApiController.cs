@@ -35,6 +35,10 @@ public class ApiController : Controller
     [HttpGet("/api/rejects")]
     public IActionResult Rejects() => Json(_store.Rejects());
 
+    /// <summary>Where the original audio lives: the game's VO VPK (clip paths are the paths inside it) and the extracted copy.</summary>
+    [HttpGet("/api/meta")]
+    public IActionResult Meta() => Json(new { gameVpk = _p.GameVpk, inputRoot = Path.Combine(_p.Data, "input") });
+
     [HttpGet("/api/fixreq")]
     public IActionResult FixRequests() => Json(_store.FixRequests());
 

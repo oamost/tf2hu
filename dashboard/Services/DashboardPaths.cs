@@ -9,6 +9,8 @@ public class DashboardPaths
     public string ReviewDir => Path.Combine(State, "review");
     public string DbFile => Path.Combine(ReviewDir, "review.db");
     public string Html => Path.Combine(Root, "review.html");
+    /// <summary>The game's English VO archive (the original audio lives inside it); set by review.sh from paths.game_root(), empty when unknown.</summary>
+    public string GameVpk => Environment.GetEnvironmentVariable("TF2HU_GAME_VPK") ?? "";
 
     public DashboardPaths(IWebHostEnvironment env)
     {
