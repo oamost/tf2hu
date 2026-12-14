@@ -147,6 +147,18 @@
   .rfhint { font-size:12px; color:var(--dim); }
   details.overview { margin-bottom:12px; } details.overview > summary { cursor:pointer; color:var(--dim); font-size:13px; padding:6px 2px; user-select:none; }
   details.overview[open] > summary { margin-bottom:8px; }
+  /* owner 2026-12-14: the request card is pinned to the top of the rejected view; below it the original A-J variants are listed */
+  .reqform.stick { position:sticky; top:0; z-index:7; margin:0 -26px 12px; padding:10px 26px 12px; border:0; border-bottom:2px solid #a3453a; border-radius:0; background:var(--bg); box-shadow:0 12px 18px -12px #000; gap:8px; }
+  .reqform.stick.sent { border-bottom-color:#8a7218; background:#1d1b0c; }
+  .rfinfo { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; color:var(--dim); font-size:13px; } .rfinfo b { color:var(--fg); font-size:17px; }
+  .reqform.stick .rffield textarea { min-height:96px; }
+  .vsec { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:12px 0; }
+  .vsec h3 { margin:0 0 6px; }
+  .vrow { display:grid; grid-template-columns:52px 38px 1fr; gap:10px; align-items:start; padding:7px 6px; border-bottom:1px solid var(--line); }
+  .vrow:last-child { border-bottom:0; }
+  .vrow .vl { font-weight:700; font-size:16px; } .vrow button { width:34px; height:30px; padding:0; }
+  .vtxt { display:grid; gap:2px; font-size:13px; } .vtxt .t { font-family:ui-monospace, monospace; color:#c9d1d9; } .vtxt .h { color:var(--dim); }
+  .vrow.rej { outline:2px solid #e5604d; outline-offset:-1px; background:#2a1714; border-radius:8px; }
   .pbrk { color:var(--dim); font-size:11px; letter-spacing:.1px; font-variant-numeric:tabular-nums; margin-top:-3px; }
 </style>
 </head>
@@ -164,6 +176,7 @@
       <option value="none">Még nincs kérés (piros)</option>
       <option value="requested">Kérve (sárga)</option>
     </select>
+    <select id="fViewSp" style="display:none; grid-column:1 / -1" title="Csak az adott beszélő klipjei (végleges és elutasított nézetben)"><option value="all">Minden beszélő</option></select>
     <input type="text" id="fSearch" placeholder="Keresés (szöveg vagy azonosító)">
   </div>
   <div class="progress" id="progress"></div>
@@ -223,6 +236,19 @@ function finalTake(c){
   return c.installed || null;
 }
 
+// owner 2026-12-14: both read-only views can be narrowed to one speaker (to listen to one speaker's finals / rejects)
+const viewSp = Object.assign({finals: "all", rejects: "all"}, JSON.parse(localStorage.getItem("tf2hu_view_sp") || "{}"));
+const vsOk = (c, kind) => viewSp[kind] === "all" || c.speaker === viewSp[kind];
+function fillViewSpeakers(kind){
+  const sel = $("fViewSp"), src = kind === "finals" ? finals : rejects, counts = {};
+  clips.forEach(c => { if (src[c.id]) counts[c.speaker] = (counts[c.speaker] || 0) + 1; });
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  sel.replaceChildren(...[["all", `Minden beszélő (${total})`], ...Object.keys(counts).sort().map(s => [s, `${s} (${counts[s]})`])]
+    .map(([v, l]) => { const o = el("option", null, l); o.value = v; return o; }));
+  if (!counts[viewSp[kind]]) viewSp[kind] = "all";
+  sel.value = viewSp[kind];
+}
+
 async function load(){
   [clips, verdicts, fixes, finals, rejects, fixreq, listens, ready] = await Promise.all([api("/api/clips"), api("/api/verdicts"), api("/api/fixes"), api("/api/finals"),
     api("/api/rejects").catch(() => ({})), api("/api/fixreq").catch(() => ({})), api("/api/listens"), api("/api/ready")]);   // a régi szerveren még nincs /api/rejects: akkor üres
@@ -242,14 +268,16 @@ function applyFilters(keepFirst){
   localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fKind:f.kd, fReq:f.rq, fSearch:$("fSearch").value}));
   const lockedView = f.sp === "__locked__", rejectView = f.sp === "__rejects__";   // read-only views: only the clips present in `finals` / `rejects`, sorted by speaker then id
   $("fKind").style.display = (lockedView || rejectView) ? "none" : "";
-  $("fReq").style.display = rejectView ? "" : "none";                   // owner 2026-12-14: only the rejected view filters by request state   // owner 2026-12-12: the read-only views keep only the speaker dropdown
+  $("fReq").style.display = rejectView ? "" : "none";
+  $("fViewSp").style.display = (lockedView || rejectView) ? "" : "none";
+  if (lockedView || rejectView) fillViewSpeakers(lockedView ? "finals" : "rejects");                   // owner 2026-12-14: only the rejected view filters by request state   // owner 2026-12-12: the read-only views keep only the speaker dropdown
   pairReset();                                                          // a view change stops the pair player and re-picks a random pair
   const match = c => !f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q);
   const bySpeaker = (a, b) => a.speaker.localeCompare(b.speaker) || a.id.localeCompare(b.id);
   const v = lockedView
-      ? clips.filter(c => !!finals[c.id] && match(c)).sort(bySpeaker)
+      ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && match(c)).sort(bySpeaker)
       : rejectView
-      ? clips.filter(c => !!rejects[c.id] && match(c) && (f.rq === "all" || (f.rq === "requested") === !!fixreq[c.id])).sort(bySpeaker)     // owner 2026-12-14: the classified rejects left the normal list
+      ? clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects") && match(c) && (f.rq === "all" || (f.rq === "requested") === !!fixreq[c.id])).sort(bySpeaker)     // owner 2026-12-14: the classified rejects left the normal list
       : clips.filter(c => c.speaker === f.sp && c.engine !== "f5" && !finals[c.id] && !rejects[c.id]   // locked and rejected clips live in their own views only
       && (f.kd === "all" || (f.kd === "mvm") === !!c.mvm)
       && match(c));
@@ -266,12 +294,15 @@ function mvmCount(){
 function progress(){
   const sp = $("fSpeaker").value, box = $("progress");
   const head = (title, right) => { const h = el("div", "phead"); h.append(el("b", null, title), el("span", "ptot", right)); return h; };
-  if (sp === "__locked__") { box.replaceChildren(head("✔ Végleges (locked)", clips.filter(c => !!finals[c.id]).length + " klip")); return; }
+  if (sp === "__locked__") {
+    const n = clips.filter(c => !!finals[c.id] && vsOk(c, "finals")).length;
+    box.replaceChildren(head("✔ Végleges (locked)" + (viewSp.finals !== "all" ? " · " + viewSp.finals : ""), n + " klip")); return;
+  }
   if (sp === "__rejects__") {                                              // owner 2026-12-14: red = no request yet, yellow = request submitted
-    const all = clips.filter(c => !!rejects[c.id]), req = all.filter(c => !!fixreq[c.id]).length, tot = all.length || 1;
+    const all = clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects")), req = all.filter(c => !!fixreq[c.id]).length, tot = all.length || 1;
     const bar = el("div", "pbar");
     [["f", req], ["r", all.length - req]].forEach(([k, x]) => { const i = el("i", k); i.style.width = (100 * x / tot) + "%"; bar.append(i); });
-    box.replaceChildren(head("✗ Elutasitott (open)", all.length + " klip"), el("div", "pbrk", `🟡 kérve ${req} · 🔴 még nincs kérés ${all.length - req}`), bar); return;
+    box.replaceChildren(head("✗ Elutasitott (open)" + (viewSp.rejects !== "all" ? " · " + viewSp.rejects : ""), all.length + " klip"), el("div", "pbrk", `🟡 kérve ${req} · 🔴 még nincs kérés ${all.length - req}`), bar); return;
   }
   const pool = clips.filter(c => c.speaker === sp && !c.suggested && c.engine !== "f5");
   const n = {accepted:0, rejected:0, requested:0, relisten:0, open:0, final:0};
@@ -367,8 +398,8 @@ let pair = { kind: null, id: null, auto: localStorage.getItem("tf2hu_pair_auto")
 const pairKind = () => $("fSpeaker").value === "__locked__" ? "finals" : "rejects";
 function pairPool(kind){
   return kind === "finals"
-      ? clips.filter(c => !!finals[c.id] && finals[c.id].source !== "keep_original" && finalTake(c))   // "angol marad" klipeknek nincs magyar párja
-      : clips.filter(c => !!rejects[c.id]);
+      ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && finals[c.id].source !== "keep_original" && finalTake(c))   // "angol marad" klipeknek nincs magyar párja
+      : clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects"));
 }
 function pairReset(){ pairTok++; pairBox = null; const a = $("pairAudio"); if (a) { a.onended = null; a.pause(); } }
 function pairShow(kind){
@@ -448,38 +479,39 @@ function nextOpenAfter(id){                                              // the 
 }
 function reqForm(c){
   const fr = fixreq[c.id], v = verdicts[c.id];
-  const d = reqDraft[c.id] || (reqDraft[c.id] = { reason: fr ? fr.reason : (v?.comment || ""), variants: fr ? fr.variants : "" });
-  const sec = el("section", "reqform" + (fr ? " sent" : ""));
-  const hd = el("div", "rfhead");
-  hd.append(el("b", null, "Javítási kérés"), el("span", "rfstate " + (fr ? "yes" : "no"), fr ? "🟡 kérve · " + String(fr.updatedAt).replace("T", " ").slice(0, 16) : "🔴 még nincs kérés"));
-  sec.append(hd);
+  // owner 2026-12-14: ONE text box (the fault and the wanted new takes together); it is stored in `reason`, `variants` stays empty
+  const saved0 = fr ? [fr.reason, fr.variants].filter(x => x && x.trim()).join("\n\n") : "";
+  const d = reqDraft[c.id] || (reqDraft[c.id] = { text: fr ? saved0 : (v?.comment || "") });
+  const sec = el("section", "reqform stick" + (fr ? " sent" : ""));
+  const info = el("div", "rfinfo");                                      // owner 2026-12-14: the card carries the clip header, it is pinned to the top
+  const st = el("span", "rfstate " + (fr ? "yes" : "no"), fr ? "🟡 kérve · " + String(fr.updatedAt).replace("T", " ").slice(0, 16) : "🔴 még nincs kérés"); st.style.marginLeft = "auto";
+  info.append(el("b", null, c.id), el("span", null, `${cur + 1} / ${view.length}`), el("span", null, `eredeti ${c.dur || "–"} s`),
+              el("span", null, `magyar ${c.huDur ?? "–"} s`), el("span", null, `🎧 ${listens[c.id] || 0}×`), st);
+  sec.append(info);
   const tags = (v?.tags || []).filter(x => !isPick(x));
   if (v && (v.comment || tags.length)) sec.append(el("div", "rfctx", "Az eredeti elutasításod: " + [v.comment, tags.length ? "[" + tags.join(", ") + "]" : ""].filter(Boolean).join(" ")));
-  const grid = el("div", "rfgrid");
-  const field = (label, key, ph) => {
-    const w = el("label", "rffield"), ta = el("textarea");
-    ta.placeholder = ph; ta.value = d[key]; ta.oninput = () => { d[key] = ta.value; sync(); };
-    w.append(el("span", null, label), ta); return w;
-  };
-  grid.append(field("Mi a baj ezzel a take-kel? (az elutasítás oka)", "reason", "pl. „a »siker« szót »sziker«-nek mondja”, „vékony, érzelemszegény”, „kétszer mondja az utolsó szót”"),
-              field("Milyen javított variációk (új take-ek) kellenek?", "variants", "pl. „3 új take: az első vidámabb tagekkel, a második a »siker« helyett »győzelem«, a harmadik lassabb tempóban”"));
-  sec.append(grid);
+  const field = el("label", "rffield"), ta = el("textarea");
+  ta.placeholder = "Mi a baj ezzel a take-kel, és milyen javított variációk (új take-ek) kellenek? Hivatkozhatsz az alábbi A–J betűjelekre.\npl. „a »siker« szót »sziker«-nek mondja; 3 új take: az első vidámabb tagekkel, a második a »siker« helyett »győzelem«, a harmadik lassabb tempóban”";
+  ta.value = d.text; ta.oninput = () => { d.text = ta.value; sync(); };
+  field.append(el("span", null, "Mi a baj, és milyen javított variációk (új take-ek) kellenek?"), ta);
+  sec.append(field);
   const act = el("div", "rfact");
   const go = el("button", "rfgo", fr ? "Frissítés (marad sárga)" : "Elküldés – sárga lesz");
+  go.title = "Elküldés után a klip sárga lesz: a pipeline a jövőben újra feldolgozza az itt megadott bemenettel (az LLM kezeli a bemeneteket és a pipeline indítását).";
   const undo = el("button", "rfundo", "Visszavonás (újra piros)"); undo.hidden = !fr;
   const msg = el("span", "rfmsg");
   const nx = el("label", "rfnext"), cb = el("input"); cb.type = "checkbox"; cb.checked = reqNext(); cb.onchange = () => localStorage.setItem("tf2hu_req_next", cb.checked ? "1" : "0");
   nx.append(cb, " Elküldés után ugrás a következő kéretlenre");
   function sync(){
-    const empty = !d.reason.trim() && !d.variants.trim(), dirty = !fr || d.reason !== fr.reason || d.variants !== fr.variants;
+    const empty = !d.text.trim(), dirty = !fr || d.text !== saved0;
     go.disabled = empty || !dirty;
-    msg.textContent = empty ? "Írd le a hibát vagy a kért variációkat." : dirty ? "Nincs elküldve." : "Elküldve ✓";
+    msg.textContent = empty ? "Írd le a hibát és a kért variációkat." : dirty ? "Nincs elküldve." : "Elküldve ✓";
     msg.className = "rfmsg" + (!empty && dirty ? " dirty" : "");
   }
   go.onclick = async () => {
     go.disabled = true;
     try {
-      const saved = await api("/api/fixreq", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id:c.id, speaker:c.speaker, reason:d.reason, variants:d.variants})});
+      const saved = await api("/api/fixreq", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({id:c.id, speaker:c.speaker, reason:d.text, variants:""})});
       fixreq[c.id] = saved; delete reqDraft[c.id]; toast("Elküldve – a klip sárga lett");
       const to = cb.checked ? nextOpenAfter(c.id) : null;
       applyFilters(false);
@@ -491,9 +523,42 @@ function reqForm(c){
     catch (e) { toast("Nem sikerült: " + e.message); }
   };
   act.append(go, undo, msg, nx);
-  sec.append(act, el("div", "rfhint", "Elküldés után a klip sárga lesz: a pipeline a jövőben újra feldolgozza az itt megadott bemenettel (az LLM kezeli a bemeneteket és a pipeline indítását)."));
+  sec.append(act);
   sync();
   return sec;
+}
+
+// owner 2026-12-14: the original A-J variants of the clip listed under the request card (text, machine hearing, a play button each)
+function variantsBlock(){
+  const box = el("section", "vsec");
+  box.append(el("h3", null, "Az eredeti A–J variációk"));
+  const list = el("div"); list.id = "vlist"; list.append(el("p", "head", "Betöltés…"));
+  const a = el("audio"); a.id = "varAudio"; a.preload = "none";
+  box.append(list, a);
+  return box;
+}
+function fillVariants(c, items){
+  const list = $("vlist"), a = $("varAudio"); if (!list || !a) return;
+  const rej = finalTake(c), btns = {};
+  list.replaceChildren();
+  if (!items.length) { list.append(el("p", "head", "Ehhez a klipekhez nincs A–J variáció-adat.")); return; }
+  const sync = () => Object.entries(btns).forEach(([k, b]) => { b.textContent = (a.dataset.v === k && !a.paused) ? "■" : "▶"; });
+  a.onplay = a.onpause = a.onended = sync;
+  items.forEach(t => {
+    const row = el("div", "vrow" + (t.label === rej ? " rej" : ""));
+    const b = el("button", null, "▶"); b.disabled = !t.hasAudio; b.title = t.hasAudio ? "Lejátszás / stop" : "nincs hangfájl";
+    b.onclick = () => {
+      if (a.dataset.v === t.label && !a.paused) { a.pause(); return; }
+      document.querySelectorAll("#main .players audio").forEach(o => o.pause());
+      a.dataset.v = t.label; a.src = audioUrl(c, t.label); a.play().catch(() => {});
+    };
+    btns[t.label] = b;
+    const body = el("div", "vtxt");
+    body.append(el("span", "t", t.text || "–"), el("span", "h", "gépi hallás: " + (t.hyp || "–")));
+    if (t.label === rej) body.append(el("span", "h", "✗ ezt utasítottad el (ez szólt a játékban)"));
+    row.append(el("span", "vl", t.label + (t.pass ? " ✓" : "")), b, body);
+    list.append(row);
+  });
 }
 
 function renderCard(){
@@ -510,7 +575,7 @@ function renderCard(){
     const dt = el("details", "overview"); dt.open = localStorage.getItem("tf2hu_rej_overview") === "1";
     dt.append(el("summary", null, "📊 Áttekintés és páros lejátszó"), chartBlock(kind), pairBlock(kind));
     dt.ontoggle = () => localStorage.setItem("tf2hu_rej_overview", dt.open ? "1" : "0");
-    root.append(dt);
+    root.append(reqForm(c), dt);                                          // the pinned request card first, the folded overview below it
   } else if (ro) root.append(chartBlock(kind), pairBlock(kind));
   if (auto) root.append(el("div", "ready yes", "🤖 " + (v.comment || "Automatikusan a normál sorból származtatva") + " (jóváhagyott; ha eltérsz tőle, mentsd el a saját döntésedet)"));
   const rd = ready[c.speaker];
@@ -521,7 +586,8 @@ function renderCard(){
   head.append(el("b", null, c.id), el("span", null, `${cur + 1} / ${view.length}`), el("span", null, `eredeti hossz ${c.dur || "–"} s`),
               el("span", null, `magyar ${c.huDur ?? "–"} s`), el("span", null, `🎧 ${listens[c.id] || 0}×`));
   top.append(head);
-  if (ro) {
+  if (rejView) { /* owner 2026-12-14: the pinned request card (above) replaces the top bar */ }
+  else if (ro) {
     const fr = fixreq[c.id];
     top.append(locked ? el("div", "ready yes", "Végleges – nem módosítható.")
                       : fr ? el("div", "ready req", "🟡 Javítás kérve – a pipeline a jövőben újra feldolgozza ezt a klipet a megadott bemenettel.")
@@ -626,7 +692,7 @@ function renderCard(){
     pl.append(r);
   });
   root.append(pl); markLast(pl.parentNode);
-  if (rejView) root.append(reqForm(c), g);                                // owner 2026-12-14: texts + players, then the request form, then the measurements
+  if (rejView) root.append(variantsBlock(), g);                                // owner 2026-12-14: texts + players, then the request form, then the measurements
 
   const det = el("div"); det.id = "detail"; det.append(el("p", "head", "Mérések betöltése…"));
   root.append(det);
@@ -638,9 +704,10 @@ function row2(label, value, cls){ const tr = el("tr"); tr.append(el("th", null, 
 function table(rows){ const t = el("table", "m"); rows.forEach(r => t.append(r)); return t; }
 async function loadDetail(c){
   const token = ++detailToken;
-  let d, history = [], fix = null;
-  try { const r = await api("/api/clip?id=" + encodeURIComponent(c.id)); d = r.detail; history = r.history || []; fix = r.fix; } catch (e) { return; }
+  let d, history = [], fix = null, take = [];
+  try { const r = await api("/api/clip?id=" + encodeURIComponent(c.id)); d = r.detail; history = r.history || []; fix = r.fix; take = r.takeDetails || []; } catch (e) { return; }
   if (token !== detailToken) return;
+  fillVariants(c, take);
   const box = $("detail"); box.replaceChildren();
   const t = d.transcripts || {};
   box.append(el("h3", null, "Gépi hallás"), table([
@@ -767,6 +834,10 @@ async function pollStatus(){
 }
 
 ["fSpeaker", "fKind", "fReq"].forEach(id => $(id).onchange = () => applyFilters(true));
+$("fViewSp").onchange = () => {
+  viewSp[$("fSpeaker").value === "__locked__" ? "finals" : "rejects"] = $("fViewSp").value;
+  localStorage.setItem("tf2hu_view_sp", JSON.stringify(viewSp)); applyFilters(true);
+};
 $("fSearch").oninput = () => applyFilters(true);
 (function(){ const sp = $("split"), saved = localStorage.getItem("tf2hu_sidebar_w");
   if (saved) document.body.style.setProperty("--sw", saved + "px");

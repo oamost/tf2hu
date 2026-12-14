@@ -18,8 +18,29 @@ public class CatalogService
     DateTime _at = DateTime.MinValue;
     List<Clip> _clips = new();
     Dictionary<string, Dictionary<string, string>> _files = new();
+    Dictionary<string, System.Text.Json.JsonElement> _cands = new();
 
     public CatalogService(DashboardPaths p, MetricsService m, ReviewStore store) => (_p, _m, _store) = (p, m, store);
+
+    /// <summary>The planned A..J takes of one clip (Drama 3 input, machine transcript, gate result): the variants list of the rejected view.</summary>
+    public List<TakeDetail> TakeDetails(string id)
+    {
+        Load(false);
+        var result = new List<TakeDetail>();
+        if (!_cands.TryGetValue(id, out var ce) || !ce.TryGetProperty("takes", out var tk) || tk.ValueKind != System.Text.Json.JsonValueKind.Array) return result;
+        _files.TryGetValue(id, out var f);
+        foreach (var t in tk.EnumerateArray())
+        {
+            var label = t.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
+            if (label.Length != 1 || label[0] < 'A' || label[0] > 'J') continue;
+            result.Add(new TakeDetail(label,
+                t.TryGetProperty("text", out var tx) ? tx.GetString() ?? "" : "",
+                t.TryGetProperty("hyp", out var h) ? h.GetString() ?? "" : "",
+                t.TryGetProperty("passes", out var ps) && ps.ValueKind == System.Text.Json.JsonValueKind.True,
+                f is not null && f.ContainsKey(label)));
+        }
+        return result;
+    }
 
     public Clip? Find(string id) => Clips().FirstOrDefault(c => c.Id == id);
 
@@ -136,7 +157,7 @@ public class CatalogService
                     vm is not null && vm.GetValueOrDefault("thin", "") == "1",
                     takes, installed, takeInfo, ttsInput.GetValueOrDefault(id, row.GetValueOrDefault("tts_text", ""))));
             }
-            (_clips, _files, _at) = (clips, files, DateTime.UtcNow);
+            (_clips, _files, _cands, _at) = (clips, files, cands, DateTime.UtcNow);
         }
     }
 

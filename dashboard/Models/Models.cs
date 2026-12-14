@@ -37,6 +37,9 @@ public class FixRequestInput
     public string Variants { get; set; } = "";
 }
 
+/// <summary>One planned take (A..J) of a clip: the Drama 3 input of that take, what the machine heard, whether the gate passed it.</summary>
+public record TakeDetail(string Label, string Text, string Hyp, bool Pass, bool HasAudio);
+
 public class VerdictInput
 {
     public string Id { get; set; } = "";
