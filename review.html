@@ -173,9 +173,19 @@
   .stickywrap .topbar { position:static; box-shadow:none; border-bottom:0; margin:0 -26px 4px; }
   .stickywrap .players { margin:6px 0 0; gap:6px; } .stickywrap .player { padding:5px 12px; }
   .stickywrap .topbar { padding-top:6px; padding-bottom:2px; } .stickywrap .topbar .head { margin-bottom:4px; } .stickywrap .topbar .ready { margin:3px 0 4px; padding:3px 12px; }
-  .stickywrap .texts { display:grid; grid-template-columns:1fr 1fr; gap:0 22px; padding:5px 14px; margin:0 0 6px; }
-  .stickywrap .texts div { padding:3px 0; border-bottom:0; } .stickywrap .texts div:nth-child(n+3) { grid-column:1 / -1; }
+  .stickywrap .texts { padding:4px 14px; margin:0 0 6px; }
+  .stickywrap .texts div { padding:3px 0; border-bottom:0; }
   .stickywrap .texts small { font-size:11px; } .stickywrap .texts .hu { font-size:18px; } .stickywrap .texts .tts { font-size:12px; word-break:break-all; }
+  /* owner 2026-12-14: the pair player lives in the sidebar, under the search box (minimal) */
+  #pairHost { padding:8px 12px 10px; border-bottom:1px solid var(--line); }
+  #pairHost .pair { background:transparent; border:0; padding:0; margin:0; gap:6px; }
+  #pairHost .pair .txt { gap:1px; font-size:12.5px; }
+  #pairHost .pair .txt span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  #pairHost .pair .txt .src { display:block; white-space:nowrap; text-overflow:ellipsis; font-size:10.5px; opacity:.7; }
+  #pairHost .pair .bar { gap:5px; flex-wrap:nowrap; }
+  #pairHost .pair .bar button { padding:3px 9px; font-size:12px; border-radius:7px; }
+  #pairHost .pair .bar .chip { padding:2px 9px; font-size:12px; font-weight:600; border-width:1px; margin-left:auto; }
+  #pairHost .pair .state { font-size:11px; color:var(--dim); }
   .pbrk { color:var(--dim); font-size:11px; letter-spacing:.1px; font-variant-numeric:tabular-nums; margin-top:-3px; }
 </style>
 </head>
@@ -196,6 +206,7 @@
     <select id="fViewSp" style="display:none; grid-column:1 / -1" title="Csak az adott beszélő klipjei (végleges és elutasított nézetben)"><option value="all">Minden beszélő</option></select>
     <input type="text" id="fSearch" placeholder="Keresés (szöveg vagy azonosító)">
   </div>
+  <div id="pairHost" hidden></div>
   <div class="progress" id="progress"></div>
   <div id="list"></div>
   <div class="keys">Nincs automatikus lejátszás · ▶ / ■ vagy <b>Space</b>: lejátszás / stop (vissza az elejére) · az utoljára lejátszott take sárgán ragyog · ↑/↓: következő / előző</div>
@@ -303,6 +314,7 @@ function applyFilters(keepFirst){
   const prevId = view[cur]?.id;
   view = v;
   cur = keepFirst ? (view.length ? 0 : -1) : Math.max(view.findIndex(c => c.id === prevId), view.length ? 0 : -1);
+  updatePairHost();
   renderList(); renderCard();
 }
 
@@ -436,8 +448,9 @@ function pairShow(kind){
   pair.id = c.id;
   const take = finalTake(c);
   pairBox.querySelector(".txt .en").textContent = "EN · " + (c.en || c.path.split("/").pop());
-  pairBox.querySelector(".txt .src").textContent = "📁 " + srcPath(c);
+  pairBox.querySelector(".txt .src").textContent = "📁 " + srcPath(c); pairBox.querySelector(".txt .src").title = srcPath(c);
   pairBox.querySelector(".txt .hu").textContent = "HU · " + (c.hu || "(nem beszéd)") + (take ? " · take " + take : "");
+  for (const k of ["en", "hu"]) { const e = pairBox.querySelector(".txt ." + k); e.title = e.textContent; }
   st.textContent = `${c.speaker} · ${c.id} · ${pool.length} pár`;
 }
 function pairPlay(sides){
@@ -463,20 +476,26 @@ function pairPlay(sides){
 }
 function pairBlock(kind){
   if (pairBox && pair.kind === kind) return pairBox;
-  const box = el("div", "pair"); pairBox = box; pair.kind = kind; pair.id = null;
-  const bar = el("div", "bar"), mk = (label, fn) => { const b = el("button", null, label); b.onclick = fn; return b; };
-  const auto = el("button", "chip " + (pair.auto ? "ok on" : ""), "Automatikus folytatás");
-  auto.title = "Be: angol → magyar → következő pár, magától. Ki: egy pár után megáll.";
+  const box = el("div", "pair mini"); pairBox = box; pair.kind = kind; pair.id = null;
+  const bar = el("div", "bar"), mk = (label, tip, fn) => { const b = el("button", null, label); b.title = tip; b.onclick = fn; return b; };
+  const auto = el("button", "chip " + (pair.auto ? "ok on" : ""), "↻ auto");
+  auto.title = "Automatikus folytatás. Be: angol → magyar → következő pár, magától. Ki: egy pár után megáll.";
   auto.onclick = () => { pair.auto = !pair.auto; localStorage.setItem("tf2hu_pair_auto", pair.auto ? "1" : "0"); auto.className = "chip " + (pair.auto ? "ok on" : ""); };
-  bar.append(mk("▶ Véletlen pár", () => { pairShow(kind); pairPlay(["en", "hu"]); }),
-             mk("Angol", () => { if (!pair.id) pairShow(kind); pairPlay(["en"]); }),
-             mk("Magyar", () => { if (!pair.id) pairShow(kind); pairPlay(["hu"]); }),
-             mk("⏭ Másik pár", () => pairShow(kind)), auto, el("span", "state"));
+  bar.append(mk("▶ Pár", "Véletlen pár: angol, majd magyar", () => { pairShow(kind); pairPlay(["en", "hu"]); }),
+             mk("EN", "Csak az angol", () => { if (!pair.id) pairShow(kind); pairPlay(["en"]); }),
+             mk("HU", "Csak a magyar", () => { if (!pair.id) pairShow(kind); pairPlay(["hu"]); }),
+             mk("⏭", "Másik pár", () => pairShow(kind)), auto);
   const txt = el("div", "txt"); txt.append(el("span", "en", "EN · –"), el("span", "hu", "HU · –"), el("span", "src", ""));
   const a = el("audio"); a.id = "pairAudio"; a.preload = "auto";
-  box.append(txt, a, bar);
+  box.append(txt, a, bar, el("span", "state"));
   pairShow(kind);
   return box;
+}
+function stopPair(){ pairTok++; const a = $("pairAudio"); if (a) { a.onended = null; a.pause(); } }   // a main player started: the pair player yields
+function updatePairHost(){                                              // owner 2026-12-14: the pair player is in the sidebar (read-only views only)
+  const host = $("pairHost"), v = $("fSpeaker").value;
+  if (v === "__locked__" || v === "__rejects__") { host.hidden = false; host.replaceChildren(pairBlock(v === "__locked__" ? "finals" : "rejects")); }
+  else { host.hidden = true; host.replaceChildren(); }
 }
 
 // Egyértelmű ítélet: nagy színes mondat + egy sáv, középen az eredeti.  value < 0 = bal oldal (vékonyabb / halkabb).
@@ -597,10 +616,7 @@ function renderCard(){
   const root = el("div");
   // owner 2026-12-14: both read-only views open with the pie chart(s) and the random English+Hungarian pair player
   if (rejView) {                                                         // the work area (the form) comes first, the overview is folded away
-    const dt = el("details", "overview"); dt.open = localStorage.getItem("tf2hu_rej_overview") === "1";
-    dt.append(el("summary", null, "🎧 Páros lejátszó (véletlen angol → magyar)"), pairBlock(kind));
-    dt.ontoggle = () => localStorage.setItem("tf2hu_rej_overview", dt.open ? "1" : "0");
-    root.append(reqForm(c), dt);                                          // the pinned request card first, the folded overview below it
+    root.append(reqForm(c));                                              // the pinned request card first
   }
   if (auto) root.append(el("div", "ready yes", "🤖 " + (v.comment || "Automatikusan a normál sorból származtatva") + " (jóváhagyott; ha eltérsz tőle, mentsd el a saját döntésedet)"));
   const rd = ready[c.speaker];
@@ -617,7 +633,7 @@ function renderCard(){
     top.append(locked ? el("div", "ready yes", "Végleges – nem módosítható.")
                       : fr ? el("div", "ready req", "🟡 Javítás kérve – a pipeline a jövőben újra feldolgozza ezt a klipet a megadott bemenettel.")
                       : el("div", "ready rej", "🔴 Elutasítva – még nincs javítási kérés. Írd le lent, mi a baj és milyen új take-ek kellenek."));
-    root.append(top, pairBlock(kind));                                    // owner 2026-12-14: the clip card is the first (pinned) element, the pair player follows
+    root.append(top);                                                     // owner 2026-12-14: the clip card is the first (pinned) element
   }
   else {
     const act = el("div", "chips");
@@ -698,7 +714,7 @@ function renderCard(){
     const syncPs = () => { ps.textContent = a.paused ? "▶" : "■"; };
     a.addEventListener("play", () => {
       lastAudio = a; lastByClip.set(c.id, name); markLast(); syncPs();
-      document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); });
+      document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); }); stopPair();
     });
     a.addEventListener("pause", () => {
       logListen(c, name, a);
@@ -821,7 +837,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     if (e.repeat) return;
     if (e.target.blur && e.target !== document.body) e.target.blur();    // a focused button/player must not also react to the space
-    const auds = [...document.querySelectorAll("#main audio")], act = spaceAction(auds, lastAudio);
+    const auds = [...document.querySelectorAll("#main audio, #pairAudio")], act = spaceAction(auds, lastAudio);
     if (act === "stop") auds.forEach(a => a.pause());                                   // pause = stop (the pause handler rewinds)
     else { const n = lastByClip.get(draftId()); (auds.find(a => a.dataset.v === n) || document.querySelector("#main .players audio"))?.play().catch(() => {}); }   // the take played last in this clip, else the English original
   }
