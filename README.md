@@ -7,7 +7,7 @@
 >
 > - **A generálás fut** (az owner szavára folytatva, 2026-12-14 ~10:45); szüneteltetés: `./v3.sh pause`.
 > - **Kész:** az 1. fázis (normál beszéd, 251/251 köteg). **Folyamatban:** a 2. fázis (MvM robot-sorok, 9/35) és az owner meghallgatása.
-> - **7 864** klip készült el, ebből **6 657 zárolt** (végleges), **1 193 elutasított**, **14 még nem hallgatott**; összesen **8 037 végleges** sor.
+> - **7 864** klip készült el, ebből **6 670 zárolt** (végleges), **1 194 elutasított**, **0 még nem hallgatott**; összesen **8 050 végleges** sor.
 > - **Hátra:** 2. fázis, a nyitott elutasítások javítása, 3. fázis (származtatott MvM), kódolás és telepítés (ez előtt owner jóváhagyás kell).
 
 **Tartalom:**
@@ -61,10 +61,10 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | A fagyott terv (`state/v3/plan.json`) | **8 580 klip**: 251 normál köteg (7 636 klip) + 35 saját szövegű MvM köteg (944 klip), soronként 15 take, összesen **128 700 take** |
 | Származtatott MvM (3. fázis, nincs a tervben) | **2 592 sor**: új Drama 3 vagy kapu nélkül, elfogadott normál take-ből robot-RVC-vel és masteringgel |
 | Elkészült klip (masteringgel) | **7 864** |
-| Ebből zárolt (végleges, SHA-256) | **6 657** |
-| Nyitott owner-elutasítás | **1 193** |
-| Kész, de még nem hallgatott (szürke) | **14** (wheatley 13, heavy 1) |
-| Véglegesített sorok összesen | **8 037** (a 6 657 gyártott mellett 1 380 soha nem gyártott „angolul marad” sor is végleges) |
+| Ebből zárolt (végleges, SHA-256) | **6 670** |
+| Nyitott owner-elutasítás | **1 194** |
+| Kész, de még nem hallgatott (szürke) | **0** (minden elkészült klip meghallgatva) |
+| Véglegesített sorok összesen | **8 050** (a 6 670 gyártott mellett 1 380 soha nem gyártott „angolul marad” sor is végleges) |
 | Nem beszéd sorok klip-azonosító nélkül | ~30 |
 
 ### Beszélőnként (2026-12-14)
@@ -77,7 +77,7 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | bot_worker | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
 | demoman | 1064 | 195 | 554 | 465 | 89 | 0 | 0 | 315 |
 | engineer | 961 | 182 | 602 | 481 | 121 | 0 | 0 | 177 |
-| heavy | 1500 | 179 | 715 | 656 | 58 | 1 | 46 | 560 |
+| heavy | 1500 | 179 | 715 | 657 | 58 | 0 | 46 | 560 |
 | hhh | 43 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
 | mann_brothers | 28 | 0 | 28 | 21 | 7 | 0 | 0 | 0 |
 | medic | 716 | 125 | 438 | 373 | 65 | 0 | 31 | 122 |
@@ -91,8 +91,8 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | sniper | 1313 | 103 | 757 | 577 | 180 | 0 | 115 | 338 |
 | soldier | 1452 | 193 | 719 | 596 | 123 | 0 | 112 | 428 |
 | spy | 946 | 117 | 595 | 503 | 92 | 0 | 107 | 127 |
-| wheatley | 231 | 7 | 217 | 170 | 34 | 13 | 0 | 0 |
-| **ÖSSZESEN** | **12728** | **1526** | **7864** | **6657** | **1193** | **14** | **716** | **2592** |
+| wheatley | 231 | 7 | 217 | 182 | 35 | 0 | 0 | 0 |
+| **ÖSSZESEN** | **12728** | **1526** | **7864** | **6670** | **1194** | **0** | **716** | **2592** |
 
 **Oszlopok:**
 **Angolul marad** = `rule=copy` sor (az eredeti angol szól) ·
@@ -352,7 +352,7 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 |---|---|---|
 | V3.1 | 1. fázis: normál beszéd, fix ábécé-sorrend, soronként 15 take | **kész (251/251)** |
 | V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (9/35)** |
-| V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (6 657 zárolt gyártott klip, összesen 8 037 végleges, 1 193 nyitott elutasítás, 14 nem hallgatott) |
+| V3.3 | Owner meghallgatás a dashboardon generálás közben és után | **folyamatban** (6 670 zárolt gyártott klip, összesen 8 050 végleges, 1 194 nyitott elutasítás, 0 nem hallgatott) |
 | V3.4 | A nyitott elutasítások javítása javítókötegekkel | todo |
 | V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (a normál meghallgatás után) |
 | V3.6 | Kódolás az eredeti formátumra és overlay-telepítés `tf/custom/tf2hu_hungarian_vo` alá; **telepítés előtt owner jóváhagyás** | todo |
