@@ -46,7 +46,7 @@ Kiegészítések (javaslat): a) a **névmondás** (Blutarch, Redmond, Merasmus, 
 |---|---|---|
 | R1.1 | Adatgyűjtő (dosszié): `python -m run.repair_dossier` → `$DATA/state/repair/r1/dossier/<beszélő>.tsv` (1 194 sor, 17 fájl): angol, magyar, tagek, elutasított take, kapu-átmenet, félrehallott szavak, duplikációk státusszal, akusztikus jelzők | **kész** (6 teszt) |
 | R1.2 | Akusztikus suttogás/kiabálás-jelző az angol eredetiből (CPU) | todo |
-| R1.3 | Szerzői formátum + `repair_check.py` + tesztek | todo |
+| R1.3 | Szerzői formátum + ellenőrzők: `run/repair_format.py`, `repair_check.py` (kemény szabályok), `repair_lookup.py` (szó-ítélet, foglalt szöveg, hangvétel-minták), `repair_wordstats.py` (a saját 512 ezer szó-előfordulásból mért kimondhatóság, 7 585 szó), `repair_batches.py` (56 köteg, a duplikációs csoportok együtt); útmutató: [REPAIR-R1-AUTHORING.md](REPAIR-R1-AUTHORING.md) | **kész** (31 teszt) |
 | R1.4 | **Szerzés (LLM):** generikus csoportok → névmondás → többi, beszélőnként kötegekben (≈30 sor/köteg), minden sor mély elemzéssel | todo |
 | R1.5 | `repair_*` lánc: terv, 20 take, külön gyökér, snapshot, `fixplan`-szerű kapcsolódás | todo |
 | R1.6 | Dashboard: `Clip.Repair`, A–T take-ek, szürke állapot a normál listában, eltűnés az elutasítottak közül | todo |
