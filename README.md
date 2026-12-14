@@ -32,7 +32,7 @@ alternatív érzelem-tag készletét viszi (`mapping/emotion_alts.tsv`, ugyanazo
 2026-12-12), a generálás a K–O take-eket is elkészíti. Nincs pilot és nincs külön tesztfutás: minden élesben megy.
 Lépésről lépésre: **[docs/PIPELINE-V3.md](docs/PIPELINE-V3.md)**; terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`.
 
-**A generálás fut** (pid 1078081, 2026-12-09 óta): az 1. fázis **kész (251/251)**, a 2. fázis **1/35** kötegnél tart (élő szám: `./v3.sh status`), a 3. fázis hátra van.
+**A generálás SZÜNETEL** (owner kérésére `./v3.sh pause`, 2026-12-14; folytatás az owner szavára: `./v3.sh resume`; korábban a pid 1078081 futott 2026-12-09 óta): az 1. fázis **kész (251/251)**, a 2. fázis **1/35** kötegnél tart (élő szám: `./v3.sh status`), a 3. fázis hátra van.
 A kötegek most ~**17 perc/köteg** tempóban futnak, ezért a 2. fázis hátralévő 34 kötegére még nagyjából **9,5 óra GPU** kell, utána a 3. fázis (sokkal gyorsabb) következik.
 Eddig **7 668** klip készült el (masteringgel), ebből **5 921 zárolt** (végleges, SHA-256), **1 099 nyitott owner-elutasítás**, **648 kész, de még nem hallgatott** (szürke, főleg spy/wheatley). A véglegesített klipek száma összesen **7 301** (a 5 921 gyártott mellett 1 380 soha nem gyártott „angolul marad" sor is végleges).
 
