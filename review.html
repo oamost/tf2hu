@@ -109,14 +109,21 @@
   .pair .txt { font-size:13px; color:var(--dim); display:grid; gap:2px; }
   .pair .txt .en { color:#9fc2f0; } .pair .txt .hu { color:var(--fg); }
   .pair button.on { border-color:var(--ok); background:#1f4a38; }
-  /* owner 2026-12-14: the simplified per-speaker status line */
-  .pills { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0; align-items:center; }
-  .pill { font-size:12px; padding:2px 9px; border-radius:99px; border:1px solid var(--line); color:var(--dim); white-space:nowrap; }
-  .pill.ok { color:#bfe8d1; border-color:#2fa86d; background:#14301f; }
-  .pill.bad { color:#ffc9c0; border-color:#a3453a; background:#2a1714; }
-  .pill.wait { color:var(--fg); }
-  .pill.fin { color:#c9f5dc; border-color:#3ddc84; background:#15291f; }
-  .statusline { color:var(--dim); font-size:12px; margin-top:2px; }
+  /* owner 2026-12-14: a beszélő állapota rendezett blokk: fejléc, sáv, majd 2x2 rács (nincs tördelés) */
+  .progress { display:grid; gap:7px; }
+  .phead { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13px; }
+  .phead b { font-size:15px; }
+  .phead .ptot { color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums; }
+  .pbar { margin:0; height:8px; }
+  .statgrid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .statgrid .cell { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:3px 9px; border:1px solid var(--line); border-radius:7px; background:#0f1217; font-size:12.5px; color:var(--dim); white-space:nowrap; }
+  .statgrid .cell b { font-variant-numeric:tabular-nums; font-size:13px; color:var(--fg); }
+  .statgrid .cell.ok { border-color:#2fa86d; color:#bfe8d1; } .statgrid .cell.ok b { color:#d6f5e4; }
+  .statgrid .cell.bad { border-color:#a3453a; color:#ffc9c0; } .statgrid .cell.bad b { color:#ffd9d3; }
+  .statgrid .cell.fin { border-color:#3ddc84; background:#15291f; color:#c9f5dc; } .statgrid .cell.fin b { color:#eafff2; }
+  .statgrid .cell.wide { grid-column:1 / -1; color:#f2d13b; border-color:#8a7218; }
+  .statgrid .cell.zero { border-color:var(--line); background:#0f1217; color:#5d6672; } .statgrid .cell.zero b { color:#5d6672; }
+  .pmeta { color:var(--dim); font-size:12px; }
 </style>
 </head>
 <body>
@@ -223,13 +230,14 @@ function applyFilters(keepFirst){
 
 function mvmCount(){
   const sp = $("fSpeaker").value, all = clips.filter(c => c.speaker === sp && c.engine !== "f5" && !c.suggested), m = all.filter(c => c.mvm).length;
-  return `${sp}: ${all.length} hang, ebből ${m} robot (MvM), ${all.length - m} normál`;
+  return m ? `🤖 ${m} robot (MvM) · ${all.length - m} normál` : "🤖 nincs robot (MvM) hang";
 }
 function progress(){
   const sp = $("fSpeaker").value, box = $("progress");
+  const head = (title, right) => { const h = el("div", "phead"); h.append(el("b", null, title), el("span", "ptot", right)); return h; };
   if (sp === "__locked__" || sp === "__rejects__") {                     // read-only views: one plain counter
     const n = sp === "__locked__" ? clips.filter(c => !!finals[c.id]).length : clips.filter(c => !!rejects[c.id]).length;
-    box.replaceChildren(el("div", "meta", (sp === "__locked__" ? "✔ Végleges (locked): " : "✗ Elutasitott (open): ") + n + " klip")); return;
+    box.replaceChildren(head(sp === "__locked__" ? "✔ Végleges (locked)" : "✗ Elutasitott (open)", n + " klip")); return;
   }
   const pool = clips.filter(c => c.speaker === sp && !c.suggested && c.engine !== "f5");
   const n = {accepted:0, rejected:0, relisten:0, open:0, final:0};
@@ -237,16 +245,13 @@ function progress(){
   const tot = pool.length || 1, acc = n.accepted + n.final, pct = x => (100 * x / tot);
   const bar = el("div", "pbar");
   [["a", acc], ["r", n.rejected], ["f", n.relisten]].forEach(([k, x]) => { const i = el("i", k); i.style.width = pct(x) + "%"; bar.append(i); });
-  // owner 2026-12-14: the per-speaker status line is now short pills instead of one long sentence
-  const pills = el("div", "pills");
-  pills.append(el("b", null, sp));
-  if (n.accepted) pills.append(el("span", "pill ok", `✓ rendben ${n.accepted}`));   // accepted, not locked yet
-  pills.append(el("span", "pill bad", `✗ hibás ${n.rejected}`),
-    el("span", "pill wait", `hallgatásra ${n.open}`),
-    el("span", "pill fin", `✔ végleges ${n.final}`),
-    el("span", "pill", `összesen ${pool.length}`));
-  const line = el("div", "statusline", `${Math.round(pct(acc + n.rejected + n.relisten))}% megítélve · 🤖 ${mvmCount()}`);
-  box.replaceChildren(bar, pills, line);
+  // owner 2026-12-14: aligned 2x2 counter grid instead of wrapping pills
+  const cell = (cls, label, v) => { const c = el("div", "cell " + cls + (v ? "" : " zero")); c.append(el("span", null, label), el("b", null, String(v))); return c; };
+  const grid = el("div", "statgrid");
+  grid.append(cell("ok", "✓ rendben", n.accepted), cell("bad", "✗ hibás", n.rejected),
+              cell("", "hallgatásra", n.open), cell("fin", "✔ végleges", n.final));
+  if (n.relisten) grid.append(cell("wide", "🟡 javítva, újrahallgatandó", n.relisten));
+  box.replaceChildren(head(sp, `${pool.length} klip · ${Math.round(pct(acc + n.rejected + n.relisten))}% megítélve`), bar, grid, el("div", "pmeta", mvmCount()));
 }
 function renderList(){
   progress();
