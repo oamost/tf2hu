@@ -1,6 +1,6 @@
 # STATE (2026-12-08 ~06:30 CET)
 
-## 2026-12-13 - owner's review waves finalized: 5 958 finals; README matrix refreshed
+## 2026-12-13 - owner's review waves finalized: 5 964 finals; README matrix refreshed
 - `python -m run.finalize_v3 --all` locked the owner's approvals: 395 accepted takes + 57 English-stays (the dry run predicted exactly these); finals 4 870 -> 5 322, by source accepted 3 760 (every accept verdict) + keep_original 1 562. All 182 `angol maradjon`-tagged clips are finals; 0 accepted-without-final left; `--check`: 0 changed files.
 - Locked clips leave the normal review list and move to the "Végleges (locked)" dashboard view (409 for them).
 - README matrix recomputed from lines.tsv + plan.json + state/review/candidates.json + review.db (mode=ro): produced 4 813, locked-among-produced 3 942, open rejects 648, unheard 223, plan left 3 767, derived MvM 2 592 (unchanged; `mvm_sources` rows not in the plan). Note the 1 380 locked English-stay rows never get a produced clip, so they are not in the Zárolt column.
@@ -10,6 +10,7 @@
 - Fifth wave (owner, same day): 67 more scout accepts + 13 English-stays -> finals 5 776 (4 183 accepted + 1 593 keep_original); `--check` 0 changed files. Matrix: scout 637 produced / 543 locked / 85 rejected / 9 unheard / 516 plan left; totals produced 5 131, locked 4 396, rejected 726, unheard 9, left 3 449 (derived 2 592 unchanged).
 - Sixth wave (owner, same day): 35 more scout accepts + 1 English-stay -> finals 5 812 (4 218 accepted + 1 594 keep_original); `--check` 0 changed files. Matrix: scout 669 produced / 579 locked / 90 rejected / 0 unheard / 484 plan left; totals produced 5 163, locked 4 432, rejected 731, unheard 0, left 3 417 (derived 2 592 unchanged).
 - Seventh wave (owner, next day 2026-12-14): 125 more scout accepts + 21 English-stays -> finals 5 958 (4 343 accepted + 1 615 keep_original); `--check` 0 changed files. Whole matrix recomputed (the chain had produced sniper/soldier/spy meanwhile): scout 854/725/123/6/299, sniper 757 produced (all grey), soldier 719 (all grey), spy 288 (all grey); totals produced 7 112, locked 4 578, rejected 764, unheard 1 770, left 1 468, derived 2 592.
+- Eighth wave (owner, 2026-12-14): 4 more scout accepts + 2 English-stays -> finals 5 964 (4 347 accepted + 1 617 keep_original); `--check` 0 changed files. Matrix delta: scout locked 725 -> 731, scout unheard 6 -> 0; totals locked 4 584, unheard 1 764 (produced 7 112, rejected 764, left 1 468, derived 2 592 unchanged).
 
 ## 2026-12-12 ~23:55 - review card: sticky header + decision buttons (owner request)
 - The clip card's head line and the decision row (✓ Rendben, the 3 chips, verdict reset) are now ONE `position:sticky` bar (`.topbar`, top:0, z-index 6, opaque `var(--bg)`, full-width via negative margins); `main` lost its top padding, `.tabs` gained `padding-top:16px`. The question line, textarea and the "Mentve" state stay in the normal flow (`.decide` below the bar).
