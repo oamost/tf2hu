@@ -109,6 +109,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--boost", action="store_true", help="build from the one-time boosted copies (run.boost_finals; the locked masters stay untouched)")
+    ap.add_argument("--echo", action="store_true", help="boost: also the mild echo for the speakers of mapping/gen2_effects.json (administrator, bombinomicon, redmond, blutarch, mann_brothers)")
     ap.add_argument("--gain", type=float, default=None, help="boost: linear gain (default 1.40 = +40 %%)")
     ap.add_argument("--bass-db", type=float, default=None, help="boost: low-shelf gain in dB (default 8)")
     args = ap.parse_args(argv)
@@ -120,7 +121,8 @@ def main(argv=None) -> int:
         from run import boost_finals
         if args.boost:
             boosted, bad = boost_finals.boost(items, paths.DATA / "preview" / "boosted", gain=args.gain or boost_finals.GAIN,
-                                              bass_db=boost_finals.BASS_DB if args.bass_db is None else args.bass_db, jobs=args.jobs)
+                                              bass_db=boost_finals.BASS_DB if args.bass_db is None else args.bass_db, jobs=args.jobs,
+                                              extra_by_speaker=boost_finals.effects() if args.echo else None)
             for cid, why in bad[:20]:
                 print(f"boost failed {cid}: {why}")
             items = [{**i, "wav": boosted[i["id"]]} for i in items if i["id"] in boosted]
@@ -128,7 +130,7 @@ def main(argv=None) -> int:
         done = build(items, args.out, args.jobs)
         import time as _time                          # what this pack is made of: the dashboard's process page shows it
         (Path(args.out) / "build.json").write_text(json.dumps({"generation": 2 if args.boost else 1, "filter": boost_finals.params(args.gain or boost_finals.GAIN, boost_finals.BASS_DB if args.bass_db is None else args.bass_db) if args.boost else "",
-                                                                "files": done, "at": _time.strftime("%Y-%m-%dT%H:%M:%S%z")}, indent=1), encoding="utf-8")
+                                                                "echo_speakers": sorted(boost_finals.effects()) if args.boost and args.echo else [], "files": done, "at": _time.strftime("%Y-%m-%dT%H:%M:%S%z")}, indent=1), encoding="utf-8")
         by: dict[str, int] = {}
         for i in items:
             by[i["speaker"]] = by.get(i["speaker"], 0) + 1

@@ -78,7 +78,7 @@ public class CatalogService
         }
         if (!_post.TryGetValue(id, out var filter) || filter.Length == 0 || !File.Exists(Path.Combine(_p.Data, "preview", "boosted", id + ".wav"))) return null;
         double Num(string pat) { var m = System.Text.RegularExpressions.Regex.Match(filter, pat); return m.Success ? double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : 0; }
-        return new { filter, gain = Num(@"volume=([\d.]+)"), bassDb = Num(@"bass=g=([\d.\-]+)"), bassHz = Num(@":f=([\d.]+)"), limit = Num(@"limit=([\d.]+)"), at = File.GetLastWriteTimeUtc(Path.Combine(_p.Data, "preview", "boosted", id + ".wav")).ToString("o") };
+        return new { filter, gain = Num(@"volume=([\d.]+)"), bassDb = Num(@"bass=g=([\d.\-]+)"), bassHz = Num(@":f=([\d.]+)"), limit = Num(@"limit=([\d.]+)"), echo = System.Text.RegularExpressions.Regex.Match(filter, @"aecho=[^,]+").Value, at = File.GetLastWriteTimeUtc(Path.Combine(_p.Data, "preview", "boosted", id + ".wav")).ToString("o") };
     }
 
     public Clip? Find(string id) => Clips().FirstOrDefault(c => c.Id == id);

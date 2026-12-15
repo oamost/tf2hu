@@ -86,3 +86,26 @@ def test_the_approved_baseline_is_the_default():
     assert base["approved_by"] == "owner"
     assert (bf.GAIN, bf.BASS_DB, bf.BASS_HZ, bf.LIMIT) == (base["gain"], base["bass_db"], base["bass_hz"], base["limit"])
     assert bf.params() == f"volume={base['gain']:g},bass=g={base['bass_db']:g}:f={base['bass_hz']},w=0.7,alimiter=limit={base['limit']:g}:level=disabled".replace(",w=0.7", ":w=0.7")
+
+
+def test_echo_applies_only_to_the_listed_speakers_before_the_limiter(tmp_path):
+    a, b = tmp_path / "a.wav", tmp_path / "b.wav"
+    a.write_bytes(b"A"); b.write_bytes(b"B")
+    seen = {}
+
+    def fake(s, d, filt, nice=15):
+        seen[Path(s).name] = filt; Path(d).write_bytes(b"x")
+    bf.boost([{"id": "ADM-1", "speaker": "administrator", "wav": a}, {"id": "SCO-1", "speaker": "scout", "wav": b}], tmp_path / "o", runner=fake,
+             extra_by_speaker={"administrator": "aecho=0.85:0.9:75|150:0.28|0.14"})
+    assert "aecho=0.85:0.9:75|150:0.28|0.14,alimiter" in seen["a.wav"] and "aecho" not in seen["b.wav"]
+    assert seen["a.wav"].startswith(bf.params().split(",alimiter")[0])                 # loudness + bass unchanged: the baseline
+    m = json.loads((tmp_path / "o" / "manifest.json").read_text())
+    assert "aecho" in m["ADM-1"]["filter"] and "aecho" not in m["SCO-1"]["filter"]
+    n = len(seen)
+    bf.boost([{"id": "SCO-1", "speaker": "scout", "wav": b}, {"id": "ADM-1", "speaker": "administrator", "wav": a}], tmp_path / "o", runner=fake,
+             extra_by_speaker={"administrator": "aecho=0.85:0.9:75|150:0.28|0.14"})
+    assert len(seen) == n                                                              # nothing re-rendered, nothing stacked
+
+
+def test_the_effects_file_lists_the_five_planned_speakers():
+    assert sorted(bf.effects()) == ["administrator", "blutarch", "bombinomicon", "mann_brothers", "redmond"]

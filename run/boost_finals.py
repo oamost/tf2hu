@@ -44,8 +44,19 @@ BASS_HZ = int(BASELINE["bass_hz"])
 LIMIT = float(BASELINE["limit"])
 
 
-def params(gain: float = GAIN, bass_db: float = BASS_DB) -> str:
-    return f"volume={gain:g},bass=g={bass_db:g}:f={BASS_HZ}:w=0.7,alimiter=limit={LIMIT:g}:level=disabled"
+def effects() -> dict[str, str]:
+    """{speaker: extra filter} of mapping/gen2_effects.json (the mild echo of the plan); {} when the file is missing."""
+    f = Path(__file__).resolve().parents[1] / "mapping" / "gen2_effects.json"
+    try:
+        echo = json.loads(f.read_text(encoding="utf-8"))["echo"]
+        return {s: echo["filter"] for s in echo["speakers"]}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def params(gain: float = GAIN, bass_db: float = BASS_DB, extra: str = "") -> str:
+    """volume, bass, an optional effect (echo), and the limiter LAST so that nothing can clip."""
+    return f"volume={gain:g},bass=g={bass_db:g}:f={BASS_HZ}:w=0.7," + (extra + "," if extra else "") + f"alimiter=limit={LIMIT:g}:level=disabled"
 
 
 def _sha(path: Path) -> str:
@@ -67,17 +78,18 @@ def run_ffmpeg(src: Path, dst: Path, filt: str, nice: int = 15) -> None:
 
 
 def boost(items: list[dict], out_dir: Path, gain: float = GAIN, bass_db: float = BASS_DB, jobs: int = 4,
-          runner=run_ffmpeg) -> tuple[dict[str, Path], list[tuple[str, str]]]:
+          runner=run_ffmpeg, extra_by_speaker: dict[str, str] | None = None) -> tuple[dict[str, Path], list[tuple[str, str]]]:
     """Boost every item's ``wav`` (the locked master) into ``out_dir/<id>.wav``; returns ({id: boosted path}, [(id, problem)])."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_file = out_dir / "manifest.json"
     manifest = json.loads(manifest_file.read_text(encoding="utf-8")) if manifest_file.is_file() else {}
-    filt = params(gain, bass_db)
+    extra_by_speaker = extra_by_speaker or {}
     lock, done, problems = threading.Lock(), {}, []
 
     def work(item: dict) -> None:
         cid, src = item["id"], Path(item["wav"])
+        filt = params(gain, bass_db, extra_by_speaker.get(item.get("speaker", ""), ""))
         dst = out_dir / f"{cid}.wav"
         try:
             digest = _sha(src)

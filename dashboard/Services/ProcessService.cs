@@ -224,6 +224,7 @@ public class ProcessService
             $"2. generáció (utófeldolgozott): {boosted} másolat · szűrő: {(filter.Length > 0 ? filter : "–")}" + (File.Exists(bm) ? $" · készült: {Ago(File.GetLastWriteTimeUtc(bm))}" : ""),
             "Szabály: a 2. generáció mindig az 1. generációból készül, újrafuttatáskor az előző 2. generáció felülíródik (törlődik).",
             BaselineLine(filter),
+            $"Visszhang (mapping/gen2_effects.json, a baseline hangerő + basszus fölött): {EchoClips()} klipen van · beszélők: administrator, bombinomicon, redmond, blutarch, mann_brothers",
             build is null ? "Preview csomag: még nincs build.json" : $"Preview csomag: {Str(build, "generation")}. generáció, {Str(build, "files")} fájl · {Str(build, "at")}",
             inst is null ? "Játékba telepítve: nincs / nem olvasható" : $"Játékba telepítve: igen (tf2hu_preview_vo) · telepítve: {(File.Exists(instFile) ? Ago(File.GetLastWriteTimeUtc(instFile)) : "?")}"};
         return new Sec("gen", "Hangminőség: 1. gen (nyers) és 2. gen (hangerő + basszus), preview a játékban", boosted > 0 ? "ok" : "todo", $"2. gen: {boosted} klip", lines, null);
@@ -239,6 +240,12 @@ public class ProcessService
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var same = filter.StartsWith($"volume={g.ToString("0.###", inv)},bass=g={b.ToString("0.###", inv)}:");
         return $"Baseline (owner jóváhagyta {Str(j, "approved_at")}): hangerő ×{g.ToString("0.00", inv)}, basszus +{b.ToString("0.#", inv)} dB · a jelenlegi 2. gen {(same ? "ezzel egyezik" : "ELTÉR a baseline-tól")}; további kísérletek ebből indulnak, mindig az 1. genből";
+    }
+
+    int EchoClips()
+    {
+        var m = ReadJson(Path.Combine(_p.Data, "preview", "boosted", "manifest.json"));
+        return m is { ValueKind: JsonValueKind.Object } o ? o.EnumerateObject().Count(e => Str(e.Value, "filter").Contains("aecho")) : 0;
     }
 
     Sec Audits()

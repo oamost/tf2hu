@@ -925,7 +925,7 @@ async function loadDetail(c){
     row2("Hangerő", c.enLufs == null ? "–" : `eredeti ${c.enLufs.toFixed(1)} LUFS · magyar ${c.huLufs?.toFixed(1)} LUFS · cél: eredeti +${c.suggested ? 0 : 3} dB · csúcs ${c.huTp?.toFixed(1) ?? "–"} dBTP`),
     row2("RVC-paraméterek", d.rvcParams || "–"),
     row2("Utófeldolgozás (2. gen)", post
-      ? `hangerő ×${post.gain.toFixed(2).replace(".", ",")} (+${Math.round((post.gain - 1) * 100)}% amplitúdó, +${(20 * Math.log10(post.gain)).toFixed(2).replace(".", ",")} dB) · mély (basszus) ${post.bassDb >= 0 ? "+" : ""}${post.bassDb} dB @ ${post.bassHz} Hz · limiter ${String(post.limit).replace(".", ",")} · az 1. gen nyers masterből · készült ${new Date(post.at).toLocaleString("hu-HU")} · szűrő: ${post.filter}`
+      ? `hangerő ×${post.gain.toFixed(2).replace(".", ",")} (+${Math.round((post.gain - 1) * 100)}% amplitúdó, +${(20 * Math.log10(post.gain)).toFixed(2).replace(".", ",")} dB) · mély (basszus) ${post.bassDb >= 0 ? "+" : ""}${post.bassDb} dB @ ${post.bassHz} Hz · ${post.echo ? "visszhang: " + post.echo + " · " : ""}limiter ${String(post.limit).replace(".", ",")} · az 1. gen nyers masterből · készült ${new Date(post.at).toLocaleString("hu-HU")} · szűrő: ${post.filter}`
       : "nincs: ehhez a klipekhez csak az 1. gen (nyers) hang létezik" + (finals[c.id]?.source === "keep_original" ? " (angol marad)" : ""), post ? "okc" : ""),
   ]));
   const when = x => new Date(x).toLocaleString("hu-HU");
