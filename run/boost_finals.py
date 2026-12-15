@@ -1,0 +1,92 @@
+"""One-time loudness + bass boost of the finalized Hungarian clips for the preview build (owner 2026-12-15: the first preview was too quiet in game).
+
+For every accepted final the LOCKED mastered take is copied through one ffmpeg filter chain into ``$DATA/preview/boosted/<clip id>.wav``:
+
+    volume=<gain>          (default 1.10 = +10 % amplitude, +0.83 dB)
+    bass=g=<db>:f=110      (a minimal low shelf, default +2 dB)
+    alimiter=limit=0.97    (so the boost can never clip)
+
+The locked master is NEVER modified (its SHA-256 stays what ``finals`` recorded) and the boost always starts from that master, so running
+it again can not stack: ``manifest.json`` records, per clip, the master's hash and the parameters; an up-to-date output is skipped, a
+changed parameter or master re-renders from the master.  English (keep_original) finals are not part of it.
+
+Generations (owner 2026-12-15): the accepted finals (the locked masters) are generation 1, the baseline.  This directory is generation 2, the ONE
+latest post-processed copy: every run replaces the previous one (same file names; files of clips that are no longer in the item list are
+deleted), so there are only ever the raw accepted clips PLUS one post-processed set made from them.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+GAIN = 1.10
+BASS_DB = 2.0
+BASS_HZ = 110
+LIMIT = 0.97
+
+
+def params(gain: float = GAIN, bass_db: float = BASS_DB) -> str:
+    return f"volume={gain:g},bass=g={bass_db:g}:f={BASS_HZ}:w=0.7,alimiter=limit={LIMIT:g}:level=disabled"
+
+
+def _sha(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def run_ffmpeg(src: Path, dst: Path, filt: str, nice: int = 15) -> None:
+    tmp = dst.with_name(dst.name + ".tmp.wav")
+    cmd = ["nice", "-n", str(nice), "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(src), "-af", filt, "-c:a", "pcm_s16le", str(tmp)]
+    out = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if out.returncode != 0 or not tmp.is_file():
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError((out.stderr or "ffmpeg failed")[-200:])
+    os.replace(tmp, dst)
+
+
+def boost(items: list[dict], out_dir: Path, gain: float = GAIN, bass_db: float = BASS_DB, jobs: int = 4,
+          runner=run_ffmpeg) -> tuple[dict[str, Path], list[tuple[str, str]]]:
+    """Boost every item's ``wav`` (the locked master) into ``out_dir/<id>.wav``; returns ({id: boosted path}, [(id, problem)])."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest_file = out_dir / "manifest.json"
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8")) if manifest_file.is_file() else {}
+    filt = params(gain, bass_db)
+    lock, done, problems = threading.Lock(), {}, []
+
+    def work(item: dict) -> None:
+        cid, src = item["id"], Path(item["wav"])
+        dst = out_dir / f"{cid}.wav"
+        try:
+            digest = _sha(src)
+            rec = manifest.get(cid)
+            if not (dst.is_file() and rec and rec.get("src") == digest and rec.get("filter") == filt):
+                runner(src, dst, filt)
+                with lock:
+                    manifest[cid] = {"src": digest, "filter": filt, "out": _sha(dst)}
+            with lock:
+                done[cid] = dst
+        except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+            with lock:
+                problems.append((cid, str(exc)[:120]))
+
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        list(pool.map(work, items))
+    keep = {i["id"] for i in items}
+    for stale in [f for f in out_dir.glob("*.wav") if f.stem not in keep] + [f for f in out_dir.glob("*.tmp.wav")]:
+        stale.unlink(missing_ok=True)                           # gen 2 holds only what is final now
+    for cid in [c for c in manifest if c not in keep]:
+        del manifest[cid]
+    tmp = manifest_file.with_name(manifest_file.name + ".tmp")
+    tmp.write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
+    os.replace(tmp, manifest_file)
+    return done, problems

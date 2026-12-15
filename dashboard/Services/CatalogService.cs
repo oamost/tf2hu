@@ -11,7 +11,7 @@ public class CatalogService
     // NOT played - only the A-J fix takes (a finalized K-O take still plays through `found`)
     /// <summary>The take labels K-T that only a repair round (candidates.json entry with "repair") plays; in v3 K-O are hidden originals.</summary>
     public static readonly string[] RepairVariants = { "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V" };
-    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J" };
+    public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "gen2" };
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
     readonly MetricsService _m;
@@ -124,6 +124,7 @@ public class CatalogService
                 Add("isolated", Path.Combine(_p.Data, "final", speaker, rel + ".wav"));
                 Add("mastered", Path.Combine(_p.Data, "mastered", speaker, rel + ".wav"));
                 Add("pack", Path.Combine(_p.Data, "pack", path));
+                Add("gen2", Path.Combine(_p.Data, "preview", "boosted", id + ".wav"));   // generation 2: the post-processed copy of the accepted take (run.boost_finals); generation 1 = the locked master
                 if (found.TryGetValue("original", out var orig)) found["en"] = orig;           // the untouched original = the loudness baseline
                 Add("hu", Path.Combine(preview, "tf2hu_hungarian_vo", path));            // the newest preview pack = what the game plays
                 Add("hu", Path.Combine(preview, "src_current", speaker, rel + ".wav"));   // the newest mastered take (no game pack is built any more)

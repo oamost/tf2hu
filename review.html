@@ -219,6 +219,10 @@
       <option value="requested">Kérve (sárga)</option>
       <option value="nostyle">Nincs megjelölve az eredeti hangja</option>
     </select>
+    <select id="fGen" style="display:none; grid-column:1 / -1" title="Melyik hangot játssza a Végleges nézet: a nyers elfogadottat (1. gen, a baseline) vagy az utófeldolgozott másolatot (2. gen: hangerő + basszus)">
+      <option value="1">1. gen: nyers elfogadott (baseline)</option>
+      <option value="2">2. gen: utófeldolgozott (hangerő + basszus)</option>
+    </select>
     <select id="fViewSp" style="display:none; grid-column:1 / -1" title="Csak az adott beszélő klipjei (végleges és elutasított nézetben)"><option value="all">Minden beszélő</option></select>
     <input type="text" id="fSearch" placeholder="Keresés (szöveg vagy azonosító)">
   </div>
@@ -270,6 +274,7 @@ function statusOf(c){
 const sides = c => c.suggested ? ["en"] : (c.takes && c.takes.length) ? ["en", ...c.takes.filter(v => c.variants.includes(v))] : ["en", "hu"].filter(v => c.variants.includes(v));
 function sideLabel(c, v){
   if (v === "en") return ["Eredeti (angol)", c.suggested ? "ez szól a játékban (gépi javaslat: angol marad)" : "hangerő- és hangszín-alap"];
+  if (v === "gen2") return ["Magyar – 2. gen (utófeldolgozott)", meta.boost || "hangerő + basszus"];
   if (v === "hu") return ["Magyar – végleges", "izolátor + mastering, a játékban is ez szól"];
   if (origNum(v, c)) return [`Eredeti ${origNum(v, c)}`, c.installed === v ? "most ez van bent" : "alternatíva"];
   if (c.repair && (v === "U" || v === "V")) return [`Javított – ${v} (a régi szöveg újra, ${v === "U" ? 1 : 2}. hangulat)`, c.installed === v ? "legjobb gépi helyezés" : "alternatíva"];
@@ -318,7 +323,7 @@ function applyFilters(keepFirst){
   localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fKind:f.kd, fReq:f.rq, fSearch:$("fSearch").value}));
   const trView = f.sp === "__transcripts__";                              // owner 2026-12-15: the transcript search page replaces the clip card
   if (trView) {
-    ["fKind", "fReq", "fViewSp"].forEach(id => $(id).style.display = "none");
+    ["fKind", "fReq", "fViewSp", "fGen"].forEach(id => $(id).style.display = "none");
     pairReset(); view = []; cur = -1; updatePairHost(); progress(); renderList(); renderCard(); return;
   }
   tr.data = null;                                                         // leaving the view: the next visit reloads the texts
@@ -326,6 +331,8 @@ function applyFilters(keepFirst){
   $("fKind").style.display = (lockedView || rejectView) ? "none" : "";
   $("fReq").style.display = rejectView ? "" : "none";
   $("fViewSp").style.display = (lockedView || rejectView) ? "" : "none";
+  $("fGen").style.display = lockedView ? "" : "none";                   // owner 2026-12-15: raw accepted (1st gen) vs post-processed copy (2nd gen)
+  $("fGen").value = gen;
   if (lockedView || rejectView) fillViewSpeakers(lockedView ? "finals" : "rejects");                   // owner 2026-12-14: only the rejected view filters by request state   // owner 2026-12-12: the read-only views keep only the speaker dropdown
   pairReset();                                                          // a view change stops the pair player and re-picks a random pair
   const match = c => !f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q);
@@ -354,7 +361,9 @@ function progress(){
   if (sp === "__transcripts__") { box.replaceChildren(head("📄 Átiratok", tr.data ? tr.data.length + " klip" : "…")); return; }
   if (sp === "__locked__") {
     const n = clips.filter(c => !!finals[c.id] && vsOk(c, "finals")).length;
-    box.replaceChildren(head("✔ Végleges (locked)" + (viewSp.finals !== "all" ? " · " + viewSp.finals : ""), n + " klip")); return;
+    const g2 = clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && c.variants.includes("gen2")).length;
+    box.replaceChildren(head("✔ Végleges (locked)" + (viewSp.finals !== "all" ? " · " + viewSp.finals : ""), n + " klip"),
+      ...(gen === "2" ? [el("div", "pbrk", `🎚 2. gen (utófeldolgozott): ${g2} klipnek van · ${meta.boost || "még nincs"}`)] : [])); return;
   }
   if (sp === "__rejects__") {                                              // owner 2026-12-14: red = no request yet, yellow = request submitted
     const all = clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects")), req = all.filter(c => !!fixreq[c.id]).length, tot = all.length || 1;
@@ -460,6 +469,9 @@ function chartBlock(kind){
 
 // ---- owner 2026-12-14: véletlen páros lejátszó (angol + magyar), automatikus vagy kézi módban
 let pair = { kind: null, id: null, auto: localStorage.getItem("tf2hu_pair_auto") !== "0" }, pairTok = 0, pairBox = null;
+// owner 2026-12-15: generation 1 = the raw accepted takes (baseline), generation 2 = the ONE latest post-processed copy made from them (run.boost_finals)
+let gen = localStorage.getItem("tf2hu_gen") === "2" ? "2" : "1";
+const genOf = (c, name) => (gen === "2" && name && name !== "en" && c.variants.includes("gen2")) ? "gen2" : name;
 const pairKind = () => $("fSpeaker").value === "__locked__" ? "finals" : "rejects";
 function pairPool(kind){
   return kind === "finals"
@@ -485,7 +497,7 @@ function pairShow(kind){
 function pairPlay(sides){
   const c = clips.find(x => x.id === pair.id), a = $("pairAudio");
   if (!c || !a) return;
-  const take = finalTake(c), seq = sides.map(s => s === "en" ? "en" : take).filter(Boolean);
+  const take = genOf(c, finalTake(c)), seq = sides.map(s => s === "en" ? "en" : take).filter(Boolean);
   if (!seq.length) return;
   const tok = ++pairTok, st = pairBox.querySelector(".state");
   document.querySelectorAll("#main .players audio").forEach(o => o.pause());       // egyszerre csak egy hang szól
@@ -830,6 +842,7 @@ function renderCard(){
   let lockFinal = null, rejTake = null, list = sides(c);
   if (locked) {
     lockFinal = finals[c.id].source === "keep_original" ? "en" : finalTake(c);
+    lockFinal = lockFinal && lockFinal !== "en" ? genOf(c, lockFinal) : lockFinal;                 // 2. gen: the post-processed copy plays instead of the raw take
     list = lockFinal ? (lockFinal === "en" ? ["en"] : ["en", lockFinal]) : ["en"];
   } else if (ro) {                                        // rejected view: the English original + the take that was rejected (red outline)
     rejTake = finalTake(c);
@@ -1014,6 +1027,7 @@ async function pollStatus(){
 }
 
 ["fSpeaker", "fKind", "fReq"].forEach(id => $(id).onchange = () => applyFilters(true));
+$("fGen").onchange = () => { gen = $("fGen").value; localStorage.setItem("tf2hu_gen", gen); pairReset(); renderCard(); progress(); };
 $("fViewSp").onchange = () => {
   viewSp[$("fSpeaker").value === "__locked__" ? "finals" : "rejects"] = $("fViewSp").value;
   localStorage.setItem("tf2hu_view_sp", JSON.stringify(viewSp)); applyFilters(true);

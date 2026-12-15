@@ -42,7 +42,15 @@ public class ApiController : Controller
 
     /// <summary>Where the original audio lives: the game's VO VPK (clip paths are the paths inside it) and the extracted copy.</summary>
     [HttpGet("/api/meta")]
-    public IActionResult Meta() => Json(new { gameVpk = _p.GameVpk, inputRoot = Path.Combine(_p.Data, "input") });
+    public IActionResult Meta()
+    {
+        var boost = "";                                     // the filter chain of generation 2 (empty: no post-processed set exists)
+        var mf = Path.Combine(_p.Data, "preview", "boosted", "manifest.json");
+        if (System.IO.File.Exists(mf))
+            try { foreach (var e in System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(mf)).RootElement.EnumerateObject()) { boost = e.Value.TryGetProperty("filter", out var f) ? f.GetString() ?? "" : ""; break; } }
+            catch (System.Text.Json.JsonException) { }
+        return Json(new { gameVpk = _p.GameVpk, inputRoot = Path.Combine(_p.Data, "input"), boost });
+    }
 
     [HttpGet("/api/style")]
     public IActionResult OriginalStyles() => Json(_store.OriginalStyles());
