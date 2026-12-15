@@ -71,3 +71,14 @@ def test_progress_counts_ready_batches(tmp_path):
     (env.root / "batches" / "r1-engineer-001").mkdir(parents=True)
     (env.root / "batches" / "r1-engineer-001" / "tts.failed").write_text("boom")
     assert rm.progress(env, plan) == {"batches": 2, "ready": 1, "clips": 3, "clips_ready": 2, "failed": ["r1-engineer-001"]}
+
+
+def test_after_v3_waits_for_the_authoring_to_finish(tmp_path):
+    env = env_for(tmp_path)
+    env.rstate.mkdir(parents=True)
+    (env.rstate / "ARMED").write_text("x")
+    answers = iter([False, False, True])
+    slept = []
+    assert rm._wait_for_text(env, lambda: next(answers), sleep=slept.append) is True and len(slept) == 2
+    (env.rstate / "ARMED").unlink()
+    assert rm._wait_for_text(env, lambda: False, sleep=slept.append) is False

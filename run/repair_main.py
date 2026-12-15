@@ -268,6 +268,15 @@ def _wait_for_v3(env: Env, sleep: Callable[[float], None] = time.sleep) -> str:
     return v3_finished(env.v3_mk) if (env.rstate / "ARMED").is_file() else "stopped"
 
 
+def _wait_for_text(env: Env, text_ready: Callable[[], bool], sleep: Callable[[float], None] = time.sleep, every: float = 300) -> bool:
+    """AFTER_V3 mode: while armed, wait until every authored file passes and every open reject is authored; False when disarmed meanwhile."""
+    while (env.rstate / "ARMED").is_file():
+        if text_ready():
+            return True
+        sleep(every)
+    return False
+
+
 def main(argv=None) -> int:
     import argparse
     from run.v3_autopilot import Autopilot
@@ -311,6 +320,8 @@ def main(argv=None) -> int:
             why = _wait_for_v3(env)
             if why:
                 pilot._halt(f"after-v3: {why}")
+            else:
+                _wait_for_text(env, build_actions(env)["text_ready"])      # the authoring may still be running when v3 finishes
         while True:
             st = pilot.step()
             if st == "halted":
