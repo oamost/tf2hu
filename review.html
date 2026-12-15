@@ -167,6 +167,16 @@
   .vrow:last-child { border-bottom:0; }
   .vrow .vl { font-weight:700; font-size:16px; } .vrow button { width:34px; height:30px; padding:0; }
   .vtxt { display:grid; gap:2px; font-size:13px; } .vtxt .t { font-family:ui-monospace, monospace; color:#c9d1d9; } .vtxt .h { color:var(--dim); }
+  /* owner 2026-12-15: transcript search view */
+  .trbar { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); }
+  .trbar select, .trbar input { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:7px 9px; font:inherit; }
+  .trbar input { flex:1 1 260px; min-width:200px; } .trbar .cnt { color:var(--dim); font-size:13px; }
+  .trrow { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:9px 13px; margin:10px 0; }
+  .trrow .th { display:flex; gap:10px; align-items:center; margin-bottom:5px; font-size:13px; color:var(--dim); } .trrow .th b { color:var(--fg); }
+  .trrow .tl { display:grid; grid-template-columns:150px 1fr; gap:10px; padding:3px 0; border-top:1px solid #232a33; } .trrow .tl:first-of-type { border-top:0; }
+  .trrow .tl .k { color:var(--dim); font-size:12.5px; padding-top:2px; } .trrow .tl .v { line-height:1.4; white-space:pre-wrap; }
+  .trrow .tl.d3 .v { color:#9fb4cc; font-size:13px; } .trrow .tl.rjt .v { color:#e59a8f; } .trrow .tl.rp .v b { color:var(--fg); }
+  .trrow .ok { color:var(--ok); } .trrow .no { color:var(--bad); } .trrow .wr { color:var(--warn); }
   .vrow.rej { outline:2px solid #e5604d; outline-offset:-1px; background:#2a1714; border-radius:8px; }
   /* owner 2026-12-14: in the locked view the clip card AND the two players (English + the final take) stay pinned together */
   .stickywrap { position:sticky; top:0; z-index:6; background:var(--bg); margin:0 -26px 10px; padding:0 26px 8px; box-shadow:0 12px 18px -12px #000; border-bottom:1px solid var(--line); }
@@ -292,10 +302,11 @@ async function load(){
   const speakers = [...new Set([...clips.map(c => c.speaker), ...Object.keys(ready)])].sort();      // every speaker of the pipeline, also those without audio yet
   const lockOpt = el("option", null, "✔ Végleges (locked)"); lockOpt.value = "__locked__";   // read-only view of the finalized clips, FIRST in the list
   const rejOpt = el("option", null, "✗ Elutasitott (open)"); rejOpt.value = "__rejects__";   // owner 2026-12-14: the classified rejects, right under the locked view
-  const sel = $("fSpeaker"); sel.replaceChildren(lockOpt, rejOpt, ...speakers.map(s => { const o = el("option", null, s + (ready[s] ? (ready[s].ready ? "  ✔" : "  …") : "")); o.value = s; return o; }));
+  const trOpt = el("option", null, "📄 Átiratok"); trOpt.value = "__transcripts__";   // owner 2026-12-15: transcript search (finals + clips waiting for repair), under the rejected view
+  const sel = $("fSpeaker"); sel.replaceChildren(lockOpt, rejOpt, trOpt, ...speakers.map(s => { const o = el("option", null, s + (ready[s] ? (ready[s].ready ? "  ✔" : "  …") : "")); o.value = s; return o; }));
   const saved = JSON.parse(localStorage.getItem("tf2hu_review_v2") || "{}");
   for (const [k, v] of Object.entries(saved)) { const e = $(k); if (e) e.value = v; }
-  if (!["__locked__", "__rejects__"].includes(sel.value) && !speakers.includes(sel.value)) sel.value = speakers[0];   // keep a read-only view across reloads
+  if (!["__locked__", "__rejects__", "__transcripts__"].includes(sel.value) && !speakers.includes(sel.value)) sel.value = speakers[0];   // keep a read-only view across reloads
   applyFilters(true);
 }
 
@@ -304,6 +315,12 @@ function applyFilters(keepFirst){
   flushSave();
   const f = {sp:$("fSpeaker").value, kd:$("fKind").value, rq:$("fReq").value, q:$("fSearch").value.trim().toLowerCase()};
   localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fKind:f.kd, fReq:f.rq, fSearch:$("fSearch").value}));
+  const trView = f.sp === "__transcripts__";                              // owner 2026-12-15: the transcript search page replaces the clip card
+  if (trView) {
+    ["fKind", "fReq", "fViewSp"].forEach(id => $(id).style.display = "none");
+    pairReset(); view = []; cur = -1; updatePairHost(); progress(); renderList(); renderCard(); return;
+  }
+  tr.data = null;                                                         // leaving the view: the next visit reloads the texts
   const lockedView = f.sp === "__locked__", rejectView = f.sp === "__rejects__";   // read-only views: only the clips present in `finals` / `rejects`, sorted by speaker then id
   $("fKind").style.display = (lockedView || rejectView) ? "none" : "";
   $("fReq").style.display = rejectView ? "" : "none";
@@ -333,6 +350,7 @@ function mvmCount(){
 function progress(){
   const sp = $("fSpeaker").value, box = $("progress");
   const head = (title, right) => { const h = el("div", "phead"); h.append(el("b", null, title), el("span", "ptot", right)); return h; };
+  if (sp === "__transcripts__") { box.replaceChildren(head("📄 Átiratok", tr.data ? tr.data.length + " klip" : "…")); return; }
   if (sp === "__locked__") {
     const n = clips.filter(c => !!finals[c.id] && vsOk(c, "finals")).length;
     box.replaceChildren(head("✔ Végleges (locked)" + (viewSp.finals !== "all" ? " · " + viewSp.finals : ""), n + " klip")); return;
@@ -640,7 +658,89 @@ function fillVariants(c, items){
   });
 }
 
+// ---- owner 2026-12-15: transcript search (finals: English + Hungarian, plain and Drama 3; waiting for repair: English + rejected + repair texts 1..N)
+let tr = {data: null, sp: "all", kind: "all", q: "", shown: 150, loading: false};
+async function renderTranscripts(){
+  const m = $("main");
+  if (!tr.data) {
+    m.replaceChildren(el("p", "meta", "Átiratok betöltése…"));
+    if (tr.loading) return;
+    tr.loading = true;
+    try { tr.data = await api("/api/transcripts"); } catch (e) { tr.loading = false; m.replaceChildren(el("p", "meta", "Az átiratok nem tölthetők be (régi szerver? ./review.sh restart).")); return; }
+    tr.loading = false;
+    if ($("fSpeaker").value !== "__transcripts__") return;
+    progress();
+  }
+  drawTranscripts();
+}
+function trMatch(it, q){
+  if (!q) return true;
+  const hay = [it.id, it.en, it.hu, it.d3, it.plain, ...it.repairs.map(r => r.plain)].join("\n").toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+function trRow(it){
+  const d = el("div", "trrow"), th = el("div", "th");
+  const fin = it.kind === "final";
+  const badge = fin ? (it.source === "keep_original" ? el("span", "wr", "✔ végleges: angol marad") : el("span", "ok", "✔ végleges"))
+                    : (it.repairState === "rendered" ? el("span", "wr", "🔧 újragenerálva, meghallgatásra vár") : el("span", "no", "✗ javításra vár"));
+  th.append(el("b", null, it.id), el("span", null, it.speaker), badge);
+  if (it.label) th.append(el("span", null, "take " + it.label));
+  d.append(th);
+  const line = (k, v, cls) => { if (v === undefined || v === null || v === "") return; const r = el("div", "tl" + (cls ? " " + cls : "")); r.append(el("div", "k", k), el("div", "v", v)); d.append(r); };
+  line("Angol", it.en || "–");
+  if (fin) {
+    if (it.source === "keep_original") line("Magyar", "(nincs: az angol eredeti marad a játékban)");
+    else { line("Magyar (sima)", it.plain || it.hu); line("Magyar (Drama 3)", it.d3, "d3"); }
+  } else {
+    line("Elutasított (sima)", it.plain || it.hu, "rjt"); line("Elutasított (Drama 3)", it.d3, "d3 rjt");
+    it.repairs.forEach(r => {
+      line("Javítás " + r.n + (it.repairState === "rendered" ? " (A–J / K–T)" : ""), r.plain, "rp");
+      if (r.d3a) line("   Drama 3 · 1. hangulat", r.d3a, "d3");
+      if (r.d3b && r.d3b !== r.d3a) line("   Drama 3 · 2. hangulat", r.d3b, "d3");
+    });
+    if (!it.repairs.length) line("Javítás", "még nincs megírt javított szöveg");
+  }
+  return d;
+}
+function fillTrList(){
+  const box = $("trlist"), q = tr.q.trim().toLowerCase();
+  const rows = tr.data.filter(it => (tr.sp === "all" || it.speaker === tr.sp) && (tr.kind === "all" || it.kind === tr.kind) && trMatch(it, q));
+  const frag = document.createDocumentFragment();
+  rows.slice(0, tr.shown).forEach(it => frag.append(trRow(it)));
+  if (rows.length > tr.shown) {
+    const b = el("button", null, `Még ${Math.min(150, rows.length - tr.shown)} (összesen ${hu(rows.length)})`);
+    b.onclick = () => { tr.shown += 150; fillTrList(); };
+    frag.append(b);
+  }
+  if (!rows.length) frag.append(el("p", "meta", "Nincs a szűrőnek megfelelő átirat."));
+  box.replaceChildren(frag);
+  $("trcnt").textContent = `${hu(rows.length)} klip` + (rows.length > tr.shown ? ` · ${hu(tr.shown)} látszik` : "");
+}
+function drawTranscripts(){
+  const m = $("main"), bar = el("div", "trbar");
+  const counts = {};
+  tr.data.forEach(it => { counts[it.speaker] = (counts[it.speaker] || 0) + 1; });
+  const spSel = el("select");
+  [["all", `Minden beszélő (${hu(tr.data.length)})`], ...Object.keys(counts).sort().map(s => [s, `${s} (${hu(counts[s])})`])].forEach(([v, l]) => { const o = el("option", null, l); o.value = v; spSel.append(o); });
+  if (!counts[tr.sp]) tr.sp = "all";
+  spSel.value = tr.sp;
+  const kSel = el("select");
+  [["all", "Végleges és javításra váró"], ["final", "Csak végleges"], ["reject", "Csak javításra váró"]].forEach(([v, l]) => { const o = el("option", null, l); o.value = v; kSel.append(o); });
+  kSel.value = tr.kind;
+  const q = el("input"); q.type = "search"; q.placeholder = "Keresés az angol / magyar / Drama 3 / javított szövegben vagy azonosítóban"; q.value = tr.q;
+  const cnt = el("span", "cnt"); cnt.id = "trcnt";
+  const list = el("div"); list.id = "trlist";
+  spSel.onchange = () => { tr.sp = spSel.value; tr.shown = 150; fillTrList(); };
+  kSel.onchange = () => { tr.kind = kSel.value; tr.shown = 150; fillTrList(); };
+  let timer = null;
+  q.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { tr.q = q.value; tr.shown = 150; fillTrList(); }, 200); };
+  bar.append(spSel, kSel, q, cnt);
+  m.replaceChildren(bar, list);
+  fillTrList();
+}
+
 function renderCard(){
+  if ($("fSpeaker").value === "__transcripts__") { renderTranscripts(); return; }
   const m = $("main"), c = view[cur], ro = roView(), kind = ro ? pairKind() : null, rejView = ro && kind === "rejects";
   if (!c) { m.replaceChildren(el("p", "meta", kind === "finals" ? "Még nincs véglegesített klip."
     : kind === "rejects" ? "Nincs elutasított klip ebben a nézetben." : "Nincs a szűrőnek megfelelő klip.")); return; }

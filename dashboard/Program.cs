@@ -9,6 +9,7 @@ builder.Services.AddSingleton<MetricsService>();
 builder.Services.AddSingleton<StatusService>();
 builder.Services.AddSingleton<CatalogService>();
 builder.Services.AddSingleton<ReviewStore>();
+builder.Services.AddSingleton<TranscriptService>();
 builder.WebHost.UseUrls(Environment.GetEnvironmentVariable("TF2HU_DASHBOARD_URL") ?? "http://127.0.0.1:8765");   // loopback only
 
 var app = builder.Build();

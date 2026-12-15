@@ -12,9 +12,10 @@ public class ApiController : Controller
     readonly DashboardPaths _p;
     readonly MetricsService _metrics;
     readonly StatusService _status;
+    readonly TranscriptService _transcripts;
 
-    public ApiController(CatalogService catalog, ReviewStore store, DashboardPaths p, MetricsService metrics, StatusService status) =>
-        (_catalog, _store, _p, _metrics, _status) = (catalog, store, p, metrics, status);
+    public ApiController(CatalogService catalog, ReviewStore store, DashboardPaths p, MetricsService metrics, StatusService status, TranscriptService transcripts) =>
+        (_catalog, _store, _p, _metrics, _status, _transcripts) = (catalog, store, p, metrics, status, transcripts);
 
     /// <summary>All measurements and transcripts of one clip (the card of the dashboard).</summary>
     [HttpGet("/api/clip")]
@@ -25,6 +26,10 @@ public class ApiController : Controller
         _store.Fixes().TryGetValue(clip.Id, out var fix);
         return Json(new { fix, history = _store.History(clip.Id), detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En), takeDetails = _catalog.TakeDetails(clip.Id) });
     }
+
+    /// <summary>Transcript search (owner 2026-12-15): finals (English + Hungarian + Drama 3 input) and clips waiting for repair (English + rejected take + repair texts), optionally of one speaker.</summary>
+    [HttpGet("/api/transcripts")]
+    public IActionResult Transcripts(string? speaker = null) => Json(_transcripts.Build(speaker));
 
     [HttpGet("/api/listens")]
     public IActionResult Listens() => Json(_store.Listens());

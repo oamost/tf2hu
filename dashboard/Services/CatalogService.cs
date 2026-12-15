@@ -45,6 +45,20 @@ public class CatalogService
         return result;
     }
 
+    /// <summary>{label: the Drama 3 input of that take} of every take in the clip's candidates.json entry (all labels, also K-T).</summary>
+    public Dictionary<string, string> TakeTexts(string id)
+    {
+        Load(false);
+        var res = new Dictionary<string, string>();
+        if (!_cands.TryGetValue(id, out var ce) || !ce.TryGetProperty("takes", out var tk) || tk.ValueKind != System.Text.Json.JsonValueKind.Array) return res;
+        foreach (var t in tk.EnumerateArray())
+        {
+            var label = t.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
+            if (label.Length == 1 && t.TryGetProperty("text", out var tx)) res[label] = tx.GetString() ?? "";
+        }
+        return res;
+    }
+
     public Clip? Find(string id) => Clips().FirstOrDefault(c => c.Id == id);
 
     public List<Clip> Clips(bool fresh = false) { Load(fresh); return _clips; }
