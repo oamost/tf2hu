@@ -167,6 +167,13 @@
   .vrow:last-child { border-bottom:0; }
   .vrow .vl { font-weight:700; font-size:16px; } .vrow button { width:34px; height:30px; padding:0; }
   .vtxt { display:grid; gap:2px; font-size:13px; } .vtxt .t { font-family:ui-monospace, monospace; color:#c9d1d9; } .vtxt .h { color:var(--dim); }
+  /* process page (owner 2026-12-15) */
+  .proc h3 { margin:22px 0 4px; } .proc .psum { margin:2px 0 6px; font-weight:600; } .proc .gpuline { color:var(--dim); }
+  .proc .plines { margin:4px 0 8px 18px; padding:0; color:var(--dim); line-height:1.45; }
+  .pst { font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; border:1px solid var(--line); margin-left:6px; vertical-align:middle; }
+  .pst.run { color:#5b9cf0; border-color:#5b9cf0; } .pst.ok { color:var(--ok); border-color:var(--ok); } .pst.wait { color:var(--warn); border-color:var(--warn); }
+  .pst.bad { color:var(--bad); border-color:var(--bad); } .pst.todo { color:var(--dim); }
+  .proc table.m th { width:auto; }
   /* owner 2026-12-15: transcript search view */
   .trbar { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); }
   .trbar select, .trbar input { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:7px 9px; font:inherit; }
@@ -901,8 +908,8 @@ function row2(label, value, cls){ const tr = el("tr"); tr.append(el("th", null, 
 function table(rows){ const t = el("table", "m"); rows.forEach(r => t.append(r)); return t; }
 async function loadDetail(c){
   const token = ++detailToken;
-  let d, history = [], fix = null, take = [];
-  try { const r = await api("/api/clip?id=" + encodeURIComponent(c.id)); d = r.detail; history = r.history || []; fix = r.fix; take = r.takeDetails || []; } catch (e) { return; }
+  let d, history = [], fix = null, take = [], post = null;
+  try { const r = await api("/api/clip?id=" + encodeURIComponent(c.id)); d = r.detail; history = r.history || []; fix = r.fix; take = r.takeDetails || []; post = r.post || null; } catch (e) { return; }
   if (token !== detailToken) return;
   fillVariants(c, take);
   const box = $("detail"); box.replaceChildren();
@@ -917,6 +924,9 @@ async function loadDetail(c){
     row2("Hangszín (az eredetihez képest)", c.semitones == null ? "–" : `${c.semitones > 0 ? "+" : ""}${c.semitones.toFixed(1)} félhang · mélyhang-arány ${c.lowHu != null ? Math.round(100 * c.lowHu) + "%" : "–"} (eredeti ${c.lowEn != null ? Math.round(100 * c.lowEn) + "%" : "–"})` + (c.thin ? " · vékonyabbnak tűnik" : "")),
     row2("Hangerő", c.enLufs == null ? "–" : `eredeti ${c.enLufs.toFixed(1)} LUFS · magyar ${c.huLufs?.toFixed(1)} LUFS · cél: eredeti +${c.suggested ? 0 : 3} dB · csúcs ${c.huTp?.toFixed(1) ?? "–"} dBTP`),
     row2("RVC-paraméterek", d.rvcParams || "–"),
+    row2("Utófeldolgozás (2. gen)", post
+      ? `hangerő ×${post.gain.toFixed(2).replace(".", ",")} (+${Math.round((post.gain - 1) * 100)}% amplitúdó, +${(20 * Math.log10(post.gain)).toFixed(2).replace(".", ",")} dB) · mély (basszus) ${post.bassDb >= 0 ? "+" : ""}${post.bassDb} dB @ ${post.bassHz} Hz · limiter ${String(post.limit).replace(".", ",")} · az 1. gen nyers masterből · készült ${new Date(post.at).toLocaleString("hu-HU")} · szűrő: ${post.filter}`
+      : "nincs: ehhez a klipekhez csak az 1. gen (nyers) hang létezik" + (finals[c.id]?.source === "keep_original" ? " (angol marad)" : ""), post ? "okc" : ""),
   ]));
   const when = x => new Date(x).toLocaleString("hu-HU");
   box.append(el("h3", null, "Előzmények"), history.length ? table(history.map(h => h.kind === "round"
@@ -1003,29 +1013,32 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 // ---- folyamat állapota (a mostani pipeline: újragenerálás beszélőnként, készültség, napló)
 function showTab(name){ $("main").hidden = name !== "review"; $("status").hidden = name !== "status"; $("tReview").classList.toggle("on", name === "review"); $("tStatus").classList.toggle("on", name === "status"); }
+const STATE_LABEL = {run: "▶ fut / folyamatban", ok: "✔ kész", wait: "⏸ vár / szünetel", bad: "⛔ hiba / leállt", todo: "○ tervezett"};
 async function pollStatus(){
   try {
-    const p = await api("/api/pipeline");
-    const done = p.speakers.filter(s => s.done), all = p.speakers.reduce((a, s) => a + s.clips, 0), ok = done.reduce((a, s) => a + s.clips, 0);
-    const rdy = Object.values(p.ready || {}).filter(r => r.ready).length, tot = Object.keys(p.ready || {}).length;
-    $("chip").textContent = `${p.now} · újragenerálás ${done.length}/${p.speakers.length} beszélő (${ok}/${all} klip) · review-ra kész ${rdy}/${tot} beszélő`;
-    const box = el("div");
-    const q = p.queue || {};
-    box.append(el("h3", null, "GPU-sor (./gpu.sh status | pause | resume)"));
-    box.append(el("p", ["ok", "finished", "paused"].includes(q.health) ? "okc" : null,
-      `${q.health || "?"} · ${q.message || ""}${q.step ? " · lépés: " + q.step + (q.step_minutes != null ? " (" + q.step_minutes + " perce)" : "") : ""}`));
-    const qpre = el("pre", "log"); qpre.textContent = (p.queueTail || []).join("\n"); box.append(qpre);
-    box.append(el("h3", null, "Újragenerálás 1. kör (3 változat / klip, mind végig a pipeline-on)"));
-    const t = el("table", "m"); const hd = el("tr"); ["Beszélő", "Klipek", "Állapot", "Review-ra kész?"].forEach(h => hd.append(el("th", null, h))); t.append(hd);
-    for (const s of p.speakers) {
-      const r = p.ready?.[s.speaker];
-      const tr = el("tr");
-      tr.append(el("td", null, s.speaker), el("td", null, String(s.clips)), el("td", s.done ? "okc" : null, s.done ? "kész" : "vár / fut"),
-                el("td", r?.ready ? "okc" : null, r ? (r.ready ? "igen" : r.reason) : "–"));
-      t.append(tr);
+    const p = await api("/api/process");
+    const sec = k => p.sections.find(x => x.key === k);
+    const r1 = sec("r1"), v3 = sec("v3"), au = sec("authoring");
+    $("chip").textContent = `${p.now} · javítás: ${r1?.summary || "?"} · szerzés: ${au?.summary || "?"} · v3: ${v3?.summary || "?"}`;
+    const box = el("div", "proc");
+    const gpu = p.gpu ? `GPU: ${p.gpu.utilPct}% · ${Math.round(p.gpu.usedMiB / 1024 * 10) / 10} / ${Math.round(p.gpu.totalMiB / 1024 * 10) / 10} GiB` : "GPU: nem olvasható";
+    box.append(el("p", "gpuline", gpu));
+    for (const sc of p.sections) {
+      const h = el("h3", null, sc.title), badge = el("span", "pst " + sc.state, STATE_LABEL[sc.state] || sc.state);
+      h.append(" ", badge);
+      box.append(h, el("p", "psum", sc.summary));
+      if (sc.lines.length) { const ul = el("ul", "plines"); sc.lines.forEach(l => ul.append(el("li", null, l))); box.append(ul); }
+      if (sc.table) {
+        const t = el("table", "m"), hd = el("tr"); sc.table.cols.forEach(c => hd.append(el("th", null, c))); t.append(hd);
+        sc.table.rows.forEach(r => { const tr = el("tr"); r.forEach((c, i) => tr.append(el("td", /^(kész|igen)$/.test(c) ? "okc" : /^(folyamatban|vár)/.test(c) ? "" : "", c))); t.append(tr); });
+        box.append(t);
+      }
     }
-    box.append(t, el("h3", null, "Napló (utolsó sorok)"));
-    const pre = el("pre", "log"); pre.textContent = (p.tail || []).join("\n"); box.append(pre);
+    for (const [name, lines] of Object.entries(p.logs || {})) {
+      if (!lines.length) continue;
+      box.append(el("h3", null, "Napló: " + name + " (utolsó sorok)"));
+      const pre = el("pre", "log"); pre.textContent = lines.join("\n"); box.append(pre);
+    }
     $("status").replaceChildren(box);
   } catch (e) { $("chip").textContent = "Az állapot nem elérhető: " + e.message; }
 }

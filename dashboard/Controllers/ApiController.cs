@@ -13,9 +13,10 @@ public class ApiController : Controller
     readonly MetricsService _metrics;
     readonly StatusService _status;
     readonly TranscriptService _transcripts;
+    readonly ProcessService _process;
 
-    public ApiController(CatalogService catalog, ReviewStore store, DashboardPaths p, MetricsService metrics, StatusService status, TranscriptService transcripts) =>
-        (_catalog, _store, _p, _metrics, _status, _transcripts) = (catalog, store, p, metrics, status, transcripts);
+    public ApiController(CatalogService catalog, ReviewStore store, DashboardPaths p, MetricsService metrics, StatusService status, TranscriptService transcripts, ProcessService process) =>
+        (_catalog, _store, _p, _metrics, _status, _transcripts, _process) = (catalog, store, p, metrics, status, transcripts, process);
 
     /// <summary>All measurements and transcripts of one clip (the card of the dashboard).</summary>
     [HttpGet("/api/clip")]
@@ -24,12 +25,16 @@ public class ApiController : Controller
         var clip = _catalog.Find(id);
         if (clip is null) return NotFound(new { error = "unknown clip" });
         _store.Fixes().TryGetValue(clip.Id, out var fix);
-        return Json(new { fix, history = _store.History(clip.Id), detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En), takeDetails = _catalog.TakeDetails(clip.Id) });
+        return Json(new { fix, history = _store.History(clip.Id), detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En), takeDetails = _catalog.TakeDetails(clip.Id), post = _catalog.PostProcess(clip.Id) });
     }
 
     /// <summary>Transcript search (owner 2026-12-15): finals (English + Hungarian + Drama 3 input) and clips waiting for repair (English + rejected take + repair texts), optionally of one speaker.</summary>
     [HttpGet("/api/transcripts")]
     public IActionResult Transcripts(string? speaker = null) => Json(_transcripts.Build(speaker));
+
+    /// <summary>The process page (owner 2026-12-15): every running / finished / planned process in sections.</summary>
+    [HttpGet("/api/process")]
+    public IActionResult Process() => Json(_process.Snapshot());
 
     [HttpGet("/api/listens")]
     public IActionResult Listens() => Json(_store.Listens());

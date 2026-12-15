@@ -59,6 +59,28 @@ public class CatalogService
         return res;
     }
 
+    DateTime _postAt = DateTime.MinValue; Dictionary<string, string> _post = new();
+
+    /// <summary>What post-processing generation 2 applied to this clip's accepted take (parsed from preview/boosted/manifest.json), null when it has none.</summary>
+    public object? PostProcess(string id)
+    {
+        var mf = Path.Combine(_p.Data, "preview", "boosted", "manifest.json");
+        if (!File.Exists(mf)) return null;
+        lock (_lock)
+        {
+            if (File.GetLastWriteTimeUtc(mf) != _postAt)
+            {
+                _post = new();
+                try { foreach (var e in System.Text.Json.JsonDocument.Parse(File.ReadAllText(mf)).RootElement.EnumerateObject()) _post[e.Name] = e.Value.TryGetProperty("filter", out var f) ? f.GetString() ?? "" : ""; }
+                catch (System.Text.Json.JsonException) { }
+                _postAt = File.GetLastWriteTimeUtc(mf);
+            }
+        }
+        if (!_post.TryGetValue(id, out var filter) || filter.Length == 0 || !File.Exists(Path.Combine(_p.Data, "preview", "boosted", id + ".wav"))) return null;
+        double Num(string pat) { var m = System.Text.RegularExpressions.Regex.Match(filter, pat); return m.Success ? double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : 0; }
+        return new { filter, gain = Num(@"volume=([\d.]+)"), bassDb = Num(@"bass=g=([\d.\-]+)"), bassHz = Num(@":f=([\d.]+)"), limit = Num(@"limit=([\d.]+)"), at = File.GetLastWriteTimeUtc(Path.Combine(_p.Data, "preview", "boosted", id + ".wav")).ToString("o") };
+    }
+
     public Clip? Find(string id) => Clips().FirstOrDefault(c => c.Id == id);
 
     public List<Clip> Clips(bool fresh = false) { Load(fresh); return _clips; }
