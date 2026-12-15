@@ -62,20 +62,20 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | A `state/lines.tsv` sorai | **12 728** (ebből 1 526 `rule=copy`: angolul marad; 11 202 magyar sor) |
 | A fagyott terv (`state/v3/plan.json`) | **8 580 klip**: 251 normál köteg (7 636 klip) + 35 saját szövegű MvM köteg (944 klip), soronként 15 take, összesen **128 700 take** |
 | Származtatott MvM (3. fázis, nincs a tervben) | **2 592 sor**: új Drama 3 vagy kapu nélkül, elfogadott normál take-ből robot-RVC-vel és masteringgel |
-| Elkészült klip (masteringgel) | **7 910** |
-| Ebből zárolt (végleges, SHA-256) | **6 716** |
-| Nyitott owner-elutasítás | **1 194** |
-| Kész, de még nem hallgatott (szürke) | **0** (minden elkészült klip meghallgatva) |
-| Véglegesített sorok összesen | **8 096** (a 6 716 gyártott mellett 1 380 soha nem gyártott „angolul marad” sor is végleges) |
+| Elkészült klip (masteringgel) | **7 978** (az R1 24 javított klipjével) |
+| Ebből zárolt (végleges, SHA-256) | **6 778** (6 410 elfogadott magyar + 368 gyártott, de angolul maradó) |
+| Nyitott owner-elutasítás | **1 170** (az R1 első kötege után; kiindulás 1 194) |
+| Kész, de még nem hallgatott (szürke) | **30** (24 az R1-ben újragyártott, 6 pyro MvM) |
+| Véglegesített sorok összesen | **8 158** (a 6 778 gyártott mellett 1 380 soha nem gyártott „angolul marad” sor is végleges) |
 | Nem beszéd sorok klip-azonosító nélkül | ~30 |
 
-**2026-12-15 (az R1 első kötege után):** végleges **8 158** sor (6 410 elfogadott magyar + 1 748 „angolul marad”), nyitott elutasítás **1 170**, ebből **24 klip már javítva** (22 új take, még nem hallgatott). A fenti sorok és a beszélőnkénti bontás a 2026-12-14-i állapot; a teljes újraszámolás az R1 lefutása után lesz.
+**2026-12-15 (az R1 első kötege után):** a mátrix a lekérdezés pillanatát mutatja (`review.db`, `candidates.json`, `lines.tsv`, `plan.json`); hátralévő TTS = a v3 2. fázis (MvM) még nem gyártott klipjei (szünetel), az R1 tervéről lásd a 7.5 szakaszt.
 
-### Beszélőnként (2026-12-14)
+### Beszélőnként (2026-12-15)
 
 | Beszélő | Sor | Angolul marad | Gyártott klip | Zárolt | Elutasítva | Nem hallgatott | Hátralévő TTS | Származtatott |
 |---|---|---|---|---|---|---|---|---|
-| administrator | 803 | 0 | 802 | 729 | 73 | 0 | 0 | 0 |
+| administrator | 803 | 0 | 802 | 729 | 49 | 24 | 0 | 0 |
 | blutarch | 132 | 0 | 131 | 122 | 9 | 0 | 0 | 0 |
 | bombinomicon | 134 | 0 | 134 | 106 | 28 | 0 | 0 | 0 |
 | bot_worker | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -84,19 +84,19 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | heavy | 1500 | 179 | 761 | 703 | 58 | 0 | 0 | 560 |
 | hhh | 43 | 43 | 0 | 0 | 0 | 0 | 0 | 0 |
 | mann_brothers | 28 | 0 | 28 | 21 | 7 | 0 | 0 | 0 |
-| medic | 716 | 125 | 438 | 373 | 65 | 0 | 31 | 122 |
+| medic | 716 | 125 | 469 | 404 | 65 | 0 | 0 | 122 |
 | merasmus | 788 | 0 | 767 | 629 | 138 | 0 | 0 | 0 |
 | monoculus | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | pauling | 343 | 0 | 343 | 306 | 37 | 0 | 0 | 0 |
-| pyro | 322 | 135 | 97 | 89 | 8 | 0 | 6 | 84 |
+| pyro | 322 | 135 | 103 | 89 | 8 | 6 | 0 | 84 |
 | redmond | 111 | 0 | 111 | 103 | 8 | 0 | 0 | 0 |
-| scout | 1768 | 174 | 854 | 731 | 123 | 0 | 299 | 441 |
+| scout | 1768 | 174 | 885 | 762 | 123 | 0 | 268 | 441 |
 | sfx | 44 | 44 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sniper | 1313 | 103 | 757 | 577 | 180 | 0 | 115 | 338 |
 | soldier | 1452 | 193 | 719 | 596 | 123 | 0 | 112 | 428 |
 | spy | 946 | 117 | 595 | 503 | 92 | 0 | 107 | 127 |
 | wheatley | 231 | 7 | 217 | 182 | 35 | 0 | 0 | 0 |
-| **ÖSSZESEN** | **12728** | **1526** | **7910** | **6716** | **1194** | **0** | **670** | **2592** |
+| **ÖSSZESEN** | **12728** | **1526** | **7978** | **6778** | **1170** | **30** | **602** | **2592** |
 
 **Oszlopok:**
 **Angolul marad** = `rule=copy` sor (az eredeti angol szól) ·
@@ -110,7 +110,7 @@ A klip-azonosító nélküli nem beszéd sorok miatt a beszélőnkénti oszlopok
 
 A tábla forrása: `state/lines.tsv`, `state/v3/plan.json`, `state/review/candidates.json`, `state/review/review.db`; mindig újraszámolva, kézzel nem módosítva.
 
-**Lemez (2026-12-14):** a `/data` 210 GB szabad (37 % szabad), a `/project` partíción 336 GB szabad.
+**Lemez (2026-12-15):** a `/data` 201 GB szabad (35 % szabad; az R1 körhöz kb. 40 GB kell), a `/project` partíción 336 GB szabad.
 
 ---
 
