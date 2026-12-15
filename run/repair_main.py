@@ -4,6 +4,8 @@ Same failsafe design as pipeline v3 (run.v3_autopilot): nothing runs until an ex
 check or three batch failures in a row HALT instead of burning hours; every step is resumable (run.v3_chain markers).  What differs:
   * the data root is its own ($DATA/v3r1); the v3 takes are never touched; a clip counts as repaired only when its batch is READY;
   * before the first change review.db and candidates.json are copied (``backup/``) and every clip's previous state is recorded (rollback.json);
+  * ``start --partial`` runs on the authoring files that are COMMITTED and clean (a worker's unfinished file is ignored), picks up newly
+    committed batches by itself and ends when every open rejected clip is repaired (owner 2026-12-15: do not wait for the whole authoring);
   * ``start --after-v3`` arms the loop to begin by itself once the v3 pipeline loop has finished (autopilot stage ``done``), so the repair
     follows the MvM phase without a second command; it never starts while the v3 loop runs or when v3 did not finish.
 """
@@ -64,6 +66,30 @@ def loop_pid(marker_dir: Path, needle: str) -> int:
         return 0
 
 
+def clean_files(env: Env) -> list[Path]:
+    """The authoring files that are committed and unmodified (git): an unfinished file of a worker is never used."""
+    root = Path(env.authored_dir).resolve().parents[1]
+    rel = str(Path(env.authored_dir).resolve().relative_to(root))
+    tracked = subprocess.run(["git", "-C", str(root), "ls-files", "--", rel], capture_output=True, text=True, check=False).stdout.split()
+    dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", rel], capture_output=True, text=True, check=False).stdout.splitlines()
+    bad = {ln[3:].strip() for ln in dirty}
+    return sorted(root / f for f in tracked if f.endswith(".tsv") and f not in bad)
+
+
+def authored_rows(env: Env) -> dict[str, dict]:
+    """The authored rows in use: only the clean committed files in partial mode, else every file."""
+    if (env.rstate / "PARTIAL").is_file():
+        return repair_plan.load_authored(env.authored_dir, files=clean_files(env))
+    return repair_plan.load_authored(env.authored_dir)
+
+
+def pending(env: Env, plan, authored: dict, open_rejects) -> tuple[int, int]:
+    """(authored clips whose batch is not ready yet, open rejected clips that have no authored text yet)."""
+    from run import v3_chain
+    ready = {i for b in plan if v3_chain.is_ready(b, env.root) for i in b.ids}
+    return len(set(authored) - ready), len(set(open_rejects) - set(authored))
+
+
 def prepare(env: Env, lines: dict[str, dict], authored: dict[str, dict]) -> dict:
     """Idempotent: backup of the review state, the data root with the shared EQ cache, the frozen batch plan (later ids are appended)."""
     from run import v3_fixplan
@@ -118,12 +144,17 @@ def build_actions(env: Env) -> dict[str, Callable]:
 
     def text_ready() -> bool:
         """Every authored file passes the hard checks and every open rejected clip is authored (or already repaired)."""
-        out = subprocess.run([sys.executable, "-I", "-m", "run.repair_check", "--all"], cwd=str(paths.ROOT), capture_output=True, text=True,
+        partial = (env.rstate / "PARTIAL").is_file()
+        files = [str(f) for f in clean_files(env)] if partial else ["--all"]
+        if not files:
+            return False
+        out = subprocess.run([sys.executable, "-I", "-m", "run.repair_check", *files], cwd=str(paths.ROOT), capture_output=True, text=True,
                              env={**os.environ, "PYTHONPATH": str(paths.ROOT)})
         if out.returncode != 0:
             return False
-        authored = repair_plan.load_authored(env.authored_dir)
-        return not (set(v3_derive_db.open_rejects(env.db)) - set(authored))
+        if partial:                                                       # the authoring may still be running: what is committed is enough to start
+            return True
+        return not (set(v3_derive_db.open_rejects(env.db)) - set(authored_rows(env)))
 
     def preflight() -> list[str]:
         problems = []
@@ -146,11 +177,11 @@ def build_actions(env: Env) -> dict[str, Callable]:
         return problems
 
     def reset() -> dict:                                   # = prepare (the autopilot stage name is shared with v3)
-        authored = repair_plan.load_authored(env.authored_dir)
+        authored = authored_rows(env)
         return prepare(env, _load_lines(), authored)
 
     def run_chain() -> dict:
-        authored = repair_plan.load_authored(env.authored_dir)
+        authored = authored_rows(env)
         info = prepare(env, _load_lines(), authored)          # also appends batches for ids authored since the plan was frozen
         plan = v3_fixplan.load(env.rstate / "plan.json")
         problems = v3_fixplan.drift(plan, env.root)
@@ -160,7 +191,7 @@ def build_actions(env: Env) -> dict[str, Callable]:
         return v3_chain.run_all(plan, env.root, repair_steps.make_steps(rc), stop=lambda: not armed()) | {"prepare": info}
 
     def verify() -> dict:
-        authored = repair_plan.load_authored(env.authored_dir)
+        authored = authored_rows(env)
         data = json.loads(env.candidates.read_text(encoding="utf-8")) if env.candidates.is_file() else {}
         repaired = {i for i, e in data.items() if e.get("repair") == env.round_id}
         dups = sum(1 for g in (env.root / "batches").glob("*/gate.json")
@@ -191,11 +222,12 @@ def _status(env: Env) -> str:
     st = json.loads((env.rstate / "autopilot.json").read_text(encoding="utf-8")) if (env.rstate / "autopilot.json").is_file() else {"stage": "not started"}
     plan = v3_fixplan.load(env.rstate / "plan.json") if (env.rstate / "plan.json").is_file() else []
     pr = progress(env, plan)
-    authored = repair_plan.load_authored(env.authored_dir)
+    authored = authored_rows(env)
     pid = loop_pid(env.rstate, "run.repair_main")
     lines = [f"running:  {'YES (pid ' + str(pid) + ')' if pid else 'no'}",
              f"armed:    {'yes' if (env.rstate / 'ARMED').is_file() else 'no (nothing can run until ./repair.sh start)'}"
-             + (" · after-v3: waits for the v3 pipeline to finish" if (env.rstate / "AFTER_V3").is_file() else ""),
+             + (" · after-v3: waits for the v3 pipeline to finish" if (env.rstate / "AFTER_V3").is_file() else "")
+             + (" · partial: runs on the committed authoring files, follows new ones" if (env.rstate / "PARTIAL").is_file() else ""),
              f"stage:    {st.get('stage')}",
              f"authored: {len(authored)} clips; plan {pr['batches']} batches / {pr['clips']} clips; ready {pr['ready']} batches / {pr['clips_ready']} clips"
              + (f"; failed: {', '.join(pr['failed'][:5])}" if pr["failed"] else ""),
@@ -227,7 +259,7 @@ def _stop_loop(env: Env) -> str:
     return f"killed loop {pid}"
 
 
-def _start(env: Env, stop_qwen: bool, after_v3: bool) -> int:
+def _start(env: Env, stop_qwen: bool, after_v3: bool, partial: bool = False) -> int:
     """The ONLY way the repair runs: an explicit start (the owner's order through the agent).  Refuses instead of waiting."""
     from common import paths
     from run import v3_actions
@@ -251,9 +283,13 @@ def _start(env: Env, stop_qwen: bool, after_v3: bool) -> int:
         d = json.loads(state.read_text(encoding="utf-8"))
         d.pop("halted", None)
         d["errors"] = 0
+        if d.get("stage") == "done":                         # a new pass (more authored batches, or a rerun): the checks start again
+            d["stage"] = "check_text"
         state.write_text(json.dumps(d, indent=1), encoding="utf-8")
-    for name in ("ALERT", "PAUSE", "AFTER_V3"):
+    for name in ("ALERT", "PAUSE", "AFTER_V3", "PARTIAL"):
         (env.rstate / name).unlink(missing_ok=True)
+    if partial:
+        (env.rstate / "PARTIAL").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
     if after_v3:
         (env.rstate / "AFTER_V3").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
     (env.rstate / "ARMED").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " started by ./repair.sh start\n")
@@ -286,6 +322,7 @@ def main(argv=None) -> int:
     ap.add_argument("cmd", choices=("start", "resume", "pause", "status", "plan", "rollback", "run"))
     ap.add_argument("--stop-qwen", action="store_true", help="start: stop the local Qwen server first (owner's permission)")
     ap.add_argument("--after-v3", action="store_true", help="start: wait for the v3 pipeline loop to finish, then run the repair by itself")
+    ap.add_argument("--partial", action="store_true", help="start: use the committed authoring files now, pick up new ones by itself, finish when every open reject is repaired")
     ap.add_argument("--ids", nargs="*", help="rollback: only these clips (default: every recorded clip)")
     args = ap.parse_args(argv)
     env = real_env()
@@ -293,7 +330,7 @@ def main(argv=None) -> int:
     if args.cmd == "status":
         print(_status(env))
     elif args.cmd == "plan":
-        authored = repair_plan.load_authored(env.authored_dir)
+        authored = authored_rows(env)
         plan = repair_plan.build_plan(_load_lines(), set(authored))
         print(f"{len(authored)} authored clips -> {len(plan)} batches, {sum(len(b.ids) for b in plan) * 22} takes (22 per clip: 20 new + the old text two ways)")
     elif args.cmd == "pause":
@@ -301,7 +338,7 @@ def main(argv=None) -> int:
         (env.rstate / "PAUSE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " paused\n")
         print("paused;", _stop_loop(env))
     elif args.cmd in ("start", "resume"):
-        return _start(env, args.stop_qwen, args.after_v3)
+        return _start(env, args.stop_qwen, args.after_v3, args.partial)
     elif args.cmd == "rollback":
         if loop_pid(env.rstate, "run.repair_main"):
             print("REFUSED: the repair loop is running (./repair.sh pause first)"); return 2
@@ -330,6 +367,19 @@ def main(argv=None) -> int:
                 (env.rstate / "ARMED").unlink(missing_ok=True)
                 (env.rstate / "ALERT").write_text(str(pilot.state.get("halted")) + "\n")
                 return 1
+            if st == "done" and (env.rstate / "PARTIAL").is_file():          # more authored batches may have been committed meanwhile
+                from run import v3_derive_db, v3_fixplan
+                plan = v3_fixplan.load(env.rstate / "plan.json") if (env.rstate / "plan.json").is_file() else []
+                new, waiting = pending(env, plan, authored_rows(env), v3_derive_db.open_rejects(env.db))
+                if new or waiting:
+                    if new:
+                        pilot.state["stage"] = "check_text"; pilot.save()
+                    else:
+                        for _ in range(30):                                  # wait for the authors (checked every 5 min, a pause ends it at once)
+                            if not (env.rstate / "ARMED").is_file():
+                                break
+                            time.sleep(10)
+                    continue
             if st in ("done", "paused"):
                 if st == "done":
                     (env.rstate / "ARMED").unlink(missing_ok=True)

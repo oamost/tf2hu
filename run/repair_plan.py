@@ -86,11 +86,11 @@ def build_plan(lines: dict[str, dict], authored_ids: set[str], size: int = CLIPS
     return out
 
 
-def load_authored(directory) -> dict[str, dict]:
-    """{clip id: authored row} of every ``*.tsv`` in the authoring directory; an id authored twice is an error (no silent overwrite)."""
+def load_authored(directory, files=None) -> dict[str, dict]:
+    """{clip id: authored row} of every ``*.tsv`` in the authoring directory (or of ``files`` only); an id authored twice is an error."""
     from pathlib import Path
     out: dict[str, dict] = {}
-    for f in sorted(Path(directory).glob("*.tsv")):
+    for f in sorted(Path(f) for f in files) if files is not None else sorted(Path(directory).glob("*.tsv")):
         for row in rf.read(f):
             if row["id"] in out:
                 raise ValueError(f"{row['id']}: authored twice (second time in {f.name})")

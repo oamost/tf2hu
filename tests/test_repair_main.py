@@ -82,3 +82,28 @@ def test_after_v3_waits_for_the_authoring_to_finish(tmp_path):
     assert rm._wait_for_text(env, lambda: next(answers), sleep=slept.append) is True and len(slept) == 2
     (env.rstate / "ARMED").unlink()
     assert rm._wait_for_text(env, lambda: False, sleep=slept.append) is False
+
+
+def test_pending_counts_new_authored_and_unauthored_open_rejects(tmp_path):
+    env = env_for(tmp_path)
+    from run.v3_plan import Batch
+    plan = [Batch("r1-engineer-000", "engineer", ("E-1",))]
+    (env.root / "batches" / "r1-engineer-000").mkdir(parents=True)
+    (env.root / "batches" / "r1-engineer-000" / "ready.done").write_text("")
+    assert rm.pending(env, plan, {"E-1": {}, "E-2": {}}, ["E-1", "E-2", "E-3"]) == (1, 1)       # E-2 authored but not run, E-3 not authored
+    assert rm.pending(env, plan, {"E-1": {}}, ["E-1"]) == (0, 0)
+
+
+def test_clean_files_ignores_uncommitted_and_modified_authoring_files(tmp_path):
+    import subprocess
+    repo = tmp_path / "repo"
+    (repo / "translation" / "repair_r1").mkdir(parents=True)
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+    git("init", "-q"); git("config", "user.email", "t@t"); git("config", "user.name", "t")
+    (repo / "translation" / "repair_r1" / "a.tsv").write_text("x\n"); (repo / "translation" / "repair_r1" / "b.tsv").write_text("x\n")
+    git("add", "."); git("commit", "-qm", "init")
+    (repo / "translation" / "repair_r1" / "b.tsv").write_text("changed\n")             # modified: a worker is editing it
+    (repo / "translation" / "repair_r1" / "c.tsv").write_text("new\n")                 # untracked: not committed yet
+    env = rm.Env(rstate=tmp_path / "r1", active_dir=tmp_path, root=tmp_path / "v3r1", v3_root=tmp_path / "v3", v3_mk=tmp_path / "mk",
+                 db=tmp_path / "db", candidates=tmp_path / "c.json", authored_dir=repo / "translation" / "repair_r1")
+    assert [f.name for f in rm.clean_files(env)] == ["a.tsv"]
