@@ -20,7 +20,7 @@ import sqlite3
 from pathlib import Path
 
 from common import paths
-from run.finalize_v3 import _connect, chosen_label, installed_labels, now, sha256_of, v3_files
+from run.finalize_v3 import _connect, chosen_label, now, resolve, sha256_of, v3_files
 from run.tts_batch import read_rows, row_key
 
 
@@ -36,7 +36,7 @@ def _rows(table: Path) -> dict[str, dict]:
 def reject(speakers: list[str], *, root: Path, db: Path, table: Path, dry_run: bool = False) -> dict:
     """Insert a ``rejects`` row for every rejected clip of ``speakers`` that is not final yet."""
     rows = _rows(table)
-    installed = installed_labels(root)
+    installed, root_of = resolve(root)
     con = _connect(db)
     finals = {r[0] for r in con.execute("SELECT clip_id FROM finals")}
     done = {r[0] for r in con.execute("SELECT clip_id FROM rejects")}
@@ -64,7 +64,7 @@ def reject(speakers: list[str], *, root: Path, db: Path, table: Path, dry_run: b
             missing.append((clip_id, "no take label"))
             continue
         files = {name: sha256_of(path)
-                 for name, path in v3_files(root, row["speaker"], row, label).items() if path.is_file()}
+                 for name, path in v3_files(root_of(clip_id), row["speaker"], row, label).items() if path.is_file()}
         if "mastered" not in files:
             missing.append((clip_id, f"no mastered file for take {label}"))
             continue
@@ -85,7 +85,7 @@ def reject(speakers: list[str], *, root: Path, db: Path, table: Path, dry_run: b
 def check(*, root: Path, db: Path, table: Path) -> int:
     """Verify that every classified reject still points at the same bytes and is still rejected."""
     rows = _rows(table)
-    installed = installed_labels(root)
+    installed, root_of = resolve(root)
     con = _connect(db)
     tags = {r[0]: r[1] for r in con.execute("SELECT clip_id, tags FROM verdicts")}
     verdict = dict(con.execute("SELECT clip_id, verdict FROM verdicts"))
@@ -105,7 +105,7 @@ def check(*, root: Path, db: Path, table: Path) -> int:
         except json.JSONDecodeError:
             recorded = {}
         label = chosen_label(clip_id, tags.get(clip_id, "[]"), installed)
-        current = v3_files(root, speaker, row, label) if label else {}
+        current = v3_files(root_of(clip_id), speaker, row, label) if label else {}
         for name, digest in recorded.items():
             path = current.get(name)
             if path is None or not Path(path).is_file() or sha256_of(Path(path)) != digest:

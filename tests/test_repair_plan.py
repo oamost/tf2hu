@@ -55,3 +55,21 @@ def test_batches_are_per_speaker_and_phase_and_stable():
 def test_only_authored_ids_are_planned():
     lines = {"E-1": {"id": "E-1", "speaker": "engineer", "path": "p.mp3"}, "E-2": {"id": "E-2", "speaker": "engineer", "path": "p2.mp3"}}
     assert [b.ids for b in rp.build_plan(lines, {"E-2"}, size=5)] == [("E-2",)]
+
+
+def test_load_authored_reads_all_files_and_rejects_duplicates(tmp_path):
+    line = "E-1\t" + " || ".join(TEN) + "\t[happy]\t[excited]\tdup\tx\n"
+    (tmp_path / "a.tsv").write_text("id\tvariants\ttags1\ttags2\tkind\tnote\n" + line, encoding="utf-8")
+    assert list(rp.load_authored(tmp_path)) == ["E-1"]
+    (tmp_path / "b.tsv").write_text(line, encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError):
+        rp.load_authored(tmp_path)
+
+
+def test_new_batches_continue_the_numbering_for_unplanned_ids():
+    lines = {f"E-{n}": {"id": f"E-{n}", "speaker": "engineer", "path": "p.mp3"} for n in range(1, 5)}
+    plan = rp.build_plan(lines, {"E-1", "E-2"}, size=2)
+    assert [b.id for b in plan] == ["r1-engineer-000"]
+    fresh = rp.new_batches(plan, lines, set(lines), size=2)
+    assert [(b.id, b.ids) for b in fresh] == [("r1-engineer-001", ("E-3", "E-4"))]

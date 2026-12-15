@@ -1,0 +1,73 @@
+"""run.repair_main: prepare (backup, eq link, frozen plan), the after-v3 gate and the progress report (hermetic)."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from run import repair_main as rm  # noqa: E402
+
+
+def env_for(tmp_path) -> rm.Env:
+    db = tmp_path / "review.db"
+    with sqlite3.connect(db) as c:
+        c.execute("CREATE TABLE verdicts(clip_id TEXT PRIMARY KEY)")
+    cand = tmp_path / "candidates.json"
+    cand.write_text("{}", encoding="utf-8")
+    (tmp_path / "v3" / "eq").mkdir(parents=True)
+    return rm.Env(rstate=tmp_path / "r1", active_dir=tmp_path, root=tmp_path / "v3r1", v3_root=tmp_path / "v3", v3_mk=tmp_path / "mk",
+                  db=db, candidates=cand, authored_dir=tmp_path / "auth")
+
+
+LINES = {f"E-{n}": {"id": f"E-{n}", "speaker": "engineer", "path": "sound/vo/e.mp3"} for n in range(1, 4)}
+
+
+def test_prepare_is_idempotent_and_appends_later_ids(tmp_path):
+    env = env_for(tmp_path)
+    out = rm.prepare(env, LINES, {"E-1": {}, "E-2": {}})
+    assert out["batches"] == 1 and out["clips"] == 2 and sorted(out["backup"]) == ["candidates.json", "review.db"]
+    assert (env.root / "eq").is_symlink() and (env.rstate / "backup" / "review.db").is_file()
+    again = rm.prepare(env, LINES, {"E-1": {}, "E-2": {}})
+    assert again["batches"] == 1 and again["backup"] == []                                # nothing new, nothing re-copied
+    later = rm.prepare(env, LINES, {"E-1": {}, "E-2": {}, "E-3": {}})
+    assert later["batches"] == 2 and later["clips"] == 3
+    plan = json.loads((env.rstate / "plan.json").read_text(encoding="utf-8"))
+    assert [b["id"] for b in plan["batches"]] == ["r1-engineer-000", "r1-engineer-001"]
+
+
+def test_v3_finished_only_at_stage_done(tmp_path):
+    mk = tmp_path / "mk"
+    assert "not finished" in rm.v3_finished(mk)
+    mk.mkdir()
+    (mk / "autopilot.json").write_text(json.dumps({"stage": "run"}), encoding="utf-8")
+    assert "stage run" in rm.v3_finished(mk)
+    (mk / "autopilot.json").write_text(json.dumps({"stage": "done"}), encoding="utf-8")
+    assert rm.v3_finished(mk) == ""
+
+
+def test_after_v3_waits_while_the_v3_loop_lives_then_checks_it_finished(tmp_path, monkeypatch):
+    env = env_for(tmp_path)
+    env.rstate.mkdir(parents=True)
+    (env.rstate / "ARMED").write_text("x")
+    alive = iter([123, 123, 0])
+    monkeypatch.setattr(rm, "loop_pid", lambda d, n: next(alive))
+    slept = []
+    assert "not finished" in rm._wait_for_v3(env, sleep=slept.append) and len(slept) == 2
+    (env.rstate / "ARMED").unlink()
+    assert rm._wait_for_v3(env, sleep=slept.append) == "stopped"                      # a pause during the wait ends it
+
+
+def test_progress_counts_ready_batches(tmp_path):
+    env = env_for(tmp_path)
+    from run.v3_plan import Batch
+    plan = [Batch("r1-engineer-000", "engineer", ("E-1", "E-2")), Batch("r1-engineer-001", "engineer", ("E-3",))]
+    (env.root / "batches" / "r1-engineer-000").mkdir(parents=True)
+    (env.root / "batches" / "r1-engineer-000" / "ready.done").write_text("")
+    (env.root / "batches" / "r1-engineer-001").mkdir(parents=True)
+    (env.root / "batches" / "r1-engineer-001" / "tts.failed").write_text("boom")
+    assert rm.progress(env, plan) == {"batches": 2, "ready": 1, "clips": 3, "clips_ready": 2, "failed": ["r1-engineer-001"]}

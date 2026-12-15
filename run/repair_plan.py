@@ -63,3 +63,30 @@ def build_plan(lines: dict[str, dict], authored_ids: set[str], size: int = CLIPS
             for n, start in enumerate(range(0, len(ids), size)):
                 out.append(Batch(f"r1-{speaker}-{'mvm-' if mvm else ''}{n:03d}", speaker, tuple(ids[start:start + size])))
     return out
+
+
+def load_authored(directory) -> dict[str, dict]:
+    """{clip id: authored row} of every ``*.tsv`` in the authoring directory; an id authored twice is an error (no silent overwrite)."""
+    from pathlib import Path
+    out: dict[str, dict] = {}
+    for f in sorted(Path(directory).glob("*.tsv")):
+        for row in rf.read(f):
+            if row["id"] in out:
+                raise ValueError(f"{row['id']}: authored twice (second time in {f.name})")
+            out[row["id"]] = row
+    return out
+
+
+def new_batches(plan: list[Batch], lines: dict[str, dict], authored_ids: set[str], size: int = CLIPS_PER_BATCH) -> list[Batch]:
+    """Batches for authored ids that the frozen ``plan`` does not cover yet (later rounds of authoring), numbered after the existing ones."""
+    planned = {i for b in plan for i in b.ids}
+    fresh = build_plan(lines, authored_ids - planned, size)
+    taken = {b.id for b in plan}
+    out = []
+    for b in fresh:
+        stem, _, _n = b.id.rpartition("-")
+        n = sum(1 for t in taken if t.rpartition("-")[0] == stem)
+        nb = Batch(f"{stem}-{n:03d}", b.speaker, b.ids)
+        taken.add(nb.id)
+        out.append(nb)
+    return out

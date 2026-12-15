@@ -37,7 +37,7 @@ def _sha(path: Path) -> str:
 def collect(db: Path, lines: Path, root: Path, input_root: Path) -> tuple[list[dict], list[tuple[str, str]]]:
     """([item], [(clip id, problem)]): one item per accepted final that can be packed."""
     from pipeline import encode_final as ef
-    from run.finalize_v3 import chosen_label, installed_labels, v3_rel
+    from run.finalize_v3 import chosen_label, resolve, v3_rel
     from run.tts_batch import read_rows, row_key
 
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -45,7 +45,7 @@ def collect(db: Path, lines: Path, root: Path, input_root: Path) -> tuple[list[d
     tags = {r[0]: r[1] for r in con.execute("SELECT clip_id, tags FROM verdicts")}
     con.close()
     rows = {row_key(r): r for r in read_rows(lines) if row_key(r)}
-    installed = installed_labels(root)
+    installed, root_of = resolve(root)
     items, problems = [], []
     for cid, speaker, files in finals:
         row = rows.get(cid)
@@ -56,7 +56,7 @@ def collect(db: Path, lines: Path, root: Path, input_root: Path) -> tuple[list[d
         if not label:
             problems.append((cid, "no take label"))
             continue
-        wav = Path(root) / "mastered" / label / speaker / v3_rel(row)
+        wav = Path(root_of(cid)) / "mastered" / label / speaker / v3_rel(row)
         if not wav.is_file():
             problems.append((cid, f"mastered take {label} missing"))
             continue

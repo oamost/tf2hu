@@ -103,6 +103,24 @@ def chosen_label(clip_id: str, tags, installed: dict[str, str]) -> str | None:
     return installed.get(clip_id)
 
 
+def resolve(root: Path, repair_dir: Path | None = None):
+    """(installed label per clip, function clip id -> the root that holds its takes).
+
+    A clip regenerated in an ACTIVE repair round (run.repair_roots, ``$STATE/repair/active.json``) has its takes in that round's own
+    root; every other clip keeps ``root``.  ``repair_dir`` defaults to the real state dir only for the real v3 root (tests stay hermetic)."""
+    from run import repair_roots
+    installed = installed_labels(root)
+    if repair_dir is None and Path(root) == paths.DATA / "v3":
+        repair_dir = paths.STATE / "repair"
+    if repair_dir is None:
+        return installed, lambda clip_id: Path(root)
+    for _name, rnd in sorted(repair_roots.load(repair_dir)["rounds"].items()):
+        if rnd.get("active"):
+            ids = set(rnd.get("ids", []))
+            installed.update({k: v for k, v in installed_labels(Path(rnd["root"])).items() if k in ids})
+    return installed, lambda clip_id: repair_roots.root_for(clip_id, repair_dir, Path(root))
+
+
 def v3_files(root: Path, speaker: str, row: dict, label: str) -> dict[str, Path]:
     rel = v3_rel(row)
     return {"mastered": Path(root) / "mastered" / label / speaker / rel,
@@ -160,7 +178,7 @@ def finalize(speakers: list[str], *, root: Path, db: Path, table: Path, keep_fil
         if key:
             rows[key] = row
     by_path = {(r.get("path") or "").strip(): r for r in rows.values()}
-    installed = installed_labels(root)
+    installed, root_of = resolve(root)
     con = _connect(db)
     done = {r[0] for r in con.execute("SELECT clip_id FROM finals")}
     wanted = set(speakers)
@@ -185,7 +203,7 @@ def finalize(speakers: list[str], *, root: Path, db: Path, table: Path, keep_fil
         if not label:
             missing.append((clip_id, "no take label"))
             continue
-        files = {name: sha256_of(path) for name, path in v3_files(root, row["speaker"], row, label).items()
+        files = {name: sha256_of(path) for name, path in v3_files(root_of(clip_id), row["speaker"], row, label).items()
                  if path.is_file()}
         if "mastered" not in files:
             missing.append((clip_id, f"no mastered file for take {label}"))
@@ -231,7 +249,7 @@ def check(*, root: Path, db: Path, table: Path, input_root: Path | None = None) 
         key = row_key(row)
         if key:
             rows[key] = row
-    installed = installed_labels(root)
+    installed, root_of = resolve(root)
     con = _connect(db)
     tags = {r[0]: r[1] for r in con.execute("SELECT clip_id, tags FROM verdicts")}
     bad = 0
@@ -250,7 +268,7 @@ def check(*, root: Path, db: Path, table: Path, input_root: Path | None = None) 
             current = {"original": input_root / (row.get("path") or "")}
         else:
             label = chosen_label(clip_id, tags.get(clip_id, "[]"), installed)
-            current = v3_files(root, speaker, row, label) if label else {}
+            current = v3_files(root_of(clip_id), speaker, row, label) if label else {}
         for name, digest in recorded.items():
             path = current.get(name)
             if path is None or not Path(path).is_file() or sha256_of(Path(path)) != digest:
