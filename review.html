@@ -294,7 +294,7 @@ const viewSp = Object.assign({finals: "all", rejects: "all"}, JSON.parse(localSt
 const vsOk = (c, kind) => viewSp[kind] === "all" || c.speaker === viewSp[kind];
 function fillViewSpeakers(kind){
   const sel = $("fViewSp"), src = kind === "finals" ? finals : rejects, counts = {};
-  clips.forEach(c => { if (src[c.id]) counts[c.speaker] = (counts[c.speaker] || 0) + 1; });
+  clips.forEach(c => { if (src[c.id] && (kind !== "finals" || gen2Ok(c))) counts[c.speaker] = (counts[c.speaker] || 0) + 1; });
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   sel.replaceChildren(...[["all", `Minden beszélő (${total})`], ...Object.keys(counts).sort().map(s => [s, `${s} (${counts[s]})`])]
     .map(([v, l]) => { const o = el("option", null, l); o.value = v; return o; }));
@@ -338,7 +338,7 @@ function applyFilters(keepFirst){
   const match = c => !f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q);
   const bySpeaker = (a, b) => a.speaker.localeCompare(b.speaker) || a.id.localeCompare(b.id);
   const v = lockedView
-      ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && match(c)).sort(bySpeaker)
+      ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && gen2Ok(c) && match(c)).sort(bySpeaker)
       : rejectView
       ? clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects") && match(c) && rqOk(c, f.rq)).sort(bySpeaker)     // owner 2026-12-14: the classified rejects left the normal list
       : clips.filter(c => c.speaker === f.sp && c.engine !== "f5" && !finals[c.id] && !rejects[c.id]   // locked and rejected clips live in their own views only
@@ -360,7 +360,7 @@ function progress(){
   const head = (title, right) => { const h = el("div", "phead"); h.append(el("b", null, title), el("span", "ptot", right)); return h; };
   if (sp === "__transcripts__") { box.replaceChildren(head("📄 Átiratok", tr.data ? tr.data.length + " klip" : "…")); return; }
   if (sp === "__locked__") {
-    const n = clips.filter(c => !!finals[c.id] && vsOk(c, "finals")).length;
+    const n = clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && gen2Ok(c)).length;
     const g2 = clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && c.variants.includes("gen2")).length;
     box.replaceChildren(head("✔ Végleges (locked)" + (viewSp.finals !== "all" ? " · " + viewSp.finals : ""), n + " klip"),
       ...(gen === "2" ? [el("div", "pbrk", `🎚 2. gen (utófeldolgozott): ${g2} klipnek van · ${meta.boost || "még nincs"}`)] : [])); return;
@@ -471,11 +471,13 @@ function chartBlock(kind){
 let pair = { kind: null, id: null, auto: localStorage.getItem("tf2hu_pair_auto") !== "0" }, pairTok = 0, pairBox = null;
 // owner 2026-12-15: generation 1 = the raw accepted takes (baseline), generation 2 = the ONE latest post-processed copy made from them (run.boost_finals)
 let gen = localStorage.getItem("tf2hu_gen") === "2" ? "2" : "1";
+// 2nd-gen view: the "angol marad" finals (no Hungarian take, so no post-processed copy) are hidden
+const gen2Ok = c => gen !== "2" || c.variants.includes("gen2");
 const genOf = (c, name) => (gen === "2" && name && name !== "en" && c.variants.includes("gen2")) ? "gen2" : name;
 const pairKind = () => $("fSpeaker").value === "__locked__" ? "finals" : "rejects";
 function pairPool(kind){
   return kind === "finals"
-      ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && finals[c.id].source !== "keep_original" && finalTake(c))   // "angol marad" klipeknek nincs magyar párja
+      ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && gen2Ok(c) && finals[c.id].source !== "keep_original" && finalTake(c))   // "angol marad" klipeknek nincs magyar párja
       : clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects"));
 }
 function pairReset(){ pairTok++; pairBox = null; const a = $("pairAudio"); if (a) { a.onended = null; a.pause(); } }
@@ -842,8 +844,9 @@ function renderCard(){
   let lockFinal = null, rejTake = null, list = sides(c);
   if (locked) {
     lockFinal = finals[c.id].source === "keep_original" ? "en" : finalTake(c);
-    lockFinal = lockFinal && lockFinal !== "en" ? genOf(c, lockFinal) : lockFinal;                 // 2. gen: the post-processed copy plays instead of the raw take
-    list = lockFinal ? (lockFinal === "en" ? ["en"] : ["en", lockFinal]) : ["en"];
+    const rawFinal = lockFinal;                                                                      // 1st gen: the raw accepted take
+    lockFinal = lockFinal && lockFinal !== "en" ? genOf(c, lockFinal) : lockFinal;                 // 2. gen: the post-processed copy
+    list = lockFinal ? (lockFinal === "en" ? ["en"] : lockFinal !== rawFinal ? ["en", rawFinal, lockFinal] : ["en", lockFinal]) : ["en"];   // 2nd-gen view also plays the raw take for comparison
   } else if (ro) {                                        // rejected view: the English original + the take that was rejected (red outline)
     rejTake = finalTake(c);
     if (rejTake && rejTake !== "en") list = [...new Set(["en", rejTake])];
@@ -853,7 +856,8 @@ function renderCard(){
     const isOrig = origNum(name, c) > 0;
     const r = el("div", "player" + (name !== "en" ? " main" : "") + (picked ? " picked" : "") + (isOrig ? " orig" : "") + (locked && name === lockFinal ? " locked-final" : "")
                   + (rejTake && name === rejTake ? " rej-take" : ""));
-    const [l1, l2] = sideLabel(c, name);
+    let [l1, l2] = sideLabel(c, name);
+    if (locked && gen === "2" && name !== "en" && name !== lockFinal) { l1 = "Magyar – 1. gen (nyers elfogadott)"; l2 = "összehasonlítási alap, módosítás nélkül"; }
     const sub = locked && name === lockFinal ? "✔ véglegesítve – ez szól a játékban"
               : rejTake && name === rejTake ? "✗ elutasítva – ezt hallotta a játékban" : l2;
     const lab = el("div", isOrig ? "cap" : null); lab.append(l1, el("small", null, sub));
@@ -1027,7 +1031,7 @@ async function pollStatus(){
 }
 
 ["fSpeaker", "fKind", "fReq"].forEach(id => $(id).onchange = () => applyFilters(true));
-$("fGen").onchange = () => { gen = $("fGen").value; localStorage.setItem("tf2hu_gen", gen); pairReset(); renderCard(); progress(); };
+$("fGen").onchange = () => { gen = $("fGen").value; localStorage.setItem("tf2hu_gen", gen); applyFilters(false); };
 $("fViewSp").onchange = () => {
   viewSp[$("fSpeaker").value === "__locked__" ? "finals" : "rejects"] = $("fViewSp").value;
   localStorage.setItem("tf2hu_view_sp", JSON.stringify(viewSp)); applyFilters(true);

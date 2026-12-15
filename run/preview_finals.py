@@ -117,8 +117,8 @@ def main(argv=None) -> int:
 
     if args.build:
         items, problems = collect(paths.STATE / "review" / "review.db", paths.STATE / "lines.tsv", paths.DATA / "v3", paths.INPUT)
+        from run import boost_finals
         if args.boost:
-            from run import boost_finals
             boosted, bad = boost_finals.boost(items, paths.DATA / "preview" / "boosted", gain=args.gain or boost_finals.GAIN,
                                               bass_db=boost_finals.BASS_DB if args.bass_db is None else args.bass_db, jobs=args.jobs)
             for cid, why in bad[:20]:
@@ -126,6 +126,9 @@ def main(argv=None) -> int:
             items = [{**i, "wav": boosted[i["id"]]} for i in items if i["id"] in boosted]
             print(f"boosted {len(items)} masters (filter: {boost_finals.params(args.gain or boost_finals.GAIN, boost_finals.BASS_DB if args.bass_db is None else args.bass_db)})")
         done = build(items, args.out, args.jobs)
+        import time as _time                          # what this pack is made of: the dashboard's process page shows it
+        (Path(args.out) / "build.json").write_text(json.dumps({"generation": 2 if args.boost else 1, "filter": boost_finals.params(args.gain or boost_finals.GAIN, boost_finals.BASS_DB if args.bass_db is None else args.bass_db) if args.boost else "",
+                                                                "files": done, "at": _time.strftime("%Y-%m-%dT%H:%M:%S%z")}, indent=1), encoding="utf-8")
         by: dict[str, int] = {}
         for i in items:
             by[i["speaker"]] = by.get(i["speaker"], 0) + 1

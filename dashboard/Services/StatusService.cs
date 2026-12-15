@@ -74,7 +74,7 @@ public class StatusService
         catch { return new(); }
     }
 
-    object? Gpu()
+    public object? Gpu()
     {
         if ((DateTime.UtcNow - _gpu.At).TotalSeconds < 3) return _gpu.Gpu;
         object? result = null;

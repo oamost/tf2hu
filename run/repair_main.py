@@ -148,8 +148,8 @@ def build_actions(env: Env) -> dict[str, Callable]:
         files = [str(f) for f in clean_files(env)] if partial else ["--all"]
         if not files:
             return False
-        out = subprocess.run([sys.executable, "-I", "-m", "run.repair_check", *files], cwd=str(paths.ROOT), capture_output=True, text=True,
-                             env={**os.environ, "PYTHONPATH": str(paths.ROOT)})
+        out = subprocess.run([sys.executable, "-m", "run.repair_check", *files], cwd=str(paths.ROOT), capture_output=True, text=True,
+                             env={**os.environ, "PYTHONPATH": str(paths.ROOT)})      # no -I: it would drop the repo from the module path
         if out.returncode != 0:
             return False
         if partial:                                                       # the authoring may still be running: what is committed is enough to start

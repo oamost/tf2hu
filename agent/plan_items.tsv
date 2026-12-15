@@ -1,0 +1,14 @@
+id	title	status	note
+P01	R1 szerzés: a maradék elutasított sor megírása (medic.02, sniper 8 köteg)	doing	Claude-sáv; a javító kör csak a commitolt, hibátlan fájlokat használja
+P02	R1 javító kör futtatása mind az elutasított klipen (22 take/klip, duplikált mondat elleni védelem)	doing	./repair.sh start --partial; közben felveszi az újonnan commitolt szerzői fájlokat
+P03	Az első éles R1 köteg ellenőrzése (dup-védelem, take-ek a dashboardon)	todo	az első kész köteg után
+P04	Egyediségi menet: elfogadott klipek beszélőn belül mind egyedi szövegűek	todo	elemzés kész (state/audit/dups_by_speaker.tsv); jelentés + javítási terv hátra
+P05	Beszélők közti szóismétlés (tökfej, átkozott, haver, fenébe...) globális átnézése	todo	elemzés kész (state/audit/overused_words.tsv); javítási terv hátra
+P06	Folyamat állapota oldal: minden folyamat élő állapota	done	ez az oldal
+P07	v3 MvM fázis folytatása (21 köteg hátra)	wait	szünetel az owner kérésére; az R1 után ./v3.sh resume
+P08	3. fázis (derive): csak 0 elutasított klip mellett indulhat	wait	kódból kikényszerítve
+P09	R1 take-ek review-ja és szövegmezős kérések feldolgozása (R2 kör)	wait	az R1 futás után
+P10	Visszhang utófeldolgozás (administrator, bombinomicon, blutarch, mann_brothers, redmond)	wait	a legvégén, 0 elutasított után
+P11	Új preview build + telepítés a teljes anyagra (hangerő/basszus, 1./2. gen)	wait	owner jóváhagyásával
+P12	Kiejtési szótár frissítése a mért R1 adatokból; 27 Textless sor újraellenőrzése	wait	az R1 után
+P13	Új review-hullámok feldolgozása (finalize/reject, README+STATE, push)	doing	folyamatos; mastering/telepítés csak jóváhagyással
