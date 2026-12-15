@@ -172,10 +172,10 @@ public class ProcessService
         return sec;
     }
 
-    Sec Authoring()
+    Sec Authoring(string round = "r1")
     {
-        var authDir = Path.Combine(_p.Root, "translation", "repair_r1");
-        var batchDir = Path.Combine(_p.Root, "agent", "repair", "r1", "batches");
+        var authDir = Path.Combine(_p.Root, "translation", round == "r1" ? "repair_r1" : "repair_u1");
+        var batchDir = Path.Combine(_p.Root, "agent", "repair", round, "batches");
         var totals = new SortedDictionary<string, int>();
         if (Directory.Exists(batchDir))
             foreach (var f in Directory.GetFiles(batchDir, "*.txt"))
@@ -192,7 +192,10 @@ public class ProcessService
             }
         var rows = totals.Select(kv => new[] { kv.Key, $"{done.GetValueOrDefault(kv.Key)}/{kv.Value}", done.GetValueOrDefault(kv.Key) >= kv.Value ? "kész" : "folyamatban / vár" }).ToList();
         var d = done.Values.Sum(); var t = totals.Values.Sum();
-        return new Sec("authoring", "R1 szerzés (új szövegek: 10 változat × 2 hangulat soronként; Claude / DeepSeek / Qwen sáv)", d >= t ? "ok" : "run", $"{d}/{t} sor megírva", new() { "A javító kör csak a commitolt, hibátlan (repair_check 0 hiba) fájlokat használja." }, new Table(new[] { "Beszélő", "Megírt sor", "Állapot" }, rows));
+        var title = round == "r1" ? "R1 szerzés (új szövegek: 10 változat × 2 hangulat soronként; Claude / DeepSeek / Qwen sáv)"
+            : "U1 szerzés: egyedi szövegek az elfogadott, de duplikált vagy tik-szavas klipekhez (a zárolt klipek érintetlenek, a renderelés az owner szavára)";
+        var note = round == "r1" ? "A javító kör csak a commitolt, hibátlan (repair_check 0 hiba) fájlokat használja." : "Kiválasztás: python -m run.repair_u_select (468 duplikátum + 256 tik-szó). A renderelés és a zárolás-feloldás később, az owner jóváhagyásával.";
+        return new Sec(round == "r1" ? "authoring" : "authoring_u1", title, d >= t ? "ok" : (d > 0 ? "run" : "todo"), $"{d}/{t} sor megírva", new() { note }, new Table(new[] { "Beszélő", "Megírt sor", "Állapot" }, rows));
     }
 
     Sec Review()
@@ -287,6 +290,7 @@ public class ProcessService
         var v3mk = Path.Combine(_p.State, "v3");
         secs.Add(Repair());
         secs.Add(Authoring());
+        secs.Add(Authoring("u1"));
         secs.Add(PipelineSection("v3", "v3 pipeline (1. normál, 2. MvM saját szöveg, 3. származtatott MvM)", v3mk, Path.Combine(_p.Data, "v3"), "run.v3_main", Path.Combine(v3mk, "plan.json"),
             new[] { "A 3. fázis (./v3.sh derive) csak akkor indulhat, ha minden elutasított klip ki van javítva (kódból kikényszerítve)." }));
         secs.Add(Review());
