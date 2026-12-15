@@ -27,7 +27,7 @@ def make_wav(path: Path, amp: int = 8000, n: int = 4800) -> None:
 
 def test_filter_chain_has_gain_bass_and_limiter():
     f = bf.params()
-    assert f.startswith("volume=1.1,") and "bass=g=2:f=110" in f and "alimiter=limit=0.97" in f
+    assert f.startswith("volume=1.2,") and "bass=g=4:f=110" in f and "alimiter=limit=0.97" in f
     assert bf.params(1.25, 0) .startswith("volume=1.25,bass=g=0")
 
 
@@ -42,12 +42,12 @@ def test_boost_is_idempotent_and_rerenders_only_on_change(tmp_path):
     assert not bad and (tmp_path / "out" / "E-1.wav").read_bytes() == b"boosted:master" and len(calls) == 1
     bf.boost(items, tmp_path / "out", runner=fake)
     assert len(calls) == 1                                                       # second run: nothing re-rendered, nothing stacked
-    bf.boost(items, tmp_path / "out", gain=1.2, runner=fake)
+    bf.boost(items, tmp_path / "out", gain=1.25, runner=fake)
     assert len(calls) == 2 and (tmp_path / "out" / "E-1.wav").read_bytes() == b"boosted:master"      # always from the master
     src.write_bytes(b"new master")
-    bf.boost(items, tmp_path / "out", gain=1.2, runner=fake)
+    bf.boost(items, tmp_path / "out", gain=1.25, runner=fake)
     assert len(calls) == 3
-    assert json.loads((tmp_path / "out" / "manifest.json").read_text())["E-1"]["filter"] == bf.params(1.2)
+    assert json.loads((tmp_path / "out" / "manifest.json").read_text())["E-1"]["filter"] == bf.params(1.25, 4.0)
     assert src.read_bytes() == b"new master"                                       # the master is never touched
 
 

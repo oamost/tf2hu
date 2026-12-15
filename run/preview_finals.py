@@ -4,7 +4,7 @@ Every ``finals`` row with source ``accepted`` contributes its mastered take (the
 recorded at finalization) encoded like the original clip (mp3 CBR / wav at the original rate and channels, ``pipeline.encode_final``).
 ``keep_original`` finals and every clip that is not final are NOT in the pack, so the game keeps playing the English original there.
 
-    python -m run.preview_finals --build [--boost]          # pack -> $DATA/preview/finals/sound/vo/...  (--boost: +10 % volume, +2 dB bass, run.boost_finals)
+    python -m run.preview_finals --build [--boost]          # pack -> $DATA/preview/finals/sound/vo/...  (--boost: +20 % volume, +4 dB bass, run.boost_finals)
     python -m run.preview_finals --install [--dry-run]      # copy the pack into <game>/tf/custom/tf2hu_preview_vo/
     python -m run.preview_finals --status | --remove
 
@@ -109,8 +109,8 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--boost", action="store_true", help="build from the one-time boosted copies (run.boost_finals; the locked masters stay untouched)")
-    ap.add_argument("--gain", type=float, default=None, help="boost: linear gain (default 1.10 = +10 %%)")
-    ap.add_argument("--bass-db", type=float, default=None, help="boost: low-shelf gain in dB (default 2)")
+    ap.add_argument("--gain", type=float, default=None, help="boost: linear gain (default 1.20 = +20 %%)")
+    ap.add_argument("--bass-db", type=float, default=None, help="boost: low-shelf gain in dB (default 4)")
     args = ap.parse_args(argv)
     install_dub.OVERLAY_NAME = PREVIEW_OVERLAY                   # own overlay folder; the manifest lists what this tool installed
     game = paths.game_root()
