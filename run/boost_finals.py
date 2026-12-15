@@ -10,6 +10,9 @@ The locked master is NEVER modified (its SHA-256 stays what ``finals`` recorded)
 it again can not stack: ``manifest.json`` records, per clip, the master's hash and the parameters; an up-to-date output is skipped, a
 changed parameter or master re-renders from the master.  English (keep_original) finals are not part of it.
 
+Baseline (owner 2026-12-15): the third round (x1.40, +8 dB bass) was approved after an in-game comparison with the 1st gen; it is stored in
+mapping/gen2_baseline.json and is the default here, so any later experiment starts from it.
+
 Generations (owner 2026-12-15): the accepted finals (the locked masters) are generation 1, the baseline.  This directory is generation 2, the ONE
 latest post-processed copy: every run replaces the previous one (same file names; files of clips that are no longer in the item list are
 deleted), so there are only ever the raw accepted clips PLUS one post-processed set made from them.
@@ -25,10 +28,20 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-GAIN = 1.40          # round 3 (owner 2026-12-15): round 1 was 1.10 / +2 dB (too little), round 2 1.20 / +4 dB, each time twice as much
-BASS_DB = 8.0
-BASS_HZ = 110
-LIMIT = 0.97
+def _baseline() -> dict:
+    """The owner-approved 2nd-generation baseline (mapping/gen2_baseline.json, 2026-12-15): the starting point of every later experiment."""
+    f = Path(__file__).resolve().parents[1] / "mapping" / "gen2_baseline.json"
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"gain": 1.40, "bass_db": 8.0, "bass_hz": 110, "limit": 0.97}
+
+
+BASELINE = _baseline()
+GAIN = float(BASELINE["gain"])        # round 1 was 1.10 / +2 dB, round 2 1.20 / +4 dB, round 3 1.40 / +8 dB = the approved baseline
+BASS_DB = float(BASELINE["bass_db"])
+BASS_HZ = int(BASELINE["bass_hz"])
+LIMIT = float(BASELINE["limit"])
 
 
 def params(gain: float = GAIN, bass_db: float = BASS_DB) -> str:

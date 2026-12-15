@@ -79,3 +79,10 @@ def test_second_generation_is_replaced_not_accumulated(tmp_path):
     assert sorted(p.name for p in out.glob("*.wav")) == ["E-1.wav"]
     assert sorted(json.loads((out / "manifest.json").read_text())) == ["E-1"]
     assert a.read_bytes() == b"A" and b.read_bytes() == b"B"                          # generation 1 untouched
+
+
+def test_the_approved_baseline_is_the_default():
+    base = json.loads((REPO / "mapping" / "gen2_baseline.json").read_text(encoding="utf-8"))
+    assert base["approved_by"] == "owner"
+    assert (bf.GAIN, bf.BASS_DB, bf.BASS_HZ, bf.LIMIT) == (base["gain"], base["bass_db"], base["bass_hz"], base["limit"])
+    assert bf.params() == f"volume={base['gain']:g},bass=g={base['bass_db']:g}:f={base['bass_hz']},w=0.7,alimiter=limit={base['limit']:g}:level=disabled".replace(",w=0.7", ":w=0.7")

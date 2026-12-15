@@ -223,9 +223,22 @@ public class ProcessService
             $"1. generáció (baseline): {acc} nyers elfogadott master (zárolt, soha nem módosul): $DATA/v3/mastered/…",
             $"2. generáció (utófeldolgozott): {boosted} másolat · szűrő: {(filter.Length > 0 ? filter : "–")}" + (File.Exists(bm) ? $" · készült: {Ago(File.GetLastWriteTimeUtc(bm))}" : ""),
             "Szabály: a 2. generáció mindig az 1. generációból készül, újrafuttatáskor az előző 2. generáció felülíródik (törlődik).",
+            BaselineLine(filter),
             build is null ? "Preview csomag: még nincs build.json" : $"Preview csomag: {Str(build, "generation")}. generáció, {Str(build, "files")} fájl · {Str(build, "at")}",
             inst is null ? "Játékba telepítve: nincs / nem olvasható" : $"Játékba telepítve: igen (tf2hu_preview_vo) · telepítve: {(File.Exists(instFile) ? Ago(File.GetLastWriteTimeUtc(instFile)) : "?")}"};
         return new Sec("gen", "Hangminőség: 1. gen (nyers) és 2. gen (hangerő + basszus), preview a játékban", boosted > 0 ? "ok" : "todo", $"2. gen: {boosted} klip", lines, null);
+    }
+
+    /// <summary>The owner-approved 2nd-gen baseline (mapping/gen2_baseline.json) and whether the current 2nd gen equals it.</summary>
+    string BaselineLine(string filter)
+    {
+        var j = ReadJson(Path.Combine(_p.Root, "mapping", "gen2_baseline.json"));
+        if (j is null) return "Baseline: nincs rögzítve";
+        double.TryParse(Str(j, "gain"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var g);
+        double.TryParse(Str(j, "bass_db"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var b);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var same = filter.StartsWith($"volume={g.ToString("0.###", inv)},bass=g={b.ToString("0.###", inv)}:");
+        return $"Baseline (owner jóváhagyta {Str(j, "approved_at")}): hangerő ×{g.ToString("0.00", inv)}, basszus +{b.ToString("0.#", inv)} dB · a jelenlegi 2. gen {(same ? "ezzel egyezik" : "ELTÉR a baseline-tól")}; további kísérletek ebből indulnak, mindig az 1. genből";
     }
 
     Sec Audits()
