@@ -103,7 +103,7 @@ def _ctx(env: Env, authored: dict[str, dict]):
     from run import repair_steps, repair_tts, v3_main, v3_steps
     from run.tts_batch import load_english, read_rows
     english = v3_main.reference_english(load_english(paths.STATE / "english.tsv"), paths.STATE / "tf2_phonemes_en.tsv")
-    rows = repair_plan.merge_rows(_load_lines(), authored)
+    rows = repair_plan.merge_rows(_load_lines(), authored, v3_main._load_alts())      # U/V: the old text re-rendered with its alternative tags
     ctx = v3_steps.Ctx(root=env.root, rows=rows, py=v3_steps.default_python(), english=english, tts_mod=repair_tts,
                        candidates_json=env.candidates, table=read_rows(paths.STATE / "lines.tsv"), review_db=env.db)
     return repair_steps.RepairCtx(ctx, env.round_id, env.active_dir, env.store)
@@ -163,8 +163,10 @@ def build_actions(env: Env) -> dict[str, Callable]:
         authored = repair_plan.load_authored(env.authored_dir)
         data = json.loads(env.candidates.read_text(encoding="utf-8")) if env.candidates.is_file() else {}
         repaired = {i for i, e in data.items() if e.get("repair") == env.round_id}
+        dups = sum(1 for g in (env.root / "batches").glob("*/gate.json")
+                   for v in json.loads(g.read_text(encoding="utf-8")).values() if v.get("verdict") == "dup")
         report = {"authored": len(authored), "repaired": len(repaired), "missing": sorted(set(authored) - repaired)[:50],
-                  "unsolved": sorted(i for i in repaired if data[i].get("unsolved"))}
+                  "unsolved": sorted(i for i in repaired if data[i].get("unsolved")), "repeated_sentence_takes_set_aside": dups}
         v3_actions.write_json_atomic(env.rstate / "report.json", report)
         return {k: (len(v) if isinstance(v, list) else v) for k, v in report.items()}
 
@@ -293,7 +295,7 @@ def main(argv=None) -> int:
     elif args.cmd == "plan":
         authored = repair_plan.load_authored(env.authored_dir)
         plan = repair_plan.build_plan(_load_lines(), set(authored))
-        print(f"{len(authored)} authored clips -> {len(plan)} batches, {sum(len(b.ids) for b in plan) * 20} takes")
+        print(f"{len(authored)} authored clips -> {len(plan)} batches, {sum(len(b.ids) for b in plan) * 22} takes (22 per clip: 20 new + the old text two ways)")
     elif args.cmd == "pause":
         (env.rstate / "ARMED").unlink(missing_ok=True)
         (env.rstate / "PAUSE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " paused\n")

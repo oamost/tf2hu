@@ -10,7 +10,7 @@ public class CatalogService
     // review v2 plays en + hu; owner 2026-12-12: K-O (the five original takes, "Eredeti 1-5") are
     // NOT played - only the A-J fix takes (a finalized K-O take still plays through `found`)
     /// <summary>The take labels K-T that only a repair round (candidates.json entry with "repair") plays; in v3 K-O are hidden originals.</summary>
-    public static readonly string[] RepairVariants = { "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T" };
+    public static readonly string[] RepairVariants = { "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V" };
     public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J" };
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
@@ -34,7 +34,7 @@ public class CatalogService
         foreach (var t in tk.EnumerateArray())
         {
             var label = t.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
-            var last = ce.TryGetProperty("repair", out var rp0) && rp0.ValueKind == System.Text.Json.JsonValueKind.String ? 'T' : 'J';   // a repair round (R1) renders 20 takes A-T
+            var last = ce.TryGetProperty("repair", out var rp0) && rp0.ValueKind == System.Text.Json.JsonValueKind.String ? 'V' : 'J';   // a repair round (R1) renders up to 22 takes A-V
             if (label.Length != 1 || label[0] < 'A' || label[0] > last) continue;
             result.Add(new TakeDetail(label,
                 t.TryGetProperty("text", out var tx) ? tx.GetString() ?? "" : "",

@@ -123,6 +123,8 @@ public class TranscriptService
                         if (a is null && b is null) continue;
                         repairs.Add(new TranscriptRepair(n + 1, Plain(a ?? b ?? ""), a ?? "", b ?? ""));
                     }
+                    if (texts.TryGetValue("U", out var ou) | texts.TryGetValue("V", out var ov))      // the old text, re-rendered two ways (N = 0)
+                        repairs.Add(new TranscriptRepair(0, Plain(ou ?? ov ?? ""), ou ?? "", ov ?? ""));
                 }
                 else if (authored.TryGetValue(c.Id, out var au))
                 {

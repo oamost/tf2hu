@@ -16,32 +16,53 @@ import collections
 from run import repair_format as rf
 from run.v3_plan import Batch
 
-LABELS = "ABCDEFGHIJKLMNOPQRST"
+LABELS = "ABCDEFGHIJKLMNOPQRSTUV"      # A-J: variants 1-10 with tag set 1, K-T: with tag set 2, U-V: the OLD (rejected) text re-rendered two ways
+NEW_LABELS = LABELS[:20]
+OLD_LABELS = "UV"
 CLIPS_PER_BATCH = 24
 
 
 def label_spec(label: str) -> tuple[int, int]:
-    """(variant index 0-9, tag set 1|2) of a take label."""
+    """(variant index 0-9, tag set 1|2) of a take label; the old-text takes U/V give (-1, 1|2)."""
     i = LABELS.index(label)
+    if i >= rf.VARIANTS * 2:
+        return -1, i - rf.VARIANTS * 2 + 1
     return i % rf.VARIANTS, 1 if i < rf.VARIANTS else 2
 
 
 def take_texts(row: dict) -> dict[str, str]:
-    """{label: the Drama 3 input of that take} for one authored row."""
+    """{label: the Drama 3 input of that take} for one authored row.  ``old_u`` / ``old_v`` (set by ``merge_rows``) are the two renderings of the
+    old text; an empty one means "not rendered"."""
     out = {}
     for label in LABELS:
         v, ts = label_spec(label)
-        out[label] = rf.compose(row["variants"][v], row["tags1"] if ts == 1 else row["tags2"])
+        if v < 0:
+            out[label] = row.get("old_u" if ts == 1 else "old_v", "") or ""
+        else:
+            out[label] = rf.compose(row["variants"][v], row["tags1"] if ts == 1 else row["tags2"])
     return out
 
 
-def merge_rows(lines: dict[str, dict], authored: dict[str, dict]) -> dict[str, dict]:
-    """The lines-table rows of the authored ids plus ``text_<label>`` for the 20 takes (the fields the v3 steps read)."""
+def old_texts(line: dict, alts: dict | None) -> tuple[str, str]:
+    """(U, V): the clip's current Drama 3 text (rejected take: same words, same tags, new seed) and the same words with the first
+    DIFFERENT alternative emotion tag set of run.emotion_alts (empty when none exists)."""
+    base = (line.get("text_a") or "").strip()
+    if not base:
+        return "", ""
+    for alt in (alts or {}).get(base, ("", "")):
+        if alt and alt.strip() and alt.strip() != base:
+            return base, alt.strip()
+    return base, ""
+
+
+def merge_rows(lines: dict[str, dict], authored: dict[str, dict], alts: dict | None = None) -> dict[str, dict]:
+    """The lines-table rows of the authored ids plus ``text_<label>`` for the 22 takes (the fields the v3 steps read)."""
     merged = {}
     for cid, row in authored.items():
         if cid not in lines:
             continue
-        merged[cid] = {**lines[cid], "id": cid, **{f"text_{lab}": text for lab, text in take_texts(row).items()}}
+        u, v = old_texts(lines[cid], alts)
+        merged[cid] = {**lines[cid], "id": cid, **{f"text_{lab}": text for lab, text in take_texts({**row, "old_u": u, "old_v": v}).items()}}
     return merged
 
 

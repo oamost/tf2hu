@@ -65,11 +65,11 @@ def test_a_repair_batch_renders_twenty_distinct_texts_and_replaces_the_review_st
     batch = Batch("r1-engineer-000", "engineer", ("E-1", "E-2"))
     v3_chain.run_batch(batch, rc.ctx.root, repair_steps.make_steps(rc))
     assert v3_chain.is_ready(batch, rc.ctx.root)
-    assert rc.ctx.tts_mod.calls == [list(repair_plan.LABELS)]                                   # ONE engine call, twenty labels
+    assert rc.ctx.tts_mod.calls == [list(repair_plan.LABELS[:21])]                              # ONE engine call: 20 new labels + U (the old text; no alternative tags known: no V)
     texts = json.loads((rc.ctx.root / "batches" / "r1-engineer-000" / "texts.json").read_text(encoding="utf-8"))
     assert texts["E-1~A"] == "[happy] Szöveg a." and texts["E-1~K"] == "[excited] Szöveg a." and texts["E-2~T"] == "[excited] Szöveg j."
     data = json.loads(cand.read_text(encoding="utf-8"))
-    assert [t["label"] for t in data["E-1"]["takes"]] == list(repair_plan.LABELS) and data["E-1"]["repair"] == "r1"
+    assert [t["label"] for t in data["E-1"]["takes"]] == list(repair_plan.LABELS[:21]) and data["E-1"]["repair"] == "r1"
     assert set(data) == {"E-1", "E-2"}
     with sqlite3.connect(db) as c:
         assert c.execute("SELECT count(*) FROM rejects").fetchone()[0] == 0 and c.execute("SELECT count(*) FROM verdicts").fetchone()[0] == 0
@@ -89,3 +89,31 @@ def test_rollback_after_a_batch_returns_the_old_state(tmp_path):
     with sqlite3.connect(db) as c:
         assert c.execute("SELECT count(*) FROM rejects").fetchone()[0] == 1
     assert repair_roots.root_for("E-1", rc.state_dir, Path("/v3")) == Path("/v3")
+
+
+def test_a_take_with_a_repeated_sentence_is_set_aside_before_rvc_and_never_shown(tmp_path):
+    rc, cmds, db, cand = _env(tmp_path)
+    real = rc.ctx.run_cmd
+
+    def doubled(cmd):
+        if "run.v3_gate" in cmd:
+            takes = json.loads(open(cmd[cmd.index("--takes") + 1], encoding="utf-8").read())
+            out = {}
+            for t in takes:
+                said = t["text"].replace("[happy] ", "").replace("[excited] ", "").replace("[satisfied] ", "").replace("[angry] ", "")
+                out[t["take_id"]] = {"verdict": "ok", "hyp": (said + " " + said) if t["take_id"] == "E-1~C" else said, "wer": 0.0, "duration_s": 2.0}
+            open(cmd[cmd.index("--out") + 1], "w", encoding="utf-8").write(json.dumps(out))
+            return 0
+        return real(cmd)
+    rc.ctx.run_cmd = doubled
+    v3_chain.run_batch(Batch("r1-engineer-000", "engineer", ("E-1", "E-2")), rc.ctx.root, repair_steps.make_steps(rc))
+    gate = json.loads((rc.ctx.root / "batches" / "r1-engineer-000" / "gate.json").read_text(encoding="utf-8"))
+    assert gate["E-1~C"]["verdict"] == "dup" and "times" in gate["E-1~C"]["dup"] and gate["E-2~C"]["verdict"] == "ok"
+    rvc = [c for c in cmds if "pipeline.rvc_batch" in c][0]
+    jobs = json.loads(open(rvc[rvc.index("--jobs") + 1], encoding="utf-8").read())
+    c_job = [j for j in jobs if j["name"] == "C"][0]
+    table = [ln.split("\t") for ln in open(c_job["lines"], encoding="utf-8").read().splitlines()]
+    ids_c = [row[table[0].index("id")] for row in table[1:]]
+    assert "E-1" not in ids_c and "E-2" in ids_c                                                   # the duplicated take gets no RVC conversion
+    entry = json.loads(cand.read_text(encoding="utf-8"))["E-1"]
+    assert not [t for t in entry["takes"] if t["label"] == "C" and t["passes"]]                   # a duplicated take can never be the best take

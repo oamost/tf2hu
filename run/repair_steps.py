@@ -1,7 +1,8 @@
-"""Repair round batch steps: the v3 steps (tts -> gate -> rvc -> iso -> master -> measure -> ready) with 20 takes per line (A-T).
+"""Repair round batch steps: the v3 steps (tts -> gate -> rvc -> iso -> master -> measure -> ready) with 22 takes per line (A-V).
 
 Everything label-agnostic is reused from run.v3_steps (gate, RVC, isolator, mastering); what differs:
-  * tts: the 20 take texts come from the authored file (run.repair_plan.merge_rows), no swap table;
+  * tts: the 22 take texts come from the authored file (run.repair_plan.merge_rows; U/V = the old text re-rendered two ways), no swap table;
+  * gate: a take in which the same sentence/phrase is spoken twice (run.repair_dupcheck) gets the verdict ``dup``: no RVC, never shown;
   * measure: the entries carry ``repair`` = the round id and list the takes in label order;
   * ready: the batch's old dashboard entries / rejects / verdicts are recorded (run.repair_rollback), then the new entries replace the old
     ones in candidates.json, the clips lose their rejection (grey, "not heard") and are registered as repaired (run.repair_roots).
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from run import repair_plan, repair_roots, repair_rollback, v3_steps
+from run import repair_dupcheck, repair_plan, repair_roots, repair_rollback, v3_steps
 from run.v3_plan import Batch
 
 TAKES = [(lab, f"text_{lab}") for lab in repair_plan.LABELS]
@@ -35,6 +36,30 @@ def step_tts(rc: RepairCtx):
         v3_steps._synthesize(rc.ctx, batch, wd, TAKES, list(batch.ids))
         done = v3_steps._wd_json(wd, "tts.json")
         v3_steps._require(sum(1 for v in done.values() if v.get("ok")) / max(1, len(done)), "audio from Drama 3")
+    return run
+
+
+def step_gate(rc: RepairCtx):
+    inner = v3_steps.step_gate(rc.ctx)
+
+    def run(batch: Batch, wd: Path) -> None:
+        inner(batch, wd)
+        scored, texts = v3_steps._wd_json(wd, "gate.json"), v3_steps._wd_json(wd, "texts.json")
+        changed = 0
+        for key, v in scored.items():
+            if v.get("verdict") not in ("ok", "bad"):
+                continue
+            try:
+                original = float(rc.ctx.rows[key.split("~", 1)[0]].get("original_duration_sec") or 0.0)
+            except (KeyError, ValueError):
+                original = 0.0
+            why = repair_dupcheck.repeated(texts.get(key, ""), v.get("hyp", ""), float(v.get("duration_s") or 0.0), original)
+            if why:
+                scored[key] = {**v, "verdict": "dup", "dup": why}
+                changed += 1
+        if changed:
+            v3_steps._write(wd, "gate.json", scored)
+            print(f"{batch.id}: {changed} takes with a repeated sentence set aside")
     return run
 
 
@@ -75,5 +100,5 @@ def step_ready(rc: RepairCtx):
 
 def make_steps(rc: RepairCtx) -> dict[str, Callable[[Batch, Path], None]]:
     c = rc.ctx
-    return {"tts": step_tts(rc), "gate": v3_steps.step_gate(c), "rvc": v3_steps.step_rvc(c), "iso": v3_steps.step_iso(c),
+    return {"tts": step_tts(rc), "gate": step_gate(rc), "rvc": v3_steps.step_rvc(c), "iso": v3_steps.step_iso(c),
             "master": v3_steps.step_master(c), "measure": step_measure(rc), "ready": step_ready(rc)}

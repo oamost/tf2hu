@@ -18,14 +18,15 @@ def authored(i="E-1", tags1=("[happy]",), tags2=("[excited]",)):
 
 
 def test_label_spec_maps_twenty_labels_to_variant_and_tag_set():
-    assert rp.LABELS == "ABCDEFGHIJKLMNOPQRST"
+    assert rp.LABELS == "ABCDEFGHIJKLMNOPQRSTUV" and rp.NEW_LABELS == "ABCDEFGHIJKLMNOPQRST"
     assert rp.label_spec("A") == (0, 1) and rp.label_spec("J") == (9, 1)
     assert rp.label_spec("K") == (0, 2) and rp.label_spec("T") == (9, 2)
+    assert rp.label_spec("U") == (-1, 1) and rp.label_spec("V") == (-1, 2)
 
 
 def test_take_texts_compose_every_variant_with_both_tag_sets():
     t = rp.take_texts(authored())
-    assert len(t) == 20 and t["A"] == "[happy] Szöveg a." and t["K"] == "[excited] Szöveg a."
+    assert len(t) == 22 and t["U"] == "" and t["A"] == "[happy] Szöveg a." and t["K"] == "[excited] Szöveg a."
     assert t["J"] == "[happy] Szöveg j." and t["T"] == "[excited] Szöveg j."
 
 
@@ -73,3 +74,14 @@ def test_new_batches_continue_the_numbering_for_unplanned_ids():
     assert [b.id for b in plan] == ["r1-engineer-000"]
     fresh = rp.new_batches(plan, lines, set(lines), size=2)
     assert [(b.id, b.ids) for b in fresh] == [("r1-engineer-001", ("E-3", "E-4"))]
+
+
+def test_the_old_text_is_rendered_two_ways_with_the_alternative_tag_set():
+    lines = {"E-1": {"id": "E-1", "speaker": "engineer", "path": "p.mp3", "text_a": "[angry] Régi szöveg."}}
+    alts = {"[angry] Régi szöveg.": ("[calm] Régi szöveg.", "[sad] Régi szöveg.")}
+    m = rp.merge_rows(lines, {"E-1": authored()}, alts)["E-1"]
+    assert m["text_U"] == "[angry] Régi szöveg." and m["text_V"] == "[calm] Régi szöveg." and m["text_A"] == "[happy] Szöveg a."
+    plain = rp.merge_rows(lines, {"E-1": authored()}, {})["E-1"]
+    assert plain["text_U"] == "[angry] Régi szöveg." and plain["text_V"] == ""                 # no alternative known: only one old take
+    none = rp.merge_rows({"E-1": {"id": "E-1", "speaker": "engineer", "path": "p.mp3"}}, {"E-1": authored()}, alts)["E-1"]
+    assert none["text_U"] == "" and none["text_V"] == ""
