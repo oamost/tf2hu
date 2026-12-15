@@ -27,7 +27,7 @@ def make_wav(path: Path, amp: int = 8000, n: int = 4800) -> None:
 
 def test_filter_chain_has_gain_bass_and_limiter():
     f = bf.params()
-    assert f.startswith("volume=1.2,") and "bass=g=4:f=110" in f and "alimiter=limit=0.97" in f
+    assert f.startswith("volume=1.4,") and "bass=g=8:f=110" in f and "alimiter=limit=0.97" in f
     assert bf.params(1.25, 0) .startswith("volume=1.25,bass=g=0")
 
 
@@ -47,7 +47,7 @@ def test_boost_is_idempotent_and_rerenders_only_on_change(tmp_path):
     src.write_bytes(b"new master")
     bf.boost(items, tmp_path / "out", gain=1.25, runner=fake)
     assert len(calls) == 3
-    assert json.loads((tmp_path / "out" / "manifest.json").read_text())["E-1"]["filter"] == bf.params(1.25, 4.0)
+    assert json.loads((tmp_path / "out" / "manifest.json").read_text())["E-1"]["filter"] == bf.params(1.25)
     assert src.read_bytes() == b"new master"                                       # the master is never touched
 
 

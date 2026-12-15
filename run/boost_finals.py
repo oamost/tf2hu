@@ -2,8 +2,8 @@
 
 For every accepted final the LOCKED mastered take is copied through one ffmpeg filter chain into ``$DATA/preview/boosted/<clip id>.wav``:
 
-    volume=<gain>          (default 1.20 = +20 % amplitude, +1.58 dB; round 1 was 1.10)
-    bass=g=<db>:f=110      (a low shelf, default +4 dB; round 1 was +2 dB)
+    volume=<gain>          (default 1.40 = +40 % amplitude, +2.92 dB; round 1 was 1.10, round 2 1.20)
+    bass=g=<db>:f=110      (a low shelf, default +8 dB; round 1 was +2 dB, round 2 +4 dB)
     alimiter=limit=0.97    (so the boost can never clip)
 
 The locked master is NEVER modified (its SHA-256 stays what ``finals`` recorded) and the boost always starts from that master, so running
@@ -25,8 +25,8 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-GAIN = 1.20          # 2nd round (owner 2026-12-15, the first +10 % / +2 dB was too little): twice as much
-BASS_DB = 4.0
+GAIN = 1.40          # round 3 (owner 2026-12-15): round 1 was 1.10 / +2 dB (too little), round 2 1.20 / +4 dB, each time twice as much
+BASS_DB = 8.0
 BASS_HZ = 110
 LIMIT = 0.97
 
