@@ -36,6 +36,7 @@ public class CatalogService
             var label = t.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
             var last = ce.TryGetProperty("repair", out var rp0) && rp0.ValueKind == System.Text.Json.JsonValueKind.String ? 'V' : 'J';   // a repair round (R1) renders up to 22 takes A-V
             if (label.Length != 1 || label[0] < 'A' || label[0] > last) continue;
+            if (last == 'V' && !(t.TryGetProperty("wav", out var w0) && File.Exists(w0.GetString() ?? ""))) continue;   // a repair take that was set aside (repeated sentence) has no audio: never listed
             result.Add(new TakeDetail(label,
                 t.TryGetProperty("text", out var tx) ? tx.GetString() ?? "" : "",
                 t.TryGetProperty("hyp", out var h) ? h.GetString() ?? "" : "",
@@ -54,6 +55,7 @@ public class CatalogService
         foreach (var t in tk.EnumerateArray())
         {
             var label = t.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
+            if (ce.TryGetProperty("repair", out var rpx) && rpx.ValueKind == System.Text.Json.JsonValueKind.String && !(t.TryGetProperty("wav", out var wx) && File.Exists(wx.GetString() ?? ""))) continue;   // set-aside repair take
             if (label.Length == 1 && t.TryGetProperty("text", out var tx)) res[label] = tx.GetString() ?? "";
         }
         return res;
@@ -165,6 +167,7 @@ public class CatalogService
                     {
                         var label = t.GetProperty("label").GetString() ?? "";
                         var wav = t.GetProperty("wav").GetString() ?? "";
+                        if (repair.Length > 0 && !File.Exists(wav)) continue;                          // a set-aside repair take (repeated sentence): not listed anywhere
                         if (label.Length == 1 && File.Exists(wav)) { found[label] = wav; takes.Add(label); }
                         var txt = t.TryGetProperty("text", out var tx) ? tx.GetString() ?? "" : "";
                         var swapped = txt.Length > 0 && firstText is not null && txt != firstText;   // pipeline v3: F-J carry the word-swapped text

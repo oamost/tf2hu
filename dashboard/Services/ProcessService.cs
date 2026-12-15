@@ -160,13 +160,14 @@ public class ProcessService
         extra.Add($"Javított klip a dashboardon (🔧): {repaired} · szürke (meghallgatásra vár), kikerült az Elutasitott listából");
         var sec = PipelineSection("r1", "R1 javító kör (22 take / klip: 10 új szöveg × 2 hangulat + a régi szöveg kétféleképpen)", rstate, root, "run.repair_main", Path.Combine(rstate, "plan.json"), extra.ToArray());
         // ETA from the first batch directory's age and the share of clips done
-        var started = Directory.Exists(Path.Combine(root, "batches")) ? Directory.GetDirectories(Path.Combine(root, "batches")).Select(d => Directory.GetCreationTimeUtc(d)).DefaultIfEmpty(DateTime.MaxValue).Min() : DateTime.MaxValue;
+        var armedFile = Path.Combine(rstate, "ARMED");                 // written at every (re)start: the run's start time
+        var started = File.Exists(armedFile) ? File.GetLastWriteTimeUtc(armedFile) : DateTime.MaxValue;
         var clipsDone = plan.Where(b => File.Exists(Path.Combine(root, "batches", b.Id, "ready.done"))).Sum(b => b.Ids.Length);
         var clips = plan.Sum(b => b.Ids.Length);
         if (started != DateTime.MaxValue && clipsDone > 0 && sec.State == "run")
         {
             var el = (DateTime.UtcNow - started).TotalHours;
-            sec.Lines.Add($"Becslés: {el:0.#} órája fut, a hátralévő {clips - clipsDone} klip kb. {el * (clips - clipsDone) / clipsDone:0.#} óra (a tervben lévő klipekre; az újonnan megírtak hozzáadódnak)");
+            sec.Lines.Add($"Becslés: az indítás óta {el:0.#} óra telt el, a hátralévő {clips - clipsDone} klip az eddigi tempóval kb. {el * (clips - clipsDone) / clipsDone:0.#} óra (a tervben lévő klipekre; az újonnan megírtak hozzáadódnak; a tempó az első kötegek után pontosodik)");
         }
         return sec;
     }
