@@ -9,6 +9,8 @@ public class CatalogService
 {
     // review v2 plays en + hu; owner 2026-12-12: K-O (the five original takes, "Eredeti 1-5") are
     // NOT played - only the A-J fix takes (a finalized K-O take still plays through `found`)
+    /// <summary>The take labels K-T that only a repair round (candidates.json entry with "repair") plays; in v3 K-O are hidden originals.</summary>
+    public static readonly string[] RepairVariants = { "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T" };
     public static readonly string[] Variants = { "original", "tts", "rvc", "isolated", "mastered", "pack", "en", "hu", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J" };
     const string VoPrefix = "sound/vo/";
     readonly DashboardPaths _p;
@@ -32,7 +34,8 @@ public class CatalogService
         foreach (var t in tk.EnumerateArray())
         {
             var label = t.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
-            if (label.Length != 1 || label[0] < 'A' || label[0] > 'J') continue;
+            var last = ce.TryGetProperty("repair", out var rp0) && rp0.ValueKind == System.Text.Json.JsonValueKind.String ? 'T' : 'J';   // a repair round (R1) renders 20 takes A-T
+            if (label.Length != 1 || label[0] < 'A' || label[0] > last) continue;
             result.Add(new TakeDetail(label,
                 t.TryGetProperty("text", out var tx) ? tx.GetString() ?? "" : "",
                 t.TryGetProperty("hyp", out var h) ? h.GetString() ?? "" : "",
@@ -111,6 +114,7 @@ public class CatalogService
                 Add("hu", Path.Combine(preview, "tf2hu_hungarian_vo", path));            // the newest preview pack = what the game plays
                 Add("hu", Path.Combine(preview, "src_current", speaker, rel + ".wav"));   // the newest mastered take (no game pack is built any more)
                 if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
+                var repair = cands.TryGetValue(id, out var re0) && re0.TryGetProperty("repair", out var rp1) && rp1.ValueKind == System.Text.Json.JsonValueKind.String ? rp1.GetString() ?? "" : "";
                 var hasCandidates = cands.ContainsKey(id);   // pipeline v3: the takes live in candidates.json (old roots are empty after the reset)
                 if (keepOriginal) { }
                 else if (!isFinal && !found.Keys.Any(k => k is "tts" or "rvc" or "isolated" or "mastered" or "pack") && !hasCandidates) continue;
@@ -143,7 +147,7 @@ public class CatalogService
                 clips.Add(new Clip(id, speaker, path, row.GetValueOrDefault("category", ""), rule, row.GetValueOrDefault("tags", ""),
                     row.GetValueOrDefault("hungarian", ""), english.GetValueOrDefault(path, ""),
                     row.GetValueOrDefault("original_duration_sec", ""), path.Contains("/mvm/"),
-                    Variants.Where(found.ContainsKey).ToList(), sum.Engine, sum.Gate, sum.Wer, sum.Cls,
+                    Variants.Concat(repair.Length > 0 ? RepairVariants : Array.Empty<string>()).Where(found.ContainsKey).ToList(), sum.Engine, sum.Gate, sum.Wer, sum.Cls,
                     // owner 2026-12-12: the Mann Brothers clips are two-voice dialogue; the word flags come
                     // from single-voice ASR of mixed audio and misfire ("DUPLÁZOTT?", "mann->man").
                     twoVoice ? "" : wflags.GetValueOrDefault(id, ""), keepOriginal,
@@ -155,7 +159,7 @@ public class CatalogService
                     vm is null ? null : Num(vm.GetValueOrDefault("low_en", "")),
                     vm is null ? null : Num(vm.GetValueOrDefault("low_hu", "")),
                     vm is not null && vm.GetValueOrDefault("thin", "") == "1",
-                    takes, installed, takeInfo, ttsInput.GetValueOrDefault(id, row.GetValueOrDefault("tts_text", ""))));
+                    takes, installed, takeInfo, ttsInput.GetValueOrDefault(id, row.GetValueOrDefault("tts_text", "")), repair));
             }
             (_clips, _files, _cands, _at) = (clips, files, cands, DateTime.UtcNow);
         }

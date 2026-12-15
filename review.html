@@ -201,6 +201,7 @@
       <option value="all">Minden hang</option>
       <option value="nomvm">Robot (MvM) hangok elrejtve</option>
       <option value="mvm">Csak robot (MvM) hangok</option>
+      <option value="repair">Csak javított (🔧) klipek</option>
     </select>
     <select id="fReq" style="display:none" title="Az elutasított klipek: javítási kérés szerint">
       <option value="all">Minden elutasított</option>
@@ -234,7 +235,7 @@ const CHIPS = [["újra kell generálni", "c1", "Újragenerálás"], ["érzelemsz
 const isPick = t => typeof t === "string" && t.startsWith("változat:");
 // K-O: the five "original" takes (plain text: no word swap, no alternative emotion tags); A-J keep their letter
 const ORIG_TAKES = "KLMNO";
-const origNum = v => (typeof v === "string" && v.length === 1 && ORIG_TAKES.includes(v)) ? ORIG_TAKES.indexOf(v) + 1 : 0;
+const origNum = (v, c) => (!(c && c.repair) && typeof v === "string" && v.length === 1 && ORIG_TAKES.includes(v)) ? ORIG_TAKES.indexOf(v) + 1 : 0;   // a repaired clip (R1): K-T are the second tag set, not "originals"
 let clips = [], verdicts = {}, fixes = {}, finals = {}, rejects = {}, fixreq = {}, listens = {}, ready = {}, view = [], cur = -1, detailToken = 0;
 let meta = {}, styles = {};                                                         // /api/meta: where the original audio lives (game install)
 const srcPath = c => (meta.gameVpk ? meta.gameVpk + " › " : "") + c.path;   // owner 2026-12-14: the original audio file of the game install is shown everywhere
@@ -260,7 +261,8 @@ const sides = c => c.suggested ? ["en"] : (c.takes && c.takes.length) ? ["en", .
 function sideLabel(c, v){
   if (v === "en") return ["Eredeti (angol)", c.suggested ? "ez szól a játékban (gépi javaslat: angol marad)" : "hangerő- és hangszín-alap"];
   if (v === "hu") return ["Magyar – végleges", "izolátor + mastering, a játékban is ez szól"];
-  if (origNum(v)) return [`Eredeti ${origNum(v)}`, c.installed === v ? "most ez van bent" : "alternatíva"];
+  if (origNum(v, c)) return [`Eredeti ${origNum(v, c)}`, c.installed === v ? "most ez van bent" : "alternatíva"];
+  if (c.repair && v.length === 1) { const i = "ABCDEFGHIJKLMNOPQRST".indexOf(v); return [`Javított – ${v} (${i % 10 + 1}. szöveg, ${i < 10 ? 1 : 2}. hangulat)`, c.installed === v ? "legjobb gépi helyezés" : "alternatíva"]; }
   return [`Magyar – ${v} változat`, c.installed === v ? "most ez van bent" : "alternatíva"];
 }
 // owner 2026-12-12: the locked view plays only the English original + the finalized take (green outline).
@@ -315,7 +317,7 @@ function applyFilters(keepFirst){
       : rejectView
       ? clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects") && match(c) && rqOk(c, f.rq)).sort(bySpeaker)     // owner 2026-12-14: the classified rejects left the normal list
       : clips.filter(c => c.speaker === f.sp && c.engine !== "f5" && !finals[c.id] && !rejects[c.id]   // locked and rejected clips live in their own views only
-      && (f.kd === "all" || (f.kd === "mvm") === !!c.mvm)
+      && (f.kd === "all" || (f.kd === "repair" ? !!c.repair : (f.kd === "mvm") === !!c.mvm))
       && match(c));
   const prevId = view[cur]?.id;
   view = v;
@@ -366,6 +368,7 @@ function renderList(){
     d.append(el("span", "dot " + statusOf(c)), el("span", "id", c.id), el("span", "hu", c.hu || c.path.split("/").pop()));
     const nTake = (c.takes || []).filter(v => c.variants.includes(v)).length;   // owner 2026-12-12: only the A-J fix takes count (K-O "Eredeti 1-5" are not played)
     if (nTake > 1) d.append(el("span", "badge v", nTake + " változat"));
+    if (c.repair) { const r = el("span", "badge v", "🔧 javított"); r.title = "új, javító körben készült szöveg és 20 take (A–T)"; d.append(r); }
     if (fixreq[c.id]) d.append(el("span", "badge req", "🟡 kérve"));
     if (styles[c.id]) d.append(el("span", "badge st", STYLE_ICON[styles[c.id]]));
     if (c.mvm) { const r = el("span", "badge w", "🤖 MvM"); r.title = "MvM robot-hang: az angol eredeti is robot-szűrős"; d.append(r); }
@@ -733,7 +736,7 @@ function renderCard(){
   }
   list.forEach(name => {
     const picked = draft && draft.tags.has("változat:" + name);
-    const isOrig = origNum(name) > 0;
+    const isOrig = origNum(name, c) > 0;
     const r = el("div", "player" + (name !== "en" ? " main" : "") + (picked ? " picked" : "") + (isOrig ? " orig" : "") + (locked && name === lockFinal ? " locked-final" : "")
                   + (rejTake && name === rejTake ? " rej-take" : ""));
     const [l1, l2] = sideLabel(c, name);
