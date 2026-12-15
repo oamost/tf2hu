@@ -1,10 +1,16 @@
-# STATE (2026-12-15 ~02:00 CET)
+# STATE (2026-12-15 ~06:35 CET)
 
-## 2026-12-15 - R1 javító lánc kész (R1.5-R1.8), szerzés 684+/1 194 (`docs/REPAIR-R1.md`)
-- Új modulok (a futó v3 pipeline moduljait nem érintik): `run/repair_plan|roots|rollback|tts|steps|main.py`, `repair.sh` (`start [--after-v3]|pause|resume|status|plan|rollback`); adatgyökér `$DATA/v3r1`, állapot `$STATE/repair/r1` (autopilot.json, plan.json, rollback.json, backup/), `$STATE/repair/active.json` mondja meg, melyik klip takeje hol van (`finalize_v3.resolve`: finalize/reject/preview ezen át).
-- Egy kész köteg: a klip új bejegyzése (A–T, `repair`: r1) a `candidates.json`-ba kerül, a régi bejegyzés + rejects + verdict sor a `rollback.json`-ba mentődik és törlődik (szürke, kikerül az elutasítottak közül); végleges klipet sosem érint. A dashboard (build kész, élő szerver még a régi kódon) 20 takét, 🔧 jelvényt és „Csak javított” szűrőt mutat.
-- A pipeline SZÜNETEL (phase 2: 13/35); az R1 futás ~14-15 h GPU, csak az owner szavára: `./repair.sh start --after-v3` megvárja a v3 loop végét. Tesztek: 818 passed. A szerzés (queue: `agent/repair/r1/queue.md`) fut: Claude/Qwen/DeepSeek sáv.
-
+## 2026-12-15 - R1 javítás FUT (1. köteg kész), gen2 alap jóváhagyva, dashboard Átiratok/folyamat oldal
+- **R1 fut** (`./repair.sh status`: running, `--partial`): `./repair.sh start --partial|--after-v3|--stop-qwen`, `pause`, `resume`, `status`, `plan`, `rollback`; modulok `run/repair_{plan,roots,rollback,tts,steps,main,dupcheck,check}.py`; adat `$DATA/v3r1`, állapot `$STATE/repair/r1`, a klipek take-helyét `$STATE/repair/active.json` adja (`finalize_v3.resolve`).
+- Klippenként **22 take**: A–J új szövegváltozat az 1. tagkészlettel, K–T a 2. tagkészlettel, U–V a régi elutasított szöveg két újrarendezése; ismétlődő mondat kapuja `dup` (nem konvertál, nem látszik). Kész köteg után az új bejegyzés a `candidates.json`-ba, a régi + rejects + verdikt a `rollback.json`-ba kerül (a klip szürke), véglegeshez nem nyúl.
+- Első köteg `r1-administrator-000` kész: 528 take-ből 444 ok, 26 dup félretéve, 24 klip lecserélve; 1 170 nyitott elutasítás maradt; ~35–40 perc/24 klip, összesen ~25–30 h GPU. A futás a commitolt, tiszta szerzői fájlokon megy és felveszi az újakat.
+- Szerzés KÉSZ: 1 194/1 194 sor (`translation/repair_r1/*.tsv`), `python -m run.repair_check --all`: 0 hiba (5 581 warning); a 27 Textless sor újraellenőrzése `agent/reports/r1-textless-recheck.md` (SCOUT-0103 javítva).
+- v3: a 2. fázis SZÜNETEL **14/35**-nél (265/286 köteg) az owner utasítására (előbb a javítás); a 3. fázis (`./v3.sh derive`) csak 0 nyitott elutasítással indul (kódban `REFUSED`).
+- Dashboard: új „📄 Átiratok” nézet (`/api/transcripts`) és folyamat-oldal (`/api/process`: R1, szerzés, v3, review, 1./2. gen, auditok, terv `agent/plan_items.tsv`); javított klipek 🔧 jelvénnyel, 22 take-kel; a végleges nézet generáció-választóval: 1. gen = nyers masterek (baseline, sosem módosul), 2. gen = EGY legfrissebb utófeldolgozott másolat (`$DATA/preview/boosted`, minden futásnál cserélve); klippenként „Utófeldolgozás (2. gen)” sor.
+- **2. gen alap (owner jóváhagyta):** hangerő ×1,40, basszus +8 dB @110 Hz, limiter 0,97 (`mapping/gen2_baseline.json`); opcionális enyhe visszhang 5 beszélőnek (`mapping/gen2_effects.json`, `--build --boost --echo`); preview-csomag 6 410 klippel a `tf/custom/tf2hu_preview_vo`-ban (06:26, az 5 beszélő echo-val).
+- **Új owner-szabály:** beszélőn belül minden elfogadott mondat egyedi (368 csoport, 466 többlet klip), a beszélők közti szó-tikek ritkuljanak; riport és terv `docs/UNIQUENESS-PLAN.md`, eszköz `python -m run.accepted_audit`; végrehajtás az R1 review után, zárolt klipet csak az owner szavára nyitunk.
+- Review: finals **8 158** (6 410 + 1 748 angolul marad), nyitott elutasítás **1 170** (24 klip már javítva). Tesztek: 835 passed.
+- Pipeline és a GPU csak az owner szavára (`./v3.sh start|pause`); a dashboard-szerver csak kérésre (`./review.sh start`).
 
 ## 2026-12-14 - dashboard: "Elutasitott (open)" nézet, páros lejátszó, kördiagramok (owner kérés, `7883261`)
 - `run/reject_v3.py` (+ 8 teszt) viszi a `rejects` táblába az elutasított klipeket, ugyanazzal a szemantikával, mint a `finalize_v3` (owner jelére, idempotens, `--all --check` a SHA-256 lenyomatokat ellenőrzi); véglegesítéskor és verdikt-váltáskor a rejects-sor törlődik, a `/api/rejects` végpont olvassa.
@@ -42,15 +48,6 @@
 
 Review v2: az owner csak a legvégén jön (17 beszélő "kész" + végső telepítés). A harness-szabályok (worker-használat, Qwen/DeepSeek,
 skillek, MCP) a globális szabályok szerint érvényesek; ez a fájl nem írja felül. Régebbi bejegyzések: `git log -p agent/STATE.md` (és a törölt `agent/HANDOFF.md`).
-
-## 2026-12-08 késő: szöveg-audit az indítás előtt (docs/AUDIT-2026-12-08.md)
-- Az owner kérése: alapos audit, nincs pilot. Kész: hangerő-címkék az angol hang szerint (kiabálás 53 -> 23 %), "!" -> "." halk/közepes eredetinél (3765 sor), mastering 0 dB, 12 valódi félrefordítás javítva, címkepárok összevonva.
-- A pipeline NEM fut, a törlés megtörtént, indítás csak az owner szavára (`./v3.sh start --stop-qwen`; előtte a `check_text` újra lefut).
-- Nyitott: humor-audit füllel (DeepSeek nem volt elérhető), rövid felkiáltások (Ja!, Igen igen igen!) -> `keep_original` döntés az ownerrel.
-
-- **Sorrend (owner, 12-09): fix ábécé (administrator..wheatley, mint a dashboard), 3 fázis: 1. normál beszéd, 2. a saját szövegű MvM robot-sorok (947 sor, 750 szöveg, `<sp>-mvm-NNN`), 3. az owner által elfogadott normál take-ekből származtatott MvM sorok (2591 sor, `<sp>-mvmdup-NNN`, `./v3.sh derive`); a köteg-számokat a `./v3.sh status` mutatja.**
-
-- **Take-szám (owner, 12-09): soronként 15 take.** A–J a tíz változat (A–E eredeti szó, F–J csere), K–O öt *eredeti* take: sima szöveg, szócsere és alternatív tag nélkül, ugyanaz a mintavételi létra új seedekkel; a dashboardon a K–O az első öt („Eredeti 1-5"), utána A–J, a döntés továbbra is `változat:<label>`. A D/I az első, az E/J a második alternatív érzelem-tag készletet viszi (`mapping/emotion_alts.tsv`, `python -m run.emotion_alts prep|apply`, ~8 078 szöveg), a csere-tanulás csak A–J. Költség: ~128 850 take, ~118 óra GPU, +50 % lemez.
 
 ## Hol tartunk (2026-12-08 ~06:40): PIPELINE V3 (tiszta lap), az owner teljes felhatalmazásával
 - Owner (12-08): folyamatos munka; a Qwen addig dolgozik, amíg a pipeline el nem indulhat; **a pipeline magától indul** (autopilot: Qwen leállítása -> pilot 100 sor x 5 take -> régi hang törlése -> teljes generálás). Terv: `docs/superpowers/specs/2026-12-08-pipeline-v3-clean-slate-design.md`, feladatok: `docs/superpowers/plans/2026-12-08-pipeline-v3.md`.
