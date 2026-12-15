@@ -193,11 +193,13 @@ def main(argv=None) -> int:
     ap.add_argument("files", nargs="*", type=Path)
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--dossier", type=Path, default=paths.STATE / "repair" / "r1" / "dossier")
+    ap.add_argument("--dict", type=Path, default=Path(__file__).resolve().parents[1] / "mapping" / "pron_dictionary.tsv",
+                    help="the pronunciation dictionary to check against (the r1 authoring texts use a frozen copy)")
     args = ap.parse_args(argv)
     files = list(args.files)
     if args.all:
         files += sorted((Path(__file__).resolve().parents[1] / "translation" / "repair_r1").glob("*.tsv"))
-    rows, errs, warns = check_files(files, args.dossier, paths.STATE / "lines.tsv", Path(__file__).resolve().parents[1] / "mapping" / "pron_dictionary.tsv")
+    rows, errs, warns = check_files(files, args.dossier, paths.STATE / "lines.tsv", args.dict)
     print(f"{rows} rows, {errs} errors, {warns} warnings")
     return 1 if errs else 0
 

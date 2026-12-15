@@ -107,3 +107,18 @@ def test_clean_files_ignores_uncommitted_and_modified_authoring_files(tmp_path):
     env = rm.Env(rstate=tmp_path / "r1", active_dir=tmp_path, root=tmp_path / "v3r1", v3_root=tmp_path / "v3", v3_mk=tmp_path / "mk",
                  db=tmp_path / "db", candidates=tmp_path / "c.json", authored_dir=repo / "translation" / "repair_r1")
     assert [f.name for f in rm.clean_files(env)] == ["a.tsv"]
+
+
+def test_text_ready_passes_the_authoring_dictionary(tmp_path, monkeypatch):
+    env = env_for(tmp_path)
+    calls = []
+
+    class Done:
+        returncode = 0
+        stdout = ""
+
+    monkeypatch.setattr(rm.subprocess, "run", lambda cmd, **kw: calls.append((cmd, kw)) or Done())
+    assert rm.build_actions(env)["text_ready"]() is True
+    cmd = calls[-1][0]
+    assert "--dict" in cmd and cmd[cmd.index("--dict") + 1].endswith("mapping/pron_dictionary.r1_authoring.tsv")
+    assert calls[-1][1]["cwd"]                                                     # still runs from the repo root

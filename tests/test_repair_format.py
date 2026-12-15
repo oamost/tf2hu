@@ -113,3 +113,21 @@ def test_our_own_measurement_overrides_an_old_swap_verdict():
     assert rc.check_row(row(), ctx) == []
     ctx = {**CTX, "dict": {"szöveg": ("SWAP", "0.40", "MEASURED")}, "wstats": {"szöveg": (200, 100)}}
     assert any("SWAP" in e for e in rc.check_row(row(), ctx))
+
+
+def test_main_dict_flag_selects_the_dictionary(tmp_path, monkeypatch):
+    from common import paths as cpaths
+    monkeypatch.setattr(cpaths, "STATE", tmp_path / "state")
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / "lines.tsv").write_text("id\tpath\tspeaker\trule\tcategory\thungarian\n", encoding="utf-8")
+    dossier = tmp_path / "dossier"
+    dossier.mkdir()
+    (dossier / "engineer.tsv").write_text("id\tspeaker\tdur\thu\tmissed\nE-1\tengineer\t3.0\tValami más szöveg.\t\n", encoding="utf-8")
+    auth = tmp_path / "auth.tsv"
+    auth.write_text(rf.dump_line(row()) + "\n", encoding="utf-8")
+    swap = tmp_path / "swap.tsv"
+    swap.write_text("word\tverdict\tp_measured\tevidence\nszöveg\tSWAP\t0.30\t\n", encoding="utf-8")
+    ok = tmp_path / "ok.tsv"
+    ok.write_text("word\tverdict\tp_measured\tevidence\nszöveg\tOK\t0.99\t\n", encoding="utf-8")
+    assert rc.main([str(auth), "--dossier", str(dossier), "--dict", str(swap)]) == 1      # the SWAP word is reported
+    assert rc.main([str(auth), "--dossier", str(dossier), "--dict", str(ok)]) == 0       # the permissive dictionary passes
