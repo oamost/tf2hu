@@ -289,6 +289,10 @@ public class ProcessService
         var secs = new List<Sec>();
         var v3mk = Path.Combine(_p.State, "v3");
         secs.Add(Repair());
+        var u1mk = Path.Combine(_p.State, "repair", "u1");
+        var u1staged = _catalog.Clips().Count(c => c.U1Takes is { Count: > 0 });
+        secs.Add(PipelineSection("u1", "U1 renderelés (új szövegek a zárolt klipekhez, külön gyökér $DATA/v3u1)", u1mk, Path.Combine(_p.Data, "v3u1"), "run.repair_main", Path.Combine(u1mk, "plan.json"),
+            new[] { $"Zárolt klip U1 jelölttel a dashboardon (🆕 U1): {u1staged} · a zárolt take, a verdiktek és a finals érintetlenek, az owner később dönt" }));
         secs.Add(Authoring());
         secs.Add(Authoring("u1"));
         secs.Add(PipelineSection("v3", "v3 pipeline (1. normál, 2. MvM saját szöveg, 3. származtatott MvM)", v3mk, Path.Combine(_p.Data, "v3"), "run.v3_main", Path.Combine(v3mk, "plan.json"),

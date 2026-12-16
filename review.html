@@ -167,6 +167,8 @@
   .vrow:last-child { border-bottom:0; }
   .vrow .vl { font-weight:700; font-size:16px; } .vrow button { width:34px; height:30px; padding:0; }
   .vtxt { display:grid; gap:2px; font-size:13px; } .vtxt .t { font-family:ui-monospace, monospace; color:#c9d1d9; } .vtxt .h { color:var(--dim); }
+  .u1sec { border-color:var(--acc); } .u1cur { margin:2px 0 8px; font-size:13px; color:#c9d1d9; } .u1cur b { color:var(--dim); font-weight:600; }
+  .vrow.u1best { outline:2px solid #3ddc84; outline-offset:-1px; background:#15291f; border-radius:8px; }
   /* process page (owner 2026-12-15) */
   .proc h3 { margin:22px 0 4px; } .proc .psum { margin:2px 0 6px; font-weight:600; } .proc .gpuline { color:var(--dim); }
   .proc .plines { margin:4px 0 8px 18px; padding:0; color:var(--dim); line-height:1.45; }
@@ -229,6 +231,10 @@
     <select id="fGen" style="display:none; grid-column:1 / -1" title="Melyik hangot játssza a Végleges nézet: a nyers elfogadottat (1. gen, a baseline) vagy az utófeldolgozott másolatot (2. gen: hangerő + basszus)">
       <option value="1">1. gen: nyers elfogadott (baseline)</option>
       <option value="2">2. gen: utófeldolgozott (hangerő + basszus)</option>
+    </select>
+    <select id="fU1" style="display:none; grid-column:1 / -1" title="U1 kör: a zárolt klipekhez külön készült új, egyedi szövegű jelöltek (a zárolt take érintetlen marad)">
+      <option value="0">Minden végleges</option>
+      <option value="1">Csak ahol van U1 jelölt</option>
     </select>
     <select id="fViewSp" style="display:none; grid-column:1 / -1" title="Csak az adott beszélő klipjei (végleges és elutasított nézetben)"><option value="all">Minden beszélő</option></select>
     <input type="text" id="fSearch" placeholder="Keresés (szöveg vagy azonosító)">
@@ -301,7 +307,7 @@ const viewSp = Object.assign({finals: "all", rejects: "all"}, JSON.parse(localSt
 const vsOk = (c, kind) => viewSp[kind] === "all" || c.speaker === viewSp[kind];
 function fillViewSpeakers(kind){
   const sel = $("fViewSp"), src = kind === "finals" ? finals : rejects, counts = {};
-  clips.forEach(c => { if (src[c.id] && (kind !== "finals" || gen2Ok(c))) counts[c.speaker] = (counts[c.speaker] || 0) + 1; });
+  clips.forEach(c => { if (src[c.id] && (kind !== "finals" || (gen2Ok(c) && u1Ok(c)))) counts[c.speaker] = (counts[c.speaker] || 0) + 1; });
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   sel.replaceChildren(...[["all", `Minden beszélő (${total})`], ...Object.keys(counts).sort().map(s => [s, `${s} (${counts[s]})`])]
     .map(([v, l]) => { const o = el("option", null, l); o.value = v; return o; }));
@@ -330,7 +336,7 @@ function applyFilters(keepFirst){
   localStorage.setItem("tf2hu_review_v2", JSON.stringify({fSpeaker:f.sp, fKind:f.kd, fReq:f.rq, fSearch:$("fSearch").value}));
   const trView = f.sp === "__transcripts__";                              // owner 2026-12-15: the transcript search page replaces the clip card
   if (trView) {
-    ["fKind", "fReq", "fViewSp", "fGen"].forEach(id => $(id).style.display = "none");
+    ["fKind", "fReq", "fViewSp", "fGen", "fU1"].forEach(id => $(id).style.display = "none");
     pairReset(); view = []; cur = -1; updatePairHost(); progress(); renderList(); renderCard(); return;
   }
   tr.data = null;                                                         // leaving the view: the next visit reloads the texts
@@ -340,12 +346,14 @@ function applyFilters(keepFirst){
   $("fViewSp").style.display = (lockedView || rejectView) ? "" : "none";
   $("fGen").style.display = lockedView ? "" : "none";                   // owner 2026-12-15: raw accepted (1st gen) vs post-processed copy (2nd gen)
   $("fGen").value = gen;
+  $("fU1").style.display = lockedView ? "" : "none";                    // owner 2026-12-16: only in the locked view
+  $("fU1").value = u1f;
   if (lockedView || rejectView) fillViewSpeakers(lockedView ? "finals" : "rejects");                   // owner 2026-12-14: only the rejected view filters by request state   // owner 2026-12-12: the read-only views keep only the speaker dropdown
   pairReset();                                                          // a view change stops the pair player and re-picks a random pair
   const match = c => !f.q || (c.hu + " " + c.en + " " + c.id).toLowerCase().includes(f.q);
   const bySpeaker = (a, b) => a.speaker.localeCompare(b.speaker) || a.id.localeCompare(b.id);
   const v = lockedView
-      ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && gen2Ok(c) && match(c)).sort(bySpeaker)
+      ? clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && gen2Ok(c) && u1Ok(c) && match(c)).sort(bySpeaker)
       : rejectView
       ? clips.filter(c => !!rejects[c.id] && vsOk(c, "rejects") && match(c) && rqOk(c, f.rq)).sort(bySpeaker)     // owner 2026-12-14: the classified rejects left the normal list
       : clips.filter(c => c.speaker === f.sp && c.engine !== "f5" && !finals[c.id] && !rejects[c.id]   // locked and rejected clips live in their own views only
@@ -367,7 +375,7 @@ function progress(){
   const head = (title, right) => { const h = el("div", "phead"); h.append(el("b", null, title), el("span", "ptot", right)); return h; };
   if (sp === "__transcripts__") { box.replaceChildren(head("📄 Átiratok", tr.data ? tr.data.length + " klip" : "…")); return; }
   if (sp === "__locked__") {
-    const n = clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && gen2Ok(c)).length;
+    const n = clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && gen2Ok(c) && u1Ok(c)).length;
     const g2 = clips.filter(c => !!finals[c.id] && vsOk(c, "finals") && c.variants.includes("gen2")).length;
     box.replaceChildren(head("✔ Végleges (locked)" + (viewSp.finals !== "all" ? " · " + viewSp.finals : ""), n + " klip"),
       ...(gen === "2" ? [el("div", "pbrk", `🎚 2. gen (utófeldolgozott): ${g2} klipnek van · ${meta.boost || "még nincs"}`)] : [])); return;
@@ -404,6 +412,7 @@ function renderList(){
     const nTake = (c.takes || []).filter(v => c.variants.includes(v)).length;   // owner 2026-12-12: only the A-J fix takes count (K-O "Eredeti 1-5" are not played)
     if (nTake > 1) d.append(el("span", "badge v", nTake + " változat"));
     if (c.repair) { const r = el("span", "badge v", "🔧 javított"); r.title = "új, javító körben készült szöveg és 20 take (A–T)"; d.append(r); }
+    if ((c.u1Takes || []).length) { const u = el("span", "badge v", "🆕 U1"); u.title = "új, egyedi szövegű jelölt(ek) a zárolt take mellett (" + c.u1Takes.join(", ") + ")"; d.append(u); }
     if (fixreq[c.id]) d.append(el("span", "badge req", "🟡 kérve"));
     if (styles[c.id]) d.append(el("span", "badge st", STYLE_ICON[styles[c.id]]));
     if (c.mvm) { const r = el("span", "badge w", "🤖 MvM"); r.title = "MvM robot-hang: az angol eredeti is robot-szűrős"; d.append(r); }
@@ -480,6 +489,9 @@ let pair = { kind: null, id: null, auto: localStorage.getItem("tf2hu_pair_auto")
 let gen = localStorage.getItem("tf2hu_gen") === "2" ? "2" : "1";
 // 2nd-gen view: the "angol marad" finals (no Hungarian take, so no post-processed copy) are hidden
 const gen2Ok = c => gen !== "2" || c.variants.includes("gen2");
+// owner 2026-12-16: round U1 stages new unique-text takes next to the locked take; the locked view can be narrowed to the clips that have them
+let u1f = localStorage.getItem("tf2hu_u1") === "1" ? "1" : "0";
+const u1Ok = c => u1f !== "1" || (c.u1Takes || []).length > 0;
 const genOf = (c, name) => (gen === "2" && name && name !== "en" && c.variants.includes("gen2")) ? "gen2" : name;
 const pairKind = () => $("fSpeaker").value === "__locked__" ? "finals" : "rejects";
 function pairPool(kind){
@@ -675,6 +687,42 @@ function fillVariants(c, items){
     const body = el("div", "vtxt");
     body.append(el("span", "t", t.text || "–"), el("span", "h", "gépi hallás: " + (t.hyp || "–")));
     if (t.label === rej) body.append(el("span", "h", "✗ ezt utasítottad el (ez szólt a játékban)"));
+    row.append(el("span", "vl", t.label + (t.pass ? " ✓" : "")), b, body);
+    list.append(row);
+  });
+}
+
+// owner 2026-12-16: round U1 - the staged new-text takes of a locked clip, listed next to the locked take (the locked take and its verdict stay untouched)
+function u1Block(c){
+  const box = el("section", "vsec u1sec");
+  box.append(el("h3", null, "🆕 U1 jelöltek: új, egyedi szöveg (a zárolt take marad)"));
+  const cur = el("div", "u1cur"); cur.append(el("b", null, "Jelenlegi (zárolt) szöveg: "), el("span", null, c.hu || "–"));
+  const list = el("div"); list.id = "u1list"; list.append(el("p", "head", "Betöltés…"));
+  const a = el("audio"); a.id = "u1Audio"; a.preload = "none";
+  box.append(cur, list, a);
+  return box;
+}
+function fillU1(c, items){
+  const list = $("u1list"), a = $("u1Audio"); if (!list || !a) return;
+  const btns = {};
+  list.replaceChildren();
+  if (!items.length) { list.append(el("p", "head", "Ehhez a klipekhez nincs U1 jelölt.")); return; }
+  const sync = () => Object.entries(btns).forEach(([k, b]) => { b.textContent = (a.dataset.v === k && !a.paused) ? "■" : "▶"; });
+  a.onplay = () => { document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); }); stopPair(); sync(); };
+  a.onpause = a.onended = sync;
+  items.forEach(t => {
+    const best = t.label === c.u1Installed;
+    const row = el("div", "vrow" + (best ? " u1best" : ""));
+    const b = el("button", null, "▶"); b.disabled = !t.hasAudio; b.title = t.hasAudio ? "Lejátszás / stop" : "nincs hangfájl";
+    b.onclick = () => {
+      if (a.dataset.v === t.label && !a.paused) { a.pause(); return; }
+      document.querySelectorAll("#main audio").forEach(o => { if (o !== a) o.pause(); });
+      a.dataset.v = t.label; a.src = audioUrl(c, "u1:" + t.label); a.play().catch(() => {});
+    };
+    btns[t.label] = b;
+    const body = el("div", "vtxt");
+    body.append(el("span", "t", t.text || "–"), el("span", "h", "gépi hallás: " + (t.hyp || "–")));
+    if (best) body.append(el("span", "h", "★ legjobb gépi helyezés"));
     row.append(el("span", "vl", t.label + (t.pass ? " ✓" : "")), b, body);
     list.append(row);
   });
@@ -894,7 +942,7 @@ function renderCard(){
     pl.append(r);
   });
   root.append(pl); markLast(pl.parentNode);
-  if (ro && !rejView) { const sw = el("div", "stickywrap"); sw.append(top, tx, pl); root.prepend(sw); }   // locked view: the card, its texts and both players are pinned together
+  if (ro && !rejView) { const sw = el("div", "stickywrap"); sw.append(top, tx, pl); root.prepend(sw); if (locked && (c.u1Takes || []).length) sw.after(u1Block(c)); }   // locked view: the card, its texts and both players are pinned together; the U1 candidates (if any) come right under them
   if (rejView) root.append(variantsBlock(), g);                                // owner 2026-12-14: texts + players, then the request form, then the measurements
 
   const det = el("div"); det.id = "detail"; det.append(el("p", "head", "Mérések betöltése…"));
@@ -908,10 +956,11 @@ function row2(label, value, cls){ const tr = el("tr"); tr.append(el("th", null, 
 function table(rows){ const t = el("table", "m"); rows.forEach(r => t.append(r)); return t; }
 async function loadDetail(c){
   const token = ++detailToken;
-  let d, history = [], fix = null, take = [], post = null;
-  try { const r = await api("/api/clip?id=" + encodeURIComponent(c.id)); d = r.detail; history = r.history || []; fix = r.fix; take = r.takeDetails || []; post = r.post || null; } catch (e) { return; }
+  let d, history = [], fix = null, take = [], post = null, u1 = [];
+  try { const r = await api("/api/clip?id=" + encodeURIComponent(c.id)); d = r.detail; history = r.history || []; fix = r.fix; take = r.takeDetails || []; post = r.post || null; u1 = r.u1Details || []; } catch (e) { return; }
   if (token !== detailToken) return;
   fillVariants(c, take);
+  fillU1(c, u1);
   const box = $("detail"); box.replaceChildren();
   const t = d.transcripts || {};
   box.append(el("h3", null, "Gépi hallás"), table([
@@ -1045,6 +1094,7 @@ async function pollStatus(){
 
 ["fSpeaker", "fKind", "fReq"].forEach(id => $(id).onchange = () => applyFilters(true));
 $("fGen").onchange = () => { gen = $("fGen").value; localStorage.setItem("tf2hu_gen", gen); applyFilters(false); };
+$("fU1").onchange = () => { u1f = $("fU1").value; localStorage.setItem("tf2hu_u1", u1f); applyFilters(true); };
 $("fViewSp").onchange = () => {
   viewSp[$("fSpeaker").value === "__locked__" ? "finals" : "rejects"] = $("fViewSp").value;
   localStorage.setItem("tf2hu_view_sp", JSON.stringify(viewSp)); applyFilters(true);

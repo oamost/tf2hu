@@ -25,7 +25,7 @@ public class ApiController : Controller
         var clip = _catalog.Find(id);
         if (clip is null) return NotFound(new { error = "unknown clip" });
         _store.Fixes().TryGetValue(clip.Id, out var fix);
-        return Json(new { fix, history = _store.History(clip.Id), detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En), takeDetails = _catalog.TakeDetails(clip.Id), post = _catalog.PostProcess(clip.Id) });
+        return Json(new { fix, history = _store.History(clip.Id), detail = _metrics.Detail(clip.Id, clip.Speaker, clip.En), takeDetails = _catalog.TakeDetails(clip.Id), u1Details = _catalog.U1Details(clip.Id), post = _catalog.PostProcess(clip.Id) });
     }
 
     /// <summary>Transcript search (owner 2026-12-15): finals (English + Hungarian + Drama 3 input) and clips waiting for repair (English + rejected take + repair texts), optionally of one speaker.</summary>

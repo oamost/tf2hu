@@ -61,6 +61,58 @@ public class CatalogService
         return res;
     }
 
+    // ---- U1 candidates (staged new-text takes of locked clips): $STATE/repair/u1/candidates.json, read-only, never touches finals/verdicts
+    public record U1Take(string Label, string Text, string Hyp, bool Pass, string Wav);
+    public record U1Entry(string Installed, List<U1Take> Takes);
+    DateTime _u1At = DateTime.MinValue; Dictionary<string, U1Entry> _u1 = new();
+
+    /// <summary>The staged U1 takes per clip id, cached by the file's mtime; tolerant to a missing / invalid file; takes without a wav on disk are dropped.</summary>
+    Dictionary<string, U1Entry> U1Entries()
+    {
+        lock (_lock)
+        {
+            var file = Path.Combine(_p.State, "repair", "u1", "candidates.json");
+            var stamp = File.Exists(file) ? File.GetLastWriteTimeUtc(file) : DateTime.MinValue;
+            if (stamp == _u1At && _u1At != DateTime.MinValue) { }
+            else if (stamp == DateTime.MinValue) { _u1 = new(); _u1At = DateTime.MinValue; }
+            else
+            {
+                var res = new Dictionary<string, U1Entry>();
+                try
+                {
+                    foreach (var e in System.Text.Json.JsonDocument.Parse(File.ReadAllText(file)).RootElement.EnumerateObject())
+                    {
+                        if (e.Value.ValueKind != System.Text.Json.JsonValueKind.Object || !e.Value.TryGetProperty("takes", out var tk) || tk.ValueKind != System.Text.Json.JsonValueKind.Array) continue;
+                        var takes = new List<U1Take>();
+                        foreach (var t in tk.EnumerateArray())
+                        {
+                            if (t.ValueKind != System.Text.Json.JsonValueKind.Object) continue;
+                            string S(string n) => t.TryGetProperty(n, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() ?? "" : "";
+                            var label = S("label"); var wav = S("wav");
+                            if (label.Length != 1 || wav.Length == 0 || !File.Exists(wav)) continue;   // a set-aside take has no audio: never listed
+                            takes.Add(new U1Take(label, S("text"), S("hyp"), t.TryGetProperty("passes", out var ps) && ps.ValueKind == System.Text.Json.JsonValueKind.True, wav));
+                        }
+                        if (takes.Count > 0) res[e.Name] = new U1Entry(e.Value.TryGetProperty("installed", out var ins) && ins.ValueKind == System.Text.Json.JsonValueKind.String ? ins.GetString() ?? "" : "", takes);
+                    }
+                }
+                catch (System.Text.Json.JsonException) { res = new(); }
+                (_u1, _u1At) = (res, stamp);
+            }
+            return _u1;
+        }
+    }
+
+    /// <summary>The U1 takes of one clip (text of the new sentence, machine hearing, gate result) for the card of the locked view.</summary>
+    public List<object> U1Details(string id)
+    {
+        Load(false);
+        var res = new List<object>();
+        if (!U1Entries().TryGetValue(id, out var ue)) return res;
+        _files.TryGetValue(id, out var f);
+        foreach (var t in ue.Takes) res.Add(new { label = t.Label, text = t.Text, hyp = t.Hyp, pass = t.Pass, hasAudio = f is not null && f.ContainsKey("u1:" + t.Label) });
+        return res;
+    }
+
     DateTime _postAt = DateTime.MinValue; Dictionary<string, string> _post = new();
 
     /// <summary>What post-processing generation 2 applied to this clip's accepted take (parsed from preview/boosted/manifest.json), null when it has none.</summary>
@@ -126,6 +178,7 @@ public class CatalogService
                 .GroupBy(r => r.GetValueOrDefault("id", "")).ToDictionary(g => g.Key, g => g.First().GetValueOrDefault("tts_input", ""));
             var loud = Tsv.Read(Path.Combine(preview, "src_current_table.tsv"))
                 .GroupBy(r => r.GetValueOrDefault("path", "")).ToDictionary(g => g.Key, g => g.First());
+            var u1all = U1Entries();
             var clips = new List<Clip>();
             var files = new Dictionary<string, Dictionary<string, string>>();
             var fin = _store.Finals();
@@ -153,6 +206,13 @@ public class CatalogService
                 Add("hu", Path.Combine(preview, "tf2hu_hungarian_vo", path));            // the newest preview pack = what the game plays
                 Add("hu", Path.Combine(preview, "src_current", speaker, rel + ".wav"));   // the newest mastered take (no game pack is built any more)
                 if (keepOriginal) found = found.Where(kv => kv.Key is "original" or "en").ToDictionary(kv => kv.Key, kv => kv.Value);   // the English original is the deliverable
+                List<string>? u1Takes = null; var u1Installed = "";
+                if (u1all.TryGetValue(id, out var u1e))
+                {
+                    u1Takes = new();
+                    foreach (var t in u1e.Takes) { found["u1:" + t.Label] = t.Wav; u1Takes.Add(t.Label); }
+                    u1Installed = u1e.Installed;
+                }
                 var repair = cands.TryGetValue(id, out var re0) && re0.TryGetProperty("repair", out var rp1) && rp1.ValueKind == System.Text.Json.JsonValueKind.String ? rp1.GetString() ?? "" : "";
                 var hasCandidates = cands.ContainsKey(id);   // pipeline v3: the takes live in candidates.json (old roots are empty after the reset)
                 if (keepOriginal) { }
@@ -199,7 +259,7 @@ public class CatalogService
                     vm is null ? null : Num(vm.GetValueOrDefault("low_en", "")),
                     vm is null ? null : Num(vm.GetValueOrDefault("low_hu", "")),
                     vm is not null && vm.GetValueOrDefault("thin", "") == "1",
-                    takes, installed, takeInfo, ttsInput.GetValueOrDefault(id, row.GetValueOrDefault("tts_text", "")), repair));
+                    takes, installed, takeInfo, ttsInput.GetValueOrDefault(id, row.GetValueOrDefault("tts_text", "")), repair, u1Takes, u1Installed));
             }
             (_clips, _files, _cands, _at) = (clips, files, cands, DateTime.UtcNow);
         }
