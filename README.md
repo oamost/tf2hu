@@ -3,13 +3,15 @@
 **Cél:** a TF2 teljes angol hanganyagának jó minőségű, autentikus magyar szinkronja, amely megőrzi az eredeti karakterek lelkét, hangulatát és dinamikáját
 (prozódia, időzítés, humor, hangszín).
 
-> **Állapot dióhéjban (2026-12-15)**
+> **Állapot dióhéjban (2026-12-16)**
 >
-> - **A generálás SZÜNETEL** (owner kérésére 2026-12-14 ~15:20), a 2. fázis **14/35** kötegnél tart; folytatás csak az owner szavára: `./v3.sh resume`.
-> - **Az R1 javító kör FUT** (`./repair.sh status`): az owner utasítására a javítás megy előbb, a v3 pipeline szünetel. Az első köteg (`r1-administrator-000`) kész: 24 klip lecserélve, 1 170 nyitott elutasítás maradt; ~35–40 perc/24 klip, összesen ~25–30 h GPU.
-> - **Kész:** az 1. fázis (normál beszéd, 251/251 köteg) és az R1 szerzői szöveg (1 194/1 194 sor, 0 hiba). **Folyamatban:** az R1 futás, utána az owner meghallgatása.
-> - Összesen **8 158 végleges** sor (6 410 elfogadott magyar + 1 748 „angolul marad”), **1 170 nyitott elutasítás** (ebből 24 klip már javítva, új take-ekkel).
-> - **Hátra:** R1 javítás + review, 2. fázis, 3. fázis (származtatott MvM), az ismétlődések csökkentése ([docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md)), kódolás és telepítés (ez előtt owner jóváhagyás kell).
+> - **Az U1 staged render FUT** (07:34 óta, `./repair.sh status --round u1`): 43 köteg / 710 klip / 14 200 take (20/klip), gyökér `$DATA/v3u1`; a jelöltek csak a `$STATE/repair/u1/candidates.json`-ba kerülnek, a véglegesek érintetlenek.
+> - **Az R1 javító kör KÉSZ:** 61/61 köteg, 1 194/1 194 klip lecserélve, 0 hibás köteg; 827 ismétlődő take félretéve, 4 klipnek nincs átment take (MB-0023, MB-0024, MERAS-0760, SCOUT-1554). Az owner 83 klipet elfogadott (+83), 6-ot elutasított megjegyzéssel (lásd R2).
+> - **Az R2 kör indul** (`./repair.sh start --round r2`): az owner 6 konkrét kérése a javított klipekre (`agent/repair/r2/requests.tsv`), saját gyökér `$DATA/v3r2`, szerzői `translation/repair_r2/`; a szöveg készül, a futás az U1 után/vele párhuzamosan (egy GPU-feladat egyszerre). A v3 pipeline szünetel (2. fázis **14/35**; folytatás csak az owner szavára: `./v3.sh resume`).
+> - **Kész:** az 1. fázis (251/251 köteg), az R1 kör és az U1 szerzői szöveg (710/710 klip, 38 fájl, 0 hiba). **Folyamatban:** az U1 renderelés, az R2 szerzés/futás, utána az owner meghallgatása.
+> - Összesen **8 241 végleges** sor (6 493 elfogadott magyar + 1 748 „angolul marad”), **6 nyitott elutasítás** (az owner R2 kérései).
+> - A 2. generációs alap (×1,40 hangerő, +8 dB basszus @110 Hz, limiter 0,97) és a **visszhang baseline** (5 beszélő) is jóváhagyva (owner, 2026-12-16; ld. 4.7).
+> - **Hátra:** U1/R2 lezárása és review, a 2. fázis folytatása, 3. fázis (származtatott MvM), az ismétlődések cseréje ([docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md)), kódolás és telepítés (ez előtt owner jóváhagyás kell).
 
 **Tartalom:**
 [1. Folyamatábra](#1-folyamatábra) ·
@@ -44,7 +46,7 @@ A folyamat szavakban, szakaszonként:
 | **1–2. fázis: TTS** | Drama 3, soronként 15 take, majd kapu (Whisper + CTC, csere-tanulás) | 1. fázis kész, 2. fázis 14/35 (**szünetel**) |
 | **IV–VI. Hangfeldolgozás** | RVC-konverzió → hangizolátor → mastering → rangsor | a kötegekkel együtt fut |
 | **Review** | az owner a dashboardon választ, az LLM véglegesít | folyamatban |
-| **Javítás (R1 kör)** | 22 take klippenként (új szövegváltozatok + újrarendezett elutasított szöveg), külön gyökér, visszagörgethető | **fut** (1. köteg kész, 1 170 nyitott elutasítás) |
+| **Javítás (R1/R2 kör) + U1** | R1: 22 take klippenként (új szövegváltozatok + újrarendezett elutasított szöveg), külön gyökér, visszagörgethető; R2: az owner 6 kérése ugyanazzal a lánccal; U1: 20 új take a 710 egyediség-jelölt klipre, staged | **R1 kész** (1 194/1 194 klip, 0 hibás köteg); **U1 renderelés fut**; **R2** szerzés/futás |
 | **3. fázis: származtatott MvM** | elfogadott normál take → robot-RVC → izolátor → mastering az MvM klipre | hátra (csak ha minden elutasított ki van javítva) |
 | **Kódolás és telepítés** | eredeti formátum, overlay `tf/custom` alá | hátra, **owner jóváhagyással** |
 
@@ -62,16 +64,16 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | A `state/lines.tsv` sorai | **12 728** (ebből 1 526 `rule=copy`: angolul marad; 11 202 magyar sor) |
 | A fagyott terv (`state/v3/plan.json`) | **8 580 klip**: 251 normál köteg (7 636 klip) + 35 saját szövegű MvM köteg (944 klip), soronként 15 take, összesen **128 700 take** |
 | Származtatott MvM (3. fázis, nincs a tervben) | **2 592 sor**: új Drama 3 vagy kapu nélkül, elfogadott normál take-ből robot-RVC-vel és masteringgel |
-| Elkészült klip (masteringgel) | **7 978** (az R1 24 javított klipjével) |
-| Ebből zárolt (végleges, SHA-256) | **6 778** (6 410 elfogadott magyar + 368 gyártott, de angolul maradó) |
-| Nyitott owner-elutasítás | **1 170** (az R1 első kötege után; kiindulás 1 194) |
-| Kész, de még nem hallgatott (szürke) | **30** (24 az R1-ben újragyártott, 6 pyro MvM) |
-| Véglegesített sorok összesen | **8 158** (a 6 778 gyártott mellett 1 380 soha nem gyártott „angolul marad” sor is végleges) |
+| Elkészült klip (masteringgel) | **7 978** (2026-12-15 06:36-i mérés, az R1 24 javított klipjével; az R1 és az U1 óta nem újraszámolva) |
+| Ebből zárolt (végleges, SHA-256) | **6 778** (2026-12-15 06:36-i mérés; azóta +83 elfogadott R1-take zárolva) |
+| Nyitott owner-elutasítás | **6** (az R2 kérések; az R1 lezárása után 0, kiindulás 1 194) |
+| Kész, de még nem hallgatott (szürke) | **30** (2026-12-15 06:36-i mérés: 24 az R1-ben újragyártott, 6 pyro MvM) |
+| Véglegesített sorok összesen | **8 241** (6 493 elfogadott magyar + 1 748 soha nem gyártott „angolul marad” sor) |
 | Nem beszéd sorok klip-azonosító nélkül | ~30 |
 
-**2026-12-15 (az R1 első kötege után):** a mátrix a lekérdezés pillanatát mutatja (`review.db`, `candidates.json`, `lines.tsv`, `plan.json`); hátralévő TTS = a v3 2. fázis (MvM) még nem gyártott klipjei (szünetel), az R1 tervéről lásd a 7.5 szakaszt.
+**2026-12-16:** a véglegesített és elutasítás számai a legfrissebbek (R1 lezárva, R2 kérések); a gyártott/zárolt/nem hallgatott sorok a 2026-12-15 06:36-i mérésből valók (az R1 első kötege után). A mátrix a lekérdezés pillanatát mutatja (`review.db`, `candidates.json`, `lines.tsv`, `plan.json`); hátralévő TTS = a v3 2. fázis (MvM) még nem gyártott klipjei (szünetel), az R1/R2/U1 körökről lásd a 7.5 szakaszt.
 
-### Beszélőnként (2026-12-15)
+### Beszélőnként (2026-12-15 06:36, az R1 első kötege után; a véglegesek és az elutasítások azóta: lásd az Összkép táblát)
 
 | Beszélő | Sor | Angolul marad | Gyártott klip | Zárolt | Elutasítva | Nem hallgatott | Hátralévő TTS | Származtatott |
 |---|---|---|---|---|---|---|---|---|
@@ -244,8 +246,9 @@ Minden letöltés hash-pinelt (`run/bootstrap.py` `DECLARED_ARTIFACTS`; a forrá
 ## 6. Szöveg és kiejtés
 
 - **Szöveg kész:** fordítás (`translation/*.tsv`) + érzelem-tagek, kiejtési szótár mind a 8 375 szóra (`mapping/pron_dictionary.tsv`), 72 kézzel, mondatban ellenőrzött szócsere (`mapping/pron_swaps.tsv`).
-- **R1 javító szöveg kész:** `translation/repair_r1/*.tsv`, 1 194/1 194 nyitott elutasított klip, soronként 10 szóváltozat két érzelem-tag készlettel; ellenőrzés: `python -m run.repair_check --all` (1 194 sor, 0 hiba). A 27 Textless sor szöveg-újraellenőrzése: `agent/reports/r1-textless-recheck.md` (SCOUT-0103 javítva).
-- **Ismétlődések (owner szabály, 2026-12-15):** egy beszélőn belül minden elfogadott mondat egyedi legyen, és a beszélők közti szó-tikek (tökfej, átkozott, haver…) ritkuljanak. Mérés: `python -m run.accepted_audit` (368 ismétlődő csoport, 466 többlet klip); az U1 kiválasztás `python -m run.repair_u_select` (710 klip = 468 duplikátum + 256 szó-tik). **A szerzési szöveg kész:** `translation/repair_u1/*.tsv` (38 fájl, 710/710 klip, `repair_check` 0 hiba). Terv és végrehajtási sorrend: [docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md); a renderelés staged körként (`./repair.sh start --round u1`) az R1 után indul, zárolt klipet csak az owner szavára nyitunk.
+- **R1 javító szöveg kész:** `translation/repair_r1/*.tsv`, 1 194/1 194 klip, soronként 10 szóváltozat két érzelem-tag készlettel; ellenőrzés: `python -m run.repair_check --all` (1 194 sor, 0 hiba). A 27 Textless sor szöveg-újraellenőrzése: `agent/reports/r1-textless-recheck.md` (SCOUT-0103 javítva). Az R2 szerzői szövege (`translation/repair_r2/`) készül.
+- **Kiejtési szótár frissítve (2026-12-16):** 3 276 `MEASURED_V3` sor; az új R1/U1 take-ek után újra kell alkalmazni: `python -m run.pron_refresh --apply`.
+- **Ismétlődések (owner szabály, 2026-12-15):** egy beszélőn belül minden elfogadott mondat egyedi legyen, és a beszélők közti szó-tikek (tökfej, átkozott, haver…) ritkuljanak. Mérés: `python -m run.accepted_audit` (368 ismétlődő csoport, 466 többlet klip); az U1 kiválasztás `python -m run.repair_u_select` (710 klip = 468 duplikátum + 256 szó-tik). **A szerzési szöveg kész:** `translation/repair_u1/*.tsv` (38 fájl, 710/710 klip, `repair_check` 0 hiba). Terv és végrehajtási sorrend: [docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md); a renderelés staged körként **fut** (`./repair.sh start --round u1`, 07:34 óta; 43 köteg / 14 200 take, gyökér `$DATA/v3u1`, jelöltek a `$STATE/repair/u1/candidates.json`-ba, a véglegesek érintetlenek), zárolt klipet csak az owner szavára nyitunk.
 - **Érzelem-tagek:** a mondat elején és ott is, ahol az érzelem változik; támogatott minden lépésben (Drama 3, `tts_lexicon`, `tts_verify`, `run.emotion_tags`).
 - **A TF2 helye:** a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game_root()`; `TF2HU_GAME`, `TF2HU_STEAM_VDF` felülírja). A játék fájljai csak olvashatók; kizárólag a végső `tf/custom/tf2hu_hungarian_vo` overlay telepíthető.
 
@@ -296,14 +299,16 @@ A v3-ban a javítás **javítóköteg**: a `state/v3/fixes.json` írja le, a `./
 Elkészült javítókötegek: `fix-mann_brothers-000` (28 kétszereplős klip, szegmensenkénti renderelés, `run/v3_two_voice_fix.py`) és `fix-bombinomicon-000..002` (32+32+8 = 72 klip, merasmusból átsorolva).
 A köteg, amely klipeket regenerál, azok **régi verdiktjeit törli** (`run/v3_steps.py: step_ready`), így a dashboardon újra szürkék lesznek, és újra meg kell hallgatni őket; a `verdict_log` megőrzi az előzményt, a zárolt klipekhez a folyamat nem nyúl.
 
-### 7.5 R1 javító kör
+### 7.5 R1 javító kör (kész), U1 renderelés (fut), R2 kör (indul)
 
-A nyitott elutasításokat a v3-tól független javító lánc javítja: `run/repair_{plan,roots,rollback,tts,steps,main,dupcheck}.py`, vezérlés: `./repair.sh` (`start [--partial|--after-v3]`, `pause`, `resume`, `status`, `plan`, `rollback`). Saját adatgyökér `$DATA/v3r1`, állapot `$STATE/repair/r1`; a `$STATE/repair/active.json` mondja meg, melyik klip takeje hol van (a `finalize_v3.resolve` ezen át oldja fel).
+A nyitott elutasításokat a v3-tól független javító lánc javítja: `run/repair_{plan,roots,rollback,tts,steps,main,dupcheck}.py`, vezérlés: `./repair.sh` (`start [--partial|--after-v3]`, `pause`, `resume`, `status`, `plan`, `rollback`, mindegyik `--round r1|r2|u1`). Külön gyökér és állapot körönként (`$DATA/v3r1`, `$STATE/repair/r1`; R2: `$DATA/v3r2`, `$STATE/repair/r2/dossier`; U1: `$DATA/v3u1`, `$STATE/repair/u1`); a `$STATE/repair/active.json` mondja meg, melyik klip takeje hol van (a `finalize_v3.resolve` ezen át oldja fel).
 
 - **22 take klippenként:** A–J új szövegváltozatok az 1. érzelem-tag készlettel, K–T ugyanaz a 2. tagkészlettel, U–V a régi elutasított szöveg két újrarendezése.
-- **Ismétlődő mondat kapuja:** az ismétlődő take `dup` verdiktet kap, nem konvertálódik és a dashboardon nem jelenik meg (a köteg 26 ilyet tett félre az első körben).
+- **Ismétlődő mondat kapuja:** az ismétlődő take `dup` verdiktet kap, nem konvertálódik és a dashboardon nem jelenik meg.
 - **Köteg után:** a klip új bejegyzése a `candidates.json`-ba kerül, a régi bejegyzés + elutasítás + verdikt sor a `rollback.json`-ba mentődik és törlődik (a klip szürke lesz, kikerül az elutasítottak közül); végleges kliphez nem nyúl. `./repair.sh rollback` visszaállítja a mentett állapotot.
-- **Futás:** a commitolt, tiszta szerzői fájlokon indul (`--partial`), az újakat magától felveszi; `--after-v3` a v3 hurok végére vár. Az első köteg (`r1-administrator-000`) kész: 444 ok, 26 dup félretéve, 24 klip lecserélve; ~35–40 perc/24 klip, a teljes kör ~25–30 h GPU.
+- **R1 KÉSZ (2026-12-16):** 61/61 köteg, 1 194/1 194 klip lecserélve, 0 hibás köteg (`stage: done`), 827 take ismétlődő mondat miatt félretéve; 4 klipnek nincs átment take (`MB-0023`, `MB-0024`, `MERAS-0760`, `SCOUT-1554`). Az owner 83 klipet elfogadott (`finalize_v3 --all`: finals 8 241, `--check`: 0 változás), 6-ot elutasított megjegyzéssel.
+- **R2 kör (indul):** `./repair.sh start --round r2` — az owner 6 konkrét kérése a javított klipekre (`agent/repair/r2/requests.tsv`: ADMIN-0075/0077 `mag` marad, a `páncélterem` kiejtése rossz; ADMIN-0114 hiányzó záró nevetés + tag; ADMIN-0515 megjegyzés nélkül; BLUTA-0081 „ne ordítson ennyire”; BOMBI-0012 „parázs ment a szemembe” marad, a végén „vigyenek ajándékot”), ugyanaz a lánc; szerzői `translation/repair_r2/` (készül). Egy GPU-feladat egyszerre: az U1 után/vele párhuzamosan fut.
+- **U1 staged render (FUT, 07:34 óta):** `./repair.sh start --round u1` — 43 köteg / 710 klip / 14 200 take (20/klip), gyökér `$DATA/v3u1`; a jelöltek csak a `$STATE/repair/u1/candidates.json`-ba kerülnek, a véglegesekhez nem nyúl. A staged kör `text_ready`-je a saját dossziéjával és az élő szótárral ellenőriz.
 
 ---
 
@@ -318,14 +323,16 @@ A nyitott elutasításokat a v3-tól független javító lánc javítja: `run/re
 ./v3.sh fixplan show                                             # a fagyott kötegterv (state/v3/plan.json)
 ./v3.sh fixplan add-fixes                                        # javítókötegek hozzáadása a tervhez (state/v3/fixes.json)
 ./v3.sh derive                                                   # a 3. fázis származtatott MvM klipjei
-./repair.sh status                                               # R1 javítás: fut-e, szakasz, szerzői klip/köteg, kész kötegek
+./repair.sh status [--round r1|r2|u1]                            # javítás: fut-e, szakasz, szerzői klip/köteg, kész kötegek (alapértelmezés r1)
 ./repair.sh start [--partial|--after-v3] [--stop-qwen]           # CSAK az owner utasítására: --partial a commitolt szerzői fájlokon indul és követi az újakat; --after-v3 a v3 hurok végére vár
-./repair.sh start --round u1                                     # CSAK az owner utasítására: az U1 jelöltek staged renderelése (20 take/klip, $DATA/v3u1) az R1 után; a zárolt take-ek érintetlenek
+./repair.sh start --round u1                                     # CSAK az owner utasítására: az U1 jelöltek staged renderelése (20 take/klip, $DATA/v3u1); a zárolt take-ek érintetlenek
+./repair.sh start --round r2                                     # CSAK az owner utasítására: az R2 kör (az owner 6 kérése a javított klipekre, 22 take/klip, $DATA/v3r2, translation/repair_r2/)
 ./repair.sh pause | resume | plan | rollback [--ids ID ...]       # leállítás / folytatás / a kötegterv / a mentett állapot visszaállítása
 python -m run.finalize_v3 --all [--dry-run|--check]              # a review-hullám véglegesítése
 python -m run.reject_v3 --all [--dry-run|--check]                # az elutasítások besorolása az „Elutasitott (open)” nézetbe
 python -m mapping.lines --check                                  # a state/lines.tsv és a translation/*.tsv egyezése (üres tábla: python -m mapping.lines)
 python -m run.repair_check --all                                 # az R1 szerzői szöveg ellenőrzése (translation/repair_r1)
+python -m run.pron_refresh --apply                               # a frissített kiejtési szótár újraalkalmazása az új R1/U1 take-ekre
 python -m run.accepted_audit                                     # ismétlődő elfogadott mondatok és szó-tikek mérése ($STATE/audit)
 python -m run.bootstrap --check                                  # függőségek hash-ellenőrzése
 python -m run.preview_finals --build                             # preview-csomag: CSAK a véglegesített (elfogadott) klipek, az eredeti formátumban ($DATA/preview/finals)
@@ -337,7 +344,7 @@ python -m pytest -q tests                                        # 835 egységte
 Python: a projekt-venv (`thirdparty/venv/bin/python`); a Whisper/RVC/torch-os lépések `thirdparty/rvc_env/bin/python`; a hasonlóság `gate_env`; az isolator `isolator_env`; a Canary `canary_env`.
 Modulként, a repó gyökeréből futtatunk (`python -m run.x`); a közös útvonalmodul: `from common import paths`.
 
-**A repó gyökere** csak belépési pontokat tartalmaz: `README.md`, `AGENTS.md`, `rebuild.sh` (újraépítés), `review.sh` + `review.html` (értékelő dashboard), `v3.sh` (a generálás), `repair.sh` (R1 javítás).
+**A repó gyökere** csak belépési pontokat tartalmaz: `README.md`, `AGENTS.md`, `rebuild.sh` (újraépítés), `review.sh` + `review.html` (értékelő dashboard), `v3.sh` (a generálás), `repair.sh` (javító körök: R1/R2/U1).
 A kód a `common/`, `mapping/`, `pipeline/`, `run/`, `dashboard/`, `tests/` alatt, a függőséglisták a `requirements/` alatt vannak.
 
 ---
@@ -352,10 +359,10 @@ A kód a `common/`, `mapping/`, `pipeline/`, `run/`, `dashboard/`, `tests/` alat
 | `input/` | az eredeti angol VO, bájtra azonos a VPK-val (12 728 fájl) |
 | `rvc/dataset/`, `rvc/models/` | beszélőnkénti tanítóadat (a 9 zsoldosnál `<név>_human` / `<név>_robot` szétválasztva); a kész modellek (`model.pth`, `index.faiss`, `provenance.txt`) |
 | `v3/` | **a generálás hangja**: `raw/<A–O>/`, `converted/<A–O>/`, `final/<A–O>/`, `mastered/<A–O>/` (`<beszélő>/<klip>.wav`), `batches/<köteg>/` (lépésjelzők, `tts.json`, `gate.json`, `entries.json`), `eq/` (beszélőnkénti mastering-EQ) |
-| `v3r1/` | az **R1 javítás hangja**, ugyanazzal a felépítéssel (`raw/<A–V>/`, `converted/`, `final/`, `mastered/`, `batches/r1-<beszélő>-NNN/`); a `$STATE/repair/active.json` rendeli a klipekhez, a v3 take-jeihez nem nyúl |
+| `v3r1/`, `v3r2/`, `v3u1/` | a javító körök hangja, ugyanazzal a felépítéssel (`raw/`, `converted/`, `final/`, `mastered/`, `batches/`): R1 `$DATA/v3r1` (kész), R2 `$DATA/v3r2`, U1 staged `$DATA/v3u1` (a `$STATE/repair/active.json` rendeli a klipekhez, a v3 take-jeihez nem nyúl) |
 | `preview/` | `finals/` = az 1. generációs preview-csomag; `boosted/` = a 2. generáció egyetlen készlete (ld. 4.7) |
 | `tts/`, `converted/`, `final/`, `mastered/`, `out/preview/` | a review-v2 hangkönyvtárai: a 2026-12-08-i tiszta lap kiürítette őket (üresek); a régi `out/preview` verziók is törölve |
-| `state/` | gépi állapot: `v3/` (`autopilot.json`, `ARMED`, `ALERT`, `plan.json` a fagyott kötegterv, `fixes.json` a javítókötegek, `swap_stats.json`, `backup/`), `repair/r1/` (R1: `autopilot.json`, `plan.json`, `rollback.json`, `PARTIAL`, `ARMED`, `backup/`, `dossier/`), `repair/active.json` (melyik klip takeje hol van), `lines.tsv` (per-sor tábla), `english.tsv` (Whisper), `tf2_phonemes_en.tsv` (hivatalos angol), `review/` (SQLite `review.db`, `candidates.json`, `emotion/`, `emotion_meter.tsv`, `line_audit.tsv`, `fix_work/`), `audit/` (egyediség-riport), `gpu_queue/` (a leváltott review-v2 sor jelzői), `log.txt` |
+| `state/` | gépi állapot: `v3/` (`autopilot.json`, `ARMED`, `ALERT`, `plan.json` a fagyott kötegterv, `fixes.json` a javítókötegek, `swap_stats.json`, `backup/`), `repair/r1/` (R1: `autopilot.json`, `plan.json`, `rollback.json`, `PARTIAL`, `ARMED`, `backup/`, `dossier/`), `repair/r2/` (R2: `requests.tsv`, `dossier/`), `repair/u1/` (U1: `candidates.json`, `plan.json`), `repair/active.json` (melyik klip takeje hol van), `lines.tsv` (per-sor tábla), `english.tsv` (Whisper), `tf2_phonemes_en.tsv` (hivatalos angol), `review/` (SQLite `review.db`, `candidates.json`, `emotion/`, `emotion_meter.tsv`, `line_audit.tsv`, `fix_work/`), `audit/` (egyediség-riport), `gpu_queue/` (a leváltott review-v2 sor jelzői), `log.txt` |
 | `dotnet-artifacts/` | a dashboard build-kimenete (a repóba nem kerül) |
 
 Mentés nincs: a 2026-12-02-i másolatot (`/project/tf2hu-backup`) az owner kérésére töröltük (2026-12-08). **Törölve:** az RVC tanítási logok és köztes checkpointok (a tanítás nem folytatható, újratanításhoz az `rvc/dataset`-ből kell újraépíteni), a régi közös zsoldosmodellek, az RVC epoch-snapshotok, a régi `out/preview` verziók, a `tts_staging`, a `fix_work/cands` és a `tts/*/_takes`; a `converted_v1` még megvan.
@@ -390,13 +397,14 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 |---|---|---|
 | V3.1 | 1. fázis: normál beszéd, fix ábécé-sorrend, soronként 15 take | **kész (251/251)** |
 | V3.2 | 2. fázis: a saját szövegű MvM robot-sorok (15 take, Drama 3, kapu) | **folyamatban (14/35, szünetel)** |
-| V3.3 | Owner meghallgatás a dashboardon generálás közben és után; új nézetek: „📄 Átiratok”, folyamat-oldal, 1./2. generációs lejátszás | **folyamatban** (6 410 zárolt gyártott klip, összesen 8 158 végleges, 1 170 nyitott elutasítás) |
-| V3.4 | A nyitott elutasítások javítása: **R1 kör** (klippenként 22 take: 10 szóváltozat × 2 érzelem-tag + a régi szöveg két újrarendezése, ismétlődés-kapu, külön gyökér, visszagörgethető); terv: [docs/REPAIR-R1.md](docs/REPAIR-R1.md) | **fut** (`./repair.sh start --partial`; a lánc kész és tesztelt, a szerzői szöveg 1 194/1 194 sor, 0 hiba; az 1. köteg `r1-administrator-000` kész: 24 klip lecserélve, 26 dup take félretéve; ~25–30 h GPU van hátra) |
+| V3.3 | Owner meghallgatás a dashboardon generálás közben és után; új nézetek: „📄 Átiratok”, folyamat-oldal, 1./2. generációs lejátszás | **folyamatban** (8 241 végleges: 6 493 elfogadott magyar + 1 748 angolul marad; 6 nyitott elutasítás) |
+| V3.4 | A nyitott elutasítások javítása: **R1 kör** (klippenként 22 take: 10 szóváltozat × 2 érzelem-tag + a régi szöveg két újrarendezése, ismétlődés-kapu, külön gyökér, visszagörgethető); terv: [docs/REPAIR-R1.md](docs/REPAIR-R1.md) | **kész (2026-12-16)**: 61/61 köteg, 1 194/1 194 klip lecserélve, 0 hibás köteg, 827 dup take félretéve; 4 klipnek nincs átment take (MB-0023, MB-0024, MERAS-0760, SCOUT-1554); owner: +83 elfogadva, 6 elutasítva |
+| R2 | **R2 kör**: az owner 6 konkrét kérése a javított klipekre (`agent/repair/r2/requests.tsv`: ADMIN-0075/0077, ADMIN-0114, ADMIN-0515, BLUTA-0081, BOMBI-0012), ugyanaz a javító lánc | **fut (indul)**: `./repair.sh start --round r2` (saját gyökér `$DATA/v3r2`, szerzői `translation/repair_r2/` készül, dosszié `$STATE/repair/r2/dossier`); az U1 után/vele párhuzamosan, egy GPU-feladat egyszerre |
 | V3.5 | 3. fázis: az elfogadott normál take-ekből származtatott MvM sorok (`./v3.sh derive`) | todo (**csak** ha minden elutasított klip ki van javítva; a `derive` addig visszautasít) |
 | V3.6 | Kódolás az eredeti formátumra és overlay-telepítés `tf/custom/tf2hu_hungarian_vo` alá; **telepítés előtt owner jóváhagyás** | todo |
 | V3.7 | **2. generációs utófeldolgozás** a jóváhagyott alapon (×1,40 hangerő, +8 dB basszus @110 Hz, limiter 0,97) és a jóváhagyott enyhe **visszhang** az administrator, bombinomicon, redmond, blutarch és mann_brothers klipjeire (ld. 4.7) | **folyamatban**: az alap és a **visszhang baseline** is jóváhagyva (owner, 2026-12-16; `mapping/gen2_baseline.json`, `mapping/gen2_effects.json`), a preview-csomagban él (1 072 klip echo-val); a végleges build/telepítés minden végleges klipre csak az R1/U1 körök után, owner jóváhagyással, a V3.6 előtt |
 | V3.8 | Preview mod a játékban (elfogadott magyar klipek, a többi angol) | **kész**: 6 410 klip telepítve a `tf/custom/tf2hu_preview_vo/` alá (2026-12-15 06:26, `run.preview_finals --status`) |
-| V3.9 | **Egyediség**: beszélőn belüli ismétlődő mondatok és a beszélők közti szó-tikek csökkentése ([docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md), `run.repair_u_select`, `python -m run.accepted_audit`) | **folyamatban**: a szerzés kész (710/710 klip, 38 fájl, 0 hiba); a renderelés staged körként (`./repair.sh start --round u1`, 20 take/klip) az R1 után indul, a zárolt klipek cseréje csak az owner szavára történik (`unfinalize` + váltás) |
+| V3.9 | **Egyediség**: beszélőn belüli ismétlődő mondatok és a beszélők közti szó-tikek csökkentése ([docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md), `run.repair_u_select`, `python -m run.accepted_audit`) | **fut**: a szerzői szöveg kész (710/710 klip, 38 fájl, 0 hiba); a staged renderelés 2026-12-16 07:34 óta fut (`./repair.sh start --round u1`: 43 köteg / 14 200 take, 20 take/klip, `$DATA/v3u1`; a jelöltek csak a `$STATE/repair/u1/candidates.json`-ba kerülnek, a véglegesek érintetlenek); a zárolt klipek cseréje csak az owner szavára történik (`unfinalize` + váltás) |
 | R.2 | A teljes újraépítés nulláról; a `rebuild.sh` frissítése a v3-ra | todo |
 | T.1 | A `line_audit.tsv` jelöltjei (hivatalos angol vs fordítás), SPY-0261 `rvc_only` | todo |
 
