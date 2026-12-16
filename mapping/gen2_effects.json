@@ -1,7 +1,15 @@
 {
- "note": "Optional effects on top of the 2nd-generation baseline (run.preview_finals --build --boost --echo). The mild echo/reverb of the plan (README 4.7, task V3.7) for the speakers whose voice is a room/PA/machine: the loudness and bass are the approved baseline, the echo is added before the limiter. Rendered from the 1st-gen masters like every 2nd gen.",
+ "note": "Echo BASELINE (owner approved 2026-12-16 after listening to the 2nd gen of administrator, bombinomicon, redmond, blutarch, mann_brothers): the mild echo on top of the 2nd-generation loudness/bass baseline. Future experiments start from these values and are rendered from the 1st-gen masters like every 2nd gen (run.preview_finals --build --boost --echo).",
  "echo": {
-  "speakers": ["administrator", "bombinomicon", "redmond", "blutarch", "mann_brothers"],
+  "speakers": [
+   "administrator",
+   "bombinomicon",
+   "redmond",
+   "blutarch",
+   "mann_brothers"
+  ],
   "filter": "aecho=0.85:0.9:75|150:0.28|0.14"
- }
+ },
+ "approved_by": "owner",
+ "approved_at": "2026-12-16"
 }
