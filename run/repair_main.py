@@ -102,11 +102,18 @@ def check_command(env: Env, files: list[str], root: Path) -> list[str]:
     the loop through newly SWAP words. The owner-mandated words (allowed_words.txt) pass as --allow."""
     allow = allowed_words(env)
     allow_args = ["--allow", ",".join(allow)] if allow else []
+    rate_args = []
+    rate_file = env.rstate / "max_rate.txt"                     # the owner's syllable-rate ceiling (repair_check --max-rate)
+    if rate_file.is_file():
+        try:
+            rate_args = ["--max-rate", str(float(rate_file.read_text(encoding="utf-8").strip()))]
+        except ValueError:
+            rate_args = []
     if env.staged or env.round_id != "r1":                      # U1 / R2: their own dossier (authored against the live dictionary)
-        return [sys.executable, "-m", "run.repair_check", *files, "--dossier", str(env.rstate / "dossier"), *allow_args]
+        return [sys.executable, "-m", "run.repair_check", *files, "--dossier", str(env.rstate / "dossier"), *allow_args, *rate_args]
     authoring_dict = Path(root) / "mapping" / "pron_dictionary.r1_authoring.tsv"
     dict_args = ["--dict", str(authoring_dict)] if authoring_dict.is_file() else []
-    return [sys.executable, "-m", "run.repair_check", *files, *dict_args, *allow_args]
+    return [sys.executable, "-m", "run.repair_check", *files, *dict_args, *allow_args, *rate_args]
 
 
 def authored_rows(env: Env) -> dict[str, dict]:

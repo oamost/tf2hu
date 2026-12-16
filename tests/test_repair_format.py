@@ -76,6 +76,34 @@ def test_timing_limit_is_the_original_low_threshold():
     assert any("syllables/s" in e for e in errs)
 
 
+def test_max_rate_only_relaxes_the_syllable_limit():
+    mid = "Ez egy hosszú mondat amelyet még el lehet mondani gyorsan."      # 18 syllables / 3.0 s = 6.0
+    high = "Ez egy rendkívül hosszú és bonyolult mondat amelyet senki sem tud ilyen gyorsan elmondani."
+    assert 4.5 < rf.syllables(mid) / CTX["dur"] <= 7.0 and rf.syllables(high) / CTX["dur"] > 7.0
+    mid_row, high_row = row(variants=TEN[:9] + [mid]), row(variants=TEN[:9] + [high])
+    assert any("syllables/s" in e for e in rc.check_row(mid_row, CTX))                     # the default limit is 4.5
+    assert rc.check_row(mid_row, {**CTX, "max_rate": 7.0}) == []                           # the owner's max-rate relaxes it
+    assert any("syllables/s" in e for e in rc.check_row(high_row, {**CTX, "max_rate": 7.0}))   # above it: still an error
+    assert rc.check_row(high_row, {**CTX, "max_rate": 20.0}) == []                         # relax only: a higher flag allows more
+
+
+def test_main_max_rate_flag_reaches_the_rows(tmp_path, monkeypatch):
+    from common import paths as cpaths
+    monkeypatch.setattr(cpaths, "STATE", tmp_path / "state")
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / "lines.tsv").write_text("id\tpath\tspeaker\trule\tcategory\thungarian\n", encoding="utf-8")
+    dossier = tmp_path / "dossier"
+    dossier.mkdir()
+    (dossier / "engineer.tsv").write_text("id\tspeaker\tdur\thu\tmissed\nE-1\tengineer\t3.0\tValami más szöveg.\t\n", encoding="utf-8")
+    mid = "Ez egy hosszú mondat amelyet még el lehet mondani gyorsan."
+    auth = tmp_path / "auth.tsv"
+    auth.write_text(rf.dump_line(row(variants=TEN[:9] + [mid])) + "\n", encoding="utf-8")
+    empty = tmp_path / "empty.tsv"
+    empty.write_text("word\tverdict\tp_measured\tevidence\n", encoding="utf-8")
+    assert rc.main([str(auth), "--dossier", str(dossier), "--dict", str(empty)]) == 1      # 6.0 syllables/s > 4.5
+    assert rc.main([str(auth), "--dossier", str(dossier), "--dict", str(empty), "--max-rate", "7"]) == 0
+
+
 def test_heavily_missed_words_are_forbidden():
     ctx = {**CTX, "missed": {"szöveg": 9}}
     assert any("szöveg" in e and "missed" in e for e in rc.check_row(row(), ctx))

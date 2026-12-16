@@ -87,6 +87,8 @@ def check_row(row: dict, ctx: dict) -> list[str]:
     dur = ctx.get("dur")
     if dur:
         limit = limit_for(ctx.get("current_rate"))
+        if ctx.get("max_rate"):                                     # --max-rate only relaxes the limit, never tightens it
+            limit = max(limit, float(ctx["max_rate"]))
         for i, v in enumerate(variants, 1):
             rate = rf.syllables(v) / dur
             if rate > limit:
@@ -131,7 +133,7 @@ def _load_dict(path: Path) -> dict[str, tuple[str, str]]:
 
 
 def contexts(rows_by_id: dict, speaker_texts: dict, dossier: dict, dictionary: dict, tags: set, wstats: dict | None = None,
-             allow=frozenset()) -> dict[str, dict]:
+             allow=frozenset(), max_rate: float | None = None) -> dict[str, dict]:
     """{id: ctx} for every authored id: the dossier facts plus the texts of all OTHER lines of the same speaker."""
     out = {}
     for cid, d in dossier.items():
@@ -145,13 +147,15 @@ def contexts(rows_by_id: dict, speaker_texts: dict, dossier: dict, dictionary: d
         own = rf.norm(d.get("hu", ""))
         others = {t for t, ids in speaker_texts.get(d["speaker"], {}).items() if t and (t != own or len(ids) > 1) and any(i != cid for i in ids)}
         out[cid] = {"dur": dur, "current_rate": cur, "missed": missed, "other_texts": others, "dict": dictionary, "allowed_tags": tags,
-                    "wstats": wstats or {}, "allow": allow}
+                    "wstats": wstats or {}, "allow": allow, "max_rate": max_rate}
     return out
 
 
-def check_files(files: list[Path], dossier_dir: Path, lines_tsv: Path, dict_path: Path, allow=frozenset()) -> tuple[int, int, int]:
+def check_files(files: list[Path], dossier_dir: Path, lines_tsv: Path, dict_path: Path, allow=frozenset(),
+                max_rate: float | None = None) -> tuple[int, int, int]:
     """Check the files against the real data; prints problems; returns (rows, errors, warnings).
-    ``allow`` = the words the owner mandated (exempt from the per-word errors, the warnings stay)."""
+    ``allow`` = the words the owner mandated (exempt from the per-word errors, the warnings stay).
+    ``max_rate`` = the owner's syllable-rate ceiling (relaxes LOW_LIMIT for every row when it is higher)."""
     dossier = {}
     for f in Path(dossier_dir).glob("*.tsv"):
         for r in csv.DictReader(f.open(encoding="utf-8"), delimiter="\t"):
@@ -164,7 +168,7 @@ def check_files(files: list[Path], dossier_dir: Path, lines_tsv: Path, dict_path
             speaker_texts[r["speaker"]][rf.norm(r.get("hungarian", ""))].append(k)
     from run import repair_wordstats
     ctxs = contexts({}, speaker_texts, dossier, _load_dict(dict_path), allowed_tags(),
-                    repair_wordstats.load(Path(dossier_dir).parent / "word_stats.tsv"), allow=allow)
+                    repair_wordstats.load(Path(dossier_dir).parent / "word_stats.tsv"), allow=allow, max_rate=max_rate)
     n_rows = n_err = n_warn = 0
     firsts: dict[tuple[str, str], str] = {}
     seen: set[str] = set()
@@ -204,12 +208,14 @@ def main(argv=None) -> int:
                     help="the pronunciation dictionary to check against (the r1 authoring texts use a frozen copy)")
     ap.add_argument("--allow", action="append", default=[], metavar="WORD[,WORD...]",
                     help="owner-mandated words exempt from the per-word errors (comma separated, may be given several times)")
+    ap.add_argument("--max-rate", type=float, default=None, metavar="X",
+                    help="syllables per second: relax the per-variant limit to at least X (never tightens it)")
     args = ap.parse_args(argv)
     files = list(args.files)
     if args.all:
         files += sorted((Path(__file__).resolve().parents[1] / "translation" / "repair_r1").glob("*.tsv"))
     allow = {w for group in args.allow for w in (rf.norm(part) for part in group.split(",")) if w}
-    rows, errs, warns = check_files(files, args.dossier, paths.STATE / "lines.tsv", args.dict, allow)
+    rows, errs, warns = check_files(files, args.dossier, paths.STATE / "lines.tsv", args.dict, allow, max_rate=args.max_rate)
     print(f"{rows} rows, {errs} errors, {warns} warnings")
     return 1 if errs else 0
 

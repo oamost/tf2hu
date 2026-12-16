@@ -147,6 +147,19 @@ def test_check_command_passes_the_owner_mandated_words(tmp_path):
     assert rm.check_command(env, ["a.tsv"], tmp_path)[-2:] == ["--allow", "őrgépágyú,adagoló,teleport"]
 
 
+def test_check_command_passes_the_owner_max_rate(tmp_path):
+    env = env_for(tmp_path)
+    assert "--max-rate" not in rm.check_command(env, ["a.tsv"], tmp_path)          # no max_rate.txt: nothing appended
+    env.rstate.mkdir(parents=True, exist_ok=True)
+    (env.rstate / "max_rate.txt").write_text("7\n", encoding="utf-8")
+    cmd = rm.check_command(env, ["a.tsv"], tmp_path)
+    assert cmd[-2:] == ["--max-rate", "7.0"]
+    env.round_id = "r2"                                                           # every round passes it through
+    assert rm.check_command(env, ["a.tsv"], tmp_path)[-2:] == ["--max-rate", "7.0"]
+    (env.rstate / "max_rate.txt").write_text("not a number\n", encoding="utf-8")
+    assert "--max-rate" not in rm.check_command(env, ["a.tsv"], tmp_path)
+
+
 def test_text_ready_of_a_staged_round_uses_its_own_dossier_and_the_live_dictionary(tmp_path, monkeypatch):
     staged = tmp_path / "u1" / "candidates.json"
     env = rm.Env(rstate=tmp_path / "u1", active_dir=tmp_path, root=tmp_path / "v3u1", v3_root=tmp_path / "v3", v3_mk=tmp_path / "mk",
