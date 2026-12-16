@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -87,15 +88,25 @@ def clean_files(env: Env) -> list[Path]:
     return sorted(root / f for f in tracked if f.endswith(".tsv") and f not in bad)
 
 
+def allowed_words(env: Env) -> list[str]:
+    """The owner-mandated words of the round: one comma-/newline-separated list in <rstate>/allowed_words.txt (repair_check --allow)."""
+    f = env.rstate / "allowed_words.txt"
+    if not f.is_file():
+        return []
+    return [w.strip() for w in re.split(r"[,\n]", f.read_text(encoding="utf-8")) if w.strip()]
+
+
 def check_command(env: Env, files: list[str], root: Path) -> list[str]:
     """The repair_check command of the text gate. A staged round (U1) checks against its OWN dossier with the live dictionary
     (its texts were authored against it); R1 keeps the frozen authoring dictionary, so a refresh of the live one cannot halt
-    the loop through newly SWAP words."""
+    the loop through newly SWAP words. The owner-mandated words (allowed_words.txt) pass as --allow."""
+    allow = allowed_words(env)
+    allow_args = ["--allow", ",".join(allow)] if allow else []
     if env.staged or env.round_id != "r1":                      # U1 / R2: their own dossier (authored against the live dictionary)
-        return [sys.executable, "-m", "run.repair_check", *files, "--dossier", str(env.rstate / "dossier")]
+        return [sys.executable, "-m", "run.repair_check", *files, "--dossier", str(env.rstate / "dossier"), *allow_args]
     authoring_dict = Path(root) / "mapping" / "pron_dictionary.r1_authoring.tsv"
     dict_args = ["--dict", str(authoring_dict)] if authoring_dict.is_file() else []
-    return [sys.executable, "-m", "run.repair_check", *files, *dict_args]
+    return [sys.executable, "-m", "run.repair_check", *files, *dict_args, *allow_args]
 
 
 def authored_rows(env: Env) -> dict[str, dict]:

@@ -136,6 +136,17 @@ def test_check_command_uses_the_frozen_dictionary_only_when_it_exists(tmp_path):
     assert rm.check_command(env, files, tmp_path)[-1] == "a.tsv"                    # no dict: repair_check's live default
 
 
+def test_check_command_passes_the_owner_mandated_words(tmp_path):
+    env = env_for(tmp_path)
+    assert "--allow" not in rm.check_command(env, ["a.tsv"], tmp_path)             # no allowed_words.txt: nothing appended
+    env.rstate.mkdir(parents=True, exist_ok=True)
+    (env.rstate / "allowed_words.txt").write_text("őrgépágyú, adagoló\nteleport\n", encoding="utf-8")
+    cmd = rm.check_command(env, ["a.tsv"], tmp_path)
+    assert cmd[-2:] == ["--allow", "őrgépágyú,adagoló,teleport"]
+    env.round_id = "r2"                                                           # every round passes it through
+    assert rm.check_command(env, ["a.tsv"], tmp_path)[-2:] == ["--allow", "őrgépágyú,adagoló,teleport"]
+
+
 def test_text_ready_of_a_staged_round_uses_its_own_dossier_and_the_live_dictionary(tmp_path, monkeypatch):
     staged = tmp_path / "u1" / "candidates.json"
     env = rm.Env(rstate=tmp_path / "u1", active_dir=tmp_path, root=tmp_path / "v3u1", v3_root=tmp_path / "v3", v3_mk=tmp_path / "mk",

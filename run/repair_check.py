@@ -47,8 +47,10 @@ def limit_for(current_rate: float | None) -> float:
 
 
 def check_row(row: dict, ctx: dict) -> list[str]:
-    """Hard errors of one authoring row; ``ctx`` = dur, current_rate, missed {word: n}, other_texts {norm}, dict {word: (verdict, p)}, allowed_tags."""
+    """Hard errors of one authoring row; ``ctx`` = dur, current_rate, missed {word: n}, other_texts {norm}, dict {word: (verdict, p)},
+    allowed_tags, and optionally allow = the owner-mandated words exempt from the per-word errors."""
     errs: list[str] = []
+    allow = ctx.get("allow") or ()
     variants = row.get("variants", [])
     if len(variants) != rf.VARIANTS:
         errs.append(f"need exactly 10 variants (got {len(variants)})")
@@ -91,6 +93,8 @@ def check_row(row: dict, ctx: dict) -> list[str]:
                 errs.append(f"variant {i}: {rate:.2f} syllables/s > {limit:.1f} (original {dur:.2f} s)")
     for i, v in enumerate(variants, 1):
         for w in dict.fromkeys(rf.norm(v).split()):
+            if w in allow:                                          # the owner mandated the word: warn, never error
+                continue
             if ctx["missed"].get(w, 0) >= MISSED_FORBIDDEN and not _is_name(ctx["dict"].get(w)):
                 errs.append(f"variant {i}: word '{w}' was missed in {ctx['missed'][w]}/10 old takes (Drama 3 cannot say it)")
             n, h = ctx.get("wstats", {}).get(w, (0, 0))
@@ -126,7 +130,8 @@ def _load_dict(path: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
-def contexts(rows_by_id: dict, speaker_texts: dict, dossier: dict, dictionary: dict, tags: set, wstats: dict | None = None) -> dict[str, dict]:
+def contexts(rows_by_id: dict, speaker_texts: dict, dossier: dict, dictionary: dict, tags: set, wstats: dict | None = None,
+             allow=frozenset()) -> dict[str, dict]:
     """{id: ctx} for every authored id: the dossier facts plus the texts of all OTHER lines of the same speaker."""
     out = {}
     for cid, d in dossier.items():
@@ -139,12 +144,14 @@ def contexts(rows_by_id: dict, speaker_texts: dict, dossier: dict, dictionary: d
                 missed[w] = int(n)
         own = rf.norm(d.get("hu", ""))
         others = {t for t, ids in speaker_texts.get(d["speaker"], {}).items() if t and (t != own or len(ids) > 1) and any(i != cid for i in ids)}
-        out[cid] = {"dur": dur, "current_rate": cur, "missed": missed, "other_texts": others, "dict": dictionary, "allowed_tags": tags, "wstats": wstats or {}}
+        out[cid] = {"dur": dur, "current_rate": cur, "missed": missed, "other_texts": others, "dict": dictionary, "allowed_tags": tags,
+                    "wstats": wstats or {}, "allow": allow}
     return out
 
 
-def check_files(files: list[Path], dossier_dir: Path, lines_tsv: Path, dict_path: Path) -> tuple[int, int, int]:
-    """Check the files against the real data; prints problems; returns (rows, errors, warnings)."""
+def check_files(files: list[Path], dossier_dir: Path, lines_tsv: Path, dict_path: Path, allow=frozenset()) -> tuple[int, int, int]:
+    """Check the files against the real data; prints problems; returns (rows, errors, warnings).
+    ``allow`` = the words the owner mandated (exempt from the per-word errors, the warnings stay)."""
     dossier = {}
     for f in Path(dossier_dir).glob("*.tsv"):
         for r in csv.DictReader(f.open(encoding="utf-8"), delimiter="\t"):
@@ -157,7 +164,7 @@ def check_files(files: list[Path], dossier_dir: Path, lines_tsv: Path, dict_path
             speaker_texts[r["speaker"]][rf.norm(r.get("hungarian", ""))].append(k)
     from run import repair_wordstats
     ctxs = contexts({}, speaker_texts, dossier, _load_dict(dict_path), allowed_tags(),
-                    repair_wordstats.load(Path(dossier_dir).parent / "word_stats.tsv"))
+                    repair_wordstats.load(Path(dossier_dir).parent / "word_stats.tsv"), allow=allow)
     n_rows = n_err = n_warn = 0
     firsts: dict[tuple[str, str], str] = {}
     seen: set[str] = set()
@@ -195,11 +202,14 @@ def main(argv=None) -> int:
     ap.add_argument("--dossier", type=Path, default=paths.STATE / "repair" / "r1" / "dossier")
     ap.add_argument("--dict", type=Path, default=Path(__file__).resolve().parents[1] / "mapping" / "pron_dictionary.tsv",
                     help="the pronunciation dictionary to check against (the r1 authoring texts use a frozen copy)")
+    ap.add_argument("--allow", action="append", default=[], metavar="WORD[,WORD...]",
+                    help="owner-mandated words exempt from the per-word errors (comma separated, may be given several times)")
     args = ap.parse_args(argv)
     files = list(args.files)
     if args.all:
         files += sorted((Path(__file__).resolve().parents[1] / "translation" / "repair_r1").glob("*.tsv"))
-    rows, errs, warns = check_files(files, args.dossier, paths.STATE / "lines.tsv", args.dict)
+    allow = {w for group in args.allow for w in (rf.norm(part) for part in group.split(",")) if w}
+    rows, errs, warns = check_files(files, args.dossier, paths.STATE / "lines.tsv", args.dict, allow)
     print(f"{rows} rows, {errs} errors, {warns} warnings")
     return 1 if errs else 0
 

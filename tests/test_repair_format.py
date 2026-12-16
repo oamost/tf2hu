@@ -115,6 +115,39 @@ def test_our_own_measurement_overrides_an_old_swap_verdict():
     assert any("SWAP" in e for e in rc.check_row(row(), ctx))
 
 
+def test_an_owner_mandated_word_is_exempt_from_the_swap_error():
+    ctx = {**CTX, "dict": {"szöveg": ("SWAP", "0.30")}}
+    assert any("SWAP" in e for e in rc.check_row(row(), ctx))           # without the allow list it is an error
+    assert rc.check_row(row(), {**ctx, "allow": {"szöveg"}}) == []
+
+
+def test_an_owner_mandated_word_is_exempt_from_the_missed_error():
+    ctx = {**CTX, "missed": {"szöveg": 9}}
+    assert any("missed" in e for e in rc.check_row(row(), ctx))
+    assert rc.check_row(row(), {**ctx, "allow": {"szöveg"}}) == []
+    ctx = {**CTX, "wstats": {"szöveg": (40, 8)}}                        # the heard-in-only error too
+    assert any("heard in only" in e for e in rc.check_row(row(), ctx))
+    assert rc.check_row(row(), {**ctx, "allow": {"szöveg"}}) == []
+
+
+def test_main_allow_flag_exempts_the_words(tmp_path, monkeypatch):
+    from common import paths as cpaths
+    monkeypatch.setattr(cpaths, "STATE", tmp_path / "state")
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / "lines.tsv").write_text("id\tpath\tspeaker\trule\tcategory\thungarian\n", encoding="utf-8")
+    dossier = tmp_path / "dossier"
+    dossier.mkdir()
+    (dossier / "engineer.tsv").write_text("id\tspeaker\tdur\thu\tmissed\nE-1\tengineer\t3.0\tValami más szöveg.\t\n", encoding="utf-8")
+    auth = tmp_path / "auth.tsv"
+    auth.write_text(rf.dump_line(row()) + "\n", encoding="utf-8")
+    swap = tmp_path / "swap.tsv"
+    swap.write_text("word\tverdict\tp_measured\tevidence\nszöveg\tSWAP\t0.30\t\n", encoding="utf-8")
+    assert rc.main([str(auth), "--dossier", str(dossier), "--dict", str(swap)]) == 1      # the SWAP word is reported
+    assert rc.main([str(auth), "--dossier", str(dossier), "--dict", str(swap), "--allow", "szöveg"]) == 0
+    assert rc.main([str(auth), "--dossier", str(dossier), "--dict", str(swap), "--allow", "más", "--allow", "SZÖVEG"]) == 0
+    assert rc.main([str(auth), "--dossier", str(dossier), "--dict", str(swap), "--allow", "más", "--allow", "egy"]) == 1  # not the SWAP word
+
+
 def test_main_dict_flag_selects_the_dictionary(tmp_path, monkeypatch):
     from common import paths as cpaths
     monkeypatch.setattr(cpaths, "STATE", tmp_path / "state")
