@@ -111,5 +111,20 @@ def step_ready(rc: RepairCtx):
 
 def make_steps(rc: RepairCtx) -> dict[str, Callable[[Batch, Path], None]]:
     c = rc.ctx
-    return {"tts": step_tts(rc), "gate": step_gate(rc), "rvc": v3_steps.step_rvc(c), "iso": v3_steps.step_iso(c),
+    from run import repair_two_voice
+
+    normal = {"tts": step_tts(rc), "gate": step_gate(rc), "rvc": v3_steps.step_rvc(c), "iso": v3_steps.step_iso(c)}
+
+    def dispatch(name: str):
+        plain = normal[name]
+        split = getattr(repair_two_voice, f"step_{name}")(c)
+
+        def run(batch: Batch, wd: Path) -> None:
+            if repair_two_voice.is_two_voice(c, batch):
+                split(batch, wd)
+            else:
+                plain(batch, wd)
+        return run
+
+    return {**{name: dispatch(name) for name in normal},
             "master": v3_steps.step_master(c), "measure": step_measure(rc), "ready": step_ready(rc)}
