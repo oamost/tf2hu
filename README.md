@@ -3,13 +3,13 @@
 **Cél:** a TF2 teljes angol hanganyagának jó minőségű, autentikus magyar szinkronja, amely megőrzi az eredeti karakterek lelkét, hangulatát és dinamikáját
 (prozódia, időzítés, humor, hangszín).
 
-> **Állapot dióhéjban (2026-12-16)**
+> **Állapot dióhéjban (2026-12-17)**
 >
-> - **Az U1 staged render FUT** (07:34 óta, `./repair.sh status --round u1`): 32/43 köteg kész (552/710 klip), gyökér `$DATA/v3u1`; a jelöltek csak a `$STATE/repair/u1/candidates.json`-ba kerülnek, a véglegesek érintetlenek.
+> - **Az U1 staged render FUT** (07:34 óta, `./repair.sh status --round u1`): 36/43 köteg kész (633/710 klip), gyökér `$DATA/v3u1`; a jelöltek csak a `$STATE/repair/u1/candidates.json`-ba kerülnek, a véglegesek érintetlenek.
 > - **Az R1 javító kör KÉSZ:** 61/61 köteg, 1 194/1 194 klip lecserélve, 0 hibás köteg; 827 ismétlődő take félretéve, 4 klipnek nincs átment take (MB-0023, MB-0024, MERAS-0760, SCOUT-1554). Az owner 83 klipet elfogadott (+83), 6-ot elutasított megjegyzéssel (lásd R2).
-> - **Az R2 szerzés KÉSZ:** mind az 57 nyitott elutasítás szerzőzve (86 sor, 14 fájl a `translation/repair_r2/`-ben, `repair_check`: 86 rows, 0 errors, 371 warnings); saját gyökér `$DATA/v3r2`, renderelés az U1 után (egy GPU-feladat egyszerre). Az MB-0007 két-hangos klip szegmensenkénti renderelése (`run/repair_two_voice.py`) kész (`a03fa07`, 865 teszt); a render az U1 után indul (8 új köteg / 44 klip). A v3 pipeline szünetel (2. fázis **14/35**; folytatás csak az owner szavára: `./v3.sh resume`).
-> - **Kész:** az 1. fázis (251/251 köteg), az R1 kör, az U1 szerzői szöveg (710/710 klip) és az R2 szöveg (57/57 klip). **Folyamatban:** az U1 renderelés, az R2 renderelés előkészítése, utána az owner meghallgatása.
-> - Összesen **8 893 végleges** sor (7 137 elfogadott magyar + 1 756 „angolul marad”), **57 nyitott elutasítás** (az owner R2 kérései, mind szerzőzve). A preview csomag **7 137 klip** (hash 58fd1e6f13e50462).
+> - **Az R2 szerzés KÉSZ:** mind a 63 nyitott elutasítás szerzőzve (92 sor, 14 fájl a `translation/repair_r2/`-ben, `repair_check`: 92 rows, 0 errors, 404 warnings); 2. hullám: SOLDI-1086, SCOUT-1079/1087/1186, SNIPE-1189/1079. Saját gyökér `$DATA/v3r2`, renderelés az U1 után (egy GPU-feladat egyszerre): 7 kész köteg (42 klip) + 11 új köteg (50 klip). Az MB-0007 két-hangos klip szegmensenkénti renderelése (`run/repair_two_voice.py`) kész (`a03fa07`, 865 teszt). A v3 pipeline szünetel (2. fázis **14/35**; folytatás csak az owner szavára: `./v3.sh resume`).
+> - **Kész:** az 1. fázis (251/251 köteg), az R1 kör, az U1 szerzői szöveg (710/710 klip) és az R2 szöveg (63/63 klip). **Folyamatban:** az U1 renderelés, az R2 renderelés előkészítése, utána az owner meghallgatása.
+> - Összesen **9 118 végleges** sor (7 362 elfogadott magyar + 1 756 „angolul marad”), **63 nyitott elutasítás** (az owner R2 kérései, mind szerzőzve). A preview csomag **7 137 klip** (hash 58fd1e6f13e50462; a 225 új végleges még nincs benne).
 > - A 2. generációs alap (×1,40 hangerő, +8 dB basszus @110 Hz, limiter 0,97) és a **visszhang baseline** (5 beszélő) is jóváhagyva (owner, 2026-12-16; ld. 4.7).
 > - **Hátra:** U1/R2 lezárása és review, a 2. fázis folytatása, 3. fázis (származtatott MvM), az ismétlődések cseréje ([docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md)), kódolás és telepítés (ez előtt owner jóváhagyás kell).
 
@@ -66,9 +66,9 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 | Származtatott MvM (3. fázis, nincs a tervben) | **2 592 sor**: új Drama 3 vagy kapu nélkül, elfogadott normál take-ből robot-RVC-vel és masteringgel |
 | Elkészült klip (masteringgel) | **7 978** (2026-12-15 06:36-i mérés, az R1 24 javított klipjével; az R1 és az U1 óta nem újraszámolva) |
 | Ebből zárolt (végleges, SHA-256) | **6 778** (2026-12-15 06:36-i mérés; azóta +83 elfogadott R1-take zárolva) |
-| Nyitott owner-elutasítás | **57** (az R2 kérések, mind szerzőzve; az R1 lezárása után 0, kiindulás 1 194) |
+| Nyitott owner-elutasítás | **63** (az R2 kérések, mind szerzőzve; az R1 lezárása után 0, kiindulás 1 194) |
 | Kész, de még nem hallgatott (szürke) | **30** (2026-12-15 06:36-i mérés: 24 az R1-ben újragyártott, 6 pyro MvM) |
-| Véglegesített sorok összesen | **8 893** (7 137 elfogadott magyar + 1 756 soha nem gyártott „angolul marad” sor) |
+| Véglegesített sorok összesen | **9 118** (7 362 elfogadott magyar + 1 756 soha nem gyártott „angolul marad” sor) |
 | Nem beszéd sorok klip-azonosító nélkül | ~30 |
 
 **2026-12-16:** a véglegesített és elutasítás számai a legfrissebbek (R1 lezárva, R2 kérések); a gyártott/zárolt/nem hallgatott sorok a 2026-12-15 06:36-i mérésből valók (az R1 első kötege után). A mátrix a lekérdezés pillanatát mutatja (`review.db`, `candidates.json`, `lines.tsv`, `plan.json`); hátralévő TTS = a v3 2. fázis (MvM) még nem gyártott klipjei (szünetel), az R1/R2/U1 körökről lásd a 7.5 szakaszt.

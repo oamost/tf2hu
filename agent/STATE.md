@@ -1,12 +1,12 @@
-# STATE (2026-12-16 ~23:45 CET)
+# STATE (2026-12-17 ~00:50 CET)
 
-## 2026-12-16 - owner hullám feldolgozva (23:45): finals 8 893, 57 nyitott elutasítás mind szerzőzve + két-hangos kód kész; U1 fut, R2 a watcher mögött
-- **Owner review-hullám:** +67 elfogadott klip véglegesítve (`finalize_v3 --all`; finals **8 893** = 7 137 elfogadott + 1 756 angolul marad; `--check`: 0 változás) és 1 új elutasítás (`SOLDI-0734`, "maradjon kém"; `reject_v3 --all` besorolta). Nyitott elutasítás **57** (56 R2 kérés + SOLDI-0734).
-- **R2 szerzés KÉSZ:** mind az 57 nyitott elutasítás szerzőzve: 86 sor, 14 fájl a `translation/repair_r2/`-ben, `repair_check --max-rate 7 --allow ...` -> `86 rows, 0 errors, 371 warnings`. Új: `soldier.00.tsv` (SOLDI-0734), `mann_brothers.00.tsv` (MB-0007, két-hangos).
+## 2026-12-17 - 2. owner hullám: finals 9 118, 63 nyitott elutasítás mind szerzőzve (92 sor); U1 36/43, R2 renderre vár
+- **Owner review-hullám 2 (00:34):** +225 elfogadott klip véglegesítve (`finalize_v3 --all`; finals **9 118** = 7 362 elfogadott + 1 756 angolul marad; `--check`: 0 változás) és +6 új elutasítás (`reject_v3 --all`; rejects 63). Nyitott elutasítás **63**, mind szerzőzve.
+- **6 új elutasítás szerzőzve:** `soldier.00.tsv` +1, `scout.00.tsv` +3, `sniper.00.tsv` +2 -> 92 sor, 14 fájl, `repair_check --max-rate 7 --allow ...` -> `92 rows, 0 errors, 404 warnings`. SOLDI-1086 "Őrgépágyú elől!", SCOUT-1079 "maradjon kém", SCOUT-1087 "maradjon ellenséges kém", SCOUT-1186 "maradjon a segíts, több emotion taggel" (3+3 tag), SNIPE-1189 "maradjon a bumm", SNIPE-1079 hum az "Olyan, mint karácsony reggel." elé (a "..." tiltott, ezért hmhmhmhm/hmmmm alak). `allowed_words.txt` 97 -> 102 (ellenséges, bumm, fejlövés, olyan, mint).
 - **Két-hangos MB-0007 KÉSZ (`a03fa07`):** `run/repair_two_voice.py` (szegmensenként Drama 3 a hang referenciájával, RVC `redmond`/`blutarch`, isolator, concat) + hook a `run/repair_steps.py`-ben (tts/gate/rvc/iso dispatcher, `seg_gate.json`); history `v3_two_voice_fix`. Tesztek: `tests/test_repair_two_voice.py` + `test_v3_two_voice_fix.py` + `test_repair_main.py` 35 passed, teljes `tests`: **865 passed**. Pusholva (`a03fa07`).
-- **U1 staged render FUT** (pid 2414581, 07:34 óta): 32/43 köteg kész (552/710 klip), gyökér `$DATA/v3u1`, staged (a véglegeshez nem nyúl).
-- **Preview:** újraépítve és telepítve a 67 új véglegessel: 7 137 klip (hash 58fd1e6f13e50462, `preview_finals --build --boost --echo --jobs 3` + `--install`).
-- **Következő:** U1 kész -> háttér-watcher (pid 952093) automatikusan indítja az R2 rendert (`./repair.sh start --round r2 --partial`; prepare 8 új köteget / 44 klipet fűz a 7 kész mellé), utána pron_refresh, v3 resume; `./v3.sh derive` csak 0 nyitott elutasítással (most 57).
+- **U1 staged render FUT** (pid 2414581, 07:34 óta): 36/43 köteg kész (633/710 klip), gyökér `$DATA/v3u1`, staged (a véglegeshez nem nyúl).
+- **Preview:** 7 137 klip (hash 58fd1e6f13e50462) a 67 új véglegessel; a 225 új végleges még nincs benne (újraépítés folyamatban / következő).
+- **Következő:** U1 kész -> háttér-watcher (pid 952093) indítja az R2 rendert (`./repair.sh start --round r2 --partial`; prepare 11 új köteget / 50 klipet fűz a 7 kész mellé), utána pron_refresh, v3 resume; `./v3.sh derive` csak 0 nyitott elutasítással (most 63).
 - Echo baseline és 2. gen alap jóváhagyva (`mapping/gen2_baseline.json`, `mapping/gen2_effects.json`); a végleges build/telepítés minden klipre az R1/U1/R2 után, owner jóváhagyással.
 - Kiejtési szótár: 3 276 `MEASURED_V3` sor; az új take-ek után `python -m run.pron_refresh --apply`.
 - v3: 2. fázis SZÜNETEL 14/35; a pipeline és a GPU csak az owner szavára (`./v3.sh start|pause`); dashboard csak kérésre (`./review.sh start`).

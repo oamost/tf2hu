@@ -1,2 +1,3 @@
 id	variants	tags1	tags2	kind	note
 SOLDI-0734	Kém, hé! || Egy kém! || Az a kém! || Ott a kém! || Kém van ott! || Nézd, kém! || Kém, ott! || Kém, erre! || Kém, megvan! || Ott egy kém!	[angry][shouting]	[determined][shouting]	emo pron	Owner: maradjon kém (the word kém must stay, R1 variants replaced it)
+SOLDI-1086	Őrgépágyú elől! || Elől őrgépágyú! || Itt az őrgépágyú! || Ott az őrgépágyú! || Őrgépágyú van ott! || Őrgépágyú, ott van! || Nézd, őrgépágyú! || Őrgépágyú felénk! || Őrgépágyú ránk lő! || Hé, őrgépágyú!	[determined][shouting]	[angry][shouting][emphasis]	emo pron	Owner: legyen "Őrgépágyú elől!". Az őrgépágyú az owner szava (allowed); max 6 szótag (0,9 s, 7/s); a régi puszta 'Őrgépágyú.' ütközött.
