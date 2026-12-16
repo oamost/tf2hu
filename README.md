@@ -5,7 +5,7 @@
 
 > **Állapot dióhéjban (2026-12-17)**
 >
-> - **Az U1 staged render FUT** (07:34 óta, `./repair.sh status --round u1`): 36/43 köteg kész (633/710 klip), gyökér `$DATA/v3u1`; a jelöltek csak a `$STATE/repair/u1/candidates.json`-ba kerülnek, a véglegesek érintetlenek.
+> - **Az U1 staged render SZÜNETEL** (owner kérés, 2026-12-17 00:42; `./repair.sh status --round u1`): 36/43 köteg kész (633/710 klip), gyökér `$DATA/v3u1`; a loop és a watcher leállítva, GPU szabad; a jelöltek csak a `$STATE/repair/u1/candidates.json`-ba kerülnek, a véglegesek érintetlenek.
 > - **Az R1 javító kör KÉSZ:** 61/61 köteg, 1 194/1 194 klip lecserélve, 0 hibás köteg; 827 ismétlődő take félretéve, 4 klipnek nincs átment take (MB-0023, MB-0024, MERAS-0760, SCOUT-1554). Az owner 83 klipet elfogadott (+83), 6-ot elutasított megjegyzéssel (lásd R2).
 > - **Az R2 szerzés KÉSZ:** mind a 63 nyitott elutasítás szerzőzve (92 sor, 14 fájl a `translation/repair_r2/`-ben, `repair_check`: 92 rows, 0 errors, 404 warnings); 2. hullám: SOLDI-1086, SCOUT-1079/1087/1186, SNIPE-1189/1079. Saját gyökér `$DATA/v3r2`, renderelés az U1 után (egy GPU-feladat egyszerre): 7 kész köteg (42 klip) + 11 új köteg (50 klip). Az MB-0007 két-hangos klip szegmensenkénti renderelése (`run/repair_two_voice.py`) kész (`a03fa07`, 865 teszt). A v3 pipeline szünetel (2. fázis **14/35**; folytatás csak az owner szavára: `./v3.sh resume`).
 > - **Kész:** az 1. fázis (251/251 köteg), az R1 kör, az U1 szerzői szöveg (710/710 klip) és az R2 szöveg (63/63 klip). **Folyamatban:** az U1 renderelés, az R2 renderelés előkészítése, utána az owner meghallgatása.
