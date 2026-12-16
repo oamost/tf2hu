@@ -1,12 +1,12 @@
-# STATE (2026-12-16 ~23:20 CET)
+# STATE (2026-12-16 ~23:45 CET)
 
-## 2026-12-16 - owner hullám feldolgozva (23:20): finals 8 893, 57 nyitott elutasítás mind szerzőzve; U1 fut, R2 renderre vár
+## 2026-12-16 - owner hullám feldolgozva (23:45): finals 8 893, 57 nyitott elutasítás mind szerzőzve + két-hangos kód kész; U1 fut, R2 a watcher mögött
 - **Owner review-hullám:** +67 elfogadott klip véglegesítve (`finalize_v3 --all`; finals **8 893** = 7 137 elfogadott + 1 756 angolul marad; `--check`: 0 változás) és 1 új elutasítás (`SOLDI-0734`, "maradjon kém"; `reject_v3 --all` besorolta). Nyitott elutasítás **57** (56 R2 kérés + SOLDI-0734).
 - **R2 szerzés KÉSZ:** mind az 57 nyitott elutasítás szerzőzve: 86 sor, 14 fájl a `translation/repair_r2/`-ben, `repair_check --max-rate 7 --allow ...` -> `86 rows, 0 errors, 371 warnings`. Új: `soldier.00.tsv` (SOLDI-0734), `mann_brothers.00.tsv` (MB-0007, két-hangos).
-- **Két-hangos MB-0007:** a repair lánc eddig egy `mann_brothers` RVC modellt használt (a v3-ban a `v3_two_voice_fix` szegmensenként, külön redmond/blutarch modellel dolgozik) -> "csak blutarch hallatszik". `run/repair_two_voice.py` + hook (`run/repair_steps.py`) + teszt készül (`impl-free` r2-two-voice), commit UTÁN indulhat az R2 render.
+- **Két-hangos MB-0007 KÉSZ (`a03fa07`):** `run/repair_two_voice.py` (szegmensenként Drama 3 a hang referenciájával, RVC `redmond`/`blutarch`, isolator, concat) + hook a `run/repair_steps.py`-ben (tts/gate/rvc/iso dispatcher, `seg_gate.json`); history `v3_two_voice_fix`. Tesztek: `tests/test_repair_two_voice.py` + `test_v3_two_voice_fix.py` + `test_repair_main.py` 35 passed, teljes `tests`: **865 passed**. Pusholva (`a03fa07`).
 - **U1 staged render FUT** (pid 2414581, 07:34 óta): 32/43 köteg kész (552/710 klip), gyökér `$DATA/v3u1`, staged (a véglegeshez nem nyúl).
 - **Preview:** újraépítve és telepítve a 67 új véglegessel: 7 137 klip (hash 58fd1e6f13e50462, `preview_finals --build --boost --echo --jobs 3` + `--install`).
-- **Következő:** U1 kész -> R2 render (`./repair.sh pause --round u1`, `./repair.sh start --round r2 --partial`, utána U1 restart), majd pron_refresh, v3 resume; `./v3.sh derive` csak 0 nyitott elutasítással (most 57).
+- **Következő:** U1 kész -> háttér-watcher (pid 952093) automatikusan indítja az R2 rendert (`./repair.sh start --round r2 --partial`; prepare 8 új köteget / 44 klipet fűz a 7 kész mellé), utána pron_refresh, v3 resume; `./v3.sh derive` csak 0 nyitott elutasítással (most 57).
 - Echo baseline és 2. gen alap jóváhagyva (`mapping/gen2_baseline.json`, `mapping/gen2_effects.json`); a végleges build/telepítés minden klipre az R1/U1/R2 után, owner jóváhagyással.
 - Kiejtési szótár: 3 276 `MEASURED_V3` sor; az új take-ek után `python -m run.pron_refresh --apply`.
 - v3: 2. fázis SZÜNETEL 14/35; a pipeline és a GPU csak az owner szavára (`./v3.sh start|pause`); dashboard csak kérésre (`./review.sh start`).
