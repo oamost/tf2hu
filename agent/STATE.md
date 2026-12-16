@@ -1,14 +1,15 @@
-# STATE (2026-12-16 ~07:35 CET)
+# STATE (2026-12-16 ~23:20 CET)
 
-## 2026-12-16 - R1 KÉSZ (review +83/-6), R2 indul, U1 staged render FUT, echo baseline jóváhagyva
-- **R1 kész:** 61/61 köteg, 1 194/1 194 klip lecserélve, 0 hibás köteg (`stage: done`), 827 take ismétlődő mondat miatt félretéve (`dup`); 4 klipnek nincs átment take: `MB-0023`, `MB-0024`, `MERAS-0760`, `SCOUT-1554`. A nyitott elutasítás 1 194 -> 0 volt. (Gyökér `$DATA/v3r1`, állapot `$STATE/repair/r1`, lánc `run/repair_*.py` + `./repair.sh`.)
-- **Owner R1-review:** +83 klip elfogadva (`finalize_v3 --all`; finals **8 241** = 6 493 elfogadott magyar + 1 748 angolul marad; `--check`: 0 változás) és 6 elutasítva megjegyzéssel (`agent/repair/r2/requests.tsv`): ADMIN-0075/0077 (`mag` marad, a `páncélterem` kiejtése rossz), ADMIN-0114 (hiányzik a záró hosszú nevetés és a tagje), ADMIN-0515 (nincs megjegyzés), BLUTA-0081 (ne ordítson ennyire), BOMBI-0012 ("parázs ment a szemembe" marad, a végén "vigyenek ajándékot"). Nyitott elutasítás most **6**.
-- **R2 kör indul:** `./repair.sh start --round r2` - ugyanaz a javító lánc, saját gyökér `$DATA/v3r2`, szerzői `translation/repair_r2/` (készül), dosszié `$STATE/repair/r2/dossier`; az U1 után/vele párhuzamosan fut (egy GPU-feladat egyszerre).
-- **U1 staged render FUT** 07:34 óta (`./repair.sh status --round u1`; `./repair.sh start --round u1`): 43 köteg / 710 klip / 14 200 take (20/klip), gyökér `$DATA/v3u1`, a jelöltek csak a `$STATE/repair/u1/candidates.json`-ba kerülnek, a véglegeshez nem nyúl. Javítás: a staged kör `text_ready`-je a saját dossziéjával és az élő szótárral ellenőriz.
-- **Echo baseline jóváhagyva (owner, 2026-12-16):** az 5 beszélő echo-s 2. generációs klipjei tetszettek; kiindulópont `aecho=0.85:0.9:75|150:0.28|0.14` a hangerő/basszus alap után, a limiter előtt (`mapping/gen2_effects.json`); 2. gen alap ×1,40 / +8 dB @110 Hz / limiter 0,97 (`mapping/gen2_baseline.json`); a végleges build/telepítés minden klipre az R1/U1/R2 után, owner jóváhagyással.
-- **Kiejtési szótár frissítve:** 3 276 `MEASURED_V3` sor; az új R1/U1 take-ek után újra kell alkalmazni: `python -m run.pron_refresh --apply`.
-- **v3:** a 2. fázis SZÜNETEL **14/35**-nél (265/286 köteg); a 3. fázis (`./v3.sh derive`) csak 0 nyitott elutasítással indul (kódban `REFUSED`, most 6 van). Változatlan: dashboard Átiratok/folyamat oldal, egyediségi szabály (368 csoport, 466 többlet klip, `docs/UNIQUENESS-PLAN.md`), preview-csomag 6 410 klippel (5 beszélő echo-val). Tesztek: 835 passed (2026-12-15).
-- Pipeline és a GPU csak az owner szavára (`./v3.sh start|pause`); a dashboard-szerver csak kérésre (`./review.sh start`).
+## 2026-12-16 - owner hullám feldolgozva (23:20): finals 8 893, 57 nyitott elutasítás mind szerzőzve; U1 fut, R2 renderre vár
+- **Owner review-hullám:** +67 elfogadott klip véglegesítve (`finalize_v3 --all`; finals **8 893** = 7 137 elfogadott + 1 756 angolul marad; `--check`: 0 változás) és 1 új elutasítás (`SOLDI-0734`, "maradjon kém"; `reject_v3 --all` besorolta). Nyitott elutasítás **57** (56 R2 kérés + SOLDI-0734).
+- **R2 szerzés KÉSZ:** mind az 57 nyitott elutasítás szerzőzve: 86 sor, 14 fájl a `translation/repair_r2/`-ben, `repair_check --max-rate 7 --allow ...` -> `86 rows, 0 errors, 371 warnings`. Új: `soldier.00.tsv` (SOLDI-0734), `mann_brothers.00.tsv` (MB-0007, két-hangos).
+- **Két-hangos MB-0007:** a repair lánc eddig egy `mann_brothers` RVC modellt használt (a v3-ban a `v3_two_voice_fix` szegmensenként, külön redmond/blutarch modellel dolgozik) -> "csak blutarch hallatszik". `run/repair_two_voice.py` + hook (`run/repair_steps.py`) + teszt készül (`impl-free` r2-two-voice), commit UTÁN indulhat az R2 render.
+- **U1 staged render FUT** (pid 2414581, 07:34 óta): 32/43 köteg kész (552/710 klip), gyökér `$DATA/v3u1`, staged (a véglegeshez nem nyúl).
+- **Preview:** újraépítve és telepítve a 67 új véglegessel: 7 137 klip (hash 58fd1e6f13e50462, `preview_finals --build --boost --echo --jobs 3` + `--install`).
+- **Következő:** U1 kész -> R2 render (`./repair.sh pause --round u1`, `./repair.sh start --round r2 --partial`, utána U1 restart), majd pron_refresh, v3 resume; `./v3.sh derive` csak 0 nyitott elutasítással (most 57).
+- Echo baseline és 2. gen alap jóváhagyva (`mapping/gen2_baseline.json`, `mapping/gen2_effects.json`); a végleges build/telepítés minden klipre az R1/U1/R2 után, owner jóváhagyással.
+- Kiejtési szótár: 3 276 `MEASURED_V3` sor; az új take-ek után `python -m run.pron_refresh --apply`.
+- v3: 2. fázis SZÜNETEL 14/35; a pipeline és a GPU csak az owner szavára (`./v3.sh start|pause`); dashboard csak kérésre (`./review.sh start`).
 
 ## 2026-12-14 - dashboard: "Elutasitott (open)" nézet, páros lejátszó, kördiagramok (owner kérés, `7883261`)
 - `run/reject_v3.py` (+ 8 teszt) viszi a `rejects` táblába az elutasított klipeket, ugyanazzal a szemantikával, mint a `finalize_v3` (owner jelére, idempotens, `--all --check` a SHA-256 lenyomatokat ellenőrzi); véglegesítéskor és verdikt-váltáskor a rejects-sor törlődik, a `/api/rejects` végpont olvassa.
