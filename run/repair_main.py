@@ -83,6 +83,17 @@ def clean_files(env: Env) -> list[Path]:
     return sorted(root / f for f in tracked if f.endswith(".tsv") and f not in bad)
 
 
+def check_command(env: Env, files: list[str], root: Path) -> list[str]:
+    """The repair_check command of the text gate. A staged round (U1) checks against its OWN dossier with the live dictionary
+    (its texts were authored against it); R1 keeps the frozen authoring dictionary, so a refresh of the live one cannot halt
+    the loop through newly SWAP words."""
+    if env.staged:
+        return [sys.executable, "-m", "run.repair_check", *files, "--dossier", str(env.rstate / "dossier")]
+    authoring_dict = Path(root) / "mapping" / "pron_dictionary.r1_authoring.tsv"
+    dict_args = ["--dict", str(authoring_dict)] if authoring_dict.is_file() else []
+    return [sys.executable, "-m", "run.repair_check", *files, *dict_args]
+
+
 def authored_rows(env: Env) -> dict[str, dict]:
     """The authored rows in use: only the clean committed files in partial mode, else every file."""
     if (env.rstate / "PARTIAL").is_file() or env.staged:
@@ -157,9 +168,7 @@ def build_actions(env: Env) -> dict[str, Callable]:
             return False
         # the authored texts were validated against the dictionary of their authoring time (a refresh of the live
         # dictionary must not halt the repair loop through newly SWAP words)
-        authoring_dict = paths.ROOT / "mapping" / "pron_dictionary.r1_authoring.tsv"
-        dict_args = ["--dict", str(authoring_dict)] if authoring_dict.is_file() else []
-        out = subprocess.run([sys.executable, "-m", "run.repair_check", *files, *dict_args], cwd=str(paths.ROOT), capture_output=True, text=True,
+        out = subprocess.run(check_command(env, files, paths.ROOT), cwd=str(paths.ROOT), capture_output=True, text=True,
                              env={**os.environ, "PYTHONPATH": str(paths.ROOT)})      # no -I: it would drop the repo from the module path
         if out.returncode != 0:
             return False

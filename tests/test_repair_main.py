@@ -121,4 +121,35 @@ def test_text_ready_passes_the_authoring_dictionary(tmp_path, monkeypatch):
     assert rm.build_actions(env)["text_ready"]() is True
     cmd = calls[-1][0]
     assert "--dict" in cmd and cmd[cmd.index("--dict") + 1].endswith("mapping/pron_dictionary.r1_authoring.tsv")
+    assert "--dossier" not in cmd                                                  # R1 keeps the default dossier
     assert calls[-1][1]["cwd"]                                                     # still runs from the repo root
+
+
+def test_check_command_uses_the_frozen_dictionary_only_when_it_exists(tmp_path):
+    files = ["a.tsv"]
+    env = env_for(tmp_path)
+    frozen = tmp_path / "mapping" / "pron_dictionary.r1_authoring.tsv"
+    frozen.parent.mkdir(parents=True)
+    frozen.write_text("word\tSWAP\n", encoding="utf-8")
+    assert rm.check_command(env, files, tmp_path)[-2:] == ["--dict", str(frozen)]
+    frozen.unlink()
+    assert rm.check_command(env, files, tmp_path)[-1] == "a.tsv"                    # no dict: repair_check's live default
+
+
+def test_text_ready_of_a_staged_round_uses_its_own_dossier_and_the_live_dictionary(tmp_path, monkeypatch):
+    staged = tmp_path / "u1" / "candidates.json"
+    env = rm.Env(rstate=tmp_path / "u1", active_dir=tmp_path, root=tmp_path / "v3u1", v3_root=tmp_path / "v3", v3_mk=tmp_path / "mk",
+                 db=tmp_path / "db", candidates=staged, authored_dir=tmp_path / "auth" / "repair_u1", round_id="u1", staged=staged)
+    calls = []
+
+    class Done:
+        returncode = 0
+        stdout = ""
+
+    monkeypatch.setattr(rm, "clean_files", lambda e: [tmp_path / "auth" / "repair_u1" / "a.tsv"])
+    monkeypatch.setattr(rm.subprocess, "run", lambda cmd, **kw: calls.append((cmd, kw)) or Done())
+    assert rm.build_actions(env)["text_ready"]() is True
+    cmd = calls[-1][0]
+    assert cmd[cmd.index("--dossier") + 1] == str(env.rstate / "dossier")          # the U1 ids are in the U1 dossier
+    assert "--dict" not in cmd                                                    # U1 was authored against the live dictionary
+    assert str(tmp_path / "auth" / "repair_u1" / "a.tsv") in cmd
