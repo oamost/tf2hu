@@ -91,7 +91,7 @@ def check_command(env: Env, files: list[str], root: Path) -> list[str]:
     """The repair_check command of the text gate. A staged round (U1) checks against its OWN dossier with the live dictionary
     (its texts were authored against it); R1 keeps the frozen authoring dictionary, so a refresh of the live one cannot halt
     the loop through newly SWAP words."""
-    if env.staged:
+    if env.staged or env.round_id != "r1":                      # U1 / R2: their own dossier (authored against the live dictionary)
         return [sys.executable, "-m", "run.repair_check", *files, "--dossier", str(env.rstate / "dossier")]
     authoring_dict = Path(root) / "mapping" / "pron_dictionary.r1_authoring.tsv"
     dict_args = ["--dict", str(authoring_dict)] if authoring_dict.is_file() else []

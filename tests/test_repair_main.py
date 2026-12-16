@@ -153,3 +153,10 @@ def test_text_ready_of_a_staged_round_uses_its_own_dossier_and_the_live_dictiona
     assert cmd[cmd.index("--dossier") + 1] == str(env.rstate / "dossier")          # the U1 ids are in the U1 dossier
     assert "--dict" not in cmd                                                    # U1 was authored against the live dictionary
     assert str(tmp_path / "auth" / "repair_u1" / "a.tsv") in cmd
+
+
+def test_the_r2_round_checks_against_its_own_dossier(tmp_path):
+    env = env_for(tmp_path)
+    env.round_id = "r2"
+    cmd = rm.check_command(env, ["f.tsv"], tmp_path)
+    assert "--dossier" in cmd and cmd[cmd.index("--dossier") + 1] == str(env.rstate / "dossier") and "--dict" not in cmd
