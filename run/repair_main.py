@@ -45,6 +45,10 @@ class Env:
 
 def real_env(round_id: str = "r1") -> Env:
     from common import paths
+    if round_id == "r2":                                   # R2: the owner's specific requests on repaired clips: the same repair as R1, own root and dossier
+        return Env(rstate=paths.STATE / "repair" / "r2", active_dir=paths.STATE / "repair", root=paths.DATA / "v3r2", v3_root=paths.DATA / "v3",
+                   v3_mk=paths.STATE / "v3", db=paths.STATE / "review" / "review.db", candidates=paths.STATE / "review" / "candidates.json",
+                   authored_dir=paths.ROOT / "translation" / "repair_r2", round_id="r2")
     if round_id == "u1":
         st = paths.STATE / "repair" / "u1" / "candidates.json"
         return Env(rstate=paths.STATE / "repair" / "u1", active_dir=paths.STATE / "repair", root=paths.DATA / "v3u1", v3_root=paths.DATA / "v3",
@@ -343,7 +347,7 @@ def main(argv=None) -> int:
     ap.add_argument("--stop-qwen", action="store_true", help="start: stop the local Qwen server first (owner's permission)")
     ap.add_argument("--after-v3", action="store_true", help="start: wait for the v3 pipeline loop to finish, then run the repair by itself")
     ap.add_argument("--partial", action="store_true", help="start: use the committed authoring files now, pick up new ones by itself, finish when every open reject is repaired")
-    ap.add_argument("--round", choices=("r1", "u1"), default="r1", help="r1 = the repair of the rejected clips (default); u1 = new texts for accepted clips, STAGED separately (finals untouched)")
+    ap.add_argument("--round", choices=("r1", "r2", "u1"), default="r1", help="r1 = the repair of the rejected clips (default); r2 = the owner's specific requests on repaired clips (same as r1, own root); u1 = new texts for accepted clips, STAGED separately (finals untouched)")
     ap.add_argument("--ids", nargs="*", help="rollback: only these clips (default: every recorded clip)")
     args = ap.parse_args(argv)
     env = real_env(args.round)
