@@ -245,7 +245,7 @@ Minden letöltés hash-pinelt (`run/bootstrap.py` `DECLARED_ARTIFACTS`; a forrá
 
 - **Szöveg kész:** fordítás (`translation/*.tsv`) + érzelem-tagek, kiejtési szótár mind a 8 375 szóra (`mapping/pron_dictionary.tsv`), 72 kézzel, mondatban ellenőrzött szócsere (`mapping/pron_swaps.tsv`).
 - **R1 javító szöveg kész:** `translation/repair_r1/*.tsv`, 1 194/1 194 nyitott elutasított klip, soronként 10 szóváltozat két érzelem-tag készlettel; ellenőrzés: `python -m run.repair_check --all` (1 194 sor, 0 hiba). A 27 Textless sor szöveg-újraellenőrzése: `agent/reports/r1-textless-recheck.md` (SCOUT-0103 javítva).
-- **Ismétlődések (owner szabály, 2026-12-15):** egy beszélőn belül minden elfogadott mondat egyedi legyen, és a beszélők közti szó-tikek (tökfej, átkozott, haver…) ritkuljanak. Mérés: `python -m run.accepted_audit` (368 ismétlődő csoport, 466 többlet klip); terv és végrehajtási sorrend: [docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md) (az R1 review után; zárolt klipet csak az owner szavára nyitunk).
+- **Ismétlődések (owner szabály, 2026-12-15):** egy beszélőn belül minden elfogadott mondat egyedi legyen, és a beszélők közti szó-tikek (tökfej, átkozott, haver…) ritkuljanak. Mérés: `python -m run.accepted_audit` (368 ismétlődő csoport, 466 többlet klip); az U1 kiválasztás `python -m run.repair_u_select` (710 klip = 468 duplikátum + 256 szó-tik). **A szerzési szöveg kész:** `translation/repair_u1/*.tsv` (38 fájl, 710/710 klip, `repair_check` 0 hiba). Terv és végrehajtási sorrend: [docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md); a renderelés staged körként (`./repair.sh start --round u1`) az R1 után indul, zárolt klipet csak az owner szavára nyitunk.
 - **Érzelem-tagek:** a mondat elején és ott is, ahol az érzelem változik; támogatott minden lépésben (Drama 3, `tts_lexicon`, `tts_verify`, `run.emotion_tags`).
 - **A TF2 helye:** a kód a Steam `libraryfolders.vdf`-ből találja meg (`paths.game_root()`; `TF2HU_GAME`, `TF2HU_STEAM_VDF` felülírja). A játék fájljai csak olvashatók; kizárólag a végső `tf/custom/tf2hu_hungarian_vo` overlay telepíthető.
 
@@ -320,6 +320,7 @@ A nyitott elutasításokat a v3-tól független javító lánc javítja: `run/re
 ./v3.sh derive                                                   # a 3. fázis származtatott MvM klipjei
 ./repair.sh status                                               # R1 javítás: fut-e, szakasz, szerzői klip/köteg, kész kötegek
 ./repair.sh start [--partial|--after-v3] [--stop-qwen]           # CSAK az owner utasítására: --partial a commitolt szerzői fájlokon indul és követi az újakat; --after-v3 a v3 hurok végére vár
+./repair.sh start --round u1                                     # CSAK az owner utasítására: az U1 jelöltek staged renderelése (20 take/klip, $DATA/v3u1) az R1 után; a zárolt take-ek érintetlenek
 ./repair.sh pause | resume | plan | rollback [--ids ID ...]       # leállítás / folytatás / a kötegterv / a mentett állapot visszaállítása
 python -m run.finalize_v3 --all [--dry-run|--check]              # a review-hullám véglegesítése
 python -m run.reject_v3 --all [--dry-run|--check]                # az elutasítások besorolása az „Elutasitott (open)” nézetbe
@@ -395,7 +396,7 @@ Státusz: **kész** / **folyamatban** / **todo**. A régebbi, kész sorok a [doc
 | V3.6 | Kódolás az eredeti formátumra és overlay-telepítés `tf/custom/tf2hu_hungarian_vo` alá; **telepítés előtt owner jóváhagyás** | todo |
 | V3.7 | **2. generációs utófeldolgozás** a jóváhagyott alapon (×1,40 hangerő, +8 dB basszus @110 Hz, limiter 0,97) és enyhe **visszhang** az administrator, bombinomicon, blutarch, mann_brothers és redmond klipjeire (ld. 4.7) | **folyamatban**: az alap jóváhagyva (`mapping/gen2_baseline.json`), a visszhang bekapcsolható (`--boost --echo`), a preview-csomagban él; a végleges build a V3.6 előtt |
 | V3.8 | Preview mod a játékban (elfogadott magyar klipek, a többi angol) | **kész**: 6 410 klip telepítve a `tf/custom/tf2hu_preview_vo/` alá (2026-12-15 06:26, `run.preview_finals --status`) |
-| V3.9 | **Egyediség**: beszélőn belüli ismétlődő mondatok és a beszélők közti szó-tikek csökkentése ([docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md), `python -m run.accepted_audit`) | todo (az R1 review után; zárolt klipet csak az owner szavára nyitunk) |
+| V3.9 | **Egyediség**: beszélőn belüli ismétlődő mondatok és a beszélők közti szó-tikek csökkentése ([docs/UNIQUENESS-PLAN.md](docs/UNIQUENESS-PLAN.md), `run.repair_u_select`, `python -m run.accepted_audit`) | **folyamatban**: a szerzés kész (710/710 klip, 38 fájl, 0 hiba); a renderelés staged körként (`./repair.sh start --round u1`, 20 take/klip) az R1 után indul, a zárolt klipek cseréje csak az owner szavára történik (`unfinalize` + váltás) |
 | R.2 | A teljes újraépítés nulláról; a `rebuild.sh` frissítése a v3-ra | todo |
 | T.1 | A `line_audit.tsv` jelöltjei (hivatalos angol vs fordítás), SPY-0261 `rvc_only` | todo |
 

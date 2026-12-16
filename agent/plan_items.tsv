@@ -3,7 +3,9 @@ P01	R1 szerzés: a maradék elutasított sor megírása (medic.02, sniper 8 köt
 P02	R1 javító kör futtatása mind az elutasított klipen (22 take/klip, duplikált mondat elleni védelem)	doing	./repair.sh start --partial; közben felveszi az újonnan commitolt szerzői fájlokat
 P03	Az első éles R1 köteg ellenőrzése (dup-védelem, take-ek a dashboardon)	todo	az első kész köteg után
 P04	Egyediségi menet (U): elfogadott klipek beszélőn belül mind egyedi szövegűek	wait	jelentés + terv kész: docs/UNIQUENESS-PLAN.md (466 felesleges klip); végrehajtás az R1 után, a zárolás-feloldás az owner szavával
-P14	U1 szerzés: 710 elfogadott klip új szövege (468 duplikátum + 256 szó-tik), 38 köteg (translation/repair_u1)	doing	nem GPU munka, most megy; a renderelés és a zárolás-feloldás az owner szavára, az R1 után
+P14	U1 szerzés: 710 elfogadott klip új szövege (468 duplikátum + 256 szó-tik), 38 fájl (translation/repair_u1)	done	710/710 klip kész, repair_check 0 hiba; a renderelés és a zárolás-feloldás az owner szavára, az R1 után
+P15	U1 renderelés (staged kör, ./repair.sh start --round u1) az R1 után	wait	20 take/klip, $DATA/v3u1, 43 köteg / 14 200 take; csak a $STATE/repair/u1/candidates.json íródik
+P16	U1 jelöltek átnézése az owner által, zárolás-feloldás csak az owner szavára	wait	a dashboard zárolt nézetében „🆕 U1 jelöltek” szűrő; csere = unfinalize + váltás
 P05	Beszélők közti szóismétlés (V): tökfej, átkozott, haver, fenébe...	wait	jelentés + terv kész: docs/UNIQUENESS-PLAN.md; az új szerzés már kerüli a tik-szavakat
 P06	Folyamat állapota oldal: minden folyamat élő állapota	done	ez az oldal
 P07	v3 MvM fázis folytatása (21 köteg hátra)	wait	szünetel az owner kérésére; az R1 után ./v3.sh resume
