@@ -29,6 +29,7 @@ class RepairCtx:
     round_id: str = "r1"
     state_dir: Path = Path(".")       # $STATE/repair (active.json)
     store: Path = Path(".")           # rollback.json of the round
+    staged: Path | None = None        # staged round (U1): the new takes go to this candidates file ONLY; finals, verdicts, rejects and candidates.json stay untouched
 
 
 def step_tts(rc: RepairCtx):
@@ -82,6 +83,16 @@ def step_ready(rc: RepairCtx):
     def run(batch: Batch, wd: Path) -> None:
         entries = v3_steps._wd_json(wd, "entries.json")
         ids = sorted(entries)
+        if rc.staged is not None:
+            data = json.loads(rc.staged.read_text(encoding="utf-8")) if rc.staged.is_file() else {}
+            data.update({i: {**e, "staged": True} for i, e in entries.items()})
+            rc.staged.parent.mkdir(parents=True, exist_ok=True)
+            tmp = rc.staged.with_name(rc.staged.name + ".tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            os.replace(tmp, rc.staged)
+            repair_roots.mark_ready(rc.state_dir, rc.round_id, ctx.root, ids, active=False)
+            print(f"{batch.id}: {len(ids)} clips staged (nothing replaced)")
+            return
         target = ctx.candidates_json
         if target is not None and ctx.review_db is not None and ctx.review_db.is_file():
             repair_rollback.remember(rc.store, ctx.review_db, target, ids)         # the previous state, once per clip, BEFORE any change

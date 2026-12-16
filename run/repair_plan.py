@@ -55,13 +55,13 @@ def old_texts(line: dict, alts: dict | None) -> tuple[str, str]:
     return base, ""
 
 
-def merge_rows(lines: dict[str, dict], authored: dict[str, dict], alts: dict | None = None) -> dict[str, dict]:
+def merge_rows(lines: dict[str, dict], authored: dict[str, dict], alts: dict | None = None, with_old: bool = True) -> dict[str, dict]:
     """The lines-table rows of the authored ids plus ``text_<label>`` for the 22 takes (the fields the v3 steps read)."""
     merged = {}
     for cid, row in authored.items():
         if cid not in lines:
             continue
-        u, v = old_texts(lines[cid], alts)
+        u, v = old_texts(lines[cid], alts) if with_old else ("", "")          # a staged round (U1) never re-renders the accepted old text
         merged[cid] = {**lines[cid], "id": cid, **{f"text_{lab}": text for lab, text in take_texts({**row, "old_u": u, "old_v": v}).items()}}
     return merged
 

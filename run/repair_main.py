@@ -35,14 +35,21 @@ class Env:
     candidates: Path
     authored_dir: Path
     round_id: str = "r1"
+    staged: Path | None = None        # staged round (U1): candidates go here, the review state is never touched
+    with_old: bool = True
 
     @property
     def store(self) -> Path:
         return self.rstate / "rollback.json"
 
 
-def real_env() -> Env:
+def real_env(round_id: str = "r1") -> Env:
     from common import paths
+    if round_id == "u1":
+        st = paths.STATE / "repair" / "u1" / "candidates.json"
+        return Env(rstate=paths.STATE / "repair" / "u1", active_dir=paths.STATE / "repair", root=paths.DATA / "v3u1", v3_root=paths.DATA / "v3",
+                   v3_mk=paths.STATE / "v3", db=paths.STATE / "review" / "review.db", candidates=st,
+                   authored_dir=paths.ROOT / "translation" / "repair_u1", round_id="u1", staged=st, with_old=False)
     return Env(rstate=paths.STATE / "repair" / "r1", active_dir=paths.STATE / "repair", root=paths.DATA / "v3r1", v3_root=paths.DATA / "v3",
                v3_mk=paths.STATE / "v3", db=paths.STATE / "review" / "review.db", candidates=paths.STATE / "review" / "candidates.json",
                authored_dir=paths.ROOT / "translation" / "repair_r1")
@@ -78,7 +85,7 @@ def clean_files(env: Env) -> list[Path]:
 
 def authored_rows(env: Env) -> dict[str, dict]:
     """The authored rows in use: only the clean committed files in partial mode, else every file."""
-    if (env.rstate / "PARTIAL").is_file():
+    if (env.rstate / "PARTIAL").is_file() or env.staged:
         return repair_plan.load_authored(env.authored_dir, files=clean_files(env))
     return repair_plan.load_authored(env.authored_dir)
 
@@ -129,10 +136,10 @@ def _ctx(env: Env, authored: dict[str, dict]):
     from run import repair_steps, repair_tts, v3_main, v3_steps
     from run.tts_batch import load_english, read_rows
     english = v3_main.reference_english(load_english(paths.STATE / "english.tsv"), paths.STATE / "tf2_phonemes_en.tsv")
-    rows = repair_plan.merge_rows(_load_lines(), authored, v3_main._load_alts())      # U/V: the old text re-rendered with its alternative tags
+    rows = repair_plan.merge_rows(_load_lines(), authored, v3_main._load_alts(), with_old=env.with_old)      # U/V: the old text re-rendered with its alternative tags
     ctx = v3_steps.Ctx(root=env.root, rows=rows, py=v3_steps.default_python(), english=english, tts_mod=repair_tts,
-                       candidates_json=env.candidates, table=read_rows(paths.STATE / "lines.tsv"), review_db=env.db)
-    return repair_steps.RepairCtx(ctx, env.round_id, env.active_dir, env.store)
+                       candidates_json=env.candidates, table=read_rows(paths.STATE / "lines.tsv"), review_db=None if env.staged else env.db)
+    return repair_steps.RepairCtx(ctx, env.round_id, env.active_dir, env.store, env.staged)
 
 
 def build_actions(env: Env) -> dict[str, Callable]:
@@ -144,7 +151,7 @@ def build_actions(env: Env) -> dict[str, Callable]:
 
     def text_ready() -> bool:
         """Every authored file passes the hard checks and every open rejected clip is authored (or already repaired)."""
-        partial = (env.rstate / "PARTIAL").is_file()
+        partial = (env.rstate / "PARTIAL").is_file() or bool(env.staged)
         files = [str(f) for f in clean_files(env)] if partial else ["--all"]
         if not files:
             return False
@@ -298,7 +305,7 @@ def _start(env: Env, stop_qwen: bool, after_v3: bool, partial: bool = False) -> 
         (env.rstate / "AFTER_V3").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
     (env.rstate / "ARMED").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " started by ./repair.sh start\n")
     log = open("/tmp/repair_autopilot.log", "a")
-    subprocess.Popen(["setsid", sys.executable, "-m", "run.repair_main", "run"], stdout=log, stderr=log, stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
+    subprocess.Popen(["setsid", sys.executable, "-m", "run.repair_main", "run", "--round", env.round_id], stdout=log, stderr=log, stdin=subprocess.DEVNULL, cwd=str(paths.ROOT))
     print("started (log /tmp/repair_autopilot.log)" + (" - waits for the v3 pipeline to finish" if after_v3 else ""))
     return 0
 
@@ -327,22 +334,23 @@ def main(argv=None) -> int:
     ap.add_argument("--stop-qwen", action="store_true", help="start: stop the local Qwen server first (owner's permission)")
     ap.add_argument("--after-v3", action="store_true", help="start: wait for the v3 pipeline loop to finish, then run the repair by itself")
     ap.add_argument("--partial", action="store_true", help="start: use the committed authoring files now, pick up new ones by itself, finish when every open reject is repaired")
+    ap.add_argument("--round", choices=("r1", "u1"), default="r1", help="r1 = the repair of the rejected clips (default); u1 = new texts for accepted clips, STAGED separately (finals untouched)")
     ap.add_argument("--ids", nargs="*", help="rollback: only these clips (default: every recorded clip)")
     args = ap.parse_args(argv)
-    env = real_env()
+    env = real_env(args.round)
     env.rstate.mkdir(parents=True, exist_ok=True)
     if args.cmd == "status":
         print(_status(env))
     elif args.cmd == "plan":
         authored = authored_rows(env)
         plan = repair_plan.build_plan(_load_lines(), set(authored))
-        print(f"{len(authored)} authored clips -> {len(plan)} batches, {sum(len(b.ids) for b in plan) * 22} takes (22 per clip: 20 new + the old text two ways)")
+        print(f"{len(authored)} authored clips -> {len(plan)} batches, {sum(len(b.ids) for b in plan) * (20 if env.staged else 22)} takes ({'20 per clip: the new variants' if env.staged else '22 per clip: 20 new + the old text two ways'})")
     elif args.cmd == "pause":
         (env.rstate / "ARMED").unlink(missing_ok=True)
         (env.rstate / "PAUSE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + " paused\n")
         print("paused;", _stop_loop(env))
     elif args.cmd in ("start", "resume"):
-        return _start(env, args.stop_qwen, args.after_v3, args.partial)
+        return _start(env, args.stop_qwen, args.after_v3, args.partial or bool(env.staged))
     elif args.cmd == "rollback":
         if loop_pid(env.rstate, "run.repair_main"):
             print("REFUSED: the repair loop is running (./repair.sh pause first)"); return 2
@@ -374,7 +382,7 @@ def main(argv=None) -> int:
             if st == "done" and (env.rstate / "PARTIAL").is_file():          # more authored batches may have been committed meanwhile
                 from run import v3_derive_db, v3_fixplan
                 plan = v3_fixplan.load(env.rstate / "plan.json") if (env.rstate / "plan.json").is_file() else []
-                new, waiting = pending(env, plan, authored_rows(env), v3_derive_db.open_rejects(env.db))
+                new, waiting = pending(env, plan, authored_rows(env), [] if env.staged else v3_derive_db.open_rejects(env.db))
                 if new or waiting:
                     if new:
                         pilot.state["stage"] = "check_text"; pilot.save()

@@ -38,11 +38,13 @@ def _save(state_dir: Path, data: dict) -> None:
     os.replace(tmp, f)
 
 
-def mark_ready(state_dir: Path, round_id: str, root: Path, ids) -> None:
-    """Register finished clips of a round (idempotent; the ids merge)."""
+def mark_ready(state_dir: Path, round_id: str, root: Path, ids, active: bool = True) -> None:
+    """Register finished clips of a round (idempotent; the ids merge).  ``active=False`` = staged: the takes exist but nothing resolves to them yet."""
     data = load(state_dir)
-    r = data["rounds"].setdefault(round_id, {"root": str(root), "ids": [], "active": True})
-    r["root"], r["active"] = str(root), True
+    r = data["rounds"].setdefault(round_id, {"root": str(root), "ids": [], "active": active})
+    r["root"] = str(root)
+    if active:                                       # a staged call never deactivates an active round
+        r["active"] = True
     r["ids"] = sorted(set(r["ids"]) | set(ids))
     r["updated"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     _save(state_dir, data)

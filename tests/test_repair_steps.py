@@ -117,3 +117,19 @@ def test_a_take_with_a_repeated_sentence_is_set_aside_before_rvc_and_never_shown
     assert "E-1" not in ids_c and "E-2" in ids_c                                                   # the duplicated take gets no RVC conversion
     entry = json.loads(cand.read_text(encoding="utf-8"))["E-1"]
     assert not [t for t in entry["takes"] if t["label"] == "C" and t["passes"]]                   # a duplicated take can never be the best take
+
+
+def test_a_staged_round_changes_nothing_in_the_review_state(tmp_path):
+    rc, _, db, cand = _env(tmp_path)
+    staged = tmp_path / "u1" / "candidates.json"
+    rc.staged, rc.round_id = staged, "u1"
+    rc.ctx.review_db = None
+    before = cand.read_text(encoding="utf-8")
+    v3_chain.run_batch(Batch("r1-engineer-000", "engineer", ("E-1", "E-2")), rc.ctx.root, repair_steps.make_steps(rc))
+    assert cand.read_text(encoding="utf-8") == before                                     # candidates.json untouched
+    with sqlite3.connect(db) as c:
+        assert c.execute("SELECT count(*) FROM rejects").fetchone()[0] == 1 and c.execute("SELECT count(*) FROM verdicts").fetchone()[0] == 1
+    data = json.loads(staged.read_text(encoding="utf-8"))
+    assert set(data) == {"E-1", "E-2"} and data["E-1"]["staged"] is True and data["E-1"]["repair"] == "u1"
+    assert repair_roots.root_for("E-1", rc.state_dir, Path("/v3")) == Path("/v3")         # inactive: nothing resolves to the staged root yet
+    assert repair_roots.load(rc.state_dir)["rounds"]["u1"]["active"] is False
