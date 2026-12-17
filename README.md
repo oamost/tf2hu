@@ -3,27 +3,29 @@
 A Team Fortress 2 teljes angol hanganyagának **magyar szinkronja**: a karakterek hangja, hangulata és tempója megmarad, csak magyarul szólalnak meg.
 **Verzió: 0.95.** A projekt egy teljes, újraépíthető pipeline: fordítás és érzelem-címkék → mesterséges beszédszintézis → karakterenkénti hangszín-konverzió → emberi review → telepíthető csomag.
 
-A kész csomag a **GitHub Releases** oldalon és a **NexusMods**-on tölthető le ([Letöltések](#letöltések)); ez a repó a pipeline kódját, a magyar fordítást és a szabályokat tartalmazza. A kód és a fordítás **CC BY-NC-SA 4.0** licencű, szabadon forkolható és felhasználható ([Készítők és licenc](#készítők-és-licenc)).
+A kész csomag a [**GitHub Releases**](https://github.com/oamost/tf2hu/releases) oldalon és a [**NexusMods**](https://www.nexusmods.com/teamfortress2)-on tölthető le ([Letöltések](#letöltések)); ez a repó a pipeline kódját, a magyar fordítást és a szabályokat tartalmazza. A kód és a fordítás **CC BY-NC-SA 4.0** licencű, szabadon forkolható és felhasználható ([Készítők és licenc](#készítők-és-licenc)).
 
 ## Tartalomjegyzék
 
 1. **[Állapot](#állapot)**
-2. **[Hogyan működik](#hogyan-működik)**
-3. **[A szinkron telepítése (játékosoknak)](#a-szinkron-telepítése-játékosoknak)**
-4. **[Letöltések](#letöltések)**
-5. **[Saját build (fejlesztőknek)](#saját-build-fejlesztőknek)**
-6. **[A pipeline részletei](#a-pipeline-részletei)**
+2. **[Játékmódok lefedettsége](#játékmódok-lefedettsége)** – Casual, Competitive, Mann vs. Machine, Halloween
+3. **[Miért maradt angolul egyes klip?](#miért-maradt-angolul-egyes-klip)**
+4. **[Hogyan működik](#hogyan-működik)**
+5. **[A szinkron telepítése (játékosoknak)](#a-szinkron-telepítése-játékosoknak)**
+6. **[Letöltések](#letöltések)**
+7. **[Saját build (fejlesztőknek)](#saját-build-fejlesztőknek)**
+8. **[A pipeline részletei](#a-pipeline-részletei)**
    - [Soronként 15 változat](#soronként-15-változat)
    - [A kapu és a kiejtés](#a-kapu-és-a-kiejtés)
    - [MvM (Mann vs. Machine) sorok](#mvm-mann-vs-machine-sorok)
    - [Review és javító körök](#review-és-javító-körök)
    - [Utófeldolgozás](#utófeldolgozás)
-7. **[A repó felépítése](#a-repó-felépítése)**
-8. **[Modellek és licenc](#modellek-és-licenc)**
-   - [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések)
-9. **[Ismert korlátok](#ismert-korlátok)**
-10. **[Dokumentáció](#dokumentáció)**
-11. **[Készítők és licenc](#készítők-és-licenc)**
+9. **[A repó felépítése](#a-repó-felépítése)**
+10. **[Modellek és licenc](#modellek-és-licenc)**
+    - [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések)
+11. **[Ismert korlátok](#ismert-korlátok)**
+12. **[Dokumentáció](#dokumentáció)**
+13. **[Készítők és licenc](#készítők-és-licenc)**
 
 ---
 
@@ -40,42 +42,42 @@ A kész csomag a **GitHub Releases** oldalon és a **NexusMods**-on tölthető l
 | **Származtatott MvM** (a normál sorral egyező robot-sorok) | a release build előtt készül el és hagyódik jóvá automatikusan |
 | **Próba-csomag a játékban** | kész, a játékban kipróbálható (`tf2hu_preview_vo`) |
 | **Release v0.95** | összeállítása folyamatban: telepíthető 7z + a betanított modelleket is tartalmazó teljes csomag |
-| **Szünetel** | a saját szövegű MvM-sorok egy része (2. fázis) és az ismétlődő mondatok cseréje (U1) |
+| **Saját szövegű MvM** (2. fázis) | kész |
+| **Szünetel** | az ismétlődő mondatok cseréje (U1) |
 
 **A végleges anyag beszélőnként** (generált, a `docs/render_status.py` frissíti):
 
 <!-- BEGIN GENERATED (docs/render_status.py) -->
 
-*Generálva: 2026-12-17 10:16 (a `review.db` `finals` tábla és a `state/v3/plan.json` alapján; kézzel ne szerkeszd).*
+*Generálva: 2026-12-17 10:55 (a `review.db` `finals` tábla alapján; kézzel ne szerkeszd).*
 
 | Mutató | Klip |
 |---|---:|
-| Véglegesített sor összesen | **10 194** |
-| ebből magyar hang (normál beszéd) | 7 321 |
-| ebből magyar hang (MvM robot-sorok) | 1 113 |
-| ebből angolul marad | 1 760 |
-| Saját szövegű MvM-sor (2. fázis), amelyet még nem gyártottunk le | 602 |
+| Véglegesített sor összesen | **10 194** |
+| ebből magyar hang (normál beszéd) | 7 321 |
+| ebből magyar hang (MvM robot-sorok) | 1 113 |
+| ebből angolul marad | 1 760 |
 
-| Beszélő | Magyar | MvM | Angolul marad | Összesen | Saját szövegű MvM, még nem legyártott |
-|---|---:|---:|---:|---:|---:|
-| heavy | 637 | 459 | 228 | 1 324 | 0 |
-| scout | 798 | 27 | 233 | 1 058 | 268 |
-| demoman | 437 | 373 | 212 | 1 022 | 0 |
-| engineer | 525 | 230 | 196 | 951 | 0 |
-| soldier | 710 | 0 | 197 | 907 | 112 |
-| sniper | 723 | 0 | 137 | 860 | 115 |
-| administrator | 799 | 0 | 3 | 802 | 0 |
-| merasmus | 706 | 0 | 61 | 767 | 0 |
-| spy | 585 | 0 | 125 | 710 | 107 |
-| medic | 417 | 21 | 153 | 591 | 0 |
-| pauling | 343 | 0 | 0 | 343 | 0 |
-| pyro | 42 | 3 | 186 | 231 | 0 |
-| wheatley | 201 | 0 | 23 | 224 | 0 |
-| bombinomicon | 134 | 0 | 0 | 134 | 0 |
-| blutarch | 128 | 0 | 3 | 131 | 0 |
-| redmond | 108 | 0 | 3 | 111 | 0 |
-| mann_brothers | 28 | 0 | 0 | 28 | 0 |
-| **Összesen** | **7 321** | **1 113** | **1 760** | **10 194** | **602** |
+| Beszélő | Magyar | MvM | Angolul marad | Összesen |
+|---|---:|---:|---:|---:|
+| heavy | 637 | 459 | 228 | 1 324 |
+| scout | 798 | 27 | 233 | 1 058 |
+| demoman | 437 | 373 | 212 | 1 022 |
+| engineer | 525 | 230 | 196 | 951 |
+| soldier | 710 | 0 | 197 | 907 |
+| sniper | 723 | 0 | 137 | 860 |
+| administrator | 799 | 0 | 3 | 802 |
+| merasmus | 706 | 0 | 61 | 767 |
+| spy | 585 | 0 | 125 | 710 |
+| medic | 417 | 21 | 153 | 591 |
+| pauling | 343 | 0 | 0 | 343 |
+| pyro | 42 | 3 | 186 | 231 |
+| wheatley | 201 | 0 | 23 | 224 |
+| bombinomicon | 134 | 0 | 0 | 134 |
+| blutarch | 128 | 0 | 3 | 131 |
+| redmond | 108 | 0 | 3 | 111 |
+| mann_brothers | 28 | 0 | 0 | 28 |
+| **Összesen** | **7 321** | **1 113** | **1 760** | **10 194** |
 
 <!-- END GENERATED -->
 
@@ -88,20 +90,76 @@ A kész csomag a **GitHub Releases** oldalon és a **NexusMods**-on tölthető l
 | 3 | R1 és R2 javító kör (1 194 + 118 klip) | kész |
 | 4 | Próba-csomag a játékban | kész |
 | 5 | 3. fázis: származtatott MvM, majd release csomag (v0.95) | folyamatban |
-| 6 | 2. fázis: saját szövegű MvM (a hátralévő klipek) | szünetel, a gazda szavára folytatódik |
+| 6 | 2. fázis: saját szövegű MvM (a hátralévő klipek) | kész |
 | 7 | U1: egyediség (ismétlődő mondatok cseréje) | szünetel, a gazda szavára folytatódik |
 | 8 | Teljes újraépítés nulláról (`rebuild.sh` frissítése) | todo |
 | 9 | A `line_audit.tsv` jelöltjeinek átnézése | todo |
 
 A részletes számokat beszélőnként és a feladatlistát a [docs/STATUS.md](docs/STATUS.md) tartalmazza.
 
+![A teljes pipeline az extrakciótól a telepítésig](docs/img/pipeline.png)
+
+*Zöld: kész, sárga: fut vagy folyamatban, kék: részben kész (javító körök: U1 szünetel). A forrás: [`docs/pipeline.mmd`](docs/pipeline.mmd) (Mermaid), a renderelő: `docs/render_pipeline.py`.*
+
+![Az emberi review folyamata](docs/img/review.png)
+
+*Kék: emberi lépés, zöld: végleges, sárga: javító kör. A forrás: [`docs/review.mmd`](docs/review.mmd) (Mermaid), a renderelő: `docs/render_pipeline.py`.*
+
+---
+
+## Játékmódok lefedettsége
+
+A lefedettség azt mutatja, hogy az adott játékmód szinkronizálható, magyar szövegű soraiból mennyihez van kész magyar hangfelvétel. Ahol nincs magyar felvétel, ott tudatosan az angol eredeti hang szól (lásd a [következő részt](#miért-maradt-angolul-egyes-klip)). Az *Állapot* oszlop mondja meg, hogy az adott módban kész van-e minden sor; a nem-beszéd hangok (robot-sfx, zörejek) és a bot_worker sorok eleve angolul maradnak.
+
+<!-- BEGIN GENERATED:modes (docs/render_status.py) -->
+
+*Generálva: 2026-12-17 10:55 (a review.db finals tábla alapján; kézzel ne szerkeszd).*
+
+| Játékmód | Szinkronizálható sor | Magyar hang | Magyar lefedettség | Angolul marad | Hátravan | Állapot |
+|---|---:|---:|---:|---:|---:|---|
+| Casual mód | 4 081 | 3 743 | 91,7 % | 338 | 0 | kész |
+| Competitive mód | 920 | 911 | 99,0 % | 9 | 0 | kész |
+| Mann vs. Machine (MvM) | 3 600 | 1 113 | 30,9 % | 129 | 2 358 | folyamatban (derive) |
+| Halloween mód | 1 171 | 1 104 | 94,3 % | 67 | 0 | kész |
+| Tough Break esemény | 120 | 118 | 98,3 % | 2 | 0 | kész |
+| Pauling / szerződések | 307 | 307 | 100,0 % | 0 | 0 | kész |
+| Killstreak | 22 | 22 | 100,0 % | 0 | 0 | kész |
+| Tauntok (minden mód) | 1 205 | 915 | 75,9 % | 290 | 0 | kész |
+| Tárgyak / fegyverek | 219 | 201 | 91,8 % | 18 | 0 | kész |
+| **Összesen** | **11 645** | **8 434** | **72,4 %** | **853** | **2 358** | |
+
+<!-- END GENERATED:modes -->
+
+## Miért maradt angolul egyes klip?
+
+A cél a teljes magyar szinkron, de néhány klipnél szándékosan az eredeti angol hang marad. Ennek négy fő oka van:
+
+- **Nem-beszéd hang** – nevetés, fájdalomkiáltás, mormogás, köhögés, zörejek: ezeket nem szintetizálja a rendszer, marad az eredeti (`mapping/nonspeech_rules.tsv`).
+- **A gazda döntése a review-ban** – a hallgatáskor „angol maradjon” jelölést kapott klip: a magyar változat nem volt elég jó, marad az eredeti.
+- **Minta alapján angolul hagyva** – ugyanilyen típusú sorok automatikus javaslattal maradtak angolul (`mapping/keep_original.tsv`); ezek utólag átnézhetők.
+- **Nincs magyar párja** – származtatott MvM sor, amelyhez nincs elfogadott normál sor, amiből készülhetne.
+
+A klipekenkénti lista (azonosító, beszélő, útvonal, ok): [`docs/english-clips.tsv`](docs/english-clips.tsv).
+
+<!-- BEGIN GENERATED:english (docs/render_status.py) -->
+
+*Generálva: 2026-12-17 10:55 (a review.db finals tábla alapján; kézzel ne szerkeszd).*
+
+| Ok | Klip |
+|---|---:|
+| Nem-beszéd hang (nevetés, kiáltás, mormogás, hanghatás) | 1 083 |
+| A gazda a review-ban „angol maradjon” jelölést adott | 380 |
+| A gazda kérésére angol marad (`mapping/keep_original.tsv`) | 357 |
+| Minta alapján angolul hagyva (gépi javaslat, utólag átnézhető) | 116 |
+| **Összesen** | **1 936** |
+
+<!-- END GENERATED:english -->
+
+*A lista a véglegesített angol sorok mellett a még nem véglegesített, de eleve angolul maradó nem-beszéd sorokat is tartalmazza.*
+
 ---
 
 ## Hogyan működik
-
-![A teljes pipeline az extrakciótól a telepítésig](docs/img/pipeline.png)
-
-*Zöld: kész, sárga: szünetel vagy folyamatban, szürke: hátra. A forrás: [`docs/pipeline.mmd`](docs/pipeline.mmd) (Mermaid), a renderelő: `docs/render_pipeline.py`.*
 
 Egy klip útja az angol eredetitől a magyar hangig:
 
@@ -134,12 +192,12 @@ A játék **eredeti fájljait a projekt soha nem módosítja**: a magyar hangok 
 
 ## A szinkron telepítése (játékosoknak)
 
-A kész csomag (**v0.95**) egy `tf2hu-magyar-szinkron-v0.95.7z` fájl, benne a `tf2hu_hungarian_vo` mappa és egy `TELEPITES.txt`. Letölthető a repó GitHub *Releases* oldaláról és a NexusMods-ról ([Letöltések](#letöltések)).
+A kész csomag (**v0.95**) egy `tf2hu-magyar-szinkron-v0.95.7z` fájl, benne a `tf2hu_hungarian_vo` mappa és egy `TELEPITES.txt`. Letölthető a repó [GitHub *Releases*](https://github.com/oamost/tf2hu/releases) oldaláról és a [NexusMods](https://www.nexusmods.com/teamfortress2)-ról ([Letöltések](#letöltések)).
 Röviden:
 
 1. Lépj ki a Team Fortress 2-ből.
 2. Csomagold ki a 7z fájlt (jelszó nincs; Windows: [7-Zip](https://www.7-zip.org), Linux: `7z`).
-3. Másold a `tf2hu_hungarian_vo` mappát a játék `tf/custom/` mappájába (Steam → Team Fortress 2 → Tulajdonságok → Telepített fájlok → Tallózás).
+3. Másold a `tf2hu_hungarian_vo` mappát a játék `tf/custom/` mappájába (Steam → Team Fortress 2 → Tulajdonságok → Telepített fájlok → Tallózás); a végén: `tf/custom/tf2hu_hungarian_vo/sound/...`.
 4. Indítsd el a játékot. Ahol nincs magyar felvétel, az eredeti angol hang szól.
 5. Eltávolítás: töröld a `tf/custom/tf2hu_hungarian_vo` mappát.
 
@@ -149,7 +207,7 @@ A teljes, lépésenkénti útmutató a csomagban lévő `TELEPITES.txt`.
 
 ## Letöltések
 
-A kiadások két helyen érhetők el: a repó **GitHub Releases** oldalán és a **NexusMods**-on.
+A kiadások két helyen érhetők el: a [GitHub repó](https://github.com/oamost/tf2hu) [GitHub Releases](https://github.com/oamost/tf2hu/releases) oldalán és a [NexusMods](https://www.nexusmods.com/teamfortress2)-on.
 
 | Fájl | Mit tartalmaz | Kinek |
 |---|---|---|
@@ -157,6 +215,8 @@ A kiadások két helyen érhetők el: a repó **GitHub Releases** oldalán és a
 | `tf2hu-teljes-v0.95.7z.001, .002, …` (~6 GB, 1,9 GB-os kötetek) | a fenti csomag + a 26 betanított RVC-modell + `MODELLEK.txt` | fejlesztőknek, a saját build kihagyja az RVC-tanítást (25–30 óra GPU) |
 
 Mindkét archívum jelszó nélküli 7z, mellettük SHA-256 ellenőrző összeg van. A fájlméret miatt a teljes csomag több kötetben van: minden `.7z.00x` fájlt ugyanabba a mappába kell letölteni, és elég az `.001`-et kicsomagolni.
+
+A `LICENSE` szövege a [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) oldalon.
 
 ---
 
@@ -251,7 +311,7 @@ A review-n az A–J változatokat hallgatja meg az ember. A javító körökben 
 Az MvM robot-sorok három csoportba esnek:
 
 - **normál sorral egyező szöveg:** nincs új szintézis, az elfogadott normál take megy robot-hangmodellen át (`./v3.sh derive`);
-- **saját szövegű** sorok: ugyanaz a lánc, mint a normál beszédnél (2. fázis);
+- **saját szövegű** sorok: ugyanaz a lánc, mint a normál beszédnél (2. fázis, kész);
 - a derive csak akkor indulhat, ha **nincs nyitott elutasítás** (a kód ezt ki is kényszeríti).
 
 ### Review és javító körök
@@ -285,7 +345,7 @@ Az értékek a `mapping/gen2_baseline.json` és a `mapping/gen2_effects.json` f�
 
 | Hely | Tartalom |
 |---|---|
-| `rebuild.sh`, `v3.sh`, `repair.sh`, `review.sh` | belépési pontok: újraépítés, generálás, javító körök, dashboard |
+| `rebuild.sh`, `v3.sh`, `repair.sh`, `review.sh`, `gpu.sh` | belépési pontok: újraépítés, generálás, javító körök, dashboard, a GPU-sor vezérlése (`./gpu.sh status\|pause\|resume`) |
 | `common/`, `mapping/` | közös útvonalak és kiejtés; az adatok és szabályok (per-sor tábla, kiejtési szótár, szócserék, a 2. generáció paraméterei) |
 | `translation/` | a magyar fordítás beszélőnként, és a javító körök szövegei |
 | `pipeline/`, `run/` | a hangfeldolgozó lépések és a futtatók (generálás, javító körök, véglegesítés, csomagolás) |
@@ -302,20 +362,20 @@ A modulok szerepek szerint és az adatok pontos helye: [docs/CODE-MAP.md](docs/C
 
 | Modell | Verzió / pin | Szerep |
 |---|---|---|
-| **Drama 3 GGUF V2** (Q4_K_S, 25,6 GB) | `Jmica/Drama-3-GGUF` @`060acc8`, az `audio.cpp` motorral | magyar beszédszintézis |
-| **RVC** | `Retrieval-based-Voice-Conversion-WebUI` @`81eed5e` (v2 48k, rmvpe, hubert) | karakterenkénti hangszín-konverzió, 26 modell |
-| **Whisper large-v3** és magyar változata | `openai/whisper-large-v3`, `Trendency/whisper-large-v3-hu` | a gépi kapu hallgatója; angol átirat; kiejtés-besorolás |
-| **wav2vec2 XLSR-53 magyar** | `jonatasgrosman/wav2vec2-large-xlsr-53-hungarian` | szó szerinti (nyelvi modell nélküli) CTC-hallgató |
-| **BuzzASR/hungarian**, **Canary-1b-v2** | @`4c7e9c3`, `nvidia/canary-1b-v2` @`d455706` | további magyar ASR-vélemények |
-| **ECAPA-TDNN** | `speechbrain/spkrec-ecapa-voxceleb` @`0f99f2d` | beszélő-hasonlóság mérése |
-| **voice-isolator** | `inworld/voice-isolator` @`9b0285b` (Apache-2.0) | hangleválasztás |
-| **audeering emotion** | `audeering-emotion/` | érzelemmérő (csak különbségként) |
+| [**Drama 3 GGUF V2**](https://huggingface.co/Jmica/Drama-3-GGUF) (Q4_K_S, 25,6 GB) | `Jmica/Drama-3-GGUF` @`060acc8`, az `audio.cpp` motorral | magyar beszédszintézis |
+| [**RVC**](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) | `Retrieval-based-Voice-Conversion-WebUI` @`81eed5e` (v2 48k, rmvpe, hubert) | karakterenkénti hangszín-konverzió, 26 modell |
+| [**Whisper large-v3**](https://huggingface.co/openai/whisper-large-v3) és [magyar változata](https://huggingface.co/Trendency/whisper-large-v3-hu) | `openai/whisper-large-v3`, `Trendency/whisper-large-v3-hu` | a gépi kapu hallgatója; angol átirat; kiejtés-besorolás |
+| [**wav2vec2 XLSR-53 magyar**](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-hungarian) | `jonatasgrosman/wav2vec2-large-xlsr-53-hungarian` | szó szerinti (nyelvi modell nélküli) CTC-hallgató |
+| [**BuzzASR/hungarian**](https://huggingface.co/BuzzASR/hungarian), [**Canary-1b-v2**](https://huggingface.co/nvidia/canary-1b-v2) | @`4c7e9c3`, `nvidia/canary-1b-v2` @`d455706` | további magyar ASR-vélemények |
+| [**ECAPA-TDNN**](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb) | `speechbrain/spkrec-ecapa-voxceleb` @`0f99f2d` | beszélő-hasonlóság mérése |
+| [**voice-isolator**](https://huggingface.co/inworld/voice-isolator) | `inworld/voice-isolator` @`9b0285b` (Apache-2.0) | hangleválasztás |
+| [**audeering emotion**](https://huggingface.co/audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim) | `audeering-emotion/` | érzelemmérő (csak különbségként) |
 
 Minden letöltés hash-pinelt (`python -m run.bootstrap --check`). A pontos verziók: [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
 
 ### Licenc és jogi megjegyzések
 
-- A git-fa **nem tartalmaz** a játékból kinyert hangot, modellt vagy legyártott felvételt: ezek a kiadásokban (GitHub Releases, NexusMods) érhetők el. A játék hanganyaga a Valve tulajdona; a magyar hangok a játék saját hangjaiból tanult modellekkel készülnek, ezért a csomag **nem kereskedelmi, személyes célra** használható, és terjesztésekor ezt a megjegyzést mellékelni kell.
+- A git-fa **nem tartalmaz** a játékból kinyert hangot, modellt vagy legyártott felvételt: ezek a kiadásokban ([GitHub Releases](https://github.com/oamost/tf2hu/releases), [NexusMods](https://www.nexusmods.com/teamfortress2)) érhetők el. A játék hanganyaga a Valve tulajdona; a magyar hangok a játék saját hangjaiból tanult modellekkel készülnek, ezért a csomag **nem kereskedelmi, személyes célra** használható, és terjesztésekor ezt a megjegyzést mellékelni kell.
 - A **Drama 3** (Fish Audio kutatási / community licenc) és az **audeering** érzelemmodell (CC-BY-NC-SA) nem kereskedelmi licencű: a pipeline **személyes használatra** készült.
 - A **kód és a magyar fordítás licence: CC BY-NC-SA 4.0** ([LICENSE](LICENSE)). Ez illeszkedik a Drama 3 és az audeering modell nem kereskedelmi licencéhez. A kiadásokban szereplő modellekre és hangokra a fentiek (Valve, Drama 3, audeering) is érvényesek.
 

@@ -6,25 +6,25 @@
 <circle cx="110" cy="150" r="62" fill="none" stroke="#7f9f82" stroke-width="30" stroke-dasharray="279.77 109.79" stroke-dashoffset="-0.00" transform="rotate(-90 110 150)"/>
 <circle cx="110" cy="150" r="62" fill="none" stroke="#5b8fd6" stroke-width="30" stroke-dasharray="42.53 347.02" stroke-dashoffset="-279.77" transform="rotate(-90 110 150)"/>
 <circle cx="110" cy="150" r="62" fill="none" stroke="#b29c55" stroke-width="30" stroke-dasharray="67.26 322.30" stroke-dashoffset="-322.30" transform="rotate(-90 110 150)"/>
-<text x="110" y="156" fill="#e4e8ee" font-size="26" font-weight="700" text-anchor="middle">10 194</text>
+<text x="110" y="156" fill="#e4e8ee" font-size="26" font-weight="700" text-anchor="middle">10 194</text>
 <text x="110" y="176" fill="#8b95a3" font-size="11" text-anchor="middle">KLIP</text>
 <rect x="224" y="90" width="12" height="12" rx="3" fill="#7f9f82"/>
 <text x="244" y="100" fill="#e4e8ee" font-size="13">Magyar take</text>
 <rect x="244" y="108" width="110" height="8" rx="4" fill="#171b22"/>
 <rect x="244" y="108" width="79.0" height="8" rx="4" fill="#7f9f82"/>
-<text x="404" y="100" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">7 321</text>
+<text x="404" y="100" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">7 321</text>
 <text x="404" y="116" fill="#8b95a3" font-size="11" text-anchor="end">72 %</text>
 <rect x="224" y="136" width="12" height="12" rx="3" fill="#5b8fd6"/>
 <text x="244" y="146" fill="#e4e8ee" font-size="13">MvM (robot-sorok)</text>
 <rect x="244" y="154" width="110" height="8" rx="4" fill="#171b22"/>
 <rect x="244" y="154" width="12.0" height="8" rx="4" fill="#5b8fd6"/>
-<text x="404" y="146" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 113</text>
+<text x="404" y="146" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 113</text>
 <text x="404" y="162" fill="#8b95a3" font-size="11" text-anchor="end">11 %</text>
 <rect x="224" y="182" width="12" height="12" rx="3" fill="#b29c55"/>
 <text x="244" y="192" fill="#e4e8ee" font-size="13">Angol marad</text>
 <rect x="244" y="200" width="110" height="8" rx="4" fill="#171b22"/>
 <rect x="244" y="200" width="19.0" height="8" rx="4" fill="#b29c55"/>
-<text x="404" y="192" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 760</text>
+<text x="404" y="192" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 760</text>
 <text x="404" y="208" fill="#8b95a3" font-size="11" text-anchor="end">17 %</text>
 <rect x="430" y="14" width="616" height="543" rx="10" fill="#2a2f3a" stroke="#3a404c"/>
 <text x="450" y="44" fill="#e4e8ee" font-size="16" font-weight="700">Beszélőnként</text>
@@ -33,21 +33,21 @@
 <rect x="570.0" y="64" width="168.4" height="12" fill="#7f9f82"/>
 <rect x="738.4" y="64" width="121.3" height="12" fill="#5b8fd6"/>
 <rect x="859.7" y="64" width="60.3" height="12" fill="#b29c55"/>
-<text x="990" y="74" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 324</text>
+<text x="990" y="74" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 324</text>
 <text x="1032" y="74" fill="#8b95a3" font-size="12" text-anchor="end">13 %</text>
 <text x="450" y="100" fill="#e4e8ee" font-size="13">scout</text>
 <rect x="570" y="91" width="350" height="12" rx="6" fill="#171b22"/>
 <rect x="570.0" y="91" width="211.0" height="12" fill="#7f9f82"/>
 <rect x="781.0" y="91" width="7.1" height="12" fill="#5b8fd6"/>
 <rect x="788.1" y="91" width="61.6" height="12" fill="#b29c55"/>
-<text x="990" y="101" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 058</text>
+<text x="990" y="101" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 058</text>
 <text x="1032" y="101" fill="#8b95a3" font-size="12" text-anchor="end">10 %</text>
 <text x="450" y="127" fill="#e4e8ee" font-size="13">demoman</text>
 <rect x="570" y="118" width="350" height="12" rx="6" fill="#171b22"/>
 <rect x="570.0" y="118" width="115.5" height="12" fill="#7f9f82"/>
 <rect x="685.5" y="118" width="98.6" height="12" fill="#5b8fd6"/>
 <rect x="784.1" y="118" width="56.0" height="12" fill="#b29c55"/>
-<text x="990" y="128" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 022</text>
+<text x="990" y="128" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">1 022</text>
 <text x="1032" y="128" fill="#8b95a3" font-size="12" text-anchor="end">10 %</text>
 <text x="450" y="154" fill="#e4e8ee" font-size="13">engineer</text>
 <rect x="570" y="145" width="350" height="12" rx="6" fill="#171b22"/>
@@ -133,5 +133,5 @@
 <rect x="570.0" y="496" width="7.4" height="12" fill="#7f9f82"/>
 <text x="990" y="506" fill="#e4e8ee" font-size="13" font-weight="700" text-anchor="end">28</text>
 <text x="1032" y="506" fill="#8b95a3" font-size="12" text-anchor="end">0 %</text>
-<text x="30" y="549" fill="#8b95a3" font-size="11">Pillanatkép: 2026-12-17 10:16 · forrás: state/review/review.db (finals) · docs/render_status.py</text>
+<text x="30" y="549" fill="#8b95a3" font-size="11">Pillanatkép: 2026-12-17 10:55 · forrás: state/review/review.db (finals) · docs/render_status.py</text>
 </svg>

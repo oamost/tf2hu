@@ -10,7 +10,7 @@ finalization (and the derived-MvM / release steps) and commit the SVG.
 from __future__ import annotations
 
 import argparse
-import json
+import csv
 import math
 import sqlite3
 import sys
@@ -47,40 +47,153 @@ def collect(db: Path, lines: Path) -> dict[str, Counter]:
     return out
 
 
-def remaining(plan: Path, candidates: Path, lines: Path) -> Counter:
-    """{speaker: planned clips that were never generated} (plan ids without an entry in candidates.json)."""
-    speaker = {row_key(r): r["speaker"] for r in read_rows(lines) if row_key(r)}
-    have = set(json.loads(candidates.read_text(encoding="utf-8")))
-    planned = {i for b in json.loads(plan.read_text(encoding="utf-8"))["batches"] for i in b["ids"]}
-    return Counter(speaker.get(i, "?") for i in planned - have)
+MODES = (
+    ("casual", "Casual mód"),
+    ("competitive", "Competitive mód"),
+    ("mvm", "Mann vs. Machine (MvM)"),
+    ("halloween", "Halloween mód"),
+    ("toughbreak", "Tough Break esemény"),
+    ("pauling", "Pauling / szerződések"),
+    ("killstreak", "Killstreak"),
+    ("taunts", "Tauntok (minden mód)"),
+    ("items", "Tárgyak / fegyverek"),
+)
+REASONS = (
+    ("nonspeech", "Nem-beszéd hang (nevetés, kiáltás, mormogás, hanghatás)"),
+    ("owner_reject", "A gazda a review-ban „angol maradjon” jelölést adott"),
+    ("owner_keep", "A gazda kérésére angol marad (`mapping/keep_original.tsv`)"),
+    ("machine_keep", "Minta alapján angolul hagyva (gépi javaslat, utólag átnézhető)"),
+    ("no_pair", "Nincs magyar párja (származtatott MvM sor)"),
+)
+
+
+def mode_of(path: str) -> str:
+    if "sound/vo/mvm/" in path:
+        return "mvm"
+    if "halloween" in path:
+        return "halloween"
+    for key, mode in (("compmode", "competitive"), ("taunts", "taunts"), ("items", "items"), ("toughbreak", "toughbreak"),
+                      ("pauling", "pauling"), ("killstreak", "killstreak"), ("bot_worker", "bot_worker")):
+        if f"sound/vo/{key}/" in path:
+            return mode
+    return "casual"
+
+
+def _keep_original_notes(keep: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """(by id, by path) -> note of mapping/keep_original.tsv."""
+    by_id: dict[str, str] = {}
+    by_path: dict[str, str] = {}
+    if not keep.is_file():
+        return by_id, by_path
+    with keep.open(encoding="utf-8", newline="") as fh:
+        for rec in csv.DictReader(fh, delimiter="\t"):
+            note = rec.get("note") or ""
+            if (rec.get("id") or "").strip():
+                by_id[rec["id"].strip()] = note
+            by_path[rec.get("path") or ""] = note
+    return by_id, by_path
+
+
+def collect_coverage(db: Path, lines: Path, keep: Path) -> tuple[dict[str, Counter], Counter, list[tuple[str, str, str, str]]]:
+    """Per-mode coverage (hu/en/pending) of syncable speech lines, the reasons of the lines that stay English, and the clip list."""
+    rows = {row_key(r): r for r in read_rows(lines) if row_key(r)}
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    finals = dict(con.execute("SELECT clip_id, source FROM finals").fetchall())
+    verdicts = dict(con.execute("SELECT clip_id, tags FROM verdicts").fetchall())
+    con.close()
+    notes_id, notes_path = _keep_original_notes(keep)
+    modes: dict[str, Counter] = defaultdict(Counter)
+    reasons: Counter = Counter()
+    english: list[tuple[str, str, str, str]] = []
+    for cid, row in rows.items():
+        path = row.get("path", "")
+        speech = row.get("category") == "speech"
+        mode = mode_of(path)
+        source = finals.get(cid)
+        if source == "accepted":
+            if speech:
+                modes[mode]["hu"] += 1
+            continue
+        key = (row.get("id") or "").strip()
+        note = notes_id.get(key, "") if key else notes_path.get(path, "")
+        if source == "keep_original" or (source is None and not (speech and row.get("rule") == "tts")):
+            if not speech:
+                reason = "nonspeech"
+            elif row.get("rule") == "copy":
+                reason = "machine_keep" if note.startswith("machine suggestion") else "owner_keep"
+            elif "angol maradjon" in (verdicts.get(cid) or ""):
+                reason = "owner_reject"
+            else:
+                reason = "no_pair"
+            reasons[reason] += 1
+            if speech:
+                modes[mode]["en"] += 1
+            english.append((cid, row.get("speaker", ""), path, reason))
+        elif source is None and speech and row.get("rule") == "tts":
+            modes[mode]["pending"] += 1
+    return modes, reasons, english
 
 
 BEGIN, END = "<!-- BEGIN GENERATED (docs/render_status.py) -->", "<!-- END GENERATED -->"
+BEGIN_MODES, END_MODES = "<!-- BEGIN GENERATED:modes (docs/render_status.py) -->", "<!-- END GENERATED:modes -->"
+BEGIN_ENGLISH, END_ENGLISH = "<!-- BEGIN GENERATED:english (docs/render_status.py) -->", "<!-- END GENERATED:english -->"
 
 
-def markdown(data: dict[str, Counter], left: Counter, stamp: str) -> str:
+def markdown(data: dict[str, Counter], stamp: str) -> str:
     kinds = Counter()
     for c in data.values():
         kinds.update(c)
     total = sum(kinds.values())
     out = [BEGIN, "",
-           f"*Generálva: {stamp} (a `review.db` `finals` tábla és a `state/v3/plan.json` alapján; kézzel ne szerkeszd).*", "",
+           f"*Generálva: {stamp} (a `review.db` `finals` tábla alapján; kézzel ne szerkeszd).*", "",
            "| Mutató | Klip |", "|---|---:|",
            f"| Véglegesített sor összesen | **{n(total)}** |",
            f"| ebből magyar hang (normál beszéd) | {n(kinds['hu'])} |",
            f"| ebből magyar hang (MvM robot-sorok) | {n(kinds['mvm'])} |",
-           f"| ebből angolul marad | {n(kinds['en'])} |",
-           f"| Saját szövegű MvM-sor (2. fázis), amelyet még nem gyártottunk le | {n(sum(left.values()))} |", "",
-           "| Beszélő | Magyar | MvM | Angolul marad | Összesen | Saját szövegű MvM, még nem legyártott |", "|---|---:|---:|---:|---:|---:|"]
-    for sp in sorted(set(data) | set(left), key=lambda s: -sum(data[s].values()) if s in data else 0):
-        c = data.get(sp, Counter())
-        out.append(f"| {sp} | {n(c['hu'])} | {n(c['mvm'])} | {n(c['en'])} | {n(sum(c.values()))} | {n(left[sp])} |")
-    out += [f"| **Összesen** | **{n(kinds['hu'])}** | **{n(kinds['mvm'])}** | **{n(kinds['en'])}** | **{n(total)}** | **{n(sum(left.values()))}** |", "", END]
+           f"| ebből angolul marad | {n(kinds['en'])} |", "",
+           "| Beszélő | Magyar | MvM | Angolul marad | Összesen |", "|---|---:|---:|---:|---:|"]
+    for sp in sorted(data, key=lambda s: -sum(data[s].values())):
+        c = data[sp]
+        out.append(f"| {sp} | {n(c['hu'])} | {n(c['mvm'])} | {n(c['en'])} | {n(sum(c.values()))} |")
+    out += [f"| **Összesen** | **{n(kinds['hu'])}** | **{n(kinds['mvm'])}** | **{n(kinds['en'])}** | **{n(total)}** |", "", END]
     return "\n".join(out)
 
 
 def n(value: int) -> str:
-    return f"{value:,}".replace(",", " ")
+    return f"{value:,}".replace(",", " ")
+
+
+def pct(part: int, whole: int) -> str:
+    return f"{part * 100 / whole:.1f}".replace(".", ",") + " %" if whole else "-"
+
+
+def modes_markdown(modes: dict[str, Counter], stamp: str) -> str:
+    total: Counter = Counter()
+    out = [BEGIN_MODES, "",
+           f"*Generálva: {stamp} (a review.db finals tábla alapján; kézzel ne szerkeszd).*", "",
+           "| Játékmód | Szinkronizálható sor | Magyar hang | Magyar lefedettség | Angolul marad | Hátravan | Állapot |",
+           "|---|---:|---:|---:|---:|---:|---|"]
+    for key, label in MODES:
+        c = modes[key]
+        total.update(c)
+        speech = sum(c.values())
+        out.append(f"| {label} | {n(speech)} | {n(c['hu'])} | {pct(c['hu'], speech)} | {n(c['en'])} | {n(c['pending'])} | "
+                   f"{'kész' if not c['pending'] else 'folyamatban (derive)'} |")
+    speech = sum(total.values())
+    out += [f"| **Összesen** | **{n(speech)}** | **{n(total['hu'])}** | **{pct(total['hu'], speech)}** | "
+            f"**{n(total['en'])}** | **{n(total['pending'])}** | |", "", END_MODES]
+    return "\n".join(out)
+
+
+def english_markdown(reasons: Counter, stamp: str) -> str:
+    out = [BEGIN_ENGLISH, "",
+           f"*Generálva: {stamp} (a review.db finals tábla alapján; kézzel ne szerkeszd).*", "",
+           "| Ok | Klip |", "|---|---:|"]
+    for key, label in REASONS:
+        if reasons[key]:
+            out.append(f"| {label} | {n(reasons[key])} |")
+    out += [f"| **Összesen** | **{n(sum(reasons.values()))}** |", "", END_ENGLISH]
+    return "\n".join(out)
 
 
 def svg(data: dict[str, Counter], stamp: str) -> str:
@@ -147,21 +260,35 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "img" / "status.svg")
     ap.add_argument("--md", type=Path, nargs="*", default=[ROOT / "docs" / "STATUS.md", ROOT / "README.md"], help="files whose BEGIN/END GENERATED block is replaced (skipped when missing)")
+    ap.add_argument("--english-tsv", type=Path, default=ROOT / "docs" / "english-clips.tsv", help="per-clip list of the lines that stay English")
     args = ap.parse_args()
     data = collect(paths.STATE / "review" / "review.db", paths.STATE / "lines.tsv")
+    modes, reasons, english = collect_coverage(paths.STATE / "review" / "review.db", paths.STATE / "lines.tsv",
+                                               ROOT / "mapping" / "keep_original.tsv")
     stamp = time.strftime("%Y-%m-%d %H:%M")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(svg(data, stamp), encoding="utf-8")
-    left = remaining(paths.STATE / "v3" / "plan.json", paths.STATE / "review" / "candidates.json", paths.STATE / "lines.tsv")
+    blocks = ((BEGIN, END, markdown(data, stamp)),
+              (BEGIN_MODES, END_MODES, modes_markdown(modes, stamp)),
+              (BEGIN_ENGLISH, END_ENGLISH, english_markdown(reasons, stamp)))
     for md in args.md:
         if not md.is_file():
             continue
         text = md.read_text(encoding="utf-8")
-        if BEGIN in text and END in text:
-            head, rest = text.split(BEGIN, 1)
-            tail = rest.split(END, 1)[1]
-            md.write_text(head + markdown(data, left, stamp) + tail, encoding="utf-8")
+        changed = False
+        for begin, end, body in blocks:
+            if begin in text and end in text:
+                head, rest = text.split(begin, 1)
+                text = head + body + rest.split(end, 1)[1]
+                changed = True
+        if changed:
+            md.write_text(text, encoding="utf-8")
             print(f"updated {md}")
+    args.english_tsv.parent.mkdir(parents=True, exist_ok=True)
+    tsv = ["clip_id\tspeaker\tpath\treason"]
+    tsv += [f"{cid}\t{speaker}\t{path}\t{reason}" for cid, speaker, path, reason in sorted(english, key=lambda e: (e[1], e[2]))]
+    args.english_tsv.write_text("\n".join(tsv) + "\n", encoding="utf-8")
+    print(f"wrote {args.english_tsv}: {len(english)} english clips = " + ", ".join(f"{key} {reasons[key]}" for key, _ in REASONS))
     kinds = Counter()
     for c in data.values():
         kinds.update(c)
