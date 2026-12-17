@@ -39,6 +39,14 @@ hangleválasztás → mastering → az **owner a dashboardon meghallgatja és el
 
 ## 1. Folyamatábra
 
+**Állapot (pillanatkép a review adatbázisból):** a végleges anyag összetétele és beszélőnkénti bontása. Zöld = magyar take, kék = MvM (robot-sorok), sárga = angolul marad.
+
+![A végleges anyag összetétele és beszélőnkénti bontása](docs/img/status.svg)
+
+*A GitHub a README-ben nem tud élő adatot mutatni, ezért ez egy generált pillanatkép (SVG). Frissítése: `python docs/render_status.py` (a projekt-venv Pythonjával; a `review.db` finals táblájából olvas, csak olvasva), majd commit. A véglegesítések és a release build után újrageneráljuk.*
+
+**A teljes pipeline:**
+
 ![A teljes pipeline az extrakciótól a telepítésig](docs/img/pipeline.png)
 
 *Jelmagyarázat: zöld = kész, sárga = szünetel / folyamatban, szürke = hátra (owner utasítására). A kép forrása: [`docs/pipeline.mmd`](docs/pipeline.mmd) (Mermaid); újrarenderelése: `PLAYWRIGHT_BROWSERS_PATH=$TF2HU_DATA/thirdparty/pw_browsers $TF2HU_DATA/thirdparty/pw_env/bin/python docs/render_pipeline.py` (a Mermaid szkriptet a CDN-ről tölti).*
