@@ -1,11 +1,9 @@
 # tf2hu – Team Fortress 2 magyar szinkron
 
 A Team Fortress 2 teljes angol hanganyagának **magyar szinkronja**: a karakterek hangja, hangulata és tempója megmarad, csak magyarul szólalnak meg.
-**Verzió: 0.95 · Készítette: Teket Dávid.** A projekt egy teljes, újraépíthető pipeline: fordítás és érzelem-címkék → mesterséges beszédszintézis → karakterenkénti hangszín-konverzió → emberi review → telepíthető csomag.
+**Verzió: 0.95.** A projekt egy teljes, újraépíthető pipeline: fordítás és érzelem-címkék → mesterséges beszédszintézis → karakterenkénti hangszín-konverzió → emberi review → telepíthető csomag.
 
-> **Szabadon elforkolható és felhasználható.** A projekt kódja és magyar fordítása a **CC BY-NC-SA 4.0** licenc alatt áll ([LICENSE](LICENSE)): szabadon forkolhatod, felhasználhatod, módosíthatod és megoszthatod nem kereskedelmi célra, a készítő (Teket Dávid) megnevezésével, azonos feltételekkel továbbadva. A modellekre és a hangokra külön megjegyzések vonatkoznak ([Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések)). Forkot, hibajelentést és közreműködést szívesen fogadunk.
-
-> **Mit találsz itt?** A git-repó a pipeline kódját, a magyar fordítást és a szabályokat tartalmazza. A kész magyar szinkron (telepíthető csomag) és a betanított modellek **nem a git-fában**, hanem a **GitHub Releases** oldalon és a **NexusMods**-on érhetők el ([Letöltések](#letöltések)); a játék eredeti hangjait és a feldolgozás köztes adatait a repó nem tartalmazza (ezek a `TF2HU_DATA` könyvtárban keletkeznek, lásd [Licenc](#licenc-és-jogi-megjegyzések)).
+A kész csomag a **GitHub Releases** oldalon és a **NexusMods**-on tölthető le ([Letöltések](#letöltések)); ez a repó a pipeline kódját, a magyar fordítást és a szabályokat tartalmazza. A kód és a fordítás **CC BY-NC-SA 4.0** licencű, szabadon forkolható és felhasználható ([Készítők és licenc](#készítők-és-licenc)).
 
 ## Tartalomjegyzék
 
@@ -25,6 +23,7 @@ A Team Fortress 2 teljes angol hanganyagának **magyar szinkronja**: a karaktere
    - [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések)
 9. **[Ismert korlátok](#ismert-korlátok)** – mit nem tud (még) a szinkron
 10. **[Dokumentáció](#dokumentáció)** – a többi dokumentum
+11. **[Készítők és licenc](#készítők-és-licenc)** – ki készítette, milyen feltételekkel
 
 ---
 
@@ -348,3 +347,13 @@ Minden letöltés hash-pinelt (`python -m run.bootstrap --check`). A pontos verz
 | [docs/RESEARCH-2026-12.md](docs/RESEARCH-2026-12.md), [docs/AUDIT-2026-12-08.md](docs/AUDIT-2026-12-08.md) | mérések (modellek, mérők) és audit |
 | [docs/DONE.md](docs/DONE.md) | az elkészült munka (történeti lista) |
 | `agent/STATE.md` | az ügynökök pillanatnyi munkaállapota |
+
+---
+
+## Készítők és licenc
+
+**Készítette: Teket Dávid** (2026). A projekt kódja és magyar fordítása a **CC BY-NC-SA 4.0** licenc alatt áll ([LICENSE](LICENSE)): szabadon forkolhatod, felhasználhatod, módosíthatod és megoszthatod nem kereskedelmi célra, a készítő megnevezésével, azonos feltételekkel továbbadva. Forkot, hibajelentést és közreműködést szívesen fogadunk. A hangokra és a modellekre külön jogi megjegyzések vonatkoznak: [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések).
+
+**Köszönet:** a nyílt modellekért a Fish Audio (Drama 3), a Retrieval-based Voice Conversion WebUI, az OpenAI Whisper, a SpeechBrain, az Inworld (voice-isolator) és az audeering csapatának, valamint a nyílt forrású eszközök közösségének.
+
+A Team Fortress 2 és az eredeti hanganyag a Valve Corporation tulajdona. Ez egy nem hivatalos, rajongói projekt; a Valve nem támogatja és nem hagyta jóvá.
