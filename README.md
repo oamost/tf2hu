@@ -7,17 +7,24 @@ A Team Fortress 2 teljes angol hanganyagának **magyar szinkronja**: a karaktere
 
 > **Mit találsz itt?** A git-repó a pipeline kódját, a magyar fordítást és a szabályokat tartalmazza. A kész magyar szinkron (telepíthető csomag) és a betanított modellek **nem a git-fában**, hanem a **GitHub Releases** oldalon és a **NexusMods**-on érhetők el ([Letöltések](#letöltések)); a játék eredeti hangjait és a feldolgozás köztes adatait a repó nem tartalmazza (ezek a `TF2HU_DATA` könyvtárban keletkeznek, lásd [Licenc](#licenc-és-jogi-megjegyzések)).
 
-**Tartalom:**
-[Állapot](#állapot) ·
-[Hogyan működik](#hogyan-működik) ·
-[A szinkron telepítése](#a-szinkron-telepítése-játékosoknak) ·
-[Letöltések](#letöltések) ·
-[Saját build](#saját-build-fejlesztőknek) ·
-[A pipeline részletei](#a-pipeline-részletei) ·
-[A repó felépítése](#a-repó-felépítése) ·
-[Modellek és licenc](#modellek-és-licenc) ·
-[Ismert korlátok](#ismert-korlátok) ·
-[Dokumentáció](#dokumentáció)
+## Tartalomjegyzék
+
+1. **[Állapot](#állapot)** – hol tart a projekt; beszélőnkénti számok, feladatok
+2. **[Hogyan működik](#hogyan-működik)** – a folyamatábra és a lépések
+3. **[A szinkron telepítése (játékosoknak)](#a-szinkron-telepítése-játékosoknak)** – pár lépés, semmi veszélyes
+4. **[Letöltések](#letöltések)** – a kész csomagok (GitHub Releases, NexusMods)
+5. **[Saját build (fejlesztőknek)](#saját-build-fejlesztőknek)** – környezet, parancsok, verziók
+6. **[A pipeline részletei](#a-pipeline-részletei)**
+   - [Soronként 15 változat](#soronként-15-változat)
+   - [A kapu és a kiejtés](#a-kapu-és-a-kiejtés)
+   - [MvM (Mann vs. Machine) sorok](#mvm-mann-vs-machine-sorok)
+   - [Review és javító körök](#review-és-javító-körök)
+   - [Utófeldolgozás](#utófeldolgozás)
+7. **[A repó felépítése](#a-repó-felépítése)** – melyik mappa mit tartalmaz
+8. **[Modellek és licenc](#modellek-és-licenc)**
+   - [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések)
+9. **[Ismert korlátok](#ismert-korlátok)** – mit nem tud (még) a szinkron
+10. **[Dokumentáció](#dokumentáció)** – a többi dokumentum
 
 ---
 
