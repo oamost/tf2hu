@@ -21,7 +21,7 @@ Hol tart a magyar szinkron, szakaszonként és beszélőnként. A táblázatokat
 
 <!-- BEGIN GENERATED (docs/render_status.py) -->
 
-*Generálva: 2026-12-17 10:04 (a `review.db` `finals` tábla és a `state/v3/plan.json` alapján; kézzel ne szerkeszd).*
+*Generálva: 2026-12-17 10:12 (a `review.db` `finals` tábla és a `state/v3/plan.json` alapján; kézzel ne szerkeszd).*
 
 | Mutató | Klip |
 |---|---:|

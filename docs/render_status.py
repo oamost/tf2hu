@@ -146,20 +146,22 @@ def svg(data: dict[str, Counter], stamp: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "img" / "status.svg")
-    ap.add_argument("--md", type=Path, default=ROOT / "docs" / "STATUS.md", help="file whose BEGIN/END GENERATED block is replaced (skipped when missing)")
+    ap.add_argument("--md", type=Path, nargs="*", default=[ROOT / "docs" / "STATUS.md", ROOT / "README.md"], help="files whose BEGIN/END GENERATED block is replaced (skipped when missing)")
     args = ap.parse_args()
     data = collect(paths.STATE / "review" / "review.db", paths.STATE / "lines.tsv")
     stamp = time.strftime("%Y-%m-%d %H:%M")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(svg(data, stamp), encoding="utf-8")
-    if args.md.is_file():
-        text = args.md.read_text(encoding="utf-8")
+    left = remaining(paths.STATE / "v3" / "plan.json", paths.STATE / "review" / "candidates.json", paths.STATE / "lines.tsv")
+    for md in args.md:
+        if not md.is_file():
+            continue
+        text = md.read_text(encoding="utf-8")
         if BEGIN in text and END in text:
-            left = remaining(paths.STATE / "v3" / "plan.json", paths.STATE / "review" / "candidates.json", paths.STATE / "lines.tsv")
             head, rest = text.split(BEGIN, 1)
             tail = rest.split(END, 1)[1]
-            args.md.write_text(head + markdown(data, left, stamp) + tail, encoding="utf-8")
-            print(f"updated {args.md}")
+            md.write_text(head + markdown(data, left, stamp) + tail, encoding="utf-8")
+            print(f"updated {md}")
     kinds = Counter()
     for c in data.values():
         kinds.update(c)
