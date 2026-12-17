@@ -25,15 +25,15 @@ flowchart TD
         U1["<b>U1 egyediség</b><br/>36/43 köteg · 633/710 klip<br/>20 take/klip · SZÜNETEL"]:::paused
     end
 
-    subgraph S4["4 · Preview build (a játékban most: tf/custom/tf2hu_preview_vo)"]
-        E2["<b>2. generáció = ÚJ baseline</b> (owner, 2026-12-17)<br/>zárolt 1. gen masterekből, 1 készlet<br/>volume=1.75 · bass=g=9.2:f=110:w=0.7<br/>aecho=0.85:0.9:75|150:0.28|0.14 (5 beszélő)<br/>alimiter=limit=0.97:level=disabled"]:::run
-        K["<b>Preview-csomag</b><br/>preview/boosted → preview/finals<br/>7 598 klip (7 557 mp3 + 41 wav)<br/>hash ccb497eb8cb1ab16"]:::done
+    subgraph S4["4 · Utófeldolgozás és próba-csomag (a játékban most: tf/custom/tf2hu_preview_vo)"]
+        E2["<b>2. generáció = baseline</b> (végleges, 2026-12-17)<br/>minden véglegesített klipre (MvM-re is); zárolt 1. gen masterekből, 1 készlet<br/>volume=1.80 · bass=g=9.4:f=110:w=0.7<br/>aecho=0.85:0.9:75|150:0.28|0.14 (5 beszélő)<br/>alimiter=limit=0.97:level=disabled"]:::run
+        K["<b>Preview-csomag</b><br/>preview/boosted → preview/finals<br/>7 598 klip (7 557 mp3 + 41 wav)<br/>hash ccb497eb8cb1ab16<br/>(még az előző 1.75 / 9.2 beállítással)"]:::done
         I["<b>Telepítve</b><br/>tf/custom/tf2hu_preview_vo<br/>7 598/7 598 fájl (2026-12-17 08:50)"]:::done
     end
 
-    subgraph S5["5 · Hátralévő (minden az owner utasítására)"]
-        D["<b>3. fázis: származtatott MvM</b><br/>2 592 sor: elfogadott normál take →<br/>robot-RVC → izolátor → mastering<br/>./v3.sh derive (0 nyitott elutasításnál indulhat)"]:::todo
-        Q["<b>Végleges kódolás + telepítés</b><br/>minden klip eredeti formátumban<br/>tf/custom/tf2hu_hungarian_vo"]:::todo
+    subgraph S5["5 · Származtatott MvM és a release v0.95"]
+        D["<b>3. fázis: származtatott MvM</b> — FUT<br/>2 434 klip (2 592 sorból): elfogadott normál take →<br/>robot-RVC → izolátor → mastering<br/>automatikus jóváhagyás + zárolás"]:::run
+        Q["<b>Release v0.95</b> (a derive után automatikusan)<br/>minden véglegesített klip, eredeti formátumban<br/>7z (jelszó nélkül) + TELEPITES.txt<br/>overlay: tf/custom/tf2hu_hungarian_vo"]:::run
     end
 
     A --> B

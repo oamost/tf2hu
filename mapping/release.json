@@ -1,0 +1,7 @@
+{
+  "version": "0.95",
+  "author": "Teket Dávid",
+  "project": "tf2hu – Team Fortress 2 magyar szinkron",
+  "archive_prefix": "tf2hu-magyar-szinkron",
+  "overlay": "tf2hu_hungarian_vo"
+}

@@ -1,4 +1,11 @@
-# STATE (2026-12-17 ~09:20 CET)
+# STATE (2026-12-17 ~10:15 CET)
+
+## RELEASE v0.95 folyamatban (owner, 2026-12-17)
+- **Baseline VÉGLEGES: gain 1.80, bass +9.4 dB @ 110 Hz, limiter 0.97, echo az 5 beszélőn** (`mapping/gen2_baseline.json`; előző 1.75/9.2 a `previous`-ban). Minden véglegesített klipre, a derived MvM-re is. A játékban lévő preview-csomag még az 1.75/9.2 (hash ccb497eb8cb1ab16).
+- **Derive fut:** `./v3.sh derive` (pid 2787233, 2 434 klip / 81 köteg, ~52 s/köteg, ETA ~11:05; 158 MvM sornak nincs elfogadott normál párja -> angol marad). Automatikus jóváhagyás (`automatikus` címke).
+- **Háttérlánc** (`scratchpad/derive_then_release2.sh`, pid 2927414, log `.../derive_then_release2.log`): derive vége -> ellenőrzés (minden köteg ready, nincs hiba) -> `finalize_v3 --all` (+`--check`) -> `preview_finals --build --boost --echo --jobs 3 --out $DATA/pack` -> 7z `$DATA/release/tf2hu-magyar-szinkron-v0.95.7z` (jelszó nélkül, mellette `.sha256`, `TELEPITES.txt`, a mappában `VERZIO.txt`) -> `docs/render_status.py`. `mapping/release.json`: verzió 0.95, készítő Teket Dávid.
+- A lánc végén: `docs/img/status.svg` + `docs/STATUS.md` commit+push; a release NINCS telepítve a játékba (csak build). 2. fázis (602 klip) és U1 szünetel.
+- README újraírva idegen olvasóknak (518134a); docs/STATUS.md, REVIEW.md, CODE-MAP.md új.
 
 ## 2026-12-17 - finals 9 358, 0 nyitott elutasítás, R2 KÉSZ, 2. gen preview = ÚJ BASELINE, README újraírva
 - **Review:** 6. owner-hullám lezárva; finals **9 358** = 7 598 elfogadott magyar + 1 760 angolul marad; `reject_v3 --all`: üres (0 nyitott elutasítás). R1 kész (61/61 köteg), **R2 kész (24/24 köteg, 118/118 klip)**; U1 SZÜNETEL (36/43 köteg, 633/710 klip); v3 2. fázis SZÜNETEL (14/35).

@@ -1,7 +1,7 @@
 # tf2hu – Team Fortress 2 magyar szinkron
 
 A Team Fortress 2 teljes angol hanganyagának **magyar szinkronja**: a karakterek hangja, hangulata és tempója megmarad, csak magyarul szólalnak meg.
-A projekt egy teljes, újraépíthető pipeline: fordítás és érzelem-címkék → mesterséges beszédszintézis → karakterenkénti hangszín-konverzió → emberi review → telepíthető csomag.
+**Verzió: 0.95 · Készítette: Teket Dávid.** A projekt egy teljes, újraépíthető pipeline: fordítás és érzelem-címkék → mesterséges beszédszintézis → karakterenkénti hangszín-konverzió → emberi review → telepíthető csomag.
 
 > **Mit találsz itt?** A pipeline kódját, a magyar fordítást és a szabályokat. A játék hangjait, a modelleket és a legyártott hangokat **nem** (ezek a repón kívül, a `TF2HU_DATA` könyvtárban vannak, lásd [Licenc](#licenc-és-jogi-megjegyzések)).
 
@@ -56,7 +56,7 @@ A játék **eredeti fájljait a projekt soha nem módosítja**: a magyar hangok 
 
 ## A szinkron telepítése (játékosoknak)
 
-A kész csomag egy `tf2hu-magyar-szinkron-<dátum>.7z` fájl, benne a `tf2hu_hungarian_vo` mappa és egy `TELEPITES.txt`. A letöltési helye a megjelenéskor kerül ide.
+A kész csomag (**v0.95**) egy `tf2hu-magyar-szinkron-v0.95.7z` fájl, benne a `tf2hu_hungarian_vo` mappa és egy `TELEPITES.txt`. A repó GitHub *Releases* oldaláról lesz letölthető.
 Röviden:
 
 1. Lépj ki a Team Fortress 2-ből.
@@ -138,16 +138,16 @@ Ember hallgat meg minden klipet, mert a gépi kapu a rejtett torzulásokat nem f
 
 ### Utófeldolgozás
 
-A zárolt (1. generációs) hangokból egyetlen, legfrissebb **2. generációs** készlet készül; az eredeti masterekhez nem nyúl, mindig azokból indul. A jelenlegi alapérték (a projekt gazdájának döntése, a játékban hallgatva jobbnak bizonyult):
+A zárolt (1. generációs) hangokból egyetlen, legfrissebb **2. generációs** készlet készül; az eredeti masterekhez nem nyúl, mindig azokból indul. A jelenlegi, végleges alapérték (a projekt gazdájának döntése; a származtatott MvM-sorokra is vonatkozik):
 
 | Elem | Érték | Hatás |
 |---|---|---|
-| Hangerő | `volume=1.75` | ×1,75 lineáris erősítés |
-| Basszus | `bass=g=9.2:f=110:w=0.7` | +9,2 dB low-shelf 110 Hz-nél |
+| Hangerő | `volume=1.80` | ×1,80 lineáris erősítés |
+| Basszus | `bass=g=9.4:f=110:w=0.7` | +9,4 dB low-shelf 110 Hz-nél |
 | Visszhang | `aecho=0.85:0.9:75\|150:0.28\|0.14` | enyhe, csak az administrator, blutarch, bombinomicon, mann_brothers és redmond hangján |
 | Limiter | `alimiter=limit=0.97` | a lánc végén, nem klippelhet |
 
-Az értékek a `mapping/gen2_baseline.json` és a `mapping/gen2_effects.json` fájlokban vannak. Építés: `python -m run.preview_finals --build --boost --echo`, telepítés: `--install` (a játék ne fusson).
+Az értékek a `mapping/gen2_baseline.json` és a `mapping/gen2_effects.json` fájlokban vannak. (A játékban most lévő próba-csomag még az előző, 1,75 / +9,2 dB beállítással készült; a release már az újjal.) Építés: `python -m run.preview_finals --build --boost --echo`, telepítés: `--install` (a játék ne fusson).
 
 ---
 

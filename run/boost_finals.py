@@ -2,7 +2,7 @@
 
 For every accepted final the LOCKED mastered take is copied through one ffmpeg filter chain into ``$DATA/preview/boosted/<clip id>.wav``:
 
-    volume=<gain>          (default 1.75 = +75 % amplitude, +4.86 dB; earlier rounds 1.10, 1.20, 1.40)
+    volume=<gain>          (default 1.80 = +80 % amplitude, +5.1 dB; earlier rounds 1.10, 1.20, 1.40, 1.75)
     bass=g=<db>:f=110      (a low shelf, default +8 dB; round 1 was +2 dB, round 2 +4 dB)
     alimiter=limit=0.97    (so the boost can never clip)
 
@@ -10,7 +10,7 @@ The locked master is NEVER modified (its SHA-256 stays what ``finals`` recorded)
 it again can not stack: ``manifest.json`` records, per clip, the master's hash and the parameters; an up-to-date output is skipped, a
 changed parameter or master re-renders from the master.  English (keep_original) finals are not part of it.
 
-Baseline (owner 2026-12-17): the parameters of the 2026-12-17 preview build (x1.75, +9.2 dB bass; before that x1.40 / +8 dB, 2026-12-15) were judged better in game; stored in
+Baseline (owner 2026-12-17, final): x1.80, +9.4 dB bass (the first preview build used x1.75 / +9.2 dB, before that x1.40 / +8 dB, 2026-12-15); stored in
 mapping/gen2_baseline.json and is the default here, so any later experiment starts from it.
 
 Generations (owner 2026-12-15): the accepted finals (the locked masters) are generation 1, the baseline.  This directory is generation 2, the ONE
@@ -34,11 +34,11 @@ def _baseline() -> dict:
     try:
         return json.loads(f.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"gain": 1.75, "bass_db": 9.2, "bass_hz": 110, "limit": 0.97}
+        return {"gain": 1.80, "bass_db": 9.4, "bass_hz": 110, "limit": 0.97}
 
 
 BASELINE = _baseline()
-GAIN = float(BASELINE["gain"])        # round 1 was 1.10 / +2 dB, round 2 1.20 / +4 dB, round 3 1.40 / +8 dB, round 4 1.75 / +9.2 dB = the approved baseline (2026-12-17)
+GAIN = float(BASELINE["gain"])        # round 1 was 1.10 / +2 dB, round 2 1.20 / +4 dB, round 3 1.40 / +8 dB, round 4 1.75 / +9.2 dB, round 5 1.80 / +9.4 dB = the approved baseline (2026-12-17)
 BASS_DB = float(BASELINE["bass_db"])
 BASS_HZ = int(BASELINE["bass_hz"])
 LIMIT = float(BASELINE["limit"])

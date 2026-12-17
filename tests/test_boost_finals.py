@@ -27,7 +27,7 @@ def make_wav(path: Path, amp: int = 8000, n: int = 4800) -> None:
 
 def test_filter_chain_has_gain_bass_and_limiter():
     f = bf.params()
-    assert f.startswith("volume=1.75,") and "bass=g=9.2:f=110" in f and "alimiter=limit=0.97" in f
+    assert f.startswith("volume=1.8,") and "bass=g=9.4:f=110" in f and "alimiter=limit=0.97" in f
     assert bf.params(1.25, 0) .startswith("volume=1.25,bass=g=0")
 
 
