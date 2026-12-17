@@ -3,6 +3,8 @@
 A Team Fortress 2 teljes angol hanganyagának **magyar szinkronja**: a karakterek hangja, hangulata és tempója megmarad, csak magyarul szólalnak meg.
 **Verzió: 0.95 · Készítette: Teket Dávid.** A projekt egy teljes, újraépíthető pipeline: fordítás és érzelem-címkék → mesterséges beszédszintézis → karakterenkénti hangszín-konverzió → emberi review → telepíthető csomag.
 
+> **Szabadon elforkolható és felhasználható.** A projekt kódja és magyar fordítása a **CC BY-NC-SA 4.0** licenc alatt áll ([LICENSE](LICENSE)): szabadon forkolhatod, felhasználhatod, módosíthatod és megoszthatod nem kereskedelmi célra, a készítő (Teket Dávid) megnevezésével, azonos feltételekkel továbbadva. A modellekre és a hangokra külön megjegyzések vonatkoznak ([Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések)). Forkot, hibajelentést és közreműködést szívesen fogadunk.
+
 > **Mit találsz itt?** A pipeline kódját, a magyar fordítást és a szabályokat. A játék hangjait, a modelleket és a legyártott hangokat **nem** (ezek a repón kívül, a `TF2HU_DATA` könyvtárban vannak, lásd [Licenc](#licenc-és-jogi-megjegyzések)).
 
 **Tartalom:**
@@ -169,7 +171,7 @@ Minden letöltés hash-pinelt (`python -m run.bootstrap --check`). A pontos verz
 
 - A repó **nem tartalmaz** játékból kinyert hangot, modellt vagy legyártott felvételt. A játék hanganyaga a Valve tulajdona; a magyar hangok a játék saját hangjaiból tanult modellekkel készülnek, ezért a kész csomag terjesztése külön mérlegelést igényel.
 - A **Drama 3** (Fish Audio kutatási / community licenc) és az **audeering** érzelemmodell (CC-BY-NC-SA) nem kereskedelmi licencű: a pipeline **személyes használatra** készült.
-- A repó kódjának licence még nincs kiválasztva (nincs `LICENSE` fájl); ezt a közzététel előtt kell eldönteni.
+- A **kód és a magyar fordítás licence: CC BY-NC-SA 4.0** ([LICENSE](LICENSE)). Ez illeszkedik a Drama 3 és az audeering modell nem kereskedelmi licencéhez. A modellekre és a legyártott hangokra a fentiek (Valve, Drama 3, audeering) érvényesek, azok nem a repó részei.
 
 ---
 
@@ -186,6 +188,7 @@ Minden letöltés hash-pinelt (`python -m run.bootstrap --check`). A pontos verz
 
 | Dokumentum | Tartalom |
 |---|---|
+| [LICENSE](LICENSE) | a licenc szövege (CC BY-NC-SA 4.0) |
 | [docs/STATUS.md](docs/STATUS.md) | az állapot beszélőnként, a feladatlista |
 | [docs/PIPELINE-V3.md](docs/PIPELINE-V3.md) | a pipeline lépésről lépésre, közérthetően |
 | [docs/REVIEW.md](docs/REVIEW.md) | review dashboard, véglegesítés, javító körök |
