@@ -1,6 +1,6 @@
-# STATE (2026-12-17 ~07:00 CET)
+# STATE (2026-12-17 ~06:55 CET)
 
-## 2026-12-17 - 3. owner hullám: finals 9 177, 65 nyitott elutasítás mind szerzőzve (94 sor); U1 36/43 (szünetel), R2 renderre vár
+## 2026-12-17 - 3. owner hullám: finals 9 177, 65 nyitott elutasítás mind szerzőzve (94 sor); R2 render FUT (15 köteg / 94 klip), U1 szünetel
 - **Owner review-hullám 3 (06:43):** +59 elfogadott klip véglegesítve (`finalize_v3 --all`; finals **9 177** = 7 421 elfogadott + 1 756 angolul marad) és +2 új elutasítás (`reject_v3 --all`; rejects 65). Nyitott elutasítás **65**, mind szerzőzve (94 sor).
 - **2 új elutasítás szerzőzve (`sniper.00.tsv` +2):** SNIPE-0877 "legyen itt a húgy!" (10 változat, az "itt a húgy" bent; `hopp`/`hajrá` RISK), SNIPE-0878 "legyen Nézz fel!" (10 változat). `allowed_words.txt` 102 -> 103 (`húgy`, owner szava, SWAP). `repair_check --max-rate 7 --allow ...`: **94 rows, 0 errors, 407 warnings**. Commit `6c4d3f6`, pusholva.
 - **Owner review-hullám 2 (00:34):** +225 elfogadott klip véglegesítve (`finalize_v3 --all`; finals **9 118** = 7 362 elfogadott + 1 756 angolul marad; `--check`: 0 változás) és +6 új elutasítás (`reject_v3 --all`; rejects 63). Nyitott elutasítás **63**, mind szerzőzve.
@@ -8,7 +8,8 @@
 - **Két-hangos MB-0007 KÉSZ (`a03fa07`):** `run/repair_two_voice.py` (szegmensenként Drama 3 a hang referenciájával, RVC `redmond`/`blutarch`, isolator, concat) + hook a `run/repair_steps.py`-ben (tts/gate/rvc/iso dispatcher, `seg_gate.json`); history `v3_two_voice_fix`. Tesztek: `tests/test_repair_two_voice.py` + `test_v3_two_voice_fix.py` + `test_repair_main.py` 35 passed, teljes `tests`: **865 passed**. Pusholva (`a03fa07`).
 - **U1 staged render SZÜNETEL** (owner kérés, 2026-12-17 00:42): 36/43 köteg kész (633/710 klip), gyökér `$DATA/v3u1`, staged; a loop (pid 2414581) és a watcher (pid 952093) leállítva, GPU szabad (696 MiB). Folytatás: `./repair.sh start --round u1`, majd a watcher újraindítása (U1 kész -> R2).
 - **Preview:** újraépítve és telepítve a 59 új véglegessel is: **7 421 klip** (hash `1c40f39eda28b165`, `preview_finals --build --boost --echo --jobs 3` + `--install`, 59 fájl másolva).
-- **Következő (owner szavára):** `./repair.sh start --round u1` (7 köteg maradt) -> U1 kész után `./repair.sh start --round r2 --partial` (prepare 11 új köteget / 50 klipet fűz a 7 kész mellé), utána pron_refresh, v3 resume; `./v3.sh derive` csak 0 nyitott elutasítással (most 63).
+- **R2 render FUT** (owner szava, 06:46): `./repair.sh start --round r2 --partial` (pid 1767128, log `/tmp/repair_autopilot.log`, gyökér `$DATA/v3r2`), 15 köteg / 94 klip: 7 kész (42 klip) + 8 új (52 klip, az `r1-demoman-000`-val indul). Utána az owner átnézi az új javításokat a dashboardon (fut, pid 1118482); elfogadás -> `finalize_v3` -> preview, újra elutasítás -> következő kör szerzőzése.
+- **Következő (owner szavára):** R2 után U1 folytatás (`./repair.sh start --round u1`, 7 köteg maradt), majd pron_refresh, v3 resume; `./v3.sh derive` csak 0 nyitott elutasítással (most 65).
 - Echo baseline és 2. gen alap jóváhagyva (`mapping/gen2_baseline.json`, `mapping/gen2_effects.json`); a végleges build/telepítés minden klipre az R1/U1/R2 után, owner jóváhagyással.
 - Kiejtési szótár: 3 276 `MEASURED_V3` sor; az új take-ek után `python -m run.pron_refresh --apply`.
 - v3: 2. fázis SZÜNETEL 14/35; a pipeline és a GPU csak az owner szavára (`./v3.sh start|pause`); dashboard csak kérésre (`./review.sh start`).
