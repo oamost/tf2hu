@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render docs/pipeline.mmd to docs/img/pipeline.png (Mermaid 11 from the CDN, 2x, Playwright Chromium).
+"""Render docs/pipeline.mmd to docs/img/pipeline.png (Mermaid 11 from the CDN, 1x, Playwright Chromium).
 
 Run from anywhere with the project's Playwright env:
     PLAYWRIGHT_BROWSERS_PATH=/data/project/tf2hu/thirdparty/pw_browsers \
@@ -45,7 +45,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mmd", default=str(ROOT / "docs" / "pipeline.mmd"))
     ap.add_argument("--out", default=str(ROOT / "docs" / "img" / "pipeline.png"))
-    ap.add_argument("--scale", type=float, default=2.0)
+    ap.add_argument("--scale", type=float, default=1.0)
     args = ap.parse_args()
 
     os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(DATA / "thirdparty" / "pw_browsers"))
