@@ -122,7 +122,7 @@ kívül van (`common/paths.py`, `TF2HU_DATA`, alapértelmezés `/data/project/tf
 **Zárolt** = a gyártott klipből véglegesített (`finals`, SHA-256) ·
 **Elutasítva** = nyitott owner-elutasítás (a 380 „angol maradjon” verdikt nem ide számít: az „angolul marad” véglegesek között van) ·
 **Nem hallgatott** = kész, de még nincs verdikt ·
-**Hátralévő TTS** = a tervben lévő, még nem gyártott klip (a 2. fázis MvM) ·
+**Hátralévő TTS** = a tervben lévő, de még **soha nem legyártott** klip: a 2. fázis (saját szövegű MvM) 21 meg nem kezdett kötege a scout, sniper, soldier és spy soraiból (602 klip). Ez nem review-teendő, hanem generálás: amíg a fázis szünetel, ezek a sorok angolul szólnak ·
 **Származtatott** = 3. fázisú MvM sor (nincs a tervben, nem kell hozzá TTS).
 A klip-azonosító nélküli nem beszéd sorok (722 db, főleg `copy`) miatt a beszélőnkénti oszlopok néhány sorral eltérhetnek az összegtől.
 
