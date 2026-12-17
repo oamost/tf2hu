@@ -110,8 +110,8 @@ def main(argv=None) -> int:
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--boost", action="store_true", help="build from the one-time boosted copies (run.boost_finals; the locked masters stay untouched)")
     ap.add_argument("--echo", action="store_true", help="boost: also the mild echo for the speakers of mapping/gen2_effects.json (administrator, bombinomicon, redmond, blutarch, mann_brothers)")
-    ap.add_argument("--gain", type=float, default=None, help="boost: linear gain (default 1.40 = +40 %%)")
-    ap.add_argument("--bass-db", type=float, default=None, help="boost: low-shelf gain in dB (default 8)")
+    ap.add_argument("--gain", type=float, default=None, help="boost: linear gain (default: mapping/gen2_baseline.json, 1.75)")
+    ap.add_argument("--bass-db", type=float, default=None, help="boost: low-shelf gain in dB (default: mapping/gen2_baseline.json, 9.2)")
     args = ap.parse_args(argv)
     install_dub.OVERLAY_NAME = PREVIEW_OVERLAY                   # own overlay folder; the manifest lists what this tool installed
     game = paths.game_root()

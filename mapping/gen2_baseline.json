@@ -1,9 +1,10 @@
 {
- "approved_by": "owner",
- "approved_at": "2026-12-15",
- "note": "2nd generation baseline: compared against the raw accepted (1st gen) clips in game, this level of volume and bass was judged good. Future experiments on the 2nd gen start from these values and are always rendered from the 1st gen masters (the latest 2nd gen replaces the previous one).",
- "gain": 1.40,
- "bass_db": 8.0,
- "bass_hz": 110,
- "limit": 0.97
+  "approved_by": "owner",
+  "approved_at": "2026-12-17",
+  "note": "2nd generation baseline (owner 2026-12-17): the parameters of the 2026-12-17 preview build (+25 % volume, +15 % bass over the previous baseline 1.40 / 8.0 dB of 2026-12-15) were judged better in game and are the new baseline. Future experiments on the 2nd gen start from these values and are always rendered from the 1st gen masters (the latest 2nd gen replaces the previous one).",
+  "gain": 1.75,
+  "bass_db": 9.2,
+  "bass_hz": 110,
+  "limit": 0.97,
+  "previous": {"approved_at": "2026-12-15", "gain": 1.40, "bass_db": 8.0, "bass_hz": 110, "limit": 0.97}
 }

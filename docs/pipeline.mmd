@@ -1,50 +1,72 @@
 flowchart TD
-    subgraph S1["1 · Adat, szöveg, modellek"]
-        A["<b>I. Extrakció</b><br/>TF2 VPK → 12 728 angol klip<br/>state/lines.tsv (soronkénti tábla)"]:::done
-        B["<b>II. RVC-tanítás</b><br/>26 modell (ember + robot)<br/>9 zsoldos külön ember- és robotmodellje"]:::done
-        T["<b>Szöveg</b><br/>fordítás + érzelem-tagek<br/>kiejtési szótár (8 375 szó)<br/>72 kézzel ellenőrzött szócsere"]:::done
-        X["hhh, monoculus, robot-sfx, sfx<br/>1 526 sor: angol marad"]:::done
+    subgraph S0["0 · Adat és szövegkészlet (input/, translation/, mapping/) — KÉSZ"]
+        A["<b>I. Extrakció</b><br/>TF2 VPK → input/ (12 728 angol klip)<br/>state/lines.tsv: 12 728 sor (per-sor tábla)"]:::done
+        B["<b>II. RVC-tanítás</b><br/>26 modell (17 beszélő ember + robot)<br/>rvc/models/, rvc/dataset/"]:::done
+        T["<b>Szöveg és kiejtés</b><br/>translation/*.tsv + érzelem-tagek<br/>mapping/pron_dictionary.tsv (8 375 szó)<br/>72 szócsere · 8 078 hangulat-alternatíva"]:::done
+        X["<b>Angolul marad</b><br/>1 526 sor (rule=copy)<br/>hhh, monoculus, robot-sfx, sfx"]:::done
     end
-    subgraph S2["2 · Hanggyártás (v3)"]
-        C["<b>Drama 3 V2</b><br/>soronként 15 take (A–J változat, K–O eredeti)<br/>1. fázis: 153 / 251 köteg"]:::run
-        P["<b>2. fázis: MvM saját szöveg</b><br/>944 sor · 35 köteg<br/>(az 1. fázis után)"]:::todo
-        D{"<b>Két hallgató</b><br/>Whisper + szó szerinti CTC"}:::run
-        E["<b>Csere-tanulás</b><br/>a gyenge szóváltozat kiesik"]:::run
-        G["<b>RVC</b> (ember/robot modell)<br/>→ izolátor → mastering<br/>→ rangsor"]:::run
+
+    subgraph S1["1 · 1. generáció: Drama 3 V2 + kapu + RVC → izolátor → mastering (data/v3/) — RÉSZBEN KÉSZ"]
+        C["<b>1. fázis: normál beszéd</b><br/>247 köteg · 7 536 klip · 15 take/sor (A–J, K–O)<br/>Drama 3 GGUF V2 + Whisper + CTC kapu + csere-tanulás"]:::done
+        F["<b>Javítókötegek</b><br/>4 köteg · 100 klip<br/>mann_brothers (28) + bombinomicon (72)"]:::done
+        P["<b>2. fázis: saját szövegű MvM</b><br/>35 köteg · 944 klip<br/>14/35 kész · SZÜNETEL"]:::paused
+        G["<b>Hangfeldolgozás</b><br/>RVC (ember/robot modell) → voice-isolator<br/>→ mastering → rangsor"]:::done
     end
-    subgraph S3["3 · Owner-meghallgatás"]
-        M{"<b>Dashboard</b> (./review.sh)<br/>A–J take-ek, verdiktek<br/>3 490 zárolt · 577 nyitott elutasítás"}:::run
-        F["<b>Javító kötegek</b><br/>mann_brothers (kész)<br/>bombinomicon (kész)<br/>újragenerálás a normál láncon"]:::done
-        N["<b>Véglegesítés</b><br/>finalize_v3 → finals<br/>(SHA-256, zárolt klip)"]:::run
+
+    subgraph S2["2 · Owner-meghallgatás (dashboard: http://127.0.0.1:8765/, state/review/review.db)"]
+        M["<b>Review dashboard</b><br/>A–J take-ek, gépi átirat, verdiktek<br/>finals 9 358 (7 598 elfogadott + 1 760 angol)<br/>nyitott elutasítás: 0"]:::done
+        N["<b>Véglegesítés</b><br/>run.finalize_v3 → finals<br/>SHA-256 zárolás"]:::done
+        R["<b>Elutasítás + kérés</b><br/>run.reject_v3 → rejects<br/>javítási kérés a dashboardon"]:::done
     end
-    subgraph S4["4 · Befejezés"]
-        Q["<b>3. fázis: MvM származtatott</b><br/>2 592 sor: robot-RVC + mastering<br/>elfogadott normál take-ből"]:::todo
-        L["<b>Kódolás</b><br/>eredeti formátum és útvonal"]:::todo
-        S["<b>Telepítés</b><br/>tf/custom/tf2hu_hungarian_vo<br/>(owner jóváhagyással)"]:::todo
+
+    subgraph S3["3 · Javító körök (külön gyökér: data/v3r1, v3r2, v3u1)"]
+        R1["<b>R1 kör</b><br/>61/61 köteg · 1 194 klip (22 take/klip)<br/>29 szóváltozat + tagek · KÉSZ"]:::done
+        R2["<b>R2 kör</b><br/>24/24 köteg · 118 klip<br/>100 szerzőzött klip · KÉSZ"]:::done
+        U1["<b>U1 egyediség</b><br/>36/43 köteg · 633/710 klip<br/>20 take/klip · SZÜNETEL"]:::paused
+    end
+
+    subgraph S4["4 · Preview build (a játékban most: tf/custom/tf2hu_preview_vo)"]
+        E2["<b>2. generáció = ÚJ baseline</b> (owner, 2026-12-17)<br/>zárolt 1. gen masterekből, 1 készlet<br/>volume=1.75 · bass=g=9.2:f=110:w=0.7<br/>aecho=0.85:0.9:75|150:0.28|0.14 (5 beszélő)<br/>alimiter=limit=0.97:level=disabled"]:::run
+        K["<b>Preview-csomag</b><br/>preview/boosted → preview/finals<br/>7 598 klip (7 557 mp3 + 41 wav)<br/>hash ccb497eb8cb1ab16"]:::done
+        I["<b>Telepítve</b><br/>tf/custom/tf2hu_preview_vo<br/>7 598/7 598 fájl (2026-12-17 08:50)"]:::done
+    end
+
+    subgraph S5["5 · Hátralévő (minden az owner utasítására)"]
+        D["<b>3. fázis: származtatott MvM</b><br/>2 592 sor: elfogadott normál take →<br/>robot-RVC → izolátor → mastering<br/>./v3.sh derive (0 nyitott elutasításnál indulhat)"]:::todo
+        Q["<b>Végleges kódolás + telepítés</b><br/>minden klip eredeti formátumban<br/>tf/custom/tf2hu_hungarian_vo"]:::todo
     end
 
     A --> B
     A --> T
     A --> X
     T --> C
-    C --> D
-    P --> D
-    D --> E
-    E --> G
+    C --> G
+    F --> G
+    P --> G
     B --> G
     G --> M
     M -- "elfogad" --> N
-    M -. "elutasít + megjegyzés" .-> F
+    M -. "elutasít + megjegyzés" .-> R
+    R -. "javító kör (R1/R2/U1)" .-> R1
+    R -.-> R2
+    R -.-> U1
+    R1 --> M
+    R2 --> M
+    U1 -.-> M
+    N --> E2
+    E2 --> K --> I
+    N --> D
     N --> Q
-    N --> L
-    Q --> L
-    X --> L
-    L --> S
+    X --> Q
+    D --> Q
 
-    style S1 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
-    style S2 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
-    style S3 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
-    style S4 fill:none,stroke:#8b95a3,stroke-dasharray:4 3
+    style S0 fill:none,stroke:#8b95a3,stroke-dasharray:4 3,color:#e4e8ee
+    style S1 fill:none,stroke:#8b95a3,stroke-dasharray:4 3,color:#e4e8ee
+    style S2 fill:none,stroke:#8b95a3,stroke-dasharray:4 3,color:#e4e8ee
+    style S3 fill:none,stroke:#8b95a3,stroke-dasharray:4 3,color:#e4e8ee
+    style S4 fill:none,stroke:#8b95a3,stroke-dasharray:4 3,color:#e4e8ee
+    style S5 fill:none,stroke:#8b95a3,stroke-dasharray:4 3,color:#e4e8ee
     classDef done fill:#1f4a38,stroke:#3fb27f,color:#e4e8ee
     classDef run fill:#4a3d1f,stroke:#e0a83c,color:#e4e8ee
+    classDef paused fill:#4a3d1f,stroke:#e0a83c,color:#e4e8ee
     classDef todo fill:#2a323d,stroke:#8b95a3,color:#e4e8ee
