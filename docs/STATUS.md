@@ -21,26 +21,26 @@ Hol tart a magyar szinkron, szakaszonként és beszélőnként. A táblázatokat
 
 <!-- BEGIN GENERATED (docs/render_status.py) -->
 
-*Generálva: 2026-12-17 10:12 (a `review.db` `finals` tábla és a `state/v3/plan.json` alapján; kézzel ne szerkeszd).*
+*Generálva: 2026-12-17 10:16 (a `review.db` `finals` tábla és a `state/v3/plan.json` alapján; kézzel ne szerkeszd).*
 
 | Mutató | Klip |
 |---|---:|
-| Véglegesített sor összesen | **9 358** |
+| Véglegesített sor összesen | **10 194** |
 | ebből magyar hang (normál beszéd) | 7 321 |
-| ebből magyar hang (MvM robot-sorok) | 277 |
+| ebből magyar hang (MvM robot-sorok) | 1 113 |
 | ebből angolul marad | 1 760 |
-| Tervben van, de még soha nem készült el (2. fázis MvM) | 602 |
+| Saját szövegű MvM-sor (2. fázis), amelyet még nem gyártottunk le | 602 |
 
-| Beszélő | Magyar | MvM | Angolul marad | Összesen | Még nem készült el |
+| Beszélő | Magyar | MvM | Angolul marad | Összesen | Saját szövegű MvM, még nem legyártott |
 |---|---:|---:|---:|---:|---:|
+| heavy | 637 | 459 | 228 | 1 324 | 0 |
 | scout | 798 | 27 | 233 | 1 058 | 268 |
-| heavy | 637 | 75 | 228 | 940 | 0 |
+| demoman | 437 | 373 | 212 | 1 022 | 0 |
+| engineer | 525 | 230 | 196 | 951 | 0 |
 | soldier | 710 | 0 | 197 | 907 | 112 |
 | sniper | 723 | 0 | 137 | 860 | 115 |
 | administrator | 799 | 0 | 3 | 802 | 0 |
-| engineer | 525 | 59 | 196 | 780 | 0 |
 | merasmus | 706 | 0 | 61 | 767 | 0 |
-| demoman | 437 | 92 | 212 | 741 | 0 |
 | spy | 585 | 0 | 125 | 710 | 107 |
 | medic | 417 | 21 | 153 | 591 | 0 |
 | pauling | 343 | 0 | 0 | 343 | 0 |
@@ -50,13 +50,13 @@ Hol tart a magyar szinkron, szakaszonként és beszélőnként. A táblázatokat
 | blutarch | 128 | 0 | 3 | 131 | 0 |
 | redmond | 108 | 0 | 3 | 111 | 0 |
 | mann_brothers | 28 | 0 | 0 | 28 | 0 |
-| **Összesen** | **7 321** | **277** | **1 760** | **9 358** | **602** |
+| **Összesen** | **7 321** | **1 113** | **1 760** | **10 194** | **602** |
 
 <!-- END GENERATED -->
 
-**Oszlopok:** a *Magyar* és az *MvM* oszlop a véglegesített (zárolt) magyar hangklipeket számolja, az *Angolul marad* a véglegesített sorokat, amelyeknél az eredeti angol hang szól
-(nem-beszéd, sfx, robot-hangok és amit a gazda angolul hagyott). A *Még nem készült el* a tervben szereplő, de sosem legyártott klip: ezek a sorok a játékban angolul szólnak,
-amíg a szünetelő 2. fázis nem fut le. A klip-azonosító nélküli nem-beszéd sorok (722 db, főleg „angolul marad”) nem szerepelnek a beszélőnkénti számokban.
+**Oszlopok:** a *Magyar* és az *MvM* oszlop a véglegesített (zárolt) magyar hangklipeket számolja (normál beszéd, illetve MvM robot-sorok, a származtatottakat is), az *Angolul marad* a véglegesített sorokat, amelyeknél az eredeti angol hang szól
+(nem-beszéd, sfx, robot-hangok és amit a gazda angolul hagyott). A **normál beszédből minden elkészült**: az utolsó oszlop kizárólag a **saját szövegű MvM-sorokat** számolja, amelyeket a szünetelő 2. fázis még nem gyártott le
+(scout, sniper, soldier, spy); ezek a játékban angolul szólnak, amíg a fázis nem fut le. A klip-azonosító nélküli nem-beszéd sorok (722 db, főleg „angolul marad”) nem szerepelnek a beszélőnkénti számokban.
 
 ## Feladatok
 

@@ -472,7 +472,9 @@ function chartBlock(kind){
   const box = el("div", "charts");
   if (kind === "finals") {
     const list = clips.filter(c => !!finals[c.id]), keep = list.filter(c => finals[c.id].source === "keep_original").length;
-    box.append(chartCard("Végleges anyag összetétele", [{ label: "Magyar take", n: list.length - keep, color: PIE_COLORS[1] },
+    const mvm = list.filter(c => finals[c.id].source !== "keep_original" && c.mvm).length;          // owner 2026-12-17: MvM robot lines (own text + derived) get their own blue slice
+    box.append(chartCard("Végleges anyag összetétele", [{ label: "Magyar take", n: list.length - keep - mvm, color: PIE_COLORS[1] },
+                                                        { label: "MvM (robot-sorok)", n: mvm, color: PIE_COLORS[0] },
                                                         { label: "Angol marad", n: keep, color: PIE_COLORS[2] }]),
                chartCard("Beszélőnként", speakerSlices(list), { sort: true, sel: viewSp.finals }));
   } else {

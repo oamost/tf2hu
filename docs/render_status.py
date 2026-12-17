@@ -70,8 +70,8 @@ def markdown(data: dict[str, Counter], left: Counter, stamp: str) -> str:
            f"| ebből magyar hang (normál beszéd) | {n(kinds['hu'])} |",
            f"| ebből magyar hang (MvM robot-sorok) | {n(kinds['mvm'])} |",
            f"| ebből angolul marad | {n(kinds['en'])} |",
-           f"| Tervben van, de még soha nem készült el (2. fázis MvM) | {n(sum(left.values()))} |", "",
-           "| Beszélő | Magyar | MvM | Angolul marad | Összesen | Még nem készült el |", "|---|---:|---:|---:|---:|---:|"]
+           f"| Saját szövegű MvM-sor (2. fázis), amelyet még nem gyártottunk le | {n(sum(left.values()))} |", "",
+           "| Beszélő | Magyar | MvM | Angolul marad | Összesen | Saját szövegű MvM, még nem legyártott |", "|---|---:|---:|---:|---:|---:|"]
     for sp in sorted(set(data) | set(left), key=lambda s: -sum(data[s].values()) if s in data else 0):
         c = data.get(sp, Counter())
         out.append(f"| {sp} | {n(c['hu'])} | {n(c['mvm'])} | {n(c['en'])} | {n(sum(c.values()))} | {n(left[sp])} |")
