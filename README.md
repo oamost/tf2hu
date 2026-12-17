@@ -7,23 +7,23 @@ A kész csomag a **GitHub Releases** oldalon és a **NexusMods**-on tölthető l
 
 ## Tartalomjegyzék
 
-1. **[Állapot](#állapot)** – hol tart a projekt; beszélőnkénti számok, feladatok
-2. **[Hogyan működik](#hogyan-működik)** – a folyamatábra és a lépések
-3. **[A szinkron telepítése (játékosoknak)](#a-szinkron-telepítése-játékosoknak)** – pár lépés, semmi veszélyes
-4. **[Letöltések](#letöltések)** – a kész csomagok (GitHub Releases, NexusMods)
-5. **[Saját build (fejlesztőknek)](#saját-build-fejlesztőknek)** – környezet, parancsok, verziók
+1. **[Állapot](#állapot)**
+2. **[Hogyan működik](#hogyan-működik)**
+3. **[A szinkron telepítése (játékosoknak)](#a-szinkron-telepítése-játékosoknak)**
+4. **[Letöltések](#letöltések)**
+5. **[Saját build (fejlesztőknek)](#saját-build-fejlesztőknek)**
 6. **[A pipeline részletei](#a-pipeline-részletei)**
    - [Soronként 15 változat](#soronként-15-változat)
    - [A kapu és a kiejtés](#a-kapu-és-a-kiejtés)
    - [MvM (Mann vs. Machine) sorok](#mvm-mann-vs-machine-sorok)
    - [Review és javító körök](#review-és-javító-körök)
    - [Utófeldolgozás](#utófeldolgozás)
-7. **[A repó felépítése](#a-repó-felépítése)** – melyik mappa mit tartalmaz
+7. **[A repó felépítése](#a-repó-felépítése)**
 8. **[Modellek és licenc](#modellek-és-licenc)**
    - [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések)
-9. **[Ismert korlátok](#ismert-korlátok)** – mit nem tud (még) a szinkron
-10. **[Dokumentáció](#dokumentáció)** – a többi dokumentum
-11. **[Készítők és licenc](#készítők-és-licenc)** – ki készítette, milyen feltételekkel
+9. **[Ismert korlátok](#ismert-korlátok)**
+10. **[Dokumentáció](#dokumentáció)**
+11. **[Készítők és licenc](#készítők-és-licenc)**
 
 ---
 
