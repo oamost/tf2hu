@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the README status snapshot docs/img/status.svg from the live review database (read-only).
+"""Render docs/img/status.svg and the generated tables of docs/STATUS.md from the live data (read-only).
 
 Left: composition of the final material (Magyar take = green, MvM robot lines = blue, Angol marad = yellow).
 Right: the same split per speaker.  GitHub cannot run scripts inside a README, so this is a snapshot: run it again after every
@@ -10,6 +10,7 @@ finalization (and the derived-MvM / release steps) and commit the SVG.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import sqlite3
 import sys
@@ -44,6 +45,38 @@ def collect(db: Path, lines: Path) -> dict[str, Counter]:
             kind = "hu"
         out[speaker][kind] += 1
     return out
+
+
+def remaining(plan: Path, candidates: Path, lines: Path) -> Counter:
+    """{speaker: planned clips that were never generated} (plan ids without an entry in candidates.json)."""
+    speaker = {row_key(r): r["speaker"] for r in read_rows(lines) if row_key(r)}
+    have = set(json.loads(candidates.read_text(encoding="utf-8")))
+    planned = {i for b in json.loads(plan.read_text(encoding="utf-8"))["batches"] for i in b["ids"]}
+    return Counter(speaker.get(i, "?") for i in planned - have)
+
+
+BEGIN, END = "<!-- BEGIN GENERATED (docs/render_status.py) -->", "<!-- END GENERATED -->"
+
+
+def markdown(data: dict[str, Counter], left: Counter, stamp: str) -> str:
+    kinds = Counter()
+    for c in data.values():
+        kinds.update(c)
+    total = sum(kinds.values())
+    out = [BEGIN, "",
+           f"*Generálva: {stamp} (a `review.db` `finals` tábla és a `state/v3/plan.json` alapján; kézzel ne szerkeszd).*", "",
+           "| Mutató | Klip |", "|---|---:|",
+           f"| Véglegesített sor összesen | **{n(total)}** |",
+           f"| ebből magyar hang (normál beszéd) | {n(kinds['hu'])} |",
+           f"| ebből magyar hang (MvM robot-sorok) | {n(kinds['mvm'])} |",
+           f"| ebből angolul marad | {n(kinds['en'])} |",
+           f"| Tervben van, de még soha nem készült el (2. fázis MvM) | {n(sum(left.values()))} |", "",
+           "| Beszélő | Magyar | MvM | Angolul marad | Összesen | Még nem készült el |", "|---|---:|---:|---:|---:|---:|"]
+    for sp in sorted(set(data) | set(left), key=lambda s: -sum(data[s].values()) if s in data else 0):
+        c = data.get(sp, Counter())
+        out.append(f"| {sp} | {n(c['hu'])} | {n(c['mvm'])} | {n(c['en'])} | {n(sum(c.values()))} | {n(left[sp])} |")
+    out += [f"| **Összesen** | **{n(kinds['hu'])}** | **{n(kinds['mvm'])}** | **{n(kinds['en'])}** | **{n(total)}** | **{n(sum(left.values()))}** |", "", END]
+    return "\n".join(out)
 
 
 def n(value: int) -> str:
@@ -113,10 +146,20 @@ def svg(data: dict[str, Counter], stamp: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=ROOT / "docs" / "img" / "status.svg")
+    ap.add_argument("--md", type=Path, default=ROOT / "docs" / "STATUS.md", help="file whose BEGIN/END GENERATED block is replaced (skipped when missing)")
     args = ap.parse_args()
     data = collect(paths.STATE / "review" / "review.db", paths.STATE / "lines.tsv")
+    stamp = time.strftime("%Y-%m-%d %H:%M")
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(svg(data, time.strftime("%Y-%m-%d %H:%M")), encoding="utf-8")
+    args.out.write_text(svg(data, stamp), encoding="utf-8")
+    if args.md.is_file():
+        text = args.md.read_text(encoding="utf-8")
+        if BEGIN in text and END in text:
+            left = remaining(paths.STATE / "v3" / "plan.json", paths.STATE / "review" / "candidates.json", paths.STATE / "lines.tsv")
+            head, rest = text.split(BEGIN, 1)
+            tail = rest.split(END, 1)[1]
+            args.md.write_text(head + markdown(data, left, stamp) + tail, encoding="utf-8")
+            print(f"updated {args.md}")
     kinds = Counter()
     for c in data.values():
         kinds.update(c)
