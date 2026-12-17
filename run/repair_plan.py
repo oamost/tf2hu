@@ -12,6 +12,8 @@ RVC model differs), at most ``CLIPS_PER_BATCH`` clips (24 x 20 = 480 takes: the 
 from __future__ import annotations
 
 import collections
+import json
+from pathlib import Path
 
 from run import repair_format as rf
 from run.v3_plan import Batch
@@ -88,7 +90,6 @@ def build_plan(lines: dict[str, dict], authored_ids: set[str], size: int = CLIPS
 
 def load_authored(directory, files=None) -> dict[str, dict]:
     """{clip id: authored row} of every ``*.tsv`` in the authoring directory (or of ``files`` only); an id authored twice is an error."""
-    from pathlib import Path
     out: dict[str, dict] = {}
     for f in sorted(Path(f) for f in files) if files is not None else sorted(Path(directory).glob("*.tsv")):
         for row in rf.read(f):
@@ -105,6 +106,55 @@ def new_batches(plan: list[Batch], lines: dict[str, dict], authored_ids: set[str
     taken = {b.id for b in plan}
     out = []
     for b in fresh:
+        stem, _, _n = b.id.rpartition("-")
+        n = sum(1 for t in taken if t.rpartition("-")[0] == stem)
+        nb = Batch(f"{stem}-{n:03d}", b.speaker, b.ids)
+        taken.add(nb.id)
+        out.append(nb)
+    return out
+
+
+def stale_clips(batches, root, authored: dict[str, dict]) -> dict[str, str]:
+    """{clip id: ready batch id} of authored clips whose ready ``texts.json`` no longer says the authored variants.
+
+    Takes A-J are the ten authored variants with tag set 1 (texts.json key ``<id>~<label>``); tags are ignored by
+    ``norm``.  A ready batch without texts.json is skipped, and a clip that another ready batch already renders
+    with the current text is not stale.
+    """
+    from run import v3_chain
+    root = Path(root)
+    stale: dict[str, str] = {}
+    fresh: set[str] = set()
+    for batch in batches:
+        if not v3_chain.is_ready(batch, root):
+            continue
+        f = v3_chain.batch_dir(batch, root) / "texts.json"
+        if not f.is_file():
+            continue
+        texts = json.loads(f.read_text(encoding="utf-8"))
+        for cid in batch.ids:
+            if cid in fresh or cid not in authored:
+                continue
+            variants = authored[cid].get("variants") or []
+            ok = len(variants) >= rf.VARIANTS
+            for i, lab in enumerate(LABELS[:rf.VARIANTS]):
+                key = f"{cid}~{lab}"
+                if not ok or key not in texts or rf.norm(texts[key]) != rf.norm(variants[i]):
+                    ok = False
+                    break
+            if ok:
+                fresh.add(cid)
+                stale.pop(cid, None)
+            else:
+                stale.setdefault(cid, batch.id)
+    return stale
+
+
+def rebatch(plan: list[Batch], lines: dict[str, dict], ids, size: int = CLIPS_PER_BATCH) -> list[Batch]:
+    """Fresh batches for clips that need a re-render (``ids``), numbered after the existing batches like ``new_batches``."""
+    taken = {b.id for b in plan}
+    out = []
+    for b in build_plan(lines, set(ids), size):
         stem, _, _n = b.id.rpartition("-")
         n = sum(1 for t in taken if t.rpartition("-")[0] == stem)
         nb = Batch(f"{stem}-{n:03d}", b.speaker, b.ids)

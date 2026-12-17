@@ -127,7 +127,8 @@ def pending(env: Env, plan, authored: dict, open_rejects) -> tuple[int, int]:
     """(authored clips whose batch is not ready yet, open rejected clips that have no authored text yet)."""
     from run import v3_chain
     ready = {i for b in plan if v3_chain.is_ready(b, env.root) for i in b.ids}
-    return len(set(authored) - ready), len(set(open_rejects) - set(authored))
+    stale = repair_plan.stale_clips(plan, env.root, authored)
+    return len(set(authored) - (ready - set(stale))), len(set(open_rejects) - set(authored))
 
 
 def prepare(env: Env, lines: dict[str, dict], authored: dict[str, dict]) -> dict:
@@ -148,6 +149,15 @@ def prepare(env: Env, lines: dict[str, dict], authored: dict[str, dict]) -> dict
     else:
         plan = repair_plan.build_plan(lines, set(authored))
         v3_fixplan.save(plan_file, plan)
+    from run import v3_chain
+    stale = repair_plan.stale_clips(plan, env.root, authored)
+    covered = {i for b in plan if not v3_chain.is_ready(b, env.root) for i in b.ids}
+    stale_ids = sorted(set(stale) - covered)
+    if stale_ids:
+        extra = repair_plan.rebatch(plan, lines, stale_ids)
+        if extra:
+            plan = plan + extra
+            v3_fixplan.save(plan_file, plan)
     return {"backup": made, "batches": len(plan), "clips": sum(len(b.ids) for b in plan)}
 
 
