@@ -1,0 +1,11 @@
+{
+ "approved_by": "owner",
+ "approved_at": "2026-12-17",
+ "note": "Next preview build only, NOT a baseline: owner instruction 2026-12-17 (+25 % volume, +15 % bass on top of the approved 2nd-generation baseline). Build only on the owner's explicit instruction.",
+ "gain": 1.75,
+ "bass_db": 9.2,
+ "bass_hz": 110,
+ "limit": 0.97,
+ "command": "/data/project/tf2hu/thirdparty/venv/bin/python -m run.preview_finals --build --boost --echo --gain 1.75 --bass-db 9.2 --jobs 3",
+ "baseline_untouched": "mapping/gen2_baseline.json (gain 1.40, bass_db 8.0) and mapping/gen2_effects.json stay as they are"
+}
