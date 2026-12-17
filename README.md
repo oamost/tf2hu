@@ -25,7 +25,8 @@ A kész csomag a [**GitHub Releases**](https://github.com/oamost/tf2hu/releases)
     - [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések)
 11. **[Ismert korlátok](#ismert-korlátok)**
 12. **[Dokumentáció](#dokumentáció)**
-13. **[Készítők és licenc](#készítők-és-licenc)**
+13. **[A release készítése és paraméterei](#a-release-készítése-és-paraméterei)**
+14. **[Készítők és licenc](#készítők-és-licenc)**
 
 ---
 
@@ -407,6 +408,30 @@ Minden letöltés hash-pinelt (`python -m run.bootstrap --check`). A pontos verz
 | [docs/RESEARCH-2026-12.md](docs/RESEARCH-2026-12.md), [docs/AUDIT-2026-12-08.md](docs/AUDIT-2026-12-08.md) | mérések (modellek, mérők) és audit |
 | [docs/DONE.md](docs/DONE.md) | az elkészült munka (történeti lista) |
 | `agent/STATE.md` | az ügynökök pillanatnyi munkaállapota |
+
+---
+
+## A release készítése és paraméterei
+
+A release nem újragenerálás: a **zárolt, 1. generációs masterekből** készül, determinisztikusan, négy lépésben:
+
+1. **Véglegesítés** (`python -m run.finalize_v3 --all`): a review-ban elfogadott klipek és a gazda „angol maradjon” döntései bekerülnek a `finals` táblába, SHA-256 lenyomattal zárolva (a származtatott MvM-sorok automatikus jóváhagyással, `automatikus` címkével). A zárolt fájlokhoz a későbbi lépések nem nyúlnak.
+2. **Utófeldolgozás** (`python -m run.preview_finals --build --boost --echo --jobs 3 --out $DATA/pack`): minden zárolt magyar klip újrarenderelődik a legfrissebb 2. generációs paraméterekkel, az eredeti formátumában (mp3 / wav). A forrás mindig az 1. generációs master, az újabb beállítás felülírja az előzőt.
+3. **Csomagolás** (`7z`, jelszó nélkül): `tf2hu-magyar-szinkron-v0.95.7z` = `tf2hu_hungarian_vo/sound/...` + `TELEPITES.txt` + `VERZIO.txt`; mellé SHA-256 ellenőrző összeg.
+4. **Teljes csomag** (`7z` kötetek, 1,9 GB-onként): a fenti szinkron + a 26 betanított RVC-modell `rvc_models/` alatt + `MODELLEK.txt` + `.sha256`.
+
+A verziószám és a készítő neve a `mapping/release.json`-ból jön (0.95, Teket Dávid), ez kerül a 7z nevébe és a `TELEPITES.txt`-be is.
+
+**A 2. generációs utófeldolgozás paraméterei és miértjük** (`mapping/gen2_baseline.json`, `mapping/gen2_effects.json`; a gazda füles döntése, minden véglegesített magyar klipre, a származtatott MvM-sorokra is):
+
+| Paraméter | Érték (FFmpeg) | Miért ez |
+|---|---|---|
+| Hangerő | `volume=1.80` | a TTS hang halkabb és laposabb az eredeti játék-hangnál; ×1,80 lineáris erősítéssel kerül a játék hangkörnyezetébe (1,40 → 1,75 → 1,80, hallgatásra hangolva) |
+| Basszus | `bass=g=9.4:f=110:w=0.7` | +9,4 dB mélypolc 110 Hz-nél: pótolja a szintetikus hangból hiányzó testet/mélységet, hogy a karakterek úgy szóljanak, mint az eredetiben |
+| Visszhang | `aecho=0.85:0.9:75\|150:0.28\|0.14` | csak az administrator, blutarch, bombinomicon, mann_brothers és redmond hangján: az ő eredeti angol klipjeik is visszhangosak; a többi beszélő szárazon marad |
+| Limiter | `alimiter=limit=0.97:level=disabled` | a lánc végén megakadályozza a vágást/klippelést az erősítés és a basszus után, anélkül hogy visszavenné a hangerőt |
+
+A paraméterek csak a **kiszállított** klipekre kerülnek rá, a zárolt masterek változatlanok maradnak; minden további kísérlet innen indul és a masterekből renderelődik. A részletes döntéstörténet: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ---
 
