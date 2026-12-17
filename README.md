@@ -1,5 +1,7 @@
 # tf2hu – Team Fortress 2 magyar szinkron
 
+Youtube videó: https://www.youtube.com/watch?v=4kw0H4jiJ_U
+
 A Team Fortress 2 teljes angol hanganyagának **magyar szinkronja**: a karakterek hangja, hangulata és tempója megmarad, csak magyarul szólalnak meg.
 **Verzió: 0.95.** A projekt egy teljes, újraépíthető pipeline: fordítás és érzelem-címkék → mesterséges beszédszintézis → karakterenkénti hangszín-konverzió → emberi review → telepíthető csomag.
 
