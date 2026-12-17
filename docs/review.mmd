@@ -1,0 +1,23 @@
+flowchart TD
+    R1["<b>1 · Kész take-ek</b><br/>A–J változat<br/>gépi átirat<br/>+ jelzések"]:::done
+    R2["<b>2 · Review</b><br/><b>dashboard</b><br/>ember hallgatja:<br/>angol eredeti +<br/>magyar klip<br/><i>Döntés: elfogad, vagy<br/>elutasít megjegyzéssel,<br/>okcímkével.</i>"]:::part
+    R3{"<b>Elfogadva?</b>"}:::dec
+    R4["<b>3 · Véglegesítés</b><br/>SHA-256 zárolás:<br/>a klip többé<br/>nem változik"]:::done
+    R5["<b>4 · Besorolás</b><br/>megjegyzés és<br/>okcímke alapján<br/>(apply_review)"]:::part
+    R6["<b>Angol marad</b><br/>keep_original:<br/>az eredeti hang,<br/>végleges, nem<br/>nyitott elutasítás"]:::done
+    R7["<b>5 · Javító kör</b><br/>R1 / R2 / U1:<br/>új take-ek új<br/>szöveggel vagy<br/>érzelem-címkével"]:::run
+    R8["<b>Újra elutasítva?</b><br/>3 szó szintű írás<br/>(text_overrides.tsv)"]:::run
+
+    R1 --> R2 --> R3
+    R3 -- "elfogad" --> R4
+    R3 -- "elutasít" --> R5
+    R5 -- "maradjon angol" --> R6
+    R5 -- "javítás kell" --> R7
+    R7 -- "újrahallgatás" --> R2
+    R7 -. "újra elutasítva" .-> R8
+    R8 -. "új változatok" .-> R7
+
+    classDef done fill:#1f5a3f,stroke:#3fb27f,color:#f2f5f9,stroke-width:1.5px
+    classDef run fill:#6a5416,stroke:#f0b429,color:#f2f5f9,stroke-width:1.5px
+    classDef part fill:#2f4a5a,stroke:#5aa7d6,color:#f2f5f9,stroke-width:1.5px
+    classDef dec fill:#3a4150,stroke:#8b95a3,color:#e4e8ee,stroke-width:1.5px

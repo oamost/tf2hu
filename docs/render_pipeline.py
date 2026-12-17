@@ -19,12 +19,15 @@ DATA = Path(os.environ.get("TF2HU_DATA", "/data/project/tf2hu"))
 
 HTML = """<!doctype html>
 <html><head><meta charset="utf-8">
-<style>html,body{margin:0;background:#0f1419;} #d{display:inline-block;padding:18px;background:#0f1419;width:max-content;} #d svg{max-width:none !important;}</style>
+<style>html,body{margin:0;background:#0f1419;} #d{display:inline-block;padding:6px;background:#0f1419;width:max-content;} #d svg{max-width:none !important;}
+.nodeLabel, .edgeLabel { line-height: 1.45; }
+</style>
 </head><body><div id="d"></div>
 <script type="module">
 import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-mermaid.initialize({startOnLoad: false, theme: 'base', flowchart: {useMaxWidth: false, htmlLabels: true},
-  themeVariables: {fontFamily: 'DejaVu Sans, Noto Sans, sans-serif', fontSize: '15px', lineColor: '#8b95a3',
+mermaid.initialize({startOnLoad: false, theme: 'base',
+  flowchart: {useMaxWidth: false, htmlLabels: true, nodeSpacing: 18, rankSpacing: 34, padding: 8, diagramPadding: 8},
+  themeVariables: {fontFamily: 'DejaVu Sans, Noto Sans, sans-serif', fontSize: '16px', lineColor: '#8b95a3',
                    primaryTextColor: '#e4e8ee', clusterBkg: 'transparent', clusterBorder: '#5b6674',
                    edgeLabelBackground: '#1b222c'}});
 try {

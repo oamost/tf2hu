@@ -9,6 +9,7 @@ A gyökér csak belépési pontokat tartalmaz:
 | `rebuild.sh` | az egész újraépítése lépésenként ([REBUILD.md](REBUILD.md)) |
 | `v3.sh` | a generálás vezérlése: `start`, `pause`, `resume`, `status`, `derive` |
 | `repair.sh` | a javító körök vezérlése (R1, R2, U1) |
+| `gpu.sh` | a GPU-sor vezérlése: `./gpu.sh status`, `pause`, `resume` (a `run/gpu_queue.sh` köré) |
 | `review.sh`, `review.html` | a review dashboard indítása és a felülete |
 | `AGENTS.md` | az AI-ügynökök (a fejlesztés nagy részét ők végzik) szabályai |
 

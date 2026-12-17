@@ -31,6 +31,8 @@ Arch Linux (kernel 7.3), NVIDIA RTX 3090 Ti 24 GB (sm_86), driver 620.85.02, CUD
 | Canary-1b-v2 (harmadik magyar ASR, CC-BY-4.0, FLEURS hu WER 12,90) | HF `nvidia/canary-1b-v2` @d455706 | `canary-1b-v2/` |
 | ECAPA-TDNN | HF `speechbrain/spkrec-ecapa-voxceleb` @ 0f99f2d | `speechbrain/` |
 | voice-isolator | HF `inworld/voice-isolator` @ 9b0285b (Apache-2.0) | `voice-isolator/` |
+| audeering érzelemmodell (`audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim`, CC-BY-NC-SA) | HF, `6eba34a` revízió (`emotion_model`, `emotion_config`, `emotion_preprocessor`) | `audeering-emotion/` |
+| wav2vec2 XLSR-53 magyar (`jonatasgrosman/wav2vec2-large-xlsr-53-hungarian`) — szó szerinti, nyelvi modell nélküli CTC-hallgató (`run/ctc_literal.py`, a `v3_gate` használja) | HF (kézi letöltés, nincs hash-pin a `bootstrap`-ban) | `wav2vec2-hu-ctc/` |
 
 Licenc: a Drama 3 (Fish Audio kutatási/community licenc) és az audeering érzelemmodell (CC-BY-NC-SA) nem kereskedelmi: **személyes használat**, a modellek és a belőlük készült anyag terjesztése külön mérlegelendő.
 
