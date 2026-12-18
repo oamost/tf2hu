@@ -1,17 +1,17 @@
 flowchart TD
-    N1["<b>1 · Kinyerés</b><br/>KÉSZ<br/>12 728 angol klip<br/>→ per-sor tábla<br/><i>Miért kell: tudni<br/>kell, ki mondja, mit,<br/>milyen hosszan.</i>"]:::done
-    N2["<b>2 · Szöveg és kiejtés</b><br/>KÉSZ<br/>Fordítás + címkék,<br/>8 375 szavas szótár<br/><i>Miért kell: a címkék<br/>adják az előadást,<br/>a szótár a jó<br/>kiejtést.</i>"]:::done
-    N3["<b>3 · RVC-tanítás</b><br/>KÉSZ<br/>26 hangmodell<br/>(ember + robot)<br/><i>Miért kell: a Heavy<br/>legyen Heavy,<br/>karakterenként saját<br/>hangszín.</i>"]:::done
-    N4["<b>4 · Beszédszintézis</b><br/><b>(Drama 3)</b><br/>KÉSZ<br/>15 változat/sor,<br/>251 + 35 köteg<br/><i>Miért kell: itt<br/>születik a magyar<br/>beszéd, a több<br/>változatból az ember<br/>választ.</i>"]:::done
-    N5["<b>5 · Gépi kapu</b><br/>KÉSZ<br/>Whisper + szó<br/>szerinti<br/>CTC-hallgató<br/><i>Miért kell: kiszűri,<br/>ha a hang nem azt<br/>mondja, ami a<br/>szövegben van.</i>"]:::done
-    N6["<b>6 · Hangszín és</b><br/><b>mastering</b><br/>KÉSZ<br/>RVC → hangleválasztás<br/>→ mastering<br/><i>Miért kell:<br/>karakterhang,<br/>tiszta felvétel,<br/>az eredetivel<br/>azonos hossz.</i>"]:::done
-    N7["<b>7 · Review (ember)</b><br/>KÉSZ<br/>Nyitott elutasítás: 0<br/><i>Miért kell: a gépi<br/>kapu gyenge, a végső<br/>ítélet az emberé.</i>"]:::done
-    N7b["<b>Javító körök</b><br/>R1, R2 kész ·<br/>U1 szünetel<br/><i>Miért kell: az<br/>elutasított klip<br/>új változatot<br/>kap, a végleges<br/>nem.</i>"]:::part
-    N8["<b>8</b><br/><b>Véglegesítés</b><br/>KÉSZ<br/>Zárolás<br/>SHA-256<br/>lenyomattal<br/><i>Miért kell: az<br/>elfogadott klip<br/>többé nem<br/>változhat.</i>"]:::done
-    N9["<b>9 · Származtatott</b><br/><b>MvM</b><br/>FUT<br/>2 434 robot-sor<br/>normál take-ből<br/><i>Miért kell: az<br/>MvM-sorok többsége<br/>szó szerint normál<br/>sorral egyezik.</i>"]:::run
-    N10["<b>10 · Utófeldolgozás</b><br/>KÉSZ<br/>volume 1.80 · bass<br/>+9.4 dB @ 110 Hz<br/>aecho 5 beszélőn<br/>limiter 0.97<br/><i>Miért kell: a játék<br/>zajában erősebb,<br/>mélyebb hang kell.</i>"]:::done
-    N11["<b>11</b><br/><b>Próba-</b><br/><b>csomag</b><br/>KÉSZ<br/>7 598 klip<br/>a játékban<br/><i>Miért kell:<br/>játékban<br/>kipróbálható a<br/>végleges<br/>csomag előtt.</i>"]:::done
-    N12["<b>12</b><br/><b>Release</b><br/><b>v0.95</b><br/>FUT<br/>7z +<br/>TELEPITES.txt,<br/>modellekkel<br/>GitHub<br/>Releases +<br/>NexusMods<br/><i>Miért kell: ezt<br/>tölti le a<br/>játékos;<br/>a fejlesztő<br/>tanítás nélkül<br/>buildel.</i>"]:::run
+    N1["<b>1 · Kinyerés</b><br/>KÉSZ · 12 728 angol klip<br/>→ per-sor tábla"]:::done
+    N2["<b>2 · Szöveg és kiejtés</b><br/>KÉSZ · 8 375 szavas szótár<br/>fordítás + címkék"]:::done
+    N3["<b>3 · RVC-tanítás</b><br/>KÉSZ · 26 hangmodell<br/>ember + robot"]:::done
+    N4["<b>4 · Beszédszintézis (Drama 3)</b><br/>KÉSZ · 15 változat/sor<br/>251 + 35 köteg"]:::done
+    N5["<b>5 · Gépi kapu</b><br/>KÉSZ · Whisper + CTC<br/>szó szerinti hallgató"]:::done
+    N6["<b>6 · Hangszín, mastering</b><br/>KÉSZ · RVC → leválasztás<br/>→ mastering"]:::done
+    N7["<b>7 · Review (ember)</b><br/>KÉSZ<br/>nyitott elutasítás: 0"]:::done
+    N7b["<b>Javító körök</b><br/>R1, R2 kész<br/>U1 szünetel"]:::part
+    N8["<b>8 · Véglegesítés</b><br/>KÉSZ · zárolás<br/>SHA-256 lenyomattal"]:::done
+    N9["<b>9 · Származtatott MvM</b><br/>KÉSZ<br/>2 410 robot-sor"]:::done
+    N10["<b>10 · Utófeldolgozás</b><br/>KÉSZ · volume 1.80<br/>bass +9.4 dB @ 110 Hz<br/>aecho 5 beszélőn · limiter 0.97"]:::done
+    N11["<b>11 · Végleges csomag</b><br/>KÉSZ<br/>10 008 klip a játékban"]:::done
+    N12["<b>12 · Release v0.95</b><br/>KÉSZ<br/>7z + TELEPITES.txt, modellekkel<br/>GitHub Releases + NexusMods"]:::done
 
     N1 --> N2 --> N3 --> N4 --> N5 --> N6 --> N7
     N7 -- "elfogad" --> N8
