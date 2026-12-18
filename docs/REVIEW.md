@@ -51,7 +51,7 @@ A javító lánc (`run/repair_*.py`, vezérlés: `./repair.sh`) a normál pipeli
 |---|---|---|---|
 | **R1** | az elutasított klipek újragyártása ([REPAIR-R1.md](REPAIR-R1.md)) | 22 take: 2×10 új szövegváltozat két érzelem-címke készlettel + a régi szöveg két újrarendezése; ismétlődő mondat kapuja | kész (61 köteg, 1 194 klip) |
 | **R2** | a gazda konkrét kérései a javított klipeken | ugyanaz a lánc | kész (24 köteg, 118 klip) |
-| **U1** | egyediség: új szöveg a 710 ismétlődő mondatú / szó-tikes klipre ([UNIQUENESS-PLAN.md](UNIQUENESS-PLAN.md)); a véglegesek érintetlenek | 20 take/klip | szünetel (36/43 köteg) |
+| **U1** | egyediség: új szöveg a 710 ismétlődő mondatú / szó-tikes klipre ([UNIQUENESS-PLAN.md](UNIQUENESS-PLAN.md)); a véglegesek érintetlenek | 20 take/klip | jövőbeli frissítés jelölt (36/43 köteg) |
 
 A javító szövegek ellenőrzése: `python -m run.repair_check --all` (R1). R2-re a saját dossziéval és szószűrővel:
 

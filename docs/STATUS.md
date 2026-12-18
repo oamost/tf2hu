@@ -14,7 +14,7 @@ Hol tart a magyar szinkron, szakaszonként és beszélőnként. A táblázatokat
 | **Végleges csomag a játékban** | az elfogadott klipek utófeldolgozva, `tf2hu_hungarian_vo` néven telepítve | kész (10 008 klip) |
 | **3. fázis (származtatott MvM)** | az MvM robot-sorok közül azok, amelyek szó szerint megegyeznek egy normál sorral: az elfogadott normál take-ből készülnek, új TTS nélkül | kész (2 410 sor) |
 | **2. fázis (saját szövegű MvM)** | az MvM-sorok, amelyeknek nincs normál párjuk: új TTS kell hozzájuk | **kész** |
-| **U1 (egyediség)** | az ismétlődő mondatok és szó-tikek cseréje új szövegre (710 klip) | **szünetel** (36/43 köteg) |
+| **U1 (egyediség)** | az ismétlődő mondatok és szó-tikek cseréje új szövegre (710 klip) | **jövőbeli frissítés jelölt** (36/43 köteg) |
 | **Release csomag** | minden véglegesített magyar klip egy telepíthető 7z-ben, telepítési útmutatóval | kész (v0.95: GitHub Releases, NexusMods) |
 
 ## Számok
@@ -112,7 +112,7 @@ A klipenkénti lista: `docs/english-clips.tsv`.
 | 4 | Végleges csomag a játékban | kész |
 | 5 | 3. fázis: származtatott MvM és a release csomag | kész |
 | 6 | 2. fázis: saját szövegű MvM | kész |
-| 7 | U1: egyediség (ismétlődő mondatok cseréje) | szünetel, a gazda szavára folytatódik |
+| 7 | U1: egyediség (ismétlődő mondatok cseréje) | jövőbeli frissítés jelölt |
 | 8 | Teljes újraépítés nulláról (`rebuild.sh` frissítése a jelenlegi pipeline-ra) | todo |
 | 9 | A `line_audit.tsv` jelöltjeinek átnézése (hivatalos angol szöveg és fordítás eltérései) | todo |
 

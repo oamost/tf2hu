@@ -46,7 +46,7 @@ A kész csomag a [**GitHub Releases**](https://github.com/oamost/tf2hu/releases)
 | **Végleges csomag a játékban** | telepítve: `tf2hu_hungarian_vo`, 10 008 klip |
 | **Release v0.95** | kész: telepíthető 7z + a betanított modelleket is tartalmazó teljes csomag ([GitHub Releases](https://github.com/oamost/tf2hu/releases), [NexusMods](https://www.nexusmods.com/teamfortress2)) |
 | **Saját szövegű MvM** (2. fázis) | kész |
-| **Szünetel** | az ismétlődő mondatok cseréje (U1) |
+| **Jövőbeli frissítés jelölt** | az ismétlődő mondatok cseréje (U1) |
 
 **A végleges anyag beszélőnként** (generált, a `docs/render_status.py` frissíti):
 
@@ -94,7 +94,7 @@ A kész csomag a [**GitHub Releases**](https://github.com/oamost/tf2hu/releases)
 | 4 | Végleges csomag a játékban | kész |
 | 5 | 3. fázis: származtatott MvM és a release csomag (v0.95) | kész |
 | 6 | 2. fázis: saját szövegű MvM (a hátralévő klipek) | kész |
-| 7 | U1: egyediség (ismétlődő mondatok cseréje) | szünetel, a gazda szavára folytatódik |
+| 7 | U1: egyediség (ismétlődő mondatok cseréje) | jövőbeli frissítés jelölt |
 | 8 | Teljes újraépítés nulláról (`rebuild.sh` frissítése) | todo |
 | 9 | A `line_audit.tsv` jelöltjeinek átnézése | todo |
 
@@ -102,7 +102,7 @@ A részletes számokat beszélőnként és a feladatlistát a [docs/STATUS.md](d
 
 ![A teljes pipeline az extrakciótól a telepítésig](docs/img/pipeline.png)
 
-*Zöld: kész, kék: részben kész (javító körök: U1 szünetel). A forrás: [`docs/pipeline.mmd`](docs/pipeline.mmd) (Mermaid), a renderelő: `docs/render_pipeline.py`.*
+*Zöld: kész, kék: jövőbeli frissítés jelölt (U1). A forrás: [`docs/pipeline.mmd`](docs/pipeline.mmd) (Mermaid), a renderelő: `docs/render_pipeline.py`.*
 
 ![Az emberi review folyamata](docs/img/review.png)
 
@@ -328,7 +328,7 @@ Ember hallgat meg minden klipet, mert a gépi kapu a rejtett torzulásokat nem f
 |---|---|---|---|
 | **R1** | az elutasított klipek újragyártása | 22 take/klip | kész (61 köteg, 1 194 klip) |
 | **R2** | a gazda konkrét kérései a javított klipeken | 22 take/klip | kész (24 köteg, 118 klip) |
-| **U1** | egyediség: új szöveg az ismétlődő mondatokra | 20 take/klip | szünetel (36/43 köteg) |
+| **U1** | egyediség: új szöveg az ismétlődő mondatokra | 20 take/klip | jövőbeli frissítés jelölt (36/43 köteg) |
 
  A dashboard használata, a véglegesítés és a javító körök (R1, R2, U1): [docs/REVIEW.md](docs/REVIEW.md).
 
