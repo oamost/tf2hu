@@ -42,9 +42,9 @@ A kész csomag a [**GitHub Releases**](https://github.com/oamost/tf2hu/releases)
 |---|---|
 | **Normál beszéd** | kész: minden klipet ember hallgatott meg, **nyitott elutasítás nincs** |
 | **Végleges klipek** | zárolva (SHA-256 lenyomattal), a rendszer többé nem nyúl hozzájuk |
-| **Származtatott MvM** (a normál sorral egyező robot-sorok) | a release build előtt készül el és hagyódik jóvá automatikusan |
-| **Próba-csomag a játékban** | kész, a játékban kipróbálható (`tf2hu_preview_vo`) |
-| **Release v0.95** | összeállítása folyamatban: telepíthető 7z + a betanított modelleket is tartalmazó teljes csomag |
+| **Származtatott MvM** (a normál sorral egyező robot-sorok) | kész (2 410 sor, automatikusan jóváhagyva) |
+| **Végleges csomag a játékban** | telepítve: `tf2hu_hungarian_vo`, 10 008 klip |
+| **Release v0.95** | kész: telepíthető 7z + a betanított modelleket is tartalmazó teljes csomag ([GitHub Releases](https://github.com/oamost/tf2hu/releases), [NexusMods](https://www.nexusmods.com/teamfortress2)) |
 | **Saját szövegű MvM** (2. fázis) | kész |
 | **Szünetel** | az ismétlődő mondatok cseréje (U1) |
 
@@ -52,35 +52,35 @@ A kész csomag a [**GitHub Releases**](https://github.com/oamost/tf2hu/releases)
 
 <!-- BEGIN GENERATED (docs/render_status.py) -->
 
-*Generálva: 2026-12-17 10:55 (a `review.db` `finals` tábla alapján; kézzel ne szerkeszd).*
+*Generálva: 2026-12-18 08:28 (a `review.db` `finals` tábla alapján; kézzel ne szerkeszd).*
 
 | Mutató | Klip |
 |---|---:|
-| Véglegesített sor összesen | **10 194** |
+| Véglegesített sor összesen | **11 768** |
 | ebből magyar hang (normál beszéd) | 7 321 |
-| ebből magyar hang (MvM robot-sorok) | 1 113 |
+| ebből magyar hang (MvM robot-sorok) | 2 687 |
 | ebből angolul marad | 1 760 |
 
 | Beszélő | Magyar | MvM | Angolul marad | Összesen |
 |---|---:|---:|---:|---:|
-| heavy | 637 | 459 | 228 | 1 324 |
-| scout | 798 | 27 | 233 | 1 058 |
+| heavy | 637 | 620 | 228 | 1 485 |
+| scout | 798 | 410 | 233 | 1 441 |
+| soldier | 710 | 421 | 197 | 1 328 |
+| sniper | 723 | 326 | 137 | 1 186 |
 | demoman | 437 | 373 | 212 | 1 022 |
 | engineer | 525 | 230 | 196 | 951 |
-| soldier | 710 | 0 | 197 | 907 |
-| sniper | 723 | 0 | 137 | 860 |
+| spy | 585 | 126 | 125 | 836 |
 | administrator | 799 | 0 | 3 | 802 |
 | merasmus | 706 | 0 | 61 | 767 |
-| spy | 585 | 0 | 125 | 710 |
-| medic | 417 | 21 | 153 | 591 |
+| medic | 417 | 132 | 153 | 702 |
 | pauling | 343 | 0 | 0 | 343 |
-| pyro | 42 | 3 | 186 | 231 |
+| pyro | 42 | 49 | 186 | 277 |
 | wheatley | 201 | 0 | 23 | 224 |
 | bombinomicon | 134 | 0 | 0 | 134 |
 | blutarch | 128 | 0 | 3 | 131 |
 | redmond | 108 | 0 | 3 | 111 |
 | mann_brothers | 28 | 0 | 0 | 28 |
-| **Összesen** | **7 321** | **1 113** | **1 760** | **10 194** |
+| **Összesen** | **7 321** | **2 687** | **1 760** | **11 768** |
 
 <!-- END GENERATED -->
 
@@ -91,8 +91,8 @@ A kész csomag a [**GitHub Releases**](https://github.com/oamost/tf2hu/releases)
 | 1 | 1. fázis: normál beszéd (251 köteg, 7 636 klip) | kész |
 | 2 | Review a dashboardon | kész a jelenlegi anyagra |
 | 3 | R1 és R2 javító kör (1 194 + 118 klip) | kész |
-| 4 | Próba-csomag a játékban | kész |
-| 5 | 3. fázis: származtatott MvM, majd release csomag (v0.95) | folyamatban |
+| 4 | Végleges csomag a játékban | kész |
+| 5 | 3. fázis: származtatott MvM és a release csomag (v0.95) | kész |
 | 6 | 2. fázis: saját szövegű MvM (a hátralévő klipek) | kész |
 | 7 | U1: egyediség (ismétlődő mondatok cseréje) | szünetel, a gazda szavára folytatódik |
 | 8 | Teljes újraépítés nulláról (`rebuild.sh` frissítése) | todo |
@@ -102,7 +102,7 @@ A részletes számokat beszélőnként és a feladatlistát a [docs/STATUS.md](d
 
 ![A teljes pipeline az extrakciótól a telepítésig](docs/img/pipeline.png)
 
-*Zöld: kész, sárga: fut vagy folyamatban, kék: részben kész (javító körök: U1 szünetel). A forrás: [`docs/pipeline.mmd`](docs/pipeline.mmd) (Mermaid), a renderelő: `docs/render_pipeline.py`.*
+*Zöld: kész, kék: részben kész (javító körök: U1 szünetel). A forrás: [`docs/pipeline.mmd`](docs/pipeline.mmd) (Mermaid), a renderelő: `docs/render_pipeline.py`.*
 
 ![Az emberi review folyamata](docs/img/review.png)
 
@@ -112,41 +112,42 @@ A részletes számokat beszélőnként és a feladatlistát a [docs/STATUS.md](d
 
 ## Játékmódok lefedettsége
 
-A lefedettség azt mutatja, hogy az adott játékmód szinkronizálható, magyar szövegű soraiból mennyihez van kész magyar hangfelvétel. Ahol nincs magyar felvétel, ott tudatosan az angol eredeti hang szól (lásd a [következő részt](#miért-maradt-angolul-egyes-klip)). Az *Állapot* oszlop mondja meg, hogy az adott módban kész van-e minden sor; a nem-beszéd hangok (robot-sfx, zörejek) és a bot_worker sorok eleve angolul maradnak.
+A lefedettség csak azokat a sorokat számolja, amelyeknek magyarul kell megszólalniuk (szinkronizálható, magyar szövegű sorok): azt mutatja, hogy ezekből mennyihez van kész magyar hangfelvétel. A tudatosan angolul maradó sorok – a nem-beszéd sfx és zörejek, a gazda által angolul hagyott sorok, valamint a magyar pár vagy magyar felvétel nélküli MvM sorok – nem szerepelnek a százalékban; az *Angolul marad* oszlop és a [következő rész](#miért-maradt-angolul-egyes-klip) sorolja fel őket. Az *Állapot* oszlop minden módnál kész; ahol nincs magyar felvétel, ott az angol eredeti hang szól.
 
 <!-- BEGIN GENERATED:modes (docs/render_status.py) -->
 
-*Generálva: 2026-12-17 10:55 (a review.db finals tábla alapján; kézzel ne szerkeszd).*
+*Generálva: 2026-12-18 08:28 (a review.db finals tábla alapján; kézzel ne szerkeszd).*
 
-| Játékmód | Szinkronizálható sor | Magyar hang | Magyar lefedettség | Angolul marad | Hátravan | Állapot |
-|---|---:|---:|---:|---:|---:|---|
-| Casual mód | 4 081 | 3 743 | 91,7 % | 338 | 0 | kész |
-| Competitive mód | 920 | 911 | 99,0 % | 9 | 0 | kész |
-| Mann vs. Machine (MvM) | 3 600 | 1 113 | 30,9 % | 129 | 2 358 | folyamatban (derive) |
-| Halloween mód | 1 171 | 1 104 | 94,3 % | 67 | 0 | kész |
-| Tough Break esemény | 120 | 118 | 98,3 % | 2 | 0 | kész |
-| Pauling / szerződések | 307 | 307 | 100,0 % | 0 | 0 | kész |
-| Killstreak | 22 | 22 | 100,0 % | 0 | 0 | kész |
-| Tauntok (minden mód) | 1 205 | 915 | 75,9 % | 290 | 0 | kész |
-| Tárgyak / fegyverek | 219 | 201 | 91,8 % | 18 | 0 | kész |
-| **Összesen** | **11 645** | **8 434** | **72,4 %** | **853** | **2 358** | |
+| Játékmód | Szinkronizálható sor | Magyar hang | Magyar lefedettség | Angolul marad | Állapot |
+|---|---:|---:|---:|---:|---|
+| Casual mód | 3 743 | 3 743 | 100,0 % | 140 | kész |
+| Competitive mód | 911 | 911 | 100,0 % | 2 | kész |
+| Mann vs. Machine (MvM) | 2 687 | 2 687 | 100,0 % | 849 | kész |
+| Halloween mód | 1 104 | 1 104 | 100,0 % | 67 | kész |
+| Tough Break esemény | 118 | 118 | 100,0 % | 0 | kész |
+| Pauling / szerződések | 307 | 307 | 100,0 % | 0 | kész |
+| Killstreak | 22 | 22 | 100,0 % | 0 | kész |
+| Tauntok (minden mód) | 915 | 915 | 100,0 % | 90 | kész |
+| Tárgyak / fegyverek | 201 | 201 | 100,0 % | 16 | kész |
+| **Összesen** | **10 008** | **10 008** | **100,0 %** | **1 164** | |
 
 <!-- END GENERATED:modes -->
 
 ## Miért maradt angolul egyes klip?
 
-A cél a teljes magyar szinkron, de néhány klipnél szándékosan az eredeti angol hang marad. Ennek négy fő oka van:
+A cél a teljes magyar szinkron, de néhány klipnél szándékosan az eredeti angol hang marad. Ennek öt fő oka van:
 
 - **Nem-beszéd hang** – nevetés, fájdalomkiáltás, mormogás, köhögés, zörejek: ezeket nem szintetizálja a rendszer, marad az eredeti (`mapping/nonspeech_rules.tsv`).
 - **A gazda döntése a review-ban** – a hallgatáskor „angol maradjon” jelölést kapott klip: a magyar változat nem volt elég jó, marad az eredeti.
 - **Minta alapján angolul hagyva** – ugyanilyen típusú sorok automatikus javaslattal maradtak angolul (`mapping/keep_original.tsv`); ezek utólag átnézhetők.
 - **Nincs magyar párja** – származtatott MvM sor, amelyhez nincs elfogadott normál sor, amiből készülhetne.
+- **Nincs magyar felvétele** – MvM robot-sor, amelyhez nem készült magyar felvétel; az eredeti angol hang szól.
 
 A klipekenkénti lista (azonosító, beszélő, útvonal, ok): [`docs/english-clips.tsv`](docs/english-clips.tsv).
 
 <!-- BEGIN GENERATED:english (docs/render_status.py) -->
 
-*Generálva: 2026-12-17 10:55 (a review.db finals tábla alapján; kézzel ne szerkeszd).*
+*Generálva: 2026-12-18 08:28 (a review.db finals tábla alapján; kézzel ne szerkeszd).*
 
 | Ok | Klip |
 |---|---:|
@@ -154,11 +155,13 @@ A klipekenkénti lista (azonosító, beszélő, útvonal, ok): [`docs/english-cl
 | A gazda a review-ban „angol maradjon” jelölést adott | 380 |
 | A gazda kérésére angol marad (`mapping/keep_original.tsv`) | 357 |
 | Minta alapján angolul hagyva (gépi javaslat, utólag átnézhető) | 116 |
-| **Összesen** | **1 936** |
+| Nincs magyar párja (származtatott MvM sor) | 182 |
+| Nincs magyar felvétele (MvM sor) | 602 |
+| **Összesen** | **2 720** |
 
 <!-- END GENERATED:english -->
 
-*A lista a véglegesített angol sorok mellett a még nem véglegesített, de eleve angolul maradó nem-beszéd sorokat is tartalmazza.*
+*A lista a véglegesített angol sorokat és a nem véglegesített, angolul maradó sorokat is tartalmazza (nem-beszéd, valamint magyar pár vagy magyar felvétel nélküli MvM sorok).*
 
 ---
 
@@ -280,7 +283,7 @@ Két RVC-sáv nem fér el egyszerre (CUDA OOM), ezért `RVC_LANES=1`.
 | javító körök | `./repair.sh status --round r1\|r2\|u1` |
 | a review dashboard | `./review.sh start` → <http://127.0.0.1:8765/> |
 | véglegesítés | `python -m run.finalize_v3 --all` |
-| próba-csomag a játékba | `python -m run.preview_finals --build --boost --echo` majd `--install` |
+| csomag építése / telepítése a játékba | `python -m run.preview_finals --build --boost --echo` majd `--install` |
 | tesztek | `python -m pytest -q tests` (872 teszt) |
 
 A Python-parancsokat a repó gyökeréből, modulként futtasd (`python -m run.x`), a projekt-venv Pythonjával (`$TF2HU_DATA/thirdparty/venv/bin/python`). Több környezet van (RVC, hasonlóság-mérés, hangleválasztás), mert eltérő torch-verziót igényelnek: **ne keverd őket**.
@@ -340,7 +343,7 @@ A zárolt (1. generációs) hangokból egyetlen, legfrissebb **2. generációs**
 | Visszhang | `aecho=0.85:0.9:75\|150:0.28\|0.14` | enyhe, csak az administrator, blutarch, bombinomicon, mann_brothers és redmond hangján |
 | Limiter | `alimiter=limit=0.97` | a lánc végén, nem klippelhet |
 
-Az értékek a `mapping/gen2_baseline.json` és a `mapping/gen2_effects.json` fájlokban vannak. (A játékban most lévő próba-csomag még az előző, 1,75 / +9,2 dB beállítással készült; a release már az újjal.) Építés: `python -m run.preview_finals --build --boost --echo`, telepítés: `--install` (a játék ne fusson).
+Az értékek a `mapping/gen2_baseline.json` és a `mapping/gen2_effects.json` fájlokban vannak. A játékban lévő csomag (v0.95) már ezzel a beállítással készült. Építés: `python -m run.preview_finals --build --boost --echo`, telepítés: `--install` (a játék ne fusson).
 
 ---
 
@@ -439,8 +442,8 @@ A paraméterek csak a **kiszállított** klipekre kerülnek rá, a zárolt maste
 
 ## Készítők és licenc
 
-**Készítette: Teket Dávid** (2026). A projekt kódja és magyar fordítása a **CC BY-NC-SA 4.0** licenc alatt áll ([LICENSE](LICENSE)): szabadon forkolhatod, felhasználhatod, módosíthatod és megoszthatod nem kereskedelmi célra, a készítő megnevezésével, azonos feltételekkel továbbadva. Forkot, hibajelentést és közreműködést szívesen fogadunk. A hangokra és a modellekre külön jogi megjegyzések vonatkoznak: [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések).
+<sub><span style="color: gray">**Készítette: Teket Dávid** (2026). A projekt kódja és magyar fordítása a **CC BY-NC-SA 4.0** licenc alatt áll ([LICENSE](LICENSE)): szabadon forkolhatod, felhasználhatod, módosíthatod és megoszthatod nem kereskedelmi célra, a készítő megnevezésével, azonos feltételekkel továbbadva. Forkot, hibajelentést és közreműködést szívesen fogadunk. A hangokra és a modellekre külön jogi megjegyzések vonatkoznak: [Licenc és jogi megjegyzések](#licenc-és-jogi-megjegyzések).</span></sub>
 
-**Köszönet:** a nyílt modellekért a Fish Audio (Drama 3), a Retrieval-based Voice Conversion WebUI, az OpenAI Whisper, a SpeechBrain, az Inworld (voice-isolator) és az audeering csapatának, valamint a nyílt forrású eszközök közösségének.
+<sub><span style="color: gray">**Köszönet:** a nyílt modellekért a Fish Audio (Drama 3), a Retrieval-based Voice Conversion WebUI, az OpenAI Whisper, a SpeechBrain, az Inworld (voice-isolator) és az audeering csapatának, valamint a nyílt forrású eszközök közösségének.</span></sub>
 
-A Team Fortress 2 és az eredeti hanganyag a Valve Corporation tulajdona. Ez egy nem hivatalos, rajongói projekt; a Valve nem támogatja és nem hagyta jóvá.
+<sub><span style="color: gray">A Team Fortress 2 és az eredeti hanganyag a Valve Corporation tulajdona. Ez egy nem hivatalos, rajongói projekt; a Valve nem támogatja és nem hagyta jóvá.</span></sub>

@@ -1,31 +1,23 @@
-# STATE (2026-12-17 ~10:50 CET)
+# STATE (2026-12-18 ~08:30 CET)
 
-## RELEASE v0.95 folyamatban (owner, 2026-12-17)
-- **Baseline VÉGLEGES: gain 1.80, bass +9.4 dB @ 110 Hz, limiter 0.97, echo az 5 beszélőn** (`mapping/gen2_baseline.json`). Minden véglegesített klipre, a derived MvM-re is. A játékban lévő preview-csomag még az 1.75/9.2 (hash ccb497eb8cb1ab16).
-- **Derive fut:** `./v3.sh derive` (pid 2787233, 2 434 klip / 81 köteg; 10:47: 68/81 köteg, 2 055 klip; ~46 s/köteg). Automatikus jóváhagyás (`automatikus` címke).
-- **Háttérlánc** (`scratchpad/derive_then_release2.sh`, pid 2927414): derive vége -> ellenőrzés -> `finalize_v3 --all` (+`--check`) -> `preview_finals --build --boost --echo --jobs 3 --out $DATA/pack` -> 7z `$DATA/release/tf2hu-magyar-szinkron-v0.95.7z` (jelszó nélkül, `.sha256`, `TELEPITES.txt`, `VERZIO.txt`) -> `docs/render_status.py`. `mapping/release.json`: 0.95, készítő Teket Dávid.
-- **Extra köteg lánc** (pid 2964050): a fenti után a csomag + 26 RVC-modell -> `tf2hu-teljes-v0.95.7z.001…` (1,9 GB-os kötetek) + `MODELLEK.txt` + `.sha256`.
-- A release NINCS telepítve a játékba (csak build); 2. fázis (602 klip, `kész` a README-ben) és U1 szünetel. Ellenőrzés a végén: `scratchpad/verify_all.sh`.
+## RELEASE v0.95 KÉSZ (owner, 2026-12-17) – semmi sem fut
+- **Baseline VÉGLEGES: gain 1.80, bass +9.4 dB @ 110 Hz, limiter 0.97, echo az 5 beszélőn** (`mapping/gen2_baseline.json`). A játékban lévő csomag (v0.95) már ezzel készült.
+- **Finals 11 768:** 10 008 elfogadott magyar (7 321 normál + 2 687 MvM) + 1 760 angolul marad; 0 nyitott elutasítás.
+- **Derive kész:** 2 410 származtatott sor, skipped 158, missing 24, failed 0, 81/81 köteg (`state/v3/derive_report.json`).
+- **Release build kész:** `$DATA/pack` 10 008 fájl, hash `ad2af73c5e1f55d6`, generation 2. `$DATA/release/`: `tf2hu-magyar-szinkron-v0.95.7z` + `.sha256` + `TELEPITES.txt`; `tf2hu-teljes-v0.95.7z.001–.003` + `.sha256` + `MODELLEK.txt` (26 RVC-modell). 7z teszt + sha256 OK.
+- **Telepítve a játékba:** csak `tf2hu_hungarian_vo` (10 008 fájl); a preview overlay törölve. Másolat `~/Downloads` alatt (8 fájl, sha256 OK).
+- **Közzététel:** GitHub release tag `release` (név `tf2hu_mod`, 2026-12-17 14:17Z) mind a 8 asset feltöltve; NexusMods feltöltés és YouTube videó az owner részéről kész. GitHub About beállítva.
+- **U1 szünetel** (36/43 köteg); a feladatlista 8–9. pontja todo. Más nincs folyamatban.
 
-## 2026-12-17 - README átdolgozás (külső olvasóknak), folyamatábra + review diagram
-- **Kész és pusholva (`5c9b0e1`):** `docs/pipeline.mmd` 13 csomópontos, keskeny (878x5876 px, volt 1624x6958) folyamatábra, `docs/render_pipeline.py` (nodeSpacing 18, rankSpacing 34, font 16px, line-height 1.45); új `docs/review.mmd` + `docs/img/review.png` (1130x2094) az emberi review folyamatáról; `docs/CODE-MAP.md`, `docs/ENVIRONMENT.md` frissítve (gpu.sh, teljes path, audeering + wav2vec2 XLSR-53 hu).
-- **Worker fut (DeepSeek, coverage-sections, `ses_d7c9aaeafffeis7dy70nJyncqB`):** `docs/render_status.py` új generált blokkok `:modes` (játékmód-lefedettség tábla) + `:english` (miért maradt angolul tábla); `README.md` TOC 2-3. pont + új szakaszok a diagramok után; a review kép a pipeline kép alatt; `docs/STATUS.md` ugyanazok; generált `docs/english-clips.tsv`. **Amíg fut: README.md, docs/STATUS.md, docs/render_status.py, status.svg nem szerkeszthető.**
-- Meglévő (uncommitted, a workeré): README linkek (GitHub Releases, NexusMods, modellek HF URL-ek), mvm „kész" státusz, docs-fixes.
-- Kész `agent/reports/{docs-fixes,readme-links,mvm-done,pipeline-layout}.md`.
-- GitHub About beállítva (`gh repo edit oamost/tf2hu`: leírás, homepage releases, 14 topic; a repó PRIVATE).
+## Dokumentáció (2026-12-17..18)
+- README/STATUS végleges: Állapot + Feladatok minden release-sor kész; nincs „folyamatban"/próba-csomag szöveg.
+- `docs/render_status.py`: lefedettség csak a magyarul megszólaló (`speech` + `rule=tts`) sorokat számolja; minden mód 100,0 % (10 008/10 008). Az angolul maradók: 2 720 (nonspeech 1 083, owner_reject 380, owner_keep 357, machine_keep 116, no_pair 182, no_audio 602 – utóbbiak a magyar felvétel nélküli MvM sorok). `docs/english-clips.tsv` 2 720 sor + fejléc.
+- `docs/img/status.svg`: legenda `Magyar szinkron` / `MvM magyar szinkron` / `Angolul marad (sfx)`, középen `Σ 11 768`.
+- README „Készítők és licenc" szakasz small-grey (`<sub><span style="color: gray">`).
+- `docs/pipeline.mmd` + `docs/img/pipeline.png` (532×1570, tömör, minden node KÉSZ; `56970c8`); `docs/review.mmd` + `review.png` (565×1047).
+- Tesztek: 872 passed (`python -m pytest -q tests`).
 
-## 2026-12-17 - review lezárva: finals 9 358, R2 kész, 2. gen preview = baseline
-- 6. owner-hullám lezárva; finals 9 358 (7 598 magyar + 1 760 angolul marad); `reject_v3 --all`: üres. R1 61/61, R2 24/24 (118 klip); U1 szünetel (36/43); v3 2. fázis szünetel.
-- Preview 2. gen telepítve 08:50 (7 598 klip, hash ccb497eb8cb1ab16, generation 2), az 1.75/9.2 baseline-nal; utána baseline 1.80/9.4.
-- `docs/REVIEW.md`, `docs/STATUS.md`, `docs/DECISIONS.md` friss; tesztek 872 passed.
-
-## 2026-12-14..15 - dashboard, javító körök (részletek: `git log -p agent/STATE.md`)
-- Review v2 dashboard: „Elutasitott (open)" nézet, páros lejátszó, kördiagramok, sticky fejléc, javítási kérés űrlap (`fix_requests`), `reject_v3.py` + `--all --check`.
-- R1 (`v3r1`, 61 köteg, 1 194 klip, 29 szóváltozat + tagek) és R2 (`v3r2`, 24 köteg, 118 klip) kész; U1 (`v3u1`, 36/43 köteg) szünetel; 2. fázis saját szövegű MvM 35 köteg (944 klip) szünetel.
-- Owner szabályok: 3. fázis (`./v3.sh derive`) csak 0 nyitott elutasításnál; enyhe visszhang a végső anyagon (5 beszélő); RVC kapu OFF (`RVC_GATE=1`).
-
-## Szabályok (owner)
-- GPU: egyszerre egy pipeline lépés; a játékban lévő preview kicserélése/telepítés csak owner jóváhagyással; `./gpu.sh pause|resume`, `./review.sh start|stop` csak owner szavára.
-- A 2. fázis (saját szövegű MvM) kész; a derived MvM (3. fázis) fut.
-- Release: 7z jelszó nélkül + `TELEPITES.txt` + `.sha256`; licence CC BY-NC-SA 4.0; credits a README végén; GitHub Releases + NexusMods link a letöltéseknél.
-- Workerek: Qwen down; DeepSeek elérhető; Claude budget RED. Egy subagent osztályonként (Qwen/DeepSeek/Claude) machine-wide.
+## Korábbi mérföldkövek (rövid)
+- 2026-12-17: review 6. hullám zárva, R1/R2 kész, 2. generációs preview -> baseline 1.80/9.4; release lánc és derive lefutott.
+- 2026-12-14..15: R1 61 köteg (1 194 klip), R2 24 köteg (118 klip); dashboard review v2; U1 szünetel.
+- Szabályok: egy GPU-s lépés; `./gpu.sh pause|resume`, `./review.sh start` csak owner szavára; worker-ek: Qwen down, DeepSeek elérhető, Claude budget RED; class-onként max 1 subagent.

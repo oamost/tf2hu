@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import math
 import sqlite3
 import sys
@@ -25,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from common import paths  # noqa: E402
 from run.tts_batch import read_rows, row_key  # noqa: E402
 
-KINDS = (("hu", "Magyar take", "#7f9f82"), ("mvm", "MvM (robot-sorok)", "#5b8fd6"), ("en", "Angol marad", "#b29c55"))
+KINDS = (("hu", "Magyar szinkron", "#7f9f82"), ("mvm", "MvM magyar szinkron", "#5b8fd6"), ("en", "Angolul marad (sfx)", "#b29c55"))
 BG, PANEL, BORDER, TEXT, MUTED, TRACK = "#1f242d", "#2a2f3a", "#3a404c", "#e4e8ee", "#8b95a3", "#171b22"
 
 
@@ -64,6 +65,7 @@ REASONS = (
     ("owner_keep", "A gazda kérésére angol marad (`mapping/keep_original.tsv`)"),
     ("machine_keep", "Minta alapján angolul hagyva (gépi javaslat, utólag átnézhető)"),
     ("no_pair", "Nincs magyar párja (származtatott MvM sor)"),
+    ("no_audio", "Nincs magyar felvétele (MvM sor)"),
 )
 
 
@@ -101,6 +103,12 @@ def collect_coverage(db: Path, lines: Path, keep: Path) -> tuple[dict[str, Count
     finals = dict(con.execute("SELECT clip_id, source FROM finals").fetchall())
     verdicts = dict(con.execute("SELECT clip_id, tags FROM verdicts").fetchall())
     con.close()
+    no_pair: set[str] = set()
+    report = paths.STATE / "v3" / "derive_report.json"
+    if report.is_file():
+        data = json.loads(report.read_text(encoding="utf-8"))
+        for key in ("skipped", "missing"):
+            no_pair.update(data.get(key) or {})
     notes_id, notes_path = _keep_original_notes(keep)
     modes: dict[str, Counter] = defaultdict(Counter)
     reasons: Counter = Counter()
@@ -108,15 +116,16 @@ def collect_coverage(db: Path, lines: Path, keep: Path) -> tuple[dict[str, Count
     for cid, row in rows.items():
         path = row.get("path", "")
         speech = row.get("category") == "speech"
+        tts = speech and row.get("rule") == "tts"
         mode = mode_of(path)
         source = finals.get(cid)
         if source == "accepted":
-            if speech:
+            if tts:
                 modes[mode]["hu"] += 1
             continue
         key = (row.get("id") or "").strip()
         note = notes_id.get(key, "") if key else notes_path.get(path, "")
-        if source == "keep_original" or (source is None and not (speech and row.get("rule") == "tts")):
+        if source == "keep_original" or (source is None and not tts):
             if not speech:
                 reason = "nonspeech"
             elif row.get("rule") == "copy":
@@ -126,11 +135,17 @@ def collect_coverage(db: Path, lines: Path, keep: Path) -> tuple[dict[str, Count
             else:
                 reason = "no_pair"
             reasons[reason] += 1
-            if speech:
+            if tts:
                 modes[mode]["en"] += 1
             english.append((cid, row.get("speaker", ""), path, reason))
-        elif source is None and speech and row.get("rule") == "tts":
-            modes[mode]["pending"] += 1
+        elif source is None and tts:
+            if key in no_pair or cid in no_pair:
+                reasons["no_pair"] += 1
+                english.append((cid, row.get("speaker", ""), path, "no_pair"))
+            else:
+                reasons["no_audio"] += 1
+                english.append((cid, row.get("speaker", ""), path, "no_audio"))
+            modes[mode]["en"] += 1
     return modes, reasons, english
 
 
@@ -171,17 +186,16 @@ def modes_markdown(modes: dict[str, Counter], stamp: str) -> str:
     total: Counter = Counter()
     out = [BEGIN_MODES, "",
            f"*Generálva: {stamp} (a review.db finals tábla alapján; kézzel ne szerkeszd).*", "",
-           "| Játékmód | Szinkronizálható sor | Magyar hang | Magyar lefedettség | Angolul marad | Hátravan | Állapot |",
-           "|---|---:|---:|---:|---:|---:|---|"]
+           "| Játékmód | Szinkronizálható sor | Magyar hang | Magyar lefedettség | Angolul marad | Állapot |",
+           "|---|---:|---:|---:|---:|---|"]
     for key, label in MODES:
         c = modes[key]
         total.update(c)
-        speech = sum(c.values())
-        out.append(f"| {label} | {n(speech)} | {n(c['hu'])} | {pct(c['hu'], speech)} | {n(c['en'])} | {n(c['pending'])} | "
-                   f"{'kész' if not c['pending'] else 'folyamatban (derive)'} |")
-    speech = sum(total.values())
-    out += [f"| **Összesen** | **{n(speech)}** | **{n(total['hu'])}** | **{pct(total['hu'], speech)}** | "
-            f"**{n(total['en'])}** | **{n(total['pending'])}** | |", "", END_MODES]
+        syncable = c["hu"]
+        out.append(f"| {label} | {n(syncable)} | {n(c['hu'])} | {pct(c['hu'], syncable)} | {n(c['en'])} | kész |")
+    syncable = total["hu"]
+    out += [f"| **Összesen** | **{n(syncable)}** | **{n(total['hu'])}** | **{pct(total['hu'], syncable)}** | "
+            f"**{n(total['en'])}** | |", "", END_MODES]
     return "\n".join(out)
 
 
@@ -221,7 +235,7 @@ def svg(data: dict[str, Counter], stamp: str) -> str:
         o.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="{sw}" stroke-dasharray="{ln:.2f} {circ - ln:.2f}" '
                  f'stroke-dashoffset="{-cum:.2f}" transform="rotate(-90 {cx} {cy})"/>')
         cum += ln
-    o.append(f'<text x="{cx}" y="{cy + 6}" fill="{TEXT}" font-size="26" font-weight="700" text-anchor="middle">{n(total)}</text>')
+    o.append(f'<text x="{cx}" y="{cy + 6}" fill="{TEXT}" font-size="22" font-weight="700" text-anchor="middle">Σ {n(total)}</text>')
     o.append(f'<text x="{cx}" y="{cy + 26}" fill="{MUTED}" font-size="11" text-anchor="middle">KLIP</text>')
     for i, (key, label, color) in enumerate(KINDS):
         y = 100 + i * 46
